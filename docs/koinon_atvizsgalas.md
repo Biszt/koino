@@ -662,6 +662,16 @@ futtatja (alapból `sajat`) — a terep-koino saját becenevet kap, és egy kés
 másik porton: a ⑤b lépéseit (a terep-koino születése, a meghívó a telefonnak, a `terep be` mindkét készüléken, a hét végén a `terep
 kivisz` és az elemzés) a futtatás előtt Csabával lépésenként nézzük végig.
 
+⭐ **A ⑤b lépései (2026-11-28, Csaba: „Igen, írd össze”): [`terep_koinon.md`](terep_koinon.md).** A kódból ellenőrizve: a független
+koinot (más gyökér) a család őrjárata nem cseréli (`csaladMegnyitasa` — CS4: másik őrjárat kell), ezért a terep **mindkét készüléken
+külön adat-mappában** fut (`koino-adat-terep` — a kulcs, a társak, a hirdetőtábla és a naplók is külön; a laptopon a 7377-es és a
+7601-es port, a telefonon a 7375 és a 7501), a laptopon egy **külön letöltött programmal** (`koino-terep` — a `C:\koino` a héten
+változhat; a letöltés és a telefon frissítése ugyanazt a GitHub-állapotot hozza). A telefon **külön tagként** lép be (meghívóval): egy
+taggal a mélység 0 volna, egyetlen kosárral. A belépés még a közös wifin, utána a telefon mobilneten. ⭐ **Egy próba-mappában lefuttatva**
+(a laptopos rész): a létrehozó a születéssel tag (a `belep` nem kell); a 8 általános javaslat az utolsó szavazat után ~1 perccel zárul
+(az `ertek … 60 60` küszöbbel), és a `koinon` 8 tömör alakot ad ki; a meghívó az őrjárat portját csak akkor viszi, ha az őrjárat fut
+(különben a 7373-at).
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -893,3 +903,7 @@ kivisz` és az elemzés) a futtatás előtt Csabával lépésenként nézzük v�
   lenyomat, a fent-szakaszok, a napló, a terep-elemzés egy kitalált két-készülékes terepen —, egy a parancssoron: kikapcsolva semmi;
   bekapcsolva a fent-szakasz, a számlálás és a pótlás; az idegen cím csak lenyomatként, nyers IP sehol; a `ki` után semmi; az elemző
   beolvassa). Mind a 11 rontásra bukik (8 a tiszta próbákon, 3 a parancssorin: a kapcsoló nélkül; nyers cím a fájlban — ott a napló alak-őre is kiszűri: csak 12 jeles lenyomat megy át, kettős védelem —; a számlálás nem kerül a naplóba). ⏭️ ⑤b a terep (a lépéseit a futtatás előtt együtt).
+- **2026-11-28** — ✅ **Csaba: „Igen, írd össze”** — a ⑤b lépései: [`terep_koinon.md`](terep_koinon.md) (a 14. szakasz vége: külön
+  adat-mappa és portok mindkét készüléken, a laptopon külön letöltött program, a telefon külön tagként, a belépés a közös wifin, utána
+  mobilnet). A laptopos rész egy próba-mappában lefuttatva (a létrehozó a születéssel tag; a 8 általános egyezmény és a tömör alakjaik
+  rendben; a meghívó portja csak futó őrjárattal jó). ⏭️ ⑤b — Csaba futtatja, egy hétig.
