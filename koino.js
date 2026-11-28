@@ -7071,6 +7071,8 @@ async function koinonOsszegzesekKiadasa() {
     .filter((e) => esemenyKoinoja(e) === KOINO && e.tipus === KOINON_OSSZEGZES).map((e) => e.adat?.javaslat));
   const ad = kiseroAdo(tar, { minden: true });
   const olvas = async (az) => ad(await esemenyLekerese(tar, az));
+  // ⭐ D118/2: a koino születésének alap-küszöbei (a tartóéval EGY forrásból — `koinonEllenorzesKuszobei`)
+  const alapKuszobok = await koinonEllenorzesKuszobei();
   let db = 0;
   for (const [az, j] of jelolt) {
     if (sajat.has(az) || koinonOsszegzettek.has(az)) continue;
@@ -7080,12 +7082,12 @@ async function koinonOsszegzesekKiadasa() {
     // ⭐ KO8 (A): ha a szeletben már van ÉRVÉNYES (bárkitől), nem adunk ki újat
     let vanErvenyes = false;
     for (const e of (await tar.szeletEsemenyei(az)).filter((x) => x.tipus === KOINON_OSSZEGZES && x.adat?.javaslat === az)) {
-      if ((await koinonOsszegzesEllenorzese(e)).rendben) { vanErvenyes = true; break; }
+      if ((await koinonOsszegzesEllenorzese(e, { alapKuszobok })).rendben) { vanErvenyes = true; break; }
     }
     if (vanErvenyes) { koinonOsszegzettek.add(az); continue; }
     const je = await esemenyLekerese(tar, az);
     const cs = je ? await koinonCsomagEpitese(allapot.szamitok, je, olvas) : null;
-    if (!cs || !(await koinonCsomagEllenorzese(cs)).rendben) continue;
+    if (!cs || !(await koinonCsomagEllenorzese(cs, { alapKuszobok })).rendben) continue;
     await koinonOsszegzesKiadasa(kornyezet, koinonOsszegzesAdata(cs));
     koinonOsszegzettek.add(az);
     db++;
@@ -7094,6 +7096,18 @@ async function koinonOsszegzesekKiadasa() {
 }
 /** ⭐ D130 (③b): a javaslatok, amelyekhez már láttam érvényes tömör alakot (a folyamat élete alatt — újra nem ellenőrizzük). */
 const koinonOsszegzettek = new Set();
+
+/**
+ * ⭐ D130 (③b, ③d), D118/2: A TÖMÖR ALAK ELLENŐRZÉSÉNEK ALAP-KÜSZÖBEI — a koino SZÜLETÉSÉBŐL (ahol egy gondolatnak nincs érték
+ * javaslata, a lezárás ezekkel számolt). EGY forrás a kiadónak (a saját csomagja és a tárban lévő), a tartónak (a kapott) és a
+ * `koinon` parancsnak. ⛔ 2026-11-28-ig csak a tartó adta át: a kiadó a program alapértékével (1 mp – 7 nap) ellenőrzött, és egy
+ * koino, aminek a születése más döntési időt adott, soha nem adott ki tömör alakot („egy rész: üres naplóhoz nem alapérték” — a
+ * ⑤b próba-futása, a menüből született terep-gyermekben).
+ * @returns {Promise<Object>} a `koinoSzabalyok.js` `alapKuszobok`-ja
+ */
+async function koinonEllenorzesKuszobei() {
+  return (await koinomSzabalyai(kornyezet)).alapKuszobok;
+}
 
 /**
  * ⭐⭐ D130 (③d): A TARTÓ DÖNTÉSE — a tárban lévő (a koinon-darabomból kapott, vagy a saját) `KoinonOsszegzes` események
@@ -7111,7 +7125,7 @@ async function koinonOsszegzesekFelvetele() {
     .filter((e) => esemenyKoinoja(e) === KOINO && e.tipus === KOINON_OSSZEGZES && !t.ellenorzott[e.azonosito])
     .sort((a, b) => (a.azonosito < b.azonosito ? -1 : 1)).slice(0, 16);
   if (!ujak.length) return 0;
-  const alapKuszobok = (await koinomSzabalyai(kornyezet)).alapKuszobok;
+  const alapKuszobok = await koinonEllenorzesKuszobei();
   for (const e of ujak) {
     const v = await koinonOsszegzesEllenorzese(e, { tagE: (sz) => tagsagKerdes.tagE(sz), alapKuszobok });
     if (v.rendben) {
@@ -8666,7 +8680,7 @@ return {
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
   keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese,
   koinoVerzioKiirasa, bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, kopogtatoTemaBuffer, kornyezet, kornyezetSzam, kotesFeljegyzese,
-  kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, meghivottProfilja, ora,
+  kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, koinonEllenorzesKuszobei, meghivottProfilja, ora,
   orjaratErtesitesei, postafiokFrissitese, postafiokMegjegyzes, postafiokModositasa, programVerzioja, rajKorCeljaim,
   resAllapotKeszites, reszvetelHalmazom, sajatBejegyzesek, sajatHirdetendoTemak, sajatHorgonyom,
   sajatOsszesCim, sajatVallalasa, sikidomMegjegyzes, strukturaMegjegyzes, szabalyokSzovege, szovegKepeiKeresre,
@@ -8710,7 +8724,7 @@ const {
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
   keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese,
   koinoVerzioKiirasa, bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, kopogtatoTemaBuffer, kornyezet, kornyezetSzam, kotesFeljegyzese,
-  kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, meghivottProfilja, ora,
+  kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, koinonEllenorzesKuszobei, meghivottProfilja, ora,
   orjaratErtesitesei, postafiokFrissitese, postafiokMegjegyzes, postafiokModositasa, programVerzioja, rajKorCeljaim,
   resAllapotKeszites, reszvetelHalmazom, sajatBejegyzesek, sajatHirdetendoTemak, sajatHorgonyom,
   sajatOsszesCim, sajatVallalasa, sikidomMegjegyzes, strukturaMegjegyzes, szabalyokSzovege, szovegKepeiKeresre,
@@ -10019,10 +10033,11 @@ try {
       const egyezmenyek = [...javaslatok].filter(([, j]) => j.fajta === 'altalanos' && j.statusz === 'elfogadva' && !j.mult);
       kiir((db ? SZIN.jo : SZIN.halvany) + db + ' új tömör alak kiadva' + SZIN.vege + SZIN.halvany + ' · ' + egyezmenyek.length
         + ' elfogadott általános egyezmény' + (felvett ? ' · ' + felvett + ' kapott tömör alak ellenőrizve' : '') + SZIN.vege);
+      const alapKuszobok = await koinonEllenorzesKuszobei();   // ⭐ D118/2: a koino születéséből (mint a kiadónál és a tartónál)
       for (const [az, j] of egyezmenyek) {
         let ervenyes = 0;
         for (const e of (await tar.szeletEsemenyei(az)).filter((x) => x.tipus === KOINON_OSSZEGZES && x.adat?.javaslat === az)) {
-          if ((await koinonOsszegzesEllenorzese(e)).rendben) ervenyes++;
+          if ((await koinonOsszegzesEllenorzese(e, { alapKuszobok })).rendben) ervenyes++;
         }
         kiir('  ' + az.slice(0, 8) + '  ' + (j.erintettek?.[0]?.entitas ?? j.erintett ?? '').slice(0, 8) + '  '
           + (ervenyes ? SZIN.jo + '📜 tömör alak: ' + ervenyes + ' érvényes' : SZIN.halvany + '— még nincs tömör alak') + SZIN.vege);

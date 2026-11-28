@@ -1,197 +1,221 @@
 # A koinon terepe (D130 ⑤b) — a lépések
 
 *Készült: 2026-11-28. A [koinon átvizsgálásának](koinon_atvizsgalas.md) 14. szakasza szerint: **KO20 (A)** (melyik koinoban fusson a
-terep) — egy új terep-koino `koinonPeldany=1`-gyel; **KO21 (A)** (mely készülékek, és meddig) — a laptop és a telefon, a telefon
-mobilneten, egy hétig.*
+terep) — egy új koino `koinonPeldany=1`-gyel; **KO21 (A)** (mely készülékek, és meddig) — a laptop és a telefon, a telefon mobilneten,
+egy hétig.*
 
-> ⚠️ **Ezt a mérést Csaba futtatja.** A program kész (⑤a, `dd6d7da`); ez a lap azt mondja meg, mit kell begépelni, mit fogsz látni,
-> és mi kell a hét végén. A laptopos rész (a 3–4. és a 6. lépés) egy próba-mappában le van futtatva (2026-11-28) — a kiírások onnan
-> valók.
+*Átírva ugyanaznap. Csaba: „a fejlesztési, koinot, nem tudjuk mutáltatni?” → „Igen, így”. Az új koino a **fejlesztési koino
+gyermeke**, és **a menükből** születik. Az első változat egy külön adat-mappás, parancssoros út volt (a git-történetben megvan,
+`c695ccc`).*
+
+> ⚠️ **Ezt a mérést Csaba futtatja.** A program kész (⑤a, `dd6d7da`). Ez a lap azt mondja meg, mit kell begépelni vagy kattintani,
+> mit fogsz látni, és mi kell a hét végén. A teljes út egy próba-mappában le van futtatva (2026-11-28, három álkészülékkel, DHT
+> nélkül), a kiírások onnan valók. ⛔ A próba-futás egy hibát talált, és az javítva van (lásd a „Miért így” végén).
 
 ## Mit mérünk
 
 Egy hétig nézzük, hogyan dolgozik a valódi hálón a koinon fenntartó köre (D130 ④): mikor van fent a két készülék, mennyit késik a
 DHT (a lekapcsolt tartó meddig látszik még), és hogyan megy a pótlás. A műszerek (⑤a) helyben gyűjtenek, és nyers IP-cím nem kerül a
 fájlokba. **Használd a két készüléket úgy, ahogy szoktad** — épp a valódi elérhetőséget mérjük. Csak arra figyelj, hogy amikor
-bekapcsolod őket, a terep-koino is fusson.
+bekapcsolod őket, a koino is fusson.
 
 ## Miért így
 
-- **Mindkét készüléken külön adat-mappa** (`koino-adat-terep`): a terep-koino így semmiben nem keveredik a meglévő koinoiddal (a kulcs,
-  a társak, a hirdetőtábla és a naplók is külön vannak), és a végén egy mappa törlésével eltűnik. A laptopon a fejlesztési koino
-  (7373, 7600) és az én tagságom (7375) érintetlen marad; a terep a 7377-es és a 7601-es portot kapja (2026-11-28-án szabadok).
-- **A telefon külön tagként lép be** (meghívóval, a saját próba-azonosságával), nem a laptop párosított készülékeként. A kosarak száma
-  az ismert tagokból jön (`floor(log2(tagok / r))`): egy taggal egyetlen kosár volna, és a ④ semmit nem csinálna. Két taggal és r = 1-gyel
-  két kosár lesz, a látott cél 2 (KO17 (A): az r 1,25-szöröse, felfelé kerekítve). ⚠️ A telefon mögött is te állsz, ezért a meghívó
-  „kijelentem” nyilatkozata itt csak formaság. Egy teszt koinoban ez rendben van (mint az én tagságom a fejlesztési koinoban), egy
-  valódi koinoban nem volna.
-- **A laptopon egy külön letöltött program** (`koino-terep`), nem a `C:\koino`. Abban a héten is dolgozhatok, és egy újraindítás a hét
-  közepén már más kódot indítana. A letöltés és a telefon frissítése ugyanazt a GitHub-állapotot hozza, így a két készülék ugyanazt a
-  programot futtatja.
+- **A fejlesztési koino mutációja egy gyermek.** A meglévő koinok a ③f (a példányszám a születésben, 11-26) előtt születtek, a
+  koinon őrzőinek száma bennük 20. Két-három taggal ez egyetlen kosár, és a ④ semmit nem csinálna. Egy koino szabályai a születéséből
+  jönnek, és utólag nem változnak. A mutáció ezért a **koino-verzió**: a gyermek a szülőre épül, de a saját szabályaival. A „🧬 Új
+  koino-verzió (gyermek)…” űrlapján ott van „A koinon őrzői darabonként” mező (20 → 1) és a döntési idő is. A futó őrjárat a
+  gyermeket újraindítás nélkül felveszi, és a koinont, a műszereket is viszi benne.
+- **A laptopon semmi új nem indul.** A fejlesztési koino (7373, 7600) és az én tagságom (7375) viszi a gyermeket is. Csak egyszer
+  újra kell indítani a három folyamatot, mert november 23-i kódot futtatnak (az 1. lépés).
+- **A tagok:**
+  - te, a fejlesztési azonosságoddal: a létrehozó;
+  - én: bekapcsolódom, mert a születésekor a szülőben tag vagyok;
+  - a telefon: meghívóval, a saját (fő) azonosságával, harmadik tagként.
+
+  Két-három taggal és 1 őrzővel két kosár lesz, a látott cél 2 (KO17 (A): az r 1,25-szöröse, felfelé kerekítve). ⚠️ A telefon mögött
+  is te állsz, ezért a meghívó nyilatkozata itt csak formaság. Egy teszt koinoban ez rendben van, egy valódiban nem volna.
+- **A telefon a héten a terep-koinót futtatja** (`KOINO_AZONOSITO=terep koino`). A november 17-i kis koinod addig pihen. Így egyetlen
+  indító fut a telefonon, és az ébren tartás nem veszhet el.
 - **A telefon mobilneten** (KO21 (A)): ugyanazon a wifin a két készülék a DHT-n egy IPv4-címnek látszana, és a számlálás egy tartónak
   venné őket.
+- **A program a héten:** a laptop a `C:\koino`-ból fut. A héten nem nyúlok a programhoz, csak a leírásokhoz, így egy újraindítás is
+  ugyanazt a kódot indítja, amit a telefon a GitHubról hoz.
+- **Ami nem menü:**
+  - általános javaslatot a felületen ma nem lehet tenni, csak szerkesztésit. A 8 általános javaslatot ezért én írom meg és szavazom
+    meg, parancssorból;
+  - a műszerek kapcsolója (`terep be`) és a kivitel (`terep kivisz`) is parancs.
+- ⛔ **A próba-futás lelete, javítva:** a tömör alak (`KoinonOsszegzes`) kiadója a saját csomagját a program alap-küszöbeivel
+  ellenőrizte (1 mp – 7 nap), nem a koino születésében megadottakkal. Ezért egy koino, amelynek a születése más döntési időt adott,
+  soha nem adott ki tömör alakot („egy rész: üres naplóhoz nem alapérték”). A tartó oldal jól csinálta, a kiadó és a `koinon` parancs
+  számlálása nem. Most mind a négy hely egy forrásból kapja (`koinonEllenorzesKuszobei`). Próba: `parancssorProba.js`, két rontással.
+  Az első változatban ez azért nem jött elő, mert ott érték javaslattal állítottuk be a döntési időt.
 
 ## A laptopon
 
-### 1. A program letöltése (egyszer)
+### 1. A három folyamat újraindítása (egyszer — a mai kóddal)
 
-Egy PowerShell-ablakban:
+A három folyamat (a te őrjáratod a 7373-on, a felületed a 7600-on, az én őrjáratom a 7375-ön) november 23-án indult. A ③f, a ④ és
+a ⑤a előtt volt, tehát nem ismerik az őrzők számát, a fenntartó kört és a műszereket.
+
+Leállítás: Ctrl+C az ablakaikban. Ha nem tudod, hol futnak, ez a sor pontosan ezt a hármat állítja le:
 
 ```powershell
-git clone --depth 1 https://github.com/Biszt/koino.git $HOME\koino-terep
+Get-CimInstance Win32_Process -Filter "name='node.exe'" | Where-Object { $_.CommandLine -match 'orjarat 1 (7373|7375)$|felulet 7600$' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 ```
 
-### 2. A beállítás — minden új PowerShell-ablakban ez az első sor
+Utána három PowerShell-ablak, mindegyikben egy sor:
 
 ```powershell
-$env:KOINO_ADAT = "$HOME\koino-adat-terep"; $env:KOINO_ORJARAT_PORT = '7377'; $env:KOINO_FELULET_PORT = '7601'; cd $HOME\koino-terep
+$env:KOINO_ADAT = "$HOME\koino-adat-kezikonyv-proba"; cd C:\koino; node koino.js orjarat 1 7373
 ```
 
-Ettől kezdve abban az ablakban minden `node koino.js …` parancs a terep-koinoé.
-
-### 3. A terep-koino születése és a műszerek
+```powershell
+$env:KOINO_ADAT = "$HOME\koino-adat-kezikonyv-proba"; cd C:\koino; node koino.js felulet 7600
+```
 
 ```powershell
-node koino.js koino "Terep" koinonPeldany=1
+$env:KOINO_ADAT = "$HOME\koino-adat-claude"; cd C:\koino; node koino.js orjarat 1 7375
+```
+
+A második kiírja a lap címét (`http://127.0.0.1:7600/?kulcs=…`). Azt nyisd meg, minden induláskor új jelszóval jön. A harmadik az én
+tagságom őrjárata. A héten ennek is futnia kell, mert én vagyok a második tag.
+
+### 2. A gyermek születése — a menüből
+
+A 7600-as lapon a fő menüben (☰) a **„🧬 Új koino-verzió (gyermek)…”** pont. Az űrlapon:
+- **A gyermek neve:** `Terep`;
+- **Leírás:** nem kötelező (pl. „a koinon terepe — D130 ⑤b”);
+- **Tudatpont a kártyára:** maradhat, ami áll benne;
+- **nyílt:** ne jelöld be;
+- **A szabályai:**
+  - „A koinon őrzői darabonként”: **1** (20 helyett);
+  - „Legrövidebb döntési idő (mp)”: **60**;
+  - „Leghosszabb döntési idő (mp)”: **60**;
+  - a többi marad.
+
+Aztán „Létrehozom…”, majd „Igen, létrehozom”.
+
+Amit látsz:
+- a lapon: „✅ Megszületett: **Terep** (…)”;
+- az őrjárat ablakában egy percen belül: „a családból új koino: … („Terep”) — mostantól ez az őrjárat cseréli”.
+
+### 3. Szólj nekem — bekapcsolódom, és megírom a tartalmat
+
+Én ezt csinálom (a saját tagságommal, parancssorból):
+- **bekapcsolódom** a Terepbe. Ehhez az én őrjáratomnak előbb meg kell kapnia a Terep kártyáját a szülő cseréjével, ez egy-két perc;
+- **a tartalom:** egy gondolat, rá 8 általános javaslat, és mindegyiket megszavazom. Üres kosarat a program nem pótol (④d1), ezért
+  kell tartalom. Hogy egy általános egyezmény melyik kosárba esik, az véletlen. Nyolccal kb. 1% az esély, hogy az egyik kosár üres
+  marad.
+
+Az utolsó szavazat után egy perccel a 8 javaslat lezárul, és az én őrjáratom magától kiadja a tömör alakjukat. A kosaraik tartói (a
+laptop és a telefon is) a cserével megkapják. A próba-futásban ezt írta: „8 új tömör alak kiadva · 8 elfogadott általános egyezmény”.
+
+### 4. A meghívó a telefonnak — a menüből
+
+A 7600-as lapon:
+1. ☰ → **„🌐 A tér — a koinoim”** → a Terep kártyáján a **„Belépek”** gomb (a lap a Terepbe vált);
+2. ☰ → **„✉️ Meghívóim”** → új meghívó: a meghívott neve `Csaba telefonja`, és a nyilatkozat;
+3. a 📋 gomb kimásolja a sort. Ezt kell a telefonra vinni, pl. e-mailben magadnak. A meghívó egy hónapig érvényes, egyszer
+   használható.
+
+⚠️ A meghívó a futó őrjárat portját viszi (7373). Ezért csak az 1. lépés után adj meghívót.
+
+## A telefonon (Termux) — még ugyanazon a wifin, mint a laptop
+
+A belépés ugyanazon a wifin a legbiztosabb: a meghívóban a laptop helyi címe is benne van. A mobilnetre a 8. lépésben váltunk.
+
+### 5. A frissítés
+
+A Termuxba ez az egy sor (ugyanaz, mint a [telepítési leírásban](telepites_telefon.md)):
+
+```sh
+yes | pkg upgrade && pkg install -y nodejs git procps && { if [ -d ~/koino ]; then git -C ~/koino fetch --depth 1 origin main && git -C ~/koino reset --hard FETCH_HEAD || echo ⚠ a program most nem frissült — a meglévő indul; else git clone --depth 1 https://github.com/Biszt/koino.git ~/koino; fi; } && sh ~/koino/termux/telepit.sh
+```
+
+Ez:
+- a programot a GitHub legújabbjára frissíti. Ez a telefon frissítése, a tereppel együtt;
+- leállítja a telefonon futó régi koinót;
+- a megszokott koinódat indítja, és megnyitja a lapját.
+
+### 6. A belépés — a menüből
+
+A telefon lapján:
+1. ☰ → **„🌐 A tér — a koinoim”** → **„🔗 Csatlakozás egy koinohoz…”**;
+2. beilleszted a meghívót (a teljes sor is jó, a lap kiveszi belőle);
+3. becenévnek: `terep`;
+4. „Csatlakozom”.
+
+Amit látsz: a lap a Terepbe lép, és kiírja, hogy ennek a koinónak még nem fut őrjárata (egy paranccsal). ⚠️ Azt a parancsot ne
+futtasd, helyette jön a 7. lépés.
+
+### 7. A terep-koino indítása
+
+A Termuxban Ctrl+C (ez leállítja a megszokott koinót), aztán:
+
+```sh
+KOINO_AZONOSITO=terep koino
+```
+
+Amit látsz, egy-két percen belül:
+- a telefonon: „✅ bent vagyok a koinoban — a meghívóm befogadott (tag lettem)”;
+- a laptop őrjárat-ablakában: „[…] meghívtam: Csaba telefonja (…) — a meghívómmal lépett be”.
+
+### 8. A műszerek, aztán a wifi ki
+
+**A telefonon**, egy másik Termux-ablakban (balról behúzva → NEW SESSION):
+
+```sh
+KOINO_AZONOSITO=terep koino terep be
+```
+
+**A laptopon**, egy új PowerShell-ablakban. Az első sor kikeresi a Terep teljes nevét, a második bekapcsolja:
+
+```powershell
+$env:KOINO_ADAT = "$HOME\koino-adat-kezikonyv-proba"; cd C:\koino; $env:KOINO_AZONOSITO = [regex]::Match(((node koino.js ter) -join "`n"), 'Terep.*?\[([A-Za-z0-9_-]{43})\]').Groups[1].Value; $env:KOINO_AZONOSITO
+```
+
+```powershell
 node koino.js terep be
 ```
 
-Amit látsz:
-- egy új kulcs: ez a laptop próba-azonossága a terep-koinoban;
-- „A koino létrejött: Terep (ZÁRT …)”, a szabályai között `koinonPeldany=1`;
-- „✓ a terep műszerei BEKAPCSOLVA”.
+Amit látsz: mindkét helyen „✓ a terep műszerei BEKAPCSOLVA”. Ha az első sor üreset ír, a `node koino.js ter` listájában keresd meg a
+Terep sorát, és a szögletes zárójelben álló nevet tedd be kézzel: `$env:KOINO_AZONOSITO = '<a név>'`.
 
-A létrehozó a születéssel már tag (van horgonya), a `belep` nem kell. ⚠️ Minden parancs előtt kiírja, hogy „A CSERE-KULCSOD még a
-gépen van”. Ennél a próba-azonosságnál ezzel nem kell foglalkozni.
-
-### 4. A tartalom: 8 általános egyezmény
-
-Üres kosarat a program nem pótol (④d1), ezért a koinonba tartalom kell. Ez a blokk írja:
-- egy gondolatot;
-- rá egy perces döntési időt (érték javaslat);
-- 8 általános javaslatot, és mindegyiket megszavazza.
-
-Egyben bemásolható:
+Ugyanebben a laptop-ablakban nézd meg a kosarakat:
 
 ```powershell
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
-$g = [regex]::Match(((node koino.js gondolat "A terep" "a terep próba-gondolata") -join "`n"), 'Létrejött: (\S+)').Groups[1].Value
-node koino.js ertek $g 51 0 60 60
-$j = foreach ($i in 1..8) { [regex]::Match(((node koino.js altalanos "Terep álláspont $i" $g) -join "`n"), 'beadva: (\S+)').Groups[1].Value }
-foreach ($x in $j) { node koino.js szavaz $x tamogat }
-```
-
-**Két perc múlva:**
-
-```powershell
-node koino.js koinon
-```
-
-Amit látsz: „8 új tömör alak kiadva · 8 elfogadott általános egyezmény”, alatta nyolc sor („📜 tömör alak: 1 érvényes”). Ha 0-t ír,
-még nem zárultak le: a döntési idő az utolsó szavazattól számít, egy perc múlva próbáld újra. Hogy egy általános egyezmény melyik
-kosárba esik, az véletlen (fele-fele). Nyolccal kb. 1% az esély, hogy az egyik kosár üres marad.
-
-### 5. A koino indítása — ez az ablak ettől kezdve foglalt
-
-```powershell
-.\windows\koino.cmd
-```
-
-Amit látsz:
-- „✓ A felület fut: http://127.0.0.1:7601/?kulcs=…”, és megnyílik a terep-koino lapja;
-- „✓ Az őrjárat fut (7377-es kapu, 1 percenként)”.
-
-Leállítás: Ctrl+C, vagy az ablak bezárása.
-
-### 6. A meghívó a telefonnak — egy második PowerShell-ablakban
-
-Előbb a 2. lépés sora, aztán:
-
-```powershell
-node koino.js meghivo "Csaba telefonja" kijelentem
-```
-
-Amit látsz:
-- „📱 Telefonon a Termuxba:” alatt egy hosszú sor. Ezt kell a telefonra vinni (pl. e-mailben magadnak); a végén a
-  `koino-meghivo:2:…` maga a meghívó (egy hónapig érvényes, egyszer használható).
-- „A címeid benne:” sorában a **7377**-es portnak kell állnia. Ha 7373 áll benne, és alatta „⚠️ Nem fut az őrjáratod”, akkor az
-  5. lépés ablaka nem fut. Indítsd el, és kérj új meghívót (a régit: `node koino.js meghivo visszavon <azonosító>`, a lista:
-  `node koino.js meghivok`).
-
-## A telefonon (Termux)
-
-### 7. A frissítés és a belépés — még ugyanazon a wifin, mint a laptop
-
-A belépés ugyanazon a wifin a legbiztosabb: a meghívóban a laptop helyi címe is benne van. A mobilnetre a 9. lépésben váltunk.
-
-Egy Termux-ablakban (új ablak: balról behúzva → NEW SESSION) előbb ezt:
-
-```sh
-export KOINO_ADAT=$HOME/koino-adat-terep KOINO_ORJARAT_PORT=7375 KOINO_FELULET_PORT=7501
-```
-
-utána **ugyanebbe az ablakba** a 6. lépés 📱 sorát (az egészet).
-
-Amit csinál:
-- a programot a GitHub legújabbjára frissíti (`~/koino`): ez a telefon frissítése, a tereppel együtt;
-- **leállítja a telefonon futó koinot**, mert az a régi kódot futtatja (a hét végén `koino`-val újraindíthatod);
-- a meghívóval csatlakozik a terep-koinohoz;
-- elindítja a felületet (7501) és az őrjáratot (7375), és a lap megnyílik.
-
-### 8. A műszerek a telefonon — egy másik Termux-ablakban
-
-```sh
-KOINO_ADAT=$HOME/koino-adat-terep koino terep be
-```
-
-Amit látsz: „✓ a terep műszerei BEKAPCSOLVA”. Az őrjárat fél percen belül írni kezd.
-
-### 9. A tagság, aztán a wifi ki
-
-A laptop őrjárata a következő cserénél magától meghívja a telefont. A laptop második ablakában:
-
-```powershell
-node koino.js meghivok
 node koino.js koinon kosarak
 ```
 
-Amit látsz, ha megvan:
-- a meghívónál „felhasznált → Csaba telefonja”;
-- „A KOSARAIM: … (a koinon 1. mélysége, 2 ismert tag, r = 1)”.
-
-A kettéválás után a laptop a saját kosara mellett a másik felet is tartja, „örökölt” szerepben (KO18 (C)). Hogy a telefon melyik
-kosárba esik, az véletlen.
+Amit látsz: „A KOSARAIM: … (a koinon 1. mélysége, 2 ismert tag, r = 1)”. ⚠️ Három tag mellett is 2-t ír (a próba-futás lelete, lent).
+A mélység ettől ugyanaz: 2 és 3 tag is 1. mélység, két kosár. Hogy a telefon melyik kosárba esik, az véletlen.
 
 **Ezután kapcsold ki a telefonon a wifit**: a hét ettől számít, és mobilneten megy. Otthon is maradjon kikapcsolva. Az első nap végén
 érdemes a telefon beállításaiban megnézni, mennyi mobiladatot visz a Termux.
 
 ## A héten
 
-- **A laptopon** újraindítás vagy az ablak bezárása után egy sor indítja újra:
-
-  ```powershell
-  $env:KOINO_ADAT = "$HOME\koino-adat-terep"; $env:KOINO_ORJARAT_PORT = '7377'; $env:KOINO_FELULET_PORT = '7601'; cd $HOME\koino-terep; .\windows\koino.cmd
-  ```
-
+- **A laptopon** újraindítás után az 1. lépés három sora (a három ablak).
 - **A telefonon**, ha újraindult, vagy a Termux leállt:
 
   ```sh
-  KOINO_ADAT=$HOME/koino-adat-terep KOINO_ORJARAT_PORT=7375 KOINO_FELULET_PORT=7501 koino
+  KOINO_AZONOSITO=terep koino
   ```
 
-- ⚠️ **A telefonon a héten ne indítsd el a megszokott koinodat** (a sima `koino`-t). Amikor leállítod, az ébren tartást
+- ⚠️ **A telefonon a héten ne indítsd el a megszokott koinódat** (a sima `koino`-t). Amikor leállítod, az ébren tartást
   (termux-wake-lock) a terep-koinótól is elveszi, és alvás közben a telefon lelassítaná.
 - **Bármikor megnézheted, gyűlik-e:**
-  - a laptopon a 2. lépés sora után: `node koino.js terep`;
-  - a telefonon: `KOINO_ADAT=$HOME/koino-adat-terep koino terep`.
+  - a laptopon a 8. lépés első sora után: `node koino.js terep`;
+  - a telefonon: `KOINO_AZONOSITO=terep koino terep`.
 
-  A „fent-szakaszok” és „a kosaraim számlálásai” számának nőnie kell; a számlálás az őrjárat 20 percenkénti címjegyzék-körében jön.
+  A „fent-szakaszok” és „a kosaraim számlálásai” számának nőnie kell. A számlálás az őrjárat 20 percenkénti címjegyzék-körében jön.
 
 ## A hét végén
 
-### 10. A kivitel
+### 9. A kivitel
 
-A laptopon (a 2. lépés sora után):
+A laptopon (a 8. lépés első sora után):
 
 ```powershell
 node koino.js terep kivisz $HOME\terep-laptop.json
@@ -200,7 +224,7 @@ node koino.js terep kivisz $HOME\terep-laptop.json
 A telefonon:
 
 ```sh
-KOINO_ADAT=$HOME/koino-adat-terep koino terep kivisz $HOME/terep-telefon.json
+KOINO_AZONOSITO=terep koino terep kivisz $HOME/terep-telefon.json
 ```
 
 A telefon fájlját át kell hozni a laptopra. A Termuxból a Letöltések mappán át a legegyszerűbb:
@@ -210,7 +234,7 @@ A telefon fájlját át kell hozni a laptopra. A Termuxból a Letöltések mapp�
 
 A fájlban nyers IP-cím nincs, csak lenyomat.
 
-### 11. Az elemzés (⑤c)
+### 10. Az elemzés (⑤c)
 
 A két fájlt tedd a laptopon a saját mappádba (`$HOME`), és szólj Claude-nak. Az elemzés:
 
@@ -225,7 +249,28 @@ Ebből lesz egy új mérés a `meres/eredmenyek.md`-ben. Benne:
 
 Ha kell, ebből új KO-kérdés lesz.
 
-### 12. A leállítás
+### 11. A leállítás
 
-Ctrl+C mindkét készüléken. A telefonon a megszokott koinod újra: `koino`. A terep mappáit (laptop: `koino-terep`,
-`koino-adat-terep`; telefon: `~/koino-adat-terep`) az elemzés után együtt döntjük el, hogy törölhetők-e.
+A műszerek kikapcsolása: a laptopon (a 8. lépés első sora után) `node koino.js terep ki`, a telefonon
+`KOINO_AZONOSITO=terep koino terep ki`. A telefonon Ctrl+C, aztán a megszokott koinód újra: `koino`. A Terep a fejlesztési koino
+családjában marad; hogy kell-e még, az elemzés után együtt döntjük el.
+
+## A próba-futás (2026-11-28)
+
+Egy próba-mappában, három álkészülékkel (a laptop, az én tagságom és a telefon; mindegyik külön adat-mappával és porttal, DHT nélkül,
+a valódi folyamatokhoz nem nyúlva). A menü lépéseit a lap kapu-útvonalain (amiket a menü hív):
+- a „🧬 Új koino-verzió” űrlap kiindulása a szülő szabályait adja, benne „A koinon őrzői darabonként” = 20. A születés 1-gyel és
+  60/60 mp-cel ment, és a futó őrjárat felvette;
+- a bekapcsolódásom rendben („a szülő vágáskori tagja”);
+- a térben a Terepre váltva a „Meghívóim” a Terep meghívóját adta ki, a futó őrjárat portjával;
+- a telefon a lapján a meghívóval és a `terep` becenévvel csatlakozott. A lap kimondta, hogy az őrjárata még nem fut. Az elindított
+  őrjárat egy percen belül tag lett („a család közös koinoi is: …”);
+- a 8 általános egyezmény lezárult. ⛔ A tömör alak nem jött ki (a fenti hiba). A javítás után „8 új tömör alak kiadva”, és a
+  laptop és a telefon is ellenőrizte a kosara 6 tömör alakját;
+- a műszerek mindkét álkészüléken gyűjtöttek, a kivitel és az elemzés rendben.
+
+⏸️ **Lelet, nyitva (a ⑤c-hez):** a bekapcsolódó tag a többi készüléken az ÁTMENETI tárba kerül (a horgonya csak kísérőként jön), a
+koinon mélységének tagszáma viszont csak a fő tárat számolja. Ezért a laptop és a telefon nem számol engem, én pedig nem számolom a
+telefont: mindenki 2 tagot lát a 3-ból. Ez alulbecslés, a ③c szerint a biztonságos irány (sekélyebb mélység, nagyobb kosár). A
+terepen a mélységet nem változtatja (2 és 3 tag is 1. mélység). Egy nagy koinoban viszont a bekapcsolódással született gyermekek
+tagszámát erősen alábecsülhetné — ezt a ⑤c-ben megnézzük.

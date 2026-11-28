@@ -672,6 +672,28 @@ taggal a mélység 0 volna, egyetlen kosárral. A belépés még a közös wifin
 (az `ertek … 60 60` küszöbbel), és a `koinon` 8 tömör alakot ad ki; a meghívó az őrjárat portját csak akkor viszi, ha az őrjárat fut
 (különben a 7373-at).
 
+⭐⭐ **A ⑤b lépései ÁTÍRVA (2026-11-28 — Csaba: „a fejlesztési, koinot, nem tudjuk mutáltatni?” → „Igen, így”): a terep a
+FEJLESZTÉSI KOINO GYERMEKE, a menükből** ([`terep_koinon.md`](terep_koinon.md)). Egy születés szabályai utólag nem változnak — a
+mutáció a koino-verzió: a „🧬 Új koino-verzió (gyermek)…” űrlapján „A koinon őrzői darabonként” 20 → 1 és a döntési idő 60/60 mp; a
+futó családi őrjárat újraindítás nélkül felveszi (`csaladUjKoinoi`), és a koinont, a műszereket is viszi benne (a házimunka a család
+minden példányán — `orjaratHazimunkaja`, `terepTarolo(KOINO)`). A laptopon semmi új nem indul (a fejlesztési koino 7373/7600 és az én
+tagságom 7375 — ⚠️ de a három folyamat 11-23-i, a ③f előtti kóddal fut: egyszer újra kell indítani). A tagok: Csaba (a létrehozó), én
+(bekapcsolódás — vágáskori tag vagyok), a telefon (a „✉️ Meghívóim” a térben a Terepre váltva — a kapu az aktív koino példányával
+dolgozik, FL1; a telefon a lapján a „🔗 Csatlakozás egy koinohoz…” ablakban, `terep` becenévvel, a héten `KOINO_AZONOSITO=terep koino`
+— a megszokott koinoja pihen, egy indító fut). Ami nem menü: az általános javaslat (a lapon nincs útja — én írom), a `terep be/kivisz`.
+⭐ **A teljes út egy próba-mappában lefuttatva** (három álkészülék, DHT nélkül; a menü lépései a kapu útvonalain, amiket a menü hív):
+az űrlap kiindulásában a `koinonPeldany` 20; a születés, a bekapcsolódás, a gyermek meghívója (a futó őrjárat portjával), a telefon
+csatlakozása és tagsága, a 8 általános egyezmény, a tömör alakok (a laptop és a telefon a kosara 6-ját ellenőrizte), a műszerek, a
+kivitel és az elemzés rendben. ⛔ **Lelet, javítva:** a tömör alak KIADÓJA a saját csomagját (és a tárban lévőt), meg a `koinon`
+parancs a számlálását a program alap-küszöbeivel ellenőrizte (1 mp – 7 nap) — a tartó (`koinonOsszegzesekFelvetele`) már a születés
+küszöbeivel. Egy koino, aminek a születése más döntési időt adott, így SOHA nem adott ki tömör alakot („egy rész: üres naplóhoz nem
+alapérték”); az első változat próba-futásában azért nem jött elő, mert ott érték javaslat adta a döntési időt (nem üres napló). Most
+mind a négy hely EGY forrásból (`koinonEllenorzesKuszobei`); próba a `parancssorProba.js`-ben (a születés döntési idejével, érték
+javaslat nélkül), két rontással. ⏸️ **Lelet, nyitva (a ⑤c-hez):** a bekapcsolódó tag horgonya a többi készüléken az ÁTMENETI tárba
+kerül (kísérőként jön), a mélység tagszáma (`koinonMelysegem`) csak a fő tárat számolja — a próba-futásban mindenki 2 tagot látott a
+3-ból. Alulbecslés (a ③c szerint a biztonságos irány); a terepen a mélységet nem változtatja (2 és 3 tag is 1. mélység), de egy nagy,
+bekapcsolódással született gyermek tagszámát erősen alábecsülhetné.
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -907,3 +929,10 @@ taggal a mélység 0 volna, egyetlen kosárral. A belépés még a közös wifin
   adat-mappa és portok mindkét készüléken, a laptopon külön letöltött program, a telefon külön tagként, a belépés a közös wifin, utána
   mobilnet). A laptopos rész egy próba-mappában lefuttatva (a létrehozó a születéssel tag; a 8 általános egyezmény és a tömör alakjaik
   rendben; a meghívó portja csak futó őrjárattal jó). ⏭️ ⑤b — Csaba futtatja, egy hétig.
+- **2026-11-28** — ✅ **Csaba: „a fejlesztési, koinot, nem tudjuk mutáltatni?” → „Igen, így”** — a ⑤b lépései átírva
+  ([`terep_koinon.md`](terep_koinon.md) — a 14. szakasz vége): a terep a fejlesztési koino gyermeke, a menükből (a „🧬 Új
+  koino-verzió” űrlapján 1 őrző és 60/60 mp; a meghívó a térben; a telefon a lapján csatlakozik, `terep` becenévvel). A teljes út egy
+  próba-mappában lefuttatva, három álkészülékkel. ⛔ Lelet, javítva: a tömör alak kiadója és a `koinon` számlálása nem a születés
+  küszöbeivel ellenőrzött — egy saját döntési idővel született koino soha nem adott ki tömör alakot (`koinonEllenorzesKuszobei` — egy
+  forrás; új parancssori próba, két rontással). ⏸️ Lelet, nyitva: a bekapcsolódó tag a többieknél az átmeneti tárban — a mélység
+  tagszáma nem számolja (a ⑤c-hez). ⏭️ ⑤b — Csaba futtatja, egy hétig.

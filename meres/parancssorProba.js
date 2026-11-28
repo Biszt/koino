@@ -333,6 +333,33 @@ proba('⭐⭐ D130 ③b: az elfogadott általános egyezmény tömör alakját a
   }
 });
 
+// ⭐⭐ D130 (③b), D118/2: ha a döntési időt a koino SZÜLETÉSE adja (nem egy érték javaslat a gondolaton), a lezárás a születés
+// alap-küszöbeivel számol — a tömör alak ellenőrzésének is azokkal kell. ⛔ A lelet (2026-11-28, a ⑤b próba-futása: a menüből
+// született terep-gyermek, 60 mp-es döntési idővel): a kiadó a program alapértékével ellenőrizte a saját csomagját („egy rész: üres
+// naplóhoz nem alapérték”), és soha nem adott ki tömör alakot. Rontás: (a) a kiadó nem adja át a küszöböket → 0 kiadva → bukik;
+// (b) a `koinon` számlálása nem adja át → a kiadott is „még nincs tömör alak” → bukik.
+proba('⭐⭐ D130 ③b: a születés döntési idejével (érték javaslat nélkül) is kiadja a tömör alakot, és a `koinon` érvényesnek számolja (D118/2 — a koino alap-küszöbei)', async () => {
+  const hely = await ujKeszulek();
+  try {
+    await fut(hely, 'koino', 'Koinon-születés', 'minimumDontesiIdo=2', 'maximumDontesiIdo=2');
+    const gondolat = azonosito(await fut(hely, 'gondolat', 'A HELY'), 'Létrejött:');
+    if (!gondolat) return false;
+    const javaslat = azonosito(await fut(hely, 'altalanos', 'A KÖZÖS ÁLLÁSPONT', gondolat), 'Általános javaslat beadva:');
+    if (!javaslat) return false;
+    await fut(hely, 'szavaz', javaslat, 'tamogat');
+    await varj(3000);                                    // a lezárás (a születés döntési ideje 2 mp)
+    const kimenet = await fut(hely, 'koinon');
+    const r = {
+      kiadva: /1 új tömör alak kiadva/.test(kimenet) && /1 elfogadott általános egyezmény/.test(kimenet),
+      ervenyes: /tömör alak: 1 érvényes/.test(kimenet)
+    };
+    if (!Object.values(r).every(Boolean)) process.stdout.write('  koinon (születés) — ami bukott: ' + JSON.stringify({ r, kimenet }).slice(0, 900) + '\n');
+    return Object.values(r).every(Boolean);
+  } finally {
+    await rm(hely, { recursive: true, force: true });
+  }
+});
+
 // ⭐⭐ D130 (③c — KO2 (A), KO6 (A)): a koinon DARABJA a valódi programban — egy SZIGORÚ (b) vendég, akinek az egyezmény szeletében
 // nincs pontja (a szeletet nem is tartja), a cserében a koinon-darabján át megkapja a döntés tömör alakját és az állásfoglalást;
 // a `vallalas` kimondja (a mélység az ismert tagokból — kis koinoban 0: egy darab), és a tömörítés után is megvan (a darabom
