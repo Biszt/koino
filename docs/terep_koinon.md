@@ -87,7 +87,7 @@ A 7600-as lapon a fő menüben (☰) a **„🧬 Új koino-verzió (gyermek)…�
 - **A gyermek neve:** `Terep`;
 - **Leírás:** nem kötelező (pl. „a koinon terepe — D130 ⑤b”);
 - **Tudatpont a kártyára:** maradhat, ami áll benne;
-- **nyílt:** ne jelöld be;
+- **nyílt:** le van tiltva, mert a szülő zárt (a D131 óta minden koino zárt — a jelölő a terep után eltűnik);
 - **A szabályai:**
   - „A koinon őrzői darabonként”: **1** (20 helyett);
   - „Legrövidebb döntési idő (mp)”: **60**;

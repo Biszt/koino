@@ -2789,6 +2789,9 @@ tér** alakot használja.)*
 > **A KIVÉTEL — Csaba:** *„ez alól az az eset lehet kivétel, ha egy koino szétválik, mert
 > mondjuk nem mindenki fogadott el egy verziófrissítést."*
 >
+> ⛔ **Csaba (2026-11-28): „ez már egy elavúlt elképzelés, amikor még szavazásossan képzeltem el, a koino fejlődését.”** A D127 óta
+> a koino-verzió nem szétválás (a két koino párhuzamos) — a kivétel új alakja nyitott kérdés (a D131 vége, a terep után).
+>
 > **A kivétel alakja:** **születéskor örökölhet, utána soha.** A leszármazó koino a születése
 > pillanatában **pillanatképet** kap a szülő tanúsításaiból; ettől kezdve a két háló külön él
 > és széttart. A gyár-rést ez nem nyitja vissza: a gyárnak *folyamatos* kivitel kellene, egy
@@ -4609,7 +4612,8 @@ van, tehát aki egyszer látott egy eseményt, bármelyik tag készülékéről 
    közbeékelődő elolvashatja, eseményt hamisítani nem tud. **A személyhez kötés az E-vel jön** a zárt
    koinoknál: a tag a személyes kulcsával aláírja a kézfogást.
 3. **A kézi út fájlja nyílt marad** (te adod oda, akinek akarod); a jelszavas fájlt az E-vel együtt nézzük.
-4. **Az új koino alapból ZÁRT** — a nyílthoz ki kell mondani (`koino "név" nyilt`).
+4. **Az új koino alapból ZÁRT** — a nyílthoz ki kell mondani (`koino "név" nyilt`). ⛔ **D131 (2026-11-28): minden koino zárt —
+   a nyílt lehetőség megszűnik** (Csaba: „hadjuk el a nyitottat”; a megépítés a ⑤b terep után).
 5. **A mező nélküli (régi) koino zártnak számít** (a biztonságosabb).
 6. **A létrehozáskor dől el, nem változtatható**; ha egyszer kell, az egy közösségi döntés a koinoról
    (külön téma).
@@ -6092,7 +6096,7 @@ költözik.
    kivétele (*„születéskor örökölhet, utána soha”*). ⚠️ A tanúsításokat (a D25 nyitott kérdését) az „elfogadom mind”
    szerint igennek vettük.
 4. **A vágáskor nyitott szerkesztési és általános javaslatok a költözőkkel folytatódnak** (az új szabályokkal).
-5. **A zártság öröklődik:** zárt szülőnek csak zárt gyermeke lehet.
+5. **A zártság öröklődik:** zárt szülőnek csak zárt gyermeke lehet. ⛔ A D131 óta tárgytalan: minden koino zárt.
 6. **A költözés két esemény:** kiköltözés a szülőben (a saját azonosság-szeletemben — a szülő ebből tudja meg, hogy
    született gyermeke; itt lesz a pénz kivezetése, D66/6) és beköltözés az újban (egy aláírás: a láncom a vágásig, a hozott
    kiosztás, a tagsági csomag).
@@ -6725,6 +6729,44 @@ megszületnek, akkor azok kapnak, 1 tudatpontot a koinon-tól is, ezáltal bizto
 
 **Az építés előtt mérni** (`koinon_atvizsgalas.md` 4.): a tömör alak mérete, a készülékszám becslése és a darabok tartóinak eloszlása,
 a fenntartó kör terhe — a 95. mérés.
+
+### D131. MINDEN KOINO ZÁRT: „HADJUK EL A NYITOTTAT” (2026-11-28)
+
+*Amiből jött: a ⑤b terep lépéseinek átbeszélése (a „🧬 Új koino-verzió” űrlapjának „nyílt” jelölője). Csaba: „van nyílt és zárt koino
+verzió? … nem emlékszem, hogy én akartam volna, olyan koino-t, amibe bárki belenézhet, úgy is, hogy nem hívták meg semmilyen
+koino-ba. meg nem is látom értelmét?” — A D89 (ki olvashatja egy koino tartalmát) a zártat tette alapértelmezéssé, a nyíltat
+kimondható lehetőségként hagyta (addig minden koino nyitott volt — az adatkezelés átnézése ezt a rést találta); Csaba saját szavai a
+nyílt koinóról a dokumentumokban nincsenek: a lehetőség a javaslatcsomag része volt. Egyetlen valódi haszna az átláthatóság lett
+volna (kívülálló is olvashatja egy közösség döntéseit); az ára: egy második kapu-út, ami már külön hibákat hozott (a meghívás nyílt
+koinoban — D121 MH7; a kérelmek és a keret nyílt koinoban), és a laptop valódi koinoi közül egy sem nyílt (2026-11-28: a
+„Kézikönyv-próba” és a „Terep — két készülék” is zárt születésű) — a nyílt utat a próbák használják.*
+
+**A döntés** (Csaba, 2026-11-28: *„hadjuk el a nyitottat.”*):
+1. **Minden koino zárt:** a tartalmát a készülék csak tagnak adja ki (a D89/2 és a D93/3 kapuja mindig áll). A nyílt koino
+   lehetősége megszűnik: a `koino "<név>" nyilt` szó, a koino-verzió űrlapjának „nyílt” jelölője, és a kapu nyílt útja.
+2. **A D118/5 (a zártság öröklődik) ezzel tárgytalan:** a gyermek is zárt, választás nélkül.
+3. ⏸️ **A régi, nyílt születésű koinok** (a laptopon nincs ilyen; a telefoné nem nézve): a zártság csak azt dönti el, kinek adja ki
+   a készülék a tartalmat — a megépítéskor meg kell nézni, hogy egy `zart: false` születést a program zártként kezelhet-e (a D89/5 a
+   mező nélküli régit is zártnak veszi).
+4. ⏭️ **A megépítés a ⑤b terep UTÁN** (a héten a program áll — a laptop a `C:\koino`-ból futtatja a terepet): a `koino.js`
+   (a `nyilt` szó, a kapu nyílt útja), a lap (`koinoVerzio.js` jelölője), a próbák (amelyek nyílt koinóval dolgoznak — a zártra írva
+   át, vagy a nyílt útra szóló próba törölve), a leírások.
+
+⭐ **Ugyanebből a beszélgetésből — nyitva, a terep után átvizsgálással** (Csaba döntése kell):
+- **A D25 kivétele elavult** (D25 — a belépő tér, a koinok családfája: „születéskor örökölhet, utána soha”). Csaba: *„ez már egy
+  elavúlt elképzelés, amikor még szavazásossan képzeltem el, a koino fejlődését.”* A D127 (a bekapcsolódás: a két koino párhuzamos)
+  óta a koino-verzió nem szétválás. A kérdés: a szülő **későbbi** tagjai (a gyermek születése után felvettek) meghívó nélkül
+  bekapcsolódhassanak-e (Claude ajánlása: igen, hacsak a gyermek születése ezt kifejezetten nem tiltja — pl. szigorúbb felvétel);
+  ehhez a gyermeknek a születése után is el kell fogadnia a szülő tagsági bizonyítékait.
+- **A későn bekapcsolódó pontjai** (Csaba: *„az elágazást, e-emberek belépésekkor kéne kezelni, e-emberenként”*): ma a születés
+  előtti utolsó eseményéig hozza (a lánc-pont). Claude ajánlása: a születés előtti entitásokra a pontokat a BELÉPÉS pillanatának
+  állapotában hozza; a születés utáni szavazat ne jöjjön (a gyermek közben lezárhatta a döntést — egy utólagos szavazat egy kész
+  egyezményt írna át), és a születés utáni entitás se (a története a szülő döntéseiből áll, a szerzője a gyermekben nem tag lehet —
+  Csaba észrevétele: a szerkesztő neve).
+- ⏸️ **Nem nézve:** egy születés előtti entitásnál a szerző neve (a profilja) megjelenik-e a gyermekben, ha ő maga nem kapcsolódott be.
+- **A független új koino a lapon** (Csaba: *„ahoz nem is kell tudatpont, meg semmi, csak elindít egy újat, amibe azt hív meg, akit
+  akar”*): ma csak parancs (`koino "<név>"`); egy „🌱 Új koino (független)…” menüpont kellene — a kérdése a saját őrjárat (egy
+  független családé külön).
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
