@@ -708,6 +708,19 @@ időből, amikor a telefon más hálózaton van — a fent-szakasz a külső cí
 készülék helyben is megtalálja egymást — a NAT-on át nem mérjük). ⚠️ Élesben NEM tesztelt: a koinon sok tartóval, több hálózaton, NAT
 mögötti tartókkal — a modellek (95–99. mérés) és a próbák szerint működik, a valóságban nem láttuk.
 
+⭐ **A ⑤b közbeni lelet (2026-11-29, a terep első órája): a DHT-ZAJ a látott számban.** A Terep első számlálásai „2 tartó látszik a
+DHT-n, a cél 2”-t mondtak — egy laptopon két taggal, ahol a saját címet a számlálás kihagyja (`cimjegyzek.js` `koinonLatottCimek` —
+helyesen). A számlálás-naplók lenyomatait a gép ismert címeivel (a nyilvános IPv4, a helyi címek, a három IPv6) és az adat-mappák 375
+címével összevetve egyik sem egyezett; a két kosár témáját közvetlenül lekérdezve (egy csak olvasó segédszkript a valódi DHT-n) mindkét
+témát **3 cím** hirdette: a laptop nyilvános címe kétszer (két porton — a közös wifin a laptop és a telefon, ill. a laptop két tagja), és
+**egy IDEGEN cím**, más tartományból. A laptop számlálás-naplójában 7 perc alatt **5 különböző** idegen lenyomat jelent meg — egy valódi
+tartó címe nem változna körönként. A „2 tartó” tehát valójában a számláló + egy zaj-cím. ⚠️ Ez a KO17 (A) ráhagyása (1,25 — a DHT
+KÉSÉSE) mellett egy MÁSIK túlszámolás: a **DHT zaja** (nem a mi készülékünk hirdetése, hanem amit egy DHT-gép a témára visszaad) — egy
+kis koinoban egyetlen zaj-cím elnyomhatja a pótlást (mint a ④d2 hamis hirdetője, szándék nélkül). Az IPv6 nem oka: a DHT-kliens csak
+IPv4 (`dht.js` — a `nodes6` későbbi munka). A ⑤c a terep-fájlokból méri (az elemzés „idegen címek” sora). ⏭️ Lehetséges út (a ⑤c után —
+KO-kérdés): a látott címet csak akkor számolni, ha tartóként már felelt (a ④d3 közvetlen kopogása kérdez), vagy a kopogtatás „a DHT
+zaja” jegyzéke (a 3 kör óta néma címek 6 órás tiltása — az őrjárat már vezeti) a számlálásból is kihagyja a zaj-címeket.
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -963,3 +976,8 @@ mögötti tartókkal — a modellek (95–99. mérés) és a próbák szerint m�
   ✅ javítva (2026-11-29, a `C:\koino`-ban — a terep másolatát nem érinti): a `.cmd` és a `.bat` a `SZOVEGES` közé (a `KODNAK_VALO` a 91.
   mérés óta tudta — a két lista egyetlen eltérése); próba a `koinoVerzioProba.js`-ben (a windowsos CRLF-es kiírás ugyanazt a nevet
   adja), egy rontással; a mag nem változott (a `kodCsomag.js` nem része).
+- **2026-11-29** (éjjel) — ⭐ **a DHT-zaj lelete** (a 14. szakasz vége): a Terep kosarainak témáin a saját címünk mellett körönként
+  más IDEGEN cím jelenik meg, és tartónak számít („2 tartó látszik” = a számláló + egy zaj-cím) — a KO17 ráhagyása mellett egy másik
+  túlszámolás; a ⑤c méri, utána KO-kérdés. ✅ Két kis javítás a `C:\koino`-ban (a terep másolatát nem érinti): a kód-csomag `.cmd`
+  sorvége, a meghívó csonka és láthatatlan jellel megtört alakja. ⭐ Új átvizsgálás: [`koino_verzio_atvizsgalas.md`](koino_verzio_atvizsgalas.md)
+  (KV1–KV7 — a bekapcsolódás, a független új koino, a programváltozat; benne a tagszám-lelet: KV3).
