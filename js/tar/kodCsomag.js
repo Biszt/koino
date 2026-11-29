@@ -42,7 +42,10 @@ export const KOD_FAJL_KORLAT = 4096;
 const UT_KORLAT = 512;
 
 // A szöveges fájlok (a sorvég ezekben normálódik) — a többi bájtra pontosan marad.
-const SZOVEGES = /\.(m?js|cjs|md|css|html?|json|txt|svg|sh|ps1|ya?ml)$/i;
+// ⛔ A ⑤b terep lelete (2026-11-29): a `.cmd` (`windows/koino.cmd`) kimaradt — egy friss windowsos `git clone` (a Windows alapja, a
+// `core.autocrlf=true`) CRLF-fel írta ki, és ugyanaz a változat MÁS nevet kapott, mint a telefonon és az LF-es munkakönyvtárban (a
+// `KODNAK_VALO` a 91. mérés óta tudja, a `SZOVEGES` nem — a két lista egyetlen eltérése). Egy próba őrzi (`koinoVerzioProba.js`).
+const SZOVEGES = /\.(m?js|cjs|md|css|html?|json|txt|svg|sh|ps1|cmd|bat|ya?ml)$/i;
 // A bejárásnál (git nélkül) a program fájljai.
 // ⛔ A 91. mérés lelete (2026-11-07, D123 ④ — PR5): a telepítők (`termux/*.sh`, `windows/*.ps1`, `windows/koino.cmd`) eddig
 // kimaradtak — a git nélküli mappa (a Windowsos telepítés a GitHub zip-jéből, és egy kártyából összerakott program) így ugyanarra a

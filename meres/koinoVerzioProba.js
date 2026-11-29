@@ -174,6 +174,46 @@ proba('⛔ a 91. mérés lelete: a GIT NÉLKÜLI másolat (mint a zip-ből, vagy
     }
   });
 
+// ⛔ A ⑤b terep lelete (2026-11-29): egy friss windowsos `git clone` (a `core.autocrlf=true` — a Windows alapja) a szöveges fájlokat
+// CRLF-fel írja ki; a `windows/koino.cmd` sorvége nem normálódott, és ugyanaz a változat más nevet kapott (a laptop rögzített másolata).
+// A próba a követett fájlokat egy `.git` nélküli mappába másolja, a NUL bájt nélküli (szöveges) fájlokat CRLF-fel — mint a windowsos
+// kiírás —, és a nevet a git-munkakönyvtáréval veti össze. Rontás: a `.cmd` a szövegesekből kimarad → más név → bukik.
+proba('⛔ a ⑤b terep lelete: a WINDOWSOS (CRLF) kiírás ugyanazt a kód-nevet számolja, mint az LF-es munkakönyvtár — a `.cmd` is normálódik',
+  async () => {
+    const { execFileSync } = await import('node:child_process');
+    let utak;
+    try {
+      utak = execFileSync('git', ['ls-files', '-z'], { cwd: PROGRAM, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString().split('\0').filter(Boolean);
+    } catch { utak = []; }
+    if (!utak.length) { process.stdout.write('    (nincs git — kihagyva)\n'); return true; }
+    const hely = await mkdtemp(join(tmpdir(), 'koino-crlf-'));
+    try {
+      let crlf = 0;
+      for (const ut of utak) {
+        const cel = join(hely, ...ut.split('/'));
+        await mkdir(dirname(cel), { recursive: true });
+        let nyers;
+        try { nyers = await readFile(join(PROGRAM, ut)); } catch { continue; }
+        if (!nyers.includes(0)) {
+          const sz = nyers.toString('latin1').replace(/\r?\n/g, '\r\n');
+          if (sz.length !== nyers.length) crlf++;
+          nyers = Buffer.from(sz, 'latin1');
+        }
+        await writeFile(cel, nyers);
+      }
+      const git = await kodCsomagKeszitese(PROGRAM);
+      const windowsos = await kodCsomagKeszitese(hely);
+      const mas = git.jegyzek.fajlok.filter((f) => !windowsos.jegyzek.fajlok.some((g) => g[0] === f[0] && g[1] === f[1])).map((f) => f[0]);
+      const ok = crlf > 0 && windowsos.hivatkozas.lenyomat === git.hivatkozas.lenyomat && !mas.length
+        && windowsos.jegyzek.fajlok.some((f) => f[0] === 'windows/koino.cmd');
+      if (!ok) process.stderr.write('    (más: ' + mas.join(', ') + ' | CRLF-es fájl: ' + crlf + ')\n');
+      return ok;
+    } finally {
+      await rm(hely, { recursive: true, force: true });
+    }
+  });
+
 // ===================================
 // 2. A KOINO-VERZIÓ A KAPUN
 // ===================================

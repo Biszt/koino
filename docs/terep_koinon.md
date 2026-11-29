@@ -229,8 +229,8 @@ A mélység ettől ugyanaz: 2 és 3 tag is 1. mélység, két kosár. Hogy a tel
 
   ⛔ *A másolat lelete:* egy friss windowsos `git clone` (a Windows alapbeállítása, `core.autocrlf=true`) a `windows/koino.cmd`-t CRLF
   sorvéggel írta ki, és a program neve más lett (`wwy88-1X8KZI…`) — a kód-csomag a sorvéget csak a szöveges típusoknál egyenlíti ki
-  (`kodCsomag.js` `SZOVEGES`), a `.cmd` nincs köztük. A másolat ezért `core.autocrlf=false`-szal, LF sorvéggel van kiírva. ⏸️ A javítás a
-  terep után.
+  (`kodCsomag.js` `SZOVEGES`), a `.cmd` nincs köztük. A másolat ezért `core.autocrlf=false`-szal, LF sorvéggel van kiírva. ✅ Javítva a
+  `C:\koino`-ban (2026-11-29: a `.cmd` és a `.bat` a szövegesek közé, próbával) — a terep rögzített másolatát nem érinti.
 - **A telefonon**, ha újraindult, vagy a Termux leállt:
 
   ```sh

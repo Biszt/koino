@@ -957,4 +957,6 @@ mögötti tartókkal — a modellek (95–99. mérés) és a próbák szerint m�
 - **2026-11-29** — a laptop három folyamata (01:50 óta) egy RÖGZÍTETT MÁSOLATBÓL fut (`C:\Users\Csabika\koino-terep`, `dc51a00`, ugyanaz a
   program, mint a telefoné), hogy a `C:\koino`-ban a héten fejleszthessünk (Csaba: „Igen, tedd át”). ⛔ Lelet: egy friss windowsos klón
   (`core.autocrlf=true`) a `windows/koino.cmd`-t CRLF-fel írta ki → más programnév — a kód-csomag `SZOVEGES` mintájában nincs `.cmd`;
-  ⏸️ a javítás a terep után (a `.cmd`/`.bat` a szövegesek közé, vagy a tárban egy `.gitattributes` — ez nem része a programnak).
+  ✅ javítva (2026-11-29, a `C:\koino`-ban — a terep másolatát nem érinti): a `.cmd` és a `.bat` a `SZOVEGES` közé (a `KODNAK_VALO` a 91.
+  mérés óta tudta — a két lista egyetlen eltérése); próba a `koinoVerzioProba.js`-ben (a windowsos CRLF-es kiírás ugyanazt a nevet
+  adja), egy rontással; a mag nem változott (a `kodCsomag.js` nem része).
