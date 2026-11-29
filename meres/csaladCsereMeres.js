@@ -60,7 +60,7 @@ async function csaladMerese(k) {
   const b = await mkdtemp(join(tmpdir(), 'koino-csalad-b-'));
   let figyelo = null;
   try {
-    await fut(a, ['koino', 'Mérés szülő', 'nyilt']);
+    await fut(a, ['koino', 'Mérés szülő']);   // ⛔ D131: minden koino zárt (B lent tag lesz)
     const P = await koinoNeve(a);
     // B taggá a szülőben (a belépése A-hoz, a meghívás vissza)
     await fut(b, ['csatlakoz', P]);

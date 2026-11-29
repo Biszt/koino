@@ -84,6 +84,22 @@ Terepben is (a laptop és a telefon „2 ismert tag”-ot mond). A meghívott ta
 
 *Claude ajánlása: (B)* — a ④ pótlása az egyenetlen kosarakat úgyis kiegyenlíti; előbb mérni, mennyit számít (a „mérj, ne saccolj”).
 
+⚠️ **Kiegészítés (2026-11-29 hajnal, a D131 megépítéséből):** ugyanez az ok a KAPUNÁL is előjön. Egy `alapitok`-ban
+felsorolt alapító belépése (`Belepes`) a harmadik félnél az átmeneti tárba kerül (a harmadik fél az alapító azonosság-szeletét nem
+tartja), a kapu tagság-ítélete (`tarsKapuja`) pedig a fő tárat nézi — így a harmadik fél az alapítót nem engedi be tagként (a D82
+csere-próbájában mérve, a D131-ben, amikor minden koino zárt). A MEGHÍVOTT tagnál ez nem látszott: a ④c1 próbájában a vendég (Q)
+bejutott a tartóhoz (P), akinél a belépése csak az átmeneti tárban volt — vélhetően a tagsági csomagjával (D95/2, a `KELL` → `TAGSAG`
+kör), de ez nincs kibontva. Az alapítónál ez az út nincs meg — a kódból (`muveletek.js` `tagsagiCsomagKiadasa`): a 0. szintű tag
+nem ad ki csomagot („alapító — a láncom maga a koino létrehozása”). Ez a LÉTREHOZÓRA igaz (az ő eseménye a születés, azt mindenki
+tartja), a felsorolt TÁRS-alapítóra nem: az ő horgonya a `Belepes`-e, és ha az a harmadik félnél nincs a fő tárban, nincs mivel
+bizonyítania (a bekapcsolódónál ugyanezt a D118 (④a) már pótolta: ő a `Bekapcsolodas`-át mutatja fel — `sajatTagsagiCsomagja`).
+- *Mit okoz ma:* **semmit — a hézag rejtett.** A mai program sehol nem ad meg társ-alapítót (a `koino` parancs és a lap a születést
+  üres `alapitok` listával írja — `koino.js` `koinoLetrehozasa(…, undefined, …)`; a gyermekbe bekapcsolódással lehet belépni), csak a
+  próbák. Ha egyszer lesz társ-alapítás, a harmadik fél egy valódi társ-alapítót idegennek látna (a zárt koino korlátozott útja), amíg
+  a belépése nem kerül a fő tárába.
+- *A javítás alakja, ha kell:* a bekapcsolódó mintájára a társ-alapító a `Belepes`-ét mutatja fel (a kapu a születés `alapitok`
+  listájával ellenőrzi). ⏸️ Most nem építettem meg (a mai programban nincs út hozzá) — Csaba döntése, kell-e előre.
+
 ## 3. A független új koino a lapon
 
 **Ma (a kódból):** független új koinot (új családot, múlt nélkül) csak a parancs indít (`node koino.js koino "<név>"`); a lapon csak a

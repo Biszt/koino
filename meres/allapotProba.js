@@ -320,14 +320,16 @@ async function zartKoino(beallitas) {
   return { tar, k, e, allapot: allapotSzamitasa(await koinoEsemenyei(tar, 'zart-proba')) };
 }
 
-proba('⭐⭐ D89/2: a koino alapból ZÁRT, a nyílt kimondható, és a mező nélküli régi koino is zárt', async () => {
+// ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): MINDEN KOINO ZÁRT — a művelet a `zart: false` kérésre is zártat hoz létre.
+// Rontás: a művelet a régi `zart: beallitas.zart !== false` → a kért nyílt születik → bukik.
+proba('⭐⭐ D89/2, ⛔ D131: a koino ZÁRT — a művelet a „nyílt” kérésre is zártat hoz létre, és a mező nélküli régi koino is zárt', async () => {
   const alap = await zartKoino();
-  const nyilt = await zartKoino({ zart: false });
+  const kert = await zartKoino({ zart: false });
   // A régi alak: a KoinoLetrehozas `zart` nélkül (kézzel aláírva, ahogy a D89 előtti program írta).
   const regi = await ujEember(KOINO);
   const regiKoino = await regi.tesz('KoinoLetrehozas', { nev: 'Régi', leiras: null, alapitok: [] });
   return alap.e.adat.zart === true && alap.allapot.koino.zart === true
-    && nyilt.e.adat.zart === false && nyilt.allapot.koino.zart === false
+    && kert.e.adat.zart === true && kert.allapot.koino.zart === true
     && allapotSzamitasa([regiKoino]).koino.zart === true;
 });
 

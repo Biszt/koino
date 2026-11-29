@@ -63,11 +63,45 @@ const KOINO_JS = new URL('../koino.js', import.meta.url).pathname.replace(/^\/([
  * ⚠️ A KIMENETET adja vissza, nem az állapotot — ez a lényeg: azt mérjük, amit egy ember
  * LÁT, nem azt, amit a modul tud.
  */
-function fut(hely, ...ervek) {
+// ===== ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): MINDEN KOINO ZÁRT — a TAGOSÍTÓ JELZŐ =====
+//
+// A próbák egy része eddig NYÍLT koinot hozott létre (`koino "…" nyilt`), hogy a második készülék tagság nélkül cserélhessen. A D131
+// óta nyílt koino nincs: ezek a próbák a `TAGOSITO` jelzőt adják át a `koino` (`koinoverzio`) parancs mellé — a parancs maga zárt
+// koinot hoz létre (a jelzőt a `fut` kiszűri), a gazda pedig megjegyződik: aki a koinojához CSATLAKOZIK (a `csatlakoz <név>` után —
+// a `fut` maga), vagy vele, ill. egy másik taggal `csereKor`-t fut, az a VALÓDI úton lesz tag (belép, a belépése fájlon át a gazdához, a
+// gazda meghívja, a meghívás vissza — mint a `taggaTesziKeszulek`). Nem kerülőút: a tagság a program saját útján születik; csak a próba
+// nem írja ki minden alkalommal.
+const TAGOSITO = '<tagosito: a gazda vendégei valódi meghívással taggá válnak — D131>';
+const tagositoGazdak = new Set();   // `hely|becenév`
+const tagositottak = new Set();     // `gazda|vendég|koino` — egyszer elég
+
+async function fut(hely, ...ervek) {
   // ⭐ AZ UTOLSÓ ÉRV LEHET KÖRNYEZET is (2026-09-20): a tábla-próbának meg kell mondani,
   // melyik (hamis) DHT-belépőt használja. *Nem új gépezet: egy objektum a lista végén.*
   const kornyezet = (ervek.length && typeof ervek[ervek.length - 1] === 'object')
     ? ervek.pop() : {};
+  if (ervek.includes(TAGOSITO)) {
+    ervek = ervek.filter((x) => x !== TAGOSITO);
+    const becenevErv = ervek.find((x) => typeof x === 'string' && x.startsWith('becenev='));
+    tagositoGazdak.add(hely + '|' + (becenevErv ? becenevErv.slice(8) : (kornyezet.KOINO_AZONOSITO ?? 'sajat')));
+  }
+  const kimenet = await futNyers(hely, ervek, kornyezet);
+  // ⛔ D131: aki egy tagosító gazda koinojáról most tud (a csatlakozás, a `behoz`, a csere után), az RÖGTÖN tag lesz — mielőtt saját
+  // eseményt írna. ⚠️ Mérve (a d131 első sora): ha a vendég előbb pontot tett, és csak utána lépett be, a belépése fájlon át nem ment át
+  // („a készülék tanúsítványa nem ismert — a lánc első eseménye hozza”): a tanúsítványt a lánc ELSŐ eseménye viszi, az pedig a pont volt.
+  if (tagositoGazdak.size) {
+    // a `csatlakoz <név> [becenev=…]` a megnevezett koinot (a saját becenevével) — a többi parancs a környezet koinoját
+    if (ervek[0] === 'csatlakoz' && typeof ervek[1] === 'string' && /^[A-Za-z0-9_-]{43}$/.test(ervek[1])) {
+      const becenevErv = ervek.find((x) => typeof x === 'string' && x.startsWith('becenev='));
+      await tagTesz(hely, ervek[1], becenevErv ? { ...kornyezet, KOINO_AZONOSITO: becenevErv.slice(8) } : kornyezet);
+    }
+    const K = await koinoNeve(hely, kornyezet.KOINO_AZONOSITO ?? 'sajat');
+    if (K) await tagTesz(hely, K, kornyezet);
+  }
+  return kimenet;
+}
+
+function futNyers(hely, ervek, kornyezet) {
   return new Promise((teljesul, elakad) => {
     execFile(
       process.execPath, [KOINO_JS, ...ervek],
@@ -186,6 +220,66 @@ async function csereKor(gazda, vendeg, port, kornyezet = {}) {
   const kv = await koinoNeve(vendeg, becenev);
   if (kg && !kv) await fut(vendeg, 'csatlakoz', kg, kornyezet);
   if (kv && !kg) await fut(gazda, 'csatlakoz', kv, kornyezet);
+  await tagositas(gazda, vendeg, port, kornyezet);
+  await nyersCsereKor(gazda, vendeg, port, kornyezet);
+}
+
+/**
+ * ⛔ D131: a csere két fele közül aki egy TAGOSÍTÓ gazda koinojában még nem tag, a valódi úton tag lesz (egyszer, koinonként): belép (a
+ * horgonyát a `belep` akkor is kiírja, ha már van), a belépése fájlon át a koino gazdájához jut, a gazda meghívja, és a meghívás vissza
+ * (mint a `taggaTesziKeszulek` — csak az azonosság-szelet: a próba szándéka, hogy ki mit tart, nem sérül, és nincs plusz hálózati kör).
+ * A gazdát a koino NEVE szerint keresi — két vendég egymás közti cseréjénél is (a gazda nem fél a cserében). A zárt kapu ettől adja ki a
+ * tartalmat (D93/3).
+ */
+async function tagositas(gazda, vendeg, port, kornyezet = {}) {
+  const becenev = kornyezet.KOINO_AZONOSITO ?? 'sajat';
+  for (const masik of [gazda, vendeg]) {
+    const K = await koinoNeve(masik, becenev);
+    if (K) await tagTesz(masik, K, kornyezet);
+  }
+}
+
+/**
+ * ⛔ D131: a `masik` készülék a K koinoban TAG lesz, ha K egy tagosító gazdáé (és ő maga nem az) — egyszer, a valódi úton. A `masik`
+ * környezete a hívóé (a becenevével), a gazdáé a gazda saját beceneve ehhez a koinohoz.
+ */
+async function tagTesz(masik, K, kornyezet = {}) {
+  const tulaj = await tagositoGazdaja(K);
+  if (!tulaj || tulaj.hely === masik) return;
+  const kulcs = tulaj.hely + '|' + masik + '|' + K;
+  if (tagositottak.has(kulcs)) return;
+  tagositottak.add(kulcs);
+  if (/✔ tag\b/.test(await futNyers(masik, ['tagsag'], kornyezet))) return;
+  const horgony = teljesAzonosito(await futNyers(masik, ['belep'], kornyezet));
+  if (!horgony) return;
+  const tkorny = { ...kornyezet, KOINO_AZONOSITO: tulaj.becenev };
+  const jel = K.slice(0, 8) + '-' + horgony.slice(0, 8);
+  const be = join(masik, 'tagositas-' + jel + '-belepes.jsonl');
+  const szuletes = join(tulaj.hely, 'tagositas-' + jel + '-szuletes.jsonl');
+  const vissza = join(tulaj.hely, 'tagositas-' + jel + '-meghivas.jsonl');
+  await futNyers(masik, ['kivisz', be, horgony], kornyezet);
+  await futNyers(tulaj.hely, ['behoz', be], tkorny);
+  await futNyers(tulaj.hely, ['meghiv', horgony], tkorny);
+  // ⚠️ Mérve: a vendég a meghívást csak a koino SZÜLETÉSÉVEL fogadja el — a gazda készülékének tanúsítványát a lánca első eseménye (a
+  // születés) hozza; aki csak a nevét ismeri (a csatlakozásból), a meghívást elveti, és egy harmadik félnek nem tudja igazolni magát.
+  await futNyers(tulaj.hely, ['kivisz', szuletes, K], tkorny);
+  await futNyers(masik, ['behoz', szuletes], kornyezet);
+  await futNyers(tulaj.hely, ['kivisz', vissza, horgony], tkorny);
+  await futNyers(masik, ['behoz', vissza], kornyezet);
+}
+
+/** A próba tagosító gazdája egy koinohoz (a neve szerint) — `{ hely, becenev }`, vagy null. */
+async function tagositoGazdaja(K) {
+  for (const x of tagositoGazdak) {
+    const i = x.lastIndexOf('|');
+    const hely = x.slice(0, i), becenev = x.slice(i + 1);
+    if ((await koinoNeve(hely, becenev)) === K) return { hely, becenev };
+  }
+  return null;
+}
+
+/** Egy nyers csere-kör (a csatlakozás és a tagosítás nélkül). */
+async function nyersCsereKor(gazda, vendeg, port, kornyezet = {}) {
   const figyelo = spawn(process.execPath, [KOINO_JS, 'figyel', String(port)], {
     env: { ...process.env, KOINO_ADAT: gazda, KOINO_NAPLO: '', ...kornyezet },
     stdio: 'ignore'
@@ -372,7 +466,7 @@ proba('⭐⭐ D130 ③c: a koinon DARABJA a cserében — a szigorú vendég az 
   try {
     // ⚠️ nyílt koino: a zártban a csatlakozott, de be nem lépett vendég nem tag — annak a koinon nem jár (a vonal kihagyja;
     // a `koinonDarabProba.js` méri).
-    await fut(a, 'koino', 'Koinon-darab', 'nyilt', alap);
+    await fut(a, 'koino', 'Koinon-darab', TAGOSITO, alap);
     const gondolat = azonosito(await fut(a, 'gondolat', 'A HELY', alap), 'Létrejött:');
     if (!gondolat) return false;
     await fut(a, 'ertek', gondolat, '51', '0', '2', '2', alap);
@@ -418,7 +512,7 @@ proba('⭐⭐ D130 ③d: a TARTÓ DÖNTÉSE — a szigorú vendég a kapott töm
   const b = await ujKeszulek();
   const alap = { KOINO_KISZOLGALAS: 'alap', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' };
   try {
-    await fut(a, 'koino', 'Koinon-döntés', 'nyilt', alap);
+    await fut(a, 'koino', 'Koinon-döntés', TAGOSITO, alap);
     const gondolat = azonosito(await fut(a, 'gondolat', 'A HELY', alap), 'Létrejött:');
     if (!gondolat) return false;
     await fut(a, 'ertek', gondolat, '51', '0', '2', '2', alap);
@@ -514,18 +608,27 @@ proba('⭐⭐ D85/2: a MÁSIK készülék parancssori szavazata SZÁMÍT — a `
     }
   });
 
-// ⭐ D89/2: a `koino` parancs alapból ZÁRT koinot hoz létre, a `nyilt` szóval nyíltat — és az állapot
-// fejléce kimondja. *(A betartatás az E-vel jön; itt a parancs és a mező.)*
-proba('⭐ D89/2: a `koino` parancs alapból ZÁRT, `nyilt` szóval NYÍLT koinot hoz létre — a fejléc kimondja',
+// ⭐ D89/2, ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): a `koino` parancs ZÁRT koinot hoz létre, és az állapot fejléce
+// kimondja; a `nyilt` szó (a `koino` és a `koinoverzio` parancsban) kimondott hibát ad, és koino nem születik. Rontás: (a) a `nyilt`
+// szó csendben elfogadva → születik koino, nincs hiba → bukik; (b) a születés a régi `zart: !nyilt` → a fejléc más → bukik.
+proba('⭐ D131: a `koino` parancs mindig ZÁRT koinot hoz létre — a `nyilt` szó kimondott hibát ad (a `koinoverzio`-ban is), és a fejléc „zárt”',
   async () => {
     const zart = await ujKeszulek();
     const nyilt = await ujKeszulek();
     try {
       await fut(zart, 'koino', 'Zárt koino', 'a leírása');
-      await fut(nyilt, 'koino', 'Nyílt koino', 'nyilt');
       const kepZart = await fut(zart, 'allapot');
-      const kepNyilt = await fut(nyilt, 'allapot');
-      return /\(zárt ·/.test(kepZart) && /\(nyílt ·/.test(kepNyilt);
+      const hiba = await fut(nyilt, 'koino', 'Nyílt koino', 'nyilt').catch((h) => String(h?.message ?? h));
+      const nincsKoino = !(await koinoNeve(nyilt));
+      const verzioHiba = await fut(zart, 'koinoverzio', 'Nyílt gyermek', 'nyilt').catch((h) => String(h?.message ?? h));
+      const r = {
+        zart: /\(zárt ·/.test(kepZart),
+        hiba: /D131: minden koino zárt/.test(hiba),
+        nincsKoino,
+        verzioHiba: /D131: minden koino zárt/.test(verzioHiba)
+      };
+      if (!Object.values(r).every(Boolean)) process.stdout.write('    (D131: ' + JSON.stringify({ r, hiba: hiba.slice(0, 200) }) + ')\n');
+      return Object.values(r).every(Boolean);
     } finally {
       await rm(zart, { recursive: true, force: true });
       await rm(nyilt, { recursive: true, force: true });
@@ -545,7 +648,7 @@ proba('⛔⛔ D118/2 (a lelet): a második születés a kézi úton sem veszi á
   async () => {
     const a = await ujKeszulek();
     try {
-      await fut(a, 'koino', 'Valódi koino', 'nyilt');
+      await fut(a, 'koino', 'Valódi koino', TAGOSITO);
       const K = await koinoNeve(a);
       if (!K) return false;
       const g = azonosito(await fut(a, 'gondolat', 'VALÓDI GONDOLAT'), 'Létrejött:');
@@ -578,7 +681,7 @@ proba('⭐ D118/2: a `csatlakoz <név>` után a csere hozza a koinot — és egy
     const a = await ujKeszulek();
     const b = await ujKeszulek();
     try {
-      await fut(a, 'koino', 'Csatlakozás-próba', 'nyilt');
+      await fut(a, 'koino', 'Csatlakozás-próba', TAGOSITO);
       const K = await koinoNeve(a);
       if (!K) return false;
       const g = azonosito(await fut(a, 'gondolat', 'A KÖZÖS GONDOLAT'), 'Létrejött:');
@@ -609,7 +712,7 @@ proba('⭐⭐ D118/2 (①b): a születés szabályai a parancssoron — 500-as k
     const b = await ujKeszulek();
     const c = await ujKeszulek();
     try {
-      const letrejott = await fut(a, 'koino', 'Szabály-próba', 'nyilt', 'tudatpontKeret=500', 'elfogadasiKuszob=66');
+      const letrejott = await fut(a, 'koino', 'Szabály-próba', TAGOSITO, 'tudatpontKeret=500', 'elfogadasiKuszob=66');
       const K = await koinoNeve(a);
       if (!K) return false;
       const g = azonosito(await fut(a, 'gondolat', 'KERET'), 'Létrejött:');
@@ -699,7 +802,7 @@ proba('⭐⭐ D118 (②a): a gyermek születése — a szülő szabályaival és
       await fut(n, 'behoz', join(a, 'szulo.jsonl'));
       const nemTag = await fut(n, 'koino', 'Nem tag gyermeke', 'szulo=sajat', { KOINO_AZONOSITO: 'gy2' })
         .catch((h) => String(h?.message ?? h));
-      const ok = /Zárt szülőnek csak zárt gyermeke/.test(nyiltHiba) && /A szülője: /.test(kiiras) && folytatja
+      const ok = /D131: minden koino zárt/.test(nyiltHiba) && /A szülője: /.test(kiiras) && folytatja
         && cSzul?.adat?.szulo === P && cSzul.adat.zart === true && cSzul.adat.szabalyok?.tudatpontKeret === 800
         && cSzul.adat.szabalyok?.alapKuszobok?.elfogadasiKuszob === 66 && cSzul.adat.szabalyok?.koinonPeldany === 7
         && bSzuletesei === [P, C].join() && (await koinoNeve(d)) === C && dSzuletesei === [P, C].join()
@@ -730,7 +833,7 @@ proba('⭐⭐ D119 (①a): a koino-verzió — a gyermek a szülőben egy kárty
     const mappak = async (hely) => (await readdir(hely, { withFileTypes: true })).filter((d) => d.isDirectory())
       .map((d) => d.name).sort().join();
     try {
-      await fut(a, 'koino', 'Verziók szülője', 'nyilt');
+      await fut(a, 'koino', 'Verziók szülője', TAGOSITO);
       const P = await koinoNeve(a);
       await taggaTesziKeszulek(a, b);
       await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
@@ -831,7 +934,7 @@ proba('⭐⭐ D123 (PR1, PR3): a koino születése a futó program MAGJÁT nevez
     };
     try {
       const vart = (await sajatMag(PROGRAM_GYOKER)).hivatkozas;
-      await fut(a, 'koino', 'Mag próba', 'nyilt');
+      await fut(a, 'koino', 'Mag próba', TAGOSITO);
       const P = await koinoNeve(a);
       const pSzul = (await lemez(a, P)).find((e) => e.azonosito === P);
       await fut(a, 'gondolat', 'Valami');
@@ -877,7 +980,7 @@ proba('⭐⭐ D119 (①b): a koino-verzió a LAPRÓL és a kódja a vonalon — 
     const lemez = async (hely, koino) => (await readFile(join(hely, koino, 'esemenyek.jsonl'), 'utf8').catch(() => ''))
       .split('\n').filter(Boolean).map((x) => JSON.parse(x));
     try {
-      await fut(a, 'koino', 'Lapos szülő', 'nyilt');
+      await fut(a, 'koino', 'Lapos szülő', TAGOSITO);
       const P = await koinoNeve(a);
       await taggaTesziKeszulek(a, b);
       fa = await feluletet(a, 7865);
@@ -963,7 +1066,7 @@ proba('⭐⭐ D119 (③): a családi csere — egy cserével a szülő és a gye
       .split('\n').filter(Boolean).map((x) => JSON.parse(x));
     const cimek = async (hely, koino) => new Set((await lemez(hely, koino)).map((e) => e.adat?.cim).filter(Boolean));
     try {
-      await fut(a, 'koino', 'Családi szülő', 'nyilt');
+      await fut(a, 'koino', 'Családi szülő', TAGOSITO);
       const P = await koinoNeve(a);
       await taggaTesziKeszulek(a, b);
       await fut(a, 'kivisz', join(a, 'p1.jsonl'));
@@ -1025,7 +1128,7 @@ proba('⭐⭐ D120: a törzs-határ — a nagy kép és a kártya kódja nem jö
       .split('\n').filter(Boolean).map((x) => JSON.parse(x));
     const bajtok = (n, x) => Buffer.alloc(n, x).toString('base64');
     try {
-      await fut(a, 'koino', 'Törzs-határ', 'nyilt');
+      await fut(a, 'koino', 'Törzs-határ', TAGOSITO);
       const P = await koinoNeve(a);
       await taggaTesziKeszulek(a, b);
       fa = await feluletet(a, 7875);
@@ -1096,7 +1199,7 @@ proba('⭐⭐ D119 (④): a kör a családra — a gyermek függő kérelmének 
     const futok = [];
     let naplo = '';
     try {
-      await fut(a, 'koino', 'Kör-szülő', 'nyilt');
+      await fut(a, 'koino', 'Kör-szülő', TAGOSITO);
       await fut(a, 'koinoverzio', 'Kör-gyermek', 'pont=10', 'becenev=gy');
       const C = await koinoNeve(a, 'gy');
       const GY = { KOINO_AZONOSITO: 'gy' };
@@ -1169,7 +1272,7 @@ proba('⭐⭐ D119 (④a): a D99 a családra — a társat kihagyom, ha a közö
     const naplo = { a: '', b: '' };
     const tiszta = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
     try {
-      await fut(a, 'koino', 'D99-szülő', 'nyilt');
+      await fut(a, 'koino', 'D99-szülő', TAGOSITO);
       await taggaTesziKeszulek(a, b);
       await fut(a, 'kivisz', join(a, 'p1.jsonl'));
       await fut(b, 'behoz', join(a, 'p1.jsonl'));
@@ -1231,10 +1334,10 @@ proba('⭐⭐ D119 (④a): a kiszolgálási keret a családban egy — a szülő
     const GY = { KOINO_AZONOSITO: 'gy' };
     let figyelo = null;
     try {
-      await fut(a, 'koino', 'Keret-szülő', 'nyilt');
+      await fut(a, 'koino', 'Keret-szülő', TAGOSITO);
       const P = await koinoNeve(a);
       await fut(a, 'gondolat', 'SZÜLŐ GONDOLAT');
-      await fut(a, 'koinoverzio', 'Keret-gyermek', 'nyilt', 'pont=10', 'becenev=gy');   // nyílt: a zárt kapu ne előzze meg a keretet
+      await fut(a, 'koinoverzio', 'Keret-gyermek', TAGOSITO, 'pont=10', 'becenev=gy');   // nyílt: a zárt kapu ne előzze meg a keretet
       const C = await koinoNeve(a, 'gy');
       await fut(a, 'gondolat', 'GYERMEK GONDOLAT', GY);
       await fut(a, 'kiszolgalas', 'keret', '95', '8');
@@ -1270,7 +1373,7 @@ proba('⭐⭐ D119 (④a): a kiszolgálási keret a családban egy — a szülő
 proba('⛔ D119 (⑤): a tábla-kulcs egy készüléken egy — több egyszerre induló folyamat sem hoz létre kettőt', async () => {
   const a = await ujKeszulek();
   try {
-    await fut(a, 'koino', 'Tábla-verseny', 'nyilt');
+    await fut(a, 'koino', 'Tábla-verseny', TAGOSITO);
     const kimenetek = await Promise.all([0, 1, 2, 3].map(() => fut(a, 'tabla', { KOINO_TABLA_KESLELTETES: '700' })));
     const nevek = kimenetek.map((k) => /a rekeszem neve: ([A-Za-z0-9_-]{12})/.exec(k)?.[1] ?? null);
     const fajl = JSON.parse(await readFile(join(a, 'tabla-kulcs.json'), 'utf8')).alairoNyilvanos?.slice(0, 12);
@@ -1300,9 +1403,9 @@ proba('⭐⭐ D119 (⑤): a független családok — a kötés a családé, és 
     const futok = [];
     let naplo = '';
     try {
-      await fut(a, 'koino', 'Független-P', 'nyilt');
+      await fut(a, 'koino', 'Független-P', TAGOSITO);
       const P = await koinoNeve(a);
-      await fut(a, 'koino', 'Független-Q', 'nyilt', Q);
+      await fut(a, 'koino', 'Független-Q', TAGOSITO, Q);
       const QN = await koinoNeve(a, 'q');
       await fut(b, 'csatlakoz', P);
       await fut(b, 'csatlakoz', QN, Q);
@@ -1440,10 +1543,10 @@ proba('⭐⭐ D119 (⑥): a lap — csatlakozás egy koinohoz és társ felvéte
     const futok = [];
     let fb = null;
     try {
-      await fut(a, 'koino', 'Lap-szülő', 'nyilt');
+      await fut(a, 'koino', 'Lap-szülő', TAGOSITO);
       const P = await koinoNeve(a);
       const g = azonosito(await fut(a, 'gondolat', 'A LAP HOZZA'), 'Létrejött:');
-      await fut(a, 'koinoverzio', 'Lap-gyermek', 'nyilt', 'pont=10', 'becenev=gy');
+      await fut(a, 'koinoverzio', 'Lap-gyermek', TAGOSITO, 'pont=10', 'becenev=gy');
       const C = await koinoNeve(a, 'gy');
       const gc = azonosito(await fut(a, 'gondolat', 'A GYERMEKBEN IS', { KOINO_AZONOSITO: 'gy' }), 'Létrejött:');
       futok.push(spawn(process.execPath, [KOINO_JS, 'figyel', String(PA)],
@@ -1457,6 +1560,8 @@ proba('⭐⭐ D119 (⑥): a lap — csatlakozás egy koinohoz és társ felvéte
       const cs = await fb.hiv('/api/csatlakozas', { method: 'POST', body: JSON.stringify({ koino: P, becenev: 'sajat' }) });
       const ter1 = await fb.hiv('/api/ter');
       const kP1 = (ter1.adat.kartyak ?? []).find((k) => k.azonosito === P) ?? null;
+      // ⛔ D131 (minden koino zárt): a lap csatlakozása után B a valódi úton tag lesz (a csatlakozás nem tagság)
+      await tagTesz(b, P, helyben);
       // (3) a társ a lapon
       const tf = await fb.hiv('/api/tarsak', { method: 'POST', body: JSON.stringify({ hoszt: '127.0.0.1', port: PA, nev: 'A' }) });
       const tl = await fb.hiv('/api/tarsak');
@@ -1478,6 +1583,8 @@ proba('⭐⭐ D119 (⑥): a lap — csatlakozás egy koinohoz és társ felvéte
       const kP3 = (ter3.adat.kartyak ?? []).find((k) => k.azonosito === P) ?? null;
       const gyK = (kP3?.gyermekek ?? []).find((x) => x.azonosito === C) ?? null;
       const csC = await fb.hiv('/api/csatlakozas', { method: 'POST', body: JSON.stringify({ koino: C }) });
+      // ⛔ D131: a gyermekben is tag lesz (a szülőbe a gyermek születése UTÁN lépett — bekapcsolódni nem tud, meghívás kell)
+      await tagTesz(b, C, { ...helyben, KOINO_AZONOSITO: C });
       let atjutottC = false;
       for (let i = 0; i < 60 && !atjutottC; i++) { await varj(500); atjutottC = await megvan(C, gc); }
       // (6) a levétel
@@ -1526,9 +1633,9 @@ proba('⭐⭐ FL1: a felület a belépett koinoban is teljesen dolgozik — a gy
     let fa = null;
     let fb = null;
     try {
-      await fut(a, 'koino', 'Fl1-szülő', 'nyilt');
+      await fut(a, 'koino', 'Fl1-szülő', TAGOSITO);
       const P = await koinoNeve(a);
-      await fut(a, 'koinoverzio', 'Fl1-gyermek', 'nyilt', 'pont=10', 'becenev=gy');
+      await fut(a, 'koinoverzio', 'Fl1-gyermek', TAGOSITO, 'pont=10', 'becenev=gy');
       const C = await koinoNeve(a, 'gy');
       // A gondolat és a gyereke A lapjáról, a C-ben (a parancssor nem ad szülőt)
       fa = await feluletet(a, FA, { KOINO_AZONOSITO: 'gy' });
@@ -1610,7 +1717,7 @@ proba('⭐⭐ a ⑦ lelete: az ÜTKÖZÉS két őrjárat között — mindkettő
     const naplo = { a: '', b: '' };
     const tiszta = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
     try {
-      await fut(a, 'koino', 'Ütközés', 'nyilt');
+      await fut(a, 'koino', 'Ütközés', TAGOSITO);
       await taggaTesziKeszulek(a, b);
       await fut(a, 'kivisz', join(a, 'p.jsonl'));
       await fut(b, 'behoz', join(a, 'p.jsonl'));
@@ -1661,7 +1768,7 @@ proba('⭐ a ⑦ lelete: a függő kérelem célja a KÖTÉS mostani címe — a
     const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' };
     let f = null;
     try {
-      await fut(a, 'koino', 'Kötés-cél', 'nyilt');
+      await fut(a, 'koino', 'Kötés-cél', TAGOSITO);
       await taggaTesziKeszulek(a, b);
       await fut(a, 'kivisz', join(a, 'p.jsonl'));
       await fut(b, 'behoz', join(a, 'p.jsonl'));
@@ -1812,7 +1919,7 @@ proba('⭐⭐ D122: a meghívó kulcs — nyílt koinoban is, egyszer használha
     };
     const tagE = async (hely) => /✔ tag/.test(await fut(hely, 'tagsag', helyben));
     try {
-      await fut(a, 'koino', 'Nyílt meghívó-próba', 'nyilt', helyben);
+      await fut(a, 'koino', 'Zárt meghívó-próba', helyben);
       inditas(a, PA);
       await varj(3000);
       const m1 = ((await fut(a, 'meghivo', 'Béla', 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
@@ -1877,7 +1984,7 @@ proba('⭐⭐ (Windowson) az indit.ps1 a meghívóval csatlakozik, elindítja a 
     let inditoB = null;
     let bKimenet = '';
     try {
-      await fut(a, 'koino', 'Windowsos indító-próba', 'nyilt', helyben);
+      await fut(a, 'koino', 'Windowsos indító-próba', helyben);
       orjaratA = spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', String(PA)],
         { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...helyben }, stdio: 'ignore' });
       await varj(3000);
@@ -2327,9 +2434,9 @@ proba('⭐⭐ D118 (②b): a szülő vágás előtti múltja a gyermek tárába 
     const b = await ujKeszulek();
     const G = { KOINO_AZONOSITO: 'gyermek' };
     try {
-      await fut(a, 'koino', 'Nyílt szülő', 'nyilt');
+      await fut(a, 'koino', 'Nyílt szülő', TAGOSITO);
       await fut(a, 'gondolat', 'ELOTTE');
-      await fut(a, 'koino', 'Nyílt gyermek', 'szulo=sajat', 'nyilt', G);
+      await fut(a, 'koino', 'Nyílt gyermek', 'szulo=sajat', TAGOSITO, G);
       const C = await koinoNeve(a, 'gyermek');
       if (!C) return false;
       await fut(a, 'gondolat', 'UTANA');
@@ -2363,7 +2470,7 @@ proba('⭐⭐ D118 (③): a gyermek képe — a létrehozó hozott pontja él, a
     const b = await ujKeszulek();
     const G = { KOINO_AZONOSITO: 'gyermek' };
     try {
-      await fut(a, 'koino', 'Két réteg', 'nyilt');
+      await fut(a, 'koino', 'Két réteg', TAGOSITO);
       await taggaTesziKeszulek(a, b);
       const x = azonosito(await fut(a, 'gondolat', 'XALAP'), 'Létrejött:');
       await fut(a, 'gondolat', 'WALAP');   // ⚠️ egy második hozott pont — enélkül a régi (csak gyermekbeli) szűrő is 150-et mondana
@@ -2371,7 +2478,7 @@ proba('⭐⭐ D118 (③): a gyermek képe — a létrehozó hozott pontja él, a
       await fut(b, 'kivisz', join(b, 'b.jsonl'), 'sajat');
       await fut(a, 'behoz', join(b, 'b.jsonl'));
       const szuloAllapot = await fut(a);
-      await fut(a, 'koino', 'Két réteg gyermeke', 'szulo=sajat', 'nyilt', G);
+      await fut(a, 'koino', 'Két réteg gyermeke', 'szulo=sajat', TAGOSITO, G);
       const C = await koinoNeve(a, 'gyermek');
       // ⭐ ④b: a létrehozó a születésével bekapcsolódik — a hozott múltja (az első kitöltés) azonnal a gyermekben
       const kozvetlenul = await fut(a, G);
@@ -2408,7 +2515,7 @@ proba('⭐⭐ D118 (④b), D127: a bekapcsolódás két készüléken — a szü
     const e = await ujKeszulek();
     const G = { KOINO_AZONOSITO: 'gyermek' };
     try {
-      await fut(a, 'koino', 'Bekapcsolódó szülő', 'nyilt');
+      await fut(a, 'koino', 'Bekapcsolódó szülő');   // ⛔ D131: zárt — a próba maga intézi a tagságot (B, E tag; C szándékosan nem)
       const P = await koinoNeve(a);
       await taggaTesziKeszulek(a, b);
       await taggaTesziKeszulek(a, e, 'e');                      // ⑤b: E a szülő tagja — nem bekapcsolódik
@@ -2425,7 +2532,7 @@ proba('⭐⭐ D118 (④b), D127: a bekapcsolódás két készüléken — a szü
       // C a szülőben belép (a vágás előtt), de senki nem hívja meg — nem tag
       await fut(c, 'behoz', join(a, 'szulo.jsonl'));
       await fut(c, 'belep');
-      await fut(a, 'koino', 'Bekapcsolódó gyermek', 'szulo=sajat', 'nyilt', G);
+      await fut(a, 'koino', 'Bekapcsolódó gyermek', 'szulo=sajat', G);
       const K = await koinoNeve(a, 'gyermek');
       await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
       await fut(b, 'behoz', join(a, 'gyermek.jsonl'), G);       // a becenév magától a gyermeké
@@ -2441,7 +2548,7 @@ proba('⭐⭐ D118 (④b), D127: a bekapcsolódás két készüléken — a szü
       await fut(e, 'belep', G);
       const eBekapcsolodas = await fut(e, 'bekapcsolodas', 'gyermek').catch((h) => String(h?.message ?? h));
       // a kisebb keretű gyermekbe (50) B hozott 100-a nem fér (A, a létrehozó, 50-et hoz — az még befér)
-      await fut(a, 'koino', 'Kicsi gyermek', 'szulo=sajat', 'nyilt', 'tudatpontKeret=50', { KOINO_AZONOSITO: 'kicsi' });
+      await fut(a, 'koino', 'Kicsi gyermek', 'szulo=sajat', 'tudatpontKeret=50', { KOINO_AZONOSITO: 'kicsi' });
       await fut(a, 'kivisz', join(a, 'kicsi.jsonl'), { KOINO_AZONOSITO: 'kicsi' });
       await fut(b, 'behoz', join(a, 'kicsi.jsonl'), { KOINO_AZONOSITO: 'kicsi' });
       const kicsi = await fut(b, 'bekapcsolodas', 'kicsi').catch((h) => String(h?.message ?? h));
@@ -2521,14 +2628,14 @@ proba('⭐⭐ D118 (⑥): a bekapcsolódás a LAPRÓL — az előnézet a gyerme
     const G = { KOINO_AZONOSITO: 'gyermek' };
     let f = null;
     try {
-      await fut(a, 'koino', 'Lap szülő', 'nyilt');
+      await fut(a, 'koino', 'Lap szülő');   // ⛔ D131: zárt — a próba maga intézi a tagságot (bekapcsolódás)
       const P = await koinoNeve(a);
       await taggaTesziKeszulek(a, b);
       await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
       await fut(b, 'behoz', join(a, 'szulo.jsonl'));
       const y = azonosito(await fut(b, 'gondolat', 'LAPROL'), 'Létrejött:');
       await fut(b, 'pont', y, '40');
-      await fut(a, 'koino', 'Lap gyermek', 'szulo=sajat', 'nyilt', G);
+      await fut(a, 'koino', 'Lap gyermek', 'szulo=sajat', G);
       const K = await koinoNeve(a, 'gyermek');
       await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
       await fut(b, 'behoz', join(a, 'gyermek.jsonl'), G);
@@ -2884,7 +2991,7 @@ proba('⭐⭐ D97: az „alap” készülék csak a VÁLLALT gondolat eseményei
       const b = await ujKeszulek();
       const kornyezet = { KOINO_KISZOLGALAS: mod };
       try {
-        await fut(a, 'koino', 'Szigorú', 'próba', 'nyilt');
+        await fut(a, 'koino', 'Szigorú', 'próba', TAGOSITO);
         const g = azonosito(await fut(a, 'gondolat', 'GE'), 'Létrejött:');
         const h = azonosito(await fut(a, 'gondolat', 'HA'), 'Létrejött:');
         const elso = await lemezen(a);
@@ -2926,7 +3033,7 @@ proba('⭐⭐ D95/2 a cserében: az „alap” B-nél C pontja számít — a ta
     const port = 7658;
     const kornyezet = { KOINO_KISZOLGALAS: 'alap' };
     try {
-      await fut(a, 'koino', 'Kísérő-csere', 'próba', 'nyilt');
+      await fut(a, 'koino', 'Kísérő-csere', 'próba', TAGOSITO);
       const g = azonosito(await fut(a, 'gondolat', 'GE'), 'Létrejött:');
       const elso = await lemezen(a);
       const gT = elso.find((e) => e.tipus === 'GondolatLetrehozas').azonosito;
@@ -2973,7 +3080,7 @@ proba('⭐⭐ D97/2: az őrjárat a vállalt szeletem TARTÓJÁT is felkeresi (a
     const kornyezet = { KOINO_KISZOLGALAS: 'alap' };
     let figyelo = null, orjarat = null;
     try {
-      await fut(a, 'koino', 'Raj-kör', 'próba', 'nyilt');
+      await fut(a, 'koino', 'Raj-kör', 'próba', TAGOSITO);
       const g = azonosito(await fut(a, 'gondolat', 'GE'), 'Létrejött:');
       const elso = await lemezen(a);
       const gT = elso.find((e) => e.tipus === 'GondolatLetrehozas').azonosito;
@@ -3023,7 +3130,7 @@ proba('⭐⭐ D98/1: a csere végén a társ alatt feljegyződik a tár állása
     const a = await ujKeszulek();
     const b = await ujKeszulek();
     try {
-      await fut(a, 'koino', 'Emlékezet', 'próba', 'nyilt');
+      await fut(a, 'koino', 'Emlékezet', 'próba', TAGOSITO);
       await fut(a, 'kivisz', join(a, 'mind.jsonl'));
       await fut(b, 'behoz', join(a, 'mind.jsonl'));
       await csereKor(a, b, 7961);
@@ -3068,7 +3175,7 @@ proba('⭐⭐ D99: a társ, akivel a fél körön belül már cseréltünk, és 
   const b = await ujKeszulek();
   const futok = [];
   try {
-    await fut(a, 'koino', 'D99', 'próba', 'nyilt');
+    await fut(a, 'koino', 'D99', 'próba', TAGOSITO);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'));
     await fut(b, 'behoz', join(a, 'mind.jsonl'));
     await fut(a, 'tars', '127.0.0.1', '7967', 'B');
@@ -3118,7 +3225,7 @@ proba('⛔ az „alap” készülék a csak születéséből ismert gondolatot i
   const b = await ujKeszulek();
   const alap = { KOINO_KISZOLGALAS: 'alap' };
   try {
-    await fut(a, 'koino', 'Vállalás', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Vállalás', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Csak a születése jön'), 'Létrejött:');
     await csereKor(a, b, 7965, alap);
     const olvas = async (m) => (await readFile(join(await koinoMappa(m), 'esemenyek.jsonl'), 'utf8')).split('\n').filter(Boolean)
@@ -3161,7 +3268,7 @@ proba('⛔ a hosszan futó vendég a cserében megkapott koino-születést azonn
   const vendeg = await ujKeszulek();
   let figyelo = null;
   try {
-    await fut(gazda, 'koino', 'Születés', 'próba', 'nyilt');
+    await fut(gazda, 'koino', 'Születés', 'próba');   // ⛔ D131: zárt — a nem tag vendég is megkapja a születést (ez a próba tárgya)
     await fut(vendeg, 'csatlakoz', await koinoNeve(gazda));   // ⭐ D118/2
     figyelo = spawn(process.execPath, [KOINO_JS, 'figyel', '7964'], {
       env: { ...process.env, KOINO_ADAT: vendeg, KOINO_NAPLO: '' }, stdio: 'ignore'
@@ -3202,7 +3309,10 @@ proba('⭐⭐ D98/2–4: a két ágú szerző eseményei egy harmadik készülé
     const h = await ujKeszulek();
     const alap = { KOINO_KISZOLGALAS: 'alap' };
     try {
-      await fut(a1, 'koino', 'Lánc', 'próba', 'nyilt');
+      await fut(a1, 'koino', 'Lánc', 'próba', TAGOSITO);
+      // ⛔ D131 (minden koino zárt): H előbb tag lesz — a meghívása így a KÖZÖS előtagba kerül (az elágazás előtt), és a két ág
+      // sorszámai nem tolódnak el
+      await fut(h, 'csatlakoz', await koinoNeve(a1));
       const g = azonosito(await fut(a1, 'gondolat', 'G'), 'Létrejött:');
       const g2 = azonosito(await fut(a1, 'gondolat', 'G2'), 'Létrejött:');
       await fut(a1, 'pont', g, '5');
@@ -3266,7 +3376,7 @@ proba('⭐⭐ D75/1: a visszavett vállalás a TÖMÖRÍTÉSSEL az átmeneti tá
     const b = await ujKeszulek();
     const kornyezet = { KOINO_KISZOLGALAS: 'alap' };
     try {
-      await fut(a, 'koino', 'Tömörítés', 'próba', 'nyilt');
+      await fut(a, 'koino', 'Tömörítés', 'próba', TAGOSITO);
       const g = azonosito(await fut(a, 'gondolat', 'GE'), 'Létrejött:');
       await fut(a, 'kivisz', join(a, 'mind.jsonl'));
       await fut(b, 'behoz', join(a, 'mind.jsonl'));
@@ -4288,14 +4398,11 @@ proba('⭐⭐ D93: a NEM TAG szavazata nem számít (és ezt kimondja) — a pro
 // tag: a koino születését megkapja, a gondolatot NEM — a gazda viszont megkapja a vendég belépését (az ő azonosság-
 // szelete jár neki), tehát meghívhatja. A meghívás utáni csere-körben a vendég mindent megkap (a gazda a tábla-kulcsáról
 // már ismeri: a személyét az első körben a kézfogásban bizonyította). A gazda ismert címeit is csak tagként kapja meg.
-// ⭐ Ellenpróba: NYÍLT koinoban a belépés nélküli
-// vendég is azonnal mindent megkap — tehát a zártság az, ami visszatart. Viselkedést mérünk: a vendég lemezét.
-proba('⭐⭐ D93/3: ZÁRT KOINO — a nem tag csak a születést kapja, a gazda az ő belépését; a meghívás után mindent (nyílt koinoban azonnal)',
+// (⛔ D131: a régi nyílt ellenpróba kimaradt — nyílt koino nincs.) Viselkedést mérünk: a vendég lemezét.
+proba('⭐⭐ D93/3: ZÁRT KOINO — a nem tag csak a születést kapja, a gazda az ő belépését; a meghívás után mindent',
   async () => {
     const gazda = await ujKeszulek();
     const vendeg = await ujKeszulek();
-    const nyGazda = await ujKeszulek();
-    const nyVendeg = await ujKeszulek();
     const lemezen = async (hely, szoveg) => (await readFile(join(await koinoMappa(hely), 'esemenyek.jsonl'), 'utf8').catch(() => ''))
       .includes(szoveg);
     try {
@@ -4322,19 +4429,15 @@ proba('⭐⭐ D93/3: ZÁRT KOINO — a nem tag csak a születést kapja, a gazda
       const utana = await lemezen(vendeg, 'TITKOS GONDOLAT');
       const cimUtana = await cimetKapott();
 
-      // Ellenpróba: nyílt koino, belépés nélküli vendég.
-      await fut(nyGazda, 'koino', 'Nyílt próba', 'nyilt');
-      await fut(nyGazda, 'gondolat', 'NYILT GONDOLAT');
-      await csereKor(nyGazda, nyVendeg, 7692);
-      const nyilt = await lemezen(nyVendeg, 'NYILT GONDOLAT');
-
-      const jo = { ...elotte, meghivva: !/Hiba|hiba/.test(meghivas), utana, cimUtana, nyilt };
+      // ⛔ D131 (minden koino zárt): a régi ellenpróba (egy NYÍLT koino belépés nélküli vendége mindent megkap) kimaradt — nyílt koino
+      // nincs. ⚠️ Próba nélkül: egy régi, `zart: false` születésű koino zárt kezelése (a kapu nyílt ága megszűnt).
+      const jo = { ...elotte, meghivva: !/Hiba|hiba/.test(meghivas), utana, cimUtana };
       const elvart = jo.szuletes && !jo.gondolat && jo.belepesAGazdanal && !jo.cimElotte && jo.meghivva && jo.utana
-        && jo.cimUtana && jo.nyilt;
+        && jo.cimUtana;
       if (!elvart) process.stdout.write('    (zárt koino: ' + JSON.stringify(jo) + ')\n');
       return elvart;
     } finally {
-      for (const h of [gazda, vendeg, nyGazda, nyVendeg]) await rm(h, { recursive: true, force: true });
+      for (const h of [gazda, vendeg]) await rm(h, { recursive: true, force: true });
     }
   });
 
@@ -4922,12 +5025,12 @@ proba('⭐⭐ AZ ELLENTMONDÁS A KÉZI ÚTON — az ép vád a másik készülé
 // (a vádolt azonosság-szeletébe), és az `ellenoriz` nem ismétli. Viselkedés: a lemez.
 
 /** Egy csaló koinoja a lemezen: alapítás, egy gondolat, egy pont — és egy hazug bemondás (D81). */
-async function csaloKoino(hely, beallitas = {}) {
+async function csaloKoino(hely, beallitas = {}, alapitok = undefined) {
   const tar = await esemenyTarNyitasa('sajat', hely);
   const kulcspar = await tesztKeszulek();
   const k = { koino: 'sajat', tar, darabTar: fajlBlobTarolo('sajat', hely), kulcspar,
     szerzo: kulcspar.azonossag };
-  await koinoLetrehozasa(k, 'Csalo koino', undefined, undefined, beallitas);
+  await koinoLetrehozasa(k, 'Csalo koino', undefined, alapitok, beallitas);
   const g = await gondolatLetrehozasa(k, { cim: 'Egy gondolat' });
   await tudatpontRendezese(k, g.azonosito, 30);
   const lanc = await sajatLancEsemenyei(tar, k.kulcspar.keszulek);
@@ -4970,8 +5073,23 @@ proba('⭐⭐ AZ ÉSZLELŐ A CSERE UTÁN — egy valódi `figyel` + `csere` kör
   const csalo = await ujKeszulek();
   const vevo = await ujKeszulek();
   try {
-    // ⭐ D93/3: NYÍLT koino — az észlelő a tárgy, nem a zárt koino kapuja (a vevő nem tag).
-    await csaloKoino(csalo, { zart: false });
+    // ⛔ D131 (minden koino zárt): a csaló koinója zárt, a vevő ALAPÍTÓ (a születés megnevezi, a belépése erre hivatkozik — a
+    // tagság alapesete): az első kör a születést hozza (azt a nem tag is megkapja), a második a csaló eseményeit — az észlelő a tárgy.
+    // a vevő szerző-azonosítója (az azonossága — D128): a kulcsfájl születéséből, esemény nélkül (a lánca első eseménye így a
+    // belépése marad — az hozza a készülék tanúsítványát)
+    await fut(vevo, 'tagsag');   // a vevő kulcsa létrejön
+    const { azonossagNeve } = await import('../js/kulcs/azonossag.js');
+    const vevoAz = await azonossagNeve(JSON.parse(await readFile(join(vevo, 'kulcs.json'), 'utf8')).szuletes);
+    const { lanc } = await csaloKoino(csalo, {}, [vevoAz]);
+    const szuletesAz = lanc.find((e) => e.tipus === 'KoinoLetrehozas').azonosito;
+    const horgony = teljesAzonosito(await fut(vevo, 'belep', szuletesAz));
+    // ⚠️ Mérve: a cserében jött belépés a csalónál csak az ÁTMENETI tárba kerül (a vevő azonosság-szeletét nem tartja), a kapu
+    // tagság-ítélete pedig a fő tárat nézi; a társ-alapító (0. szint) csomagot sem ad ki — az alapító vevő így nem bizonyít (a mai
+    // program társ-alapítót nem ad meg: rejtett hézag). A belépése ezért fájlon át megy (a fő tárba), mint a
+    // `taggaTesziKeszulek`-ben. (A lelet: `koino_verzio_atvizsgalas.md` KV3.)
+    await fut(vevo, 'kivisz', join(vevo, 'be.jsonl'), horgony);
+    await fut(csalo, 'behoz', join(vevo, 'be.jsonl'));
+    await csereKor(csalo, vevo, 7981);
     await csereKor(csalo, vevo, 7981);
     const nala = await ellentmondasokALemezen(vevo);
     return nala.length === 1 && nala[0].adat.fajta === 'bemondas';
@@ -5103,7 +5221,7 @@ proba('⭐⭐ D100: a lap hierarchikus paklija elkéri, ami hiányzik — az őr
     return valasz.json();
   };
   try {
-    await fut(a, 'koino', 'Ház', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Ház', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'A háztető'), 'Létrejött:');
     // A háztetőnek egy gyereke is van (A felületéről — a parancssor nem ad szülőt): B lapja ezt csak a kérelem után látja
     // (a szigorú (b) alatt a csere csak a legfelső szintű születéseket hozza — a gyökér darabjában).
@@ -5173,7 +5291,7 @@ proba('⭐ (Csaba, 2026-11-20) a RÉSZLETES ADATOK a nem tartott gondolatnál: m
   const futok = [];
   let kulcs = null;
   try {
-    await fut(a, 'koino', 'Részletek', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Részletek', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Kis tető'), 'Létrejött:');   // ⚠️ rövid szavak: a segéd 8 betűt keres
     await fut(a, 'ertek', g, '77', '0', '3', '3');
     await fut(b, 'csatlakoz', await koinoNeve(a));
@@ -5246,7 +5364,7 @@ proba('⭐⭐ D130 (③e, ③f): a KÉZIKÖNYV A DARABOKBAN — a születés r =
   const ketDarab = { KOINO_KISZOLGALAS: 'alap' };
   const futok = [];
   try {
-    await fut(a, 'koino', 'Darabos kézikönyv', 'próba', 'nyilt', 'koinonPeldany=1');
+    await fut(a, 'koino', 'Darabos kézikönyv', 'próba', TAGOSITO, 'koinonPeldany=1');
     // amíg A csak magát ismeri (egy tag < 2r): egy darab — az egész koinon
     const egyDarabV = await fut(a, 'vallalas', { KOINO_KISZOLGALAS: 'alap' });
     await fut(b, 'csatlakoz', await koinoNeve(a));
@@ -5332,7 +5450,7 @@ proba('⭐⭐ D130 (④a): a koinon kosara a DHT-n — két ismert tag fölött 
   const halo = await hamisHalozat(12);
   const dht = { KOINO_DHT_BELEPOK: halo.belepo(0), KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
   try {
-    await fut(a, 'koino', 'Kosár a DHT-n', 'próba', 'nyilt', 'koinonPeldany=1');
+    await fut(a, 'koino', 'Kosár a DHT-n', 'próba', TAGOSITO, 'koinonPeldany=1');
     const K = await koinoNeve(a);
     // egy darab (A csak magát ismeri): nincs mit hirdetni
     const egyV = await fut(a, 'vallalas', dht);
@@ -5409,7 +5527,7 @@ proba('⭐⭐ D130 (④b): a kosár látott tartói — címenként egyszer, a s
   };
   const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
   try {
-    await fut(a, 'koino', 'Kosár tartói', 'próba', 'nyilt', 'koinonPeldany=1');
+    await fut(a, 'koino', 'Kosár tartói', 'próba', TAGOSITO, 'koinonPeldany=1');
     const K = await koinoNeve(a);
     for (const t of tagok) {
       await fut(t, 'csatlakoz', K);
@@ -5459,7 +5577,7 @@ proba('⭐⭐ D130 (④b): a kosár látott tartói — címenként egyszer, a s
   }
 });
 
-// ⭐⭐ D130 (④c1): A SEGÍTŐ KOSÁR a valódi programban. Egy r = 1-es nyílt koinoban két tag (P, Q) az 1. mélységen MÁS-MÁS saját kosarat
+// ⭐⭐ D130 (④c1): A SEGÍTŐ KOSÁR a valódi programban. Egy r = 1-es (D131: zárt) koinoban két tag (P, Q) az 1. mélységen MÁS-MÁS saját kosarat
 // tart (a próba addig keres új készüléket, amíg ilyeneket nem talál); mind szigorú („alap”). ⚠️ A SORREND a próba lényege: előbb
 // mindenki megismeri egymást (A ↔ P, P ↔ Q — ekkor még nincs koinon-esemény), és az egyezmény csak UTÁNA születik. Különben a vendég
 // az első cseréjén még csak magát ismeri (0. mélység — az egész koinon az övé), és mindent felvesz (mérve: a szerep előtt is megvolt).
@@ -5480,7 +5598,7 @@ proba('⭐⭐ D130 (④c1): a SEGÍTŐ kosár a valódi programban — a `koinon
   const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
   const sor = (s) => (tiszta(s).match(/a koinon darabja:[^\n]*/) ?? [''])[0];
   try {
-    await fut(a, 'koino', 'Segítő kosár', 'nyilt', 'koinonPeldany=1', alap);
+    await fut(a, 'koino', 'Segítő kosár', TAGOSITO, 'koinonPeldany=1', alap);
     const K = await koinoNeve(a);
     // két készülék, más-más saját kosárral az 1. mélységen
     const sajatja = new Map();
@@ -5503,6 +5621,18 @@ proba('⭐⭐ D130 (④c1): a SEGÍTŐ kosár a valódi programban — a `koinon
     await csereKor(a, p, 7499, alap);
     await csereKor(a, p, 7499, alap);
     await csereKor(p, q, 7499, alap);
+    // ⭐ D131 (minden koino zárt): P és Q itt valódi tagok (a meghívásukkal). A P ↔ Q cserén mindkettő látja, hogy a másik belépése
+    // még nincs nála, és függő szelet-kérelmet vesz fel rá (D121 MH7 (A): a belépő azonosság-szelete). Egy `csere` futás egy munka a
+    // társsal (D92/1): a következő futás a függő kérelmet vinné, nem a cserét. Mérve: így a T-csere csak a kérelmet hozta, az
+    // egyezményt nem (a ④c1 első bukása a D131 ágon). Ezért a kérelmek itt lefutnak: Q-é P-nél, P-é A-nál (Q belépése A-nál van).
+    // ⚠️ Mérve (három futásból egy): ha a P ↔ Q pótló cseréjén MINDKETTŐ kérne, az ütközésben (⑦) az egyiké megy elöl („a miénk a
+    // következő munkában”) — melyiké, az időzítésen múlik. Ezért nem egy rögzített sorrend, hanem addig, amíg a függő lista üres.
+    const fuggoDb = async (h) => (JSON.parse(await readFile(join(h, K, 'kerelmek.json'), 'utf8').catch(() => '{}')).fuggo ?? []).length;
+    for (let i = 0; i < 4 && ((await fuggoDb(p)) || (await fuggoDb(q))); i++) {
+      if (await fuggoDb(q)) await csereKor(p, q, 7499, alap);
+      if (await fuggoDb(p)) await csereKor(a, p, 7499, alap);
+    }
+    if ((await fuggoDb(p)) || (await fuggoDb(q))) return false;
     // az egyezmény — most születik
     const gondolat = azonosito(await fut(a, 'gondolat', 'A HELY', alap), 'Létrejött:');
     if (!gondolat) return false;
@@ -5575,7 +5705,7 @@ proba('⭐⭐ D130 (④c2): a FELKÉRÉS — a jelölt a gyors ellenőrzés utá
   const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
   let figyelo = null;
   try {
-    await fut(a, 'koino', 'Felkérés', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Felkérés', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     const K = await koinoNeve(a);
     await fut(b, 'csatlakoz', K, dht);
     await fut(b, 'belep', dht);
@@ -5650,7 +5780,7 @@ proba('⭐⭐ D130 (④c3): a PÓTLÁS — a cél alatti kosáron a sorsolás ut
   const futok = [];
   let naplo = '';
   try {
-    await fut(a, 'koino', 'Pótlás', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Pótlás', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     await fut(a, 'tabla', dht);
     const K = await koinoNeve(a);
     const alairo = async (h) => JSON.parse(await readFile(join(h, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -5762,7 +5892,7 @@ proba('⭐⭐ D130 (④c4 — KO18 (C), KO19 (A)): a kettéválás — a másik 
   const egyezmenyek = (s) => Number((tiszta(s).match(/a koinon darabja:[^\n]*· (\d+) általános egyezmény/) ?? [, -1])[1]);
   let K = null;
   try {
-    await fut(a, 'koino', 'Kettéválás', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Kettéválás', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     await fut(a, 'tabla', dht);
     K = await koinoNeve(a);
     const aAl = JSON.parse(await readFile(join(a, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -5869,7 +5999,7 @@ proba('⭐⭐ D130 (④d1): a TELJES KÖR valódi őrjáratokkal — a tartó p�
   };
   const varVmire = async (fn, db = 160) => { for (let i = 0; i < db && !fn(); i++) await varj(500); return fn(); };
   try {
-    await fut(a, 'koino', 'Teljes kör', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Teljes kör', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     await fut(a, 'tabla', dht);
     const K = await koinoNeve(a);
     const alairo = async (h) => JSON.parse(await readFile(join(h, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -5978,7 +6108,7 @@ proba('⭐⭐ D130 (④d2): a HAMIS HIRDETŐ — egy cím sok porton egynek szá
   const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
   let oa = null;
   try {
-    await fut(a, 'koino', 'Hamis hirdető', 'próba', 'nyilt', 'koinonPeldany=2', dht);
+    await fut(a, 'koino', 'Hamis hirdető', 'próba', TAGOSITO, 'koinonPeldany=2', dht);
     await fut(a, 'tabla', dht);
     const K = await koinoNeve(a);
     const aAl = JSON.parse(await readFile(join(a, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -6063,7 +6193,7 @@ proba('⭐⭐ D130 (④d2): a HAMIS FELKÉRŐ — legfeljebb 4 függő felkéré
   const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
   let figyelo = null;
   try {
-    await fut(a, 'koino', 'Hamis felkérő', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Hamis felkérő', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     const K = await koinoNeve(a);
     for (let i = 0; i < 2; i++) {
       const t = await ujKeszulek();
@@ -6134,7 +6264,7 @@ proba('⭐⭐ D130 (④d2): a MEGTELT JELÖLT — a keretén túli jelölt a ké
   const futok = [];
   let naplo = '';
   try {
-    await fut(a, 'koino', 'Megtelt jelölt', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Megtelt jelölt', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     await fut(a, 'tabla', dht);
     const K = await koinoNeve(a);
     const alairo = async (h) => JSON.parse(await readFile(join(h, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -6230,7 +6360,7 @@ proba('⭐⭐ D130 (④d3): a KOPOGTATÓ-VIHAR — a minta párján csak akkor j
   const leallit = async (nevek) => { for (const n of nevek) { futok.get(n)?.kill(); futok.delete(n); } await varj(1500); };
   const varVmire = async (fn, db = 120) => { for (let i = 0; i < db && !fn(); i++) await varj(500); return fn(); };
   try {
-    await fut(a, 'koino', 'Kopogtató-vihar', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Kopogtató-vihar', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     await fut(a, 'tabla', dht);
     const K = await koinoNeve(a);
     const alairo = async (h) => JSON.parse(await readFile(join(h, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -6335,7 +6465,7 @@ proba('⭐⭐ D130 (⑤a): a TEREP MŰSZEREI — csak a `terep be` után írnak 
     await varj(1500);
   };
   try {
-    await fut(a, 'koino', 'Terep műszerei', 'próba', 'nyilt', 'koinonPeldany=1', dht);
+    await fut(a, 'koino', 'Terep műszerei', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
     await fut(a, 'tabla', dht);
     const K = await koinoNeve(a);
     const aAl = JSON.parse(await readFile(join(a, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
@@ -6424,7 +6554,7 @@ proba('⭐ D100: a csatlakozó készülék kézi cseréje CSERE marad, ha a gazd
   const b = await ujKeszulek();
   const nincsDht = { KOINO_DHT_BELEPOK: 'nincs' };
   try {
-    await fut(a, 'koino', 'Csatlakozás', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Csatlakozás', 'próba', TAGOSITO);
     await fut(a, 'gondolat', 'A CSATLAKOZÓ LÁSSA');
     const felvetel = await fut(a, 'kerelem', 'fejlecek', 'gyoker', nincsDht);
     await fut(b, 'csatlakoz', await koinoNeve(a));   // ⭐ D118/2
@@ -6535,7 +6665,7 @@ proba('⭐ D101: a Tudatpontok és az ág-szűrt Rendezés a lapon — a saját 
     await fut(hova, 'behoz', f);
   };
   try {
-    await fut(a, 'koino', 'Tudatpontok', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Tudatpontok', 'próba', TAGOSITO);
     await vitel(a, b);
     await taggaTesziKeszulek(a, b, 'b');
     // Az ág A-n, a lapról (a parancssor nem ad szülőt)
@@ -6804,7 +6934,7 @@ proba('⭐⭐ D102: a bejáró a lapon — két ág mélyen, egy sorozatban, és
   const alap = { KOINO_KISZOLGALAS: 'alap' };
   const futok = [];
   try {
-    await fut(a, 'koino', 'Bejáró', 'próba', 'nyilt', alap);
+    await fut(a, 'koino', 'Bejáró', 'próba', TAGOSITO, alap);
     const aFel = await feluletet(a, 7497, alap);
     futok.push(aFel.folyamat);
     const uj = async (cim, szuloId = null, pont = 10) => {
@@ -6894,7 +7024,7 @@ proba('⭐⭐ D101 ④: a Síkidom a lapon — a nem tartott síkidom gyerekei �
   const alap = { KOINO_KISZOLGALAS: 'alap' };
   const futok = [];
   try {
-    await fut(a, 'koino', 'Síkidom', 'próba', 'nyilt', alap);
+    await fut(a, 'koino', 'Síkidom', 'próba', TAGOSITO, alap);
     const aFel = await feluletet(a, 7474, alap);
     futok.push(aFel.folyamat);
     const uj = async (cim, szuloId = null, pont = 10) => {
@@ -7004,7 +7134,7 @@ proba('⭐⭐ D101 ⑥: az értesítések a lapon — a postafiók a készülék
   const alap = { KOINO_KISZOLGALAS: 'alap' };
   const futok = [];
   try {
-    await fut(b, 'koino', 'Értesítés', 'próba', 'nyilt', alap);
+    await fut(b, 'koino', 'Értesítés', 'próba', TAGOSITO, alap);
     const bFel = await feluletet(b, 7477, alap);
     futok.push(bFel.folyamat);
     const uj = async (fel, cim, szuloId = null, pont = 10) => {
@@ -7085,7 +7215,7 @@ proba('⭐⭐ D103: a készülék saját értesítése — az őrjárat számolj
     const szkript = join(b, 'ertesito.mjs');
     await writeFile(szkript, "import { appendFileSync } from 'node:fs';\nappendFileSync(" + JSON.stringify(naplo)
       + ", process.argv[2] + '|' + process.argv[3] + '\\n');\n", 'utf8');
-    await fut(b, 'koino', 'Értesítő', 'próba', 'nyilt', alap);
+    await fut(b, 'koino', 'Értesítő', 'próba', TAGOSITO, alap);
     const bFel = await feluletet(b, 7478, alap);
     futok.push(bFel.folyamat);
     const R = (await bFel.hiv('/api/gondolat', { method: 'POST',
@@ -7162,8 +7292,9 @@ proba('⭐⭐ D109 (KK1): a kiszolgáló képe a tárral együtt avul — a fut�
   const port = 7459;
   let figyelo = null;
   try {
-    await fut(a, 'koino', 'Kiszolgáló kép', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kiszolgáló kép', 'próba', TAGOSITO);
     await fut(a, 'gondolat', 'ELSO');
+    await fut(b, 'csatlakoz', await koinoNeve(a));   // ⛔ D131: a kérő tag (zárt koinoban csak tag kap)
     figyelo = spawn(process.execPath, [KOINO_JS, 'figyel', String(port)],
       { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '' }, stdio: 'ignore' });
     await varj(1500);
@@ -7211,7 +7342,7 @@ proba('⭐⭐ D109: a kiszolgálási keret — a kötés mindig kap, az idegen a
   const port = 7460;
   let figyelo = null;
   try {
-    await fut(a, 'koino', 'Keret', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Keret', 'próba', TAGOSITO);
     await fut(a, 'gondolat', 'ELSO');
     // B háromszor cserél A-val → a rendszeres társa, a KÖTÉSE lesz (a tábla-kulcsa alatt)
     await fut(b, 'csatlakoz', await koinoNeve(a));   // ⭐ D118/2
@@ -7224,12 +7355,14 @@ proba('⭐⭐ D109: a kiszolgálási keret — a kötés mindig kap, az idegen a
         stdio: 'ignore' });
     await varj(1500);
     const kerdez = (ki) => fut(ki, 'kerelem', 'fejlecek', 'gyoker', '127.0.0.1', String(port)).catch((h) => String(h?.message ?? h));
+    // ⛔ D131 (minden koino zárt): C előbb csatlakozik, és így TAG lesz (a tagosító gazda koinojában) — nem kötés: a társ része köti.
+    // (Egy nem tag kérelmét a zárt kapu a keret előtt elutasítja — az „idegenek része” kérelemmel nem érhető el.)
+    await fut(c, 'csatlakoz', await koinoNeve(a));   // ⭐ D118/2
     const bKi = [];
     for (let i = 0; i < 4; i++) bKi.push(tiszta(await kerdez(b)));
     const cKi = [];
     for (let i = 0; i < 3; i++) cKi.push(tiszta(await kerdez(c)));
-    // C (idegen, a keret fölött) cserélni is próbál — a nyitás után `KESOBB`, tiszta vég
-    await fut(c, 'csatlakoz', await koinoNeve(a));   // ⭐ D118/2
+    // C (nem kötés, a keret fölött) cserélni is próbál — a nyitás után `KESOBB`, tiszta vég
     const cCsere = tiszta(await fut(c, 'csere', '127.0.0.1', String(port)).catch((h) => String(h?.message ?? h)));
     const cTara = await readFile(join(await koinoMappa(c), 'esemenyek.jsonl'), 'utf8').catch(() => '');
     await varj(300);
@@ -7241,7 +7374,7 @@ proba('⭐⭐ D109: a kiszolgálási keret — a kötés mindig kap, az idegen a
       idegenKesobb: !kapott(cKi[2]) && /A tartó most nem szolgál ki/.test(cKi[2]) && /mp múlva/.test(cKi[2]),
       csereKesobb: /most nem szolgál ki \(a kiszolgálási kerete betelt\)/.test(cCsere) && !/"cim":"ELSO"/.test(cTara),
       beallitas: /„mindent”/.test(beallitas) && /óránként 95,0 MB és 8 kérés \(saját beállítás\)/.test(beallitas),
-      allas: /mások [0-9,]+ MB és 2 kérés \(ebből idegen [0-9,]+ MB, 2 kérés\)/.test(allas)
+      allas: /mások [0-9,]+ MB és 2 kérés/.test(allas)
         && /a kötéseim [0-9,]+ MB, 4 kérés/.test(allas)
     };
     if (!Object.values(ki).every(Boolean)) {
@@ -7286,7 +7419,7 @@ proba('⭐⭐ D104: a KIFUTÁS a cserében — a pontját levevő „alap” ké
     }
   };
   try {
-    await fut(l, 'koino', 'Kifutás', 'próba', 'nyilt');
+    await fut(l, 'koino', 'Kifutás', 'próba', TAGOSITO);
     // ⚠️ A cím rövid: az `azonosito` segéd a sor utolsó 8 jeles szavát veszi (egy „GONDOLAT” szó azonosítónak látszana).
     const g = azonosito(await fut(l, 'gondolat', 'KIFUT'), 'Létrejött:');
     const elso = await lemezen(l);
@@ -7339,7 +7472,7 @@ proba('⭐⭐ Az alsó sáv: a futó felület látja az őrjárat körét és a 
   const alap = { KOINO_KISZOLGALAS: 'alap' };
   const futok = [];
   try {
-    await fut(b, 'koino', 'Alsó sáv', 'próba', 'nyilt', alap);
+    await fut(b, 'koino', 'Alsó sáv', 'próba', TAGOSITO, alap);
     const bFel = await feluletet(b, 7468, alap);
     futok.push(bFel.folyamat);
     const R = (await bFel.hiv('/api/gondolat', { method: 'POST',
@@ -7863,7 +7996,7 @@ proba('⭐⭐ D84/1: a TÖRZSET csak a vállaló szolgálja ki — a pontját le
       const vendeg = await ujKeszulek();
       let figyelo = null, felulet = null;
       try {
-        await fut(gazda, 'koino', 'Törzs', 'próba', 'nyilt');
+        await fut(gazda, 'koino', 'Törzs', 'próba', TAGOSITO);
         felulet = await feluletet(gazda, fport);
         const fej = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489', 'hex');
         const kep = Buffer.concat([fej, Buffer.alloc(4 * 1024, 7), Buffer.from('0000000049454e44ae426082', 'hex')]);
@@ -8172,7 +8305,7 @@ proba('⭐⭐ D116: a felderítetlen rész — a darab a vonalon (mintákkal), a
   const PA = 7758, PF = 7759, PD = 7760;
   let fel = null, figyelo = null;
   try {
-    await fut(a, 'koino', 'Darab', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Darab', 'próba', TAGOSITO);
     fel = await feluletet(a, PF);
     const uj = async (cim, szuloId = null, pont = 10) => (await fel.hiv('/api/gondolat', { method: 'POST',
       body: JSON.stringify({ cim, kezdoTudatpont: pont, ...(szuloId ? { szuloId } : {}) }) })).adat?.data?._id;
@@ -8370,7 +8503,7 @@ proba('⭐⭐⭐ A KÖR ISMÉTLŐDIK, AMÍG VAN ÚJDONSÁG — a hír EGY ablako
     try {
       // Közös koino: az eseményeket hálózat nélkül visszük át (4. szabály).
       // ⭐ D93/3: NYÍLT koino — a hír továbbadása a tárgy (három készülék), nem a zárt koino kapuja.
-      await fut(forrasHely, 'koino', 'Ismételt menet', 'nyilt');
+      await fut(forrasHely, 'koino', 'Ismételt menet', TAGOSITO);
       const vitt = join(forrasHely, 'alap.jsonl');
       await fut(forrasHely, 'kivisz', vitt, 'mind');
       await fut(orjaratHely, 'behoz', vitt);
@@ -9860,7 +9993,7 @@ proba('⭐⭐ A kereső-réteg kézi útja: felajanl → behoz → kivisz → be
   const d = await ujKeszulek();
   const e = await ujKeszulek();
   try {
-    await fut(a, 'koino', 'Kereső', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kereső', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await fut(a, 'gondolat', 'Magányos gondolat');
     await taggaTesziKeszulek(a, b);
@@ -9929,7 +10062,7 @@ proba('⭐⭐ ③b: a csere a kereső-régiót is egyezteti — a postaláda ker
   const d = await ujKeszulek();
   const port = 7480;
   try {
-    await fut(a, 'koino', 'Kereső', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kereső', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -9990,7 +10123,7 @@ proba('⭐⭐ ③c: a régió tartói a DHT-n találják meg egymást — társ-
     { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...dht }, stdio: ['ignore', 'pipe', 'pipe'] });
   let oc = null, od = null;
   try {
-    await fut(a, 'koino', 'Kereső', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kereső', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10053,7 +10186,7 @@ proba('⭐⭐ D110: az üres készülék a társaitól tanulja a kereső-régió
   const cel = { KOINO_KERESO_REGIO_CEL: '1' };
   const port = 7686;
   try {
-    await fut(a, 'koino', 'Mélység', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Mélység', 'próba', TAGOSITO);
     const g1 = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     const g2 = azonosito(await fut(a, 'gondolat', 'Iskolaudvar fásítása tavasszal'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
@@ -10110,7 +10243,7 @@ proba('⭐⭐ ④c: a felajánlás közvetlenül egy tartónak — a kísérőkk
   const port = 7687;
   let figyelo = null;
   try {
-    await fut(a, 'koino', 'Felajánlás', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Felajánlás', 'próba', TAGOSITO);
     const g1 = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     const g2 = azonosito(await fut(a, 'gondolat', 'Iskolai park fásítása'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
@@ -10171,7 +10304,7 @@ proba('⭐⭐ ④c: az automatikus felajánlás — az őrjárat a DHT-n megtal�
     { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...dht }, stdio: ['ignore', 'pipe', 'pipe'] });
   let oa = null, oc = null;
   try {
-    await fut(a, 'koino', 'Felajánlás', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Felajánlás', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10232,7 +10365,7 @@ proba('⭐⭐ ⑤: a kérdés közvetlenül egy tartónál — a találat ellen�
     await varj(1500);
   };
   try {
-    await fut(a, 'koino', 'Kérdés', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kérdés', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10285,7 +10418,7 @@ proba('⭐⭐ ⑤: a kérdés a DHT-n talált tartónál — cím nélkül, a r�
   const dht = { KOINO_DHT_BELEPOK: halo.belepo(0), KOINO_TUKOR: '127.0.0.1:9' };
   let oc = null;
   try {
-    await fut(a, 'koino', 'Kérdés', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kérdés', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10334,7 +10467,7 @@ proba('⭐⭐ ⑦: a felület a hálózaton is keres — a háttérben, és a ta
   const dht = { KOINO_DHT_BELEPOK: halo.belepo(0), KOINO_TUKOR: '127.0.0.1:9' };
   let oc = null, fel = null;
   try {
-    await fut(a, 'koino', 'Kérdés', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kérdés', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10405,7 +10538,7 @@ proba('⭐⭐ ⑦b: a NAT mögötti tartó — a kérdést az őrjárat függő 
     { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...dht }, stdio: ['ignore', 'pipe', 'pipe'] });
   let oc = null, od = null, fel = null;
   try {
-    await fut(a, 'koino', 'Kérdés', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Kérdés', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10488,7 +10621,7 @@ proba('⭐⭐ D111: a megtalált gondolat tartója — a tartó-tipp a találatt
     { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...dht, ...tobb }, stdio: ['ignore', 'pipe', 'pipe'] });
   let oa = null, oc = null, od = null;
   try {
-    await fut(a, 'koino', 'Tipp', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Tipp', 'próba', TAGOSITO);
     const g = azonosito(await fut(a, 'gondolat', 'Közös park a faluban'), 'Létrejött:');
     await taggaTesziKeszulek(a, b);
     await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
@@ -10562,7 +10695,7 @@ proba('⭐⭐ D112 ①: a fájl-tár kerete — a nem vállalt törzs a keret f�
   const b = await ujKeszulek();
   const blobok = async (hely) => (await readdir(join(await koinoMappa(hely), 'fajlok')).catch(() => [])).filter((n) => /^[A-Za-z0-9_-]{43}$/.test(n));
   try {
-    await fut(a, 'koino', 'Fájl', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Fájl', 'próba', TAGOSITO);
     await fut(a, 'gondolat', 'Az A gondolata', 'Ez az A szövege, ami külön darabként él.');
     const aDarab = await blobok(a);
     await taggaTesziKeszulek(a, b);
@@ -10611,7 +10744,7 @@ proba('⭐⭐ D112 ③: a felderítés — az őrjárat a háttérben elhozza az
   const PA = 7705, PD = 7706, PF = 7707;
   let fel = null, figyelo = null, od = null;
   try {
-    await fut(a, 'koino', 'Felderítés', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Felderítés', 'próba', TAGOSITO);
     fel = await feluletet(a, PF);
     const uj = async (cim, szuloId = null, pont = 10) => (await fel.hiv('/api/gondolat', { method: 'POST',
       body: JSON.stringify({ cim, kezdoTudatpont: pont, ...(szuloId ? { szuloId } : {}) }) })).adat?.data?._id;
@@ -10707,7 +10840,7 @@ proba('⭐⭐ D112 ④: a felderítés törzse — a fejlécek után a szöveg-d
   const blobok = async (hely) => (await readdir(join(await koinoMappa(hely), 'fajlok')).catch(() => [])).filter((n) => /^[A-Za-z0-9_-]{43}$/.test(n));
   let fel = null, figyelo = null, od = null;
   try {
-    await fut(a, 'koino', 'Törzs', 'próba', 'nyilt');
+    await fut(a, 'koino', 'Törzs', 'próba', TAGOSITO);
     fel = await feluletet(a, PF);
     const uj = async (cim, szuloId, pont, szoveg = null) => (await fel.hiv('/api/gondolat', { method: 'POST',
       body: JSON.stringify({ cim, kezdoTudatpont: pont, ...(szuloId ? { szuloId } : {}),
@@ -10787,9 +10920,9 @@ proba('⭐⭐ D124 ③: a „2-es” társak (szállítás és nyelv) — 3 kör
     const tiszta = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
     let fa = null;
     try {
-      await fut(a, 'koino', 'Nyelv-A', 'nyilt');
-      await fut(b1, 'koino', 'Nyelv-B1', 'nyilt');
-      await fut(b2, 'koino', 'Nyelv-B2', 'nyilt');
+      await fut(a, 'koino', 'Nyelv-A', TAGOSITO);
+      await fut(b1, 'koino', 'Nyelv-B1', TAGOSITO);
+      await fut(b2, 'koino', 'Nyelv-B2', TAGOSITO);
       await fut(a, 'tars', '127.0.0.1', String(PB1), 'B1');
       await fut(a, 'tars', '127.0.0.1', String(PB2), 'B2');
       const indit = (hely, ervek, kornyezet, k) => {
@@ -10875,7 +11008,7 @@ proba('⭐⭐ D124 ④: a kitalált 2-es nyelvű és szállítású postaláda �
     let figyelo = null, gNaplo = '', fg = null;
     const kimenet = {};
     try {
-      await fut(g, 'koino', 'Fordító-próba', 'nyilt', k12);
+      await fut(g, 'koino', 'Fordító-próba', TAGOSITO, k12);
       const K = await koinoNeve(g);
       if (!K) return false;
       await fut(g, 'gondolat', 'A KITALÁLT GONDOLAT', k12);
@@ -10962,7 +11095,7 @@ proba('⭐⭐ D124 ⑤: a kiírt alakok az átmenetben — a kitalált [1,2] ké
       ki.v1Olvas = tiszta(await fut(v1, 'tabla', 'olvas', dht));
       ki.v2Olvas = tiszta(await fut(v2, 'tabla', 'olvas', k2));
       // (2) a DHT-témák — egy koino (g alapítja; v1 és v2 a nevéből csatlakozik), a gyökér-darab hirdetése és keresése
-      await fut(g, 'koino', 'Alak-próba', 'nyilt', k12);
+      await fut(g, 'koino', 'Alak-próba', TAGOSITO, k12);
       const K = await koinoNeve(g);
       if (!K) return false;
       await fut(v1, 'csatlakoz', K, dht);

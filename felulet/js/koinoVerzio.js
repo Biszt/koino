@@ -4,7 +4,7 @@
 //   · A KÁRTYA: a lap a gondolat-kártyával rajzolja (a `kartyaAdat.js` fordít), és itt kap a fejlécébe egy „🧬 koino-verzió”
 //     jelet, a törzsébe egy „Kód” fület — a teljes program jegyzéke (útvonal, méret), egy fájlra kattintva a tartalma, és hogy
 //     ezen a készüléken ez a program fut-e (a lap kimondja, ha más — nem tiltja);
-//   · AZ ŰRLAP: a fő menü „🧬 Új koino-verzió (gyermek)…” ablaka — a név, a leírás, a kezdő pont, a nyíltság, a szabályok (a
+//   · AZ ŰRLAP: a fő menü „🧬 Új koino-verzió (gyermek)…” ablaka — a név, a leírás, a kezdő pont, a szabályok (a
 //     szülőé az alap) —, és a megerősítés után a gyermek születése (a kód a FUTÓ program: aki új verziót javasol, azt telepíti,
 //     és onnan hozza létre).
 //
@@ -207,7 +207,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
   let megerosites = false;
   let folyamatban = false;
   let siker = null;
-  const ertekek = { nev: '', leiras: '', pont: null, nyilt: false, szabalyok: {} };
+  const ertekek = { nev: '', leiras: '', pont: null, szabalyok: {} };
 
   // A szabályok mai értékei (a szülőé), laposan: a küszöbök is egy szinten.
   const szuloSzabalyai = () => {
@@ -244,9 +244,8 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
       + '<label class="koino-verzio-urlap__mezo">Tudatpont a kártyára (szabad: ' + elo.szabadPont + ') <input type="number"'
       + ' data-mezo="pont" min="1" max="' + elo.szabadPont + '" value="' + (ertekek.pont ?? Math.min(elo.kezdoPont, elo.szabadPont))
       + '"' + ki('') + '></label>'
-      + '<label class="koino-verzio-urlap__jelolo"><input type="checkbox" data-mezo="nyilt"' + (ertekek.nyilt ? ' checked' : '')
-      + (elo.zart ? ' disabled' : ki('')) + '> nyílt (bárki olvashatja, aki eljut egy tagjához)' + (elo.zart
-        ? ' — <em>zárt szülőnek csak zárt gyermeke lehet</em>' : '') + '</label>'
+      // ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): minden koino zárt — a „nyílt” jelölő kikerült; a lap kimondja
+      + '<p class="koino-verzio-urlap__leiras">Zárt koino: a tartalmát csak a tagjai kapják meg (D131 — minden koino zárt).</p>'
       + '<fieldset class="koino-verzio-urlap__szabalyok"><legend>A szabályai (a szülőé az alap — amit átírsz, az lesz más)</legend>'
       + Object.keys(SZABALY_NEVEK).filter((k) => k in sz).map((k) => '<label class="koino-verzio-urlap__szabaly">'
         + html(SZABALY_NEVEK[k]) + ' <input type="number" data-szabaly="' + k + '" value="' + (ertekek.szabalyok[k] ?? sz[k]) + '"'
@@ -280,9 +279,6 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
     else if (m === 'pont') ertekek.pont = Number.parseInt(e.target.value, 10);
     else if (sz) ertekek.szabalyok[sz] = Number.parseInt(e.target.value, 10);
   });
-  tartalom.addEventListener('change', (e) => {
-    if (e.target.dataset?.mezo === 'nyilt') ertekek.nyilt = e.target.checked;
-  });
 
   // ----- A GOMBOK -----
   tartalom.addEventListener('click', async (e) => {
@@ -305,8 +301,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
     rajzol();
     try {
       siker = await apiPost('koinoverzio', { nev: ertekek.nev.trim(), leiras: ertekek.leiras.trim() || null,
-        pont: Number.isInteger(ertekek.pont) ? ertekek.pont : Math.min(elo.kezdoPont, elo.szabadPont), nyilt: ertekek.nyilt,
-        szabalyok });
+        pont: Number.isInteger(ertekek.pont) ? ertekek.pont : Math.min(elo.kezdoPont, elo.szabadPont), szabalyok });
     } catch (hiba) {
       modal.hibaBeallitasa(hiba.message ?? 'A koino-verzió nem jött létre.');
       folyamatban = false;

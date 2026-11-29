@@ -54,7 +54,7 @@
     {
       "nev": "kezikonyv/menu/koino-verzio",
       "cim": "🧬 Új koino-verzió (gyermek)…",
-      "szoveg": "Itt hozhatsz létre egy gyermek koinot: a nevét, a leírását, a szabályait (alapból a szülőéi), a nyíltságát, és hogy mennyi tudatpontot teszel rá. A gyermek a koino-verzió kártyájával születik a szülőben, és a kártya „Kód” fülén bárki megnézheti a teljes programot, amivel futni fog.\n\nA kód a te készülékeden FUTÓ program: aki egy új programverziót javasol, azt előbb telepíti, és onnan hozza létre a gyermeket. Aki csatlakozik, a kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombjával ugyanezt a programot telepítheti; ha más programmal fut, a lap ezt kimondja, de nem tiltja."
+      "szoveg": "Itt hozhatsz létre egy gyermek koinot: a nevét, a leírását, a szabályait (alapból a szülőéi), és hogy mennyi tudatpontot teszel rá. A gyermek zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. A gyermek a koino-verzió kártyájával születik a szülőben, és a kártya „Kód” fülén bárki megnézheti a teljes programot, amivel futni fog.\n\nA kód a te készülékeden FUTÓ program: aki egy új programverziót javasol, azt előbb telepíti, és onnan hozza létre a gyermeket. Aki csatlakozik, a kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombjával ugyanezt a programot telepítheti; ha más programmal fut, a lap ezt kimondja, de nem tiltja."
     },
     {
       "nev": "kezikonyv/menu/program",

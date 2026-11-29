@@ -981,3 +981,10 @@ zaja” jegyzéke (a 3 kör óta néma címek 6 órás tiltása — az őrjárat
   túlszámolás; a ⑤c méri, utána KO-kérdés. ✅ Két kis javítás a `C:\koino`-ban (a terep másolatát nem érinti): a kód-csomag `.cmd`
   sorvége, a meghívó csonka és láthatatlan jellel megtört alakja. ⭐ Új átvizsgálás: [`koino_verzio_atvizsgalas.md`](koino_verzio_atvizsgalas.md)
   (KV1–KV7 — a bekapcsolódás, a független új koino, a programváltozat; benne a tagszám-lelet: KV3).
+- **2026-11-29** (hajnal) — a D131 (minden koino zárt) megépítésekor a ④c1 parancssori próbája bukott, mert a két tag most valódi
+  tag. Kibontva, nem programhiba: (1) a P ↔ Q cserén mindkettő függő kérelmet vesz fel a másik belépésére (D121 MH7 (A)), és egy
+  `csere` futás egy munka a társsal (D92/1) — a T-csere a kérelmet vitte; (2) ha mindkettő kér, az ütközésben (⑦) az időzítés dönti el,
+  melyiké megy elöl. A próba most a függő lista kiürüléséig cserél (5/5 zöld, a három rontás bukik). ⭐ **Mellékesen:** a fő ágon a
+  szerző a két tagot csak az átmeneti tárban tartotta (KV3), így 1 tagot látott — a 0. mélységen az egész koinont tartotta, és a próba
+  ezért ment át. Most 3 tagot lát (1. mélység), így a ③c „⚠️ próba nélkül” pontja — a `koino.js` csak küldő ágának koinon-kulcsa — a
+  futások egy részében (amikor a szerző saját darabja nem az egyezményé) már próbán van; a determinisztikus próbája ⏭️ nyitva.

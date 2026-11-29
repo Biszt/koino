@@ -6748,9 +6748,46 @@ koinoban — D121 MH7; a kérelmek és a keret nyílt koinoban), és a laptop va
 3. ⏸️ **A régi, nyílt születésű koinok** (a laptopon nincs ilyen; a telefoné nem nézve): a zártság csak azt dönti el, kinek adja ki
    a készülék a tartalmat — a megépítéskor meg kell nézni, hogy egy `zart: false` születést a program zártként kezelhet-e (a D89/5 a
    mező nélküli régit is zártnak veszi).
-4. ⏭️ **A megépítés a ⑤b terep UTÁN** (a héten a program áll — a laptop a `C:\koino`-ból futtatja a terepet): a `koino.js`
-   (a `nyilt` szó, a kapu nyílt útja), a lap (`koinoVerzio.js` jelölője), a próbák (amelyek nyílt koinóval dolgoznak — a zártra írva
-   át, vagy a nyílt útra szóló próba törölve), a leírások.
+4. ✅ **A megépítés (2026-11-29 éjjel — a terep a laptop rögzített másolatából fut, így nem érinti; Csaba: „az összes megbeszélt
+   munkát végezd el, amiknél én nem kellek”):**
+   - **a program:** a `koino` és a `koinoverzio` parancs a `nyilt` szóra kimondott hibát ad („D131: minden koino zárt …”), a születés
+     mindig `zart: true` (`koino.js`, és a művelet is — `muveletek.js` `koinoLetrehozasa`: a `zart: false` kérésre is zártat); a kapu
+     nyílt ága (a D109 KK5 és a D121 MH7 nyílt kapuja) megszűnt — **egy régi, `zart: false` születésű koinot is zártként kezel**
+     (`tarsKapuja`, `keretTarsa`); a lap mindent zártnak lát (az előnézet, a tér, a csatlakozás, az állapot fejléce); a `/api/koinoverzio`
+     a `nyilt`-et nem veszi át; a súgó sorai;
+   - **a lap:** a koino-verzió űrlapjáról a „nyílt” jelölő kikerült, helyette egy mondat („Zárt koino: a tartalmát csak a tagjai kapják
+     meg”); az ⓘ kézikönyv bejegyzése (`js/kezikonyv/alapTartalom.json`) ugyanígy;
+   - **a mag nem változott** (a mag 26 fájlja közül egyik sem: a születés `zart` mezője és a D118/5 őre a magban marad — a régi
+     születések miatt; a kapu és a művelet nem része);
+   - **a próbák:** a parancssori próbák 93 helyen hoztak létre nyílt koinot — azért, hogy a második készülék tagság nélkül cserélhessen.
+     Most a `TAGOSITO` jelzőt adják át: a koino zárt, és a vele futó `csereKor` a másik felet a VALÓDI úton teszi taggá (belép, a
+     belépése fájlon át a gazdához, a gazda meghívja, a meghívás vissza — mint a meglévő `taggaTesziKeszulek`); a nyíltra szóló próbák
+     átírva: a D89/2 próba a D131 hibáját és a zárt fejlécet nézi (a `koinoverzio`-ban is), a gyermek-próba a D131 hibáját a D118/5
+     helyett, a D93/3 próba nyílt ellenpróbája kimaradt, a két meghívó-próba zárt koinoval fut; az állapot-próba (D89/2) a művelet
+     zártságát nézi. ⚠️ **Próba nélkül:** egy régi, `zart: false` születésű koino zárt kezelése (egy ilyen születés kézi felépítése a
+     lánccal és a tanúsítvánnyal; a laptopon nincs ilyen koino).
+   - **a csere — egy valódi hiba, amit a zártság hozott elő** (`js/csere/vonal.js`, D109 KK3 — a kiszolgálási keret, a társ kulcsa
+     zárt koinoban a személy): a KÉRELEM kapuja a tábla-kulcsot nem kapta meg, így a keret a kérelmeket a SZEMÉLY alatt, az utánuk jövő
+     első cserét a TÁBLA-KULCS alatt számolta — ugyanaz a társ két keretet kapott. Most a kérelem tábla-kulcsa (ha a kézfogás átiratára
+     tett aláírással jött, mint a nyitásban) a kapuhoz is megy. Mérve: a D109 keret-próba a D131-ben ezen bukott (a vendég tag lett);
+     rontás (a tábla-kulcs ki) → a keret-próba újra bukik.
+   - **a próbák leletei** (a program helyes, a próba alakja kellett):
+     · a meghívást a vendég csak a koino születésével együtt fogadja el (D128: a készülék tanúsítványa a születéstől ellenőrizhető) — a
+       `TAGOSITO` ezért előbb a születést viszi át;
+     · ⚠️ **a TÁRS-alapító a harmadik félnél nem bizonyít** (a D82 csere-próbájában mérve): a belépése ott az átmeneti tárba kerül, a
+       kapu tagság-ítélete a fő tárat nézi, és a 0. szintű tag csomagot sem ad ki (`tagsagiCsomagKiadasa`: „alapító — a láncom maga a
+       koino létrehozása” — ez csak a létrehozóra igaz). ⭐ **Rejtett hézag:** a mai program sehol nem ad meg társ-alapítót (a `koino`
+       parancs és a lap üres `alapitok`-kal ír), csak a próbák — a próba a belépést fájlon át viszi. A javítás alakja (a bekapcsolódó
+       mintájára a `Belepes` felmutatása) és a KV3 kapcsolata: [`koino_verzio_atvizsgalas.md`](koino_verzio_atvizsgalas.md) KV3, ⏸️ Csabánál;
+     · a ④c1 (a segítő kosár) a D131 ágon kétféleképp bukott: (1) P és Q most valódi tagok, és a P ↔ Q cserén mindkettő függő kérelmet
+       vesz fel a másik belépésére (D121 MH7 (A)) — egy `csere` futás egy munka a társsal (D92/1), így a következő futás a kérelmet vitte,
+       nem a cserét; (2) ha mindkettő kérne, az ütközésben (⑦) az időzítés dönti el, melyiké megy elöl (három futásból egy). A próba most
+       addig cserél, amíg a függő lista üres; 5/5 zöld, a három rontás mind bukik. ⭐ Mellékesen: a fő ágon a szerző (A) a két tag
+       belépését csak az átmeneti tárban tartotta, így 1 tagot látott (0. mélység — az egész koinont tartotta); a D131 ágon 3 tagot lát
+       (1. mélység), így a T-hez a kosár vagy a darab-cserén, vagy a **csak küldő út koinon-kulcsán** jut el — a ③c „próba nélkül”
+       pontja így a futások egy részében (amikor A saját darabja nem az egyezményé) már próbán van; determinisztikus próbája ⏭️ nyitva.
+   - ✅ **a teljes sor** (2026-11-29 07:24–08:24, 60 perc, a `d131` ágon): **1606/1606 zöld + 2 ismert hiba** (a D124 két „valódi
+     régi program” próbája) → a fő ágba olvasztva (a terep a rögzített másolatból fut, nem érinti).
 
 ⭐ **Ugyanebből a beszélgetésből — nyitva, a terep után átvizsgálással** (Csaba döntése kell):
 - **A D25 kivétele elavult** (D25 — a belépő tér, a koinok családfája: „születéskor örökölhet, utána soha”). Csaba: *„ez már egy

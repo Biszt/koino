@@ -652,10 +652,10 @@ export function koinoLetrehozasa(kornyezet, nev, leiras, alapitok, beallitas = {
     nev,
     leiras: leiras || null,
     alapitok: Array.isArray(alapitok) ? [...alapitok] : [],
-    // ⭐⭐ D89/2 (Csaba, 2026-10-02/03): ZÁRT vagy NYÍLT — a létrehozáskor dől el, és nem változtatható.
-    // Alapból ZÁRT (a nyílthoz ki kell mondani). A zárt koino tartalmát a készülék csak tagnak adja ki —
-    // ⚠️ a betartatás az E-vel jön (a tag a kézfogásban bizonyítja magát); addig a mező ott van, de nem tilt.
-    zart: beallitas.zart !== false,
+    // ⭐⭐ D89/2 (Csaba, 2026-10-02/03): a koino a létrehozásakor megmondja, zárt-e — ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a
+    // nyitottat”): MINDEN KOINO ZÁRT; a program nyíltat nem hoz létre (a mező a régi születések miatt marad — a kapu azokat is zártként
+    // kezeli). A zárt koino tartalmát a készülék csak tagnak adja ki (a tag a kézfogásban bizonyítja magát — D93/3).
+    zart: true,
     // ⭐ D93/5 (D28/3): a koino kötelező profil-mezői (pl. ['nev', 'telepules']) — ha nincs, a koino nem vár profilt.
     ...(Array.isArray(beallitas.profil) && beallitas.profil.length ? { profil: [...beallitas.profil] } : {}),
     // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI — MIND (a megadottak a mai értékek helyén), hogy egy későbbi program alapértéke ne

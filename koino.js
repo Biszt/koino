@@ -15,7 +15,7 @@
 // Használat:
 //   node koino.js                          — mi az állapot
 //   node koino.js kulcs                    — ki vagyok, hol a kulcsom
-//   node koino.js koino "A koino neve" [leírás] [nyilt]  — koino létrehozása (alapból ZÁRT, D89/2)
+//   node koino.js koino "A koino neve" [leírás]  — koino létrehozása (ZÁRT — D131: minden koino zárt)
 //   node koino.js csatlakoz <név> [becenev=<b>] [felulir]  — csatlakozás egy koinohoz (D118/2; D119 ⑥: a lapon is)
 //   node koino.js gondolat "Cím" "szöveg"  — új gondolat (+100 tudatpont)
 //   node koino.js pont <azonosító> <pont> [passziv]
@@ -1522,7 +1522,7 @@ async function koinoCsatlakozas(k, { becenev = null, felulir = false } = {}) {
   await writeFile(join(alapHely(), k, 'esemenyek.jsonl'), '', { flag: 'a' });
   if (becenev != null) await koinoBecenevKijelolese(becenev, k);
   const sz = await ktar.esemeny(k);
-  return { koino: k, nev: sz?.adat?.nev ?? null, ismert: !!sz, kartyarol, becenev, zart: sz ? sz.adat?.zart !== false : null,
+  return { koino: k, nev: sz?.adat?.nev ?? null, ismert: !!sz, kartyarol, becenev, zart: sz ? true : null,
     csalad: sz ? await koinoCsaladGyokere(k) : null };
 }
 
@@ -1535,10 +1535,10 @@ async function koinoCsatlakozas(k, { becenev = null, felulir = false } = {}) {
  * @param {string} szuloErv - a szülő neve vagy becenéve
  * @param {{nev: string, leiras?: string|null, nyilt?: boolean, profil?: Array<string>, szabalyok?: Object, pont?: number}} b
  */
-async function koinoVerzioKeszitese(szuloErv, { nev, leiras = null, nyilt = false, profil = [], szabalyok = {}, pont = KEZDO_PONT }) {
+async function koinoVerzioKeszitese(szuloErv, { nev, leiras = null, profil = [], szabalyok = {}, pont = KEZDO_PONT }) {
   if (!nev) throw new Error('Mi legyen a gyermek (a koino-verzió) neve?');
   if (!Number.isSafeInteger(pont) || pont < 1) throw new Error('A koino-verzióhoz tudatpontot kell rendelned (D14) — legalább 1-et.');
-  const gyermek = await gyermekSzuletesElokeszitese(szuloErv, { nyilt, szabalyok });
+  const gyermek = await gyermekSzuletesElokeszitese(szuloErv, { szabalyok });
   const P = gyermek.szulo;
   const kornyezetP = P === KOINO ? kornyezet
     : { koino: P, kulcspar, szerzo, tar: await koinoTaraEgyszer(P), darabTar: fajlBlobTarolo(P), lancTarolo: lancTarolo(P) };
@@ -1587,10 +1587,10 @@ async function koinoVerzioElonezete() {
   const sz = await koinoSzuletese();
   let ok = azonositoAlaku(KOINO) ? null : 'Ez a koino régi alakú — koino-verziója (gyermeke) nem lehet.';
   if (!ok) {
-    try { await gyermekSzuletesElokeszitese(KOINO, { nyilt: false, szabalyok: {} }); } catch (hiba) { ok = hiba.message; }
+    try { await gyermekSzuletesElokeszitese(KOINO, { szabalyok: {} }); } catch (hiba) { ok = hiba.message; }
   }
   const csomag = await sajatKodCsomag(PROGRAM_GYOKER);
-  return { koino: KOINO, nev: sz?.adat?.nev ?? null, zart: sz?.adat?.zart !== false, szabalyok: koinoSzabalyai(sz),
+  return { koino: KOINO, nev: sz?.adat?.nev ?? null, zart: true, szabalyok: koinoSzabalyai(sz),
     szabadPont: await szabadTudatpontjaim(kornyezet), kezdoPont: KEZDO_PONT, lehet: ok === null, ok,
     program: { ...csomag.hivatkozas, fajlok: csomag.jegyzek.fajlok.length,
       osszBajt: csomag.jegyzekBajtok.length + csomag.jegyzek.fajlok.reduce((s, f) => s + f[2], 0) },
@@ -1607,7 +1607,7 @@ async function terKartyaGyermekei() {
   if (!azonositoAlaku(KOINO)) return new Map();
   const k = await gyermekKartyai().catch(() => new Map());
   return new Map([[KOINO, [...k.values()].map((x) => ({ azonosito: x.szuletes.azonosito, nev: x.szuletes.adat?.nev ?? null,
-    zart: x.szuletes.adat?.zart !== false }))]]);
+    zart: true }))]]);   // ⛔ D131: minden koino zárt
 }
 
 /** ⭐ D119 (①a): a koino-verzió (a gyermek) kiírása — a parancsé és a `koino … szulo=`-é. */
@@ -1855,11 +1855,13 @@ async function nezetKerete(kartyaAz) {
 }
 
 /**
- * ⭐ D118/2, D119: a `koino` és a `koinoverzio` parancs további érvei — `nyilt`, `profil=…`, a szabályok (`kulcs=egész`), a
+ * ⭐ D118/2, D119: a `koino` és a `koinoverzio` parancs további érvei — ⛔ D131: a `nyilt` szó megszűnt (minden koino
+ * zárt — kimondott hibát ad), `profil=…`, a szabályok (`kulcs=egész`), a
  * `pont=N`, a `becenev=…` és a leírás (az első szabad szó).
  */
 function koinoErvei(tobbi) {
-  const nyilt = tobbi.includes('nyilt');
+  // ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): minden koino zárt — a régi szó nem hallgat el, hanem megmondja, miért nincs.
+  if (tobbi.includes('nyilt')) throw new Error('D131: minden koino zárt — a „nyilt” szó megszűnt (Csaba, 2026-11-28: „hadjuk el a nyitottat”); a koino tartalmát csak tag kapja.');
   // ⭐ D93/5: profil=nev,telepules — a koino kötelező profil-mezői (a meghívás csak a profil lenyomatával érvényes).
   const profilErv = tobbi.find((x) => x.startsWith('profil='));
   const profil = profilErv ? profilErv.slice(7).split(',').map((m) => m.trim()).filter(Boolean) : [];
@@ -1876,9 +1878,9 @@ function koinoErvei(tobbi) {
   }
   const szabalyHiba = szabalyokAlakiHibaja(Object.keys(szabalyok).length ? szabalyok : undefined);
   if (szabalyHiba) throw new Error('A koino szabályai: ' + szabalyHiba);
-  return { nyilt, profil, szabalyok, pont: pontErv ? Number(pontErv.slice(5)) : KEZDO_PONT,
+  return { profil, szabalyok, pont: pontErv ? Number(pontErv.slice(5)) : KEZDO_PONT,
     becenev: becenevErv ? becenevErv.slice(8) : null,
-    leiras: tobbi.find((x) => x !== 'nyilt' && !/^[A-Za-z]+=/.test(x)) ?? null };
+    leiras: tobbi.find((x) => !/^[A-Za-z]+=/.test(x)) ?? null };
 }
 
 /**
@@ -2091,7 +2093,7 @@ async function bekapcsolodasElonezete() {
  * @returns {Promise<{szulo: string, szuloSzuletes: Object, szuloTagsag: Object, szabalyok: Object, zart: boolean,
  *   osSzuletesek: Array<Object>}>} az `osSzuletesek` a szülő lánca a gyökértől
  */
-async function gyermekSzuletesElokeszitese(szuloErv, { nyilt, szabalyok }) {
+async function gyermekSzuletesElokeszitese(szuloErv, { szabalyok }) {
   const P = azonositoAlaku(szuloErv) ? szuloErv : await koinoBecenevFeloldasa(szuloErv);
   if (!azonositoAlaku(P)) {
     throw new Error('A szülő egy új alakú koino neve (vagy a becenevéje) lehet: ' + szuloErv);
@@ -2113,8 +2115,7 @@ async function gyermekSzuletesElokeszitese(szuloErv, { nyilt, szabalyok }) {
     throw new Error('Gyermeket a szülő tagja hozhat létre (KZ2) — a tagságod a szülőben ezen a készüléken nem'
       + ' bizonyítható (tagsag, belep, meghiv).');
   }
-  const zart = pszuletes.adat?.zart !== false;
-  if (zart && nyilt) throw new Error('Zárt szülőnek csak zárt gyermeke lehet (D118/5) — hagyd el a „nyilt” szót.');
+  // ⛔ D131: minden koino zárt — a gyermek is (a D118/5 — a zártság öröklődik — ezzel tárgytalan; a mag őre marad).
   const sz = koinoSzabalyai(pszuletes);
   const egyesitett = { ...sz, ...szabalyok, alapKuszobok: { ...sz.alapKuszobok, ...(szabalyok.alapKuszobok ?? {}) } };
   const { lanc: osok, teljes } = await szuletesLanc(ptar, P);
@@ -2127,7 +2128,7 @@ async function gyermekSzuletesElokeszitese(szuloErv, { nyilt, szabalyok }) {
   const elhagy = lancVeg ? [...await koinoVerzioKartyak(ptar, hozottPontjaim(sajatLanc, lancVeg, []).pontjaim.keys())] : [];
   const mult = lancVeg ? await hozottMult(ptar, P, sajatLanc, lancVeg, elhagy, teljesSzabalyok(egyesitett).tudatpontKeret)
     : { vitt: [], hozottOsszeg: 0 };
-  return { szulo: P, szuloSzuletes: pszuletes, szuloTagsag, szabalyok: egyesitett, zart: zart || !nyilt,
+  return { szulo: P, szuloSzuletes: pszuletes, szuloTagsag, szabalyok: egyesitett, zart: true,
     osSzuletesek: [...osok].reverse(), lancVeg, kitoltes: mult.vitt, hozottOsszeg: mult.hozottOsszeg, elhagy,
     // ⭐⭐ D128: a láncom első eseménye — a készülékem tanúsítványát hozza (a születés ideiglenes tárában kell).
     lancEleje: sajatLanc.find((e) => e.tanusitvany) ?? null };
@@ -6484,7 +6485,8 @@ async function keretOsztalya({ tabla = null, tag = false }) {
  */
 async function keretTarsa(t) {
   const szuletes = await koinoSzuletese();
-  const zart = !!szuletes && szuletes.adat?.zart !== false;
+  // ⛔ D131: minden koino zárt (a régi, `zart: false` születésű is) — a társ kulcsa a személy, ha ismert.
+  const zart = !!szuletes;
   let szemely = null;
   if (zart) {
     szemely = t.szemely ?? null;
@@ -7266,27 +7268,13 @@ async function tarsKapuja({ tabla = null, ki = null, csomag = null, meghivo = nu
     catch (hiba) { console.warn('tarsKapuja - a meghívó igazolása nem sikerült', { ok: hiba.message }); }
   }
   const szuletes = await koinoSzuletese();
-  // ⭐ Nyílt koinoban nincs kapu. ⚠️ És ha a koino születését nem ismerjük, nincs mit betartatnunk: egy tag mindig ismeri
-  // (a tagsági lánca végén van), tehát ilyenkor a készülék vagy még nem tag (a saját belépésén kívül nincs mit adnia),
-  // vagy egy születés nélküli, régi koinot tart — azt nem zárhatjuk be utólag úgy, hogy senki ne kaphasson belőle.
+  // ⚠️ Ha a koino születését nem ismerjük, nincs mit betartatnunk: egy tag mindig ismeri (a tagsági lánca végén van), tehát
+  // ilyenkor a készülék vagy még nem tag (a saját belépésén kívül nincs mit adnia), vagy egy születés nélküli, régi koinot tart —
+  // azt nem zárhatjuk be utólag úgy, hogy senki ne kaphasson belőle.
   if (!szuletes) return { szabad: true, ok: 'a koino születése ismeretlen' };
-  if (szuletes.adat?.zart === false) {
-    // ⭐ D109 (KK5): nyílt koinoban is ismert tag, akit a kérelemben bizonyított személye és a nálam lévő lánca igazol
-    // (csomagot itt nem kérünk — a kapu nem zár; a cserében személy nincs, ott a tábla-kulcs számít).
-    // ⛔ A tag-kérdés hibája itt nem zárhat be egy nyílt koinot — csak a „tag” jel marad el.
-    const tag = ki ? await tagsagItelete(ki).then((r) => r.igen, () => false) : false;
-    // ⭐⭐ D121 MH7 (A): a nyílt koino kapuja is elkéri a még ISMERETLEN társ személyét (a zárt kapu köre — első találkozáskor
-    // +0,5 KB, utána semmi: 64. mérés), és megjegyzi — a belépők jegyzéke ebből telik (a meghívó ebből tudja, ki jelentkezett).
-    // ⛔ Nem zár: a csere a személy nélkül is megy (`szabad`). ⛔ Mérve (2026-11-01): enélkül nyílt koinoban az „alap” meghívó
-    // a belépőről semmit nem tudott meg.
-    if (ki && typeof tabla?.alairo === 'string') await azonossagKotese(tabla.alairo, ki.sz, ki.h ?? null, ki.k ?? null);
-    await sajatKeszulekTanusitvanya(ki);
-    // ⭐⭐ D128 (③c): a saját nevemhez kötött, de készülék nélküli (a ③c előtti) kötés nem ismert — egyszer újra kérjük.
-    const kotes = typeof tabla?.alairo === 'string' ? (await azonossagokOlvasasa())[tabla.alairo] : null;
-    const ismert = ki || (kotes && (kotes.sz !== szerzo || typeof kotes.k === 'string'));
-    if (!ismert && typeof tabla?.alairo === 'string') return { szabad: true, kell: true, ok: 'nyílt koino — ismeretlen társ', tag };
-    return { szabad: true, ok: 'nyílt koino', tag };
-  }
+  // ⛔⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): MINDEN KOINO ZÁRT — a nyílt ág (a D109 KK5 és a D121 MH7 nyílt kapuja)
+  // megszűnt. Egy régi, `zart: false` születésű koinot is zártként kezelünk (D131/3: a zártság csak azt dönti el, kinek adja ki a
+  // készülék a tartalmat — a számítás nem használja).
   // A társ személye: a most bizonyított, vagy a tábla-kulcsához kötött.
   let szemely = ki;
   if (!szemely && typeof tabla?.alairo === 'string') {
@@ -8352,7 +8340,7 @@ async function allapotKiirasa(napokMulva) {
   }
 
   kiir(SZIN.vastag + allapot.koino.nev + SZIN.vege
-    + SZIN.halvany + '   (' + (allapot.koino.zart === false ? 'nyílt' : 'zárt') + ' · te: '
+    + SZIN.halvany + '   (zárt · te: '
     + rovidAzonosito(szerzo) + ')' + SZIN.vege);
   kiir(SZIN.halvany + 'tudatpontjaid: ' + szetosztottPontok(allapot, szerzo) + ' / '
     + (allapot.koino?.szabalyok?.tudatpontKeret ?? TUDATPONT_KERET)   // ⭐ D118/2: a koino kerete
@@ -10207,24 +10195,23 @@ try {
         throw new Error('A „' + KOINO_BECENEV + '” becenév már egy koinoé (' + rovidAzonosito(KOINO) + ') — új koinohoz'
           + ' adj más becenevet: KOINO_AZONOSITO=<becenév> node koino.js koino "<név>"');
       }
-      // ⭐ D89/2: alapból ZÁRT; a nyílthoz ki kell mondani: koino "név" [leírás] nyilt
+      // ⭐ D89/2, ⛔ D131: minden koino ZÁRT (a „nyilt” szót a `koinoErvei` kimondott hibával utasítja el)
       const tobbi = ervek.slice(1);
-      const { nyilt, profil, szabalyok, leiras, pont } = koinoErvei(tobbi);
+      const { profil, szabalyok, leiras, pont } = koinoErvei(tobbi);
       // ⭐⭐ D118 (②a), D119 (①a): szulo=<a szülő neve vagy becenéve> — a GYERMEK születése (a szülő szabályaival,
       // zártságával), a szülőben egy koino-verzió kártyával (a kódjával) — ugyanaz, mint a szülőben a `koinoverzio`.
       const szuloErv = tobbi.find((x) => x.startsWith('szulo='));
       if (szuloErv) {
-        const v = await koinoVerzioKeszitese(szuloErv.slice(6), { nev, leiras, nyilt, profil, szabalyok, pont });
+        const v = await koinoVerzioKeszitese(szuloErv.slice(6), { nev, leiras, profil, szabalyok, pont });
         await koinoBecenevKijelolese(KOINO_BECENEV, v.szuletes.azonosito);
         if (profil.length) kiir(SZIN.halvany + 'Kötelező profil-mezők: ' + profil.join(', ') + ' (a meghívó tanúsítja — D28/2)' + SZIN.vege);
         koinoVerzioKiirasa(v, KOINO_BECENEV);
         break;
       }
-      const szuletes = await ujKoinoSzuletese(nev, leiras, { zart: !nyilt, profil, szabalyok });
+      const szuletes = await ujKoinoSzuletese(nev, leiras, { zart: true, profil, szabalyok });
       await koinoBecenevKijelolese(KOINO_BECENEV, szuletes.azonosito);
       if (profil.length) kiir(SZIN.halvany + 'Kötelező profil-mezők: ' + profil.join(', ') + ' (a meghívó tanúsítja — D28/2)' + SZIN.vege);
-      kiir('A koino létrejött: ' + nev + (nyilt ? ' (NYÍLT — bárki olvashatja, aki eljut egy tagjához)'
-        : ' (ZÁRT — a tartalmát csak tagnak adjuk ki; a betartatás az identitás-lépéssel jön)'));
+      kiir('A koino létrejött: ' + nev + ' (ZÁRT — a tartalmát csak tagnak adjuk ki; D131: minden koino zárt)');
       kiir('  A koino neve: ' + szuletes.azonosito);
       kiir('  A szabályai: ' + szabalyokSzovege(szuletes.adat.szabalyok));
       // ⭐⭐ D123 (PR1): a számítás magja — ezt kell a koino minden tagjának futtatnia
@@ -10246,7 +10233,7 @@ try {
     case 'koinoverzio': {
       const nev = ervek[0];
       if (!nev) {
-        throw new Error('Mi legyen a gyermek neve? node koino.js koinoverzio "<név>" [leírás] [nyilt] [szabályok…]'
+        throw new Error('Mi legyen a gyermek neve? node koino.js koinoverzio "<név>" [leírás] [szabályok…]'
           + ' [pont=N] [becenev=<b>]');
       }
       if (!azonositoAlaku(KOINO)) throw new Error('A koino-verzió egy új alakú koino gyermeke — a „' + KOINO_BECENEV + '” nem az.');
@@ -13409,7 +13396,7 @@ try {
               if (szabalyHiba) return { allapot: 400, adat: { hiba: 'A gyermek szabályai: ' + szabalyHiba } };
               const v = await koinoVerzioKeszitese(KOINO, { nev,
                 leiras: typeof test?.leiras === 'string' && test.leiras.trim() ? test.leiras.trim() : null,
-                nyilt: test?.nyilt === true, szabalyok, pont: Number.isSafeInteger(test?.pont) ? test.pont : KEZDO_PONT });
+                szabalyok, pont: Number.isSafeInteger(test?.pont) ? test.pont : KEZDO_PONT });
               pakliNezet.horgony = null;
               return { adat: { success: true, gyermek: v.szuletes.azonosito, nev, kartya: v.kv.azonosito, kod: v.kod, pont: v.pont,
                 hozottOsszeg: v.hozottOsszeg, fajlok: v.kodFajlok, bajt: v.kodBajt } };
@@ -14716,7 +14703,7 @@ try {
     default:
       kiir('Ismeretlen parancs: ' + parancs);
       kiir('Használat: allapot [napok] · kulcs · mentes <fájl> · visszatolt <fájl> [felulir]');
-    kiir('           koino <név> [leírás] [nyilt] · gondolat <cím> [szöveg]');
+    kiir('           koino <név> [leírás] · gondolat <cím> [szöveg]');
       kiir('           koinoverzio <név> [leírás] [pont=N] [becenev=…] · bekapcsolodas <gyermek> [elhagy=…] [fájl]   (D119, D118)');
       kiir('           nezet [uj <fájl> "<cím>" [pont=N] | kod|be|ki <kártya>]   (D126: a közösség feltöltött nézetei)');
       kiir('           pont <azonosító> <pont> [passziv] · javaslat <azonosító> <új cím> [indoklás]');

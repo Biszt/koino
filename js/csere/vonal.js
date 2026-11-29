@@ -699,7 +699,12 @@ export async function parbeszed(kapcsolat, tar, koino, beallitas = {}) {
       && kezfogas.ellenoriz(elsoUzenet.tabla, elsoUzenet.aa) ? elsoUzenet.tabla : null;
     if (zartKapu) {
       const ki = bizonyitottSzemely(elsoUzenet.ki);
-      kapuV = await kapuItelete({ ki });
+      // ⭐ D109 (KK3), ⛔ a D131 lelete (2026-11-29): a kérelem tábla-kulcsa (ha a kézfogás átiratára tett aláírásával jött — mint a
+      // nyitásban) a kapuhoz is megy: a kapu a bizonyított személyhez köti (mint a cserében). Enélkül egy zárt koinoban a kérelmeket a
+      // keret a SZEMÉLY alatt, az utánuk jövő első cserét a TÁBLA-KULCS alatt számolta (a kötés még nem volt meg) — ugyanaz a társ két
+      // keretet kapott (a D109 próbája a D131-ben, amikor a vendég tag lett).
+      const tabla = kerelemTablaja ?? null;
+      kapuV = await kapuItelete({ ki, tabla });
       if (!kapuV.szabad && kapuV.kell && ki) {
         kuld({ uzenet: 'KELL' });
         const be = await sor.kovetkezo();
@@ -707,7 +712,7 @@ export async function parbeszed(kapcsolat, tar, koino, beallitas = {}) {
         // ⭐⭐ D122: a meghívó bizonyítéka a kérelem útján is (két hálózat között a belépő első munkája a jelentkezés — MH6 —, egy
         // kérelem: ha a bizonyíték csak a cserében utazna, ez a rés kárba menne, és a meghívás a következő kopogtatásra várna)
         const meghivo = be.uzenet === 'TAGSAG' ? meghivoBizonyitekAlakja(be.meghivo) : null;
-        kapuV = await kapuItelete({ ki, csomag, ...(meghivo ? { meghivo } : {}) });
+        kapuV = await kapuItelete({ ki, tabla, csomag, ...(meghivo ? { meghivo } : {}) });
       }
       if (ki) tarsAzonossaga = ki;
     }
