@@ -79,6 +79,26 @@ proba('⭐ a TELEPÍTŐ SOR a meghívóval egy szöveg, és a lap ebből is kiol
     && tordelt.meghivo?.koino === K && tordelt.meghivo.cimek.length === 2;
 });
 
+// ⛔ A ⑤b terep lelete (2026-11-29): a telefon lapján egy beillesztett meghívó „nem ép (a tartalma)” lett — a lapra egy CSONKA rész
+// jutott. (1) A láthatatlan jelek (a nulla szélességű szóköz, a feltételes kötőjel) a szóközökhöz hasonlóan kimaradnak; (2) a csonka
+// meghívó hibája kimondja, hogy a vége hiányzik, és mit tegyen az e-ember; (3) a nem meghívó szemét marad „nem ép (a tartalma)”.
+// Rontás: (a) a láthatatlan jelek kihagyása nélkül az (1) bukik; (b) a csonka-ág nélkül a (2) bukik.
+proba('⛔ a ⑤b terep lelete: a láthatatlan jellel megtört meghívó is olvasható, a CSONKA pedig kimondja, hogy a vége hiányzik (és mit tegyél)', () => {
+  const sz = meghivoKeszitese(alap());
+  const torzs = sz.slice(MEGHIVO_ELOTAG.length);
+  const lathatatlan = meghivoOlvasasa(MEGHIVO_ELOTAG + torzs.slice(0, 50) + '\u200B' + torzs.slice(50, 120) + '\u00AD'
+    + torzs.slice(120, 200) + '\uFEFF ' + torzs.slice(200));
+  const csonka = meghivoOlvasasa(MEGHIVO_ELOTAG + torzs.slice(0, Math.floor(torzs.length * 0.6)));
+  const szemet = meghivoOlvasasa(MEGHIVO_ELOTAG + Buffer.from('nem json').toString('base64url'));
+  const r = {
+    lathatatlan: lathatatlan.meghivo?.koino === K && lathatatlan.meghivo.titok === jelek.titok,
+    csonka: !csonka.meghivo && /csonka/.test(csonka.hiba ?? '') && /másold ki újra az egészet/.test(csonka.hiba ?? ''),
+    szemet: szemet.hiba === 'a meghívó nem ép (a tartalma)'
+  };
+  if (!Object.values(r).every(Boolean)) process.stdout.write('  ' + JSON.stringify({ r, csonka: csonka.hiba, lathatatlan: lathatatlan.hiba }) + '\n');
+  return Object.values(r).every(Boolean);
+});
+
 // Rontás: az alak-ellenőrzések bármelyike nélkül a megfelelő hibás meghívó „ép” lesz → bukik.
 proba('⛔ a hibás meghívóból semmi nem lesz — előtag, jelek, tartalom, a nevek, a címek, a titok, a név, a lejárat, a hossz; a régi alakú: „kérj újat”', () => {
   const esetek = [
@@ -205,7 +225,7 @@ proba('⭐ (Windowson) a PowerShell hibátlanul értelmezi a szkripteket (a tele
 const helyettesTelepito = (forras) => "[IO.File]::WriteAllText((Join-Path (Get-Location).Path 'kapott.json'), (ConvertTo-Json -Compress "
   + "@{ forras = '" + forras + "'; hely = (Get-Location).Path; ervek = @($args) }))\r\n";
 const kapottOlvasasa = async (otthon) => {
-  try { return JSON.parse((await readFile(join(otthon, 'kapott.json'), 'utf8')).replace(/^﻿/, '')); } catch { return null; }
+  try { return JSON.parse((await readFile(join(otthon, 'kapott.json'), 'utf8')).replace(/^\uFEFF/, '')); } catch { return null; }
 };
 // A sor letöltő része — a próba ezt cseréli le (a hálózat helyett egy helyi zip, vagy egy biztosan elérhetetlen cím).
 const LETOLTES = 'curl.exe -fL -o koino.zip https://github.com/Biszt/koino/archive/refs/heads/main.zip';
@@ -331,7 +351,7 @@ proba('⭐⭐ (Windowson) PR7: a letöltött telepítő leállítja a régi mapp
     const regiSorLetoltese = join(otthon, 'koino_1.1-uj', 'koino_1.1-main', 'koino', 'windows');
     await mkdir(regiSorLetoltese, { recursive: true });
     const telepito = join(regiSorLetoltese, 'telepit.ps1');
-    await writeFile(telepito, "﻿& '" + ujTelepito.replace(/'/g, "''") + "' @args\r\nexit $LASTEXITCODE\r\n");
+    await writeFile(telepito, "\uFEFF& '" + ujTelepito.replace(/'/g, "''") + "' @args\r\nexit $LASTEXITCODE\r\n");
     const a = spawn(process.execPath, [join(otthon, 'koino', 'koino.js')], { cwd: tmpdir(), stdio: 'ignore', windowsHide: true });
     const r1 = spawn(process.execPath, [join(otthon, 'koino_1.1', 'koino', 'koino.js')], { cwd: tmpdir(), stdio: 'ignore', windowsHide: true });
     const b = spawn(process.execPath, [join(otthon, 'mas', 'koino', 'koino.js')], { cwd: tmpdir(), stdio: 'ignore', windowsHide: true });

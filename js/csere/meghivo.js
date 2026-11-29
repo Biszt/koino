@@ -198,10 +198,20 @@ export function meghivoE(szoveg) {
   return typeof szoveg === 'string' && ELOTAG_MINTA.test(szoveg);
 }
 
+// ⛔ A ⑤b terep lelete (2026-11-29): a telefon lapján a beillesztett meghívó „nem ép (a tartalma)” lett — a meghívó maga ép volt (a
+// Termuxban ugyanaz beolvasódott), a lapra egy CSONKA rész jutott (Androidon a kijelölés a `-`/`_` jeleknél megállhat). A hibaüzenet
+// ezért kimondja, ha a meghívó eleje ép, de a vége hiányzik, és azt is, mit tegyen az e-ember.
+const CSONKA = 'a meghívó csonka — az eleje ép, a vége hiányzik (a másoláskor lemaradt): másold ki újra az egészet; a teljes '
+  + 'telepítő sor is beilleszthető, a lap kiveszi belőle';
+
 function torzsOlvasasa(torzs) {
   if (!torzs || !/^[A-Za-z0-9_-]+$/.test(torzs)) return { hiba: 'a meghívó nem ép (a jelei)' };
   let j;
-  try { j = JSON.parse(Buffer.from(torzs, 'base64url').toString('utf8')); } catch { return { hiba: 'a meghívó nem ép (a tartalma)' }; }
+  const szoveg = Buffer.from(torzs, 'base64url').toString('utf8');
+  try { j = JSON.parse(szoveg); } catch {
+    // csonka: a dekódolt szöveg egy meghívó eleje (`{"k":"…`), de nem zárul — a vége lemaradt
+    return { hiba: /^\{"k":"/.test(szoveg) && !szoveg.trimEnd().endsWith('}') ? CSONKA : 'a meghívó nem ép (a tartalma)' };
+  }
   if (!j || typeof j !== 'object' || Array.isArray(j)) return { hiba: 'a meghívó nem ép (a tartalma)' };
   if (!azonositoAlaku(j.k)) return { hiba: 'a meghívó koinoja nem egy 43 jeles név' };
   if (!azonositoAlaku(j.t)) return { hiba: 'a meghívó készülékének kulcsa nem ép' };
@@ -252,11 +262,13 @@ export function meghivoOlvasasa(szoveg, valtozatok = eloAlakok('meghivo')) {
   const elotag = t[0], i = t.index;
   const maradek = szoveg.slice(i + elotag.length, i + elotag.length + MEGHIVO_KORLAT + 256);
   // Előbb a megszakítás nélküli rész; ha az nem ép, a szóközök (egy tördelő csatorna sortörései) kihagyásával.
+  // ⭐ A ⑤b terep után (2026-11-29): a LÁTHATATLAN jelek is (a nulla szélességű szóköz és társai, a feltételes kötőjel — egy levelező
+  // vagy egy telefonos kijelölés beteheti őket), mint a szóköz.
   const egyben = maradek.match(/^[A-Za-z0-9_-]*/)[0];
   if (egyben.length + elotag.length > MEGHIVO_KORLAT) return { hiba: 'a meghívó túl hosszú' };
   const elso = torzsOlvasasa(egyben);
   if (elso.meghivo) return elso;
-  const tordelt = maradek.match(/^[A-Za-z0-9_\s-]*/)[0].replace(/\s+/g, '');
+  const tordelt = maradek.match(/^[A-Za-z0-9_\s\u00AD\u200B-\u200D\u2060\uFEFF-]*/)[0].replace(/[\s\u00AD\u200B-\u200D\u2060\uFEFF]+/g, '');
   if (tordelt !== egyben && tordelt.length + elotag.length <= MEGHIVO_KORLAT) {
     const masodik = torzsOlvasasa(tordelt);
     if (masodik.meghivo) return masodik;

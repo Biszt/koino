@@ -697,7 +697,7 @@ bekapcsolódással született gyermek tagszámát erősen alábecsülhetné.
 🚧 **A ⑤b TEREP ELINDULT (2026-11-29, ~01:36)** — a Terep (`FUdyM5_H…`) a menüből született (01:03; zárt, 1 őrző, 60/60 mp, a mai
 mag); Claude bekapcsolódott, 8 általános egyezmény → 01:06 a 8 tömör alak (a javítás élesben is); a telefon a meghívóval tag (01:30 —
 a lap „nem ép” hibát adott: a beillesztett meghívó megszakadt; a Termuxban `export KOINO_AZONOSITO=terep` + a meghívó sora ment —
-⏸️ lelet a terep utánra); a műszerek BE a laptopon (Csaba), a telefonon és Claude tagságában is (az első pótlás élesben Claude 1:0
+✅ javítva 2026-11-29 a `C:\koino`-ban: a láthatatlan jelek is kimaradnak, a csonka meghívó hibája kimondja, hogy a vége hiányzik); a műszerek BE a laptopon (Csaba), a telefonon és Claude tagságában is (az első pótlás élesben Claude 1:0
 kosaráé volt: 1 tartó látszott, a laptop lett a segítője — a pótlás naplóját a pótló írja). ⛔ **KO21 MÓDOSÍTVA (Csaba, 2026-11-29):**
 a telefonon nincs mobilnet → a két készülék KÖZÖS WIFIN; egy harmadik készülék (a KO21 (B)) helyett: *„el kell fogadnunk, hogy nem
 tudjuk teljes körüen letesztelni a valóságban, mivel p2p, és sok készülék kéne hozzá. szóval inkább haladjunk, és majd ki lessz
@@ -953,7 +953,10 @@ mögötti tartókkal — a modellek (95–99. mérés) és a próbák szerint m�
 - **2026-11-29** — 🚧 **a ⑤b terep elindult** (~01:36; a Terep a menüből — 14. szakasz vége). ⛔ **KO21 módosítva (Csaba):** a telefonon
   nincs mobilnet → közös wifin; *„inkább haladjunk, és majd ki lessz mondva, hogy élesbe nem tudtunk mindent letesztelni”* — a
   terep teljesen az elérhetőséget és a pótlást méri, részben a DHT késését és a közvetlen kopogást; a sok tartós, több hálózatos,
-  NAT mögötti eset élesben nem tesztelt (kimondva). ⏸️ Lelet: a lap a megszakadt meghívót „nem ép”-nek mondja (a terep után).
+  NAT mögötti eset élesben nem tesztelt (kimondva). ⏸️ Lelet: a lap a megszakadt meghívót „nem ép”-nek mondja — ✅ javítva
+  (2026-11-29, `js/csere/meghivo.js`): a beolvasó a szóköz mellett a láthatatlan jeleket (nulla szélességű szóköz, feltételes kötőjel)
+  is kihagyja, és a csonka meghívó hibája: „a meghívó csonka — az eleje ép, a vége hiányzik …: másold ki újra az egészet; a teljes
+  telepítő sor is beilleszthető”. Próba a `meghivoProba.js`-ben, két rontással; a mag nem változott.
 - **2026-11-29** — a laptop három folyamata (01:50 óta) egy RÖGZÍTETT MÁSOLATBÓL fut (`C:\Users\Csabika\koino-terep`, `dc51a00`, ugyanaz a
   program, mint a telefoné), hogy a `C:\koino`-ban a héten fejleszthessünk (Csaba: „Igen, tedd át”). ⛔ Lelet: egy friss windowsos klón
   (`core.autocrlf=true`) a `windows/koino.cmd`-t CRLF-fel írta ki → más programnév — a kód-csomag `SZOVEGES` mintájában nincs `.cmd`;
