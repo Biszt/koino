@@ -954,3 +954,7 @@ mögötti tartókkal — a modellek (95–99. mérés) és a próbák szerint m�
   nincs mobilnet → közös wifin; *„inkább haladjunk, és majd ki lessz mondva, hogy élesbe nem tudtunk mindent letesztelni”* — a
   terep teljesen az elérhetőséget és a pótlást méri, részben a DHT késését és a közvetlen kopogást; a sok tartós, több hálózatos,
   NAT mögötti eset élesben nem tesztelt (kimondva). ⏸️ Lelet: a lap a megszakadt meghívót „nem ép”-nek mondja (a terep után).
+- **2026-11-29** — a laptop három folyamata (01:50 óta) egy RÖGZÍTETT MÁSOLATBÓL fut (`C:\Users\Csabika\koino-terep`, `dc51a00`, ugyanaz a
+  program, mint a telefoné), hogy a `C:\koino`-ban a héten fejleszthessünk (Csaba: „Igen, tedd át”). ⛔ Lelet: egy friss windowsos klón
+  (`core.autocrlf=true`) a `windows/koino.cmd`-t CRLF-fel írta ki → más programnév — a kód-csomag `SZOVEGES` mintájában nincs `.cmd`;
+  ⏸️ a javítás a terep után (a `.cmd`/`.bat` a szövegesek közé, vagy a tárban egy `.gitattributes` — ez nem része a programnak).

@@ -211,7 +211,26 @@ A mélység ettől ugyanaz: 2 és 3 tag is 1. mélység, két kosár. Hogy a tel
 
 ## A héten
 
-- **A laptopon** újraindítás után az 1. lépés három sora (a három ablak).
+- **A laptopon a három folyamat 2026-11-29 01:50 óta egy RÖGZÍTETT MÁSOLATBÓL fut** (`C:\Users\Csabika\koino-terep`, a `dc51a00`
+  állapot, LF sorvéggel — ugyanaz a program, mint a telefoné: `TkVMvuGxFh2d…`), hogy a `C:\koino`-ban a héten fejleszthessünk.
+  Újraindítás után ezért ez a három sor (a három ablak — az 1. lépés sorai, a `cd` más):
+
+  ```powershell
+  $env:KOINO_ADAT = "$HOME\koino-adat-kezikonyv-proba"; cd $HOME\koino-terep; node koino.js orjarat 1 7373
+  ```
+
+  ```powershell
+  $env:KOINO_ADAT = "$HOME\koino-adat-kezikonyv-proba"; cd $HOME\koino-terep; node koino.js felulet 7600
+  ```
+
+  ```powershell
+  $env:KOINO_ADAT = "$HOME\koino-adat-claude"; cd $HOME\koino-terep; node koino.js orjarat 1 7375
+  ```
+
+  ⛔ *A másolat lelete:* egy friss windowsos `git clone` (a Windows alapbeállítása, `core.autocrlf=true`) a `windows/koino.cmd`-t CRLF
+  sorvéggel írta ki, és a program neve más lett (`wwy88-1X8KZI…`) — a kód-csomag a sorvéget csak a szöveges típusoknál egyenlíti ki
+  (`kodCsomag.js` `SZOVEGES`), a `.cmd` nincs köztük. A másolat ezért `core.autocrlf=false`-szal, LF sorvéggel van kiírva. ⏸️ A javítás a
+  terep után.
 - **A telefonon**, ha újraindult, vagy a Termux leállt:
 
   ```sh
