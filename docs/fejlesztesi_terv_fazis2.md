@@ -6768,6 +6768,39 @@ koinoban — D121 MH7; a kérelmek és a keret nyílt koinoban), és a laptop va
   akar”*): ma csak parancs (`koino "<név>"`); egy „🌱 Új koino (független)…” menüpont kellene — a kérdése a saját őrjárat (egy
   független családé külön).
 
+### ⏸️ Nyitott javaslat: A SAJÁT PROGRAMVÁLTOZAT A LAPON — „MÁSOLAT, KIPRÓBÁLOM, MEGOSZTOM” (2026-11-29 — még nem döntés)
+
+*Csaba (2026-11-29): „ezeket a lépéseket, nem tudnánk, felhasználó barátabbá tenni. mindjuk hogy ha pisti nem programozó, hanem ai
+segítségével, végezte el a fejlesztést, amit meg akar osztani/mutatni?” → „Igen, írd fel”. ⏭️ A terep (⑤b) UTÁN, átvizsgálással —
+Csaba döntése kell.*
+
+**A mai út (a kódból, 2026-11-29):** a koino-verzió (D119) kódja a FUTÓ program — a `koino.js` mappája (`PROGRAM_GYOKER`), és ha az
+git-tár, csak a git követett fájljai (`kodCsomag.js` `programFajljai` — `git ls-files`; a tartalom a lemezről). Aki a számítást is
+érintő változatot akar megosztani, annak (1) a saját mappájában kell dolgoznia (az új fájlt `git add`-dal felvennie, különben
+kimarad a csomagból), (2) a futó koinot leállítania, és az új mappából, ugyanazzal az adat-mappával újraindítania (a futó folyamat a
+régi kódot tartja, és azt csomagolná), (3) a szülő lapján a „🧬 Új koino-verzió (gyermek)…”-t választania. Egy nem programozónak az
+(1) és a (2) nehéz.
+
+**A javaslat (Claude):** a „🧬 A program ezen a készüléken…” ablakban (D125 TK5) három lépés, a D125 meglévő csere-gépezetére
+(`windows/csere.ps1`, `termux/csere.sh` — leállít, a régi a `koino-regi`-be, az új indul, 30 mp után visszafordít) — a forrás egy
+kártya helyett egy helyi mappa:
+1. **„📋 Másolat a fejlesztéshez”** — a program lemásolja magát egy saját mappába, és kiírja az útvonalát egy rövid, az AI-nak
+   beilleszthető szöveggel („ez a koino programja, itt dolgozz: …”). A másolatot a program készíti → nem kell git, minden kódfájl
+   bekerül (a `git add` csapdája megszűnik).
+2. **„▶ Kipróbálom”** — az előnézet rétegenként (a mag, a felület, a többi — mint a kártyáról telepítésnél, D125 TK2); ha a mag
+   változott, kimondja: ez új számítás, megosztani csak új koino-verzióként lehet. Egy gombbal átvált, a régi megmarad; „↩ Vissza az
+   előző programra”.
+3. **„🧬 Új koino-verzió (gyermek)…”** (megvan) — a megosztás: a kártyára a kipróbált program kerül.
+
+**Átgondolandó:**
+- **A biztonság:** az AI által módosított program a kulcsaiddal fut; a lenyomat azt bizonyítja, hogy ez az a kód, azt nem, hogy jó
+  (D125 TK2). A kipróbálás előtt a program a saját próbáiból egy rövid válogatást lefuttathatna, és kimondaná, hány zöld (a teljes
+  sor ~53 perc).
+- **A csak felületi változás:** ma a program terjesztésének útja a koino-verzió kártya — egy csak a felületében más programhoz is
+  gyermek születik (a 2026-11-08-i terepi próba „B” programja így ment). Mivel a számítás ugyanaz, ehhez egy könnyebb út kellene,
+  gyermek nélkül — külön kérdés.
+- **A másolat helye:** a program által választott, rögzített hely, vagy egy megadott mappa (a lap egy szöveges mezőben kérné).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
