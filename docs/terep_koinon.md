@@ -138,6 +138,10 @@ Ez:
 - leállítja a telefonon futó régi koinót;
 - a megszokott koinódat indítja, és megnyitja a lapját.
 
+⭐ *Ha a meghívó 📱 sorát futtatod (2026-11-29 így történt):* az is ugyanígy frissít és indít, de a végén ezt írja: „Nem sikerült: A
+„sajat” becenév már egy másik koinoé … ⚠ A meghívót most nem sikerült elfogadni — a lapon is beilleszthető”. Ez rendben van: a
+telefon megszokott koinója a „sajat”, a meghívót a 6. lépés fogadja el a lapon, a `terep` becenévvel.
+
 ### 6. A belépés — a menüből
 
 A telefon lapján:
