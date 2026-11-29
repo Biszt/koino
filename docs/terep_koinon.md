@@ -19,6 +19,17 @@ DHT (a lekapcsolt tartó meddig látszik még), és hogyan megy a pótlás. A m�
 fájlokba. **Használd a két készüléket úgy, ahogy szoktad** — épp a valódi elérhetőséget mérjük. Csak arra figyelj, hogy amikor
 bekapcsolod őket, a koino is fusson.
 
+> ⛔ **2026-11-29, a terep indulásakor: a telefonon nincs mobilnet** — a két készülék a közös otthoni wifin fut (KO21 módosítva). Csaba:
+> *„el kell fogadnunk, hogy nem tudjuk teljes körüen letesztelni a valóságban, mivel p2p, és sok készülék kéne hozzá. szóval inkább
+> haladjunk, és majd ki lessz mondva, hogy élesbe nem tudtunk mindent letesztelni.”* **Kimondva, mit mér így a terep:**
+> - **teljesen:** a valódi elérhetőséget (mikor van fent a laptop és a telefon, napszak szerint) és a pótlást a valódi DHT-n;
+> - **részben:** a DHT késését és a közvetlen kopogást — otthon a két készülék kifelé egy nyilvános címnek látszik, és helyben is
+>   megtalálja egymást; tisztán csak abból az időből, amikor a telefon más hálózaton van (a műszer a külső cím váltását jegyzi);
+> - **élesben nem:** a koinon sok tartóval, több hálózaton, NAT mögötti tartókkal — azt a modellek (95–99. mérés) és a próbák mérik.
+>
+> A 8. lépés „wifi ki” része ezért elmarad. A terep 2026-11-29 ~01:36-kor indult (a műszerek a laptopon, a telefonon és Claude
+> tagságában is be vannak kapcsolva).
+
 ## Miért így
 
 - **A fejlesztési koino mutációja egy gyermek.** A meglévő koinok a ③f (a példányszám a születésben, 11-26) előtt születtek, a

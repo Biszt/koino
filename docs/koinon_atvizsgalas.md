@@ -694,6 +694,20 @@ kerül (kísérőként jön), a mélység tagszáma (`koinonMelysegem`) csak a f
 3-ból. Alulbecslés (a ③c szerint a biztonságos irány); a terepen a mélységet nem változtatja (2 és 3 tag is 1. mélység), de egy nagy,
 bekapcsolódással született gyermek tagszámát erősen alábecsülhetné.
 
+🚧 **A ⑤b TEREP ELINDULT (2026-11-29, ~01:36)** — a Terep (`FUdyM5_H…`) a menüből született (01:03; zárt, 1 őrző, 60/60 mp, a mai
+mag); Claude bekapcsolódott, 8 általános egyezmény → 01:06 a 8 tömör alak (a javítás élesben is); a telefon a meghívóval tag (01:30 —
+a lap „nem ép” hibát adott: a beillesztett meghívó megszakadt; a Termuxban `export KOINO_AZONOSITO=terep` + a meghívó sora ment —
+⏸️ lelet a terep utánra); a műszerek BE a laptopon (Csaba), a telefonon és Claude tagságában is (az első pótlás élesben Claude 1:0
+kosaráé volt: 1 tartó látszott, a laptop lett a segítője — a pótlás naplóját a pótló írja). ⛔ **KO21 MÓDOSÍTVA (Csaba, 2026-11-29):**
+a telefonon nincs mobilnet → a két készülék KÖZÖS WIFIN; egy harmadik készülék (a KO21 (B)) helyett: *„el kell fogadnunk, hogy nem
+tudjuk teljes körüen letesztelni a valóságban, mivel p2p, és sok készülék kéne hozzá. szóval inkább haladjunk, és majd ki lessz
+mondva, hogy élesbe nem tudtunk mindent letesztelni. A koino úgy is tud fejlődni”*. ⚠️ **KIMONDVA, mit mér a terep így:** TELJESEN a
+valódi elérhetőséget (a fent-szakaszok, napszakos profillal — a 96–99. mérés feltevése) és a pótlást a valódi DHT-n; RÉSZBEN a DHT
+késését (otthon a két készülék kifelé egy IPv4-cím — az elemzés nem választja szét, melyiket látta a DHT; tisztán csak abból az
+időből, amikor a telefon más hálózaton van — a fent-szakasz a külső cím váltásakor új) és a közvetlen kopogást (egy hálózaton a két
+készülék helyben is megtalálja egymást — a NAT-on át nem mérjük). ⚠️ Élesben NEM tesztelt: a koinon sok tartóval, több hálózaton, NAT
+mögötti tartókkal — a modellek (95–99. mérés) és a próbák szerint működik, a valóságban nem láttuk.
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -936,3 +950,7 @@ bekapcsolódással született gyermek tagszámát erősen alábecsülhetné.
   küszöbeivel ellenőrzött — egy saját döntési idővel született koino soha nem adott ki tömör alakot (`koinonEllenorzesKuszobei` — egy
   forrás; új parancssori próba, két rontással). ⏸️ Lelet, nyitva: a bekapcsolódó tag a többieknél az átmeneti tárban — a mélység
   tagszáma nem számolja (a ⑤c-hez). ⏭️ ⑤b — Csaba futtatja, egy hétig.
+- **2026-11-29** — 🚧 **a ⑤b terep elindult** (~01:36; a Terep a menüből — 14. szakasz vége). ⛔ **KO21 módosítva (Csaba):** a telefonon
+  nincs mobilnet → közös wifin; *„inkább haladjunk, és majd ki lessz mondva, hogy élesbe nem tudtunk mindent letesztelni”* — a
+  terep teljesen az elérhetőséget és a pótlást méri, részben a DHT késését és a közvetlen kopogást; a sok tartós, több hálózatos,
+  NAT mögötti eset élesben nem tesztelt (kimondva). ⏸️ Lelet: a lap a megszakadt meghívót „nem ép”-nek mondja (a terep után).
