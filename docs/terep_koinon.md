@@ -238,6 +238,10 @@ A telefon fájlját át kell hozni a laptopra. A Termuxból a Letöltések mapp�
 
 A fájlban nyers IP-cím nincs, csak lenyomat.
 
+⭐ *2026-11-29: az én tagságomban (a laptopon, 7375) is be vannak kapcsolva a műszerek* — a Terep születése után az első pótlás az én
+kosaramé volt (1:0: 1 tartó látszott, a laptopod lett a segítője), és a pótlás naplóját a pótló írja. A harmadik fájlt
+(`$HOME\terep-claude.json`) én viszem ki, és az elemzés mindhármat kapja.
+
 ### 10. Az elemzés (⑤c)
 
 A két fájlt tedd a laptopon a saját mappádba (`$HOME`), és szólj Claude-nak. Az elemzés:
