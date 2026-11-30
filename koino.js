@@ -1963,6 +1963,17 @@ function hozottPontjaim(lancom, c, elhagy) {
 }
 
 /**
+ * ⭐⭐ D132 (KV8 (A)): a gyermek kötelező profil-mezői közül azok, amiket a szülő NEM kér — ha van ilyen, a bekapcsolódó
+ * szülőbeli tanúsítása nem fedi, és a gyermekben egy tagnak tanúsítania kell (egy meghívással a bekapcsolódására).
+ * @returns {Array<string>}
+ */
+function hianyzoProfilMezok(gyermekSzuletes, szuloSzuletes) {
+  const k = Array.isArray(gyermekSzuletes?.adat?.profil) ? gyermekSzuletes.adat.profil : [];
+  const p = Array.isArray(szuloSzuletes?.adat?.profil) ? szuloSzuletes.adat.profil : [];
+  return k.filter((m) => !p.includes(m));
+}
+
+/**
  * ⭐⭐ D118 (④b, ⑥), D127: A BEKAPCSOLÓDÁS ELŐKÉSZÍTÉSE — a szülő a mostani koino (`KOINO`), a gyermek a neve vagy egy becenév. Semmit nem
  * ír: a parancs (`bekapcsolodas`), a felület előnézete és a végrehajtás ugyanezt hívja. Ha nem lehet, kivételt dob, a kimondott
  * okkal (a gyermek nincs meg; nem ennek a gyermeke; a létrehozója vagy; már bekapcsolódtál; ⛔ ⑤b: a gyermekben már nem
@@ -2015,7 +2026,7 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
   const elhagy = [...new Set([...elhagyToredekek.map((x) => feloldas(x, sajatPontok)), ...kartyak])];
   const keret = koinoSzabalyai(ksz).tudatpontKeret;
   const hozas = elonezet ? hozottPontjaim(lancom, c, elhagy) : await hozottMult(tar, KOINO, lancom, c, elhagy, keret);
-  return { K, ktar, ksz, vagas, c, horgony, bizonyitek, elhagy, kartyak, keret, ...hozas };
+  return { K, ktar, ksz, vagas, c, horgony, bizonyitek, elhagy, kartyak, keret, hianyzoMezok: hianyzoProfilMezok(ksz, pszul), ...hozas };
 }
 
 /**
@@ -2082,7 +2093,9 @@ async function bekapcsolodasElonezete() {
       .map(([az, p]) => ({ azonosito: az, pont: p, cim: allapot.entitasok.get(az)?.cim ?? null })) : [];
     gyermekek.push({ azonosito: k, nev: ksz.adat?.nev ?? null, letrehozva: ksz.ido, keret: koinoSzabalyai(ksz).tudatpontKeret,
       kartya: kartyak.get(k)?.kartya ?? null, program: szovegHivatkozasE(ksz.adat?.program) ? ksz.adat.program : null,
-      lehet: !!elo, ok, lancPont: elo?.c?.sorszam ?? null, hozottOsszeg: elo?.hozottOsszeg ?? 0, pontok, kartyaPontok });
+      lehet: !!elo, ok, lancPont: elo?.c?.sorszam ?? null, hozottOsszeg: elo?.hozottOsszeg ?? 0, pontok, kartyaPontok,
+      // ⭐ D132 (KV8): ha nem üres, a bekapcsolódás után egy gyermekbeli tagnak tanúsítania kell (a lap előre kimondja)
+      hianyzoMezok: hianyzoProfilMezok(ksz, await koinoSzuletese()) });
   }
   gyermekek.sort((a, b) => (b.letrehozva ?? 0) - (a.letrehozva ?? 0));
   return { koino: KOINO, gyermekek, csakAmitIsmerunk: true };
@@ -2961,7 +2974,9 @@ async function meghivoKiadasa({ nev, nyilatkozat }) {
   const { azonosito, titok } = ujMeghivoJelei();
   const most = Date.now();
   const lejarat = most + MEGHIVO_ELETTARTAM;
-  const meghivo = meghivoKeszitese({ koino: KOINO, alairo, cimek, azonosito, titok, meghivottNev, lejarat, profilMezok });
+  // ⭐⭐ D132 (①c (A)): ha ez a koino egy gyermek, a meghívó a szülőjét is megnevezi — a szülő tagja így bekapcsolódhat
+  const szulo = typeof szuletes?.adat?.szulo === 'string' ? szuletes.adat.szulo : null;
+  const meghivo = meghivoKeszitese({ koino: KOINO, alairo, cimek, azonosito, titok, meghivottNev, lejarat, profilMezok, szulo });
   const szoveg = telepitoSorMeghivoval(meghivo);
   await kiadottMeghivokModositasa((lista) => [...lista, { i: azonosito, s: titok, nev: meghivottNev, nyilatkozat: true,
     letrehozva: most, lejar: lejarat, allapot: 'aktiv', szoveg }]);
@@ -3304,6 +3319,33 @@ async function belepoRekeszKiirasa(kliens, { kulso = null, kapuPort = null } = {
  * kifejezetten kikapcsolták: egy friss belépőnek még nincs beállítása (az alapja „ki”), és épp ő az, aki a lapot bezárva vár.
  * @returns {Promise<boolean>} tag lett-e most
  */
+/**
+ * ⭐⭐ D132 (①c (A)): A HALASZTOTT BEKAPCSOLÓDÁS — ha a meghívóm a szülő tagjaként bekapcsolódásra szólt, de a gyermek születése a
+ * beillesztéskor még nem volt meg: amint megjött (az első csere hozza), a szülő példányán át bekapcsolódom (a múltam és a pontjaim
+ * jönnek); a horgonyom ettől a bekapcsolódás, és a meghívóm bizonyítéka arra szól. Ha nem megy (pl. a pontjaim nem férnek — KZ3),
+ * kimondja, és nem próbálja újra (a szülőben a „🌿 Bekapcsolódás…” ablakban intézhető). Az őrjárat körében, a belépés követése előtt.
+ * @returns {Promise<boolean>} most kapcsolódtam-e be
+ */
+async function halasztottBekapcsolodas(jel = '') {
+  const m = await meghivomOlvasasa();
+  const P = m?.bekapcsolodas?.szulo;
+  if (!azonositoAlaku(P) || m.bekapcsolodas.hiba || m.bekapcsolodas.kesz) return false;
+  if (await sajatHorgonyom()) return false;
+  if (!(await koinoSzuletese())) return false;   // a gyermek születése még nincs meg — a következő körben újra
+  try {
+    const k = await (await koinoPeldanyEgyszer(P)).bekapcsolodasVegrehajtasa(KOINO);
+    await writeFile(meghivomFajl(), JSON.stringify({ ...m, bekapcsolodas: { ...m.bekapcsolodas, kesz: Date.now() } }), 'utf8');
+    kiir(SZIN.jo + '  ✅ ' + ora() + ' ' + jel + 'a meghívóm koinojának születése megjött — bekapcsolódtam (a szülőből: a hozott pontjaim '
+      + k.hozottOsszeg + ')' + SZIN.vege);
+    return true;
+  } catch (hiba) {
+    await writeFile(meghivomFajl(), JSON.stringify({ ...m, bekapcsolodas: { ...m.bekapcsolodas, hiba: hiba.message } }), 'utf8');
+    kiir(SZIN.nem + '  ⚠ ' + ora() + ' ' + jel + 'a bekapcsolódás nem ment: ' + hiba.message + ' — a szülőben a „🌿 Bekapcsolódás…”'
+      + ' ablakban (vagy a bekapcsolodas paranccsal) intézd el' + SZIN.vege);
+    return false;
+  }
+}
+
 async function belepesKovetese(jel = '') {
   const m = await meghivomOlvasasa();
   if (!m) return false;
@@ -7673,6 +7715,10 @@ async function orjaratHazimunkaja(allapot, { port, sikeres }) {
   try { await meghivoRekeszekKore(allapot, port, kk); }
   catch (hiba) { kiir(SZIN.halvany + '  ⚠ ' + kk + 'a meghívóim rekeszét most nem néztem meg: ' + hiba.message + SZIN.vege); }
 
+  // ⭐⭐ D132 (①c (A)): a halasztott bekapcsolódás — ha a meghívóm bekapcsolódásra szólt, és a gyermek születése azóta megjött.
+  try { await halasztottBekapcsolodas(kk); }
+  catch (hiba) { kiir(SZIN.halvany + '  ⚠ ' + kk + 'a halasztott bekapcsolódás most nem ment: ' + hiba.message + SZIN.vege); }
+
   // ⭐⭐ M7: a belépés követése — ha egy meghívóval léptem be ide, és közben tag lettem: a lap „bent vagy”-a és az értesítés.
   try { await belepesKovetese(kk); }
   catch (hiba) { kiir(SZIN.halvany + '  ⚠ ' + kk + 'a belépés követése most nem sikerült: ' + hiba.message + SZIN.vege); }
@@ -8678,7 +8724,7 @@ return {
   tar, tartottSzeleteim, terKartyaGyermekei, tomoritesEsedekesE, tomoritesFuttatasa, torzsElvartja, torzsElemKerese, torzsKerhetoi, torzsHatarBeallitasa,
   korCeljaim, orjaratHazimunkaja, kotesTaram, koinoCsatlakozas,
   // ⭐⭐ D121: a meghívás a lapon
-  belepesHaNincs, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, meghivasVegrehajtasa, tagsagAllapotom, helyiCimeim,
+  belepesHaNincs, meghivomOlvasasa, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, meghivasVegrehajtasa, tagsagAllapotom, helyiCimeim,
   profilomAllapota, igazoltMeghivasokAlairasa,
   // ⭐⭐ D125: a telepítés a kártyáról
   telepitesElonezete,
@@ -8722,7 +8768,7 @@ const {
   tar, tartottSzeleteim, terKartyaGyermekei, tomoritesEsedekesE, tomoritesFuttatasa, torzsElvartja, torzsElemKerese, torzsKerhetoi, torzsHatarBeallitasa,
   korCeljaim, orjaratHazimunkaja, kotesTaram, koinoCsatlakozas,
   // ⭐⭐ D121: a meghívás a lapon
-  belepesHaNincs, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, meghivasVegrehajtasa, tagsagAllapotom, helyiCimeim,
+  belepesHaNincs, meghivomOlvasasa, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, meghivasVegrehajtasa, tagsagAllapotom, helyiCimeim,
   profilomAllapota, igazoltMeghivasokAlairasa,
   // ⭐⭐ D125: a telepítés a kártyáról
   telepitesElonezete,
@@ -8898,10 +8944,32 @@ async function tarsLevetele(hoszt, port) {
  * @param {string} szoveg - a beillesztett meghívó (a körülötte lévő szöveggel együtt is)
  * @param {{becenev?: string|null, felulir?: boolean, peldany?: Object}} [b]
  */
-async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peldany = foPeldany } = {}) {
+/**
+ * ⭐⭐ D132 (①c (A) — Csaba, 2026-11-30: „bekapcsolódjon”): a meghívó egy GYERMEK koinoé (a szülőjét megnevezi), és én a szülő tagja
+ * vagyok, a gyermekben pedig még nincs horgonyom — akkor belépés helyett bekapcsolódom (a szülőbeli múltam és a pontjaim jönnek).
+ * Különben null (a mai út: belépés — vagy ha már van horgonyom, a meghívó arra szól).
+ * @returns {Promise<{szulo: string, szuloNev: string|null}|null>}
+ */
+async function meghivoBekapcsolodasa(m) {
+  if (!azonositoAlaku(m?.szulo)) return null;
+  const ismert = await ismertKoinok(alapHely());
+  if (!ismert.includes(m.szulo)) return null;
+  if (ismert.includes(m.koino) && (await (await koinoPeldanyEgyszer(m.koino)).tagsagAllapotom()).horgony) return null;
+  const Pp = await koinoPeldanyEgyszer(m.szulo);
+  if (!(await Pp.tagsagAllapotom()).tag) return null;
+  return { szulo: m.szulo, szuloNev: (await Pp.koinoSzuletese())?.adat?.nev ?? null };
+}
+
+async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peldany = foPeldany, bekapcsolodas = null } = {}) {
   const r = meghivoOlvasasa(szoveg);
   if (!r.meghivo) throw new Error('A meghívó nem olvasható: ' + r.hiba + '.');
   const m = r.meghivo;
+  // ⭐⭐ D132 (①c (A)): a szülő tagja — előbb a kérdés (a lap kimondja és megkérdezi; a parancs `bekapcsolodas: true`-val hív),
+  // és amíg nincs igen, semmi nem íródik (a csatlakozás sem)
+  const bk = await meghivoBekapcsolodasa(m);
+  if (bk && bekapcsolodas !== true) {
+    return { kerdes: 'bekapcsolodas', koino: m.koino, szulo: bk.szulo, szuloNev: bk.szuloNev, meghivottNev: m.meghivottNev };
+  }
   const cs = await peldany.koinoCsatlakozas(m.koino, { becenev, felulir });
   const tarsak = [];
   for (const c of m.cimek) {
@@ -8909,13 +8977,36 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
     tarsak.push({ ...c, ...(t.sajat ? { sajat: true } : {}) });
   }
   const p = await koinoPeldanyEgyszer(m.koino);
-  const b = await p.belepesHaNincs();
+  // ⭐⭐ D132 (①c (A)): bekapcsolódás a belépés helyett — ha a gyermek születése megvan (a tárában vagy a szülő kártyáján), most;
+  // ha még nincs, a bekapcsolódás megvárja (az első csere hozza — `halasztottBekapcsolodas`), és addig belépés sem íródik
+  let b;
+  let bekapcsolodasa = null;
+  if (bk) {
+    const Pp = await koinoPeldanyEgyszer(bk.szulo);
+    const g = (await Pp.bekapcsolodasElonezete()).gyermekek.find((x) => x.azonosito === m.koino) ?? null;
+    if (g && !g.lehet) {
+      throw new Error('A bekapcsolódás nem megy: ' + g.ok + ' — a szülőben a „🌿 Bekapcsolódás…” ablakban (vagy a bekapcsolodas'
+        + ' paranccsal) intézd el; utána a meghívód a bekapcsolódásodra szól.');
+    }
+    if (g) {
+      const k = await Pp.bekapcsolodasVegrehajtasa(m.koino);
+      b = { horgony: k.bek.azonosito, uj: false };
+      bekapcsolodasa = { ...bk, halasztva: false, hozottOsszeg: k.hozottOsszeg, hianyzoMezok: k.hianyzoMezok };
+    } else {
+      b = { horgony: null, uj: false };
+      bekapcsolodasa = { ...bk, halasztva: true };
+    }
+  } else {
+    b = await p.belepesHaNincs();
+  }
   // ⭐⭐ D122: a meghívóm (az azonosító és a titok — a bizonyítékhoz; a meghívó által beírt név — a profil-űrlap előtöltéséhez)
   const elfogadva = Date.now();
   // ⭐ M7: a meghívó címei is (a kérelem útján a társ tábla-kulcsát nem kapjuk meg — a címéről ismerjük fel a meghívó gépét)
   await writeFile(join(alapHely(), m.koino, 'meghivom.json'), JSON.stringify({ i: m.azonosito, s: m.titok, nev: m.meghivottNev,
     alairo: m.alairo, lejar: m.lejarat, profilMezok: m.profilMezok, ido: elfogadva,
-    cimek: m.cimek.map((c) => c.hoszt + ':' + c.port) }), 'utf8');
+    cimek: m.cimek.map((c) => c.hoszt + ':' + c.port),
+    ...(bekapcsolodasa ? { bekapcsolodas: { szulo: bekapcsolodasa.szulo, ...(bekapcsolodasa.halasztva ? {} : { kesz: elfogadva }) } } : {}) }),
+    'utf8');
   // ⭐ M7: a belépés útja innen indul — a lap sávja azonnal kimondja (az őrjárat még el sem indult)
   try { await p.csereAllapota().modosit((a) => belepesKezdete(a, { elfogadva, lejar: m.lejarat ?? null })); }
   catch (hiba) { console.warn('meghivoElfogadasa - a belépés feljegyzése nem ment', { ok: hiba.message }); }
@@ -8933,7 +9024,7 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
     console.warn('meghivoElfogadasa - a jelentkezés (a kopogtató) nem vehető fel', { ok: hiba.message });
   }
   return { koino: m.koino, meghivottNev: m.meghivottNev, alairo: m.alairo, tarsak, horgony: b.horgony, ujBelepes: b.uj,
-    profilMezok: m.profilMezok, csatlakozas: cs, jelentkezes };
+    profilMezok: m.profilMezok, csatlakozas: cs, jelentkezes, bekapcsolodas: bekapcsolodasa };
 }
 
 /** ⭐⭐ D119 (③): a családom másik koinojának szóló kérés átadása annak a példányának (null, ha nincs ilyen példány). */
@@ -10387,6 +10478,14 @@ try {
         + ' (' + k.hozott.length + ' entitáson' + (k.elhagy.length ? ', elhagyva ' + k.elhagy.length : '') + ')'
         + ' · a gyermekbe vitt múlt: ' + k.be.uj + ' új esemény');
       if (fajl) kiir(SZIN.halvany + '  A gyermekbe vitt események fájlban is: ' + fajl + ' (a másik készüléken: behoz <fájl>)' + SZIN.vege);
+      // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit a szülő nem, a tagsághoz egy gyermekbeli tag tanúsítása kell
+      if (k.hianyzoMezok.length) {
+        kiir(SZIN.nem + '⚠️ A gyermek profilt kér (' + k.hianyzoMezok.join(', ') + '), amit a szülő nem — a tagságodhoz egy gyermekbeli'
+          + ' tagnak tanúsítania kell.' + SZIN.vege);
+        kiir(SZIN.halvany + '  Add meg ott a profilodat (KOINO_AZONOSITO=<a gyermek beceneve> node koino.js profil '
+          + k.hianyzoMezok.map((m) => m + '=…').join(' ') + '), és kérj egy gyermekbeli tagtól meghívót: ha beilleszted (csatlakoz'
+          + ' <meghívó>), a meghívás a bekapcsolódásodra szól, és tanúsítja a profilodat.' + SZIN.vege);
+      }
       break;
     }
 
@@ -10395,9 +10494,25 @@ try {
       // ⭐⭐ D121 (②): MEGHÍVÓVAL — a csatlakozás, a meghívó társnak, a belépés; és az ellenőrző kód (ezt mondd be a meghívódnak).
       if (meghivoE(cel)) {
         const becenevM = ervek.find((x) => typeof x === 'string' && x.startsWith('becenev='))?.slice(8) || KOINO_BECENEV;
-        const e = await meghivoElfogadasa(cel, { becenev: becenevM, felulir: ervek.includes('felulir') });
+        // ⭐⭐ D132 (①c (A)): ha a szülő tagja vagyok, a parancs a bekapcsolódást választja (kimondja; a lap előbb megkérdezi)
+        const e = await meghivoElfogadasa(cel, { becenev: becenevM, felulir: ervek.includes('felulir'), bekapcsolodas: true });
         kiir('Csatlakoztál — a meghívó neked szól: „' + e.meghivottNev + '” (a koino: ' + rovidAzonosito(e.koino)
           + ', a becenév: „' + becenevM + '”)');
+        if (e.bekapcsolodas) {
+          kiir(SZIN.vastag + 'Ez a koino a(z) „' + (e.bekapcsolodas.szuloNev ?? rovidAzonosito(e.bekapcsolodas.szulo)) + '” gyermeke, aminek'
+            + ' tagja vagy — belépés helyett ' + (e.bekapcsolodas.halasztva
+              ? 'bekapcsolódsz: a gyermek születése még nincs meg ezen a készüléken — az első csere hozza, utána az őrjárat magától'
+                + ' bekapcsolódik (addig belépés sem íródik).'
+              : 'bekapcsolódtál (a szülőbeli múltad és a pontjaid jönnek: ' + e.bekapcsolodas.hozottOsszeg + ' pont).') + SZIN.vege);
+          if ((e.bekapcsolodas.hianyzoMezok ?? []).length) {
+            kiir(SZIN.halvany + '  A gyermek profilt kér (' + e.bekapcsolodas.hianyzoMezok.join(', ') + '), amit a szülő nem — add meg'
+              + ' ott (profil …): a meghívód a bekapcsolódásodra szól, és tanúsítja.' + SZIN.vege);
+          }
+          if (!e.bekapcsolodas.halasztva && !(e.bekapcsolodas.hianyzoMezok ?? []).length) {
+            kiir(SZIN.halvany + 'A gyermekben a bekapcsolódásoddal már tag vagy — a meghívóra nincs szükség.' + SZIN.vege);
+          }
+          break;
+        }
         kiir(SZIN.halvany + (e.tarsak.length ? 'A meghívód készülékét társnak vettem (' + e.tarsak.map((c) => c.hoszt + ':' + c.port
           + (c.sajat ? ' — ez a gép saját címe' : '')).join(', ') + ').' : 'A meghívóban nem volt elérhető cím.') + ' ' + (e.ujBelepes ? 'Beléptél' : 'A belépésed már megvolt')
           + ' — a horgonyod: ' + rovidAzonosito(e.horgony) + SZIN.vege);
@@ -11705,6 +11820,13 @@ try {
     case 'tagsag': {
       // ===== ⭐⭐ D93: A TAGSÁGOM — a láncom mélysége, és a tagsági csomag kiadása (a saját azonosság-szeletembe) =====
       const h = await sajatHorgonyom();
+      const hb = h ? null : (await meghivomOlvasasa())?.bekapcsolodas;
+      if (azonositoAlaku(hb?.szulo)) {
+        // ⭐⭐ D132 (①c (A)): a meghívóm bekapcsolódásra szól — a koino születésére vár (vagy nem ment: kimondva)
+        kiir(hb.hiba ? SZIN.nem + 'A bekapcsolódás nem ment: ' + hb.hiba + SZIN.vege
+          : SZIN.halvany + 'A bekapcsolódásod a koino születésére vár — az első csere hozza, utána az őrjárat magától bekapcsolódik.' + SZIN.vege);
+        break;
+      }
       if (!h) { kiir(SZIN.nem + 'Még nincs belépésed: node koino.js belep' + SZIN.vege); break; }
       const r = await tagE(tar, KOINO, h);
       kiir((r.igen ? SZIN.jo + '✔ tag' : (r.ellenorizheto ? SZIN.nem + '✘ nem tag' : SZIN.halvany + '? nem ellenőrizhető'))
@@ -13459,7 +13581,8 @@ try {
               const elhagy = Array.isArray(test?.elhagy) ? test.elhagy.filter((x) => typeof x === 'string') : [];
               const k = await bekapcsolodasVegrehajtasa(test?.gyermek, elhagy);
               return { adat: { success: true, gyermek: k.K, nev: k.ksz.adat?.nev ?? null, lancPont: k.c?.sorszam ?? null,
-                hozottOsszeg: k.hozottOsszeg, hozott: k.hozott.length, elhagyva: k.elhagy.length, vitt: k.be.uj } };
+                hozottOsszeg: k.hozottOsszeg, hozott: k.hozott.length, elhagyva: k.elhagy.length, vitt: k.be.uj,
+                hianyzoMezok: k.hianyzoMezok } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }
@@ -13572,7 +13695,12 @@ try {
               }
               try {
                 const regi = await koinoBecenevFeloldasa(KOINO_BECENEV);
-                const e = await meghivoElfogadasa(meghivoSz, { becenev: becenev ?? KOINO_BECENEV, peldany: foPeldany });
+                const e = await meghivoElfogadasa(meghivoSz, { becenev: becenev ?? KOINO_BECENEV, peldany: foPeldany,
+                  bekapcsolodas: test?.bekapcsolodas === true });
+                // ⭐⭐ D132 (①c (A)): a szülő tagja — a lap előbb megkérdezi (semmi nem íródott); az igennel újra hívja
+                if (e.kerdes) {
+                  return { adat: { kerdes: e.kerdes, koino: e.koino, szulo: e.szulo, szuloNev: e.szuloNev, meghivottNev: e.meghivottNev } };
+                }
                 // ⭐ MH4 (A): a lap magától az új koinoba lép (a belépő ott várja a meghívást — a kódjával).
                 aktivKoino = e.koino;
                 const o = (await koinokOrjaratai(await ismertKoinok(alapHely()))).get(e.koino) ?? null;
@@ -13582,7 +13710,7 @@ try {
                   o.parancs = await orjaratInditoParancsa(e.koino, r?.port ?? ALAP_PORT, r?.perc ?? 5);
                 }
                 return { adat: { ...e.csatlakozas, meghivo: { meghivottNev: e.meghivottNev, tarsak: e.tarsak }, horgony: e.horgony,
-                  ujBelepes: e.ujBelepes, orjarat: o, ujraindit, aktiv: aktivKoino } };
+                  ujBelepes: e.ujBelepes, orjarat: o, ujraindit, aktiv: aktivKoino, bekapcsolodas: e.bekapcsolodas } };
               } catch (hiba) {
                 return { allapot: 400, adat: { hiba: hiba.message } };
               }

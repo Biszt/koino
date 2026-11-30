@@ -2700,6 +2700,176 @@ proba('⭐⭐ D132 (KV8 (A)): profilt kérő szülőből profilt kérő gyermekb
     }
   });
 
+// ⭐⭐ D132 (KV8 (A), ①c1): a profilt NEM kérő szülőből a profilt kérő gyermekbe. B bekapcsolódik — a parancs előre kimondja, hogy
+// tanúsítás kell, és B a gyermekben még nem tag; B megadja ott a profilját, A (a gyermek tagja) kiállít neki egy meghívót (D122), B
+// beilleszti — a meghívás a BEKAPCSOLÓDÁSÁRA szól (nem ír új belépést) —, és a futó őrjáratok cseréjén A gépe magától meghívja: B tag.
+// Rontás: a meghívó beillesztése mindig új belépést ír (a `belepesHaNincs` a meglévő horgonyt nem nézi) → a bekapcsolódás mellett egy
+// második horgony születik → bukik.
+proba('⭐⭐ D132 (KV8 (A), ①c1): a profilt kérő gyermekben a bekapcsolódót egy tag meghívója tanúsítja — előre kimondva, a meghívás a bekapcsolódására szól, B tag lesz',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+    const G = { KOINO_AZONOSITO: 'gyermek', ...helyben };
+    const futok = [];
+    const inditas = (hely, port) => {
+      futok.push(spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', String(port)],
+        { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...helyben }, stdio: 'ignore' }));
+    };
+    const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
+    try {
+      await fut(a, 'koino', 'Tanúsító szülő', helyben);
+      await taggaTesziKeszulek(a, b, 'b');
+      await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
+      await fut(b, 'behoz', join(a, 'szulo.jsonl'));
+      await fut(a, 'koino', 'Tanúsító gyermek', 'szulo=sajat', 'profil=nev', G);
+      const K = await koinoNeve(a, 'gyermek');
+      await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
+      await fut(b, 'behoz', join(a, 'gyermek.jsonl'), G);
+      const bekapcsolodas = tiszta(await fut(b, 'bekapcsolodas', 'gyermek', helyben).catch((h) => String(h?.message ?? h)));
+      const elotte = tiszta(await fut(b, 'tagsag', G));
+      await fut(b, 'profil', 'nev=Béla Bekapcsoló', G);
+      // A őrjárata előbb (a meghívó a köre portját viszi), aztán a meghívó a gyermekben
+      inditas(a, 7809);
+      await varj(3000);
+      const m = ((await fut(a, 'meghivo', 'Béla Bekapcsoló', 'kijelentem', G)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
+      await fut(b, 'csatlakoz', m, G);
+      inditas(b, 7811);
+      let tag = '';
+      for (let i = 0; i < 60 && !/✔ tag/.test(tag); i++) { await varj(1000); tag = tiszta(await fut(b, 'tagsag', G)); }
+      const bK = (await readFile(join(b, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean).map((x) => JSON.parse(x));
+      const horgonyok = bK.filter((e) => (e.tipus === 'Belepes' || e.tipus === 'Bekapcsolodas') && e.koino === K);
+      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && /A gyermek profilt kér \(nev\)/.test(bekapcsolodas)
+        && /✘ nem tag/.test(elotte) && /KV8/.test(elotte) && !!m
+        && /✔ tag/.test(tag) && /tag hívta be/.test(tag)
+        && horgonyok.length === 1 && horgonyok[0].tipus === 'Bekapcsolodas';
+      if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ bekapcsolodas: bekapcsolodas.slice(-400), elotte: elotte.slice(0, 200),
+        m: !!m, tag: tag.slice(0, 200), horgonyok: horgonyok.map((e) => e.tipus) }) + ')\n');
+      return ok;
+    } finally {
+      for (const f of futok) f.kill();
+      await varj(1000);
+      for (const h of [a, b]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
+// ===================================
+// ⭐⭐ D132 (①c (A) — Csaba: „bekapcsolódjon”): A SZÜLŐ TAGJA A GYERMEK MEGHÍVÓJÁVAL BEKAPCSOLÓDIK, NEM BELÉP
+// ===================================
+
+/** A közös előkészítés: A létrehozza a szülőt, B tag; B a szülőben a születés előtt pontot tesz; A létrehozza a gyermeket. */
+async function meghivosGyermek(a, b, { szuloNev, gyermekNev, helyben = {}, gyermekSzuleteseBnel = true }) {
+  const G = { KOINO_AZONOSITO: 'gyermek', ...helyben };
+  await fut(a, 'koino', szuloNev, helyben);
+  const P = await koinoNeve(a);
+  await taggaTesziKeszulek(a, b, 'b');
+  await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
+  await fut(b, 'behoz', join(a, 'szulo.jsonl'));
+  const y = azonosito(await fut(b, 'gondolat', 'BELOL'), 'Létrejött:');
+  await fut(b, 'pont', y, '30');
+  await fut(a, 'koino', gyermekNev, 'szulo=sajat', G);
+  const K = await koinoNeve(a, 'gyermek');
+  if (gyermekSzuleteseBnel) {
+    await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
+    await fut(b, 'behoz', join(a, 'gyermek.jsonl'), G);
+  }
+  return { P, K, G };
+}
+
+const meghivoSzovege = async (a, G) => ((await fut(a, 'meghivo', 'Béla Bekapcsoló', 'kijelentem', G))
+  .match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
+const horgonyaiK = async (hely, K) => (await readFile(join(hely, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n')
+  .filter(Boolean).map((x) => JSON.parse(x)).filter((e) => (e.tipus === 'Belepes' || e.tipus === 'Bekapcsolodas') && e.koino === K);
+const szines = (x) => String(x).replace(/\x1b\[[0-9;]*m/g, '');
+
+// Rontás: a beillesztés a szülő tagját nem ismeri fel (`meghivoBekapcsolodasa` → null) → új belépés íródik, a pontja nem jön → bukik;
+// a meghívó a szülőt nem nevezi meg → ugyanígy.
+proba('⭐⭐ D132 (①c (A)): a szülő tagja a gyermek meghívóját beillesztve belépés helyett bekapcsolódik — a meghívó a szülőt is megnevezi, a pontja jön',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    try {
+      const { P, K, G } = await meghivosGyermek(a, b, { szuloNev: 'Meghívós szülő', gyermekNev: 'Meghívós gyermek' });
+      const m = await meghivoSzovege(a, G);
+      const sz = m ? JSON.parse(Buffer.from(m.slice('koino-meghivo:2:'.length), 'base64url').toString('utf8')).sz ?? null : null;
+      const ki = szines(await fut(b, 'csatlakoz', m, G).catch((h) => String(h?.message ?? h)));
+      const h = await horgonyaiK(b, K);
+      const tagsag = szines(await fut(b, 'tagsag', G));
+      const kep = szines(await fut(b, G));
+      const ok = sz === P && /belépés helyett bekapcsolódtál/.test(ki) && h.length === 1 && h[0].tipus === 'Bekapcsolodas'
+        && /✔ tag\s+bekapcsolódott/.test(tagsag) && /BELOL[\s\S]*?összes pont: 30/.test(kep);
+      if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ sz: sz === P, ki: ki.slice(0, 500), h: h.map((e) => e.tipus),
+        tagsag: tagsag.slice(0, 200), kep: (kep.match(/BELOL[^\n]*\n[^\n]*/) ?? [''])[0] }) + ')\n');
+      return ok;
+    } finally {
+      for (const h of [a, b]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
+// Rontás: a halasztott bekapcsolódás nem fut az őrjárat körében → B soha nem lesz tag → bukik; a beillesztés halasztás helyett
+// belép → egy belépés-horgony születik → bukik.
+proba('⭐⭐ D132 (①c (A)): ha a gyermek születése még nincs meg, a beillesztés belépés nélkül vár — az első csere hozza, és az őrjárat magától bekapcsolódik',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+    const futok = [];
+    const inditas = (hely, port, k = {}) => {
+      futok.push(spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', String(port)],
+        { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...helyben, ...k }, stdio: 'ignore' }));
+    };
+    try {
+      const { K, G } = await meghivosGyermek(a, b, { szuloNev: 'Halasztó szülő', gyermekNev: 'Halasztó gyermek', helyben,
+        gyermekSzuleteseBnel: false });
+      inditas(a, 7815);
+      await varj(3000);
+      const m = await meghivoSzovege(a, G);
+      const ki = szines(await fut(b, 'csatlakoz', m, G).catch((h) => String(h?.message ?? h)));
+      const h0 = await horgonyaiK(b, K);
+      const varakozik = szines(await fut(b, 'tagsag', G));
+      inditas(b, 7817, { KOINO_AZONOSITO: 'gyermek' });
+      let tag = '';
+      for (let i = 0; i < 60 && !/✔ tag/.test(tag); i++) { await varj(1000); tag = szines(await fut(b, 'tagsag', G)); }
+      const h = await horgonyaiK(b, K);
+      const ok = /születése még nincs meg/.test(ki) && h0.length === 0 && /születésére vár/.test(varakozik)
+        && /✔ tag\s+bekapcsolódott/.test(tag) && h.length === 1 && h[0].tipus === 'Bekapcsolodas';
+      if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ ki: ki.slice(0, 400), h0: h0.map((e) => e.tipus),
+        varakozik: varakozik.slice(0, 200), tag: tag.slice(0, 200), h: h.map((e) => e.tipus) }) + ')\n');
+      return ok;
+    } finally {
+      for (const f of futok) f.kill();
+      await varj(1000);
+      for (const h of [a, b]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
+// Rontás: a lap útja a kérdés nélkül bekapcsolódik (a `bekapcsolodas` jelzőt nem várja) → az első hívás már ír → bukik.
+proba('⭐⭐ D132 (①c (A)): a lapon a szülő tagjának a meghívó beillesztése előbb KÉRDEZ (semmi nem íródik), az igennel bekapcsolódik',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    let f = null;
+    try {
+      const { P, K, G } = await meghivosGyermek(a, b, { szuloNev: 'Lapos szülő', gyermekNev: 'Lapos gyermek' });
+      const m = await meghivoSzovege(a, G);
+      f = await feluletet(b, 7813);
+      const elso = await f.hiv('/api/csatlakozas', { method: 'POST', body: JSON.stringify({ meghivo: m, becenev: 'gyermek' }) });
+      const h1 = await horgonyaiK(b, K);
+      const masodik = await f.hiv('/api/csatlakozas', { method: 'POST',
+        body: JSON.stringify({ meghivo: m, becenev: 'gyermek', bekapcsolodas: true }) });
+      const h2 = await horgonyaiK(b, K);
+      const ok = elso.adat?.kerdes === 'bekapcsolodas' && elso.adat?.szulo === P && elso.adat?.szuloNev === 'Lapos szülő'
+        && h1.length === 0 && masodik.allapot === 200 && masodik.adat?.bekapcsolodas?.halasztva === false
+        && masodik.adat?.bekapcsolodas?.hozottOsszeg === 30 && h2.length === 1 && h2[0].tipus === 'Bekapcsolodas';
+      if (!ok) process.stderr.write('    (' + JSON.stringify({ elso: elso.adat, h1: h1.map((e) => e.tipus), masodik: masodik.adat,
+        h2: h2.map((e) => e.tipus) }) + ')\n');
+      return ok;
+    } finally {
+      if (f) { f.folyamat.kill(); await varj(500); }
+      for (const h of [a, b]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
 // ===================================
 // ⭐⭐ D118 (⑥): A BEKAPCSOLÓDÁS A LAPRÓL — az előnézet, a bekapcsolódás, a tér családfája
 // ===================================

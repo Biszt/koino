@@ -98,13 +98,33 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
 
   let tagsag = null;           // ⭐ D121: a meghívó elfogadása után — a várakozás (a kód, és hogy tag lettem-e)
   let ora = null;
+  let kerdes = null;           // ⭐⭐ D132 (①c (A)): a szülő tagja — a bekapcsolódás kérdése (a meghívóval, a becenévvel)
 
   const rajzol = () => {
+    if (kerdes) {
+      // ⭐⭐ D132 (①c (A) — Csaba: „bekapcsolódjon”): a meghívó egy olyan koino gyermekéé, aminek tagja vagyok — belépés helyett
+      // bekapcsolódás; előbb kimondva és megkérdezve (aláírt esemény, nem vonható vissza)
+      tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌿 Ez a koino a(z) <strong>' + html(kerdes.szuloNev ?? rovid(kerdes.szulo))
+        + '</strong> gyermeke, aminek tagja vagy. Belépés helyett <strong>bekapcsolódsz</strong>: a szülőbeli múltad és a pontjaid '
+        + 'jönnek (amennyi a gyermek keretébe fér), és a szülőben is megmaradsz — a két koino párhuzamos.</p>'
+        + '<p class="koino-csatlakozas__leiras">A bekapcsolódás aláírt esemény — nem vonható vissza. Ha a gyermek születése még nincs '
+        + 'a készülékeden, az első csere hozza, és utána magától bekapcsolódsz.</p>'
+        + '<div class="koino-csatlakozas__gombok">'
+        + '<button type="button" class="koino-csatlakozas__gomb" data-muvelet="bekapcsolodas-megse"' + (folyamatban ? ' disabled' : '')
+        + '>Mégse</button>'
+        + '<button type="button" class="koino-csatlakozas__gomb koino-csatlakozas__gomb--fo" data-muvelet="bekapcsolodas-igen"'
+        + (folyamatban ? ' disabled' : '') + '>' + (folyamatban ? 'Bekapcsolódom…' : 'Igen, bekapcsolódom') + '</button></div>';
+      return;
+    }
     if (siker?.meghivo) {
       // ⭐⭐ D122: a meghívóval — a társ és a belépés megvan; a várakozás (a meghívó gépe magától meghív), és az adataim
-      tartalom.innerHTML = '<p class="koino-csatlakozas__siker">✅ Csatlakoztál és beléptél' + (siker.nev ? ': <strong>'
-        + html(siker.nev) + '</strong>' : '') + '.</p>'
-        + varakozasHtml(tagsag ?? { horgony: siker.horgony, tag: false })
+      // ⭐⭐ D132 (①c (A)): a szülő tagja bekapcsolódott (vagy a bekapcsolódása a gyermek születésére vár)
+      const bk = siker.bekapcsolodas ?? null;
+      tartalom.innerHTML = '<p class="koino-csatlakozas__siker">✅ Csatlakoztál és ' + (bk ? (bk.halasztva ? 'a bekapcsolódásod a koino '
+        + 'születésére vár (az első csere hozza, utána magától bekapcsolódsz)' : 'bekapcsolódtál — a szülőbeli múltad és a pontjaid jöttek')
+        : 'beléptél') + (siker.nev ? ': <strong>' + html(siker.nev) + '</strong>' : '') + '.</p>'
+        // ⭐ D132: a halasztott bekapcsolódásnál a horgony csak a születés után lesz — addig a „még nincs belépésed” félrevinne
+        + (bk?.halasztva && !tagsag?.horgony ? '' : varakozasHtml(tagsag ?? { horgony: siker.horgony, tag: false }))
         + orjaratHtml(tagsag?.orjarat ?? siker.orjarat)
         + '<div class="koino-csatlakozas__gombok"><button type="button" class="koino-csatlakozas__gomb" data-muvelet="adatok">'
         + '📝 Az adataim (név, település…)</button></div>';
@@ -170,15 +190,21 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
       await tarsakMegnyitasa({ utana });
       return;
     }
-    if (gomb.dataset.muvelet !== 'csatlakozom') return;
-    const k = tartalom.querySelector('input[name="koino"]')?.value.trim() ?? '';
-    const becenev = tartalom.querySelector('input[name="becenev"]')?.value.trim() || null;
+    if (gomb.dataset.muvelet === 'bekapcsolodas-megse') {
+      kerdes = null;
+      rajzol();
+      return;
+    }
+    const igen = gomb.dataset.muvelet === 'bekapcsolodas-igen';
+    if (gomb.dataset.muvelet !== 'csatlakozom' && !igen) return;
+    const k = igen ? kerdes.meghivo : (tartalom.querySelector('input[name="koino"]')?.value.trim() ?? '');
+    const becenev = igen ? kerdes.becenev : (tartalom.querySelector('input[name="becenev"]')?.value.trim() || null);
     // ⭐⭐ D121 (MH4), D122: a meghívó — a program csatlakozik, társat vesz fel, belép; a lap utána vár (a meghívó gépe magától meghív)
     if (k.includes(MEGHIVO_ELOTAG)) {
       folyamatban = true;
       rajzol();
       try {
-        siker = await apiPost('csatlakozas', { meghivo: k, becenev });
+        siker = await apiPost('csatlakozas', { meghivo: k, becenev, ...(igen ? { bekapcsolodas: true } : {}) });
       } catch (hiba) {
         folyamatban = false;
         rajzol();
@@ -186,6 +212,14 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
         return;
       }
       folyamatban = false;
+      // ⭐⭐ D132 (①c (A)): a szülő tagja — a kérdés (még semmi nem íródott); az igennel ugyanez a meghívó megy újra
+      if (siker?.kerdes === 'bekapcsolodas') {
+        kerdes = { ...siker, meghivo: k, becenev };
+        siker = null;
+        rajzol();
+        return;
+      }
+      kerdes = null;
       rajzol();
       await utana?.();
       // a várakozás magától frissül (a meghívás a cserével jön — a lap már az új koinoban van)

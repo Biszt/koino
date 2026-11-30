@@ -248,3 +248,16 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
   nem érinti. ⚠️ Kimondva: a gyermek LÉTREHOZÓJA a születésével tag, profil-tanúsítás nélkül (mint minden koino létrehozója — a
   rekurzió alapesete). ⏭️ ①c: a tanúsítás útja a programban és a lapon (a kódból: a `meghivasVegrehajtasa` bármely horgonyra ír —
   mérendő; a lapon a D122 meghívója a bekapcsolódónál a belépést kihagyja), és az előnézet előre mondja, ha tanúsítás kell.
+- **2026-11-30 — ①c a tanúsítás útja és a meghívó a bekapcsolódás előtt** (Csaba a kérdésre: *„(A) bekapcsolódjon”*):
+  - **①c1:** a bekapcsolódás előnézete, a parancs és a lap előre kimondja, ha a gyermek olyan profil-mezőt kér, amit a szülő nem
+    (`hianyzoProfilMezok`); mérve (futó őrjáratokkal): bekapcsolódás → a profil a gyermekben → egy tag D122-meghívója → a beillesztés a
+    MEGLÉVŐ bekapcsolódásra szól (`belepesHaNincs` — kód-változás nélkül), és a csere után a meghívó gépe magától meghívja: tag.
+  - **①c2:** a meghívó a gyermek SZÜLŐJÉT is megnevezi (`meghivo.js` — új, nem kötelező `sz` mező; a régi olvasó átlépi); a
+    beillesztés (`meghivoElfogadasa`), ha a szülő tagja vagyok és a gyermekben még nincs horgonyom, belépés helyett bekapcsolódik: a lap
+    előbb kimondja és megkérdezi (az első hívás semmit nem ír — `kerdes: 'bekapcsolodas'`), a parancs kimondja és megteszi; ha a
+    gyermek születése még nincs a készüléken, belépés nélkül vár (`meghivom.json` `bekapcsolodas`), és az őrjárat köre bekapcsolódik,
+    amint az első csere a születést elhozta (`halasztottBekapcsolodas`; ha nem megy — pl. KZ3 —, kimondja, és nem próbálja újra); a
+    `tagsag` parancs a várakozást is kimondja.
+  - A próbák: `parancssorProba.js` +4 (①c1 az őrjáratokkal; a beillesztés bekapcsolódik és a pontja jön; a halasztott út az
+    őrjáratokkal; a lap kérdez, az igennel bekapcsolódik); hat rontás, mind bukik. Futtatva: `meghivo` (17), a parancssor meghívás-,
+    bekapcsolódás- és KV8-próbái.

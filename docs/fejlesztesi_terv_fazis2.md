@@ -6908,6 +6908,21 @@ lesz tag (a bekapcsolódás szeletébe, a profiljával); a program a mezőket be
 gyűjtése a bekapcsolódónál a koino születését nem hozta (a profil-kérést nem látta) — javítva. `bekapcsolodasProba.js` +3,
 `parancssorProba.js` +1; hat rontás, mind bukik. A gyermek létrehozója a születésével tag, tanúsítás nélkül (az alapeset).
 
+⭐ **Az ①c kérdése — a meghívó a bekapcsolódás ELŐTT** (Csaba, 2026-11-30: *„(A) bekapcsolódjon”*): ha egy szülőbeli tag a gyermek
+meghívóját illeszti be, amikor még nem kapcsolódott be, a program ma új belépést írt (`belepesHaNincs`) — a múltja nem jött át, és
+utána bekapcsolódni sem tudott („már van saját láncod”). **(A):** a program felismeri, hogy a koino egy olyan koino gyermeke, aminek
+tagja, és belépés helyett BEKAPCSOLÓDIK (a lapon előtte kimondja és megkérdezi); ha a gyermek profilt kér, a meghívó utána a
+bekapcsolódást tanúsítja. Az alakja: a meghívó a gyermek szülőjét is megnevezi (egy új, nem kötelező mező — a régi olvasó átlépi);
+ha a gyermek születése még nincs a készüléken, a bekapcsolódás megvárja (az első csere hozza), addig belépés sem íródik.
+Az építés: ①c1 — az előnézet kimondja, ha tanúsítás kell, és a „bekapcsolódás, aztán meghívás” útja mérve; ①c2 — a meghívó beillesztése
+bekapcsolódik.
+
+✅ **①c — megépítve (2026-11-30):** ①c1 — `hianyzoProfilMezok` az előnézetben, a parancsban és a lapon; a D122 útja a bekapcsolódónál
+kód-változás nélkül megy (a beillesztés a meglévő bekapcsolódásra szól — futó őrjáratokkal mérve); ①c2 — a meghívó `sz` mezője (a
+gyermek szülője), a beillesztés a szülő tagjának bekapcsolódik (a lapon kérdés után, a parancsban kimondva), a halasztott út az őrjárat
+körében (`halasztottBekapcsolodas`), a `tagsag` parancs a várakozást kimondja. `parancssorProba.js` +4; hat rontás, mind bukik. ⏭️ Az ①
+végén a teljes sor.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

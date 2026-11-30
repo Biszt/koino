@@ -122,13 +122,14 @@ export function ujMeghivoJelei() {
 /**
  * A meghívó szöveg — a koino nevével, a meghívó készülékének tábla-aláírójával, a címeivel (a rossz alakú és az ismételt
  * kimarad, legfeljebb `MEGHIVO_CIM_KORLAT`), az azonosítóval és a titokkal, a meghívott nevével, a lejárattal és a kötelező
- * profil-mezőkkel.
+ * profil-mezőkkel. ⭐⭐ D132 (①c (A)): és ha a koino egy gyermek, a SZÜLŐJÉVEL (`szulo` → `sz`, nem kötelező — a régi olvasó átlépi):
+ * a beillesztő ebből tudja, hogy a szülő tagjaként belépés helyett bekapcsolódhat (a múltja és a pontjai jönnek).
  * @param {{koino: string, alairo: string, cimek?: Array, azonosito: string, titok: string, meghivottNev: string, lejarat: number,
- *   profilMezok?: Array<string>, valtozat?: number}} m - a `valtozat` (D124 ⑤) alapból a legújabb élő
+ *   profilMezok?: Array<string>, szulo?: string|null, valtozat?: number}} m - a `valtozat` (D124 ⑤) alapból a legújabb élő
  * @returns {string}
  */
 export function meghivoKeszitese({ koino, alairo, cimek = [], azonosito, titok, meghivottNev, lejarat, profilMezok = [],
-  valtozat = eloAlakok('meghivo')[0] }) {
+  szulo = null, valtozat = eloAlakok('meghivo')[0] }) {
   if (!azonositoAlaku(koino)) throw new Error('A meghívó koinoja egy 43 jeles név.');
   if (!azonositoAlaku(alairo)) throw new Error('A meghívó készülékének tábla-aláírója egy 43 jeles kulcs.');
   if (typeof azonosito !== 'string' || !AZ_MINTA.test(azonosito)) throw new Error('A meghívó azonosítója nem ép.');
@@ -144,8 +145,9 @@ export function meghivoKeszitese({ koino, alairo, cimek = [], azonosito, titok, 
   }
   const p = [...new Set((profilMezok ?? []).filter((x) => typeof x === 'string' && MEZO_MINTA.test(x)))].slice(0, 16);
   if (!Number.isSafeInteger(valtozat) || valtozat < 1) throw new Error('A meghívó változata nem pozitív egész.');
+  if (szulo !== null && szulo !== undefined && !azonositoAlaku(szulo)) throw new Error('A meghívó koinojának szülője egy 43 jeles név.');
   return meghivoElotag(valtozat) + Buffer.from(JSON.stringify({ k: koino, t: alairo, c, i: azonosito, s: titok, m, l: lejarat,
-    ...(p.length ? { p } : {}) }), 'utf8').toString('base64url');
+    ...(p.length ? { p } : {}), ...(szulo ? { sz: szulo } : {}) }), 'utf8').toString('base64url');
 }
 
 /** ⭐ D122: a meghívottnak küldendő EGY szöveg — a telepítő sor, a végén a meghívóval. */
@@ -230,8 +232,9 @@ function torzsOlvasasa(torzs) {
   if (j.p !== undefined && (!Array.isArray(j.p) || j.p.length > 16 || !j.p.every((x) => typeof x === 'string' && MEZO_MINTA.test(x)))) {
     return { hiba: 'a meghívó profil-mezői nem épek' };
   }
+  if (j.sz !== undefined && !azonositoAlaku(j.sz)) return { hiba: 'a meghívó koinojának szülője nem egy 43 jeles név' };
   return { meghivo: { koino: j.k, alairo: j.t, cimek, azonosito: j.i, titok: j.s, meghivottNev: m, lejarat: j.l,
-    profilMezok: j.p ?? [] } };
+    profilMezok: j.p ?? [], szulo: j.sz ?? null } };
 }
 
 /**

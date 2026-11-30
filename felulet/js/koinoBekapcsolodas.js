@@ -70,6 +70,12 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
     } else {
       resz += '<p class="koino-megjegyzes">A gyermek születése előtt nem volt pontod — súlyt nem hozol, a tagságodat igen.</p>';
     }
+    // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit ez a koino nem, a tagsághoz ott egy tag tanúsítása kell — előre kimondva
+    if ((g.hianyzoMezok ?? []).length) {
+      resz += '<p class="koino-bekapcsolodas-sor__figyelem">A gyermek profilt kér (' + html(g.hianyzoMezok.join(', ')) + '), amit ez a '
+        + 'koino nem — a bekapcsolódás után a tagságodhoz egy gyermekbeli tagnak tanúsítania kell: add meg ott a profilodat, és kérj '
+        + 'tőle meghívót (a meghívód a bekapcsolódásodra szól).</p>';
+    }
     if (megerosites === g.azonosito) {
       resz += '<p class="koino-bekapcsolodas-sor__figyelem">Biztos? A bekapcsolódás a gyermekben aláírt esemény — '
         + 'nem vonható vissza. A gyermekbe a születése előtti pontjaid jönnek (az elhagyottak nélkül) és a tagságod; '
@@ -93,6 +99,9 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
           + '. eseményed' : 'A gyermekben a láncod elölről indult') + ' · a hozott pontjaid: '
         + siker.hozottOsszeg + ' (' + siker.hozott + ' entitáson' + (siker.elhagyva ? ', elhagyva ' + siker.elhagyva : '')
         + ') · a gyermekbe vitt múlt: ' + siker.vitt + ' új esemény. A többi készülék a következő cserén tudja meg.</p>'
+        + ((siker.hianyzoMezok ?? []).length ? '<p class="koino-bekapcsolodas-sor__figyelem">A gyermek profilt kér ('
+          + html(siker.hianyzoMezok.join(', ')) + ') — a tagságodhoz egy gyermekbeli tagnak tanúsítania kell: add meg ott a profilodat, '
+          + 'és kérj tőle meghívót.</p>' : '')
         + (terMegnyitasa ? '<div class="koino-bekapcsolodas-sor__gombok"><button type="button" class="koino-bekapcsolodas-sor__gomb '
           + 'koino-bekapcsolodas-sor__gomb--fo" data-muvelet="ter">A tér megnyitása</button></div>' : '');
       return;
