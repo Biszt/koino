@@ -2940,6 +2940,126 @@ proba('⭐⭐ D132 (KV2 (A)): a későn bekapcsolódó a MOSTANI pontjait hozza 
   });
 
 // ===================================
+// ⭐⭐ D132 (③a — KV5, CS5 (B)): A FELÜLET INDÍTJA A HIÁNYZÓ ŐRJÁRATOKAT
+// ===================================
+//
+// A készüléken két független koino: a „sajat” (P — az őrjáratát a próba indítja, mint a telefonos indító) és a „masik” (Q — nincs
+// őrjárata). A felület (rövid várakozással) Q-nak elindít egyet — szabad portot keresve —, P-nek nem; a tér Q kártyáján az őrjárat fut;
+// a felület „kemény” leállítása után (a kilövés nem futtat leállító kódot) Q őrjárata a felület PID-jét figyelve maga is leáll.
+// Rontás: a felület nem néz rá (nincs időzítő) → Q-nak nincs őrjárata → bukik; az őrjárat nem figyeli a felületét → a felület
+// leállítása után tovább fut → bukik; a futó családot is indítja → két „elindítottam” → bukik.
+proba('⭐⭐ D132 (③a — KV5): a felület magától elindítja a hiányzó őrjáratot (a futóét nem), és vele együtt áll le — kemény leállításnál is',
+  async () => {
+    const a = await ujKeszulek();
+    const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+    const futok = [];
+    let f = null;
+    let pid = null;
+    try {
+      await fut(a, 'koino', 'Fő koino', helyben);
+      await fut(a, 'koino', 'Másik koino', { KOINO_AZONOSITO: 'masik', ...helyben });
+      const P = await koinoNeve(a);
+      const Q = await koinoNeve(a, 'masik');
+      futok.push(spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', '7819'],
+        { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...helyben }, stdio: 'ignore' }));
+      await varj(3000);
+      f = await feluletet(a, 7821, { KOINO_ORJARAT_INDITAS: 'be', KOINO_ORJARAT_KESES: '2000', KOINO_ORJARAT_NEZES: '2000', ...helyben });
+      let ter = null;
+      let qO = null;
+      for (let i = 0; i < 40 && !qO?.fut; i++) {
+        await varj(1000);
+        ter = await f.hiv('/api/ter');
+        qO = (ter.adat?.kartyak ?? []).find((k) => k.azonosito === Q)?.orjarat ?? null;
+      }
+      const pO = (ter?.adat?.kartyak ?? []).find((k) => k.azonosito === P)?.orjarat ?? null;
+      const naplo = f.kimenet();
+      pid = Number((naplo.match(/elindítottam a\(z\) „masik” őrjáratát \(\d+-es port, pid (\d+)/) ?? [])[1]) || null;
+      const csakEgy = (naplo.match(/elindítottam/g) ?? []).length === 1;
+      // ----- a felület kemény leállítása → Q őrjárata is leáll -----
+      f.folyamat.kill('SIGKILL');
+      f = null;
+      let el = !!pid;
+      for (let i = 0; i < 20 && el; i++) {
+        await varj(1000);
+        try { process.kill(pid, 0); } catch { el = false; }
+      }
+      // ----- ⚠️ a PID-figyelés KÖZVETLENÜL: Windowson a Node (libuv) a nem leválasztott gyermeket egy job objectbe teszi, amit a
+      // szülő halálakor az OS zár le — ott a fenti leállás a figyelés nélkül is megtörténne (a rontás mérte); a telefonon (Linux) nincs
+      // ilyen. Ezért egy álszülő PID-jével indított őrjárat: az álszülő kilépése után neki is ki kell lépnie.
+      const alszulo = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 2500)'], { stdio: 'ignore' });
+      const figyelo = spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', '7823'], { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '',
+        KOINO_AZONOSITO: 'masik', KOINO_FELULET_PID: String(alszulo.pid), ...helyben }, stdio: 'ignore', detached: true });
+      futok.push(figyelo);
+      let figyeloEl = true;
+      figyelo.on('exit', () => { figyeloEl = false; });
+      for (let i = 0; i < 20 && figyeloEl; i++) await varj(1000);
+      const ok = qO?.fut === true && pO?.fut === true && !!pid && csakEgy && !el && !figyeloEl;
+      if (!ok) process.stderr.write('    (KV5: ' + JSON.stringify({ qO, pO, pid, csakEgy, el, figyeloEl, naplo: naplo.slice(-600) }) + ')\n');
+      return ok;
+    } finally {
+      for (const x of futok) x.kill();
+      if (f) f.folyamat.kill();
+      if (pid) { try { process.kill(pid); } catch { /* már nem fut */ } }
+      await varj(1000);
+      await rm(a, { recursive: true, force: true });
+    }
+  });
+
+// ⭐⭐ D132 (③b — KV4 (A)): „🌱 Új koino…” a lapról — egy FÜGGETLEN koino (új család): a lap útja létrehozza (a név, a becenév, a
+// profil-kérés jelölője), a koino zárt, szülő nélküli, a kötelező mezőkkel; a létrehozó tag; a foglalt és a rossz becenevet elveti;
+// és a felület az új család őrjáratát magától elindítja (③a). Rontás: a jelölő nem jut a születésbe → profil nélkül → bukik; a
+// felület az új koino után nem néz rá (és a rendszeres nézés is ritka) → nincs őrjárata → bukik.
+proba('⭐⭐ D132 (③b — KV4 (A)): a lapról egy FÜGGETLEN koino — zárt, szülő nélkül, a kért profil-mezőkkel; a létrehozó tag, és az őrjáratát a felület indítja',
+  async () => {
+    const a = await ujKeszulek();
+    const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+    const futok = [];
+    let f = null;
+    try {
+      await fut(a, 'koino', 'Fő koino', helyben);
+      futok.push(spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', '7825'],
+        { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...helyben }, stdio: 'ignore' }));
+      await varj(3000);
+      // ⚠️ a rendszeres nézés ritka (60 mp) — az új koino utáni nézés (a várakozás 2 mp) indítja
+      f = await feluletet(a, 7827, { KOINO_ORJARAT_INDITAS: 'be', KOINO_ORJARAT_KESES: '2000', KOINO_ORJARAT_NEZES: '60000', ...helyben });
+      // ⚠️ az első (időzített) nézés UTÁN — különben az indítaná el, nem a létrehozás utáni (a rontás mérte)
+      await varj(4000);
+      const uj = await f.hiv('/api/ujkoino', { method: 'POST',
+        body: JSON.stringify({ nev: 'Kertbarát kör', leiras: 'a kert ügyei', becenev: 'kertbarat-kor', profil: true }) });
+      const foglalt = await f.hiv('/api/ujkoino', { method: 'POST', body: JSON.stringify({ nev: 'Még egy', becenev: 'kertbarat-kor' }) });
+      const rossz = await f.hiv('/api/ujkoino', { method: 'POST', body: JSON.stringify({ nev: 'Rossz', becenev: 'két szó' }) });
+      const Q = uj.adat?.koino;
+      const becenevek = JSON.parse(await readFile(join(a, 'becenevek.json'), 'utf8').catch(() => '{}'));
+      const sz = (await readFile(join(a, Q ?? 'x', 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean)
+        .map((x) => JSON.parse(x)).find((e) => e.tipus === 'KoinoLetrehozas' && e.azonosito === Q);
+      const tagsag = szines(await fut(a, 'tagsag', { KOINO_AZONOSITO: 'kertbarat-kor', ...helyben }));
+      let qO = null;
+      for (let i = 0; i < 40 && !qO?.fut; i++) {
+        await varj(1000);
+        qO = ((await f.hiv('/api/ter')).adat?.kartyak ?? []).find((k) => k.azonosito === Q)?.orjarat ?? null;
+      }
+      const jo = {
+        uj: uj.allapot === 200 && uj.adat?.success === true && !!Q && becenevek['kertbarat-kor'] === Q,
+        szuletes: !!sz && sz.adat?.nev === 'Kertbarát kör' && sz.adat?.zart === true && sz.adat?.szulo === undefined
+          && JSON.stringify(sz.adat?.profil) === '["nev","telepules"]',
+        foglalt: foglalt.allapot === 400 && /már egy másik koinoé/.test(foglalt.adat?.hiba ?? ''),
+        rossz: rossz.allapot === 400 && /becenév/.test(rossz.adat?.hiba ?? ''),
+        tag: /✔ tag/.test(tagsag),
+        orjarat: qO?.fut === true
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (KV4: ' + JSON.stringify({ ...jo, uj: uj.adat, profil: sz?.adat?.profil, tagsag: tagsag.slice(0, 120), qO,
+        naplo: f.kimenet().slice(-400) }) + ')\n');
+      return ok;
+    } finally {
+      for (const x of futok) x.kill();
+      if (f) f.folyamat.kill();
+      await varj(1500);
+      await rm(a, { recursive: true, force: true });
+    }
+  });
+
+// ===================================
 // ⭐⭐ D118 (⑥): A BEKAPCSOLÓDÁS A LAPRÓL — az előnézet, a bekapcsolódás, a tér családfája
 // ===================================
 //
@@ -5473,7 +5593,7 @@ proba('⭐ A tér HÁROM SZÁMOT mutat, nem egyet — a létszám súlya látszi
 /** Elindít egy `felulet` kiszolgálót, és visszaadja a címét + a jelszavát. (`kornyezet`: pl. `KOINO_KISZOLGALAS`.) */
 async function feluletet(hely, port, kornyezet = {}) {
   const folyamat = spawn(process.execPath, [KOINO_JS, 'felulet', String(port)], {
-    env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...kornyezet },
+    env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', ...kornyezet },
     stdio: ['ignore', 'pipe', 'pipe']
   });
 
@@ -5505,7 +5625,8 @@ async function feluletet(hely, port, kornyezet = {}) {
     return { allapot: valasz.status, adat: await valasz.json() };
   };
 
-  return { folyamat, hiv, kulcs, port };
+  // ⭐ D132 (③a): a felület kimenete (a naplósorai — pl. az elindított őrjáratok) a próbáknak
+  return { folyamat, hiv, kulcs, port, kimenet: () => kimenet };
 }
 
 // ===================================
@@ -5527,7 +5648,7 @@ proba('⭐⭐ D100: a lap hierarchikus paklija elkéri, ami hiányzik — az őr
   let feluletKulcs = null;
   const feluletInditasa = async (port, hely = b) => {
     const folyamat = spawn(process.execPath, [KOINO_JS, 'felulet', String(port)], {
-      env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...alap }, stdio: ['ignore', 'pipe', 'pipe']
+      env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', ...alap }, stdio: ['ignore', 'pipe', 'pipe']
     });
     futok.push(folyamat);
     let kimenet = '';
@@ -5624,7 +5745,7 @@ proba('⭐ (Csaba, 2026-11-20) a RÉSZLETES ADATOK a nem tartott gondolatnál: m
     await fut(b, 'tars', '127.0.0.1', '7992', 'A');
     await csereKor(a, b, 7992, alap);
     const felulet = spawn(process.execPath, [KOINO_JS, 'felulet', '7975'], {
-      env: { ...process.env, KOINO_ADAT: b, KOINO_NAPLO: '', ...alap }, stdio: ['ignore', 'pipe', 'pipe'] });
+      env: { ...process.env, KOINO_ADAT: b, KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', ...alap }, stdio: ['ignore', 'pipe', 'pipe'] });
     futok.push(felulet);
     let kimenet = '';
     kulcs = await new Promise((teljesul, elakad) => {
@@ -5706,7 +5827,7 @@ proba('⭐⭐ D130 (③e, ③f): a KÉZIKÖNYV A DARABOKBAN — a születés r =
     const osszes = programAlapTartalma().azonositoSzerint.size;
     await fut(a, 'tars', '127.0.0.1', '7998', 'B');
     const felulet = spawn(process.execPath, [KOINO_JS, 'felulet', '7962'], {
-      env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...ketDarab }, stdio: ['ignore', 'pipe', 'pipe'] });
+      env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', ...ketDarab }, stdio: ['ignore', 'pipe', 'pipe'] });
     futok.push(felulet);
     let kimenet = '';
     const kulcs = await new Promise((teljesul, elakad) => {

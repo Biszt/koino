@@ -225,7 +225,7 @@ proba('⭐⭐ az ÉLES ÚT: B (más felülettel) feltölt egy kártyát; A a `te
 async function felulete(program, adat, port, env = {}) {
   // ⚠️ ha egy rontás miatt mégis cserét indítana, az se nyisson látható ablakot és böngészőt
   const folyamat = spawn(process.execPath, [join(program, 'koino.js'), 'felulet', String(port)], {
-    env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9',
+    env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9',
       KOINO_FELULET_PORT: String(port), KOINO_CSERE_REJTETT: 'igen', KOINO_BONGESZO: 'nem', KOINO_CSERE_VARAKOZAS: '5', ...env },
     stdio: ['ignore', 'pipe', 'pipe'], cwd: dirname(program), windowsHide: true
   });

@@ -107,7 +107,7 @@ async function parancs(adat, ervek) {
 /** A felület egy porton (a kulcsot a kiírt címből olvassuk). */
 async function felulete(adat, port) {
   const folyamat = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(port)], {
-    env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_BONGESZO: 'nem' },
+    env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_BONGESZO: 'nem' },
     stdio: ['ignore', 'pipe', 'pipe'], cwd: GYOKER, windowsHide: true
   });
   let kimenet = '';

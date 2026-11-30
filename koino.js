@@ -8966,14 +8966,136 @@ async function koinokOrjaratai(koinok) {
         let port = kx.port && !foglalt.has(kx.port) ? kx.port : null;
         for (let i = 0; port == null && i < ORJARAT_PORT_KERESES; i++) if (!foglalt.has(ALAP_PORT + 2 * i)) port = ALAP_PORT + 2 * i;
         foglalt.add(port);
-        csaladParancsa.set(x.csalad, await orjaratInditoParancsa(kepviselo, port, futok[0]?.perc ?? kx.perc ?? 5));
+        const perc = futok[0]?.perc ?? kx.perc ?? 5;
+        csaladParancsa.set(x.csalad, { parancs: await orjaratInditoParancsa(kepviselo, port, perc), indito: { koino: kepviselo, port, perc } });
       }
-      parancs = csaladParancsa.get(x.csalad);
+      parancs = csaladParancsa.get(x.csalad).parancs;
     }
     ki.set(k, { fut: x.fut || !!csaladi, port: x.fut ? x.port : csaladi?.port ?? null, perc: x.fut ? x.perc : csaladi?.perc ?? null,
-      csaladbol: !!csaladi, parancs });
+      csaladbol: !!csaladi, parancs, csalad: x.csalad,
+      // ⭐⭐ D132 (③a — KV5): a felület folyamatában a nem futó család őrjáratát a felület maga indítja (a lap ezt mondja ki)
+      ...(parancs ? { indito: csaladParancsa.get(x.csalad).indito, feluletInditja: feluletIndult !== null } : {}) });
   }
   return ki;
+}
+
+// ===================================
+// ⭐⭐ D132 (③a — KV5, CS5 (B)): A FELÜLET INDÍTJA A HIÁNYZÓ ŐRJÁRATOKAT
+// ===================================
+//
+// Csaba (2026-11-30, a ③ ajánlásai): a felület MAGÁTÓL indítja — az indulása után (egy várakozással: a telefonos és a windowsos
+// indító a fő őrjáratot a felület UTÁN indítja, és két őrjárat ugyanarra a családra két porton duplán cserélne) és egy új koino
+// vagy csatlakozás után —, minden családnak, amelyiknek nincs futó őrjárata (az életjel szerint: `koinokOrjaratai`); amit indított,
+// az vele együtt áll le (a PID-jét az őrjárat figyeli — egy „kemény” leállítás után is), és ha a családjának közben egy másik
+// őrjárata is fut, a sajátját leállítja. ⚠️ Kimondott határ: minden további őrjárat egy újabb folyamat a készüléken (akku, adat).
+
+/** család (gyökér) → { folyamat, koino, port, becenev, indult } — amit ez a felület indított. */
+const feluletOrjaratai = new Map();
+/** A felület indulásának ideje (null: ez a folyamat nem felület). */
+let feluletIndult = null;
+/** Az első nézés előtti várakozás (ms) — a próbák rövidebbet adnak. */
+const ORJARAT_INDITAS_KESES = Number.parseInt(process.env.KOINO_ORJARAT_KESES ?? '', 10) || 30000;
+/** Milyen gyakran néz rá (ms). */
+const ORJARAT_NEZES_KOZ = Number.parseInt(process.env.KOINO_ORJARAT_NEZES ?? '', 10) || 60000;
+
+/** Egy koino becenevéből az őrjárat környezete (a `sajat`-nál nincs `KOINO_AZONOSITO`) — ugyanaz a választás, mint a parancsé. */
+async function orjaratBecenevee(k) {
+  const becenevek = await koinoBecenevei(k);
+  return becenevek.includes('sajat') ? 'sajat'
+    : (becenevek.sort((a, b) => a.length - b.length || (a < b ? -1 : 1))[0] ?? k);
+}
+
+let orjaratNezesFut = null;
+/**
+ * ⭐⭐ D132 (③a): A HIÁNYZÓ ŐRJÁRATOK — a fölöslegessé vált sajátot leállítja, a hiányzót elindítja (családonként egyet).
+ * @returns {Promise<Array<{becenev: string, port: number, pid: number}>>} amit most indított
+ */
+function hianyzoOrjaratokInditasa() {
+  if (!orjaratNezesFut) orjaratNezesFut = hianyzoOrjaratok().finally(() => { orjaratNezesFut = null; });
+  return orjaratNezesFut;
+}
+async function hianyzoOrjaratok() {
+  if (feluletIndult === null || Date.now() - feluletIndult < ORJARAT_INDITAS_KESES) return [];
+  const allas = await koinokOrjaratai((await ismertKoinok(alapHely())).filter(azonositoAlaku));
+  // ----- 1. a sajátom, ha fölösleges: a családjának egy MÁSIK porton is fut őrjárata (pl. a halasztott bekapcsolódás után) -----
+  for (const [gy, x] of feluletOrjaratai) {
+    if (x.folyamat.exitCode !== null) { feluletOrjaratai.delete(gy); continue; }
+    const csalad = await koinoCsaladGyokere(x.koino).catch(() => x.koino);
+    const masik = [...allas.values()].some((y) => y.csalad === csalad && y.fut && !y.csaladbol && y.port && y.port !== x.port);
+    if (masik) {
+      try { x.folyamat.kill(); } catch { /* már nem fut */ }
+      feluletOrjaratai.delete(gy);
+      kiir(SZIN.halvany + '↻ ' + ora() + ' a(z) „' + x.becenev + '” őrjáratát leállítottam — a családjának egy másik őrjárata fut' + SZIN.vege);
+    }
+  }
+  // ----- 2. a hiányzók: családonként egy -----
+  const indult = [];
+  const foglalt = new Set([...allas.values()].map((y) => y.port).filter(Boolean));
+  for (const y of allas.values()) {
+    if (y.fut || !y.indito || feluletOrjaratai.has(y.csalad)) continue;
+    const { koino, perc } = y.indito;
+    // ⛔ A port a készüléken MÁS adat-mappa folyamatáé is lehet (a laptopon a terep őrjáratai a 7373-on és a 7375-ön) — a
+    // `koinokOrjaratai` csak ezt a mappát látja; ha a port foglalt, az őrjárat el sem indulna, és a felület percenként újrapróbálná.
+    const port = await szabadUdpPort(y.indito.port, foglalt);
+    if (port === null) {
+      kiir(SZIN.nem + '⚠ ' + ora() + ' nincs szabad port a(z) „' + koino.slice(0, 8) + '…” őrjáratának' + SZIN.vege);
+      continue;
+    }
+    foglalt.add(port);
+    const becenev = await orjaratBecenevee(koino);
+    const env = { ...process.env, KOINO_FELULET_PID: String(process.pid) };
+    if (becenev === 'sajat') delete env.KOINO_AZONOSITO; else env.KOINO_AZONOSITO = becenev;
+    const { spawn } = await import('node:child_process');
+    const { openSync, closeSync } = await import('node:fs');
+    const naplo = join(alapHely(), 'orjarat-' + String(becenev).replace(/[^\p{L}\p{N}_-]/gu, '_') + '.log');
+    const fd = openSync(naplo, 'w');
+    let folyamat;
+    try {
+      folyamat = spawn(process.execPath, [join(PROGRAM_GYOKER, 'koino.js'), 'orjarat', String(perc), String(port)],
+        { env, stdio: ['ignore', fd, fd], windowsHide: true });
+    } finally {
+      closeSync(fd);
+    }
+    const bejegyzes = { folyamat, koino, port, becenev, indult: Date.now() };
+    feluletOrjaratai.set(y.csalad, bejegyzes);
+    folyamat.on('exit', () => { if (feluletOrjaratai.get(y.csalad) === bejegyzes) feluletOrjaratai.delete(y.csalad); });
+    kiir(SZIN.halvany + '↻ ' + ora() + ' elindítottam a(z) „' + becenev + '” őrjáratát (' + port + '-es port, pid ' + folyamat.pid
+      + ', a naplója: ' + naplo + ')' + SZIN.vege);
+    indult.push({ becenev, port, pid: folyamat.pid });
+  }
+  return indult;
+}
+
+/**
+ * ⭐ D132 (③a): egy SZABAD UDP-port a megadottól (kettesével, mint az őrjárat-parancs választása) — kipróbálva: megnyitja és
+ * bezárja. A `foglalt` a már kiosztottak (ebben a mappában).
+ * @returns {Promise<number|null>}
+ */
+async function szabadUdpPort(kezdo, foglalt = new Set()) {
+  const dgram = await import('node:dgram');
+  for (let i = 0; i < ORJARAT_PORT_KERESES; i++) {
+    const p = kezdo + 2 * i;
+    if (foglalt.has(p) || p > 65535) continue;
+    const szabad = await new Promise((kesz) => {
+      const s = dgram.createSocket('udp4');
+      s.once('error', () => { try { s.close(); } catch { /* — */ } kesz(false); });
+      s.bind(p, () => s.close(() => kesz(true)));
+    });
+    if (szabad) return p;
+  }
+  return null;
+}
+
+/** ⭐ D132 (③a): amit a felület indított, vele együtt áll le. */
+function feluletOrjaratainakLeallitasa() {
+  for (const x of feluletOrjaratai.values()) { try { x.folyamat.kill(); } catch { /* már nem fut */ } }
+  feluletOrjaratai.clear();
+}
+
+/** ⭐ D132 (③a): egy új koino vagy csatlakozás után — egy kis várakozással (az indító közben a sajátját elindíthatja). */
+function orjaratNezesHamarosan() {
+  if (feluletIndult === null) return;
+  setTimeout(() => { hianyzoOrjaratokInditasa().catch(() => {}); }, Math.min(15000, ORJARAT_INDITAS_KESES)).unref?.();
 }
 
 /**
@@ -12213,6 +12335,18 @@ try {
         + (orValaszolo.mukodik ? ' · helyben felfedezhető' : '') + ')' + SZIN.vege);
       kiir(SZIN.halvany + 'Te: ' + rovidAzonosito(szerzo) + ' · koino: ' + KOINO + SZIN.vege);
       kiir(SZIN.halvany + 'Kilépés: Ctrl+C' + SZIN.vege);
+      // ⭐⭐ D132 (③a — KV5): ha a felület indított, vele együtt állok le — a PID-jét figyelem (egy „kemény” leállítása után is)
+      const feluletPid = Number.parseInt(process.env.KOINO_FELULET_PID ?? '', 10);
+      if (Number.isSafeInteger(feluletPid) && feluletPid > 0) {
+        kiir(SZIN.halvany + 'A felület indított (pid ' + feluletPid + ') — vele együtt állok le.' + SZIN.vege);
+        setInterval(() => {
+          try { process.kill(feluletPid, 0); } catch (hiba) {
+            if (hiba?.code === 'EPERM') return;   // él, csak nem a miénk
+            kiir(SZIN.halvany + '↻ ' + ora() + ' a felület leállt — az őrjárat is.' + SZIN.vege);
+            process.exit(0);
+          }
+        }, 3000).unref();
+      }
       // ⭐ A telefon ne aludjon el közben (42. mérés) — lásd `ebrenTartas`.
       const ebren = await ebrenTartas();
       if (ebren.termux) {
@@ -13741,6 +13875,36 @@ try {
             return { adat: { data: { aktiv: aktivKoino } } };
           }
 
+          // ----- ⭐⭐ D132 (③b — KV4 (A)): „🌱 ÚJ KOINO…” a tér sávján — egy FÜGGETLEN koino (új család, üres múlt) -----
+          //
+          // Csaba: „zárt/független attól, amit lemásól koino-hoz, szerintem egy külön opció kéne, mert ahoz nem is kell tudatpont, meg
+          // semmi, csak elindít egy újat, amibe azt hív meg, akit akar.” A név, a leírás, a becenév (a lap a névből javasolja — átírható),
+          // és egy jelölő: a belépőktől a teljes nevet és a települést kéri (a kötelező profil-mezők — alapból nem); a szabályok az
+          // alapértékek, a koino zárt (D131), tudatpont és kártya nélkül — ugyanaz a születés, mint a `koino "<név>"` parancsé. A lap
+          // utána belép (`ter/valt`), és felkínálja a meghívást; az őrjáratát a felület magától elindítja (③a).
+          if (utvonal === '/api/ujkoino' && modszer === 'POST') {
+            try {
+              const nev = typeof test?.nev === 'string' ? test.nev.replace(/\p{Cc}/gu, ' ').trim() : '';
+              if (!nev) return { allapot: 400, adat: { hiba: 'A koino neve kötelező.' } };
+              if (nev.length > 200) return { allapot: 400, adat: { hiba: 'A koino neve legfeljebb 200 jel lehet.' } };
+              const leiras = typeof test?.leiras === 'string' && test.leiras.trim() ? test.leiras.trim() : null;
+              const becenev = typeof test?.becenev === 'string' ? test.becenev.trim() : '';
+              if (!/^[\p{L}\p{N}_-]{1,32}$/u.test(becenev) || azonositoAlaku(becenev)) {
+                return { allapot: 400, adat: { hiba: 'A becenév legfeljebb 32 betű, szám, aláhúzás vagy kötőjel lehet (szóköz nélkül).' } };
+              }
+              if (azonositoAlaku(await koinoBecenevFeloldasa(becenev))) {
+                return { allapot: 400, adat: { hiba: 'A „' + becenev + '” becenév már egy másik koinoé ezen a készüléken — adj másikat.' } };
+              }
+              const profil = test?.profil === true ? ['nev', 'telepules'] : [];
+              const szuletes = await foPeldany.ujKoinoSzuletese(nev, leiras, { zart: true, profil, szabalyok: {} });
+              await koinoBecenevKijelolese(becenev, szuletes.azonosito);
+              orjaratNezesHamarosan();   // ⭐ D132 (③a): az új család őrjárata
+              return { adat: { success: true, koino: szuletes.azonosito, nev, becenev, profil } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
+
           // ----- ⭐⭐ D119 (⑥): CSATLAKOZÁS EGY KOINOHOZ a téren — ugyanaz, mint a `csatlakoz` parancsé (`koinoCsatlakozas`) -----
           //
           // A koino a nevével (a lenyomatával — beillesztve, vagy a tér kártyájáról, ha egy koino-verzió kártyáról ismert gyermek),
@@ -13772,6 +13936,7 @@ try {
                   const r = (await csereAllapota(regi).olvas()).kor;
                   o.parancs = await orjaratInditoParancsa(e.koino, r?.port ?? ALAP_PORT, r?.perc ?? 5);
                 }
+                orjaratNezesHamarosan();   // ⭐ D132 (③a)
                 return { adat: { ...e.csatlakozas, meghivo: { meghivottNev: e.meghivottNev, tarsak: e.tarsak }, horgony: e.horgony,
                   ujBelepes: e.ujBelepes, orjarat: o, ujraindit, aktiv: aktivKoino, bekapcsolodas: e.bekapcsolodas } };
               } catch (hiba) {
@@ -13802,6 +13967,7 @@ try {
                 const r = (await csereAllapota(regi).olvas()).kor;
                 o.parancs = await orjaratInditoParancsa(k, r?.port ?? ALAP_PORT, r?.perc ?? 5);
               }
+              orjaratNezesHamarosan();   // ⭐ D132 (③a)
               return { adat: { ...cs, orjarat: o, ujraindit } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
@@ -14886,8 +15052,19 @@ try {
       kiir(SZIN.halvany + 'A jelszó minden indításkor ÚJ, és sehol nincs eltárolva.' + SZIN.vege);
       kiir(SZIN.halvany + 'Csak erről a gépről érhető el (127.0.0.1). Kilépés: Ctrl+C' + SZIN.vege);
 
+      // ⭐⭐ D132 (③a — KV5): a hiányzó őrjáratok — az első nézés egy várakozás után, aztán rendszeresen; amit indítok, velem áll le.
+      // ⚠️ `KOINO_ORJARAT_INDITAS=ki`: nem indít (a próbák felülete — ahol nem ezt mérik, egy váratlan őrjárat a próbát zavarná).
+      if (process.env.KOINO_ORJARAT_INDITAS !== 'ki') {
+        feluletIndult = Date.now();
+        setTimeout(() => { hianyzoOrjaratokInditasa().catch(() => {}); }, ORJARAT_INDITAS_KESES + 100).unref?.();
+        setInterval(() => { hianyzoOrjaratokInditasa().catch(() => {}); }, ORJARAT_NEZES_KOZ).unref?.();
+        process.on('exit', feluletOrjaratainakLeallitasa);
+        process.on('SIGTERM', () => { feluletOrjaratainakLeallitasa(); process.exit(0); });
+      }
+
       process.on('SIGINT', async () => {
         kiir('\nA felület bezárt.');
+        feluletOrjaratainakLeallitasa();
         await felulet.zar();
         process.exit(0);
       });

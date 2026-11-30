@@ -6929,6 +6929,23 @@ bekapcsolódás elhagyja, és a program a gyermekben pontrendezéssel állítja 
 szól; a születés után belépett ugyanígy hoz. A létrehozó útja nem változott (`elsoKitoltes` a közös rész). `parancssorProba.js` +1; négy
 rontás, mind bukik.
 
+⭐ **A ③ részletei** (Csaba, 2026-11-30: *„rendben, elfogadom a javaslataidat, mehetünk tovább”* — a négy ajánlás):
+1. **Mikor:** a felület MAGÁTÓL indítja a hiányzó őrjáratokat — az indulása után (egy kis várakozással: a telefonos és a windowsos
+   indító a fő őrjáratot a felület után indítja) és egy új koino vagy csatlakozás után —, minden családnak, amelyiknek nincs futó
+   őrjárata (az életjel szerint — `koinokOrjaratai`).
+2. **Meddig:** amit a felület indított, az vele együtt áll le (egy indítás, egy leállítás); és ha a családjának közben egy másik
+   őrjárata is fut (pl. a halasztott bekapcsolódásnál a születés megjött, és a koino a szülő családjába került), a sajátját leállítja.
+3. **Az űrlap:** a „🌱 Új koino…” egy jelölővel kérheti a belépőktől a teljes nevet és a települést (alapból ki); a többi szabály az
+   alapértékeken.
+4. **A becenév:** a program adja a névből (ékezet nélkül, kötőjellel — „Kertbarát kör” → `kertbarat-kor`), az űrlapon átírható.
+Az építés: ③a — a felület indítja az őrjáratokat (KV5); ③b — a „🌱 Új koino…” a tér sávján (KV4).
+
+✅ **③ — megépítve (2026-11-30):** ③a — a felület (30 mp várakozás után, percenként, és egy új koino vagy csatlakozás után) a nem futó
+családoknak őrjáratot indít a saját gyermekeként, kipróbált porton; vele áll le (a PID-figyelés — Windowson a job object is); a
+fölöslegessé vált sajátját leállítja; a próbák felülete alapból nem indít (`KOINO_ORJARAT_INDITAS=ki`). ③b — „🌱 Új koino…” a tér
+sávján (`/api/ujkoino`): név, leírás, a névből javasolt becenév, a profil-kérés jelölője; utána a lap belép, és megnyitja a meghívást.
+`parancssorProba.js` +2; négy rontás. ⏸️ A lap ablaka böngészőben Csabánál.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

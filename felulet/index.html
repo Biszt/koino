@@ -60,6 +60,8 @@
   <button type="button" id="ter-frissites">Frissítés</button>
   <!-- ⭐⭐ D119 (⑥): a csatlakozás egy koinohoz és a társak — eddig csak parancs (`csatlakoz`, `tars`). -->
   <button type="button" id="ter-csatlakozas">🔗 Csatlakozás egy koinohoz…</button>
+  <!-- ⭐⭐ D132 (③b — KV4 (A)): egy FÜGGETLEN koino (új család, üres múlt) — eddig csak parancs (`koino "<név>"`). -->
+  <button type="button" id="ter-uj-koino">🌱 Új koino…</button>
   <button type="button" id="ter-tarsak">🤝 Társak…</button>
 </div>
 
@@ -164,7 +166,7 @@ import './js/components/kartya/kartyaGyar.js';
 import { KoinoPakli } from './js/koinoPakli.js';
 import { TerNezet } from './js/terNezet.js';
 // ⭐⭐ D119 (⑥): a tér két ablaka — a csatlakozás egy koinohoz és a társak.
-import { csatlakozasMegnyitasa, tarsakMegnyitasa } from './js/koinoCsatlakozas.js';
+import { csatlakozasMegnyitasa, tarsakMegnyitasa, ujKoinoMegnyitasa } from './js/koinoCsatlakozas.js';
 // ⭐⭐ D122: az első megnyitás — a csatlakozás ablaka (ha még egy koinot sem ismer a készülék), vagy a profil-űrlap
 import { elsoMegnyitas } from './js/koinoMeghivas.js';
 // ⭐⭐ M7: a belépő sávja (az alsó sáv kérdéséből — a `koino:csereAllapot` jelzés)
@@ -263,6 +265,8 @@ setInterval(() => {
 }, 15000);
 document.getElementById('ter-csatlakozas').addEventListener('click', () => csatlakozasMegnyitasa({ utana: () => terNezet.betoltes() }));
 document.getElementById('ter-tarsak').addEventListener('click', () => tarsakMegnyitasa({ utana: () => terNezet.betoltes() }));
+// ⭐⭐ D132 (③b): a születés után a tér belépése (ugyanaz, mint egy kártya „Belépés” gombja)
+document.getElementById('ter-uj-koino').addEventListener('click', () => ujKoinoMegnyitasa({ belepes: (k) => terNezet._belepes(k) }));
 document.getElementById('ter-rendezes').addEventListener('change', (e) => {
   terNezet.rendezes = e.target.value;
   terNezet.betoltes();

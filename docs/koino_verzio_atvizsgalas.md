@@ -272,3 +272,21 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
   (nála a két pillanat egy) — a közös rész (`elsoKitoltes`) kiemelve. A lap és a parancs: „a MOSTANI pontjaid jönnek, a gyermek
   születése előtti entitásokra”. A próba: `parancssorProba.js` +1 (B: születés után átrendez, új gondolat; C: a születés után belép);
   négy rontás, mind bukik.
+- **2026-11-30 — ③ megépítve** (Csaba a négy részletre: *„rendben, elfogadom a javaslataidat, mehetünk tovább”*):
+  - **③a — a felület indítja a hiányzó őrjáratokat (KV5, CS5 (B)):** a felület egy várakozás után (30 mp — a telefonos és a
+    windowsos indító a fő őrjáratot a felület UTÁN indítja), aztán percenként és egy új koino vagy csatlakozás után (15 mp múlva) megnézi
+    az életjeleket (`koinokOrjaratai`), és minden családnak, amelyiknek nincs futó őrjárata, elindít egyet a saját gyermekeként
+    (`orjarat-<becenév>.log` naplóval); a portot KIPRÓBÁLJA (⛔ a laptopon a terep őrjáratai egy másik adat-mappából a 7373-on és a
+    7375-ön futnak — a `koinokOrjaratai` csak a saját mappát látja); amit indított, az vele együtt áll le (a felület PID-jét az őrjárat
+    3 mp-enként figyeli; ⭐ a rontás mérte, hogy Windowson a Node (libuv) a gyermeket egy job objectbe teszi, amit a szülő halálakor az
+    OS zár le — ott a figyelés nélkül is leállna; a telefonon (Linux) nincs ilyen, ott a figyelés teszi), és ha a családjának egy MÁSIK
+    porton is fut őrjárata, a sajátját leállítja. A lap: „⏳ Az őrjáratát a felület magától elindítja — külön ablak nem kell.” ⚠️ A
+    próbák felülete alapból nem indít (`KOINO_ORJARAT_INDITAS=ki` — egy váratlan őrjárat a próbát zavarná); a két ③-próba bekapcsolja.
+  - **③b — „🌱 Új koino…” a tér sávján (KV4 (A)):** a lap útja (`/api/ujkoino`): a név, a leírás, a becenév (a lap a névből
+    javasolja — ékezet nélkül, kötőjellel —, átírható; a foglalt és a rossz alakú elutasítva), és a jelölő: a belépőktől a teljes nevet
+    és a települést kéri (`profil: ['nev','telepules']`); a születés ugyanaz, mint a `koino "<név>"` parancsé (zárt, szülő nélkül, az
+    alapszabályokkal); a lap utána belép (`ter/valt`), és megnyitja a „✉️ Meghívóim”-at; az őrjáratát a felület indítja.
+  - A próbák: `parancssorProba.js` +2 (③a: a hiányzót indítja, a futóét nem, kemény leállításnál is leáll — és a PID-figyelés
+    közvetlenül, egy álszülővel; ③b: a lapról a független koino, a profil-kéréssel, a becenév-ellenőrzéssel, a tagsággal és az
+    őrjárattal); négy rontás, mind bukik (kettő elsőre zöld maradt — más út hozta: a Windows job object és az első időzített nézés —, a
+    próbák ehhez igazítva). ⏸️ A lap ablakát (a gombot, az űrlapot, a belépést) böngészőben nem jártam végig — Csabánál.

@@ -18,7 +18,7 @@
 
 import Modal from './components/modals/Modal.js';
 import { apiGet, apiPost } from './utils/apiHelper.js';
-import { varakozasHtml, profilUrlapMegnyitasa } from './koinoMeghivas.js';
+import { varakozasHtml, profilUrlapMegnyitasa, meghivoimMegnyitasa } from './koinoMeghivas.js';
 
 const MODAL_KONTENER = 'modal-kontener';
 const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
@@ -67,6 +67,11 @@ export function orjaratHtml(o) {
       + 'felveszi, és onnan magától cserél.</p>';
   }
   if (o.fut) return '<p class="koino-orjarat koino-orjarat--fut">↻ Az őrjárata fut (' + html(o.port) + '-es port) — magától cserél.</p>';
+  // ⭐⭐ D132 (③a — KV5): a felület maga indítja (egy percen belül) — külön ablak nem kell
+  if (o.feluletInditja) {
+    return '<p class="koino-orjarat koino-orjarat--fut">⏳ Az őrjáratát a felület magától elindítja (legfeljebb egy percen belül) — '
+      + 'külön ablak nem kell.</p>';
+  }
   return '<p class="koino-orjarat koino-orjarat--nem">⚠ Ennek a koinonak nem fut őrjárata ezen a készüléken — magától nem cserél. '
     + 'Egy külön ablakban (terminálban) indítsd el:</p>' + (o.parancs ? parancsHtml(o.parancs) : '');
 }
@@ -256,6 +261,85 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
   try { elonezet = await apiGet('csatlakozas'); } catch { /* az alap marad */ }
   if (!siker && !folyamatban) rajzol();
   console.log('csatlakozasMegnyitasa - VÉGE');
+  return modal;
+}
+
+// ===================================
+// 🌱 ÚJ KOINO (FÜGGETLEN) — ⭐⭐ D132 (③b — KV4 (A))
+// ===================================
+
+/**
+ * ⭐ D132 (③ — a becenév): a koino nevéből egy becenév — ékezet nélkül, kisbetűvel, kötőjellel („Kertbarát kör” → `kertbarat-kor`);
+ * az ablakban átírható.
+ * @param {string} nev
+ * @returns {string}
+ */
+export function becenevJavaslat(nev) {
+  return String(nev ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+}
+
+/**
+ * A „🌱 Új koino…” ablaka (a tér sávjáról) — egy FÜGGETLEN koino: új család, üres múlttal; csak a létrehozója a tagja, a többieket
+ * meghívóval hívja be. A születés után a lap belép, és felkínálja a meghívást.
+ * @param {{belepes?: Function|null}} [b] - a belépés (a tér `_belepes`-e) — a születés után
+ */
+export async function ujKoinoMegnyitasa({ belepes = null } = {}) {
+  console.log('ujKoinoMegnyitasa - KEZDÉS');
+  const tartalom = document.createElement('div');
+  tartalom.className = 'koino-csatlakozas';
+  const modal = new Modal(MODAL_KONTENER, {
+    cim: '🌱 Új koino',
+    meret: 'alap',
+    tartalom,
+    gombok: [{ felirat: 'Bezárás', tipus: 'masodlagos', akcio: () => modal.bezaras() }]
+  });
+  let folyamatban = false;
+  let becenevAtirva = false;
+  tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌱 Egy <strong>független</strong> koino: üres múlttal indul, egy új család '
+    + 'első tagjaként — csak te vagy a tagja, a többieket meghívóval hívod be. Zárt: a tartalmát csak a tagjai kapják meg. A szabályai '
+    + 'az alapértékek; tudatpont és kártya nem kell hozzá. (Egy koino új <em>változata</em> — a múltjával — a fő menü „🧬 Új '
+    + 'koino-verzió (gyermek)…” pontja.)</p>'
+    + '<label class="koino-csatlakozas__mezo">A koino neve<input type="text" name="nev" maxlength="200" autocomplete="off" '
+    + 'placeholder="pl. Kertbarát kör"></label>'
+    + '<label class="koino-csatlakozas__mezo">Leírás (nem kötelező)<input type="text" name="leiras" maxlength="1000" autocomplete="off"></label>'
+    + '<label class="koino-csatlakozas__mezo">Becenév ezen a készüléken<input type="text" name="becenev" maxlength="32" '
+    + 'spellcheck="false" autocomplete="off" placeholder="a névből"></label>'
+    + '<label class="koino-csatlakozas__leiras"><input type="checkbox" name="profil"> A belépőktől kérem a <strong>teljes nevet</strong> '
+    + 'és a <strong>települést</strong> (a meghívó tanúsítja — később nem változtatható).</label>'
+    + '<p class="koino-csatlakozas__leiras">Az őrjáratát a felület magától elindítja — külön ablak nem kell.</p>'
+    + '<div class="koino-csatlakozas__gombok"><button type="button" class="koino-csatlakozas__gomb koino-csatlakozas__gomb--fo" '
+    + 'data-muvelet="letrehoz">🌱 Létrehozom</button></div>';
+  const mezo = (n) => tartalom.querySelector('[name="' + n + '"]');
+  mezo('nev').addEventListener('input', () => { if (!becenevAtirva) mezo('becenev').value = becenevJavaslat(mezo('nev').value); });
+  mezo('becenev').addEventListener('input', () => { becenevAtirva = true; });
+  tartalom.addEventListener('click', async (e) => {
+    const gomb = e.target.closest('button[data-muvelet="letrehoz"]');
+    if (!gomb || folyamatban) return;
+    const nev = mezo('nev').value.trim();
+    const becenev = mezo('becenev').value.trim() || becenevJavaslat(nev);
+    if (!nev) { modal.hibaBeallitasa('A koino neve kötelező.'); return; }
+    folyamatban = true;
+    gomb.disabled = true;
+    gomb.textContent = 'Létrehozom…';
+    let siker = null;
+    try {
+      siker = await apiPost('ujkoino', { nev, leiras: mezo('leiras').value.trim() || null, becenev, profil: mezo('profil').checked });
+    } catch (hiba) {
+      folyamatban = false;
+      gomb.disabled = false;
+      gomb.textContent = '🌱 Létrehozom';
+      modal.hibaBeallitasa(hiba.message ?? 'A koino létrehozása nem sikerült.');
+      return;
+    }
+    modal.bezaras();
+    // ⭐ KV4 (A): a lap a koinoba lép, és felkínálja a meghívást
+    if (belepes) await belepes(siker.koino);
+    await meghivoimMegnyitasa();
+  });
+  await modal.init();
+  modal.megnyitas();
+  console.log('ujKoinoMegnyitasa - VÉGE');
   return modal;
 }
 
