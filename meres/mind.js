@@ -234,6 +234,14 @@ const CSOPORTOK = {
   parancssor: ['telepites', 'nezet', 'parancssor']
 };
 
+// ⭐⭐ D132 (④b — Csaba, 2026-12-01: a próba-válogatás egy „gyors” csoport): a MAG és a LÁNC próbái, hálózat nélkül — a fejlesztési
+// másolat kipróbálása előtt (`node meres/mind.js gyors`; a lap „▶ Kipróbálom”-ja ugyanezt futtatja a másolatban). Mérve (2026-12-01,
+// a laptopon): a 20 fájl ~35 mp, 457 próba — a telefonon ennek többszöröse. ⚠️ NEM csoport (a besorolás próbánként egy csoportot
+// enged): egy válogatás a csoportokból — a nevei a besorolásnál ellenőrizve.
+const GYORS = ['kanonikus', 'kulcs', 'esemeny', 'tar', 'allapot', 'szabaly', 'javaslat', 'egyezmeny', 'dontesicsomag',
+  'lezarasiosszegzes', 'identitas', 'tagsag', 'kezikonyv', 'koinolanc', 'ketreteg', 'bekapcsolodas', 'koinoverzio', 'osszegzofa',
+  'lancgyoker', 'ellentmondas'];
+
 // A `meres/` mappa `*Proba.js` fájljai közül, ami NEM önpróba (nem ide tartozik, külön futtatandó).
 const NEM_ONPROBA = [
   'ebredes' // mérés két hálózat között, paraméterekkel (`ebredesProba.js fut | res <cím> <port>`)
@@ -280,7 +288,17 @@ const argok = process.argv.slice(2).map((a) => a.toLowerCase());
 const valasztott = new Set();
 const ismeretlenek = [];
 
-if (argok[0] === 'csak') {
+for (const nev of GYORS) if (!PROBAK.some((p) => p.nev === nev)) besorolasHibak.push('a „gyors” válogatásban ismeretlen próba: ' + nev);
+if (besorolasHibak.length) {
+  console.error('⛔ A gyors válogatás hibás (mind.js — GYORS):');
+  for (const h of besorolasHibak) console.error('   · ' + h);
+  process.exit(2);
+}
+
+if (argok[0] === 'gyors') {
+  // ⭐ D132 (④b): a gyors válogatás (a mag és a lánc)
+  for (const nev of GYORS) valasztott.add(nev);
+} else if (argok[0] === 'csak') {
   // Csak próba-fájl nevek — a csoportnévvel egyező fájl is így érhető el egymagában.
   if (argok.length < 2) ismeretlenek.push('(a „csak” után próba-fájl neve kell)');
   for (const nev of argok.slice(1)) {

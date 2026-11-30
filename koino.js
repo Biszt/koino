@@ -192,7 +192,7 @@ import {
   KOINO_VERZIO, koinoVerzioE, lancKulcsa, KOINON_KULCS, KOINON_TIPUSOK, koinonHelyei
 } from './js/esemeny/esemeny.js';
 // ⭐⭐ D119 (①a): a kód-csomag — a futó program kódja a koino-verzió kártyájára, és a koino programjával összevetve.
-import { sajatKodCsomag, kodCsomagTarolasa, kodJegyzekOlvasasa, sajatMag, magJegyzeke } from './js/tar/kodCsomag.js';
+import { sajatKodCsomag, kodCsomagTarolasa, kodJegyzekOlvasasa, sajatMag, magJegyzeke, kodCsomagKeszitese } from './js/tar/kodCsomag.js';
 // ⭐⭐ D125: a telepítés a kártyáról — a kiírás, a csere helye, az előnézet rétegei
 import { kodKiirasa, telepitesHelye, valtozasRetegei } from './js/tar/programTelepites.js';
 import { szabalyokAlakiHibaja, ALAP_SZABALYOK, koinoSzabalyai, teljesSzabalyok, kezikonyvesE } from './js/esemeny/koinoSzabalyok.js';
@@ -1339,6 +1339,54 @@ async function telepitesAllapota() {
   const hely = await telepitesHelye(PROGRAM_MAPPAJA);
   return { hely, sajat: (await sajatKodCsomag(PROGRAM_MAPPAJA)).hivatkozas, mag: (await sajatMag(PROGRAM_MAPPAJA)).hivatkozas,
     regiVan: await stat(join(hely.regi, 'koino.js')).then(() => true, () => false), utolso: await utolsoTelepites() };
+}
+
+// ===================================
+// ⭐⭐ D132 (④ — KV6 (A)): A SAJÁT PROGRAMVÁLTOZAT A LAPON — „📋 MÁSOLAT → ▶ KIPRÓBÁLOM → 🧬 ÚJ KOINO-VERZIÓ”
+// ===================================
+//
+// Csaba: „ezeket a lépéseket, nem tudnánk, felhasználó barátabbá tenni. mindjuk hogy ha pisti nem programozó, hanem ai segítségével,
+// végezte el a fejlesztést, amit meg akar osztani/mutatni?” — a másolatot a program készíti (nem kell git: minden programfájl benne
+// van), a kipróbálás a D125 csere-gépezetén megy (az eredeti megmarad — ④ (A)), a megosztás a meglévő „🧬 Új koino-verzió”.
+
+/** A fejlesztési másolat helye: a program mappája mellett, rögzített néven (`<program>-fejlesztes` — ④ (A): a program választja). */
+function fejlesztesiMasolatHelye() {
+  return join(dirname(PROGRAM_GYOKER), basename(PROGRAM_GYOKER) + '-fejlesztes');
+}
+
+/** Az AI-nak beilleszthető mondat: hol dolgozzon, mi a mag, milyen fájlok kerülnek a programba, és a próbák. */
+function fejlesztesiMondat(hova) {
+  return 'Ez a koino nevű program egy másolata, a fejlesztéshez: ' + hova + ' — ebben a mappában dolgozz (a futó program nem ez: a '
+    + 'változtatás a „▶ Kipróbálom” után él). A belépési pont a koino.js, a lap a felulet/ mappában van. A számítás magja a js/allapot/ és '
+    + 'a js/esemeny/ mappa fájljai (és amit importálnak): ha azt változtatod, az új számítás — csak új koino-verzióként osztható meg. A '
+    + 'programba csak ilyen fájlok kerülnek: .js .mjs .cjs .json .html .css .md .txt .svg .png .jpg .gif .ico .webp .woff .woff2 .sh '
+    + '.ps1 .cmd. A gyors próbák: node meres/mind.js gyors — a teljes sor: node meres/mind.js. A nevek magyarul, camelCase-ben; minden '
+    + 'fájl első sora az elérési útja.';
+}
+
+/** A fejlesztési másolat állása: hol van, megvan-e, és az AI-nak szóló mondat. */
+async function fejlesztesiMasolatAllapota() {
+  const hova = fejlesztesiMasolatHelye();
+  const van = await stat(join(hova, 'koino.js')).then(() => true, () => false);
+  return { hova, van, mondat: fejlesztesiMondat(hova) };
+}
+
+/**
+ * ⭐⭐ D132 (④a — KV6 (A)): A FEJLESZTÉSI MÁSOLAT — a futó program kód-csomagja (minden programfájl, a próbák is; az adat és a git
+ * nem) a program mellé, ellenőrizve (a kiírt mappa ugyanazt a kódot nevezi meg). ④ (A): ha már van, NEM írja felül csendben — csak
+ * kifejezett kérésre (`uj`: a benne lévő változtatások elvesznek). A parancs (`telepit masolat [uj]`) és a lap ugyanezt hívja.
+ * @param {{uj?: boolean}} [b]
+ */
+async function fejlesztesiMasolatKeszitese({ uj = false } = {}) {
+  const a = await fejlesztesiMasolatAllapota();
+  if (a.van && !uj) return { ...a, keszult: false };
+  // ⛔ a kiírás a cél-mappát üresen újraírja — csak a rögzített hely lehet, a program mappája soha
+  if (resolve(a.hova) === resolve(PROGRAM_GYOKER) || !basename(a.hova).endsWith('-fejlesztes')) {
+    throw new Error('A fejlesztési másolat helye nem ép: ' + a.hova);
+  }
+  const cs = await kodCsomagKeszitese(PROGRAM_GYOKER);
+  const k = await kodKiirasa(cs.hivatkozas, cs.jegyzek, async (l) => cs.tartalmak.get(l) ?? null, a.hova);
+  return { ...a, van: true, keszult: true, fajl: k.fajl, bajt: k.bajt, kod: cs.hivatkozas };
 }
 
 /**
@@ -10612,6 +10660,19 @@ try {
     //   telepit vissza             — vissza az előző programra (a `-regi`)
     case 'telepit': {
       const mit = ervek[0] ?? '';
+      // ⭐⭐ D132 (④a — KV6 (A)): a fejlesztési másolat
+      if (mit === 'masolat') {
+        const m = await fejlesztesiMasolatKeszitese({ uj: ervek.includes('uj') });
+        if (!m.keszult) {
+          kiir('A fejlesztési másolat már megvan: ' + m.hova + SZIN.halvany + ' (nem írom felül — új másolat: telepit masolat uj;'
+            + ' ⚠ a benne lévő változtatások elvesznek)' + SZIN.vege);
+        } else {
+          kiir(SZIN.jo + '✓ A fejlesztési másolat elkészült: ' + m.hova + SZIN.vege + SZIN.halvany + ' (' + m.fajl + ' fájl)' + SZIN.vege);
+        }
+        kiir(SZIN.vastag + 'Az AI-nak:' + SZIN.vege);
+        kiir('  ' + m.mondat);
+        break;
+      }
       if (!mit) {
         const a = await telepitesAllapota();
         kiir(SZIN.vastag + 'A PROGRAM ezen a készüléken' + SZIN.vege + SZIN.halvany + '  (' + a.hely.mappa + ')' + SZIN.vege);
@@ -13635,6 +13696,15 @@ try {
               return { allapot: 400, adat: { hiba: hiba.message, kod: hiba.kod ?? null } };
             }
           }
+          // ⭐⭐ D132 (④a — KV6 (A)): A FEJLESZTÉSI MÁSOLAT — ugyanaz, mint a `telepit masolat [uj]` parancsé (④ (A): a meglévőt csak
+          // kifejezett kérésre írja felül).
+          if (utvonal === '/api/program/masolat') {
+            try {
+              return { adat: { success: true, ...(await fejlesztesiMasolatKeszitese({ uj: test?.uj === true })) } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
           // ⭐⭐ D125 (TK5): A VISSZAÚT — az előző program (a `-regi`) kerül a helyére.
           if (utvonal === '/api/telepites/vissza') {
             try {
@@ -14430,7 +14500,9 @@ try {
             const kozos = { utolso: a.utolso, regiVan: a.regiVan };
             if (kereses.get('kartya')) return { adat: { ...(await telepitesElonezete(kereses.get('kartya'))), ...kozos } };
             return { adat: { sajat: a.sajat, mag: a.mag, hely: { lehet: a.hely.lehet, ok: a.hely.ok, platform: a.hely.platform,
-              mappa: a.hely.mappa, regi: a.hely.regi }, ...kozos } };
+              mappa: a.hely.mappa, regi: a.hely.regi }, ...kozos,
+              // ⭐⭐ D132 (④a — KV6 (A)): a fejlesztési másolat állása (a „🛠 A saját változatod” szakasz)
+              fejlesztes: await fejlesztesiMasolatAllapota() } };
           } catch (hiba) {
             return { allapot: 400, adat: { hiba: hiba.message } };
           }

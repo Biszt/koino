@@ -17,6 +17,7 @@
 import Modal from './components/modals/Modal.js';
 import { apiGet, apiPost } from './utils/apiHelper.js';
 import { kodKereseGomb } from './koinoTorzs.js';   // ⭐ D120 / TK4: a hiányzó kód kérése
+import { parancsHtml, masoloGombok } from './koinoCsatlakozas.js';   // ⭐ D132 (④a): a másolható mondat
 
 const MODAL_KONTENER = 'modal-kontener';
 const LATOTT_KULCS = 'koino-telepites-latott';   // a már kimondott eredmény ideje (ugyanazt csak egyszer mondjuk ki)
@@ -72,6 +73,28 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
   let megerosites = false;
   let folyamat = null;    // null | 'kuld' | 'leallt' | 'ujraindult' | 'nem-indult' | 'nem-allt-le'
   let csereMondat = '';
+  let ujMasolat = false;  // ⭐ D132 (④ (A)): a meglévő fejlesztési másolat felülírásának megerősítése
+
+  // ⭐⭐ D132 (④a — KV6 (A)): „🛠 A SAJÁT VÁLTOZATOD” — a fejlesztési másolat (és — ④c — a kipróbálás)
+  const fejlesztesHtml = (f) => {
+    if (!f) return '';
+    let h = '<h3 class="koino-telepites__alcim">🛠 A saját változatod</h3>';
+    if (!f.van) {
+      return h + '<p class="koino-telepites__leiras">Ha a programon változtatnál (akár egy AI segítségével): a program lemásolja magát a '
+        + 'fejlesztéshez — minden fájlja és a próbái, az adataid nélkül. A másolatban dolgozol; a futó program addig nem változik.</p>'
+        + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
+        + 'data-muvelet="masolat">📋 Másolat a fejlesztéshez</button></div>';
+    }
+    h += '<p class="koino-telepites__leiras">A fejlesztési másolat: <code>' + html(f.hova) + '</code></p>'
+      + '<p class="koino-telepites__leiras">Másold be az AI-nak (ebből tudja, hol dolgozzon):</p>' + parancsHtml(f.mondat);
+    h += ujMasolat
+      ? '<p class="koino-telepites__figyelem">Biztos? Az új másolat a meglévőt felülírja — a benne lévő változtatásaid elvesznek.</p>'
+        + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="masolat-megse">Mégse'
+        + '</button><button type="button" class="koino-telepites__gomb" data-muvelet="masolat-uj">Igen, új másolat</button></div>'
+      : '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="masolat-megerosites">'
+        + '📋 Új másolat…</button></div>';
+    return h;
+  };
 
   const programHtml = (a) => '<p class="koino-telepites__leiras">A futó program: <code title="' + html(a.sajat?.lenyomat) + '">'
     + html(rovid(a.sajat?.lenyomat)) + '</code>' + (a.mag ? ' · a magja: <code title="' + html(a.mag.lenyomat ?? a.mag?.sajat?.lenyomat)
@@ -105,7 +128,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     if (!kartya) {
       tartalom.innerHTML = programHtml(el) + (hely.lehet ? '' : '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: '
         + html(hely.ok) + '</p>') + (vissza || '<p class="koino-telepites__megjegyzes">Előző program nincs: a visszaút az első csere '
-        + 'után lesz. Telepíteni egy koino-verzió kártya „🧬 Kód” fülén lehet.</p>');
+        + 'után lesz. Telepíteni egy koino-verzió kártya „🧬 Kód” fülén lehet.</p>') + fejlesztesHtml(el.fejlesztes);
       return;
     }
     const k = el.kartya;
@@ -184,11 +207,28 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     e.stopPropagation();
     const muvelet = gomb.dataset.muvelet;
     if (muvelet === 'megerosites') { megerosites = true; rajzol(); return; }
+    // ⭐⭐ D132 (④a): a fejlesztési másolat (a meglévőt csak megerősítéssel írja felül — ④ (A))
+    if (muvelet === 'masolat-megerosites') { ujMasolat = true; rajzol(); return; }
+    if (muvelet === 'masolat-megse') { ujMasolat = false; rajzol(); return; }
+    if (muvelet === 'masolat' || muvelet === 'masolat-uj') {
+      gomb.disabled = true;
+      gomb.textContent = 'Másolom…';
+      try {
+        const m = await apiPost('program/masolat', { uj: muvelet === 'masolat-uj' });
+        el = { ...el, fejlesztes: { hova: m.hova, van: m.van, mondat: m.mondat } };
+      } catch (hiba) {
+        modal.hibaBeallitasa(hiba.message ?? 'A másolat nem készült el.');
+      }
+      ujMasolat = false;
+      rajzol();
+      return;
+    }
     if (muvelet === 'megse') { megerosites = false; rajzol(); return; }
     if (muvelet === 'telepitem') await csere('telepites', { kartya });
     if (muvelet === 'vissza') await csere('telepites/vissza', {});
   });
 
+  masoloGombok(tartalom);   // ⭐ D132 (④a): az AI-nak szóló mondat másoló gombja
   await modal.init();
   modal.megnyitas();
   try {

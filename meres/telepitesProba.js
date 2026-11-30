@@ -148,6 +148,40 @@ async function parancs(program, adat, ervek, env = {}) {
   }
 }
 
+// ===== ⭐⭐ D132 (④a — KV6 (A)): A FEJLESZTÉSI MÁSOLAT =====
+//
+// A program lemásolja magát a mellé (`<program>-fejlesztes`): ugyanazzal a kóddal (a kiírt mappa ugyanazt a kód-nevet adja), a próbák
+// is benne, és a mondat az AI-nak. ④ (A): másodszor NEM írja felül (a másolatban az AI munkája van), csak az `uj` szóra.
+// Rontás: a meglévőt is felülírja → az „AI munkája” eltűnik → bukik; a próbák kimaradnak (`meres/`) → bukik.
+proba('⭐⭐ D132 (④a — KV6 (A)): a fejlesztési másolat — a program mellé, ugyanazzal a kóddal, a próbákkal; a meglévőt csak kifejezett kérésre írja felül',
+  async () => {
+    const otthon = await ujMappa('koino-fejl-');
+    const program = join(otthon, 'koino');
+    await programMasolata(program);
+    const adat = join(otthon, 'koino-adat');
+    const hova = join(otthon, 'koino-fejlesztes');
+    const van = (x) => stat(x).then(() => true, () => false);
+    const ki1 = await parancs(program, adat, ['telepit', 'masolat']);
+    const kodFejl = (await kodCsomagKeszitese(hova)).hivatkozas.lenyomat;
+    const kodProg = (await kodCsomagKeszitese(program)).hivatkozas.lenyomat;
+    const probak = await van(join(hova, 'meres', 'mind.js'));
+    // az AI munkája a másolatban — a második (uj nélküli) nem írja felül
+    await writeFile(join(hova, 'felulet', 'AI-MUNKA.txt'), 'az AI munkája');
+    const ki2 = await parancs(program, adat, ['telepit', 'masolat']);
+    const megmaradt = await van(join(hova, 'felulet', 'AI-MUNKA.txt'));
+    const ki3 = await parancs(program, adat, ['telepit', 'masolat', 'uj']);
+    const eltunt = !(await van(join(hova, 'felulet', 'AI-MUNKA.txt')));
+    const jo = {
+      elso: /fejlesztési másolat elkészült/.test(ki1) && /Az AI-nak/.test(ki1) && ki1.includes(hova),
+      ugyanaz: kodFejl === kodProg, probak,
+      masodik: /már megvan/.test(ki2) && megmaradt,
+      uj: /fejlesztési másolat elkészült/.test(ki3) && eltunt
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, ki1: ki1.slice(0, 300), ki2: ki2.slice(0, 200) }) + ')\n');
+    return ok;
+  });
+
 /** Felel-e egy port (a felület). */
 const felel = (port) => new Promise((kesz) => {
   const s = connect(port, '127.0.0.1');

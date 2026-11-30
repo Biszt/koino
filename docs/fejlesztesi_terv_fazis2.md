@@ -6946,6 +6946,15 @@ fölöslegessé vált sajátját leállítja; a próbák felülete alapból nem 
 sávján (`/api/ujkoino`): név, leírás, a névből javasolt becenév, a profil-kérés jelölője; utána a lap belép, és megnyitja a meghívást.
 `parancssorProba.js` +2; négy rontás. ⏸️ A lap ablaka böngészőben Csabánál.
 
+⭐ **A ④ részletei** (Csaba, 2026-12-01: *„Mindet elfogadom”* — a négy ajánlás):
+1. **A „↩ Vissza” több próba után:** az EREDETI megmarad — a próbák között a \`koino-regi\` mindig a legutóbbi nem-próba program, a
+   visszaút oda visz (a D125 egyetlen előzője egy második próbánál az eredetit elvesztené).
+2. **A meglévő fejlesztési másolat:** a „📋 Másolat” nem írja felül csendben — alapból a meglévőt mutatja; újat csak kifejezett
+   kérésre készít („a benne lévő változtatásaid elvesznek”).
+3. **A próba-válogatás:** egy új „gyors” csoport — a mag és a lánc próbái, hálózat nélkül; kimondja, hány zöld, és a bukottakat.
+4. **A programfrissítés-kártya pontja:** mint a koino-verzió kártyáé — a feltöltő pontot tesz rá, és bárki telepíthet róla.
+Az építés: ④a a másolat · ④b a gyors csoport · ④c a kipróbálás (az eredeti megmarad) · ④d a programfrissítés-kártya (KV7).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

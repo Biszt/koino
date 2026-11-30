@@ -290,3 +290,12 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
     közvetlenül, egy álszülővel; ③b: a lapról a független koino, a profil-kéréssel, a becenév-ellenőrzéssel, a tagsággal és az
     őrjárattal); négy rontás, mind bukik (kettő elsőre zöld maradt — más út hozta: a Windows job object és az első időzített nézés —, a
     próbák ehhez igazítva). ⏸️ A lap ablakát (a gombot, az űrlapot, a belépést) böngészőben nem jártam végig — Csabánál.
+- **2026-12-01 — ④ (Csaba a négy részletre: *„Mindet elfogadom”*):**
+  - **④a — a fejlesztési másolat (KV6 (A) 1. lépése):** a program a futó kódját (a kód-csomag: minden programfájl, a próbák is —
+    `meres/`; a `docs/`, a `.claude/`, a git és az adat nem) a saját mappája mellé írja (`<program>-fejlesztes`), ellenőrizve (a kiírt
+    mappa ugyanazt a kód-nevet adja — `kodKiirasa`); a meglévőt NEM írja felül csendben, csak az `uj` szóra / a lap megerősítése után
+    (④ (A)); a mondat az AI-nak (hol dolgozzon, mi a mag, milyen fájlok kerülnek a programba, a próbák). A parancs: `telepit masolat
+    [uj]`; a lap: a „🧬 A program ezen a készüléken” ablak „🛠 A saját változatod” szakasza (a mondat másoló gombbal). A próba:
+    `telepitesProba.js` +1 (egy ideiglenes program-másolaton — a fejlesztési másolat így nem a valódi program mellé kerül); egy rontás.
+  - **④b — a gyors válogatás:** `node meres/mind.js gyors` — a mag és a lánc 20 próbafájlja, hálózat nélkül (mérve: 457 próba, 24 mp a
+    laptopon); nem csoport (a besorolás próbánként egy csoportot enged), a nevei ellenőrizve.
