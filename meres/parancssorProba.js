@@ -2614,6 +2614,54 @@ proba('⭐⭐ D118 (④b), D127: a bekapcsolódás két készüléken — a szü
   });
 
 // ===================================
+// ⭐⭐ D132 (KV1 (A)): A SZÜLŐ MINDEN TAGJA BEKAPCSOLÓDHAT — a születés után felvett is
+// ===================================
+//
+// A létrehozza a gyermeket; UTÁNA F a szülő tagja lesz (A meghívja). F a paranccsal bekapcsolódik: a lánc-pontja nincs (a vágás
+// előtt nem volt eseménye a szülőben) — a gyermekbeli lánca elölről indul (1. sorszám, előző nélkül, `lanc: null`), a gyermekben
+// tag; a cserén A is tagnak ismeri (a felmutatott bekapcsolódással), és A tárába átjut a bekapcsolódása.
+// Rontás: a régi hiba vissza (`bekapcsolodasElokeszitese`: „A vágáskor még nem voltál a szülőben”) → F nem kapcsolódhat be → bukik.
+proba('⭐⭐ D132 (KV1 (A)): a gyermek születése UTÁN felvett e-ember a paranccsal bekapcsolódik — lánc-pont nélkül, a gyermekben tag, a cserén a másik is annak ismeri',
+  async () => {
+    const a = await ujKeszulek();
+    const f = await ujKeszulek();
+    const G = { KOINO_AZONOSITO: 'gyermek' };
+    try {
+      await fut(a, 'koino', 'Késő szülő');
+      const P = await koinoNeve(a);
+      await fut(a, 'gondolat', 'ELOTTE a szuloben');
+      await fut(a, 'koino', 'Késő gyermek', 'szulo=sajat', G);
+      const K = await koinoNeve(a, 'gyermek');
+      // F a gyermek születése UTÁN lesz a szülő tagja
+      await varj(20);
+      await taggaTesziKeszulek(a, f, 'f');
+      await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
+      await fut(f, 'behoz', join(a, 'szulo.jsonl'));
+      await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
+      await fut(f, 'behoz', join(a, 'gyermek.jsonl'), G);
+      const bekapcsolodas = await fut(f, 'bekapcsolodas', 'gyermek').catch((h) => String(h?.message ?? h));
+      const lemez = async (hely, koino) => (await readFile(join(hely, koino, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n')
+        .filter(Boolean).map((x) => JSON.parse(x));
+      const fBek = (await lemez(f, K)).find((e) => e.tipus === 'Bekapcsolodas');
+      const fTagsag = await fut(f, 'tagsag', G);
+      await fut(a, 'kiszolgalas', 'mindent', G);
+      await fut(f, 'kiszolgalas', 'mindent', G);
+      await csereKor(a, f, 7807, G);
+      const aK = await lemez(a, K);
+      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && /a gyermekbeli láncod elölről indul/.test(bekapcsolodas)
+        && !!fBek && fBek.sorszam === 1 && (fBek.elozo ?? null) === null && fBek.adat?.lanc === null && fBek.adat?.szulo === P
+        && /bekapcsolódott/.test(fTagsag)
+        && aK.some((e) => e.tipus === 'Bekapcsolodas' && e.azonosito === fBek.azonosito);
+      if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ bekapcsolodas: bekapcsolodas.slice(-500),
+        fBek: fBek ? [fBek.sorszam, fBek.elozo, fBek.adat?.lanc] : null, fTagsag: fTagsag.slice(0, 300),
+        aBek: aK.filter((e) => e.tipus === 'Bekapcsolodas').length }) + ')\n');
+      return ok;
+    } finally {
+      for (const h of [a, f]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
+// ===================================
 // ⭐⭐ D118 (⑥): A BEKAPCSOLÓDÁS A LAPRÓL — az előnézet, a bekapcsolódás, a tér családfája
 // ===================================
 //

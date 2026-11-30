@@ -1932,7 +1932,8 @@ async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancV
  * @param {Object} ptar - a szülő tára
  * @param {string} P - a szülő neve
  * @param {Array<Object>} lancom - a láncom a szülő tárában (sorszám szerint)
- * @param {Object} c - a lánc-pontom (a vágás előtti utolsó eseményem)
+ * @param {Object|null} c - a lánc-pontom (a vágás előtti utolsó eseményem) — ⭐ D132 (KV1 (A)): null, ha a vágás előtt nincs
+ *   eseményem a szülőben (akkor a láncomból semmi nem jön)
  * @param {Array<string>} elhagy - amit elhagyok (KZ3 (A))
  * @param {number} keret - a gyermek tudatpont-kerete
  */
@@ -1945,7 +1946,7 @@ async function hozottMult(ptar, P, lancom, c, elhagy, keret) {
   const vitt = [];
   const lattuk = new Set();
   const tegyel = (e) => { if (e && !lattuk.has(e.azonosito)) { lattuk.add(e.azonosito); vitt.push(e); } };
-  for (const e of lancom) if (e.sorszam <= c.sorszam) tegyel(e);
+  for (const e of lancom) if (c && e.sorszam <= c.sorszam) tegyel(e);
   for (const [az] of hozott) for (const e of await egyeztetettEsemenyek(ptar, P, vonalKulcsa(az))) tegyel(e);
   return { pontjaim, hozott, hozottOsszeg, vitt };
 }
@@ -1953,7 +1954,7 @@ async function hozottMult(ptar, P, lancom, c, elhagy, keret) {
 /** ⭐ D118 (④b, ⑥): a hozott pontjaim — a lánc-pontig (`c`) entitásonként az utolsó pontom; a pozitívak, az elhagyottak nélkül. */
 function hozottPontjaim(lancom, c, elhagy) {
   const pontjaim = new Map();
-  for (const e of lancom) {
+  for (const e of c ? lancom : []) {   // ⭐ D132: lánc-pont nélkül nincs hozott pont
     if (e.sorszam > c.sorszam) break;
     if (e.tipus === 'TudatpontRendezes' && Number.isSafeInteger(e.adat?.pont)) pontjaim.set(e.adat.entitas, e.adat.pont);
   }
@@ -1965,7 +1966,8 @@ function hozottPontjaim(lancom, c, elhagy) {
  * ⭐⭐ D118 (④b, ⑥), D127: A BEKAPCSOLÓDÁS ELŐKÉSZÍTÉSE — a szülő a mostani koino (`KOINO`), a gyermek a neve vagy egy becenév. Semmit nem
  * ír: a parancs (`bekapcsolodas`), a felület előnézete és a végrehajtás ugyanezt hívja. Ha nem lehet, kivételt dob, a kimondott
  * okkal (a gyermek nincs meg; nem ennek a gyermeke; a létrehozója vagy; már bekapcsolódtál; ⛔ ⑤b: a gyermekben már nem
- * bekapcsolódóként élsz; a vágáskor még nem voltál itt; nem vagy vágáskori tag). ⭐ Az `elonezet` nem dob a KZ3 miatt (a felület
+ * bekapcsolódóként élsz; nem vagy (bizonyíthatóan) a szülő tagja). ⭐⭐ D132 (KV1 (A)): a szülő MINDEN tagja bekapcsolódhat — aki a
+ * vágás után lépett be (a vágás előtt nincs eseménye), az lánc-pont nélkül (`c: null`: a gyermekbeli lánca elölről indul). ⭐ Az `elonezet` nem dob a KZ3 miatt (a felület
  * így mutatja, mennyit kell elhagyni) — a végrehajtás igen (`hozottMult`).
  * @param {string} cel
  * @param {Array<string>} [elhagyToredekek] - a gyermekbe NEM hozott entitások (azonosító vagy az eleje — KZ3)
@@ -1995,22 +1997,18 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
       + ' eseményed) — a bekapcsolódás a gyermekbeli láncod első eseménye lenne, ezért bekapcsolódni már nem lehet.');
   }
   const vagas = ksz.ido;
-  // ----- a lánc-pontom: a vágás előtti utolsó eseményem (a szülő tárában) -----
+  // ----- a lánc-pontom: a vágás előtti utolsó eseményem (a szülő tárában) — ⭐ D132: ha nincs, null (elölről indulok) -----
   const lancom = await sajatLancEsemenyei(tar, KESZULEK);
   let c = null;
   for (const e of lancom) { if (!(Number.isSafeInteger(e.ido) && e.ido <= vagas)) break; c = e; }
-  if (!c) throw new Error('A vágáskor még nem voltál a szülőben (az első eseményed a gyermek születése utáni).');
-  // ----- a vágáskori tagságom -----
+  // ----- a tagságom a szülőben (⭐ D132: bármikori — nem csak a vágáskori) -----
   const horgony = await sajatHorgonyom();
   const pszul = await koinoSzuletese();
   const bizonyitek = horgony && pszul
     ? szuloTagsagaEpitese([pszul, ...await tagsagiEsemenyekGyujtese(tar, KOINO, horgony)], KOINO, horgony) : null;
-  if (!bizonyitek) throw new Error('Bekapcsolódni a szülő tagja tud (D118/3) — a tagságod itt nem bizonyítható (tagsag).');
-  if (bizonyitek.lanc.some((e) => !(e.ido <= vagas))) {
-    throw new Error('A tagságod a vágás után született — a gyermekbe a vágáskori tagok bekapcsolódhatnak (D118/3).');
-  }
+  if (!bizonyitek) throw new Error('Bekapcsolódni a szülő tagja tud — a tagságod itt nem bizonyítható (tagsag).');
   // ----- KZ3 és az első kitöltés: a hozott pontjaim és a szeleteim múltja (a közös segéd — a létrehozóé is ez) -----
-  const sajatPontok = new Set(lancom.filter((e) => e.sorszam <= c.sorszam && e.tipus === 'TudatpontRendezes')
+  const sajatPontok = new Set(lancom.filter((e) => c && e.sorszam <= c.sorszam && e.tipus === 'TudatpontRendezes')
     .map((e) => e.adat?.entitas));
   // ⭐⭐ D119 (A): a koino-verzió kártyáira tett pontom a szülőben marad — magától elhagyva (a bekapcsolódás `elhagy`-ában)
   const kartyak = await koinoVerzioKartyak(tar, sajatPontok);
@@ -2037,13 +2035,13 @@ async function bekapcsolodasVegrehajtasa(cel, elhagyToredekek = [], fajl = null)
   const be = await beolvasztas(k.ktar, k.vitt, k.K);
   // ----- 2. a bekapcsolódás a gyermekben — a láncom vége ott most a lánc-pontom -----
   const veg = await lancVege(k.ktar, KESZULEK);
-  if (veg.elozo !== k.c.azonosito) {
-    throw new Error('A gyermek tárában a láncom vége nem a lánc-pontom (' + rovidAzonosito(k.c.azonosito) + ') — a bekapcsolódás'
-      + ' nem folytatható (próbáld újra).');
+  if (veg.elozo !== (k.c?.azonosito ?? null)) {
+    throw new Error('A gyermek tárában a láncom vége nem a lánc-pontom (' + (k.c ? rovidAzonosito(k.c.azonosito) : 'az eleje')
+      + ') — a bekapcsolódás nem folytatható (próbáld újra).');
   }
   const kornyezetK = { koino: k.K, kulcspar, szerzo, tar: k.ktar, darabTar: fajlBlobTarolo(k.K), lancTarolo: lancTarolo(k.K) };
   const bek = await bekapcsolodas(kornyezetK, { szulo: KOINO,
-    lanc: { sorszam: k.c.sorszam, azonosito: k.c.azonosito }, szuloTagsag: k.bizonyitek, ...(k.elhagy.length ? { elhagy: k.elhagy } : {}) });
+    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, szuloTagsag: k.bizonyitek, ...(k.elhagy.length ? { elhagy: k.elhagy } : {}) });
   // ----- 3. a kézi út: a gyermek születés-lánca, a kitöltés és a bekapcsolódás fájlba -----
   if (fajl) {
     const szuletesek = [...(await szuletesLanc(k.ktar, k.K)).lanc].reverse();
@@ -2080,7 +2078,7 @@ async function bekapcsolodasElonezete() {
       .map(([az, p]) => ({ azonosito: az, pont: p, cim: allapot.entitasok.get(az)?.cim ?? null })) : [];
     gyermekek.push({ azonosito: k, nev: ksz.adat?.nev ?? null, letrehozva: ksz.ido, keret: koinoSzabalyai(ksz).tudatpontKeret,
       kartya: kartyak.get(k)?.kartya ?? null, program: szovegHivatkozasE(ksz.adat?.program) ? ksz.adat.program : null,
-      lehet: !!elo, ok, lancPont: elo?.c.sorszam ?? null, hozottOsszeg: elo?.hozottOsszeg ?? 0, pontok, kartyaPontok });
+      lehet: !!elo, ok, lancPont: elo?.c?.sorszam ?? null, hozottOsszeg: elo?.hozottOsszeg ?? 0, pontok, kartyaPontok });
   }
   gyermekek.sort((a, b) => (b.letrehozva ?? 0) - (a.letrehozva ?? 0));
   return { koino: KOINO, gyermekek, csakAmitIsmerunk: true };
@@ -7319,7 +7317,7 @@ async function tagsagItelete(szemely, csomag = null) {
   }
   // ⭐ D118 (a kézi próba 4. lelete): a bekapcsolódó a BEKAPCSOLÓDÁSÁT mutatja fel (a horgonya — csomagot nem ad ki) — ugyanaz az
   // ellenőrzés, mint a csomagban utazóé: hiteles, az övé, ennek a koinonak a bekapcsolódása, és a koino és a szülő születésével
-  // igazolt (a vágáskori tagsága a szülőben).
+  // igazolt (a tagsága a szülőben — D132: bármikori).
   if (csomag && csomag.tipus === 'Bekapcsolodas' && csomag.szerzo === szemely.sz && csomag.azonosito === szemely.h
     && esemenyKoinoja(csomag) === KOINO && (await esemenyEllenorzese(csomag, { tanusitvany: (k) => tar.tanusitvany(k) })).rendben
     && (await bekapcsolodasokEllenorzese([csomag], tar)).rendben) {
@@ -10225,7 +10223,8 @@ try {
     // többit a következő csere hozza (vagy a `behoz`). ⚠️ Egy már jegyzett becenevet csak kimondva írunk felül.
     // ⭐⭐ D127 (a bekapcsolódás: a szülőben megmaradsz): A BEKAPCSOLÓDÁS — ebből a koinoból (a szülő) a gyermekébe is: itt
     // megmaradok a teljes súlyommal (itt semmi nem íródik), a gyermekben a bekapcsolódás, és közben a láncom a vágás előtti utolsó eseményemig és a hozott szeleteim múltja a gyermek tárába (az első kitöltés — a terhe a
-    // vállalásommal arányos). A vágáskori tagság kell (D118/3); ha a hozott pontjaim nem férnek a gyermek keretébe, el kell
+    // vállalásommal arányos). A szülőbeli tagság kell (D132: bármikori — aki a vágás után lépett be, annak a gyermekbeli lánca
+    // elölről indul); ha a hozott pontjaim nem férnek a gyermek keretébe, el kell
     // hagynom belőlük (KZ3 (A): `elhagy=<az>,…`). A kézi út: a gyermekbe vitt események fájlba is.
     // ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy gyermek születése a MOSTANI koinoban (a szülőben): a futó program kódja a kártyára,
     // a gyermek születése a kód nevével, a kártya és a pont rá (a feltöltő a születésével bekapcsolódik). A `becenev=` a gyermek
@@ -10379,7 +10378,8 @@ try {
       const k = await bekapcsolodasVegrehajtasa(ervek[0], elhagy, fajl);
       kiir('Bekapcsolódtál a gyermekébe (' + rovidAzonosito(k.K) + ' — „' + (k.ksz.adat?.nev ?? '?') + '”) — ebben a koinoban is'
         + ' megmaradsz, a teljes súlyoddal: a kettő párhuzamos.');
-      kiir('  a lánc-pontod: a ' + k.c.sorszam + '. eseményed (a vágás előtti utolsó) · a hozott pontjaid: ' + k.hozottOsszeg
+      kiir('  a lánc-pontod: ' + (k.c ? 'a ' + k.c.sorszam + '. eseményed (a gyermek születése előtti utolsó)'
+        : 'nincs (a gyermek születése után léptél a szülőbe — a gyermekbeli láncod elölről indul)') + ' · a hozott pontjaid: ' + k.hozottOsszeg
         + ' (' + k.hozott.length + ' entitáson' + (k.elhagy.length ? ', elhagyva ' + k.elhagy.length : '') + ')'
         + ' · a gyermekbe vitt múlt: ' + k.be.uj + ' új esemény');
       if (fajl) kiir(SZIN.halvany + '  A gyermekbe vitt események fájlban is: ' + fajl + ' (a másik készüléken: behoz <fájl>)' + SZIN.vege);
@@ -13454,7 +13454,7 @@ try {
             try {
               const elhagy = Array.isArray(test?.elhagy) ? test.elhagy.filter((x) => typeof x === 'string') : [];
               const k = await bekapcsolodasVegrehajtasa(test?.gyermek, elhagy);
-              return { adat: { success: true, gyermek: k.K, nev: k.ksz.adat?.nev ?? null, lancPont: k.c.sorszam,
+              return { adat: { success: true, gyermek: k.K, nev: k.ksz.adat?.nev ?? null, lancPont: k.c?.sorszam ?? null,
                 hozottOsszeg: k.hozottOsszeg, hozott: k.hozott.length, elhagyva: k.elhagy.length, vitt: k.be.uj } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };

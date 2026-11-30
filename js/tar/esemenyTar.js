@@ -317,7 +317,7 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
     }
   }
 
-  // ----- 1/a5. ⭐⭐ D118 (④a): A BEKAPCSOLÓDÁS — a koino és a szülő születésével, a vágáskori tagsági bizonyítékkal -----
+  // ----- 1/a5. ⭐⭐ D118 (④a): A BEKAPCSOLÓDÁS — a koino és a szülő születésével, a tagsági bizonyítékkal (D132: bármikori) -----
   if (bekapcsolodasE(esemeny)) {
     const bk = await bekapcsolodasEllenorzese(esemeny, (await tar.esemeny(esemenyKoinoja(esemeny))) ?? null,
       (await tar.esemeny(esemeny.adat.szulo)) ?? null, tar);

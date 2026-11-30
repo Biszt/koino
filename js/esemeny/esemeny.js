@@ -733,9 +733,11 @@ export function alakiHiba(esemeny) {
     const a = esemeny.adat ?? {};
     if (esemeny.entitas !== null) return 'a bekapcsolódás a saját szeletét nyitja (ez a horgonyom a gyermekben)';
     if (!azonositoAlaku(a.szulo)) return 'a bekapcsolódás a szülőt nevezi meg';
-    if (!a.lanc || typeof a.lanc !== 'object' || !Number.isSafeInteger(a.lanc.sorszam) || a.lanc.sorszam < 1
-        || !azonositoAlaku(a.lanc.azonosito)) {
-      return 'a bekapcsolódás a szülőbeli láncom vágás előtti utolsó eseményét nevezi meg ({ sorszam, azonosito })';
+    // ⭐⭐ D132 (KV1 (A)): a `lanc: null` is jó — akinek a vágás előtt nincs eseménye a szülőben, az lánc-pont nélkül kapcsolódik
+    // be (a gyermekbeli lánca elölről indul — a kapu nézi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
+    if (a.lanc !== null && (!a.lanc || typeof a.lanc !== 'object' || !Number.isSafeInteger(a.lanc.sorszam) || a.lanc.sorszam < 1
+        || !azonositoAlaku(a.lanc.azonosito))) {
+      return 'a bekapcsolódás a szülőbeli láncom vágás előtti utolsó eseményét nevezi meg ({ sorszam, azonosito }), vagy null';
     }
     const t = a.szuloTagsag;
     if (!t || typeof t !== 'object' || Array.isArray(t) || !azonositoAlaku(t.horgony) || !Array.isArray(t.lanc)

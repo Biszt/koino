@@ -291,7 +291,8 @@ const KERDES_NEVE = { tag: 'tagE', tanusithat: 'tanusithatE', lepcso2: 'lepcso2E
 // A gyermekben a bekapcsolódott horgonya a bekapcsolódása, a létrehozóé a gyermek születése; mindkettő megnevezi a szülőbeli
 // horgonyát (`szuloTagsag.horgony`). A tanúsíthat-e és a 2. lépcsős-e kérdés ilyenkor a SZÜLŐBEN folytatódik, a szülő
 // szabályaival — a gyermek tárában a szülő eseményei a kapu miatt a vágás előttiek, tehát ez a VÁGÁSKORI állapot (D118/3,
-// 4.6; a D25 kivétele: születéskor örökölhet, utána soha). A gyermekben szerzett tanúsítások ezen felül számítanak.
+// 4.6; a D25 kivétele: születéskor örökölhet, utána soha — ⭐ D132: a TAGSÁGRA már nem áll (az bármikori, KV1 (A)), a 2. lépcsőre
+// igen: ami a szülőben a születés után történt, az a szülőé). A gyermekben szerzett tanúsítások ezen felül számítanak.
 // ⛔ És az alapító kör a gyermekben nem kap hatalmat (4.2): a létrehozó maga is örökölt tag, nem a fa gyökere.
 
 /** Az örökölt állapot forrása: a szülő koino és a szülőbeli horgony — vagy null. */

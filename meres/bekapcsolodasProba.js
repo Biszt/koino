@@ -1,9 +1,10 @@
 // meres/bekapcsolodasProba.js — ⭐⭐ D118 (a bekapcsolódás ④a): a bekapcsolódás
 //
-// Azt bizonyítja, hogy a szülő vágáskori tagja a bekapcsolódásával a gyermekbe viszi a súlyát és a tagságát: a bekapcsolódás a
+// Azt bizonyítja, hogy a szülő tagja a bekapcsolódásával a gyermekbe viszi a súlyát és a tagságát: a bekapcsolódás a
 // szülőbeli láncát a vágás előtti utolsó eseménye után folytatja, és a tagsági bizonyítékát hozza; a kapu a koino és a
-// szülő születésével ellenőriz (a nem tagot, a vágás utáni meghívást, a rossz lánc-pontot, a más koinoból jövőt, a hamis
-// bizonyítékot elveti — a tagsági csomagba csomagolt hamis bekapcsolódást is); a gyermekben a bekapcsolódás tagsági horgony (D118/3);
+// szülő születésével ellenőriz (a nem tagot, a rossz lánc-pontot, a más koinoból jövőt, a hamis bizonyítékot elveti — a
+// tagsági csomagba csomagolt hamis bekapcsolódást is); ⭐⭐ D132 (KV1 (A)): a születés UTÁN felvett tag is bekapcsolódhat, és aki
+// a vágás előtt nem volt a szülőben, lánc-pont nélkül (a gyermekbeli lánca elölről); a gyermekben a bekapcsolódás tagsági horgony;
 // a koino képe a bekapcsolódásokból tudja, ki bekapcsolódott (a lánc-pontjával, és ami a bekapcsolódó elhagyott — KZ3 (A)); és a
 // művelet bemondott összege ugyanezt számolja.
 
@@ -40,7 +41,7 @@ const VAGAS = T0 + 10 * NAP;
  * W gondolat (100 pont), egy nyitott javaslat Y-ra. A bekapcsolódás B vágás előtti utolsó eseménye után folytatja a láncát.
  * @param {Object} [b]
  * @param {Array<string>} [b.elhagy] - B a bekapcsolódáskor elhagyja (KZ3)
- * @param {boolean} [b.kesoMeghivas] - B meghívása a vágás UTÁN (nem vágáskori tag)
+ * @param {boolean} [b.kesoMeghivas] - B meghívása a vágás UTÁN (a születés után felvett tag — D132: ő is bekapcsolódhat)
  * @param {boolean} [b.csomag] - ⑤b: B a szülőben egy tagsági csomagot is kiad (a jelen rétegből kizárt típus a láncában)
  */
 async function bekapcsolodas({ elhagy, kesoMeghivas = false, gyermekKeret = null, csomag = false } = {}) {
@@ -106,15 +107,14 @@ proba('⭐⭐ D118 (④a): a bekapcsolódás a kapun — a koino és a szülő s
     && jo.mentve === true;
 });
 
-proba('⛔ D118 (④a): a kapu elveti a hamis bekapcsolódást — nem tag, a vágás utáni meghívás, rossz lánc-pont, más szülőből, átírt bizonyíték',
+proba('⛔ D118 (④a): a kapu elveti a hamis bekapcsolódást — nem tag, rossz lánc-pont, más szülőből, átírt bizonyíték',
   async () => {
     const tar = async (s) => tarba(s);
     // ⚠️ A változatok ugyanarról a lánc-pontról, mint a bekapcsolódás (`elagaztat`) — különben a lánc-pont bukna, nem a hiba.
     // (a) nem tag: a bizonyítékból hiányzik a meghívás
     const a = await bekapcsolodas();
     const nemTag = await a.B.elagaztat('Bekapcsolodas', { ...a.bek.adat, szuloTagsag: { horgony: a.bBe.azonosito, lanc: [a.bBe] } });
-    // (b) a meghívás a vágás után
-    const b = await bekapcsolodas({ kesoMeghivas: true });
+    // (⭐ D132: a vágás utáni meghívás már nem hiba — lent a saját próbája)
     // (c) rossz lánc-pont: a bekapcsolódás nem a megnevezett esemény után folytat
     const c = await bekapcsolodas();
     const rosszPont = await c.B.elagaztat('Bekapcsolodas', { ...c.bek.adat, lanc: { sorszam: c.c.sorszam - 1, azonosito: c.p[3].azonosito } });
@@ -128,13 +128,102 @@ proba('⛔ D118 (④a): a kapu elveti a hamis bekapcsolódást — nem tag, a v�
       szuloTagsag: { horgony: e.bBe.azonosito, lanc: [e.bBe, { ...e.bM, ido: e.bM.ido + 1 }] } });
     const r = [
       [await esemenyMentese(await tar(a), nemTag), /nem tagja a szülőnek/],
-      [await esemenyMentese(await tar(b), b.bek), /vágás utáni/],
       [await esemenyMentese(await tar(c), rosszPont), /folytatja/],
       [await esemenyMentese(await tar(d), masSzulo), /nem a koino szülőjéből/],
       [await esemenyMentese(await tar(e), atirt), /nem hiteles/]
     ];
     const ok = r.every(([m, minta]) => !m.mentve && minta.test(m.ok));
     if (!ok) process.stderr.write('    (' + JSON.stringify(r.map(([m]) => m.ok)) + ')\n');
+    return ok;
+  });
+
+// ===================================
+// 1b. ⭐⭐ D132 (KV1 (A)): A SZÜLŐ MINDEN TAGJA BEKAPCSOLÓDHAT
+// ===================================
+//
+// Csaba (2026-11-30): a szigorúbb felvételt „a csatlakozásnál, kell megtennie, mindenkinek, függetlenűl attól, hogy a szülő
+// koino-ba mikor regisztrált” — a D118/3 vágáskori tagsága megszűnt (az időhatár semmit nem védett).
+
+/**
+ * C a gyermek születése UTÁN lép a szülőbe (B hívja meg, szintén a vágás után), ott ír egy gondolatot (Z, 50 pont), és lánc-pont
+ * nélkül kapcsolódik be: a gyermekbeli lánca ELÖLRŐL indul (ugyanaz a készülék, a gyermekben az 1. sorszám, előző nélkül).
+ */
+async function kesoBelepo() {
+  const s = await bekapcsolodas();
+  const C = await ujEember(s.P.azonosito);
+  const cBe = await C.tesz('Belepes', {}, VAGAS + 1000);
+  // B meghívása a szülőben, a vágás után (B szülőbeli ágán, a `tovabb` után)
+  const cM = await esemenyLetrehozasa({ koino: s.P.azonosito, tipus: 'Meghivas',
+    adat: { kit: C.szerzo, sajatBelepes: s.bBe.azonosito }, elozo: s.tovabb.azonosito, sorszam: s.tovabb.sorszam + 1,
+    ido: VAGAS + 1100, entitas: cBe.azonosito, entitasSorszam: 1, latott: [] }, s.B.kulcspar);
+  const Z = await C.tesz('GondolatLetrehozas', { cim: 'Z', meret: 10 }, VAGAS + 1200);
+  const zp = await C.tesz('TudatpontRendezes', { entitas: Z.azonosito, pont: 50 }, VAGAS + 1201);
+  // a gyermekben: ugyanaz a készülék, a lánca 1-ről (egy új számláló)
+  const Ck = await ujEember(s.K.azonosito, C.kulcspar);
+  const szuloTagsag = { horgony: cBe.azonosito, lanc: [s.bBe, s.bM, cBe, cM] };
+  const cBek = await Ck.tesz('Bekapcsolodas', { szulo: s.P.azonosito, lanc: null, szuloTagsag }, VAGAS + 2000);
+  return { ...s, C, Ck, cBe, cM, Z, zp, cBek, szuloTagsag };
+}
+
+// Rontás: a bizonyíték időfeltétele vissza (a D118/3 — `szuloTagsagaEllenorzese`) → a kapu mindkettőt elveti → bukik.
+proba('⭐⭐ D132 (KV1 (A)): a gyermek születése UTÁN meghívott tag is bekapcsolódhat — a kapu átengedi, a gyermekben tag, a hozott pontjai élnek',
+  async () => {
+    const s = await bekapcsolodas({ kesoMeghivas: true });
+    const tar = await tarba(s);
+    const m = await esemenyMentese(tar, s.bek);
+    const t = szerzoTagsaga(tagsagiIndex(await koinoBemenete(tar, s.K.azonosito), s.K.azonosito), s.B.szerzo);
+    const kep = await koinoKepe([...s.p, s.K, s.bek], { koino: s.K.azonosito, most: VAGAS + 30 * NAP });
+    const ok = m.mentve === true && t.igen === true && t.horgony === s.bek.azonosito
+      && kep.allapot.entitasok.get(s.Y.azonosito)?.osszesPont === 100;
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ m: m.ok, t: t.ok, y: kep.allapot.entitasok.get(s.Y.azonosito)?.osszesPont }) + ')\n');
+    return ok;
+  });
+
+// Rontás: az alakja (`esemeny.js`) vagy a kapu (`bekapcsolodasEllenorzese`) a `lanc: null`-t nem engedi → C nem jut be → bukik;
+// a hozott múlt a lánc-pont nélkül is a szülőbeli láncot számolná → Z vagy a pontja a gyermekben → bukik.
+proba('⭐⭐ D132 (KV1 (A)): aki a születés UTÁN lépett a szülőbe, lánc-pont nélkül kapcsolódik be — tag, a szülőbeli múltja nem jön, a gyermekben tehet pontot',
+  async () => {
+    const s = await kesoBelepo();
+    const tar = await tarba(s, s.bek);
+    const m = await esemenyMentese(tar, s.cBek);
+    // a szülőbeli (vágás utáni) gondolata és pontja: ha a tárba kerül is, a gyermek bemenetébe nem (a koino-szabály az olvasásé
+    // és a cseréé — `koinoBemenete`, `csere.js`)
+    await esemenyMentese(tar, s.Z);
+    await esemenyMentese(tar, s.zp);
+    const bemenet = await koinoBemenete(tar, s.K.azonosito);
+    const zBe = { mentve: bemenet.some((e) => e.azonosito === s.Z.azonosito || e.azonosito === s.zp.azonosito) };
+    const t = szerzoTagsaga(tagsagiIndex(bemenet, s.K.azonosito), s.C.szerzo);
+    // a gyermekben pontot tesz a születés előtti Y-ra (a lánca: a bekapcsolódás után a 2.)
+    const cy = await s.Ck.tesz('TudatpontRendezes', { entitas: s.Y.azonosito, pont: 30 }, VAGAS + 2100);
+    const cyBe = await esemenyMentese(tar, cy);
+    const kep = await koinoKepe(await koinoBemenete(tar, s.K.azonosito), { koino: s.K.azonosito, most: VAGAS + 30 * NAP });
+    const ok = s.cBek.sorszam === 1 && s.cBek.elozo === null && m.mentve === true && !zBe.mentve && t.igen === true
+      && t.horgony === s.cBek.azonosito && cyBe.mentve === true && kep.allapot.entitasok.get(s.Y.azonosito)?.osszesPont === 130
+      && !kep.allapot.entitasok.has(s.Z.azonosito);
+    if (!ok) {
+      process.stderr.write('    (' + JSON.stringify({ m: m.ok, z: zBe.mentve, t: t.ok, cy: cyBe.ok,
+        y: kep.allapot.entitasok.get(s.Y.azonosito)?.osszesPont, zKep: kep.allapot.entitasok.has(s.Z.azonosito) }) + ')\n');
+    }
+    return ok;
+  });
+
+// Rontás: a `lanc: null` ágon a sorszám/előző feltétele ki → a lánc közepén „elölről induló” bekapcsolódás átmegy → bukik.
+proba('⛔ D132 (KV1 (A)): a lánc-pont nélküli bekapcsolódás csak a gyermekbeli lánc ELEJE lehet, és csak taggal — különben a kapu elveti',
+  async () => {
+    const s = await kesoBelepo();
+    // (a) lánc-pont nélkül, de a lánc közepén (C szülőbeli számlálójával: a Z pontja után)
+    s.C.koinotValt(s.K.azonosito);
+    const kozepen = await s.C.tesz('Bekapcsolodas', { szulo: s.P.azonosito, lanc: null, szuloTagsag: s.szuloTagsag }, VAGAS + 2000);
+    // (b) elölről, de nem tag: a bizonyítékból hiányzik a meghívás
+    const D = await ujEember(s.P.azonosito);
+    const dBe = await D.tesz('Belepes', {}, VAGAS + 1000);
+    const Dk = await ujEember(s.K.azonosito, D.kulcspar);
+    const nemTag = await Dk.tesz('Bekapcsolodas', { szulo: s.P.azonosito, lanc: null,
+      szuloTagsag: { horgony: dBe.azonosito, lanc: [dBe] } }, VAGAS + 2000);
+    const a = await esemenyMentese(await tarba(s), kozepen);
+    const b = await esemenyMentese(await tarba(s), nemTag);
+    const ok = !a.mentve && /első eseménye/.test(a.ok) && !b.mentve && /nem tagja a szülőnek/.test(b.ok);
+    if (!ok) process.stderr.write('    (' + JSON.stringify([a.ok, b.ok]) + ')\n');
     return ok;
   });
 

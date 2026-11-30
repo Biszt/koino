@@ -42,8 +42,8 @@ export const PROFIL = 'Profil';
 /** Egy tagsági csomagban legfeljebb ennyi esemény (lépésenként a belépés, a meghívás, a profil + a gyökér). */
 export const CSOMAG_ESEMENY_KORLAT = 3 * (MELYSEG_KORLAT + 1) + 2;
 
-// ⭐⭐ D118 (④a): a BEKAPCSOLÓDÁS is a lánc része — a gyermekben a bekapcsolódó horgonya, és tagságot ad (a szülőbeli vágáskori
-// tagsága — a kapu a szülő születésével ellenőrzi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
+// ⭐⭐ D118 (④a): a BEKAPCSOLÓDÁS is a lánc része — a gyermekben a bekapcsolódó horgonya, és tagságot ad (a szülőbeli tagsága —
+// ⭐⭐ D132 (KV1 (A)): bármikori, nem csak a vágáskori —; a kapu a szülő születésével ellenőrzi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
 export const LANC_TIPUSOK = new Set(['KoinoLetrehozas', 'Belepes', 'Meghivas', PROFIL, 'Bekapcsolodas']);
 /** Az azonosság-horgonyok típusai: a koino születése (az alapítóé), a belépés, és a bekapcsolódás (a bekapcsolódóé — D118). */
 export const HORGONY_TIPUSOK = new Set(['KoinoLetrehozas', 'Belepes', 'Bekapcsolodas']);
@@ -155,9 +155,9 @@ export function horgonyTagsaga(idx, horgony, folyamatban = new Set()) {
         ? { igen: true, ok: 'a koino létrehozója', ellenorizheto: true, melyseg: 0 }
         : { igen: false, ok: 'más koino létrehozása', ellenorizheto: true });
     }
-    // ⭐⭐ D118 (④a, D118/3): a bekapcsolódás TAG — a szülő vágáskori tagja, aki bekapcsolódott (a bizonyítékát a kapu nézte).
+    // ⭐⭐ D118 (④a), D132 (KV1 (A)): a bekapcsolódás TAG — a szülő tagja, aki bekapcsolódott (a bizonyítékát a kapu nézte).
     if (e.tipus === 'Bekapcsolodas') {
-      return veg(idx, horgony, { igen: true, ok: 'bekapcsolódott (a szülő vágáskori tagja)', ellenorizheto: true, melyseg: 0 });
+      return veg(idx, horgony, { igen: true, ok: 'bekapcsolódott (a szülő tagja)', ellenorizheto: true, melyseg: 0 });
     }
     if (e.tipus !== 'Belepes') return veg(idx, horgony, { igen: false, ok: 'a horgony nem belépés', ellenorizheto: true });
     // Alapító (a létrehozás megnevezte, a belépése erre hivatkozik)?

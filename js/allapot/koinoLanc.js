@@ -68,7 +68,7 @@ export async function gyermekSzuletesEllenorzese(szuletes, szuloSzuletes, tar = 
   if (szuloSzuletes.adat?.zart !== false && szuletes.adat?.zart === false) {
     return { rendben: false, ok: 'zárt szülőnek csak zárt gyermeke lehet (D118/5)' };
   }
-  return szuloTagsagaEllenorzese(szuletes.adat.szuloTagsag, szuletes.szerzo, szuloSzuletes, null, 'a létrehozó', tar);
+  return szuloTagsagaEllenorzese(szuletes.adat.szuloTagsag, szuletes.szerzo, szuloSzuletes, 'a létrehozó', tar);
 }
 
 /**
@@ -92,13 +92,14 @@ export async function koinoVerzioEllenorzese(kv, szuloSzuletes, tar = null) {
 /**
  * ⭐ A TAGSÁGI BIZONYÍTÉK A SZÜLŐBEN (a gyermek születésé és a bekapcsolódásé — egy szabály): a lánc minden eseménye hiteles,
  * a szülőé, a lánc-típusú (a szülő születése nélkül — arra a `szulo` mutat), a horgony a szerzőé, és a szülő születésével
- * együtt tagságot ad. ⭐ A `vagas` (a bekapcsolódásnál a gyermek születése): a lánc minden eseménye előtte — a VÁGÁSKORI tagság
- * (D118/3); a születésnél nincs (a bizonyíték a születésben van, tehát előtte létezett). ⛔ Ha a láncban BEKAPCSOLÓDÁS van (a
- * szerző maga is bekapcsolódással került a szülőbe), azt a tár születéseivel ellenőrizzük — rekurzívan, nemzedékenként; a tár
+ * együtt tagságot ad. ⭐⭐ D132 (KV1 (A)): IDŐFELTÉTEL NINCS — a szülő minden tagja bekapcsolódhat, a gyermek születése után
+ * felvett is (a D118/3 vágáskori tagsága megszűnt: Csaba, 2026-11-30 — a szigorúbb felvételt „a csatlakozásnál, kell megtennie,
+ * mindenkinek”; az időhatár semmit nem védett, minden vágáskori tag bent bárkit meghívhatott). ⛔ Ha a láncban BEKAPCSOLÓDÁS van
+ * (a szerző maga is bekapcsolódással került a szülőbe), azt a tár születéseivel ellenőrizzük — rekurzívan, nemzedékenként; a tár
  * nélkül nem ellenőrizhető (különben egy hamis szülőbeli bekapcsolódás ingyen tagságot adna).
  * @returns {Promise<{rendben: boolean, ok?: string, melyseg?: number}>}
  */
-export async function szuloTagsagaEllenorzese(b, szerzo, szuloSzuletes, vagas = null, ki = 'a szerző', tar = null) {
+export async function szuloTagsagaEllenorzese(b, szerzo, szuloSzuletes, ki = 'a szerző', tar = null) {
   const szulo = esemenyKoinoja(szuloSzuletes);
   if (!b || typeof b !== 'object' || !azonositoAlaku(b.horgony) || !Array.isArray(b.lanc)
       || b.lanc.length > SZULO_TAGSAG_KORLAT) {
@@ -111,9 +112,6 @@ export async function szuloTagsagaEllenorzese(b, szerzo, szuloSzuletes, vagas = 
     if (!x || typeof x !== 'object' || !LANC_TIPUSOK.has(x.tipus) || x.tipus === 'KoinoLetrehozas'
         || esemenyKoinoja(x) !== szulo) {
       return { rendben: false, ok: 'a tagsági bizonyítékban idegen esemény' };
-    }
-    if (vagas !== null && !(Number.isSafeInteger(x.ido) && x.ido <= vagas)) {
-      return { rendben: false, ok: 'a tagsági bizonyíték egy eseménye a vágás utáni (a vágáskori tagság számít — D118/3)' };
     }
     const al = await esemenyEllenorzese(x, { tanusitvany: kereso });
     if (!al.rendben) return { rendben: false, ok: 'a tagsági bizonyíték egy eseménye nem hiteles: ' + al.ok };
@@ -156,7 +154,10 @@ export function bekapcsolodasE(e) {
 /**
  * ⭐⭐ A BEKAPCSOLÓDÁS ELLENŐRZÉSE (a kapu, és a tagsági csomag kapuja): a koino születése megvan, és a szülője az, amit a
  * bekapcsolódás mond; a szülő születése megvan; a bekapcsolódás a szerző láncát a megnevezett (vágás előtti utolsó) szülőbeli
- * eseménye után folytatja; és a tagsági bizonyíték a vágáskor tagságot ad a szülőben (D118/3).
+ * eseménye után folytatja — ⭐⭐ D132 (KV1 (A)): vagy, ha a szerzőnek a vágás előtt nincs eseménye a szülőben (a gyermek születése
+ * után lépett be), lánc-pont nélkül (`lanc: null`) a gyermekbeli láncát ELÖLRŐL kezdi (az 1. sorszám, előző nélkül — a szülőbeli
+ * eseményeiből így semmi nem számít a gyermek jelenében: `lancBekapcsolodoi` a pontját a bekapcsolódás sorszámából veszi); és a
+ * tagsági bizonyíték tagságot ad a szülőben (bármikor — D132).
  * @param {Object} bek
  * @param {Object|null} koinoSzuletes - a gyermek (a bekapcsolódás koinoja) születése
  * @param {Object|null} szuloSzuletes
@@ -172,10 +173,15 @@ export async function bekapcsolodasEllenorzese(bek, koinoSzuletes, szuloSzuletes
     return { rendben: false, hianyzik: true, ok: 'a szülő születése még nincs meg (a lánc a gyökértől jön)' };
   }
   const l = bek.adat.lanc;
-  if (bek.elozo !== l?.azonosito || bek.sorszam !== l?.sorszam + 1) {
+  if (l === null) {
+    // ⭐⭐ D132 (KV1 (A)): lánc-pont nélkül — a gyermekbeli lánc eleje (mint bárki első eseménye).
+    if (bek.elozo !== null || bek.sorszam !== 1) {
+      return { rendben: false, ok: 'a lánc-pont nélküli bekapcsolódás a gyermekbeli láncom első eseménye (1. sorszám, előző nélkül)' };
+    }
+  } else if (bek.elozo !== l?.azonosito || bek.sorszam !== l?.sorszam + 1) {
     return { rendben: false, ok: 'a bekapcsolódás a szülőbeli láncomat a megnevezett eseménye után folytatja (4.5)' };
   }
-  return szuloTagsagaEllenorzese(bek.adat.szuloTagsag, bek.szerzo, szuloSzuletes, koinoSzuletes.ido, 'a bekapcsolódó', tar);
+  return szuloTagsagaEllenorzese(bek.adat.szuloTagsag, bek.szerzo, szuloSzuletes, 'a bekapcsolódó', tar);
 }
 
 /**

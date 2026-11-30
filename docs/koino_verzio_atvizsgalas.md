@@ -221,3 +221,17 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
   már elfogadja (a hiány a kiadásé — nem mag). Csaba kérdéseire: a gyermek pontosan mit örököl (a két réteg: a múlt a szülő
   szabályaival, a jelenben a szerkezet mindenkié, a súly csak a bekapcsolódóké), kell-e a vágás (egy elválási pillanat kell; a KV1 és a
   KV2 után csak a közös múlt határa marad), és a D6 (marad). ✅ **D132** — mind elfogadva.
+- **2026-11-30 — ①a KV1 megépítve** (a mag-változás első része): a mag (`koinoLanc.js` — a tagsági bizonyítéknak nincs
+  időfeltétele, a `szuloTagsagaEllenorzese` `vagas` paramétere kivéve; a bekapcsolódás `lanc: null`-lal az 1. sorszámon, előző nélkül
+  is jó; `esemeny.js` — az alakja a `null`-t engedi; `tagsag.js`, `identitas.js`, `esemenyTar.js` — a szövegek); a program
+  (`koino.js` `bekapcsolodasElokeszitese` — a két régi hiba kivéve, a lánc-pont nélküli út; a végrehajtás, az előnézet, a parancs
+  kiírása, a lap útja); a lap (`koinoBekapcsolodas.js` — „a gyermek születése után léptél ide — a gyermekben a láncod elölről indul”).
+  A próbák: `bekapcsolodasProba.js` (+3: a vágás után meghívott tag bekapcsolódik; a vágás után belépett lánc-pont nélkül — tag, a
+  szülőbeli múltja nem jön, a gyermekben tehet pontot; a lánc-pont nélküli csak a lánc eleje és csak taggal), `parancssorProba.js`
+  (+1: a paranccsal, a cserén a másik is tagnak ismeri). Rontások: az időfeltétel vissza (3 bukik), az alak a `null`-t nem engedi (2),
+  a sorszám-feltétel ki (1), a program régi hibája vissza (1), a hamis lánc-pont (1). ⭐ Mellékleletek (⏭️ megnézendők): (1) a kapu a
+  bekapcsolódás lánc-pontjának IDEJÉT nem nézi — egy vágás utáni lánc-pontot is átenged (a rontás mérte; a program mindig a vágás
+  előttit nevezi meg; a D132 előtt is így volt); (2) ⚠️ **feltevés, mérendő:** a döntés a lezárásig visszajátssza a szeletet
+  (`lezarasiOsszegzes.js` — a későn érkező, a határidő előtti szavazat számít), és a gyermekben a szavazat a TAG-é (a bekapcsolódó a
+  bekapcsolódásától az) — így egy vágás előtti tag KÉSŐI bekapcsolódásakor a vágás előtti szavazata a gyermekben egy közben lezárt
+  döntést is átfordíthat (a D118 óta, nem a D132-től). Ha igaz, a KV2 (C) elleni (1) érv sem csak a vágás utáni szavazatra áll.

@@ -57,7 +57,10 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
     const nemFer = ossz > g.keret;
     resz += '<div class="koino-bekapcsolodas-sor__allas">A kerete: <strong>' + g.keret + '</strong> tudatpont · a hozott pontjaid: <strong>'
       + ossz + '</strong>' + (nemFer ? ' — <span class="koino-bekapcsolodas-sor__hiba">nem fér: hagyj el legalább ' + (ossz - g.keret)
-      + ' pontnyit</span>' : '') + ' · a lánc-pontod: a ' + g.lancPont + '. eseményed (a gyermek születése előtti utolsó)</div>';
+      + ' pontnyit</span>' : '') + (g.lancPont !== null
+        ? ' · a lánc-pontod: a ' + g.lancPont + '. eseményed (a gyermek születése előtti utolsó)'
+        // ⭐⭐ D132 (KV1 (A)): a szülő minden tagja bekapcsolódhat — aki a gyermek születése után lépett be, annak elölről indul
+        : ' · a gyermek születése után léptél ide — a gyermekben a láncod elölről indul') + '</div>';
     if (g.pontok.length) {
       resz += '<ul class="koino-bekapcsolodas-sor__pontok">' + g.pontok.map((p) => '<li><label>'
         + '<input type="checkbox" data-gyermek="' + html(g.azonosito) + '" data-az="' + html(p.azonosito) + '"'
@@ -69,7 +72,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
     }
     if (megerosites === g.azonosito) {
       resz += '<p class="koino-bekapcsolodas-sor__figyelem">Biztos? A bekapcsolódás a gyermekben aláírt esemény — '
-        + 'nem vonható vissza. A gyermekbe a születése előtti pontjaid jönnek (az elhagyottak nélkül) és a vágáskori tagságod; '
+        + 'nem vonható vissza. A gyermekbe a születése előtti pontjaid jönnek (az elhagyottak nélkül) és a tagságod; '
         + 'a születése utáni tevékenységed itt marad. Ebben a koinoban a pontjaid megmaradnak — a két koinoban külön kereted van.</p>'
         + '<div class="koino-bekapcsolodas-sor__gombok">'
         + '<button type="button" class="koino-bekapcsolodas-sor__gomb" data-muvelet="megse"' + (folyamatban ? ' disabled' : '') + '>Mégse</button>'
@@ -86,7 +89,8 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
   const rajzol = () => {
     if (siker) {
       tartalom.innerHTML = '<p class="koino-bekapcsolodas__siker">✅ Bekapcsolódtál: <strong>' + html(siker.nev ?? rovid(siker.gyermek))
-        + '</strong>.</p><p class="koino-bekapcsolodas__leiras">A lánc-pontod: a ' + siker.lancPont + '. eseményed · a hozott pontjaid: '
+        + '</strong>.</p><p class="koino-bekapcsolodas__leiras">' + (siker.lancPont !== null ? 'A lánc-pontod: a ' + siker.lancPont
+          + '. eseményed' : 'A gyermekben a láncod elölről indult') + ' · a hozott pontjaid: '
         + siker.hozottOsszeg + ' (' + siker.hozott + ' entitáson' + (siker.elhagyva ? ', elhagyva ' + siker.elhagyva : '')
         + ') · a gyermekbe vitt múlt: ' + siker.vitt + ' új esemény. A többi készülék a következő cserén tudja meg.</p>'
         + (terMegnyitasa ? '<div class="koino-bekapcsolodas-sor__gombok"><button type="button" class="koino-bekapcsolodas-sor__gomb '

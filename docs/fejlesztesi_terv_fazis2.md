@@ -6894,6 +6894,14 @@ tételei (fent: a D25 kivétele elavult, a későn bekapcsolódó pontjai, a fü
 sor. A KV3 a ⑤c után. ⚠️ A mag-változás után a laptop mostani (teszt) koinoi „más maggal született”-nek látszanak (D123 — kimondva, nem
 tiltva); a számításuk csak ott változik, ahol késői bekapcsolódó vagy profilt kérő gyermek van.
 
+✅ **①a — KV1 megépítve (2026-11-30):** a mag — `koinoLanc.js` (a tagsági bizonyítéknak nincs időfeltétele; a bekapcsolódás
+`lanc: null`-lal is jó, ha a gyermekbeli lánc 1. eseménye, előző nélkül), `esemeny.js` (az alak), `tagsag.js`, `identitas.js`,
+`esemenyTar.js` (a szövegek); a program — `koino.js` `bekapcsolodasElokeszitese` (a „vágáskor még nem voltál” és a „tagságod a vágás
+után született” hiba kivéve, a lánc-pont nélküli út), a végrehajtás, az előnézet, a parancs kiírása; a lap — `koinoBekapcsolodas.js`.
+A próbák: `bekapcsolodasProba.js` +3, `parancssorProba.js` +1; öt rontás, mind bukik. ⏭️ Két mellékes lelet a
+[`koino_verzio_atvizsgalas.md`](koino_verzio_atvizsgalas.md) naplójában (a lánc-pont idejét a kapu nem nézi; ⚠️ mérendő feltevés: egy
+vágás előtti tag késői bekapcsolódása a vágás előtti szavazatával egy, a gyermekben közben lezárt döntést is átfordíthat).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
