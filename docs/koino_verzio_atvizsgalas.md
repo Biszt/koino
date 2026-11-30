@@ -2,7 +2,7 @@
 
 *Készült: 2026-11-29 (éjjel, Csaba kérésére: „az összes megbeszélt munkát végezd el, amiknél én nem kellek”). A kiindulás a ⑤b terep
 előtti beszélgetés (2026-11-28/29) és a [D131](fejlesztesi_terv_fazis2.md) (minden koino zárt) végén felírt nyitott tételek. Kód
-nélkül: amit a kódból megnéztem, azt a fájl és a függvény nevével mondom. **A döntések Csabáéi** — a kérdések KV-jellel (KV1–KV7).*
+nélkül: amit a kódból megnéztem, azt a fájl és a függvény nevével mondom. **A döntések Csabáéi** — a kérdések KV-jellel (KV1–KV7; a KV8 2026-11-30). ✅ **Eldöntve: D132 (2026-11-30) — a 6. pont.***
 
 ## 1. Miből jött
 
@@ -49,6 +49,12 @@ Ezért a KV1-et és a KV2-t érdemes EGY mag-változásban megépíteni, az „e
 *Claude ajánlása: (B).* A születés szabályai közé illik (mint a többi szabály), és a gyermek akkor sem veszíti el a saját felvételét, ha
 épp azért született.
 
+⛔ **Javítva (2026-11-30) — az érv nem állt meg.** Csaba: *„ez az érvelésed, a gyermek születése elötti tagoknál is gond lehet. ez azzal
+nincs kivédve, hogy a születés utániak nem léphetnek be. ha egy gyermek koino-nak szigorubb a tagfelvétele, mint a szülőjé, akkor azt a
+csatlakozásnál, kell megtennie, mindenkinek, függetlenűl attól, hogy a szülő koino-ba mikor regisztrált.”* A kódból: az időhatár semmit
+nem véd (minden vágáskori tag bekapcsolódhat — egy rosszhiszemű is —, és bent bárkit meghívhat közvetlenül a gyermekbe), csak a
+jóhiszemű későket zárja ki. → **KV1 (A)**, és az elv: a KV8.
+
 **KV2 — a KÉSŐN bekapcsolódó mit hoz?**
 - (A) ⭐ **a pontjait a belépés pillanatának állapotában**, a születés előtti entitásokon; a szavazatok és az új entitások a születésig;
 - (B) marad a mai (minden a születésig);
@@ -60,6 +66,16 @@ története (a létrehozása, a szerkesztései, a döntések róla) a szülő ta
 lehet — Csaba észrevétele szerint. *Miért az (A):* a tudatpont prioritás, bármikor átrendezhető — a belépéskori állapot az e-ember
 mostani akarata (a D118 elve: „a jelenlét személyes”). *Az ára:* a bekapcsolódás eseménye a hozott kiosztást a belépéskor veszi fel —
 a mag része (a súly számítása) → ugyanabban a mag-változásban, mint a KV1.
+
+⛔ **Pontosítva (2026-11-30):**
+- *Az ára:* valószínűleg NEM mag-változás. A mag a bekapcsolódó hozott pontjait a lánc-pontjáig számolja, és minden későbbi, a
+  gyermekben írt pontrendezés felülírja őket (`koinoLanc.js` `jelenbenSzamit` — a `TudatpontRendezes` entitásonként a legutóbbi
+  értéket adja). A bekapcsolódás után a program tehát közönséges pontrendezéssel állíthatja be a mostani kiosztást — mintha az
+  e-ember kézzel tenné (a következménye is ugyanaz: ahol a gyermekben más nem tart pontot, az entitás ott eltűnik). Próbával mérendő.
+- *A (C) elleni (2) érv* („a szerzője a gyermekben nem tag lehet”) ebben a formában nem áll: a vágás előtti tartalom a be nem
+  kapcsolódóké is a gyermekhez tartozik (a közös múlt — `koinohozTartozik`). A különbség az írás ideje: a vágás előtt a KÖZÖS koinoba
+  írt, a vágás után már csak a szülőbe, amikor a gyermek külön létezett. Az (1) érv (az utólagos szavazat egy lezárt döntést írna
+  át) és a foltosság (mindenki más pillanatból hozná a magáét) áll.
 
 **Megnézve (nem kérdés) — a szerző neve a gyermekben:** a lap ma sehol nem mutat szerző-nevet: egy e-embert a kulcsa rövid alakja jelöl
 (`felulet/js/kartyaAdat.js` `eemberFelirata` — D6: személyes adat nem megy a láncra), a szülőben és a gyermekben ugyanígy. Ezért ma
@@ -99,6 +115,27 @@ bizonyítania (a bekapcsolódónál ugyanezt a D118 (④a) már pótolta: ő a `
   a belépése nem kerül a fő tárába.
 - *A javítás alakja, ha kell:* a bekapcsolódó mintájára a társ-alapító a `Belepes`-ét mutatja fel (a kapu a születés `alapitok`
   listájával ellenőrzi). ⏸️ Most nem építettem meg (a mai programban nincs út hozzá) — Csaba döntése, kell-e előre.
+- ⭐ **Megnézve (2026-11-30):** a csomag ELFOGADÁSA már ismeri a társ-alapítót (`tagsag.js` `tagsagiCsomagEllenorzese` →
+  `horgonyTagsaga` — az alapító ága: a `Belepes` `alapitas`-a és a születés `alapitok` listája; a csomag lánca a születést is viheti).
+  A hiány a KIADÁS oldalán van (`muveletek.js` `tagsagiCsomagKiadasa` a 0. szinten nem ad ki csomagot) — az nem része a magnak, tehát
+  a javítás nem mag-változás, és nem kell az „első koino” előtt.
+
+**KV8 (2026-11-30, új — Csaba elvéből) — a gyermek felvételi szabálya a bekapcsolódáskor.**
+
+A lelet (a kódból): egy koino a születésekor **kötelező profil-mezőket** kérhet (`KoinoLetrehozas.profil` — D93/5: ilyen koinoban egy
+meghívás csak akkor érvényes, ha a meghívó tanúsítja a meghívott profilját); gyermek is születhet ilyen kéréssel
+(`koino.js` `koinoVerzioKeszitese` … `profil`). A bekapcsolódó viszont **ellenőrzés nélkül tag** (`tagsag.js` `horgonyTagsaga`: a
+`Bekapcsolodas` horgony 0. szintű tag). Vagyis ha a szülő nem kér profilt, a gyermek viszont nevet és települést kér, a szülő bármelyik
+tagja név nélkül bekapcsolódhat — MA is, a vágás előtti tagoknál is. Ez az „első koinot” is érinti (ott a teljes név és a település
+kötelező): ha egy mostani teszt koino gyermekeként születne, a teszt koino tagjai név nélkül átléphetnének.
+- (A) ⭐ **a bekapcsolódó is csak a gyermek kötelező mezőivel tag, tanúsítva** — ha a szülő legalább ugyanazokat a mezőket kérte, a
+  szülőbeli tanúsítás (a meghívása a profil lenyomatával — a tagsági bizonyítékban utazik) átjön; ha nem, a gyermek egy tagja
+  tanúsítja (mint a meghívásnál);
+- (B) a bekapcsolódó maga adja meg a mezőit, tanúsítás nélkül;
+- (C) marad a mai.
+
+*Claude ajánlása: (A)* — Csaba elve (a gyermek felvételi szabálya mindenkire, a csatlakozáskor); a (B) gyengébb a meghívás útjánál
+(ott tanúsítani kell), így a bekapcsolódás kiskapu maradna. *Az ára:* mag-változás (`tagsag.js`) → a KV1-gyel együtt.
 
 ## 3. A független új koino a lapon
 
@@ -152,7 +189,35 @@ két dolgot (új szabályok — új koino; új felület — ugyanaz a koino).
 3. A KV6 + KV7 (a programváltozat).
 4. A KV3 a ⑤c mérése után.
 
-## 6. Napló
+## 6. ✅ A döntések — D132 (Csaba, 2026-11-30)
+
+*Csaba: „rendben, elfogadom a javaslataidat, mehetünk tovább”* — a beszélgetésben javított ajánlásokkal
+([`fejlesztesi_terv_fazis2.md`](fejlesztesi_terv_fazis2.md) D132):
+- **KV1 (A)** — a szülő minden tagja bekapcsolódhat, a gyermek születése után felvettek is (meghívó nélkül); akinek a születés előtt
+  nincs eseménye a szülőben, annak a gyermekbeli lánca az elejéről indul.
+- **KV8 (A)** — a gyermek kötelező profil-mezői a bekapcsolódáskor is, mindenkire (a szülőbeli tanúsítás átjön, ha a szülő legalább
+  ugyanazt kérte; különben egy gyermekbeli tag tanúsítja).
+- **KV2 (A)** — a mostani pontok a születés előtti entitásokra (a program pontrendezéssel, valószínűleg mag-változás nélkül).
+- **KV3 (B)** — a tagszám a ⑤c-ben mérve; a társ-alapító most nem (nem mag-változás).
+- **KV4 (A)** — „🌱 Új koino (független)…” a tér sávján.
+- **KV5** — a CS5 (B): a felület indítja a hiányzó őrjáratokat; a CS4 (A) marad.
+- **KV6 (A)** — másolat → kipróbálom → új koino-verzió; a próba-válogatás a mag változásakor alapból fut, különben alapból kimarad;
+  a másolat helyét a program választja.
+- **KV7 (A)** — „programfrissítés” kártya, gyermek nélkül (más magú kódot nem fogad el).
+- **A D6 marad** (személyes adat soha a láncra) — Csaba kérdésére: a kivétele kevés munkát spórolna (a darab, a só, a törlés megépült
+  — D88), az ára végleges (a láncra írt név nem vehető vissza, a törlés joga teljesíthetetlen).
+- **A szóhasználat:** a lapon és a kézikönyvben „a gyermek születése” — a „vágás” a program belső szava.
+
+**Az építési sor:** ① a mag-változás — ①a KV1 (a mag, a program, a próba) · ①b KV8 a magban · ①c KV8 a programban és a lapon (a
+tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes sor. A KV3 a ⑤c után.
+
+## 7. Napló
 
 - **2026-11-29** — az átvizsgálás (kód nélkül; Csaba alszik — a kérdések reggelre). Megnézve: a szerző neve (a lap nem mutat nevet —
   D6), a vágáskori tagság helye (a magban — `koinoLanc.js`), a tagszám-lelet oka (az átmeneti tár). ⏭️ KV1–KV7 Csabánál.
+- **2026-11-30** — az átbeszélés Csabával (a KV-k kifejtve, példákkal). Három javítás a kódból: (1) a KV1 (B) érve nem állt meg
+  (Csaba) → (A); (2) a „szigorúbb felvétel ma nincs” állításom téves volt — a kötelező profil-mezőket a bekapcsolódás nem nézi → KV8;
+  (3) a KV2 (A) valószínűleg mag-változás nélkül megy, és a (C) elleni (2) érv pontosítva. Megnézve: a társ-alapító csomagját a mag
+  már elfogadja (a hiány a kiadásé — nem mag). Csaba kérdéseire: a gyermek pontosan mit örököl (a két réteg: a múlt a szülő
+  szabályaival, a jelenben a szerkezet mindenkié, a súly csak a bekapcsolódóké), kell-e a vágás (egy elválási pillanat kell; a KV1 és a
+  KV2 után csak a közös múlt határa marad), és a D6 (marad). ✅ **D132** — mind elfogadva.

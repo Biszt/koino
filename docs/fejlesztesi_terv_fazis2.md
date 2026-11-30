@@ -6804,8 +6804,9 @@ koinoban — D121 MH7; a kérelmek és a keret nyílt koinoban), és a laptop va
 - **A független új koino a lapon** (Csaba: *„ahoz nem is kell tudatpont, meg semmi, csak elindít egy újat, amibe azt hív meg, akit
   akar”*): ma csak parancs (`koino "<név>"`); egy „🌱 Új koino (független)…” menüpont kellene — a kérdése a saját őrjárat (egy
   független családé külön).
+- ✅ **Mind eldöntve: D132** (2026-11-30, lent).
 
-### ⏸️ Nyitott javaslat: A SAJÁT PROGRAMVÁLTOZAT A LAPON — „MÁSOLAT, KIPRÓBÁLOM, MEGOSZTOM” (2026-11-29 — még nem döntés)
+### ✅ (D132 — KV6 (A)) Volt nyitott javaslat: A SAJÁT PROGRAMVÁLTOZAT A LAPON — „MÁSOLAT, KIPRÓBÁLOM, MEGOSZTOM” (2026-11-29)
 
 *Csaba (2026-11-29): „ezeket a lépéseket, nem tudnánk, felhasználó barátabbá tenni. mindjuk hogy ha pisti nem programozó, hanem ai
 segítségével, végezte el a fejlesztést, amit meg akar osztani/mutatni?” → „Igen, írd fel”. ⏭️ A terep (⑤b) UTÁN, átvizsgálással —
@@ -6837,6 +6838,61 @@ kártya helyett egy helyi mappa:
   gyermek születik (a 2026-11-08-i terepi próba „B” programja így ment). Mivel a számítás ugyanaz, ehhez egy könnyebb út kellene,
   gyermek nélkül — külön kérdés.
 - **A másolat helye:** a program által választott, rögzített hely, vagy egy megadott mappa (a lap egy szöveges mezőben kérné).
+
+### D132. A KOINO-VERZIÓK: „A SZÜLŐ MINDEN TAGJA ÁTLÉPHET — A GYERMEK SZABÁLYA SZERINT, A MOSTANI PONTJAIVAL” (2026-11-30)
+
+*Az átvizsgálás: [`koino_verzio_atvizsgalas.md`](koino_verzio_atvizsgalas.md) (KV1–KV8). Amiből jött: a D131 beszélgetésének nyitott
+tételei (fent: a D25 kivétele elavult, a későn bekapcsolódó pontjai, a független új koino a lapon, a saját programváltozat a lapon) és a
+⑤b próba-futásának tagszám-lelete.*
+
+**Az átbeszélés fordulatai** (Csaba, 2026-11-30 — a KV-k kifejtve, példákkal):
+- A KV1 eredeti ajánlására ((B): a gyermek születése megtilthatja a későbbi tagok bekapcsolódását, „ha szigorúbban akar felvenni”):
+  *„ez az érvelésed, a gyermek születése elötti tagoknál is gond lehet. ez azzal nincs kivédve, hogy a születés utániak nem léphetnek
+  be. ha egy gyermek koino-nak szigorubb a tagfelvétele, mint a szülőjé, akkor azt a csatlakozásnál, kell megtennie, mindenkinek,
+  függetlenűl attól, hogy a szülő koino-ba mikor regisztrált.”* A kódból: igaza van — az időhatár semmit nem véd (minden vágáskori tag
+  bekapcsolódhat, és bent bárkit meghívhat), és a rés MA is megvan: a kötelező profil-mezőket (D93/5) a bekapcsolódás nem nézi → KV8.
+- *„A koino-verzió … a szülő teljes múltját örökli … a múltját alatt, pontossan mit értessz?”* és *„Azok az események is, amik olyan
+  e-emberekhez kötődnek, akik még nem is léptek be, a gyermekbe?”* — a szülő minden vágás előtti eseménye a gyermekhez tartozik, bárki
+  írta (`koinohozTartozik`); két rétegben számol vele (`ketReteg.js`): a múlt a szülő szabályaival (a lezárt döntések rögzítve, az
+  entitások vágáskori alakja), a jelenben a szerkezet mindenkié (a gondolatok és az ellentmondások), a súly csak a bekapcsolódóké.
+- *„muszály ez a vágás? nem lehetne ezt egyszerűsíteni?”* — egy elválási pillanat kell (a születés után a két koino mást dönthet; ha a
+  gyermek a szülő későbbi eseményeit is átvenné, vagy nem volna önálló, vagy semmire nem használná őket); a KV1 és a KV2 után a tagság
+  és a pontok már nem függnek tőle, csak a közös múlt határa marad.
+- *„(D6) ez mikori szabály? egyszerűsítene valamit, ha ezt a szabályt ki vennénk?”* — a kivétele kevés munkát spórolna (a darab, a só,
+  a törlés megépült — D88), az ára végleges (a láncra írt név nem vehető vissza; a törlés joga teljesíthetetlen) → marad.
+
+**A döntés** (Csaba, 2026-11-30: *„rendben, elfogadom a javaslataidat, mehetünk tovább”*):
+1. **KV1 (A) — a szülő minden tagja bekapcsolódhat**, a gyermek születése után felvettek is, meghívó nélkül. A D25 kivétele
+   („születéskor örökölhet, utána soha”) és a D118/3 vágáskori tagsága megszűnik. Akinek a születés előtt nincs eseménye a szülőben,
+   annak a gyermekbeli lánca az elejéről indul (nincs lánc-pont: a szülőbeli eseményei a gyermek jelenében nem számítanak).
+   **Mag-változás** (`koinoLanc.js`).
+2. **KV8 (A) — a gyermek felvételi szabálya a bekapcsolódáskor, mindenkire** (Csaba elve). Ma ez a kötelező profil-mezők köre
+   (`KoinoLetrehozas.profil`): ha a gyermek profilt kér, a bekapcsolódó csak tanúsított profillal tag — ha a szülő legalább ugyanazokat
+   a mezőket kérte, a szülőbeli tanúsítás (a meghívása a profil lenyomatával) átjön; ha nem, a gyermek egy tagja tanúsítja (mint a
+   meghívásnál). **Mag-változás** (`tagsag.js`) — a KV1-gyel együtt, az „első koino” előtt. ⭐ Az elv a jövőre: ha a születés egyszer más
+   felvételi szabályt is kérhet, azt a bekapcsolódás kapuja nézi — nem a szülőbeli regisztráció ideje.
+3. **KV2 (A) — a későn bekapcsolódó a MOSTANI pontjait hozza** a születés előtti entitásokra; a szavazatai és a gondolatai a születésig
+   jönnek. ⭐ Valószínűleg mag-változás nélkül: a bekapcsolódás után a program a gyermekben közönséges pontrendezéssel állítja be a
+   mostani kiosztást (a mag a hozott pontokat a lánc-pontig számolja, a későbbi rendezés felülírja — `jelenbenSzamit`); próbával mérendő.
+4. **KV3 (B) — a tagszám-lelet a ⑤c-ben mérve**, a döntés a mérés után. A társ-alapító hézaga most nem épül: a csomag elfogadása
+   (`tagsag.js`, az alapító ága) már ismeri, a hiány a kiadásé (`muveletek.js` `tagsagiCsomagKiadasa`) — nem mag-változás.
+5. **KV4 (A) — „🌱 Új koino (független)…” a tér sávján** (a „🔗 Csatlakozás egy koinohoz…” mellett): név, leírás, az alapszabályok,
+   zárt (D131), tudatpont és kártya nélkül; a születés után a lap a koinoba lép, és felkínálja a „✉️ Meghívóim”-at.
+6. **KV5 — a CS5 (B): a felület indítja a hiányzó őrjáratokat** (egy indítás a telefonon is; a portot a felület választja); **a CS4 (A)
+   marad** (családonként egy őrjárat).
+7. **KV6 (A) — „📋 Másolat a fejlesztéshez → ▶ Kipróbálom → 🧬 Új koino-verzió”** (a fenti javaslat) a D125 csere-gépezetén; a
+   másolatot a program készíti a saját mappája mellé, rögzített néven, és egy beilleszthető mondatot ad az AI-nak. A próba-válogatás a
+   kipróbálás előtt: ha a mag változott, alapból fut, ha nem, alapból kimarad (mindkét irányban egy gombbal átfordítható).
+8. **KV7 (A) — „programfrissítés” kártya, gyermek nélkül** (a mag ugyanaz): a szülőben egy kártya a kóddal; a többiek a kártyáról
+   telepítenek (D125), és a koinoban maradnak. Más magú kódot a kártya nem fogad el (az csak koino-verzió lehet); az előnézet kimondja,
+   ha a csere rétege is változik.
+9. **A D6 marad** (személyes adat soha a láncra).
+10. **A szóhasználat:** a lapon és a kézikönyvben „a gyermek születése” — a „vágás” a program belső szava marad.
+
+**Az építési sor** (a terep a laptop rögzített másolatából fut — nem érinti): ① a mag-változás — ①a KV1 (a mag, a program, a próba) ·
+①b KV8 a magban · ①c KV8 a programban és a lapon (a tanúsítás útja) → ② KV2 (a mostani pontok) → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
+sor. A KV3 a ⑤c után. ⚠️ A mag-változás után a laptop mostani (teszt) koinoi „más maggal született”-nek látszanak (D123 — kimondva, nem
+tiltva); a számításuk csak ott változik, ahol késői bekapcsolódó vagy profilt kérő gyermek van.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
