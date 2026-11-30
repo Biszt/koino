@@ -6920,8 +6920,8 @@ bekapcsolódik.
 ✅ **①c — megépítve (2026-11-30):** ①c1 — `hianyzoProfilMezok` az előnézetben, a parancsban és a lapon; a D122 útja a bekapcsolódónál
 kód-változás nélkül megy (a beillesztés a meglévő bekapcsolódásra szól — futó őrjáratokkal mérve); ①c2 — a meghívó `sz` mezője (a
 gyermek szülője), a beillesztés a szülő tagjának bekapcsolódik (a lapon kérdés után, a parancsban kimondva), a halasztott út az őrjárat
-körében (`halasztottBekapcsolodas`), a `tagsag` parancs a várakozást kimondja. `parancssorProba.js` +4; hat rontás, mind bukik. ⏭️ Az ①
-végén a teljes sor.
+körében (`halasztottBekapcsolodas`), a `tagsag` parancs a várakozást kimondja. `parancssorProba.js``parancssorProba.js` +4; hat rontás, mind bukik. ✅ Az ①
+végén a teljes sor: **1618/1618 + 2 ismert** (2026-11-30 16:09–17:10).
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
