@@ -2871,6 +2871,75 @@ proba('⭐⭐ D132 (①c (A)): a lapon a szülő tagjának a meghívó beilleszt
   });
 
 // ===================================
+// ⭐⭐ D132 (KV2 (A)): A KÉSŐN BEKAPCSOLÓDÓ A MOSTANI PONTJAIT HOZZA — a gyermek születése előtti entitásokra
+// ===================================
+//
+// B a születés előtt: YMOST 40 (a létrehozásakor 100, átrendezve), WMOST 100 (a létrehozásakor); A: VMOST (100). A gyermek születése
+// után B a szülőben: YMOST 0, WMOST 70, VMOST 20, és egy új ZMOST (a születés utáni: nem jön). C a születés UTÁN lesz a szülő tagja, és
+// VMOST-ra 15-öt tesz. Mindketten bekapcsolódnak: B-nél a gyermekben WMOST 70, VMOST 120 (A 100-a és B 20-a), YMOST nincs (0 pont),
+// ZMOST-ra nincs pontrendezés; C-nél VMOST 115 (A 100-a és C 15-e).
+// Rontás: a pontrendezés nem íródik → B-nél WMOST és VMOST pontja hiányzik (a születéskori elhagyva) → bukik; a születés utáni entitás is
+// jönne → ZMOST-ra pontrendezés a gyermekben → bukik; a lánc-pontig számolt (a régi) kiosztás → WMOST 100, YMOST 40 → bukik.
+proba('⭐⭐ D132 (KV2 (A)): a későn bekapcsolódó a MOSTANI pontjait hozza — a születés előtti entitásokra; a születés utáni nem jön, a születés után belépett is hozza',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    const c = await ujKeszulek();
+    const G = { KOINO_AZONOSITO: 'gyermek' };
+    const sor = (kep, cim) => (kep.match(new RegExp(cim + '[^\\n]*\\n[^\\n]*')) ?? [''])[0];
+    try {
+      await fut(a, 'koino', 'Mostani szülő');
+      await taggaTesziKeszulek(a, b, 'b');
+      await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
+      await fut(b, 'behoz', join(a, 'szulo.jsonl'));
+      const y = azonosito(await fut(b, 'gondolat', 'YMOST'), 'Létrejött:');
+      const w = azonosito(await fut(b, 'gondolat', 'WMOST'), 'Létrejött:');
+      await fut(b, 'pont', y, '40');
+      await fut(b, 'kivisz', join(b, 'b1.jsonl'), 'sajat');
+      await fut(a, 'behoz', join(b, 'b1.jsonl'));
+      const v = azonosito(await fut(a, 'gondolat', 'VMOST'), 'Létrejött:');
+      await fut(a, 'kivisz', join(a, 'szulo2.jsonl'));
+      await fut(b, 'behoz', join(a, 'szulo2.jsonl'));
+      await fut(a, 'koino', 'Mostani gyermek', 'szulo=sajat', G);
+      const K = await koinoNeve(a, 'gyermek');
+      await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
+      // ----- a születés után, a szülőben -----
+      await varj(20);
+      await fut(b, 'pont', y, '0');
+      await fut(b, 'pont', w, '70');
+      await fut(b, 'pont', v, '20');
+      const z = azonosito(await fut(b, 'gondolat', 'ZMOST'), 'Létrejött:');
+      await fut(b, 'behoz', join(a, 'gyermek.jsonl'), G);
+      const bKi = szines(await fut(b, 'bekapcsolodas', 'gyermek').catch((h) => String(h?.message ?? h)));
+      const bKep = szines(await fut(b, G));
+      const bK = (await readFile(join(b, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean).map((x) => JSON.parse(x));
+      // ----- C: a születés után lesz a szülő tagja, VMOST-ra tesz -----
+      await taggaTesziKeszulek(a, c, 'c');
+      await fut(a, 'kivisz', join(a, 'szulo3.jsonl'));
+      await fut(c, 'behoz', join(a, 'szulo3.jsonl'));
+      await fut(c, 'pont', v, '15');
+      await fut(c, 'behoz', join(a, 'gyermek.jsonl'), G);
+      const cKi = szines(await fut(c, 'bekapcsolodas', 'gyermek').catch((h) => String(h?.message ?? h)));
+      const cKep = szines(await fut(c, G));
+      const jo = {
+        bKi: /a hozott pontjaid: 90 \(2 entitáson/.test(bKi) && /a mostaniak/.test(bKi),
+        w: /összes pont: 70\b/.test(sor(bKep, 'WMOST')),
+        v: /összes pont: 120\b/.test(sor(bKep, 'VMOST')),
+        y: !/YMOST/.test(bKep),
+        z: !!z && !/ZMOST/.test(bKep) && !bK.some((e) => e.tipus === 'TudatpontRendezes' && e.koino === K && String(e.adat?.entitas).startsWith(z)),
+        cKi: /lánc-pontod: nincs/.test(cKi) && /a hozott pontjaid: 15 \(1 entitáson/.test(cKi),
+        c: /összes pont: 115\b/.test(sor(cKep, 'VMOST'))
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (KV2: ' + JSON.stringify({ ...jo, bKi: bKi.slice(0, 400), W: sor(bKep, 'WMOST'), V: sor(bKep, 'VMOST'),
+        cKi: cKi.slice(0, 300), cV: sor(cKep, 'VMOST') }) + ')\n');
+      return ok;
+    } finally {
+      for (const h of [a, b, c]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
+// ===================================
 // ⭐⭐ D118 (⑥): A BEKAPCSOLÓDÁS A LAPRÓL — az előnézet, a bekapcsolódás, a tér családfája
 // ===================================
 //

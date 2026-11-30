@@ -261,3 +261,14 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
   - A próbák: `parancssorProba.js` +4 (①c1 az őrjáratokkal; a beillesztés bekapcsolódik és a pontja jön; a halasztott út az
     őrjáratokkal; a lap kérdez, az igennel bekapcsolódik); hat rontás, mind bukik. Futtatva: `meghivo` (17), a parancssor meghívás-,
     bekapcsolódás- és KV8-próbái.
+- **2026-11-30 — az ① vége: a teljes sor 1618/1618 + 2 ismert** (16:09–17:10, a terep folyamatai mellett).
+- **2026-11-30 — ② KV2 megépítve, MAG-VÁLTOZÁS NÉLKÜL** (ahogy a pontosítás sejtette): a bekapcsolódó a MOSTANI pontjait hozza, a
+  gyermek születése előtti entitásokra (`koino.js` `bekapcsolodoKiosztasa`: a láncom végéig az utolsó pontom entitásonként; egy entitás
+  akkor jogos, ha a születéskori pontom rajta volt, vagy a létrehozása a gyermekhez tartozik — a gyermek koino-szabálya, a nagyszülőé
+  is). A mag a lánc-pontig számol; ahol a mostani pont ettől eltér, azt az entitást a bekapcsolódás elhagyja (KZ3 — a születéskori ott
+  nem számít), és a program utána a gyermekben közönséges pontrendezéssel állítja be a mostanit (csak növel az alaphoz képest, így a
+  köztes összeg sem lépi át a végsőt, ami a keretbe fér — a KZ3 próbája most a mostani összegre szól). A szavazataim és a gondolataim a
+  születésig jönnek. A lánc-pont nélküli (a születés után belépett) ugyanígy hozza a mostani pontjait. A létrehozó útja nem változott
+  (nála a két pillanat egy) — a közös rész (`elsoKitoltes`) kiemelve. A lap és a parancs: „a MOSTANI pontjaid jönnek, a gyermek
+  születése előtti entitásokra”. A próba: `parancssorProba.js` +1 (B: születés után átrendez, új gondolat; C: a születés után belép);
+  négy rontás, mind bukik.

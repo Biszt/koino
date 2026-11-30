@@ -1943,12 +1943,56 @@ async function hozottMult(ptar, P, lancom, c, elhagy, keret) {
     throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a gyermek keretébe (' + keret + ') — hagyj el'
       + ' néhányat: elhagy=<az>,… (KZ3)\n  a pontjaid: ' + hozott.map(([az, p]) => rovidAzonosito(az) + '=' + p).join(' '));
   }
+  const vitt = await elsoKitoltes(ptar, P, lancom, c, hozott.map(([az]) => az));
+  return { pontjaim, hozott, hozottOsszeg, vitt };
+}
+
+/**
+ * Az ELSŐ KITÖLTÉS (a létrehozóé és a bekapcsolódóé — egy szabály): a láncom a lánc-pontig, és a hozott entitások szeleteinek múltja
+ * a szülő tárából (a gyermek kapuja — a koino-szabály — a születés utánit úgyis kiszűri).
+ * @returns {Promise<Array<Object>>}
+ */
+async function elsoKitoltes(ptar, P, lancom, c, entitasok) {
   const vitt = [];
   const lattuk = new Set();
   const tegyel = (e) => { if (e && !lattuk.has(e.azonosito)) { lattuk.add(e.azonosito); vitt.push(e); } };
   for (const e of lancom) if (c && e.sorszam <= c.sorszam) tegyel(e);
-  for (const [az] of hozott) for (const e of await egyeztetettEsemenyek(ptar, P, vonalKulcsa(az))) tegyel(e);
-  return { pontjaim, hozott, hozottOsszeg, vitt };
+  for (const az of entitasok) for (const e of await egyeztetettEsemenyek(ptar, P, vonalKulcsa(az))) tegyel(e);
+  return vitt;
+}
+
+/** ⭐⭐ D132 (KV2 (A)): a MOSTANI pontjaim — a láncom végéig (nem a lánc-pontig): entitásonként az utolsó pontom és a szerepe. */
+function mostaniPontjaim(lancom) {
+  const m = new Map();
+  for (const e of lancom) {
+    if (e.tipus === 'TudatpontRendezes' && Number.isSafeInteger(e.adat?.pont)) {
+      m.set(e.adat.entitas, { pont: e.adat.pont, szerep: e.adat.szerep === 'passziv' ? 'passziv' : 'aktiv' });
+    }
+  }
+  return m;
+}
+
+/**
+ * ⭐⭐ D132 (KV2 (A) — Csaba: „az elágazást, e-emberek belépésekkor kéne kezelni, e-emberenként”): A BEKAPCSOLÓDÓ KIOSZTÁSA — a
+ * MOSTANI pontjaim, de csak a gyermek születése előtti entitásokon (amelyiknek a létrehozása a gyermekhez tartozik — a
+ * koino-szabály, a nagyszülőé is); a születés utániak a szülőé. A szavazataim és a gondolataim a születésig jönnek (a lánc-pont).
+ * @returns {Promise<{szuleteskori: Map<string, number>, mostani: Map<string, {pont: number, szerep: string}>}>}
+ */
+async function bekapcsolodoKiosztasa(lancom, c, K, ksz) {
+  const szuleteskori = hozottPontjaim(lancom, c, []).pontjaim;   // a lánc-pontig — ezt számolja a mag
+  const nezetK = await koinoNezete(tar, K, new Map([[K, ksz]]));
+  const mostani = new Map();
+  for (const [az, x] of mostaniPontjaim(lancom)) {
+    if (!(x.pont > 0)) continue;
+    // a születéskori pont csak születés előtti entitáson lehet; a többinél a létrehozása dönt
+    let jo = szuleteskori.has(az);
+    if (!jo) {
+      const e = (await tar.esemeny(az)) ?? (await atmeneti.esemeny?.(az)) ?? null;
+      jo = !!e && nezetK.tartozik(e);
+    }
+    if (jo) mostani.set(az, x);
+  }
+  return { szuleteskori, mostani };
 }
 
 /** ⭐ D118 (④b, ⑥): a hozott pontjaim — a lánc-pontig (`c`) entitásonként az utolsó pontom; a pozitívak, az elhagyottak nélkül. */
@@ -2018,15 +2062,29 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
   const bizonyitek = horgony && pszul
     ? szuloTagsagaEpitese([pszul, ...await tagsagiEsemenyekGyujtese(tar, KOINO, horgony)], KOINO, horgony) : null;
   if (!bizonyitek) throw new Error('Bekapcsolódni a szülő tagja tud — a tagságod itt nem bizonyítható (tagsag).');
-  // ----- KZ3 és az első kitöltés: a hozott pontjaim és a szeleteim múltja (a közös segéd — a létrehozóé is ez) -----
-  const sajatPontok = new Set(lancom.filter((e) => c && e.sorszam <= c.sorszam && e.tipus === 'TudatpontRendezes')
-    .map((e) => e.adat?.entitas));
+  // ----- ⭐⭐ D132 (KV2 (A)): a hozott kiosztás — a MOSTANI pontjaim a születés előtti entitásokon -----
+  const { szuleteskori, mostani } = await bekapcsolodoKiosztasa(lancom, c, K, ksz);
+  const sajatPontok = new Set([...szuleteskori.keys(), ...mostani.keys()]);
   // ⭐⭐ D119 (A): a koino-verzió kártyáira tett pontom a szülőben marad — magától elhagyva (a bekapcsolódás `elhagy`-ában)
   const kartyak = await koinoVerzioKartyak(tar, sajatPontok);
   const elhagy = [...new Set([...elhagyToredekek.map((x) => feloldas(x, sajatPontok)), ...kartyak])];
   const keret = koinoSzabalyai(ksz).tudatpontKeret;
-  const hozas = elonezet ? hozottPontjaim(lancom, c, elhagy) : await hozottMult(tar, KOINO, lancom, c, elhagy, keret);
-  return { K, ktar, ksz, vagas, c, horgony, bizonyitek, elhagy, kartyak, keret, hianyzoMezok: hianyzoProfilMezok(ksz, pszul), ...hozas };
+  const pontjaim = new Map([...mostani].map(([az, x]) => [az, x.pont]));
+  const hozott = [...mostani].filter(([az]) => !elhagy.includes(az)).map(([az, x]) => [az, x.pont]);
+  const hozottOsszeg = hozott.reduce((s, [, p]) => s + p, 0);
+  // ⭐ Ahol a mostani pont a születéskoritól eltér: a születéskorit a bekapcsolódás elhagyja (a mag nem számolja), a mostanit a
+  // program utána a gyermekben pontrendezéssel állítja be (`ujraRendezes` — csak növel a születéskori alaphoz képest, tehát a
+  // köztes összeg sem lépheti át a végsőt, ami a keretbe fér).
+  const valtozott = [...szuleteskori].filter(([az, p]) => p > 0 && !elhagy.includes(az) && (mostani.get(az)?.pont ?? 0) !== p)
+    .map(([az]) => az);
+  const ujraRendezes = [...mostani].filter(([az, x]) => !elhagy.includes(az) && (szuleteskori.get(az) ?? 0) !== x.pont);
+  if (!elonezet && hozottOsszeg > keret) {
+    throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a gyermek keretébe (' + keret + ') — hagyj el'
+      + ' néhányat: elhagy=<az>,… (KZ3)\n  a pontjaid: ' + hozott.map(([az, p]) => rovidAzonosito(az) + '=' + p).join(' '));
+  }
+  const vitt = elonezet ? [] : await elsoKitoltes(tar, KOINO, lancom, c, hozott.map(([az]) => az));
+  return { K, ktar, ksz, vagas, c, horgony, bizonyitek, elhagy, kartyak, keret, hianyzoMezok: hianyzoProfilMezok(ksz, pszul),
+    pontjaim, hozott, hozottOsszeg, vitt, valtozott, ujraRendezes };
 }
 
 /**
@@ -2054,9 +2112,13 @@ async function bekapcsolodasVegrehajtasa(cel, elhagyToredekek = [], fajl = null)
   // ⭐⭐ D132 (KV8 (A)): a szülő kötelező profil-mezői a bekapcsolódásba — ha a gyermek is ezeket (vagy kevesebbet) kér, a szülőbeli
   // tanúsításom fedi; ha többet, a gyermekben egy tag tanúsítása kell (a kapu a szülő születésével nézi, hogy nem mondok többet).
   const szuloMezok = Array.isArray((await koinoSzuletese())?.adat?.profil) ? (await koinoSzuletese()).adat.profil : [];
+  // ⭐⭐ D132 (KV2 (A)): ahol a mostani pont a születéskoritól eltér, az is elhagyva (a mostanit lent a pontrendezés hozza)
+  const elhagyott = [...new Set([...k.elhagy, ...k.valtozott])];
   const bek = await bekapcsolodas(kornyezetK, { szulo: KOINO,
-    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, szuloTagsag: k.bizonyitek, ...(k.elhagy.length ? { elhagy: k.elhagy } : {}),
+    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, szuloTagsag: k.bizonyitek, ...(elhagyott.length ? { elhagy: elhagyott } : {}),
     ...(szuloMezok.length ? { szuloProfil: [...szuloMezok] } : {}) });
+  // ----- 2b. ⭐⭐ D132 (KV2 (A)): a mostani pontjaim a gyermekben — közönséges pontrendezés (mintha kézzel tenném) -----
+  for (const [az, x] of k.ujraRendezes) await tudatpontRendezese(kornyezetK, az, x.pont, x.szerep);
   // ----- 3. a kézi út: a gyermek születés-lánca, a kitöltés és a bekapcsolódás fájlba -----
   if (fajl) {
     const szuletesek = [...(await szuletesLanc(k.ktar, k.K)).lanc].reverse();
@@ -10476,6 +10538,7 @@ try {
       kiir('  a lánc-pontod: ' + (k.c ? 'a ' + k.c.sorszam + '. eseményed (a gyermek születése előtti utolsó)'
         : 'nincs (a gyermek születése után léptél a szülőbe — a gyermekbeli láncod elölről indul)') + ' · a hozott pontjaid: ' + k.hozottOsszeg
         + ' (' + k.hozott.length + ' entitáson' + (k.elhagy.length ? ', elhagyva ' + k.elhagy.length : '') + ')'
+        + (k.ujraRendezes.length ? ' — a mostaniak (D132: ' + k.ujraRendezes.length + ' entitáson a gyermek születése óta változott)' : '')
         + ' · a gyermekbe vitt múlt: ' + k.be.uj + ' új esemény');
       if (fajl) kiir(SZIN.halvany + '  A gyermekbe vitt események fájlban is: ' + fajl + ' (a másik készüléken: behoz <fájl>)' + SZIN.vege);
       // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit a szülő nem, a tagsághoz egy gyermekbeli tag tanúsítása kell

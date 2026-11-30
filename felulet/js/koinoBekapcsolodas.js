@@ -68,7 +68,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
         + (p.cim ? html(p.cim) : '<em>' + html(rovid(p.azonosito)) + '</em>') + ' — ' + p.pont + ' pont</label></li>').join('')
         + '</ul>';
     } else {
-      resz += '<p class="koino-megjegyzes">A gyermek születése előtt nem volt pontod — súlyt nem hozol, a tagságodat igen.</p>';
+      resz += '<p class="koino-megjegyzes">A gyermek születése előtti entitásokon most nincs pontod — súlyt nem hozol, a tagságodat igen.</p>';
     }
     // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit ez a koino nem, a tagsághoz ott egy tag tanúsítása kell — előre kimondva
     if ((g.hianyzoMezok ?? []).length) {
@@ -78,7 +78,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
     }
     if (megerosites === g.azonosito) {
       resz += '<p class="koino-bekapcsolodas-sor__figyelem">Biztos? A bekapcsolódás a gyermekben aláírt esemény — '
-        + 'nem vonható vissza. A gyermekbe a születése előtti pontjaid jönnek (az elhagyottak nélkül) és a tagságod; '
+        + 'nem vonható vissza. A gyermekbe a MOSTANI pontjaid jönnek, a gyermek születése előtti entitásokra (az elhagyottak nélkül), és a tagságod; '
         + 'a születése utáni tevékenységed itt marad. Ebben a koinoban a pontjaid megmaradnak — a két koinoban külön kereted van.</p>'
         + '<div class="koino-bekapcsolodas-sor__gombok">'
         + '<button type="button" class="koino-bekapcsolodas-sor__gomb" data-muvelet="megse"' + (folyamatban ? ' disabled' : '') + '>Mégse</button>'

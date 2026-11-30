@@ -6923,6 +6923,12 @@ gyermek szülője), a beillesztés a szülő tagjának bekapcsolódik (a lapon k
 körében (`halasztottBekapcsolodas`), a `tagsag` parancs a várakozást kimondja. `parancssorProba.js` +4; hat rontás, mind bukik. ✅ Az ①
 végén a teljes sor: **1618/1618 + 2 ismert** (2026-11-30 16:09–17:10).
 
+✅ **② — KV2 megépítve, mag-változás nélkül (2026-11-30):** a bekapcsolódó a MOSTANI pontjait hozza a gyermek születése előtti
+entitásokra (`koino.js` `bekapcsolodoKiosztasa` — a jogosság a gyermek koino-szabályából); ahol a mostani a születéskoritól eltér, azt a
+bekapcsolódás elhagyja, és a program a gyermekben pontrendezéssel állítja be a mostanit (mintha kézzel tenné). A KZ3 a mostani összegre
+szól; a születés után belépett ugyanígy hoz. A létrehozó útja nem változott (`elsoKitoltes` a közös rész). `parancssorProba.js` +1; négy
+rontás, mind bukik.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
