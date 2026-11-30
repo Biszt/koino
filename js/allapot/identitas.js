@@ -493,6 +493,13 @@ export async function tagsagiEsemenyekGyujtese(tar, koino, horgony, nezet = ujId
         const k = await esemenyLekerese(tar, e.adat.alapitas);
         if (k) ki.push(k);
       }
+      // ⭐⭐ D132 (KV8 (A)): a bekapcsolódó horgonyánál a lánc itt véget érhet (a 0. szint) — a koino születése kell hozzá, mert
+      // abból látszik, kér-e a koino profilt (ha kér, és a szülő mezői nem fedik, a bekapcsolódót egy tagnak tanúsítania kell).
+      // ⛔ Nélküle a gyűjtés a profil-kérést nem látta, és a még nem tanúsított bekapcsolódót tagnak mondta (a rontás mérte).
+      if (e.tipus === 'Bekapcsolodas') {
+        const k = await esemenyLekerese(tar, koino);
+        if (k) ki.push(k);
+      }
       const szelet = await entitasEsemenyei(tar, koino, h);
       nezet.olvasasok += szelet.length;
       for (const se of szelet) {

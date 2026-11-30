@@ -140,6 +140,17 @@ export function profilKell(idx) {
 }
 
 /**
+ * ⭐⭐ D132 (KV8 (A)): a bekapcsolódó szülőbeli tagsága FEDI-e a gyermek profil-kérését — a gyermek minden kötelező mezőjét a szülő
+ * is kérte (a bekapcsolódás `szuloProfil`-ja — a kapu a szülő születésével nézte, hogy nem mond többet). Ha igen, a szülőbeli
+ * meghívása már ezekkel a mezőkkel tanúsította a profilját.
+ */
+export function szuloProfilFedi(idx, bekapcsolodas) {
+  const kert = idx.koino?.adat?.profil ?? [];
+  const mondott = Array.isArray(bekapcsolodas?.adat?.szuloProfil) ? bekapcsolodas.adat.szuloProfil : [];
+  return kert.every((m) => mondott.includes(m));
+}
+
+/**
  * ⭐ TAG-E AZ, AKINEK EZ A HORGONYA? — a legrövidebb érvényes lánc (`MELYSEG_KORLAT`-ig).
  * @returns {{igen: boolean, ok: string, ellenorizheto: boolean, melyseg?: number, meghivas?: Object}}
  */
@@ -156,10 +167,15 @@ export function horgonyTagsaga(idx, horgony, folyamatban = new Set()) {
         : { igen: false, ok: 'más koino létrehozása', ellenorizheto: true });
     }
     // ⭐⭐ D118 (④a), D132 (KV1 (A)): a bekapcsolódás TAG — a szülő tagja, aki bekapcsolódott (a bizonyítékát a kapu nézte).
-    if (e.tipus === 'Bekapcsolodas') {
+    // ⭐⭐ D132 (KV8 (A)) — Csaba: a szigorúbb felvételt „a csatlakozásnál, kell megtennie, mindenkinek”: ha a gyermek profilt kér,
+    // és a szülő nem kérte ugyanazokat a mezőket, a bekapcsolódó úgy lesz tag, mint egy belépő — egy tag meghívásával, ami a
+    // profilját tanúsítja (a meghívás a bekapcsolódás szeletébe szól; lent, a meghívások ciklusa).
+    if (e.tipus === 'Bekapcsolodas' && (!profilKell(idx) || szuloProfilFedi(idx, e))) {
       return veg(idx, horgony, { igen: true, ok: 'bekapcsolódott (a szülő tagja)', ellenorizheto: true, melyseg: 0 });
     }
-    if (e.tipus !== 'Belepes') return veg(idx, horgony, { igen: false, ok: 'a horgony nem belépés', ellenorizheto: true });
+    if (e.tipus !== 'Belepes' && e.tipus !== 'Bekapcsolodas') {
+      return veg(idx, horgony, { igen: false, ok: 'a horgony nem belépés', ellenorizheto: true });
+    }
     // Alapító (a létrehozás megnevezte, a belépése erre hivatkozik)?
     if (typeof e.adat?.alapitas === 'string') {
       if (!idx.koino || idx.koino.azonosito !== e.adat.alapitas) {
@@ -194,7 +210,9 @@ export function horgonyTagsaga(idx, horgony, folyamatban = new Set()) {
       if (!legjobb || melyseg < legjobb.melyseg) legjobb = { igen: true, ok: 'tag hívta be (' + melyseg + '. szint)', ellenorizheto: true, melyseg, meghivas: m };
     }
     const ered = legjobb ?? { igen: false, ellenorizheto: !nemEllenorizheto,
-      ok: nemEllenorizheto ? 'nem ellenőrizhető: a meghívási lánc egy része hiányzik' : 'nincs érvényes meghívása tagtól' };
+      ok: nemEllenorizheto ? 'nem ellenőrizhető: a meghívási lánc egy része hiányzik'
+        : e.tipus === 'Bekapcsolodas' ? 'bekapcsolódott, de a koino profilt kér, amit a szülő nem — egy tag tanúsítása (meghívása) kell (D132 KV8)'
+          : 'nincs érvényes meghívása tagtól' };
     // ⚠️ Ami egy kör közepén született „nem”, az nem végleges (egy másik úton lehet „igen”) — azt nem jegyezzük meg.
     if (kor && !ered.igen) return { ...ered, kor: true };
     return veg(idx, horgony, ered);

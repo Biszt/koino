@@ -181,6 +181,12 @@ export async function bekapcsolodasEllenorzese(bek, koinoSzuletes, szuloSzuletes
   } else if (bek.elozo !== l?.azonosito || bek.sorszam !== l?.sorszam + 1) {
     return { rendben: false, ok: 'a bekapcsolódás a szülőbeli láncomat a megnevezett eseménye után folytatja (4.5)' };
   }
+  // ⭐⭐ D132 (KV8 (A)): a bemondott szülőbeli profil-mezők a szülő születéséé közül valók — többet mondani hazugság (az a
+  // gyermek profil-kérését tanúsítás nélkül fedné), kevesebbet szabad (akkor a gyermekben kell tanúsítani — `tagsag.js`).
+  const szuloMezok = Array.isArray(szuloSzuletes.adat?.profil) ? szuloSzuletes.adat.profil : [];
+  if ((bek.adat.szuloProfil ?? []).some((m) => !szuloMezok.includes(m))) {
+    return { rendben: false, ok: 'a bekapcsolódás olyan profil-mezőt mond a szülőének, amit a szülő nem kér (D132 KV8)' };
+  }
   return szuloTagsagaEllenorzese(bek.adat.szuloTagsag, bek.szerzo, szuloSzuletes, 'a bekapcsolódó', tar);
 }
 

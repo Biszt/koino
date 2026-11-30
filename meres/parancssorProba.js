@@ -2661,6 +2661,45 @@ proba('⭐⭐ D132 (KV1 (A)): a gyermek születése UTÁN felvett e-ember a para
     }
   });
 
+// ⭐⭐ D132 (KV8 (A)): a profilt kérő szülőből (név, település) a profilt kérő gyermekbe (név): B a szülőben profillal, A
+// tanúsításával tag; a bekapcsolódása a szülő kötelező mezőit viszi (`szuloProfil`), így a gyermekben tanúsítás nélkül tag.
+// Rontás: a program a `szuloProfil`-t nem írja → a gyermekben B nem tag (a gyermek profilt kér, a fedés nem látszik) → bukik.
+proba('⭐⭐ D132 (KV8 (A)): profilt kérő szülőből profilt kérő gyermekbe — a bekapcsolódás a szülő mezőit viszi, a szülőbeli tanúsítás átjön, a gyermekben tag',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    const G = { KOINO_AZONOSITO: 'gyermek' };
+    const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
+    try {
+      await fut(a, 'koino', 'Profilos szülő', 'profil=nev,telepules');
+      await fut(a, 'kivisz', join(a, 'szulo.jsonl'));
+      await fut(b, 'behoz', join(a, 'szulo.jsonl'));
+      const horgony = teljesAzonosito(await fut(b, 'belep'));
+      await fut(b, 'profil', 'nev=Béla Bekapcsoló', 'telepules=Pécs');
+      await fut(b, 'kivisz', join(b, 'b.jsonl'), horgony);
+      await fut(a, 'behoz', join(b, 'b.jsonl'));
+      await fut(a, 'meghiv', horgony);
+      await fut(a, 'kivisz', join(a, 'meghivas.jsonl'), horgony);
+      await fut(b, 'behoz', join(a, 'meghivas.jsonl'));
+      const bSzulo = tiszta(await fut(b, 'tagsag'));
+      await fut(a, 'koino', 'Profilos gyermek', 'szulo=sajat', 'profil=nev', G);
+      const K = await koinoNeve(a, 'gyermek');
+      await fut(a, 'kivisz', join(a, 'gyermek.jsonl'), G);
+      await fut(b, 'behoz', join(a, 'gyermek.jsonl'), G);
+      const bekapcsolodas = await fut(b, 'bekapcsolodas', 'gyermek').catch((h) => String(h?.message ?? h));
+      const bBek = (await readFile(join(b, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean)
+        .map((x) => JSON.parse(x)).find((e) => e.tipus === 'Bekapcsolodas');
+      const tagsag = tiszta(await fut(b, 'tagsag', G));
+      const ok = /✔ tag/.test(bSzulo) && /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas)
+        && JSON.stringify(bBek?.adat?.szuloProfil ?? null) === '["nev","telepules"]' && /✔ tag\s+bekapcsolódott/.test(tagsag);
+      if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ bSzulo: bSzulo.slice(0, 200),
+        bekapcsolodas: bekapcsolodas.slice(-300), szuloProfil: bBek?.adat?.szuloProfil ?? null, tagsag: tagsag.slice(0, 300) }) + ')\n');
+      return ok;
+    } finally {
+      for (const h of [a, b]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
 // ===================================
 // ⭐⭐ D118 (⑥): A BEKAPCSOLÓDÁS A LAPRÓL — az előnézet, a bekapcsolódás, a tér családfája
 // ===================================

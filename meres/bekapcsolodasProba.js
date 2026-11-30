@@ -17,9 +17,9 @@ import { esemenyLetrehozasa } from '../js/esemeny/esemeny.js';
 import { esemenyTarNyitasa } from '../js/tar/fajlTar.js';
 import { esemenyMentese, koinoBemenete } from '../js/tar/esemenyTar.js';
 import { koinoKepe } from '../js/allapot/ketReteg.js';
-import { tagsagiIndex, szerzoTagsaga, tagsagiLanc, TAGSAGI_CSOMAG } from '../js/allapot/tagsag.js';
+import { tagsagiIndex, szerzoTagsaga, tagsagiLanc, TAGSAGI_CSOMAG, horgonyTagsaga } from '../js/allapot/tagsag.js';
 import { tudatpontRendezese, belepes, meghivas, gondolatLetrehozasa } from '../js/muveletek.js';
-import { lepcso2E, tanusithatE, ujIdentitasNezet } from '../js/allapot/identitas.js';
+import { lepcso2E, tanusithatE, ujIdentitasNezet, tagE } from '../js/allapot/identitas.js';
 import { beolvasztas } from '../js/csere/csere.js';
 import { vallalasSzamitasa } from '../js/allapot/vallalas.js';
 import { lancNezete } from '../js/allapot/koinoLanc.js';
@@ -35,6 +35,8 @@ const { proba, futtatas } = probaGyujtemeny('A bekapcsolódás (D118 ④a)');
 const NAP = 86400 * 1000;
 const T0 = Date.UTC(2026, 0, 1);
 const VAGAS = T0 + 10 * NAP;
+/** ⭐ D132 (KV8): egy profil-darab lenyomata (a próbában csak az alakja számít). */
+const PROFIL_L = 'PrOfIl'.padEnd(43, 'x');
 
 /**
  * A szülő (A alapítja, B tag), a gyermek (A hozza létre a vágáskor), és B bekapcsolódása. B a szülőben: Y gondolat (100 pont),
@@ -43,27 +45,33 @@ const VAGAS = T0 + 10 * NAP;
  * @param {Array<string>} [b.elhagy] - B a bekapcsolódáskor elhagyja (KZ3)
  * @param {boolean} [b.kesoMeghivas] - B meghívása a vágás UTÁN (a születés után felvett tag — D132: ő is bekapcsolódhat)
  * @param {boolean} [b.csomag] - ⑤b: B a szülőben egy tagsági csomagot is kiad (a jelen rétegből kizárt típus a láncában)
+ * @param {Array<string>} [b.szuloProfil] - ⭐ D132 (KV8): a szülő kötelező profil-mezői (B profilját A a meghívással tanúsítja)
+ * @param {Array<string>} [b.gyermekProfil] - ⭐ D132 (KV8): a gyermek kötelező profil-mezői
+ * @param {Array<string>} [b.mondottProfil] - ⭐ D132 (KV8): amit B a bekapcsolódásában a szülőéként mond (alapból a szülőé)
  */
-async function bekapcsolodas({ elhagy, kesoMeghivas = false, gyermekKeret = null, csomag = false } = {}) {
+async function bekapcsolodas({ elhagy, kesoMeghivas = false, gyermekKeret = null, csomag = false, szuloProfil = null,
+  gyermekProfil = null, mondottProfil } = {}) {
   const A = await ujEember('');
   const P = await A.tesz('KoinoLetrehozas', { nev: 'Szülő', leiras: null, alapitok: [], zart: true,
-    szabalyok: teljesSzabalyok() }, T0);
+    szabalyok: teljesSzabalyok(), ...(szuloProfil ? { profil: szuloProfil } : {}) }, T0);
   A.koinotValt(P.azonosito);
   const B = await ujEember(P.azonosito);
   const bBe = await B.tesz('Belepes', {}, T0 + 10);
-  const bM = await A.tesz('Meghivas', { kit: B.szerzo, sajatBelepes: P.azonosito }, kesoMeghivas ? VAGAS + 100 : T0 + 11,
-    { entitas: bBe.azonosito });
+  // ⭐ D132 (KV8): ha a szülő profilt kér, B profilja (a lenyomata) a horgonyán, és A meghívása ezt tanúsítja
+  const bPr = szuloProfil ? await B.tesz('Profil', { lenyomat: PROFIL_L }, T0 + 10, { entitas: bBe.azonosito }) : null;
+  const bM = await A.tesz('Meghivas', { kit: B.szerzo, sajatBelepes: P.azonosito, ...(bPr ? { profil: PROFIL_L } : {}) },
+    kesoMeghivas ? VAGAS + 100 : T0 + 11, { entitas: bBe.azonosito });
   const Y = await B.tesz('GondolatLetrehozas', { cim: 'Y', meret: 10 }, T0 + 100);
   const yp = await B.tesz('TudatpontRendezes', { entitas: Y.azonosito, pont: 100 }, T0 + 101);
   const tcs = csomag ? await B.tesz('TagsagiCsomag', { lanc: [P, bBe, bM] }, T0 + 150, { entitas: bBe.azonosito }) : null;
   const W = await B.tesz('GondolatLetrehozas', { cim: 'W', meret: 10 }, T0 + 200);
   const wp = await B.tesz('TudatpontRendezes', { entitas: W.azonosito, pont: 100 }, T0 + 201);
-  const p = [P, bBe, bM, Y, yp, ...(tcs ? [tcs] : []), W, wp];
+  const p = [P, bBe, ...(bPr ? [bPr] : []), bM, Y, yp, ...(tcs ? [tcs] : []), W, wp];
   const c = wp;   // B vágás előtti utolsó szülőbeli eseménye
   // ----- a gyermek (A, a vágáskor) -----
   A.koinotValt('');
   const K = await A.tesz('KoinoLetrehozas', { nev: 'Gyermek', leiras: null, alapitok: [], zart: true, szulo: P.azonosito,
-    szuloTagsag: { horgony: P.azonosito, lanc: [] },
+    szuloTagsag: { horgony: P.azonosito, lanc: [] }, ...(gyermekProfil ? { profil: gyermekProfil } : {}),
     szabalyok: teljesSzabalyok(gyermekKeret ? { tudatpontKeret: gyermekKeret } : {}) }, VAGAS);
   A.koinotValt(K.azonosito);
   // ----- ⭐ D127: B a szülőben a vágás után is dolgozik (a láncának szülőbeli ága — ott megmaradt), és bekapcsolódik a gyermekbe -----
@@ -71,9 +79,10 @@ async function bekapcsolodas({ elhagy, kesoMeghivas = false, gyermekKeret = null
     adat: { entitas: W.azonosito, pont: 120, kiosztva: 220 }, elozo: c.azonosito, sorszam: c.sorszam + 1, ido: VAGAS + 500,
     entitas: W.azonosito, entitasSorszam: wp.entitasSorszam + 1, latott: [] }, B.kulcspar);
   B.koinotValt(K.azonosito);
+  const mondott = mondottProfil ?? szuloProfil;
   const bek = await B.tesz('Bekapcsolodas', { szulo: P.azonosito,
-    lanc: { sorszam: c.sorszam, azonosito: c.azonosito }, szuloTagsag: { horgony: bBe.azonosito, lanc: [bBe, bM] },
-    ...(elhagy ? { elhagy } : {}) }, VAGAS + 600);
+    lanc: { sorszam: c.sorszam, azonosito: c.azonosito }, szuloTagsag: { horgony: bBe.azonosito, lanc: [bBe, ...(bPr ? [bPr] : []), bM] },
+    ...(elhagy ? { elhagy } : {}), ...(mondott?.length ? { szuloProfil: mondott } : {}) }, VAGAS + 600);
   return { A, B, P, K, Y, W, bBe, bM, tovabb, bek, p, c };
 }
 
@@ -224,6 +233,71 @@ proba('⛔ D132 (KV1 (A)): a lánc-pont nélküli bekapcsolódás csak a gyermek
     const b = await esemenyMentese(await tarba(s), nemTag);
     const ok = !a.mentve && /első eseménye/.test(a.ok) && !b.mentve && /nem tagja a szülőnek/.test(b.ok);
     if (!ok) process.stderr.write('    (' + JSON.stringify([a.ok, b.ok]) + ')\n');
+    return ok;
+  });
+
+// ===================================
+// 1c. ⭐⭐ D132 (KV8 (A)): A GYERMEK FELVÉTELI SZABÁLYA A BEKAPCSOLÓDÁSKOR — a kötelező profil-mezők
+// ===================================
+//
+// Csaba elve: ha a gyermek szigorúbban vesz fel (ma: profil-mezőket kér — D93/5), azt a bekapcsolódáskor kell nézni,
+// mindenkinél. Ha a szülő ugyanazokat (vagy többet) kérte, a szülőbeli tanúsítás átjön; ha nem, egy gyermekbeli tag tanúsítja.
+
+// Rontás: a `tagsag.js` a bekapcsolódást a profil-kéréstől függetlenül tagnak veszi (a régi) → előtte is tag → bukik; a bekapcsolódás
+// a meghívások ciklusába nem jut (a „horgony nem belépés”) → a tanúsítás után sem tag → bukik.
+proba('⭐⭐ D132 (KV8 (A)): ha a gyermek profilt kér, amit a szülő nem — a bekapcsolódó csak egy gyermekbeli tag tanúsításával tag (a meghívás a bekapcsolódására szól, a profiljával)',
+  async () => {
+    const s = await bekapcsolodas({ gyermekProfil: ['nev', 'telepules'] });
+    const tar = await tarba(s, s.bek);
+    const tagja = async () => szerzoTagsaga(tagsagiIndex(await koinoBemenete(tar, s.K.azonosito), s.K.azonosito), s.B.szerzo);
+    const elotte = await tagja();
+    // az ok a horgony szintjén (a szerzőé összefoglal: „nem tag”)
+    const miert = horgonyTagsaga(tagsagiIndex(await koinoBemenete(tar, s.K.azonosito), s.K.azonosito), s.bek.azonosito);
+    // ⭐ az identitás-réteg kérdése (a `tagsag` parancs, az automatikus meghívás) ugyanígy ítél — a tárból gyűjtve
+    const tagEelotte = await tagE(tar, s.K.azonosito, s.bek.azonosito);
+    // B profilja a gyermekben (a bekapcsolódása szeletén), és A (a létrehozó, tag) meghívása, ami ezt tanúsítja
+    const bPr = await s.B.tesz('Profil', { lenyomat: PROFIL_L }, VAGAS + 650, { entitas: s.bek.azonosito });
+    const aM = await s.A.tesz('Meghivas', { kit: s.B.szerzo, sajatBelepes: s.K.azonosito, profil: PROFIL_L }, VAGAS + 700,
+      { entitas: s.bek.azonosito });
+    const m1 = await esemenyMentese(tar, bPr);
+    const m2 = await esemenyMentese(tar, aM);
+    const utana = await tagja();
+    const tagEutana = await tagE(tar, s.K.azonosito, s.bek.azonosito);
+    const ok = elotte.igen !== true && /KV8/.test(miert.ok) && tagEelotte.igen !== true && tagEutana.igen === true
+      && m1.mentve === true && m2.mentve === true
+      && utana.igen === true && utana.melyseg === 1 && utana.horgony === s.bek.azonosito;
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ elotte: elotte.ok, tagEelotte: tagEelotte.ok, tagEutana: tagEutana.ok,
+      m1: m1.ok, m2: m2.ok, utana: utana.ok, mely: utana.melyseg }) + ')\n');
+    return ok;
+  });
+
+// Rontás: a fedés feltétele ki (`szuloProfilFedi` mindig hamis) → a szülő tanúsítása sem fed → az első bukik; a program
+// a `szuloProfil`-t nem írja — ezt a parancssori próba méri.
+proba('⭐⭐ D132 (KV8 (A)): ha a szülő is kérte a gyermek mezőit, a szülőbeli tanúsítás átjön — tanúsítás nélkül tag; ha a gyermek TÖBBET kér, nem',
+  async () => {
+    const fed = await bekapcsolodas({ szuloProfil: ['nev', 'telepules'], gyermekProfil: ['nev'] });
+    const tobbet = await bekapcsolodas({ szuloProfil: ['nev'], gyermekProfil: ['nev', 'telepules'] });
+    const tag = async (s) => {
+      const tar = await tarba(s);
+      const m = await esemenyMentese(tar, s.bek);
+      const idx = tagsagiIndex(await koinoBemenete(tar, s.K.azonosito), s.K.azonosito);
+      return { m, t: szerzoTagsaga(idx, s.B.szerzo), h: horgonyTagsaga(idx, s.bek.azonosito) };
+    };
+    const a = await tag(fed);
+    const b = await tag(tobbet);
+    const ok = a.m.mentve === true && a.t.igen === true && a.t.melyseg === 0
+      && b.m.mentve === true && b.t.igen !== true && /KV8/.test(b.h.ok);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ a: [a.m.ok, a.t.ok], b: [b.m.ok, b.t.ok] }) + ')\n');
+    return ok;
+  });
+
+// Rontás: a kapu a bemondott szülőbeli mezőket nem veti össze a szülő születésével → a hazug bekapcsolódás átmegy → bukik.
+proba('⛔ D132 (KV8 (A)): a bekapcsolódás nem mondhat a szülőének olyan profil-mezőt, amit a szülő nem kér — a kapu elveti',
+  async () => {
+    const hazug = await bekapcsolodas({ gyermekProfil: ['nev'], mondottProfil: ['nev'] });
+    const r = await esemenyMentese(await tarba(hazug), hazug.bek);
+    const ok = !r.mentve && /nem kér/.test(r.ok);
+    if (!ok) process.stderr.write('    (' + r.ok + ')\n');
     return ok;
   });
 

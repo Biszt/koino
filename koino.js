@@ -2040,8 +2040,12 @@ async function bekapcsolodasVegrehajtasa(cel, elhagyToredekek = [], fajl = null)
       + ') — a bekapcsolódás nem folytatható (próbáld újra).');
   }
   const kornyezetK = { koino: k.K, kulcspar, szerzo, tar: k.ktar, darabTar: fajlBlobTarolo(k.K), lancTarolo: lancTarolo(k.K) };
+  // ⭐⭐ D132 (KV8 (A)): a szülő kötelező profil-mezői a bekapcsolódásba — ha a gyermek is ezeket (vagy kevesebbet) kér, a szülőbeli
+  // tanúsításom fedi; ha többet, a gyermekben egy tag tanúsítása kell (a kapu a szülő születésével nézi, hogy nem mondok többet).
+  const szuloMezok = Array.isArray((await koinoSzuletese())?.adat?.profil) ? (await koinoSzuletese()).adat.profil : [];
   const bek = await bekapcsolodas(kornyezetK, { szulo: KOINO,
-    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, szuloTagsag: k.bizonyitek, ...(k.elhagy.length ? { elhagy: k.elhagy } : {}) });
+    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, szuloTagsag: k.bizonyitek, ...(k.elhagy.length ? { elhagy: k.elhagy } : {}),
+    ...(szuloMezok.length ? { szuloProfil: [...szuloMezok] } : {}) });
   // ----- 3. a kézi út: a gyermek születés-lánca, a kitöltés és a bekapcsolódás fájlba -----
   if (fajl) {
     const szuletesek = [...(await szuletesLanc(k.ktar, k.K)).lanc].reverse();

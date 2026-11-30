@@ -747,6 +747,12 @@ export function alakiHiba(esemeny) {
     if (a.elhagy !== undefined && (!Array.isArray(a.elhagy) || a.elhagy.length > 1024 || !a.elhagy.every(azonositoAlaku))) {
       return 'az elhagyott pontok listája entitás-azonosítók listája';
     }
+    // ⭐⭐ D132 (KV8 (A)): a szülő kötelező profil-mezői (a szülő születéséből — a kapu nézi, `koinoLanc.js`): ha a gyermek
+    // profilt kér, ezek fedik-e (a szülőbeli tagság ezekkel tanúsított), vagy egy gyermekbeli tag tanúsítása kell (`tagsag.js`).
+    if (a.szuloProfil !== undefined && (!Array.isArray(a.szuloProfil) || a.szuloProfil.length > 8
+        || !a.szuloProfil.every((m) => typeof m === 'string' && /^[a-z]{1,32}$/.test(m)))) {
+      return 'a szülő profil-mezői: legfeljebb 8 kisbetűs név';
+    }
   }
 
   // ----- A HÁROM ÚJ MEZŐ ALAKJA -----

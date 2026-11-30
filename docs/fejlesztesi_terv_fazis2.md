@@ -6902,6 +6902,12 @@ A próbák: `bekapcsolodasProba.js` +3, `parancssorProba.js` +1; öt rontás, mi
 [`koino_verzio_atvizsgalas.md`](koino_verzio_atvizsgalas.md) naplójában (a lánc-pont idejét a kapu nem nézi; ⚠️ mérendő feltevés: egy
 vágás előtti tag késői bekapcsolódása a vágás előtti szavazatával egy, a gyermekben közben lezárt döntést is átfordíthat).
 
+✅ **①b — KV8 a magban (2026-11-30):** a bekapcsolódás a szülő kötelező profil-mezőit viszi (`szuloProfil` — a kapu a szülő
+születésével nézi, hogy nem mond többet); ha a gyermek profilt kér, és a szülő mezői nem fedik, a bekapcsolódó egy tag meghívásával
+lesz tag (a bekapcsolódás szeletébe, a profiljával); a program a mezőket beírja. ⛔ Lelet a rontásból: az identitás-réteg `tagE`
+gyűjtése a bekapcsolódónál a koino születését nem hozta (a profil-kérést nem látta) — javítva. `bekapcsolodasProba.js` +3,
+`parancssorProba.js` +1; hat rontás, mind bukik. A gyermek létrehozója a születésével tag, tanúsítás nélkül (az alapeset).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

@@ -235,3 +235,16 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
   (`lezarasiOsszegzes.js` — a későn érkező, a határidő előtti szavazat számít), és a gyermekben a szavazat a TAG-é (a bekapcsolódó a
   bekapcsolódásától az) — így egy vágás előtti tag KÉSŐI bekapcsolódásakor a vágás előtti szavazata a gyermekben egy közben lezárt
   döntést is átfordíthat (a D118 óta, nem a D132-től). Ha igaz, a KV2 (C) elleni (1) érv sem csak a vágás utáni szavazatra áll.
+- **2026-11-30 — ①b KV8 a magban:** a bekapcsolódás új mezője a `szuloProfil` (a szülő kötelező profil-mezői — `esemeny.js` alak:
+  legfeljebb 8 kisbetűs név); a kapu (`koinoLanc.js`) a szülő születésével nézi, hogy nem mond többet (az hazugság volna — tanúsítás
+  nélkül fedné a gyermek kérését; kevesebbet szabad); a tagság (`tagsag.js` `szuloProfilFedi`): ha a gyermek profilt kér, és a szülő
+  mezői nem fedik, a bekapcsolódó úgy lesz tag, mint egy belépő — egy tag meghívásával a bekapcsolódás szeletébe, a profiljával (1.
+  szint); az ok kimondva („bekapcsolódott, de a koino profilt kér, amit a szülő nem — egy tag tanúsítása (meghívása) kell”). A program
+  a bekapcsolódásba beírja a szülő mezőit. ⛔ **Lelet a rontásból** (`identitas.js` `tagsagiEsemenyekGyujtese`): a `tagE` (a `tagsag`
+  parancs, az automatikus meghívás) a bekapcsolódó horgonyánál a koino születését nem gyűjtötte (a lánc a 0. szinten megáll) — a
+  profil-kérést nem látta, és a még nem tanúsított bekapcsolódót tagnak mondta; most hozza. A próbák: `bekapcsolodasProba.js` +3
+  (a tanúsítás útja — a mag és a `tagE` is; a fedés és a „többet kér”; a hazug mezők), `parancssorProba.js` +1 (profilos szülőből
+  profilos gyermekbe: a tanúsítás átjön); hat rontás, mind bukik. Megnézve: a laptop koinoi közül egy sem kér profilt — a mostaniakat
+  nem érinti. ⚠️ Kimondva: a gyermek LÉTREHOZÓJA a születésével tag, profil-tanúsítás nélkül (mint minden koino létrehozója — a
+  rekurzió alapesete). ⏭️ ①c: a tanúsítás útja a programban és a lapon (a kódból: a `meghivasVegrehajtasa` bármely horgonyra ír —
+  mérendő; a lapon a D122 meghívója a bekapcsolódónál a belépést kihagyja), és az előnézet előre mondja, ha tanúsítás kell.
