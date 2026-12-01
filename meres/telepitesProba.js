@@ -505,6 +505,49 @@ proba('⭐⭐ D132 (④c — KV6 (A)): a GYORS PRÓBÁK a másolatban — a hib�
     return ok;
   });
 
+// ===== ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS-KÁRTYA — gyermek nélkül, ha a mag ugyanaz =====
+//
+// A létrehozza a koinot (a saját programjával); B (A másolata, más felülettel — a mag ugyanaz) programfrissítést tölt fel: a kártya a
+// MOSTANI koinoban, gyermek nélkül; A előnézi és kiírja a kódját (a kártya kódja a képen — a koino-verzió alakjában, a mag nélkül). A
+// MÁS magú (új számítás — csak koino-verzió) nem tölthet fel. (Az „ugyanaz a program” csak gyermek koinoban mérhető: egy független
+// koino születése a programot nem nevezi meg, csak a magot.) Rontás: a kép a kártyára nem teszi rá a kódot → A nem találja → bukik; a
+// mag-ellenőrzés kiesik → a más magú is feltölt → bukik.
+proba('⭐⭐ D132 (④d — KV7 (A)): a PROGRAMFRISSÍTÉS — a csak felületében más program kártyán, gyermek nélkül; a más magú nem tölthet fel; A a kártyáról kiírja',
+  async () => {
+    const otthon = await ujMappa('koino-friss-');
+    const A = join(otthon, 'koino');
+    const B = join(otthon, 'koino-b');
+    const C = join(otthon, 'koino-c');
+    const adat = join(otthon, 'koino-adat');
+    await programMasolata(A);
+    await cp(A, B, { recursive: true });
+    await cp(A, C, { recursive: true });
+    await writeFile(join(B, 'felulet', 'css', 'frissites.css'), '/* felulet/css/frissites.css — a B program felülete */\n');
+    // C: a mag egy fájlja más (egy megjegyzés — a mag a bájtokat köti)
+    const magFajl = join(C, 'js', 'allapot', 'koinoLanc.js');
+    await writeFile(magFajl, (await readFile(magFajl, 'utf8')) + '\n// a C program magja más\n');
+    await parancs(A, adat, ['koino', 'Frissítés-próba']);
+    const masMag = await parancs(C, adat, ['programfrissites', 'Más mag']);
+    const b = await parancs(B, adat, ['programfrissites', 'A B felülete', 'nagyobb betűk', 'pont=10']);
+    const kartya = (b.match(/kártyán: „A B felülete” \(([A-Za-z0-9_-]{8})/) ?? [])[1] ?? null;
+    const elonezet = kartya ? await parancs(A, adat, ['telepit', kartya]) : '';
+    const kiir = kartya ? await parancs(A, adat, ['telepit', kartya, 'kiir']) : '';
+    const bNev = (await kodCsomagKeszitese(B)).hivatkozas.lenyomat;
+    const ujNev = await kodCsomagKeszitese(join(otthon, 'koino-uj')).then((c) => c.hivatkozas.lenyomat, () => null);
+    const gyermekek = (await readFile(join(adat, 'becenevek.json'), 'utf8').catch(() => '{}'));
+    const jo = {
+      masMag: /magja más/.test(masMag) && !/kártyán/.test(masMag),
+      feltolt: !!kartya && /gyermek nem születik/.test(b),
+      elonezet: /TELEPÍTÉS A KÁRTYÁRÓL/.test(elonezet) && /A B felülete/.test(elonezet),
+      kiir: /kártya kódja kiírva/.test(kiir) && ujNev === bNev,
+      gyermekNelkul: Object.keys(JSON.parse(gyermekek)).length === 1
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, masMag: masMag.slice(-200), b: b.slice(0, 300),
+      elonezet: elonezet.slice(0, 300), kiir: kiir.slice(-300), gyermekek }) + ')\n');
+    return ok;
+  });
+
 // ===== ⭐⭐ A TELEFON CSERÉJE (`termux/csere.sh`) — ahol van `sh` (Windowson a Git Bash-sel) =====
 //
 // Egy pici próba-program (a `felulet` parancsa egy porton figyel, és kiírja a lap címét — amit a valódi `termux/indit.sh` vár), és a

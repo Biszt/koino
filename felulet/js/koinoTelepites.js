@@ -77,6 +77,26 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
   let kiprobalasMegerosites = false;   // ⭐ D132 (④c): a kipróbálás megerősítése
   let probaKell = null;                // ⭐ D132 (④c): a gyors próbák jelölője (null: az alap — a mag változásakor be)
   let probaFigyelo = null;             // a futó gyors próbák figyelése
+  let frissitesUrlap = false;          // ⭐ D132 (④d): a programfrissítés űrlapja nyitva
+
+  // ⭐⭐ D132 (④d — KV7 (A)): „📦 PROGRAMFRISSÍTÉS” — ha a futó program magja a koinoéval egyezik, de a program más
+  const frissitesHtml = (v) => {
+    if (!v || v.magEgyezik !== true || v.egyezik !== false) return '';
+    let h = '<h3 class="koino-telepites__alcim">📦 Programfrissítés</h3><p class="koino-telepites__leiras">A futó program más, mint a '
+      + 'koino születésének programja, de a számítás magja ugyanaz: megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról '
+      + 'telepítik, és a koinoban maradnak.</p>';
+    if (!frissitesUrlap) {
+      return h + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="frissites-urlap">'
+        + '📦 Programfrissítés…</button></div>';
+    }
+    return h + '<label class="koino-csatlakozas__mezo">A címe<input type="text" name="frissitesCim" maxlength="200" autocomplete="off" '
+      + 'placeholder="pl. Nagyobb betűk a telefonon"></label>'
+      + '<label class="koino-csatlakozas__mezo">Leírás (nem kötelező)<input type="text" name="frissitesLeiras" maxlength="1000" autocomplete="off"></label>'
+      + '<label class="koino-csatlakozas__mezo">Tudatpont rá<input type="number" name="frissitesPont" min="1" value="100"></label>'
+      + '<p class="koino-telepites__figyelem">A kártya aláírt esemény — a teljes program kódjával; a pontod rajta marad (átrendezhető).</p>'
+      + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="frissites-megse">Mégse</button>'
+      + '<button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" data-muvelet="frissites">📦 Feltöltöm</button></div>';
+  };
 
   // ⭐⭐ D132 (④c): a gyors próbák állása ennél a változatnál
   const probaHtml = (p) => {
@@ -175,7 +195,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     if (!kartya) {
       tartalom.innerHTML = programHtml(el) + probaFut + (hely.lehet ? '' : '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: '
         + html(hely.ok) + '</p>') + (vissza || '<p class="koino-telepites__megjegyzes">Előző program nincs: a visszaút az első csere '
-        + 'után lesz. Telepíteni egy koino-verzió kártya „🧬 Kód” fülén lehet.</p>') + fejlesztesHtml(el.fejlesztes);
+        + 'után lesz. Telepíteni egy koino-verzió kártya „🧬 Kód” fülén lehet.</p>') + frissitesHtml(el.verzio) + fejlesztesHtml(el.fejlesztes);
       return;
     }
     const k = el.kartya;
@@ -257,6 +277,28 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     // ⭐⭐ D132 (④a): a fejlesztési másolat (a meglévőt csak megerősítéssel írja felül — ④ (A))
     if (muvelet === 'masolat-megerosites') { ujMasolat = true; rajzol(); return; }
     if (muvelet === 'masolat-megse') { ujMasolat = false; rajzol(); return; }
+    // ⭐⭐ D132 (④d): a programfrissítés feltöltése
+    if (muvelet === 'frissites-urlap') { frissitesUrlap = true; rajzol(); return; }
+    if (muvelet === 'frissites-megse') { frissitesUrlap = false; rajzol(); return; }
+    if (muvelet === 'frissites') {
+      const cim = tartalom.querySelector('input[name="frissitesCim"]')?.value.trim() ?? '';
+      const leiras = tartalom.querySelector('input[name="frissitesLeiras"]')?.value.trim() || null;
+      const pont = Number.parseInt(tartalom.querySelector('input[name="frissitesPont"]')?.value ?? '', 10);
+      if (!cim) { modal.hibaBeallitasa('A programfrissítés címe kötelező.'); return; }
+      gomb.disabled = true;
+      gomb.textContent = 'Feltöltöm…';
+      try {
+        await apiPost('programfrissites', { cim, leiras, pont: Number.isSafeInteger(pont) ? pont : 100 });
+        frissitesUrlap = false;
+        tartalom.insertAdjacentHTML('afterbegin', '<p class="koino-kod__egyezik">✓ A programfrissítés kártyán — a pakliban látod („📦 '
+          + 'programfrissítés”); a többiek a „🧬 Kód” fülről telepítik.</p>');
+      } catch (hiba) {
+        modal.hibaBeallitasa(hiba.message ?? 'A programfrissítés nem készült el.');
+        gomb.disabled = false;
+        gomb.textContent = '📦 Feltöltöm';
+      }
+      return;
+    }
     // ⭐⭐ D132 (④c): a kipróbálás — előbb (ha a jelölő be van kapcsolva) a gyors próbák, aztán a megerősítés, aztán a csere
     if (muvelet === 'kiprobal-megse') { kiprobalasMegerosites = false; rajzol(); return; }
     if (muvelet === 'kiprobal') { await csere('program/kiprobal', { mindenkepp: el?.fejlesztes?.proba?.allapot === 'bukott' }); return; }

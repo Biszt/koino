@@ -6955,6 +6955,13 @@ sávján (`/api/ujkoino`): név, leírás, a névből javasolt becenév, a profi
 4. **A programfrissítés-kártya pontja:** mint a koino-verzió kártyáé — a feltöltő pontot tesz rá, és bárki telepíthet róla.
 Az építés: ④a a másolat · ④b a gyors csoport · ④c a kipróbálás (az eredeti megmarad) · ④d a programfrissítés-kártya (KV7).
 
+✅ **④ — megépítve (2026-12-01):** ④a `telepit masolat [uj]` és a lap „🛠 A saját változatod” (a meglévőt csak megerősítéssel írja
+felül; a mondat az AI-nak) · ④b `node meres/mind.js gyors` (20 próbafájl, 457 próba, 24 mp) · ④c `telepit proba`, `telepit kiprobal
+[igen] [mindenkepp] [proba=be|ki]` és a lap „▶ Kipróbálás” (a gyors próbák a másolatban; a változat a jelölővel; a két csere-szkript:
+az eredeti a `-regi`-ben marad, a próba a `-probalt`-ba, a visszaút az eredetire; ⛔ a `.git` a telefonon a legújabb nem-próba
+programmal megy — különben a git-index csapdája újra) · ④d `programfrissites` és a lap „📦 Programfrissítés…” (gyermek nélkül, csak
+azonos maggal; a mag nem változott — a kártya kódját a program teszi a képre). A próbák: `telepitesProba.js` +6; tizenegy rontás.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

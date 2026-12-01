@@ -46,6 +46,7 @@
 import { koinoEsemenyei, koinoBemenete } from '../tar/esemenyTar.js';
 // ⭐⭐ D118 (③): a koino képe két rétegben (a múlt az ős szabályaival, a jelen a koinoéval).
 import { koinoKepe } from './ketReteg.js';
+import { programFrissitesekRaTetele } from './programFrissites.js';   // ⭐ D132 (④d — KV7): a programfrissítés-kártyák kódja
 import { szetosztottPontok } from './allapotSzamitas.js';
 import { TUDATPONT_KERET } from './szabalyok.js';
 import { ALAP_KUSZOBOK, sajatSzavazat } from './javaslatSzamitas.js';
@@ -2006,6 +2007,8 @@ async function kepetKerni(nezet, koino, horgony, most, esemenyek, csakAtmeneti =
   const osszegzesek = typeof nezet.osszegzesek === 'function' ? await nezet.osszegzesek() : new Map();
   const { allapot: kep, javaslatok } = await koinoKepe(bemenet, { koino, most, osszegzesek, csakAtmeneti,
     ...(tartottak ? { nemTartott: (az) => !tartottak.has(az) } : {}) });
+  // ⭐⭐ D132 (④d — KV7): a programfrissítés-kártyákra a kódjuk (a koino-verzió alakjában — a mag nem ismeri)
+  programFrissitesekRaTetele(kep, bemenet);
 
   // ⭐ A javaslatok is kártyák (5.5) — a képpel együtt tartjuk, hogy ne kelljen kétszer
   // kiszámolni őket.

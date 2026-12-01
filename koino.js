@@ -195,6 +195,7 @@ import {
 import { sajatKodCsomag, kodCsomagTarolasa, kodJegyzekOlvasasa, sajatMag, magJegyzeke, kodCsomagKeszitese } from './js/tar/kodCsomag.js';
 // ⭐⭐ D125: a telepítés a kártyáról — a kiírás, a csere helye, az előnézet rétegei
 import { kodKiirasa, telepitesHelye, valtozasRetegei } from './js/tar/programTelepites.js';
+import { programFrissitesekRaTetele } from './js/allapot/programFrissites.js';   // ⭐ D132 (④d — KV7)
 import { szabalyokAlakiHibaja, ALAP_SZABALYOK, koinoSzabalyai, teljesSzabalyok, kezikonyvesE } from './js/esemeny/koinoSzabalyok.js';
 // ⭐⭐ D129: a kézikönyv — a nevek (a mag része) és az alap-tartalom (NEM a mag része: a szövegek a programé)
 import { rendszerNevE, rendszerAzonosito, esemenyRendszerNevei, KOINON } from './js/esemeny/rendszerEntitas.js';
@@ -273,7 +274,7 @@ import {
   regiobaEsik, bejegyzesHelye, osztodasMelysege, KERESO_FIOK_CEL, keresoRegioKulcsa, cimIllik
 } from './js/csere/keresoReteg.js';
 import {
-  koinoLetrehozasa, koinomSzabalyai, bekapcsolodas, gondolatLetrehozasa, kategoriaLetrehozasa, gondolatTipusLetrehozasa, tudatpontRendezese, ertekJavaslat,
+  koinoLetrehozasa, koinomSzabalyai, bekapcsolodas, programFrissitesLetrehozasa, gondolatLetrehozasa, kategoriaLetrehozasa, gondolatTipusLetrehozasa, tudatpontRendezese, ertekJavaslat,
   javaslatLetrehozasa, szavazas, allasfoglalas, TUDATPONT_KERET,
   // ⭐ A SZAKASZ 4 HÉT MŰVELETE (2026-09-12) — eddig egyik sem volt elérhető kézzel.
   belepes, meghivas, felhatalmazas, tanusitas, bemutatkozas, lattam, felhatalmazasVisszavonasa,
@@ -1723,6 +1724,35 @@ async function koinoVerzioKeszitese(szuloErv, { nev, leiras = null, profil = [],
 }
 
 /**
+ * ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — a FUTÓ program kódja egy kártyára a MOSTANI koinoban, gyermek nélkül: a többiek a
+ * kártyáról telepítenek (D125), és a koinoban maradnak. ⛔ Csak ha a futó program MAGJA ugyanaz, mint a koinoé (más magú kód új
+ * számítás — az csak koino-verzió lehet). A kód-csomag a fájl-tárba, a kártya, és a pont rá (④ (A): mint a koino-verzió kártyánál —
+ * D14; a szabad pontot előre nézzük: a kártya aláírt esemény). A parancs (`programfrissites`) és a lap ugyanezt hívja.
+ * @param {{cim: string, leiras?: string|null, pont?: number}} b
+ */
+async function programFrissitesFeltoltese({ cim, leiras = null, pont = KEZDO_PONT }) {
+  if (typeof cim !== 'string' || !cim.trim()) throw new Error('Mi legyen a programfrissítés címe?');
+  if (!Number.isSafeInteger(pont) || pont < 1) throw new Error('A programfrissítéshez tudatpontot kell rendelned (D14) — legalább 1-et.');
+  const v = await programVerzioja();
+  if (v.mag.koinoe === null) {
+    throw new Error('Ennek a koinonak a születése nem nevez meg magot — a programfrissítés nem ellenőrizhető (koino-verzióval megy).');
+  }
+  if (v.mag.egyezik !== true) {
+    throw new Error('A futó program magja más, mint ennek a koinonak — ez új számítás: megosztani csak új koino-verzióként lehet'
+      + ' (🧬 Új koino-verzió).');
+  }
+  if (v.egyezik === true) throw new Error('A futó program ugyanaz, mint a koino születésének programja — nincs mit megosztani.');
+  const szabad = await szabadTudatpontjaim(kornyezet);
+  if (pont > szabad) throw new Error('A programfrissítéshez ' + pont + ' tudatpontot rendelnél, de csak ' + szabad + ' szabad (pont=<kevesebb>).');
+  const csomag = await sajatKodCsomag(PROGRAM_GYOKER);
+  const kod = await kodCsomagTarolasa(csomag, fajlBlobTarolo(KOINO));
+  const kodBajt = csomag.jegyzekBajtok.length + csomag.jegyzek.fajlok.reduce((s, f) => s + f[2], 0);
+  const kartya = await programFrissitesLetrehozasa(kornyezet, { cim, leiras, kod, kodBajt });
+  await tudatpontRendezese(kornyezet, kartya.azonosito, pont, 'aktiv');
+  return { kartya, kod, kodFajlok: csomag.jegyzek.fajlok.length, kodBajt, pont };
+}
+
+/**
  * ⭐⭐ D119 (Csaba: „(A) Nem költözik”): a KOINO-VERZIÓ KÁRTYÁK a megadott entitások közül — a rájuk tett pont a szülő ügye,
  * nem bekapcsolódik: a gyermek születése (a létrehozóé) és a bekapcsolódás magától elhagyja őket (KZ3 (A) alakjában, aláírva — a
  * számítás így mindenhol ugyanazt a listát olvassa; a kártya létrehozó eseményét nem minden készülék ismeri).
@@ -1856,6 +1886,10 @@ async function telepitesElonezete(kartyaAz) {
     mag: { kartyae: kartyaMag?.hivatkozas ?? null, sajat: sajatMagja.hivatkozas,
       egyezik: kartyaMag ? kartyaMag.hivatkozas.lenyomat === sajatMagja.hivatkozas.lenyomat : null },
     retegek, koinok, mas: koinok.filter((x) => x.egyezik === false),
+    // ⭐⭐ D132 (④d — KV7 (A)): egy programfrissítés-kártya kódjának magja a koinoéval egyezzen — különben nem telepíthető (az új
+    // számítás csak koino-verzió lehet)
+    frissites: !!e.koinoVerzio?.frissites,
+    frissitesMasMag: !!e.koinoVerzio?.frissites && !!kartyaMag && (await programVerzioja()).mag.koinoe?.lenyomat !== kartyaMag.hivatkozas.lenyomat,
     hely: { lehet: hely.lehet, ok: hely.ok, platform: hely.platform, uj: hely.uj, regi: hely.regi, gitVele: hely.gitVele }, regiVan,
     figyelmeztetes: 'A kód a kulcsaiddal fog futni. A lenyomat azt bizonyítja, hogy ez az a kód, amit a kártya megnevez — azt nem, '
       + 'hogy jó: a változott fájlokat a „Kód” fülön olvashatod.'
@@ -4048,6 +4082,8 @@ async function kepetKeszit(napokMulva = 0, melyikTar = tar, melyikKoino = KOINO)
   // jelen a koinoéval, a súly csak a bekapcsolódóké). A `pakli.js` ugyanezt hívja — így a parancssor és a lap ugyanazt mondja.
   const { allapot, javaslatok } = await koinoKepe(esemenyek, { koino: melyikKoino, most: Date.now() + napokMulva * NAP,
     osszegzesek, csakAtmeneti, ...(vallalt ? { nemTartott: (az) => !vallalt.has(az) } : {}) });
+  // ⭐⭐ D132 (④d — KV7): a programfrissítés-kártyákra a kódjuk (a koino-verzió alakjában — a mag nem ismeri)
+  programFrissitesekRaTetele(allapot, esemenyek);
 
   return { esemenyek, allapot, javaslatok };
 }
@@ -8938,7 +8974,7 @@ return {
   kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
   keresesFuggoAllasa, keresesMegjegyzes, keresoRegioim, keresoTar, keresoTarTomoritese, keretFajl, kesobbHivando,
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
-  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese,
+  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
   koinoVerzioKiirasa, bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, kopogtatoTemaBuffer, kornyezet, kornyezetSzam, kotesFeljegyzese,
   kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, koinonEllenorzesKuszobei, meghivottProfilja, ora,
   orjaratErtesitesei, postafiokFrissitese, postafiokMegjegyzes, postafiokModositasa, programVerzioja, rajKorCeljaim,
@@ -8982,7 +9018,7 @@ const {
   kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
   keresesFuggoAllasa, keresesMegjegyzes, keresoRegioim, keresoTar, keresoTarTomoritese, keretFajl, kesobbHivando,
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
-  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese,
+  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
   koinoVerzioKiirasa, bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, kopogtatoTemaBuffer, kornyezet, kornyezetSzam, kotesFeljegyzese,
   kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, koinonEllenorzesKuszobei, meghivottProfilja, ora,
   orjaratErtesitesei, postafiokFrissitese, postafiokMegjegyzes, postafiokModositasa, programVerzioja, rajKorCeljaim,
@@ -10687,6 +10723,22 @@ try {
       break;
     }
 
+    // ===== ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — a futó program kódja egy kártyára, gyermek nélkül (ha a mag ugyanaz) =====
+    //   programfrissites "<cím>" [leírás] [pont=N]
+    case 'programfrissites': {
+      const cim = ervek[0];
+      if (!cim) throw new Error('Mi legyen a címe? node koino.js programfrissites "<cím>" [leírás] [pont=N]');
+      const pontErv = ervek.find((x) => x.startsWith('pont='));
+      const leiras = ervek.slice(1).filter((x) => !x.startsWith('pont=')).join(' ').trim() || null;
+      const p = await programFrissitesFeltoltese({ cim, leiras, pont: pontErv ? Number(pontErv.slice(5)) : KEZDO_PONT });
+      kiir(SZIN.jo + '✓ A programfrissítés kártyán: „' + cim + '” (' + rovidAzonosito(p.kartya.azonosito) + ')' + SZIN.vege
+        + ' — a kód: ' + rovidAzonosito(p.kod.lenyomat) + ', ' + p.kodFajlok + ' fájl, ' + (p.kodBajt / 1024).toFixed(1) + ' KB · '
+        + p.pont + ' pont rajta');
+      kiir(SZIN.halvany + '  A többiek a kártyáról telepítenek (telepit <kártya>), és ebben a koinoban maradnak — gyermek nem születik.'
+        + SZIN.vege);
+      break;
+    }
+
     // ===== ⭐⭐ D126 (D123 PR4): A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI — a kézi út (a lap ugyanezt hívja: `/api/nezet…`) =====
     //   nezet                                         — a koino nézet-kártyái (a pont, a kód, az állás: be / ki / a kódja változott)
     //   nezet uj <fájl> "<cím>" [pont=N] [leiras=…]   — egy HTML-fájl feltöltése nézet-kártyaként (a pont rá — D14)
@@ -10847,6 +10899,11 @@ try {
       telepitesElonezetKiirasa(el);
       if (ervek[1] === 'kiir' || ervek[1] === 'igen') {
         if (el.ugyanaz) { kiir(SZIN.jo + '✓ Ez a program már fut ezen a készüléken — nincs mit telepíteni.' + SZIN.vege); break; }
+        // ⭐⭐ D132 (④d — KV7 (A)): egy programfrissítés más maggal nem települ (az új számítás csak koino-verzió lehet)
+        if (el.frissitesMasMag) {
+          throw new Error('Ez a programfrissítés-kártya MÁS magú kódot hoz, mint ennek a koinonak a magja — nem telepítem (az új'
+            + ' számítás csak koino-verzióként osztható meg).');
+        }
         const k = await kartyaKodjanakKiirasa(kartya);
         kiir(SZIN.jo + '✓ A kártya kódja kiírva: ' + k.hova + ' (' + k.fajl + ' fájl, ' + (k.bajt / 1024).toFixed(1)
           + ' KB — mind a lenyomata szerint, és a mappa a kártya kódját nevezi meg)' + SZIN.vege);
@@ -13687,7 +13744,7 @@ try {
         const {
           tar, kornyezet, atmeneti, bemondasok, csereAllapota, dontesAzonositoja, fejlecTudas, felderitesJegyzekIrasa,
           felderitesJegyzekOlvasasa, felderitesKor, fuggoKerelmekAllasa, halozatiKereses, hozzarendelesMegjegyzes, reszletekMegjegyzes, kezikonyvMegjegyzes, kepetKeszit,
-          keresesFuggoAllasa, keresesMegjegyzes, kiszolgalasBeallitas, koinoVerzioElonezete, koinoVerzioKeszitese,
+          keresesFuggoAllasa, keresesMegjegyzes, kiszolgalasBeallitas, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
           bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, lapHianyzoinakElkerese, laposMegjegyzes, postafiokFrissitese,
           postafiokMegjegyzes, postafiokModositasa, programVerzioja, sikidomMegjegyzes, strukturaMegjegyzes, torzsElemKerese,
           torzsKerhetoi, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, tagsagAllapotom, profilomAllapota,
@@ -13836,6 +13893,11 @@ try {
               const kartya = typeof test?.kartya === 'string' ? test.kartya : '';
               const el = await telepitesElonezete(kartya);
               if (el.ugyanaz) return { allapot: 400, adat: { hiba: 'Ezen a készüléken már ez a program fut.' } };
+              // ⭐⭐ D132 (④d — KV7 (A)): egy programfrissítés más maggal nem települ
+              if (el.frissitesMasMag) {
+                return { allapot: 400, adat: { hiba: 'Ez a programfrissítés-kártya más magú kódot hoz, mint ennek a koinonak a magja — nem'
+                  + ' telepítem (az új számítás csak koino-verzióként osztható meg).' } };
+              }
               if (!el.hely.lehet) return { allapot: 400, adat: { hiba: 'A csere ezen a készüléken nem megy: ' + el.hely.ok } };
               if (!el.teljes) {
                 return { allapot: 400, adat: { hiba: 'A kártya kódjából még nincs meg minden fájl (' + el.megvan + '/' + (el.osszes ?? '?')
@@ -13853,6 +13915,16 @@ try {
           if (utvonal === '/api/program/masolat') {
             try {
               return { adat: { success: true, ...(await fejlesztesiMasolatKeszitese({ uj: test?.uj === true })) } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
+          // ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — ugyanaz, mint a `programfrissites` parancsé (csak azonos maggal)
+          if (utvonal === '/api/programfrissites') {
+            try {
+              const p = await programFrissitesFeltoltese({ cim: test?.cim, leiras: typeof test?.leiras === 'string' && test.leiras.trim()
+                ? test.leiras.trim() : null, pont: Number.isSafeInteger(test?.pont) ? test.pont : KEZDO_PONT });
+              return { adat: { success: true, kartya: p.kartya.azonosito, kod: p.kod, kodFajlok: p.kodFajlok, pont: p.pont } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }
@@ -14672,7 +14744,9 @@ try {
             return { adat: { sajat: a.sajat, mag: a.mag, hely: { lehet: a.hely.lehet, ok: a.hely.ok, platform: a.hely.platform,
               mappa: a.hely.mappa, regi: a.hely.regi }, ...kozos,
               // ⭐⭐ D132 (④a, ④c — KV6 (A)): a fejlesztési másolat állása, a kipróbálás előnézete és a gyors próbák („🛠 A saját változatod”)
-              fejlesztes: await kiprobalasElonezete() } };
+              fejlesztes: await kiprobalasElonezete(),
+              // ⭐⭐ D132 (④d — KV7 (A)): a futó program a koinoéhoz képest — ha csak a mag ugyanaz, a program más: programfrissítés lehet
+              verzio: await programVerzioja().then((v) => ({ szint: v.szint, magEgyezik: v.mag.egyezik, egyezik: v.egyezik }), () => null) } };
           } catch (hiba) {
             return { allapot: 400, adat: { hiba: hiba.message } };
           }

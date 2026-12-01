@@ -315,3 +315,16 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
     mag-fájllal a kipróbálás nem cserél); hat rontás, mind bukik. ⛔ Két lelet a próbákból (javítva): a hívó próbaszűrője
     (`KOINO_PROBA`) a másolat gyors próbáira öröklődött (0 próba); és a `mind.js` fájlonkénti összesítő sorai közül az elsőt olvasta, nem
     a végsőt.
+  - **④d — a programfrissítés-kártya (KV7 (A)), MAG-VÁLTOZÁS NÉLKÜL:** egy legfelső szintű gondolat a saját típusával
+    (`tipus: 'ProgramFrissites'` — a koino-verzió és a nézet-kártya mintájára, `muveletek.js` `programFrissitesLetrehozasa`), a futó
+    program kód-csomagjának hivatkozásával; a feltöltés (`programFrissitesFeltoltese`) csak ha a futó program MAGJA a koinoéval egyezik
+    (más magú kód új számítás — az csak koino-verzió lehet), a pont rá (④ (A): mint a koino-verzió kártyánál). ⭐ **A mag nem ismeri a
+    kódot:** a program a kép kiszámolása UTÁN (a két helyen — `kepetKeszit`, `pakli.js`) a kártyára a koino-verzió ALAKJÁBAN teszi rá
+    (`js/allapot/programFrissites.js`: `koinoVerzio: { gyermek: null, kod, frissites: true }`) — így a kód elkérése, a lap „🧬 Kód” füle
+    és a telepítés (D125) változatlanul megy; ami gyermeket vár, a `gyermek`-et nézi. A telepítés előnézete kimondja, ha egy
+    programfrissítés-kártya más magú kódot hozna (`frissitesMasMag`), és akkor a parancs és a lap nem telepít. A parancs:
+    `programfrissites "<cím>" [leírás] [pont=N]`; a lap: „📦 Programfrissítés…” a „🧬 A program ezen a készüléken” ablakban (ha a mag
+    ugyanaz, a program más), a kártyán „📦 programfrissítés” jel. ⚠️ Kimondva: egy FÜGGETLEN koino születése a programot nem nevezi meg
+    (csak a magot) — ott az „ugyanazt töltöd fel” nem ellenőrizhető (ártalmatlan); gyermek koinoban igen. A próba: `telepitesProba.js`
+    +1 (B felülete más → kártyán, gyermek nélkül; C magja más → nem tölthet fel; A a kártyáról kiírja); két rontás, mind bukik. ⛔ Lelet:
+    a feltöltő függvény a példányé — a fő példány és a felület kezelőjének kibontásába is fel kell venni.

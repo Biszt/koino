@@ -53,8 +53,12 @@ GondolatKartya.prototype._fejlecFeltoltese = function (cimSav, masodikSor, ...to
   if (this.entitas?.koinoVerzio && masodikSor) {
     const jel = document.createElement('span');
     jel.className = 'koino-verzio-jel';
-    jel.textContent = '🧬 koino-verzió';
-    jel.title = 'Egy gyermek-koino születése és a programja — a „Kód” fülön a teljes kód ellenőrizhető.';
+    // ⭐⭐ D132 (④d — KV7 (A)): a programfrissítés-kártya ugyanígy hordozza a kódot — gyermek nélkül
+    const frissites = !!this.entitas.koinoVerzio.frissites;
+    jel.textContent = frissites ? '📦 programfrissítés' : '🧬 koino-verzió';
+    jel.title = frissites
+      ? 'Egy program frissítése (a számítás magja ugyanaz) — a „Kód” fülön a teljes kód ellenőrizhető; telepítés után a koinoban maradsz.'
+      : 'Egy gyermek-koino születése és a programja — a „Kód” fülön a teljes kód ellenőrizhető.';
     masodikSor.insertBefore(jel, masodikSor.firstChild);
   }
   return ertek;
@@ -84,7 +88,7 @@ GondolatKartya.prototype._bodyFeltoltese = function (body, ...tobbi) {
   if (!fulek.length) {
     const ures = document.createElement('p');
     ures.className = 'koino-kod__leiras';
-    ures.textContent = 'Ehhez a koino-verzióhoz nem írtak leírást.';
+    ures.textContent = kv.frissites ? 'Ehhez a programfrissítéshez nem írtak leírást.' : 'Ehhez a koino-verzióhoz nem írtak leírást.';
     fulek.push({ id: 'gondolat', felirat: 'Leírás', tartalomElem: ures });
   }
   const kod = document.createElement('div');

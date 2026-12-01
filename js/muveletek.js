@@ -30,6 +30,7 @@ import { alapokAlapja } from './allapot/tagsag.js';
 import { kizarasKeszitese } from './kulcs/keszulek.js';   // ⭐⭐ D128 (①d): a kizárás-tanúsítvány
 // ⭐ D80: az ellentmondás bizonyítéka — a bejelentés előtt magunk is ellenőrizzük.
 import { ellentmondasEllenorzese } from './allapot/ellentmondas.js';
+import { PROGRAM_FRISSITES } from './allapot/programFrissites.js';   // ⭐ D132 (④d — KV7)
 import { esemenyLetrehozasa, esemenyKoinoja, azonositoAlaku, KOINO_VERZIO, lancKulcsa, PONT_TIPUSOK, HELYREALLITAS_FAZISOK }
   from './esemeny/esemeny.js';
 import { helyreallitasJavaslatAlakiHibaja, helyreallitasJele, helyreallitasBejegyzese } from './kulcs/azonossag.js';
@@ -695,6 +696,29 @@ export async function koinoVerzioLetrehozasa(kornyezet, { szuletes, leiras, kodB
     kod: { ...szuletes.adat.program }
   };
   // ⭐ D26: a tárolási vállalás mértéke — a koino-verzió törzse a kód is.
+  entitas.meret = kanonikusBajtok(entitas).length + (entitas.szoveg?.bajt ?? 0) + kodBajt;
+  return esemenytTeszek(kornyezet, 'GondolatLetrehozas', entitas);
+}
+
+/**
+ * ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS-KÁRTYA — egy program terjesztése GYERMEK NÉLKÜL, ha a számítás magja ugyanaz. Egy
+ * legfelső szintű entitás (`GondolatLetrehozas`, `tipus: 'ProgramFrissites'` — a koino-verzió kártya mintájára): a címe, a szövege a
+ * leírása (külön darab — D72), és a kód-csomag hivatkozása (`kod`). ⭐ A mag nem változik (a kép a típust megőrzi; a kódot a program
+ * teszi rá — `allapot/programFrissites.js`). ⚠️ A pontot a hívó rendeli hozzá (D14 — ④ (A): mint a koino-verzió kártyánál).
+ * @param {Object} kornyezet
+ * @param {{cim: string, leiras?: string|null, kod: {lenyomat: string, bajt: number}, kodBajt?: number}} adatok
+ */
+export async function programFrissitesLetrehozasa(kornyezet, { cim, leiras = null, kod, kodBajt = 0 }) {
+  if (typeof cim !== 'string' || !cim.trim()) throw new Error('Mi legyen a programfrissítés címe?');
+  if (!kod || typeof kod.lenyomat !== 'string') throw new Error('A programfrissítés a kód-csomag hivatkozását hozza.');
+  const entitas = {
+    tipus: PROGRAM_FRISSITES,
+    cim: cim.trim(),
+    szoveg: await szovegDarabbaTetele(kornyezet, leiras || null),
+    szulo: null,
+    kod: { ...kod }
+  };
+  // ⭐ D26: a tárolási vállalás mértéke — a kártya törzse a kód is.
   entitas.meret = kanonikusBajtok(entitas).length + (entitas.szoveg?.bajt ?? 0) + kodBajt;
   return esemenytTeszek(kornyezet, 'GondolatLetrehozas', entitas);
 }
