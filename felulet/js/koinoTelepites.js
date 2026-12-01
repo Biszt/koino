@@ -74,6 +74,18 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
   let folyamat = null;    // null | 'kuld' | 'leallt' | 'ujraindult' | 'nem-indult' | 'nem-allt-le'
   let csereMondat = '';
   let ujMasolat = false;  // ⭐ D132 (④ (A)): a meglévő fejlesztési másolat felülírásának megerősítése
+  let kiprobalasMegerosites = false;   // ⭐ D132 (④c): a kipróbálás megerősítése
+  let probaKell = null;                // ⭐ D132 (④c): a gyors próbák jelölője (null: az alap — a mag változásakor be)
+  let probaFigyelo = null;             // a futó gyors próbák figyelése
+
+  // ⭐⭐ D132 (④c): a gyors próbák állása ennél a változatnál
+  const probaHtml = (p) => {
+    if (!p) return '';
+    if (p.allapot === 'fut') return '<p class="koino-telepites__allas">⏳ A gyors próbák futnak a másolatban…</p>';
+    if (p.allapot === 'zold') return '<p class="koino-kod__egyezik">✓ A gyors próbák: ' + p.sikeres + '/' + p.osszes + ' zöld.</p>';
+    return '<p class="koino-kod__mas">⚠ A gyors próbák: ' + p.sikeres + '/' + p.osszes + ' zöld — a bukottak:</p><ul class="koino-telepites__fajlok">'
+      + (p.bukottak ?? []).map((b) => '<li>' + html(b) + '</li>').join('') + '</ul>';
+  };
 
   // ⭐⭐ D132 (④a — KV6 (A)): „🛠 A SAJÁT VÁLTOZATOD” — a fejlesztési másolat (és — ④c — a kipróbálás)
   const fejlesztesHtml = (f) => {
@@ -93,6 +105,35 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
         + '</button><button type="button" class="koino-telepites__gomb" data-muvelet="masolat-uj">Igen, új másolat</button></div>'
       : '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="masolat-megerosites">'
         + '📋 Új másolat…</button></div>';
+    // ⭐⭐ D132 (④c — KV6 (A) 2. lépése): ▶ a kipróbálás — az előnézet, a gyors próbák, a megerősítés
+    const e = f.elonezet;
+    if (!e) return h;
+    h += '<h4 class="koino-telepites__alcim">▶ Kipróbálás</h4>';
+    if (e.ugyanaz) return h + '<p class="koino-telepites__megjegyzes">A másolat ugyanaz, mint a futó program — még nincs mit kipróbálni.</p>';
+    const magMas = !e.mag.egyezik;
+    h += '<p class="koino-telepites__leiras">Ami változik a futó programhoz képest:</p><ul class="koino-telepites__retegek">'
+      + retegHtml(magMas ? '⚠ A számítás magja (más!)' : 'A számítás magja', e.retegek.mag, magMas)
+      + retegHtml('A felület', e.retegek.felulet) + retegHtml('A többi (a protokoll, a helyi viselkedés)', e.retegek.tobbi) + '</ul>';
+    if (e.mag.hiba) h += '<p class="koino-kod__mas">⚠ A másolat magja nem olvasható: ' + html(e.mag.hiba) + '</p>';
+    else if (magMas) {
+      h += '<p class="koino-telepites__figyelem">⚠ A számítás magja más — ez új számítás: megosztani csak új koino-verzióként lehet '
+        + '(„🧬 Új koino-verzió”), és amíg ez fut, a mostani koinoidban más számítással futnál.</p>';
+    }
+    h += probaHtml(f.proba);
+    const bejelolve = probaKell ?? magMas;
+    h += '<label class="koino-telepites__leiras"><input type="checkbox" data-mezo="proba"' + (bejelolve ? ' checked' : '') + '> Előtte a gyors '
+      + 'próbák (a mag és a lánc — a laptopon fél perc, a telefonon néhány perc)</label>';
+    if (!e.hely.lehet) return h + '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: ' + html(e.hely.ok) + '</p>';
+    if (f.proba?.allapot === 'fut') return h;
+    const bukott = f.proba?.allapot === 'bukott';
+    h += kiprobalasMegerosites
+      ? '<p class="koino-telepites__figyelem">Biztos? A futó program leáll, a változatod indul — az eredeti megmarad (' + html(e.hely.regi)
+        + '), a visszaút oda visz. Ha a változat 30 mp alatt nem felel, a régi kerül vissza. A kód a kulcsaiddal fut.</p>'
+        + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="kiprobal-megse">Mégse</button>'
+        + '<button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" data-muvelet="kiprobal">'
+        + (bukott ? 'Mégis kipróbálom' : 'Igen, kipróbálom') + '</button></div>'
+      : '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
+        + 'data-muvelet="kiprobal-elso">▶ Kipróbálom…</button></div>';
     return h;
   };
 
@@ -120,13 +161,19 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     }
     if (!el) return;
     const hely = el.hely ?? {};
+    // ⭐⭐ D132 (④ (A)): ha a futó program egy kipróbált változat, a visszaút az EREDETIRE visz
+    const futoProba = !!el.fejlesztes?.futoProba;
     const vissza = el.regiVan && hely.lehet
       ? '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="vissza">↩ Vissza az '
-        + 'előző programra</button></div><p class="koino-telepites__megjegyzes">Az előző program: ' + html(hely.regi) + ' (a következő '
-        + 'cseréig megmarad).</p>'
+        + (futoProba ? 'eredeti' : 'előző') + ' programra</button></div><p class="koino-telepites__megjegyzes">' + (futoProba ? 'Az eredeti' : 'Az előző')
+        + ' program: ' + html(hely.regi) + (futoProba ? ' (a próbák között megmarad).' : ' (a következő cseréig megmarad).') + '</p>'
+      : '';
+    const probaFut = futoProba && !kartya
+      ? '<p class="koino-telepites__figyelem">🧪 Most egy KIPRÓBÁLT változat fut (a fejlesztési másolatból). Ha megosztanád: a fő menü '
+        + '„🧬 Új koino-verzió (gyermek)…” — a kártyára ez a program kerül. Vissza az eredetire: lent.</p>'
       : '';
     if (!kartya) {
-      tartalom.innerHTML = programHtml(el) + (hely.lehet ? '' : '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: '
+      tartalom.innerHTML = programHtml(el) + probaFut + (hely.lehet ? '' : '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: '
         + html(hely.ok) + '</p>') + (vissza || '<p class="koino-telepites__megjegyzes">Előző program nincs: a visszaút az első csere '
         + 'után lesz. Telepíteni egy koino-verzió kártya „🧬 Kód” fülén lehet.</p>') + fejlesztesHtml(el.fejlesztes);
       return;
@@ -210,6 +257,39 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     // ⭐⭐ D132 (④a): a fejlesztési másolat (a meglévőt csak megerősítéssel írja felül — ④ (A))
     if (muvelet === 'masolat-megerosites') { ujMasolat = true; rajzol(); return; }
     if (muvelet === 'masolat-megse') { ujMasolat = false; rajzol(); return; }
+    // ⭐⭐ D132 (④c): a kipróbálás — előbb (ha a jelölő be van kapcsolva) a gyors próbák, aztán a megerősítés, aztán a csere
+    if (muvelet === 'kiprobal-megse') { kiprobalasMegerosites = false; rajzol(); return; }
+    if (muvelet === 'kiprobal') { await csere('program/kiprobal', { mindenkepp: el?.fejlesztes?.proba?.allapot === 'bukott' }); return; }
+    if (muvelet === 'kiprobal-elso') {
+      const jelolo = tartalom.querySelector('input[data-mezo="proba"]');
+      probaKell = jelolo ? jelolo.checked : probaKell;
+      const p = el?.fejlesztes?.proba;
+      if (probaKell && !(p && (p.allapot === 'zold' || p.allapot === 'bukott'))) {
+        try {
+          await apiPost('program/proba', {});
+        } catch (hiba) {
+          modal.hibaBeallitasa(hiba.message ?? 'A gyors próbák nem indultak el.');
+          return;
+        }
+        el = { ...el, fejlesztes: { ...el.fejlesztes, proba: { allapot: 'fut' } } };
+        rajzol();
+        clearInterval(probaFigyelo);
+        probaFigyelo = setInterval(async () => {
+          if (!document.body.contains(tartalom)) { clearInterval(probaFigyelo); return; }
+          let uj = null;
+          try { uj = await apiGet('telepites'); } catch { return; }
+          if (uj?.fejlesztes?.proba?.allapot === 'fut') return;
+          clearInterval(probaFigyelo);
+          el = uj;
+          kiprobalasMegerosites = true;
+          rajzol();
+        }, 2000);
+        return;
+      }
+      kiprobalasMegerosites = true;
+      rajzol();
+      return;
+    }
     if (muvelet === 'masolat' || muvelet === 'masolat-uj') {
       gomb.disabled = true;
       gomb.textContent = 'Másolom…';

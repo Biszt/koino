@@ -72,6 +72,15 @@ function Helycsere([string]$a, [string]$b) {
   Rename-Item -LiteralPath $atmeneti (Split-Path -Leaf $b) -ErrorAction Stop
 }
 
+# ⭐⭐ D132 (④ (A) — Csaba: a „↩ Vissza” több próba után is az EREDETIRE visz): a kipróbált változat (a fejlesztési másolatból —
+# `telepit kiprobal`) a mappájában egy jelölőt hordoz. Ha a HELYÉN lévő program ilyen próba, egy új csere nem a `-regi`-be teszi
+# (ott az eredeti marad), hanem félre, a `-probalt`-ba (a forrása a fejlesztési másolatban megvan); a visszaút egy próbáról a próbát
+# teszi félre, és az eredetit a helyére. (Windowson a git-tárat a csere nem cseréli — `telepitesHelye` —, itt nincs `.git`.)
+$PROBA_JEL = '.koino-proba'
+function ProbaE([string]$mappa) { return (Test-Path -LiteralPath (Join-Path $mappa $PROBA_JEL)) }
+$Felre = $Helye + '-probalt'
+$VisszaProbabol = $false
+
 # A helyén lévő program indítása az indítójával — egy új ablakban (mint az asztali ikon; a próbáknak rejtve).
 function Inditas {
   $indito = Join-Path $Helye 'windows\indit.ps1'
@@ -106,13 +115,30 @@ Naplo ('· a futó koino leállítva (' + $leallitva + ' folyamat)')
 try {
   if ($Vissza) {
     if (-not (Test-Path -LiteralPath $Regi)) { throw ('nincs előző program (' + $Regi + ')') }
-    Helycsere $Helye $Regi
+    if (ProbaE $Helye) {
+      # ⭐ D132 (④ (A)): vissza egy próbáról — a próba félre, az eredeti a helyére
+      $VisszaProbabol = $true
+      if (Test-Path -LiteralPath $Felre) { Remove-Item -LiteralPath $Felre -Recurse -Force -ErrorAction Stop }
+      Rename-Item -LiteralPath $Helye (Split-Path -Leaf $Felre) -ErrorAction Stop
+      try { Rename-Item -LiteralPath $Regi (Split-Path -Leaf $Helye) -ErrorAction Stop }
+      catch { Rename-Item -LiteralPath $Felre (Split-Path -Leaf $Helye) -ErrorAction SilentlyContinue; throw }
+    } else {
+      Helycsere $Helye $Regi
+    }
   } else {
     if (-not (Test-Path -LiteralPath (Join-Path $Uj 'koino.js'))) { throw ('az új program nincs meg (' + $Uj + ')') }
-    if (Test-Path -LiteralPath $Regi) { Remove-Item -LiteralPath $Regi -Recurse -Force -ErrorAction Stop }
-    Rename-Item -LiteralPath $Helye (Split-Path -Leaf $Regi) -ErrorAction Stop
-    try { Rename-Item -LiteralPath $Uj (Split-Path -Leaf $Helye) -ErrorAction Stop }
-    catch { Rename-Item -LiteralPath $Regi (Split-Path -Leaf $Helye) -ErrorAction SilentlyContinue; throw }
+    if (ProbaE $Helye) {
+      # ⭐ D132 (④ (A)): a helyén egy PRÓBA — félre (a -probalt-ba), a -regi-ben az eredeti marad
+      if (Test-Path -LiteralPath $Felre) { Remove-Item -LiteralPath $Felre -Recurse -Force -ErrorAction Stop }
+      Rename-Item -LiteralPath $Helye (Split-Path -Leaf $Felre) -ErrorAction Stop
+      try { Rename-Item -LiteralPath $Uj (Split-Path -Leaf $Helye) -ErrorAction Stop }
+      catch { Rename-Item -LiteralPath $Felre (Split-Path -Leaf $Helye) -ErrorAction SilentlyContinue; throw }
+    } else {
+      if (Test-Path -LiteralPath $Regi) { Remove-Item -LiteralPath $Regi -Recurse -Force -ErrorAction Stop }
+      Rename-Item -LiteralPath $Helye (Split-Path -Leaf $Regi) -ErrorAction Stop
+      try { Rename-Item -LiteralPath $Uj (Split-Path -Leaf $Helye) -ErrorAction Stop }
+      catch { Rename-Item -LiteralPath $Regi (Split-Path -Leaf $Helye) -ErrorAction SilentlyContinue; throw }
+    }
   }
 } catch {
   Eredmeny 'bukott' ('⚠ A csere nem sikerült: ' + $_.Exception.Message + ' — a régi program indul újra')
@@ -124,7 +150,11 @@ Naplo '· a mappák kicserélve'
 # ===== 3. az indítás és a vizsga (TK5) =====
 Inditas
 if (Felel $Varakozas) {
-  if ($Vissza) { Eredmeny 'kesz' ('✓ Visszaálltál az előző programra — a mostani a következő cseréig: ' + $Regi) }
+  if ($VisszaProbabol) {
+    Eredmeny 'kesz' ('✓ Visszaálltál az eredeti programra — a kipróbált változat félretéve: ' + $Felre + ' (a forrása a fejlesztési másolatban)')
+  }
+  elseif ($Vissza) { Eredmeny 'kesz' ('✓ Visszaálltál az előző programra — a mostani a következő cseréig: ' + $Regi) }
+  elseif (ProbaE $Helye) { Eredmeny 'kesz' ('✓ A kipróbált program fut — az eredeti megmaradt: ' + $Regi + ' (↩ Vissza: az eredetire)') }
   else { Eredmeny 'kesz' ('✓ A kártyáról telepített program fut — az előző a következő cseréig: ' + $Regi) }
   exit 0
 }
@@ -133,7 +163,11 @@ if (Felel $Varakozas) {
 Naplo ('⚠ Az új program ' + $Varakozas + ' mp alatt nem felelt — visszateszem a régit')
 FutoKoinoLeallitasa $Helye | Out-Null
 try {
-  if ($Vissza) {
+  if ($VisszaProbabol) {
+    # ⭐ D132 (④ (A)): az eredeti nem indult — a próba vissza a helyére, az eredeti a -regi-be
+    Rename-Item -LiteralPath $Helye (Split-Path -Leaf $Regi) -ErrorAction Stop
+    Rename-Item -LiteralPath $Felre (Split-Path -Leaf $Helye) -ErrorAction Stop
+  } elseif ($Vissza) {
     Helycsere $Helye $Regi
   } else {
     $hibas = $Helye + '-hibas'

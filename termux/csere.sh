@@ -63,6 +63,16 @@ leallitas() {
   return 0
 }
 
+# ⭐⭐ D132 (④ (A) — Csaba: a „↩ Vissza” több próba után is az EREDETIRE visz): a kipróbált változat (a fejlesztési másolatból —
+# `telepit kiprobal`) a mappájában egy jelölőt hordoz. Ha a HELYÉN lévő program ilyen próba, egy új csere nem a `-regi`-be teszi
+# (ott az eredeti marad), hanem félre, a `-probalt`-ba (a forrása a fejlesztési másolatban megvan); a visszaút egy próbáról a próbát
+# teszi félre, és az eredetit a helyére. A `.git` mindig a legújabb NEM-próba programmal megy (a próba nem viszi — különben a futó
+# próba a régi git-index szerint csomagolná a kódját, és az AI új fájljai kimaradnának a kártyáról).
+PROBA_JEL=".koino-proba"
+proba_e() {
+  [ -f "$1/$PROBA_JEL" ]
+}
+
 # A `.git` a helyén lévő programmal megy (ha az egyiknél van, és a másiknál nincs).
 git_atvitele() {
   if [ -d "$1/.git" ] && [ ! -e "$2/.git" ]; then mv "$1/.git" "$2/.git"; fi
@@ -104,21 +114,48 @@ leallitas
 naplo "· a futó koino leállítva"
 
 # ===== 2. a csere =====
+FELRE="$HELYE-probalt"
+VISSZA_PROBABOL=""
 if [ "$MOD" = vissza ]; then
   if [ ! -d "$REGI" ]; then eredmeny bukott "⚠ A csere nem sikerült: nincs előző program ($REGI) — a mostani indul újra"; inditas; exit 1; fi
-  if ! helycsere "$HELYE" "$REGI"; then eredmeny bukott "⚠ A csere nem sikerült — a mostani program indul újra"; inditas; exit 1; fi
+  if proba_e "$HELYE"; then
+    # ⭐ D132 (④ (A)): vissza egy próbáról — a próba félre, az eredeti (a .git-tel) a helyére
+    VISSZA_PROBABOL=1
+    rm -rf "$FELRE"
+    if ! mv "$HELYE" "$FELRE"; then eredmeny bukott "⚠ A csere nem sikerült — a mostani program indul újra"; inditas; exit 1; fi
+    if ! mv "$REGI" "$HELYE"; then
+      mv "$FELRE" "$HELYE"
+      eredmeny bukott "⚠ A csere nem sikerült — a mostani program indul újra"; inditas; exit 1
+    fi
+  elif ! helycsere "$HELYE" "$REGI"; then eredmeny bukott "⚠ A csere nem sikerült — a mostani program indul újra"; inditas; exit 1; fi
 else
   if [ ! -f "$UJ/koino.js" ]; then eredmeny bukott "⚠ A csere nem sikerült: az új program nincs meg ($UJ) — a régi indul újra"; inditas; exit 1; fi
-  rm -rf "$REGI"
-  git_atvitele "$HELYE" "$UJ"
-  if ! mv "$HELYE" "$REGI"; then
-    git_atvitele "$UJ" "$HELYE"
-    eredmeny bukott "⚠ A csere nem sikerült (a régi mappa nem mozdult) — a régi program indul újra"; inditas; exit 1
-  fi
-  if ! mv "$UJ" "$HELYE"; then
-    mv "$REGI" "$HELYE"
-    git_atvitele "$UJ" "$HELYE"
-    eredmeny bukott "⚠ A csere nem sikerült (az új nem került a helyére) — a régi program indul újra"; inditas; exit 1
+  if proba_e "$HELYE"; then
+    # ⭐ D132 (④ (A)): a helyén egy PRÓBA — félre (a -probalt-ba), a -regi-ben az eredeti marad; a nem-próba új a .git-et viszi
+    rm -rf "$FELRE"
+    proba_e "$UJ" || git_atvitele "$REGI" "$UJ"
+    if ! mv "$HELYE" "$FELRE"; then
+      proba_e "$UJ" || git_atvitele "$UJ" "$REGI"
+      eredmeny bukott "⚠ A csere nem sikerült (a mostani mappa nem mozdult) — a mostani program indul újra"; inditas; exit 1
+    fi
+    if ! mv "$UJ" "$HELYE"; then
+      mv "$FELRE" "$HELYE"
+      proba_e "$UJ" || git_atvitele "$UJ" "$REGI"
+      eredmeny bukott "⚠ A csere nem sikerült (az új nem került a helyére) — a mostani program indul újra"; inditas; exit 1
+    fi
+  else
+    rm -rf "$REGI"
+    # ⭐ D132 (④ (A)): a próba nem viszi a .git-et (az a -regi-be megy, az eredetivel)
+    proba_e "$UJ" || git_atvitele "$HELYE" "$UJ"
+    if ! mv "$HELYE" "$REGI"; then
+      git_atvitele "$UJ" "$HELYE"
+      eredmeny bukott "⚠ A csere nem sikerült (a régi mappa nem mozdult) — a régi program indul újra"; inditas; exit 1
+    fi
+    if ! mv "$UJ" "$HELYE"; then
+      mv "$REGI" "$HELYE"
+      git_atvitele "$UJ" "$HELYE"
+      eredmeny bukott "⚠ A csere nem sikerült (az új nem került a helyére) — a régi program indul újra"; inditas; exit 1
+    fi
   fi
 fi
 naplo "· a mappák kicserélve"
@@ -126,14 +163,20 @@ naplo "· a mappák kicserélve"
 # ===== 3. az indítás és a vizsga (TK5) =====
 inditas
 if felel "$VARAKOZAS"; then
-  if [ "$MOD" = vissza ]; then eredmeny kesz "✓ Visszaálltál az előző programra — a mostani a következő cseréig: $REGI"
+  if [ -n "$VISSZA_PROBABOL" ]; then eredmeny kesz "✓ Visszaálltál az eredeti programra — a kipróbált változat félretéve: $FELRE (a forrása a fejlesztési másolatban)"
+  elif [ "$MOD" = vissza ]; then eredmeny kesz "✓ Visszaálltál az előző programra — a mostani a következő cseréig: $REGI"
+  elif proba_e "$HELYE"; then eredmeny kesz "✓ A kipróbált program fut — az eredeti megmaradt: $REGI (↩ Vissza: az eredetire)"
   else eredmeny kesz "✓ A kártyáról telepített program fut — az előző a következő cseréig: $REGI"; fi
   exit 0
 fi
 
 naplo "⚠ Az új program $VARAKOZAS mp alatt nem felelt — visszateszem a régit"
 leallitas
-if [ "$MOD" = vissza ]; then
+if [ -n "$VISSZA_PROBABOL" ]; then
+  # ⭐ D132 (④ (A)): az eredeti nem indult — a próba vissza a helyére, az eredeti a -regi-be
+  NEM_INDULO="$REGI"
+  { mv "$HELYE" "$REGI" && mv "$FELRE" "$HELYE"; } || { eredmeny bukott "⚠ Az eredeti nem indult, és a próbát sem tudtam visszatenni"; exit 1; }
+elif [ "$MOD" = vissza ]; then
   NEM_INDULO="$REGI"
   helycsere "$HELYE" "$REGI" || { eredmeny bukott "⚠ Az új program nem indult, és a régit sem tudtam visszatenni"; exit 1; }
 else

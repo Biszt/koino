@@ -409,6 +409,102 @@ proba('⭐⭐⭐ TK5 WINDOWSON: ha a kártya programja nem indul, a régi kerül
   }
 });
 
+// ===== ⭐⭐ D132 (④c — KV6 (A)): A KIPRÓBÁLÁS =====
+//
+// (1) WINDOWSON a valódi programmal (a `windows/indit.ps1`-gyel, rejtve): A fut; `telepit masolat`, a másolatban egy felületi változás,
+// `telepit kiprobal igen` → A helyén a változat fut (a jelölővel), az eredeti a `-regi`-ben; egy második próba → az eredeti marad a
+// `-regi`-ben, az első a `-probalt`-ban; `telepit vissza` → az eredeti a helyén, a második a `-probalt`-ban. Rontás: a jelölő nem íródik
+// → a második próba után a `-regi`-ben az első próba → bukik.
+proba('⭐⭐⭐ D132 (④c — KV6 (A)) WINDOWSON A KIPRÓBÁLÁS: a változat a futó helyén indul, az eredeti a `-regi`-ben — egy második próba után is; a visszaút az eredetire', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-kipr-');
+  const A = join(otthon, 'koino');
+  const adat = join(otthon, 'koino-adat');
+  const fejl = join(otthon, 'koino-fejlesztes');
+  await programMasolata(A);
+  await parancs(A, adat, ['koino', 'Kipróbálás-próba']);
+  const PORT = 8069;
+  const env = { KOINO_FELULET_PORT: String(PORT), KOINO_BONGESZO: 'nem', KOINO_CSERE_REJTETT: 'igen', KOINO_CSERE_VARAKOZAS: '30',
+    KOINO_ORJARAT_INDITAS: 'ki' };
+  const futo = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(A, 'windows', 'indit.ps1')],
+    { env: { ...process.env, KOINO_ADAT: adat, ...env }, stdio: 'ignore', windowsHide: true, cwd: otthon });
+  const nev = async (x) => kodCsomagKeszitese(x).then((c) => c.hivatkozas.lenyomat, () => null);
+  const van = (x) => stat(x).then(() => true, () => false);
+  try {
+    for (let i = 0; i < 60 && !(await felel(PORT)); i++) await varj(500);
+    const eredeti = await nev(A);
+    await parancs(A, adat, ['telepit', 'masolat'], env);
+    await writeFile(join(fejl, 'felulet', 'css', 'proba1.css'), '/* felulet/css/proba1.css — az első próba */\n');
+    const elonezet = await parancs(A, adat, ['telepit', 'kiprobal'], env);
+    const k1 = await parancs(A, adat, ['telepit', 'kiprobal', 'igen'], env);
+    const e1 = await telepitesEredmenye(adat, 90000);
+    const proba1 = await nev(A);
+    const s1 = { jel: await van(join(A, '.koino-proba')), regi: (await nev(join(otthon, 'koino-regi'))) === eredeti, felel: await felel(PORT) };
+    // a második próba
+    await writeFile(join(fejl, 'felulet', 'css', 'proba2.css'), '/* felulet/css/proba2.css — a második próba */\n');
+    await writeFile(join(adat, 'telepites.json'), '{}');
+    const k2 = await parancs(A, adat, ['telepit', 'kiprobal', 'igen'], env);
+    const e2 = await telepitesEredmenye(adat, 90000);
+    const proba2 = await nev(A);
+    const s2 = { regi: (await nev(join(otthon, 'koino-regi'))) === eredeti, probalt: (await nev(join(otthon, 'koino-probalt'))) === proba1 };
+    // vissza az eredetire
+    await writeFile(join(adat, 'telepites.json'), '{}');
+    const v = await parancs(A, adat, ['telepit', 'vissza'], env);
+    const e3 = await telepitesEredmenye(adat, 90000);
+    const s3 = { helyen: (await nev(A)) === eredeti, probalt: (await nev(join(otthon, 'koino-probalt'))) === proba2,
+      jel: !(await van(join(A, '.koino-proba'))), felel: await felel(PORT) };
+    const jo = {
+      elonezet: /a felület 1/.test(elonezet) && /a mag: ugyanaz/.test(elonezet),
+      elso: /A csere elindult/.test(k1) && e1?.allapot === 'kesz' && /kipróbált program fut — az eredeti megmaradt/.test(e1?.mondat ?? '')
+        && proba1 !== eredeti && s1.jel && s1.regi && s1.felel,
+      masodik: /A csere elindult/.test(k2) && e2?.allapot === 'kesz' && proba2 !== proba1 && s2.regi && s2.probalt,
+      vissza: e3?.allapot === 'kesz' && /eredeti programra/.test(e3?.mondat ?? '') && s3.helyen && s3.probalt && s3.jel && s3.felel
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, s1, s2, s3, e1, e2, e3 }) + ')\n    (k1: ' + k1.replace(/\s+/g, ' ').slice(-300)
+      + ')\n    (előnézet: ' + elonezet.replace(/\s+/g, ' ').slice(0, 300) + ')\n');
+    return ok;
+  } finally {
+    futo.kill();
+    folyamatokLeallitasa(otthon);
+    await varj(1000);
+  }
+});
+
+// (2) A GYORS PRÓBÁK: a hibátlan másolaton zöldek (`telepit proba`); egy elrontott mag-fájllal (a létrehozó nem tag) a mag más → a
+// kipróbálás a gyors próbákat MAGÁTÓL futtatja, azok buknak, és „mindenkepp” nélkül NEM cserél (a program helyén marad az eredeti).
+// Rontás: a bukott próba nem állít meg → a csere elindul → bukik.
+proba('⭐⭐ D132 (④c — KV6 (A)): a GYORS PRÓBÁK a másolatban — a hibátlan zöld; ha a mag más és a próbák buknak, a kipróbálás „mindenkepp” nélkül nem cserél',
+  async () => {
+    const otthon = await ujMappa('koino-gyors-');
+    const A = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    const fejl = join(otthon, 'koino-fejlesztes');
+    await programMasolata(A);
+    await parancs(A, adat, ['telepit', 'masolat']);
+    const p1 = await parancs(A, adat, ['telepit', 'proba']);
+    // a mag elrontása a másolatban: a koino létrehozója nem tag
+    const tagsag = join(fejl, 'js', 'allapot', 'tagsag.js');
+    const eredetiSzoveg = await readFile(tagsag, 'utf8');
+    const rontott = eredetiSzoveg.replace("{ igen: true, ok: 'a koino létrehozója'", "{ igen: false, ok: 'a koino létrehozója'");
+    await writeFile(tagsag, rontott);
+    const elotte = (await kodCsomagKeszitese(A)).hivatkozas.lenyomat;
+    // ⚠️ ha egy rontás mellett mégis cserélne: rejtve, rövid várakozással (ne nyisson ablakot)
+    const k = await parancs(A, adat, ['telepit', 'kiprobal', 'igen'], { KOINO_CSERE_REJTETT: 'igen', KOINO_CSERE_VARAKOZAS: '5' });
+    const utana = (await kodCsomagKeszitese(A)).hivatkozas.lenyomat;
+    const allapot = JSON.parse(await readFile(join(adat, 'proba-valogatas.json'), 'utf8').catch(() => '{}'));
+    const jo = {
+      zold: /✓ (\d+)\/\1 próba zöld/.test(p1),
+      rontott: rontott !== eredetiSzoveg,
+      bukott: allapot.allapot === 'bukott' && allapot.sikeres < allapot.osszes && (allapot.bukottak ?? []).length > 0,
+      nemCserelt: /gyors próbák ennél a változatnál buktak/i.test(k) && !/A csere elindult/.test(k) && elotte === utana
+        && !(await stat(join(otthon, 'koino-uj')).then(() => true, () => false))
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, p1: p1.slice(-200), k: k.slice(-400), allapot }) + ')\n');
+    return ok;
+  });
+
 // ===== ⭐⭐ A TELEFON CSERÉJE (`termux/csere.sh`) — ahol van `sh` (Windowson a Git Bash-sel) =====
 //
 // Egy pici próba-program (a `felulet` parancsa egy porton figyel, és kiírja a lap címét — amit a valódi `termux/indit.sh` vár), és a
@@ -503,6 +599,79 @@ proba('⭐⭐⭐ A TELEFON CSERÉJE (`termux/csere.sh`, a valódi `indit.sh`-val
       const naplo = await readFile(join(adat, 'telepites.log'), 'utf8').catch(() => '');
       process.stderr.write('    (' + JSON.stringify({ jo, k1, k2, k3, f1, f2, f3, e1: e1.allapot, e2: e2.allapot, e3: e3.allapot }) + ')\n'
         + '    (napló: ' + naplo.replace(/\s+/g, ' ').slice(-700) + ')\n');
+    }
+    return ok;
+  } finally {
+    nevvelLeallitas(nev);
+    await varj(800);
+  }
+});
+
+// ===== ⭐⭐ D132 (④ (A)): A PRÓBÁK A TELEFON CSERÉJÉN — az eredeti marad =====
+//
+// Csaba (2026-12-01): a „↩ Vissza” több próba után is az EREDETIRE visz. Az első próba után az eredeti a `-regi`-ben (a `.git`-tel — a
+// próba nem viszi), a második próba után is (az első próba a `-probalt`-ban); a visszaút a próbát teszi félre, és az eredetit a helyére;
+// egy kártya (nem-próba) egy próba fölé: az eredeti marad a `-regi`-ben, a `.git` az új programmal megy. Rontás: a jelölőt a szkript
+// nem nézi → a második próba után a `-regi`-ben az első próba → bukik; a próba viszi a `.git`-et → bukik.
+proba('⭐⭐⭐ D132 (④ (A)): a PRÓBÁK a telefon cseréjén — az eredeti marad a `-regi`-ben (a `.git`-tel), a próba a `-probalt`-ba, a visszaút az eredetire', async () => {
+  let shVan = false;
+  try { shVan = execFileSync('sh', ['-c', 'echo igen'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() === 'igen'; } catch { shVan = false; }
+  if (!shVan) { process.stdout.write('    (nincs sh — kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-tel-proba-');
+  const nev = otthon.split(/[\\/]/).pop();
+  const ut = (x) => join(otthon, x).replace(/\\/g, '/');
+  const PORT = 8067;
+  const adat = ut('koino-adat');
+  await mkdir(adat, { recursive: true });
+  const szkript = join(adat, 'csere.sh');
+  await writeFile(szkript, await readFile(join(GYOKER, 'termux', 'csere.sh')));
+  const futtatas = (mod) => new Promise((kesz) => {
+    const p = spawn('sh', [szkript.replace(/\\/g, '/'), ut('koino'), ut('koino-uj'), ut('koino-regi'), adat, String(PORT), mod],
+      { env: { ...process.env, KOINO_ADAT: adat, KOINO_FELULET_PORT: String(PORT), KOINO_CSERE_VARAKOZAS: '10', KOINO_CSERE_KOD: 'proba-kod' },
+        stdio: 'ignore', cwd: otthon, windowsHide: true });
+    p.on('exit', (k) => kesz(k));
+    p.on('error', () => kesz(-1));
+  });
+  const eredmeny = async () => JSON.parse(await readFile(join(adat, 'telepites.json'), 'utf8').catch(() => '{}'));
+  const van = (x) => stat(join(otthon, ...x.split('/'))).then(() => true, () => false);
+  const melyik = async (x) => ((await readFile(join(otthon, x, 'koino.js'), 'utf8').catch(() => '')).match(/próba-programja \((\w+)\)/) ?? [])[1] ?? null;
+  const proba = async (jel) => { await probaProgram(join(otthon, 'koino-uj'), jel); await writeFile(join(otthon, 'koino-uj', '.koino-proba'), '{}'); };
+  const allas = async () => ({ helyen: await melyik('koino'), regi: await melyik('koino-regi'), probalt: await melyik('koino-probalt'),
+    gitHelyen: await van('koino/.git/HEAD'), gitRegi: await van('koino-regi/.git/HEAD') });
+  const lepes = async (mod) => {
+    const k = await futtatas(mod);
+    const e = await eredmeny();
+    const f = await kiFelel(PORT);
+    const a = await allas();
+    nevvelLeallitas(nev);
+    await varj(800);
+    return { k, e, f, ...a };
+  };
+  try {
+    await probaProgram(join(otthon, 'koino'), 'EREDETI', { git: true });
+    await proba('PROBA1');
+    const s1 = await lepes('telepites');
+    await proba('PROBA2');
+    const s2 = await lepes('telepites');
+    const s3 = await lepes('vissza');
+    await proba('PROBA3');
+    const s4 = await lepes('telepites');
+    await probaProgram(join(otthon, 'koino-uj'), 'KARTYA');
+    const s5 = await lepes('telepites');
+    const jo = {
+      elsoProba: s1.k === 0 && s1.f === 'PROBA1' && s1.regi === 'EREDETI' && s1.gitRegi && !s1.gitHelyen
+        && /kipróbált program fut — az eredeti megmaradt/.test(s1.e.mondat ?? ''),
+      masodikProba: s2.k === 0 && s2.f === 'PROBA2' && s2.regi === 'EREDETI' && s2.gitRegi && s2.probalt === 'PROBA1',
+      vissza: s3.k === 0 && s3.f === 'EREDETI' && s3.gitHelyen && s3.probalt === 'PROBA2' && !(await van('koino-regi/koino.js') && s3.regi)
+        && /Visszaálltál az eredeti programra/.test(s3.e.mondat ?? ''),
+      kartyaProbaFole: s4.f === 'PROBA3' && s4.regi === 'EREDETI' && s5.k === 0 && s5.f === 'KARTYA' && s5.helyen === 'KARTYA'
+        && s5.gitHelyen && !s5.gitRegi && s5.regi === 'EREDETI' && s5.probalt === 'PROBA3'
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) {
+      const naplo = await readFile(join(adat, 'telepites.log'), 'utf8').catch(() => '');
+      process.stderr.write('    (' + JSON.stringify({ jo, s1: { ...s1, e: s1.e.allapot }, s2: { ...s2, e: s2.e.allapot }, s3: { ...s3, e: s3.e.allapot },
+        s4: { ...s4, e: s4.e.allapot }, s5: { ...s5, e: s5.e.allapot } }) + ')\n    (napló: ' + naplo.replace(/\s+/g, ' ').slice(-600) + ')\n');
     }
     return ok;
   } finally {

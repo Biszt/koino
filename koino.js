@@ -1389,6 +1389,120 @@ async function fejlesztesiMasolatKeszitese({ uj = false } = {}) {
   return { ...a, van: true, keszult: true, fajl: k.fajl, bajt: k.bajt, kod: cs.hivatkozas };
 }
 
+/** ⭐ D132 (④ (A)): a kipróbált változat jelölője a mappájában (a csere szkriptje ebből tudja, hogy az eredeti a `-regi`-ben marad). */
+const PROBA_JEL = '.koino-proba';
+/** A gyors próbák utolsó futása (az adat-mappában). */
+const PROBA_VALOGATAS = 'proba-valogatas.json';
+
+/** ⭐ D132 (④c): a gyors próbák állása — a legutóbbi futásé (`kod`: melyik változaté), vagy null. */
+async function gyorsProbaAllapota() {
+  try { return JSON.parse(await readFile(join(alapHely(), PROBA_VALOGATAS), 'utf8')); } catch { return null; }
+}
+
+let gyorsProbaFut = null;
+/**
+ * ⭐⭐ D132 (④c — ④ (A): a próba-válogatás a „gyors” csoport): a fejlesztési MÁSOLAT próbái (`node meres/mind.js gyors` a másolat
+ * mappájában — a változat kódját próbálja, nem a futóét), egy ideiglenes adat-mappával; a kimenet az adat-mappa
+ * `proba-valogatas.log`-jába, az eredmény (hány zöld, a bukottak) a `proba-valogatas.json`-ba. Egyszerre egy fut.
+ * @param {{megvar?: boolean}} [b] - a parancs megvárja (a lap nem: kérdezi az állást)
+ */
+async function gyorsProbaInditasa({ megvar = false } = {}) {
+  const f = await fejlesztesiMasolatAllapota();
+  if (!f.van) throw new Error('Nincs fejlesztési másolat — előbb: telepit masolat (a lapon: „📋 Másolat a fejlesztéshez”).');
+  if (!(await stat(join(f.hova, 'meres', 'mind.js')).then(() => true, () => false))) {
+    throw new Error('A fejlesztési másolatban nincsenek próbák (meres/mind.js).');
+  }
+  if (gyorsProbaFut) return megvar ? gyorsProbaFut : { allapot: 'fut' };
+  const kod = (await kodCsomagKeszitese(f.hova)).hivatkozas.lenyomat;
+  const indult = Date.now();
+  await mkdir(alapHely(), { recursive: true });
+  await writeFile(join(alapHely(), PROBA_VALOGATAS), JSON.stringify({ allapot: 'fut', kod, indult }));
+  gyorsProbaFut = (async () => {
+    const { spawn } = await import('node:child_process');
+    const ideiglenes = await mkdtemp(join(tmpdir(), 'koino-gyors-'));
+    const { ki, kilepes } = await new Promise((kesz) => {
+      let szoveg = '';
+      // ⛔ a próbák névszűrője (`KOINO_PROBA`) nem öröklődhet: a gyors válogatás mindig az egészet futtatja (a próba mérte — a hívó
+      // szűrője 0 próbát hagyott)
+      const env = { ...process.env, KOINO_ADAT: ideiglenes, KOINO_NAPLO: '' };
+      delete env.KOINO_PROBA;
+      const p = spawn(process.execPath, [join(f.hova, 'meres', 'mind.js'), 'gyors'], { cwd: f.hova, env, windowsHide: true });
+      p.stdout.on('data', (d) => { szoveg += d; });
+      p.stderr.on('data', (d) => { szoveg += d; });
+      p.on('exit', (k) => kesz({ ki: szoveg, kilepes: k }));
+      p.on('error', (h) => kesz({ ki: szoveg + '\n' + String(h?.message ?? h), kilepes: -1 }));
+    });
+    await rm(ideiglenes, { recursive: true, force: true }).catch(() => {});
+    const tiszta = ki.replace(/\x1b\[[0-9;]*m/g, '');
+    await writeFile(join(alapHely(), 'proba-valogatas.log'), tiszta);
+    // ⚠️ a próbafájlok is írnak összesítő sort — a VÉGSŐ a kimenet utolsó ilyen sora (a próba mérte: az első fájlét olvasta)
+    const utolso = (re) => [...tiszta.matchAll(re)].pop() ?? null;
+    const vegso = utolso(/(?:Mind a (\d+) próba rendben|(\d+) próba BUKOTT \((\d+)-ből\))/g);
+    const mind = vegso && vegso[1] !== undefined ? [vegso[0], vegso[1]] : null;
+    const bukas = vegso && vegso[2] !== undefined ? [vegso[0], vegso[2], vegso[3]] : null;
+    const osszes = mind ? Number(mind[1]) : bukas ? Number(bukas[2]) : 0;
+    const bukott = bukas ? Number(bukas[1]) : mind ? 0 : null;
+    const bukottak = [...tiszta.matchAll(/^\s+BUKOTT\s+(.+)$/gm)].map((x) => x[1].trim().slice(0, 200)).slice(0, 20);
+    const vege = { allapot: kilepes === 0 && bukott === 0 && osszes > 0 ? 'zold' : 'bukott', kod, indult, vege: Date.now(),
+      osszes, sikeres: bukott === null ? 0 : osszes - bukott, bukottak };
+    await writeFile(join(alapHely(), PROBA_VALOGATAS), JSON.stringify(vege));
+    return vege;
+  })().finally(() => { gyorsProbaFut = null; });
+  return megvar ? gyorsProbaFut : { allapot: 'fut', kod, indult };
+}
+
+/**
+ * ⭐⭐ D132 (④c — KV6 (A) 2. lépése): A KIPRÓBÁLÁS ELŐNÉZETE — a fejlesztési másolat a futó programhoz képest: rétegenként (a mag, a
+ * felület, a többi — mint a kártyáról telepítésnél, D125 TK2), a mag más-e (ha igen, az új számítás: megosztani csak új
+ * koino-verzióként), a csere helye, a gyors próbák állása ennél a változatnál, és hogy a FUTÓ program maga is egy próba-e.
+ */
+async function kiprobalasElonezete() {
+  const f = await fejlesztesiMasolatAllapota();
+  const futoProba = await stat(join(PROGRAM_GYOKER, PROBA_JEL)).then(() => true, () => false);
+  const probaMost = await gyorsProbaAllapota();
+  if (!f.van) return { ...f, futoProba, elonezet: null, proba: probaMost?.allapot === 'fut' ? probaMost : null };
+  const dev = await kodCsomagKeszitese(f.hova);
+  const sajatCs = await sajatKodCsomag(PROGRAM_GYOKER);
+  const sajatMagja = await sajatMag(PROGRAM_GYOKER);
+  let devMag = null;
+  let magHiba = null;
+  try { devMag = await magJegyzeke((ut) => readFile(join(f.hova, ut)).catch(() => null)); } catch (h) { magHiba = h.message; }
+  const retegek = valtozasRetegei(dev.jegyzek, sajatCs.jegyzek,
+    [...(devMag?.jegyzek.fajlok.map((x) => x[0]) ?? []), ...sajatMagja.jegyzek.fajlok.map((x) => x[0])]);
+  const hely = await telepitesHelye(PROGRAM_GYOKER);
+  const proba = probaMost && (probaMost.allapot === 'fut' || probaMost.kod === dev.hivatkozas.lenyomat) ? probaMost : null;
+  return { ...f, futoProba, proba, elonezet: { kod: dev.hivatkozas, sajat: sajatCs.hivatkozas,
+    ugyanaz: dev.hivatkozas.lenyomat === sajatCs.hivatkozas.lenyomat, retegek,
+    mag: { egyezik: devMag ? devMag.hivatkozas.lenyomat === sajatMagja.hivatkozas.lenyomat : false, hiba: magHiba,
+      sajat: sajatMagja.hivatkozas, fejlesztes: devMag?.hivatkozas ?? null },
+    hely: { lehet: hely.lehet, ok: hely.ok, platform: hely.platform, regi: hely.regi } } };
+}
+
+/**
+ * ⭐⭐ D132 (④c — KV6 (A)): A KIPRÓBÁLÁS — a fejlesztési másolat kódja a régi mellé (`<mappa>-uj`, ellenőrizve — `kodKiirasa`), a
+ * jelölővel (a csere szkriptje ebből tudja: ④ (A) — az eredeti a `-regi`-ben marad), és a D125 cseréje (a futó leáll, a változat indul,
+ * 30 mp-ig vár; ha nem felel, a régi kerül vissza). ⛔ Ha a gyors próbák ennél a változatnál buktak, csak kifejezett kérésre
+ * (`mindenkepp`). A parancs (`telepit kiprobal igen`) és a lap ugyanezt hívja.
+ * @param {{mindenkepp?: boolean, port?: number|null}} [b]
+ */
+async function kiprobalas({ mindenkepp = false, port = null } = {}) {
+  const k = await kiprobalasElonezete();
+  if (!k.van) throw new Error('Nincs fejlesztési másolat — előbb: telepit masolat (a lapon: „📋 Másolat a fejlesztéshez”).');
+  if (k.elonezet.ugyanaz) throw new Error('A fejlesztési másolat ugyanaz, mint a futó program — nincs mit kipróbálni.');
+  if (!k.elonezet.hely.lehet) throw new Error('A csere ezen a készüléken nem megy: ' + k.elonezet.hely.ok);
+  if (k.proba?.allapot === 'fut') throw new Error('A gyors próbák még futnak — várd meg az eredményt.');
+  if (k.proba?.allapot === 'bukott' && !mindenkepp) {
+    throw new Error('A gyors próbák ennél a változatnál buktak (' + k.proba.sikeres + '/' + k.proba.osszes + ' zöld) — ha mégis'
+      + ' kipróbálnád: telepit kiprobal igen mindenkepp (a lapon: „Mégis kipróbálom”).');
+  }
+  const hely = await telepitesHelye(PROGRAM_GYOKER);
+  const dev = await kodCsomagKeszitese(k.hova);
+  await kodKiirasa(dev.hivatkozas, dev.jegyzek, async (l) => dev.tartalmak.get(l) ?? null, hely.uj);
+  await writeFile(join(hely.uj, PROBA_JEL), JSON.stringify({ forras: k.hova, kod: dev.hivatkozas.lenyomat, mikor: Date.now() }));
+  const c = await programCsereje({ kod: dev.hivatkozas, port });
+  return { ...c, kod: dev.hivatkozas };
+}
+
 /**
  * ⭐⭐ D125 (TK1, TK5): A CSERE INDÍTÁSA — telepítésnél a már kiírt új mappa (`kartyaKodjanakKiirasa`) kerül a helyére, visszaútnál
  * a `-regi`. A szkript leválasztva fut: leállítja a futó programot (a hívót is), cserél, indít, és 30 mp-ig vár, hogy az új
@@ -10660,6 +10774,44 @@ try {
     //   telepit vissza             — vissza az előző programra (a `-regi`)
     case 'telepit': {
       const mit = ervek[0] ?? '';
+      // ⭐⭐ D132 (④c — KV6 (A)): a gyors próbák a fejlesztési másolatban
+      if (mit === 'proba') {
+        kiir(SZIN.halvany + 'A gyors próbák a fejlesztési másolatban (node meres/mind.js gyors)…' + SZIN.vege);
+        const p = await gyorsProbaInditasa({ megvar: true });
+        kiir((p.allapot === 'zold' ? SZIN.jo + '✓ ' : SZIN.nem + '⚠ ') + p.sikeres + '/' + p.osszes + ' próba zöld' + SZIN.vege
+          + SZIN.halvany + ' (a kimenet: ' + join(alapHely(), 'proba-valogatas.log') + ')' + SZIN.vege);
+        for (const b of p.bukottak) kiir(SZIN.nem + '  ✗ ' + b + SZIN.vege);
+        break;
+      }
+      // ⭐⭐ D132 (④c — KV6 (A)): a kipróbálás — az előnézet, és az „igen”-nel a csere (a gyors próbák a mag változásakor alapból)
+      if (mit === 'kiprobal') {
+        const k = await kiprobalasElonezete();
+        if (!k.van) { kiir('Nincs fejlesztési másolat — előbb: telepit masolat'); break; }
+        const e = k.elonezet;
+        kiir(SZIN.vastag + 'A KIPRÓBÁLÁS' + SZIN.vege + SZIN.halvany + '  (a fejlesztési másolat: ' + k.hova + ')' + SZIN.vege);
+        if (e.ugyanaz) { kiir('  A fejlesztési másolat ugyanaz, mint a futó program — nincs mit kipróbálni.'); break; }
+        kiir('  a mag: ' + (e.mag.hiba ? SZIN.nem + '⚠ nem olvasható: ' + e.mag.hiba + SZIN.vege
+          : e.mag.egyezik ? 'ugyanaz' : SZIN.nem + '⚠ MÁS — ez új számítás: megosztani csak új koino-verzióként lehet' + SZIN.vege)
+          + ' · változik: a mag ' + e.retegek.mag.length + ', a felület ' + e.retegek.felulet.length + ', a többi ' + e.retegek.tobbi.length
+          + ' fájl (' + e.retegek.ugyanaz + ' változatlan)');
+        if (!e.hely.lehet) { kiir(SZIN.nem + '  ⚠ a csere ezen a készüléken nem megy: ' + e.hely.ok + SZIN.vege); break; }
+        if (ervek[1] !== 'igen') {
+          kiir(SZIN.halvany + '  Kipróbálás: telepit kiprobal igen  (a gyors próbák: ' + (e.mag.egyezik ? 'alapból kimaradnak — proba=be'
+            : 'alapból futnak — proba=ki') + ')' + SZIN.vege);
+          break;
+        }
+        const probaKell = ervek.includes('proba=be') || (!e.mag.egyezik && !ervek.includes('proba=ki'));
+        if (probaKell) {
+          kiir(SZIN.halvany + '  a gyors próbák a másolatban…' + SZIN.vege);
+          const p = await gyorsProbaInditasa({ megvar: true });
+          kiir('  ' + (p.allapot === 'zold' ? SZIN.jo + '✓ ' : SZIN.nem + '⚠ ') + p.sikeres + '/' + p.osszes + ' próba zöld' + SZIN.vege);
+          for (const b of p.bukottak) kiir(SZIN.nem + '    ✗ ' + b + SZIN.vege);
+        }
+        const c = await kiprobalas({ mindenkepp: ervek.includes('mindenkepp') });
+        kiir(SZIN.jo + 'A csere elindult' + SZIN.vege + ' — ' + c.mondat);
+        kiir(SZIN.halvany + '  Az eredeti megmarad (↩ vissza: telepit vissza); a változat forrása: ' + k.hova + SZIN.vege);
+        break;
+      }
       // ⭐⭐ D132 (④a — KV6 (A)): a fejlesztési másolat
       if (mit === 'masolat') {
         const m = await fejlesztesiMasolatKeszitese({ uj: ervek.includes('uj') });
@@ -13705,6 +13857,24 @@ try {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }
           }
+          // ⭐⭐ D132 (④c — KV6 (A)): A GYORS PRÓBÁK a fejlesztési másolatban (a lap nem várja meg: az állást a `/api/telepites` mondja)
+          if (utvonal === '/api/program/proba') {
+            try {
+              return { adat: { success: true, ...(await gyorsProbaInditasa()) } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
+          // ⭐⭐ D132 (④c — KV6 (A)): A KIPRÓBÁLÁS — ugyanaz, mint a `telepit kiprobal igen` parancsé (a futó program leáll, a változat
+          // indul; az eredeti megmarad — ④ (A))
+          if (utvonal === '/api/program/kiprobal') {
+            try {
+              const c = await kiprobalas({ mindenkepp: test?.mindenkepp === true, port });
+              return { adat: { success: true, mondat: c.mondat } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
           // ⭐⭐ D125 (TK5): A VISSZAÚT — az előző program (a `-regi`) kerül a helyére.
           if (utvonal === '/api/telepites/vissza') {
             try {
@@ -14501,8 +14671,8 @@ try {
             if (kereses.get('kartya')) return { adat: { ...(await telepitesElonezete(kereses.get('kartya'))), ...kozos } };
             return { adat: { sajat: a.sajat, mag: a.mag, hely: { lehet: a.hely.lehet, ok: a.hely.ok, platform: a.hely.platform,
               mappa: a.hely.mappa, regi: a.hely.regi }, ...kozos,
-              // ⭐⭐ D132 (④a — KV6 (A)): a fejlesztési másolat állása (a „🛠 A saját változatod” szakasz)
-              fejlesztes: await fejlesztesiMasolatAllapota() } };
+              // ⭐⭐ D132 (④a, ④c — KV6 (A)): a fejlesztési másolat állása, a kipróbálás előnézete és a gyors próbák („🛠 A saját változatod”)
+              fejlesztes: await kiprobalasElonezete() } };
           } catch (hiba) {
             return { allapot: 400, adat: { hiba: hiba.message } };
           }

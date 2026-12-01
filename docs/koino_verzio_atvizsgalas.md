@@ -299,3 +299,19 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
     `telepitesProba.js` +1 (egy ideiglenes program-másolaton — a fejlesztési másolat így nem a valódi program mellé kerül); egy rontás.
   - **④b — a gyors válogatás:** `node meres/mind.js gyors` — a mag és a lánc 20 próbafájlja, hálózat nélkül (mérve: 457 próba, 24 mp a
     laptopon); nem csoport (a besorolás próbánként egy csoportot enged), a nevei ellenőrizve.
+  - **④c — a kipróbálás (KV6 (A) 2. lépése):** az előnézet (a fejlesztési másolat a futóhoz képest rétegenként — mint a D125 TK2 —, a
+    mag más-e: ha igen, kimondja, hogy új számítás, csak új koino-verzióként osztható meg); a gyors próbák a MÁSOLATBAN (a változat
+    kódját próbálja; az eredmény: hány zöld, a bukottak — `proba-valogatas.json`); a kipróbálás: a másolat a `-uj`-ba (ellenőrizve), egy
+    JELÖLŐVEL (`.koino-proba`), és a D125 cseréje. ⭐ **④ (A) a szkriptekben** (`termux/csere.sh`, `windows/csere.ps1`): ha a helyén
+    egy próba van, egy új csere nem a `-regi`-be teszi (ott az EREDETI marad), hanem a `-probalt`-ba; a visszaút egy próbáról az
+    eredetire visz (a próba félre); ⛔ **a lelet a tervezésből:** a telefonon a csere a `.git`-et a helyére kerülő programmal viszi —
+    egy próbánál ez azt jelentené, hogy a futó próba a régi git-index szerint csomagolja a kódját (az AI új fájljai kimaradnának a
+    kártyáról: a `git add` csapdája újra) → a `.git` mindig a legújabb NEM-próba programmal megy. ⛔ Ha a gyors próbák ennél a
+    változatnál buktak, a kipróbálás csak kifejezett kérésre (`mindenkepp` / „Mégis kipróbálom”). A parancs: `telepit proba`, `telepit
+    kiprobal [igen] [mindenkepp] [proba=be|ki]` (a gyors próbák a mag változásakor alapból); a lap: „▶ Kipróbálás” a „🛠 A saját
+    változatod” szakaszban (a jelölő alapból be, ha a mag más; a futó próba kimondva, a visszaút „↩ Vissza az eredeti programra”). A
+    próbák: `telepitesProba.js` +3 (a telefon szkriptje kis próba-programokkal: két próba, a visszaút, egy kártya egy próba fölé — a
+    `.git`-tel; Windowson a valódi programmal: másolat → kipróbál → második próba → vissza; a gyors próbák: a hibátlan zöld, az elrontott
+    mag-fájllal a kipróbálás nem cserél); hat rontás, mind bukik. ⛔ Két lelet a próbákból (javítva): a hívó próbaszűrője
+    (`KOINO_PROBA`) a másolat gyors próbáira öröklődött (0 próba); és a `mind.js` fájlonkénti összesítő sorai közül az elsőt olvasta, nem
+    a végsőt.
