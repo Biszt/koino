@@ -81,7 +81,8 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
 
   // ⭐⭐ D132 (④d — KV7 (A)): „📦 PROGRAMFRISSÍTÉS” — ha a futó program magja a koinoéval egyezik, de a program más
   const frissitesHtml = (v) => {
-    if (!v || v.magEgyezik !== true || v.egyezik !== false) return '';
+    // ⚠️ egy független koino születése a programot nem nevezi meg (az \`egyezik\` null) — ott is felkínáljuk (csak a mag számít)
+    if (!v || v.magEgyezik !== true || v.egyezik === true) return '';
     let h = '<h3 class="koino-telepites__alcim">📦 Programfrissítés</h3><p class="koino-telepites__leiras">A futó program más, mint a '
       + 'koino születésének programja, de a számítás magja ugyanaz: megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról '
       + 'telepítik, és a koinoban maradnak.</p>';
