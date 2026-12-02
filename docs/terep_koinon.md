@@ -244,6 +244,13 @@ A mélység ettől ugyanaz: 2 és 3 tag is 1. mélység, két kosár. Hogy a tel
   - a telefonon: `KOINO_AZONOSITO=terep koino terep`.
 
   A „fent-szakaszok” és „a kosaraim számlálásai” számának nőnie kell. A számlálás az őrjárat 20 percenkénti címjegyzék-körében jön.
+- ⛔ **A laptop SZÜNETE (a ⑤c-ben számolni vele):** a Windows Update **2026-12-01 04:44-kor újraindította a laptopot**
+  (`MoUsoCoreWorker` — a rendszernapló 1074-es eseménye), és a három folyamat leállt. **2026-12-02 21:21-kor** indultak újra (Csaba:
+  „Igen, indítsd” — a fenti három sor, a Terminal panelen), vagyis a laptop oldala kb. **40,5 órán át nem futott**. Hogy a telefon közben
+  végig futott-e, azt a ⑤c a telefon fent-naplójából mondja meg (nem néztem meg); a laptop fent-szakaszai és számlálásai ebben a
+  szakaszban hiányoznak. Az újraindulás után a két őrjárat azonnal cserélt egymással és a család egy társával (a közös wifin a
+  192.168.1.144:7373-on és kívülről a 31.46.251.189-en), „0 új esemény”: a hiányt a csere nem mutatja, csak a fent-napló. ⏭️ A
+  ⑤c-ben: a szünetet külön szakaszként kezelni, ne a laptop elérhetőségének átlagába.
 
 ## A hét végén
 
