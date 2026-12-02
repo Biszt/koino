@@ -11129,6 +11129,72 @@ proba('⭐⭐ D111: a megtalált gondolat tartója — a tartó-tipp a találatt
 });
 
 // ===================================
+// ⛔ A KÉZI BEJELENTÉS CSAK A FELJEGYZETT KAPU-PORTTAL (2026-12-01, a D111-próba lelete — Csaba: „Igen, javítsd”)
+// ===================================
+//
+// A D111-próba egy teljes soron bukott, és a naplóban A őrjárata a 127.0.0.1:7373-at is megszólította („MÁSIK koinoé”) — a laptopon
+// ott a terep őrjárata fut. Az ok: D a cím nélküli `kerelem szelet`-et az őrjárata ELŐTT adta be, és a kézi parancs a kopogtató
+// témákon a `kapuPortja()` portjával jelentkezett — `kapu.json` nélkül az alapporttal (7373). Javítva: a kézi parancsok (a cím
+// nélküli `kerelem` és a fájl nélküli `kereso felajanl` — ez minden függő kopogtatót bejelent) csak a FELJEGYZETT porttal
+// jelentkeznek; nélküle kimondják, hogy nem jelentkeztek (az őrjárat az első körében úgyis). A próba: D (csatlakozott, kapu nélkül) a
+// hamis DHT-n — (1) `kerelem szelet`: a DHT-n semmi, a kimenet kimondja; (2) `kereso felajanl`: ugyanígy; (3) a `kapu.json` egy
+// porttal (mintha az őrjárata futott volna): a `kereso felajanl` UGYANAZ a kopogtató ezzel a porttal; (4) a `kerelem szelet` is,
+// és a kimenet a portot mondja. Sehol nincs 7373. Rontás: a `kerelem` az alapporttal → (1) bukik; a `felajanl` az alapporttal →
+// (2) bukik; a feljegyzett port sosem → (3)/(4) bukik.
+proba('⛔ a kézi kérelem és felajánlás kapu nélkül NEM jelentkezik a DHT-n (nem az alapporttal) — a feljegyzett kapu-porttal igen', async () => {
+  const { hamisHalozat } = await import('./dhtProba.js');
+  const a = await ujKeszulek();
+  const d = await ujKeszulek();
+  const halo = await hamisHalozat(8);
+  const dht = { KOINO_DHT_BELEPOK: halo.belepo(0), KOINO_TUKOR: '127.0.0.1:9' };
+  const PD = 7719;
+  // a hamis DHT minden gépén a bejelentett portok (a próbában csak D jelentkezik), és a törlésük a következő lépés előtt
+  const bejelentettPortok = () => [...new Set(halo.gepek.flatMap((g) => [...(g.hirdetok?.values() ?? [])].flat().map((t) => t.port)))];
+  const torles = () => { for (const g of halo.gepek) g.hirdetok?.clear(); };
+  try {
+    await fut(a, 'koino', 'Bejelentés', 'próba', TAGOSITO);
+    await fut(a, 'gondolat', 'Egy gondolat, amit D kér');
+    await fut(a, 'kivisz', join(a, 'mind.jsonl'), 'mind');
+    const gTeljes = (await readFile(join(a, 'mind.jsonl'), 'utf8')).split('\n').filter(Boolean).map((x) => JSON.parse(x))
+      .find((e) => e.tipus === 'GondolatLetrehozas').azonosito;
+    await fut(d, 'csatlakoz', await koinoNeve(a));
+    const kapuElotte = await readFile(join(await koinoMappa(d), 'kapu.json'), 'utf8').then(() => true, () => false);
+    // (1) a kérelem kapu nélkül
+    const k1 = tiszta(await fut(d, 'kerelem', 'szelet', gTeljes, dht));
+    const p1 = bejelentettPortok();
+    torles();
+    // (2) a felajánlás kapu nélkül (a függő kopogtatót — a kérelemét — is ez jelentené be)
+    const f2 = tiszta(await fut(d, 'kereso', 'felajanl', dht));
+    const p2 = bejelentettPortok();
+    torles();
+    // (3) a feljegyzett port — ahogy az őrjárat írja (`kapuPortjaFeljegyzese`)
+    await writeFile(join(await koinoMappa(d), 'kapu.json'), JSON.stringify({ port: PD, ido: Date.now() }), 'utf8');
+    const f3 = tiszta(await fut(d, 'kereso', 'felajanl', dht));
+    const p3 = bejelentettPortok();
+    torles();
+    // (4) a kérelem a feljegyzett porttal
+    const k4 = tiszta(await fut(d, 'kerelem', 'szelet', gTeljes, dht));
+    const p4 = bejelentettPortok();
+    const ki = {
+      kapuNincs: !kapuElotte,
+      kerelemNemJelentkezett: p1.length === 0 && /a DHT-n most nem jelentkeztem/.test(k1) && /még nem futott őrjárata/.test(k1),
+      felajanlasNemJelentkezett: p2.length === 0 && /még nem futott őrjárata/.test(f2),
+      felajanlasAPorttal: p3.length === 1 && p3[0] === PD && !/még nem futott őrjárata/.test(f3),
+      kerelemAPorttal: p4.length === 1 && p4[0] === PD && new RegExp('[1-9][0-9]* témán jelentkeztem a DHT-n, a ' + PD + '-es porttal').test(k4),
+      sehol7373: ![...p1, ...p2, ...p3, ...p4].includes(7373)
+    };
+    if (!Object.values(ki).every(Boolean)) {
+      process.stdout.write('  kézi bejelentés — ami bukott: ' + Object.keys(ki).filter((k) => !ki[k]).join(', ') + ' · '
+        + JSON.stringify({ p1, p2, p3, p4, k1: k1.slice(0, 400), f2: f2.slice(0, 300), f3: f3.slice(0, 300), k4: k4.slice(0, 400) }) + '\n');
+    }
+    return Object.values(ki).every(Boolean);
+  } finally {
+    halo.bezar();
+    for (const m of [a, d]) await rm(m, { recursive: true, force: true });
+  }
+});
+
+// ===================================
 // ⭐⭐ D112 ① (F3): A FÁJL-TÁR KERETE — a nem vállalt törzs kiesik, a vállalt (a saját) marad
 // ===================================
 //

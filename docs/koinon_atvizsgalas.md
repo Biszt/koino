@@ -573,6 +573,14 @@ a kört. ⚠️ *A próba első alakja szeszélyes volt* (3-ból egyszer bukott)
 vállalás után a jelölt a kosár cseréjében is részt vesz, és az néha előbb hozza. Mindkettő jó út; a próba most az EREDMÉNYT nézi (az
 egyezmény a jelölt tárában, a címe a kosár témáján).
 
+⛔ **A ④d1 hézaga — javítva (2026-12-02):** a próba egy ÜRES gépen (a laptop újraindulása után: a terep és minden más folyamat leállt)
+négyből négyszer bukott a „hirdeti” ponton — a D132 előtti kódon is. A jelölt naplója szerint a felkérés megnézése, a vállalás
+(„segítő tartója lettem felkérésre — elkérem”) és a szelet megjötte EGY címjegyzék-körbe esett; a váró kosarak listája viszont a kör
+ELEJÉN készül (`sajatHirdetendoTemak`), amikor a kosár még nem volt az enyém — így se a hirdetésben, se a váróban nem volt, és a
+hirdetése a 20 perces körre várt. A terhelt gépen (a terep mellett) ezek két körre estek szét, ezért eddig átment. Javítva: a kör végén
+a kör KÖZBEN lett kosaraim a váróba kerülnek (`cimjegyzekKor`, `koinonHirdetettKosaraim` újra a felkérések után) — ha az adat megvan,
+a következő házimunka előre hozza a kört. Mérve: a javítással 3/3 zöld; rontás (a kör eleji lista marad) → „hirdeti” bukik.
+
 ✅ **④d2 kész (2026-11-28)** — három próba, kód-változás nélkül (a védelmek a ④b–④c3-ban már megvoltak; most a pótlás egészén mérve):
 - **a hamis hirdető:** egy idegen cím öt porton egynek számít (a kosár „kevés” marad — a pótlás nem nyomható el egy címről); három
   különböző cím (a látott cél 3) elnyomja a pótlást (sem sorsolás, sem indulás); nélkülük ugyanaz az őrjárat kisorsolja (a kontroll).

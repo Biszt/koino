@@ -436,6 +436,9 @@ const KOINO = await koinoBecenevFeloldasa(KOINO_BECENEV);
 const KEZDO_PONT = 100;
 const NAP = 86400 * 1000;
 const ALAP_PORT = 7373;
+/** A kézi parancsok mondata, ha nincs feljegyzett port (a `kerelem` cím nélkül és a `kereso felajanl` fájl nélkül). */
+const KOPOGTATO_NINCS_PORT = '⚠ Ennek a koinonak ezen a gépen még nem futott őrjárata — nem tudom, melyik porton fog figyelni, ezért a'
+  + ' kopogtató témákon most nem jelentkeztem. Az őrjárat az első körében jelentkezik, a saját portjával.';
 
 // ⛔⛔ ITT ELŐSZÖR EGY BEÉGETETT `MENET_KORLAT = 5` ÁLLT — és a 9. szabály elkapta.
 //
@@ -5063,7 +5066,7 @@ async function sajatHirdetendoTemak() {
   const hk = await koinonHirdetettKosaraim();
   temak.push(...koinonHirdetendoTemak({ koino: KOINO, kosarak: hk.hirdetett, valtozatok }));
   return { temak, legfelso: gy.becsles, melyseg: gy.melyseg, sajatMelyseg: gy.sajat, tanultMelyseg: gy.tanult, szeletHirdetes,
-    varoKosarak: hk.varo };
+    varoKosarak: hk.varo, hirdetettKosarak: hk.hirdetett };
 }
 
 /**
@@ -5187,7 +5190,7 @@ function kopogtatoTemaBuffer(k, n = 1) {
 const REGIO_TARS_KORLAT = 4;
 
 async function cimjegyzekKor(port, { kulso = null, kapuPort = null } = {}) {
-  const { temak, varoKosarak = [] } = await sajatHirdetendoTemak();
+  const { temak, varoKosarak = [], hirdetettKosarak = [] } = await sajatHirdetendoTemak();
   const tablaKulcs = await tablaKulcsBiztositasa();
   const kliens = await tablaKliens();
   try {
@@ -5246,7 +5249,17 @@ async function cimjegyzekKor(port, { kulso = null, kapuPort = null } = {}) {
     try { rekesz = await belepoRekeszKiirasa(kliens, { kulso, kapuPort }); }
     catch (hiba) { console.warn('a meghívó rekeszébe most nem írtam', { ok: hiba.message }); }
     await dhtIsmertekMentese(kliens);
-    return { eredmeny, kosarak, atadott, kettevalas, varoKosarak, leadott, felkeresek, potlas, kopogtatok: [...kopogtatok.values()], regioTarsak: [...regioTarsak.values()], bejelentve, bejelentett,
+    // ⭐⭐ D130 (④d1 — a „megjött segítő kosár sem vár 20 percet” hézaga, 2026-12-02): a kör KÖZBEN lett segítő kosaraim (a felkérést
+    // ebben a körben vállaltam, és a szelete akár ugyanitt meg is jött) a kör elején még nem voltak a kosaraim között — se a
+    // hirdetésben, se a váróban. A váróba kerülnek: ha az adat már megvan, a következő házimunka előre hozza a kört. ⛔ Nélküle a
+    // hirdetésük a 20 perces körre várt (a ④d1 próbája egy üres gépen így bukott: a felkérés, a vállalás és a szelet egy körbe esett).
+    let varoKosaraim = varoKosarak;
+    try {
+      const vege = await koinonHirdetettKosaraim();
+      const elejen = new Set([...hirdetettKosarak, ...varoKosarak]);
+      varoKosaraim = [...varoKosarak, ...[...vege.varo, ...vege.hirdetett].filter((k) => !elejen.has(k))];
+    } catch (hiba) { console.warn('a kör közben lett kosaraimat most nem néztem meg', { ok: hiba.message }); }
+    return { eredmeny, kosarak, atadott, kettevalas, varoKosarak: varoKosaraim, leadott, felkeresek, potlas, kopogtatok: [...kopogtatok.values()], regioTarsak: [...regioTarsak.values()], bejelentve, bejelentett,
       bejelentesek, rekesz, felajanlas, forgalom: kliens.forgalom() };
   } finally {
     kliens.bezar();
@@ -6326,13 +6339,24 @@ function kapuFajl() {
 async function kapuPortjaFeljegyzese(kapuPort) {
   try { await writeFile(kapuFajl(), JSON.stringify({ port: kapuPort, ido: Date.now() }), 'utf8'); } catch { /* nem végzetes */ }
 }
-async function kapuPortja() {
+/**
+ * ⛔ A FELJEGYZETT kapu-port — `null`, ha ennek a koinonak ezen a gépen még nem futott őrjárata (vagy postaládája): akkor nem tudjuk,
+ * hol fog figyelni. ⭐ A kézi parancsok CSAK ezzel jelentkeznek a DHT-n (2026-12-01, a D111-próba lelete — Csaba: „Igen, javítsd”):
+ * az alapporttal egy SAJÁT kapu nélküli gép a 7373-at hirdette, és ahol azt egy másik adat-mappa őrjárata foglalja (a laptopon a terep),
+ * ott a kopogás oda ment. Az őrjárat az első körében (és minden új kopogtatónál — D92/1) úgyis bejelenti a saját portjával.
+ * @returns {Promise<number|null>}
+ */
+async function feljegyzettKapuPort() {
   try {
     const p = JSON.parse(await readFile(kapuFajl(), 'utf8'))?.port;
-    return Number.isInteger(p) && p > 0 && p < 65536 ? p : ALAP_PORT;
+    return Number.isInteger(p) && p > 0 && p < 65536 ? p : null;
   } catch {
-    return ALAP_PORT;
+    return null;
   }
+}
+/** A kapu portja — a feljegyzett, különben az alapport (a saját cím szűréséhez és a meghívó címeihez: ott egy becslés is kell). */
+async function kapuPortja() {
+  return (await feljegyzettKapuPort()) ?? ALAP_PORT;
 }
 
 /**
@@ -8971,7 +8995,7 @@ return {
   felderitesJegyzekOlvasasa, felderitesKor, feloldas, frissUdpCimJegyzese, frissUdpCimek, fuggoKerelemFelvetele,
   fuggoKerelmekAllasa, gyokerMelysegem, koinonMelysegem, koinonKosaraim, koinonKeretem, koinonKeretFajl, koinonTerhem, koinonLeadasKeretSzerint, koinonFelkeresekFeldolgozasa, felkeresEredmenySzovege, koinonPotlasKezzel, koinonHirdetettKosaraim, kezikonyvBejegyzeseim, halozatiKereses, horgonyok, hozzarendelesMegjegyzes, reszletekMegjegyzes, kezikonyvMegjegyzes,
   kapottCimekBeolvasztasa,
-  kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
+  feljegyzettKapuPort, kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
   keresesFuggoAllasa, keresesMegjegyzes, keresoRegioim, keresoTar, keresoTarTomoritese, keretFajl, kesobbHivando,
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
   keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
@@ -9015,7 +9039,7 @@ const {
   felderitesJegyzekOlvasasa, felderitesKor, feloldas, frissUdpCimJegyzese, frissUdpCimek, fuggoKerelemFelvetele,
   fuggoKerelmekAllasa, gyokerMelysegem, koinonMelysegem, koinonKosaraim, koinonKeretem, koinonKeretFajl, koinonTerhem, koinonLeadasKeretSzerint, koinonFelkeresekFeldolgozasa, felkeresEredmenySzovege, koinonPotlasKezzel, koinonHirdetettKosaraim, kezikonyvBejegyzeseim, halozatiKereses, horgonyok, hozzarendelesMegjegyzes, reszletekMegjegyzes, kezikonyvMegjegyzes,
   kapottCimekBeolvasztasa,
-  kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
+  feljegyzettKapuPort, kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
   keresesFuggoAllasa, keresesMegjegyzes, keresoRegioim, keresoTar, keresoTarTomoritese, keretFajl, kesobbHivando,
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
   keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
@@ -10145,9 +10169,10 @@ try {
         // ⭐ D107 L4 (④c): AUTOMATIKUSAN — a régiók tartóit a DHT-n keresem, és függő kérelmeket veszek fel (az őrjárat viszi).
         const kliens = await tablaKliens();
         let r;
+        // ⛔ csak a feljegyzett porttal (`feljegyzettKapuPort` — nélküle az alapport egy másik mappa őrjáratáé is lehet)
+        const kp = await feljegyzettKapuPort();
         try {
           r = await felajanlasKor(kliens);
-          const kp = await kapuPortja();
           if (kp) {
             for (const k of fuggoKopogtatok(await kerelmekOlvasasa())) {
               try { await temakBejelentese(kliens, temaValtozatai((n) => kopogtatoTemaBuffer(k, n)), kp); } catch { /* segédeszköz */ }
@@ -10159,6 +10184,7 @@ try {
         }
         kiir('Felajánlás: ' + r.regiok + ' régió, ' + r.celok + ' tartó a DHT-n' + SZIN.halvany
           + ' — függő kérelmekként; az őrjárat a következő buliban viszi (az állás: node koino.js kerelem)' + SZIN.vege);
+        if (!kp) kiir(SZIN.halvany + '  ' + KOPOGTATO_NINCS_PORT + SZIN.vege);
         break;
       }
       if (al === 'felajanl') {
@@ -12147,25 +12173,30 @@ try {
       if (!ervek[2]) {
         // ===== ⭐⭐ D92/1: CÍM NÉLKÜL — a függő kérelem a G tartóival, és a kopogtatás =====
         // A célok: a raj (a tartók készülék-azonosítóval — a kopogtató témájuk ebből számítható), a DHT hirdetői (csak
-        // cím — nekik a hirdetett téma párján jelentkezünk), és az induló címek. ⚠️ A port a futó kapué (`kapu.json`,
-        // különben az alapport): a kopogásra az őrjárat felel — és a saját körében újra be is jelenti magát.
-        const { r, kopogtatok, kp } = await fuggoKerelemFelvetele(k, { cimek, dht: true });
+        // cím — nekik a hirdetett téma párján jelentkezünk), és az induló címek. ⚠️ A port a futó kapué (`kapu.json`): a
+        // kopogásra az őrjárat felel — és a saját körében újra be is jelenti magát. ⛔ Feljegyzett port nélkül NEM jelentkezünk
+        // (`feljegyzettKapuPort` — az alapport egy másik mappa őrjáratáé is lehet; 2026-12-01).
+        const { r, kopogtatok } = await fuggoKerelemFelvetele(k, { cimek, dht: true });
+        const bejelentoPort = await feljegyzettKapuPort();
         // A kopogtató témákon most is bejelentkezünk (az őrjárat ~20 percenként megismétli).
         let bejelentve = 0;
-        try {
-          const kliens = await tablaKliens();
+        if (bejelentoPort) {
           try {
-            for (const kt of kopogtatok) {
-              if ((await temakBejelentese(kliens, temaValtozatai((n) => kopogtatoTemaBuffer(kt, n)), kp)).tarolta > 0) bejelentve++;
-            }
-            await dhtIsmertekMentese(kliens);
-          } finally { kliens.bezar(); }
-        } catch { /* a DHT segédeszköz */ }
+            const kliens = await tablaKliens();
+            try {
+              for (const kt of kopogtatok) {
+                if ((await temakBejelentese(kliens, temaValtozatai((n) => kopogtatoTemaBuffer(kt, n)), bejelentoPort)).tarolta > 0) bejelentve++;
+              }
+              await dhtIsmertekMentese(kliens);
+            } finally { kliens.bezar(); }
+          } catch { /* a DHT segédeszköz */ }
+        }
         const fuggo = r.nyilvantartas.fuggo.find((x) => x.az === r.az);
         kiir(SZIN.vastag + 'FÜGGŐ KÉRELEM: ' + k.fajta + ' ' + (k.kulcs === GYOKER_KULCS ? 'a gyökér' : k.kulcs.slice(0, 12) + '…')
           + SZIN.vege + SZIN.halvany + (r.uj ? '' : '  (már függött — kiegészítve)') + SZIN.vege);
-        kiir('  ' + fuggo.celok.length + ' cél · ' + fuggo.kopogtatok.length + ' kopogtató téma (' + bejelentve
-          + ' témán jelentkeztem a DHT-n)');
+        kiir('  ' + fuggo.celok.length + ' cél · ' + fuggo.kopogtatok.length + ' kopogtató téma ('
+          + (bejelentoPort ? bejelentve + ' témán jelentkeztem a DHT-n, a ' + bejelentoPort + '-es porttal' : 'a DHT-n most nem jelentkeztem') + ')');
+        if (!bejelentoPort) kiir(SZIN.halvany + '  ' + KOPOGTATO_NINCS_PORT + SZIN.vege);
         kiir(SZIN.halvany + '  Az őrjárat a következő buliban kéri; a tartó a kopogtató témáján látja, hogy kérünk, és ő is'
           + ' kopog. Az állás: node koino.js kerelem' + SZIN.vege);
         break;
