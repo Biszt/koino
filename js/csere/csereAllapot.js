@@ -20,7 +20,13 @@
 // ⛔ Helyi feljegyzés, nem esemény: nem terjed, semmit nem dönt el (3. szabály); ha elvész vagy sérült, a lap annyit mond,
 // hogy nem tudja. A mérete állandó (egy kör, egy csere, egy belépés) — a koino méretétől nem függ (9. szabály).
 //
-// Hálózatot nem importál. Használja: `koino.js` (az őrjárat köre, a munka, a felület `/api/csere-allapot` útvonala).
+// ⭐ (2026-12-02 — a ④ kézi próbájának lelete): az őrjárat a FOLYAMAT-AZONOSÍTÓJÁT (`pid`) is beírja. Az életjel két kör + a tartalék
+// ideig friss — egy leállított (vagy a felületével együtt leállt) őrjárat ennyi ideig futónak látszott, és a felület addig nem indított
+// újat (egy kipróbálás után ~12 percig). A kép a hívó `el` vizsgálójával a halott pid-et nem futónak mondja; pid nélkül (régi
+// program) a régi időablak marad.
+//
+// Hálózatot nem importál, a folyamatokhoz sem nyúl (az `el`-t a hívó adja). Használja: `koino.js` (az őrjárat köre, a munka, a
+// felület `/api/csere-allapot` útvonala).
 
 /** Ha az őrjárat ennyivel a két ablaknyi idő után sem jelentkezett, nem fut (leállították, vagy a készülék alszik). */
 export const ORJARAT_TARTALEK = 2 * 60 * 1000;
@@ -38,6 +44,8 @@ export function uresCsereAllapot() {
 }
 
 const idopont = (x) => (Number.isFinite(x) && x > 0 ? x : null);
+/** Egy folyamat-azonosító (pozitív egész) — különben null. */
+const folyamatAzonosito = (x) => (Number.isInteger(x) && x > 0 && x < 2 ** 32 ? x : null);
 const darab = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
 
 /**
@@ -60,7 +68,8 @@ export function csereAllapotAlakja(nyers) {
       sikeres: darab(k.sikeres),
       celok: darab(k.celok),
       uj: darab(k.uj),
-      kulso: kulsoCim(k.kulso)
+      kulso: kulsoCim(k.kulso),
+      pid: folyamatAzonosito(k.pid)
     };
   }
   const c = nyers?.csere;
@@ -93,20 +102,20 @@ export function csereAllapotAlakja(nyers) {
 /**
  * Az őrjárat kört kezd (a kopogás előtt).
  * @param {Object} a - a mostani feljegyzés
- * @param {{perc: number, port: number, most: number}} b
+ * @param {{perc: number, port: number, most: number, pid?: number}} b - a `pid` az őrjárat folyamatáé
  */
-export function korKezdete(a, { perc, port, most }) {
-  return { ...a, kor: { ...(a.kor ?? {}), perc, port, fut: true, kezdet: most, frissitve: most } };
+export function korKezdete(a, { perc, port, most, pid = null }) {
+  return { ...a, kor: { ...(a.kor ?? {}), perc, port, fut: true, kezdet: most, frissitve: most, pid: folyamatAzonosito(pid) } };
 }
 
 /**
  * Az őrjárat kört zárt (az alvás előtt): a kör eredménye és a következő ablak.
  * @param {Object} a
- * @param {{perc: number, port: number, kovetkezo: number, sikeres: number, celok: number, uj: number, kulso?: Object, most: number}} b
+ * @param {{perc: number, port: number, kovetkezo: number, sikeres: number, celok: number, uj: number, kulso?: Object, most: number, pid?: number}} b
  */
-export function korVege(a, { perc, port, kovetkezo, sikeres = 0, celok = 0, uj = 0, kulso = null, most }) {
+export function korVege(a, { perc, port, kovetkezo, sikeres = 0, celok = 0, uj = 0, kulso = null, most, pid = null }) {
   return { ...a, kor: { ...(a.kor ?? {}), perc, port, fut: false, vege: most, kovetkezo, frissitve: most, sikeres, celok, uj,
-    kulso: kulsoCim(kulso) ?? a.kor?.kulso ?? null } };
+    kulso: kulsoCim(kulso) ?? a.kor?.kulso ?? null, pid: folyamatAzonosito(pid) ?? a.kor?.pid ?? null } };
 }
 
 /**
@@ -228,14 +237,16 @@ export function belepesKepe(b, most) {
  * ablak, mi lett az utolsó körből és az utolsó cseréből, mikor hozott utoljára csere új eseményt, és (M7) hol tart a belépés.
  * @param {Object} a - a feljegyzés (`csereAllapotAlakja`)
  * @param {number} most
+ * @param {{el?: function(number): boolean}} [b] - ⭐ az `el(pid)` megmondja, él-e még a folyamat ezen a gépen (a hívó adja)
  */
-export function csereAllapotKepe(a, most) {
+export function csereAllapotKepe(a, most, { el = null } = {}) {
   const k = a.kor;
   let orjarat = { fut: false, korFut: false, perc: null, kovetkezo: null, utolsoJel: null, utolsoKor: null };
   if (k?.frissitve && k.perc) {
     // A kör maga is eltarthat egy ablaknyit (a menetek az ablak végéig mehetnek), utána a tábla és a címjegyzék —
-    // két ablak és a tartalék után biztosan nem fut.
-    const fut = most - k.frissitve <= 2 * k.perc * 60 * 1000 + ORJARAT_TARTALEK;
+    // két ablak és a tartalék után biztosan nem fut. ⭐ És ha a beírt folyamat már nem él, akkor sem (akármilyen friss a jel).
+    const halott = typeof el === 'function' && k.pid != null && !el(k.pid);
+    const fut = !halott && most - k.frissitve <= 2 * k.perc * 60 * 1000 + ORJARAT_TARTALEK;
     orjarat = {
       fut,
       korFut: fut && k.fut,

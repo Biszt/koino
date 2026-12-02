@@ -3005,6 +3005,96 @@ proba('⭐⭐ D132 (③a — KV5): a felület magától elindítja a hiányzó �
     }
   });
 
+// ⭐ (2026-12-02 — a ④ kézi próbájának lelete): A HALOTT ŐRJÁRAT FRISS ÉLETJELE NEM TARTJA VISSZA A FELÜLETET. Egy kipróbálás után a
+// régi őrjárat a felületével együtt leállt, de az életjele (5 perces ütemnél ~12 percig) frissnek látszott, és az új felület addig nem
+// indított újat. Most az életjel a pid-et is mondja: (1) friss jel egy KILÉPETT folyamat pid-jével → a felület a várakozása után
+// elindítja az őrjáratot; (2) a kontroll: friss jel egy ÉLŐ pid-del (a próba sajátja) → nem indít. Rontás: a felület a pid-et nem
+// nézi (`koinokOrjaratai` `el` nélkül) → (1) nem indít → bukik; a kép mindig halottnak mondja → (2) is indít → bukik.
+proba('⭐ a felület a HALOTT őrjárat friss életjele mellett is elindítja az újat (a beírt pid szerint) — az élő pid mellett nem',
+  async () => {
+    const a = await ujKeszulek();
+    const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+    const inditas = { KOINO_ORJARAT_INDITAS: 'be', KOINO_ORJARAT_KESES: '1500', KOINO_ORJARAT_NEZES: '1500', ...helyben };
+    const leallitando = [];
+    let f = null;
+    try {
+      await fut(a, 'koino', 'Életjel-próba', helyben);
+      const csereFajl = join(await koinoMappa(a), 'csere.json');
+      const jel = (pid) => { const most = Date.now(); return JSON.stringify({ kor: { perc: 5, port: 7831, fut: false, kezdet: most, vege: most,
+        kovetkezo: most + 5 * 60000, frissitve: most, sikeres: 0, celok: 0, uj: 0, pid }, csere: null, belepes: null }); };
+      const indult = async (port) => {
+        f = await feluletet(a, port, inditas);
+        for (let i = 0; i < 24 && !/elindítottam/.test(f.kimenet()); i++) await varj(500);
+        const n = f.kimenet();
+        const pid = Number((n.match(/elindítottam a\(z\) „[^”]*” őrjáratát \(\d+-es port, pid (\d+)/) ?? [])[1]) || null;
+        if (pid) leallitando.push(pid);
+        f.folyamat.kill();
+        f = null;
+        await varj(1500);
+        return { indult: /elindítottam/.test(n), pid, naplo: n.slice(-300) };
+      };
+      // (1) friss jel, HALOTT pid (egy már kilépett folyamaté)
+      const halott = spawn(process.execPath, ['-e', '0'], { stdio: 'ignore' });
+      await new Promise((kesz) => halott.on('exit', kesz));
+      await writeFile(csereFajl, jel(halott.pid));
+      const h = await indult(7833);
+      for (const p of leallitando) { try { process.kill(p); } catch { /* már nem fut */ } }
+      await varj(1500);
+      // (2) a kontroll: friss jel, ÉLŐ pid (a próba saját folyamata)
+      await writeFile(csereFajl, jel(process.pid));
+      const e = await indult(7835);
+      const ok = h.indult && !!h.pid && !e.indult;
+      if (!ok) process.stderr.write('    (életjel: ' + JSON.stringify({ h, e }) + ')\n');
+      return ok;
+    } finally {
+      if (f) f.folyamat.kill();
+      for (const p of leallitando) { try { process.kill(p); } catch { /* már nem fut */ } }
+      await varj(1000);
+      await rm(a, { recursive: true, force: true });
+    }
+  });
+
+// ⭐ (2026-12-02 — a ④ kézi próbájának lelete): A LAP AZ UTOLJÁRA VÁLASZTOTT KOINOBAN NYÍLIK MEG. Csaba a visszaállás után az üres
+// „sajat”-ban találta magát: a lap választása (`ter/valt`) csak a folyamatban élt, és a lapról létrehozott koino a saját becenevét
+// kapja. Két koino egy készüléken (a „sajat” P és a „masik” Q): (1) a lap Q-ba lép; (2) a felület újraindul — becenév nélkül: Q-ban
+// nyílik meg, és kimondja; (3) a kontroll: a kifejezetten megadott becenév (`KOINO_AZONOSITO=sajat`) nyer — P. Rontás: a váltás nem
+// jegyzi fel → (2) P → bukik; a kifejezett becenevet nem nézi → (3) Q → bukik.
+proba('⭐ a lap újraindulás után az utoljára választott koinoban nyílik meg — a kifejezetten megadott becenév nyer', async () => {
+  const a = await ujKeszulek();
+  const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+  let f = null;
+  const aktivja = async () => (await f.hiv('/api/ter')).adat?.aktiv ?? null;
+  const leallit = async () => { if (f) f.folyamat.kill(); f = null; await varj(1000); };
+  try {
+    await fut(a, 'koino', 'Első koino', helyben);
+    await fut(a, 'koino', 'Második koino', { KOINO_AZONOSITO: 'masik', ...helyben });
+    const P = await koinoNeve(a);
+    const Q = await koinoNeve(a, 'masik');
+    // (1) a lap Q-ba lép
+    f = await feluletet(a, 7837, helyben);
+    const elso = await aktivja();
+    const valt = await f.hiv('/api/ter/valt', { method: 'POST', body: JSON.stringify({ koino: Q }) });
+    await leallit();
+    // (2) újraindulás — becenév nélkül
+    f = await feluletet(a, 7839, helyben);
+    const ujra = await aktivja();
+    const naplo = f.kimenet();
+    await leallit();
+    // (3) a kontroll: kifejezett becenévvel
+    f = await feluletet(a, 7841, { KOINO_AZONOSITO: 'sajat', ...helyben });
+    const kifejezett = await aktivja();
+    await leallit();
+    const ki = { elso: elso === P, valt: valt.allapot === 200, ujra: ujra === Q, kimondta: /utoljára választott koinoban/.test(naplo),
+      kifejezett: kifejezett === P };
+    const ok = Object.values(ki).every(Boolean);
+    if (!ok) process.stderr.write('    (az utolsó koino: ' + JSON.stringify({ ki, P, Q, elso, ujra, kifejezett, naplo: naplo.slice(-300) }) + ')\n');
+    return ok;
+  } finally {
+    await leallit();
+    await rm(a, { recursive: true, force: true });
+  }
+});
+
 // ⭐⭐ D132 (③b — KV4 (A)): „🌱 Új koino…” a lapról — egy FÜGGETLEN koino (új család): a lap útja létrehozza (a név, a becenév, a
 // profil-kérés jelölője), a koino zárt, szülő nélküli, a kötelező mezőkkel; a létrehozó tag; a foglalt és a rossz becenevet elveti;
 // és a felület az új család őrjáratát magától elindítja (③a). Rontás: a jelölő nem jut a születésbe → profil nélkül → bukik; a

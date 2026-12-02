@@ -436,6 +436,13 @@ const KOINO = await koinoBecenevFeloldasa(KOINO_BECENEV);
 const KEZDO_PONT = 100;
 const NAP = 86400 * 1000;
 const ALAP_PORT = 7373;
+/**
+ * ⭐ (2026-12-02 — a ④ kézi próbájának lelete): él-e egy folyamat ezen a gépen. A `process.kill(pid, 0)` jelet nem küld, csak
+ * megnézi (Windowson és a telefonon is); az `EPERM` azt jelenti: él, csak nem a miénk. Az őrjárat életjeléhez (`csereAllapotKepe`).
+ */
+function folyamatEl(pid) {
+  try { process.kill(pid, 0); return true; } catch (hiba) { return hiba?.code === 'EPERM'; }
+}
 /** A kézi parancsok mondata, ha nincs feljegyzett port (a `kerelem` cím nélkül és a `kereso felajanl` fájl nélkül). */
 const KOPOGTATO_NINCS_PORT = '⚠ Ennek a koinonak ezen a gépen még nem futott őrjárata — nem tudom, melyik porton fog figyelni, ezért a'
   + ' kopogtató témákon most nem jelentkeztem. Az őrjárat az első körében jelentkezik, a saját portjával.';
@@ -3241,7 +3248,7 @@ async function meghivoKiadasa({ nev, nyilatkozat }) {
   const szoveg = telepitoSorMeghivoval(meghivo);
   await kiadottMeghivokModositasa((lista) => [...lista, { i: azonosito, s: titok, nev: meghivottNev, nyilatkozat: true,
     letrehozva: most, lejar: lejarat, allapot: 'aktiv', szoveg }]);
-  const fut = csereAllapotKepe(allas, most).orjarat.fut;
+  const fut = csereAllapotKepe(allas, most, { el: folyamatEl }).orjarat.fut;
   return { azonosito, szoveg, windowsSzoveg: windowsTelepitoSorMeghivoval(meghivo), meghivo, lejarat, cimek,
     orjarat: { fut, port } };
 }
@@ -9167,7 +9174,7 @@ async function koinokOrjaratai(koinok) {
   const allas = new Map();
   for (const k of koinok) {
     const a = await csereAllapota(k).olvas();
-    const kep = csereAllapotKepe(a, most);
+    const kep = csereAllapotKepe(a, most, { el: folyamatEl });
     allas.set(k, { fut: kep.orjarat.fut, port: a.kor?.port ?? null, perc: kep.orjarat.perc,
       csalad: await koinoCsaladGyokere(k).catch(() => k) });
   }
@@ -12669,7 +12676,7 @@ try {
         // ⭐ Az alsó sáv (2026-10-15): a kör eredménye a lapnak (hány címre kopogtunk, hány új esemény jött).
         // ⭐ D119 (⑥): a család minden koinojába — a lap koinonként látja, fut-e az őrjárata (CS5 (A)).
         let korCelok = 0, korUj = 0;
-        await csaladKorFeljegyzese((a) => korKezdete(a, { perc, port: kapu.port, most: Date.now() }));
+        await csaladKorFeljegyzese((a) => korKezdete(a, { perc, port: kapu.port, most: Date.now(), pid: process.pid }));
 
         // ⭐⭐⭐ AZ ABLAK VÉGE: ebből jön a menetek korlátja ÉS a kopogásé is (30. mérés).
         const kozMs = Math.max(1, Math.round(perc * 60 * 1000));
@@ -12904,7 +12911,7 @@ try {
           const kovetkezo = Math.ceil((korUtan + 1) / kozMs) * kozMs - (korUtan - Date.now());
           // ⭐ M7: és ha egy belépés még keresi az első kapcsolatot, ez a kör egy próbálkozás volt (ha volt célja)
           await csaladKorFeljegyzese((a) => belepesKopogasa(korVege(a, { perc, port: kapu.port, kulso: res.sajatKulsoUdp ?? null,
-            kovetkezo, sikeres: sikeresEbbenAKorben, celok: korCelok, uj: korUj, most: Date.now() }), { celok: korCelok, most: Date.now() }));
+            kovetkezo, sikeres: sikeresEbbenAKorben, celok: korCelok, uj: korUj, most: Date.now(), pid: process.pid }), { celok: korCelok, most: Date.now() }));
         }
 
         // ===== ⭐⭐⭐ A KOPOGÁS SAJÁT ÜTEME (41., 45., 80. mérés — 2026-10-19) =====
@@ -13078,7 +13085,7 @@ try {
           : Math.ceil((most + 1) / kozMs) * kozMs;
         // ⭐ Az alsó sáv (2026-10-15): a kör vége és a következő ablak (a saját óránkon — a lap ugyanezen a gépen fut).
         await csaladKorFeljegyzese((a) => korVege(a, { perc, port: kapu.port, kulso: res.sajatKulsoUdp ?? null, kovetkezo: kovetkezoAblak - oraEltolas,
-          sikeres: sikeresEbbenAKorben, celok: korCelok, uj: korUj, most: Date.now() }));
+          sikeres: sikeresEbbenAKorben, celok: korCelok, uj: korUj, most: Date.now(), pid: process.pid }));
         await new Promise((teljesites) => setTimeout(teljesites, Math.max(0, kovetkezoAblak - (Date.now() + oraEltolas))));
       }
       // ide nem jutunk el; a kaput a folyamat vége zárja
@@ -13725,7 +13732,25 @@ try {
       // ⭐ D70: a felület a futása végéig tartja az író-szerepet, ha most senki nem író.
       await tar.iroLeszek();
       const nyitottKoinok = new Map();
+      // ⭐ (2026-12-02 — a ④ kézi próbájának lelete, Csaba: „Igen, javítsd”): A LAP UTOLSÓ KOINOJA. A lap választását (a téren — `ter/valt`
+      // —, egy meghívó elfogadása után) eddig csak ez a folyamat tartotta: egy újraindulás után (kipróbálás, telepítés, visszaállás, egy
+      // leállítás) a lap a becenév koinojában nyílt meg — a lapról létrehozott koino a saját becenevét kapja, így az üres „sajat”-ban.
+      // Most a választás egy helyi feljegyzésbe kerül (`felulet-koino.json` — nem esemény, nem terjed), és induláskor a lap ott nyílik meg,
+      // ha a koino még megvan ezen a készüléken. ⛔ A kifejezetten megadott becenév (`KOINO_AZONOSITO`) nyer — az indítók maguktól nem adják.
+      const utolsoKoinoFajl = join(alapHely(), 'felulet-koino.json');
+      const aktivKoinoMentese = async (k) => {
+        try { await writeFile(utolsoKoinoFajl, JSON.stringify({ koino: k, ido: Date.now() }), 'utf8'); } catch { /* nem végzetes */ }
+      };
       let aktivKoino = KOINO;
+      if (process.env.KOINO_AZONOSITO == null) {
+        try {
+          const utolso = JSON.parse(await readFile(utolsoKoinoFajl, 'utf8'))?.koino;
+          if (azonositoAlaku(utolso) && utolso !== KOINO && (await ismertKoinok(alapHely())).includes(utolso)) {
+            aktivKoino = utolso;
+            kiir(SZIN.halvany + '  A lap az utoljára választott koinoban nyílik meg: ' + rovidAzonosito(utolso) + SZIN.vege);
+          }
+        } catch { /* nincs feljegyzés — a becenév koinoja */ }
+      }
 
       // ===================================
       // ⭐⭐ FL1 (Csaba, 2026-10-31: (B)): A BELÉPETT KOINO A SAJÁT PÉLDÁNYÁVAL
@@ -14215,6 +14240,7 @@ try {
             }
 
             aktivKoino = kert;
+            await aktivKoinoMentese(aktivKoino);
             return { adat: { data: { aktiv: aktivKoino } } };
           }
 
@@ -14273,6 +14299,7 @@ try {
                 }
                 // ⭐ MH4 (A): a lap magától az új koinoba lép (a belépő ott várja a meghívást — a kódjával).
                 aktivKoino = e.koino;
+                await aktivKoinoMentese(aktivKoino);
                 const o = (await koinokOrjaratai(await ismertKoinok(alapHely()))).get(e.koino) ?? null;
                 const ujraindit = (becenev ?? KOINO_BECENEV) === KOINO_BECENEV && regi !== e.koino;
                 if (ujraindit && o && !o.fut) {
@@ -15173,7 +15200,7 @@ try {
           const halozat = await halozatiKereses(kereses.get('q'));
           // ⭐ ⑦b: a kérdés függő kérelmei (a NAT mögötti tartókhoz — az őrjárat viszi): amíg függnek, a lap figyel.
           const fa = halozat && !halozat.fut ? await keresesFuggoAllasa(halozat.kulcs, halozat.kezdet) : null;
-          const orjaratFut = fa?.fuggo ? csereAllapotKepe(await csereAllapota(KOINO).olvas(), Date.now()).orjarat.fut : true;
+          const orjaratFut = fa?.fuggo ? csereAllapotKepe(await csereAllapota(KOINO).olvas(), Date.now(), { el: folyamatEl }).orjarat.fut : true;
           const r = await keresesHelyben(olvasoTar, KOINO, {
             q: kereses.get('q') ?? '',
             tipusok: (kereses.get('tipusok') ?? '').split(',').map((t) => t.trim()).filter(Boolean),
@@ -15304,7 +15331,7 @@ try {
         // egy csere újat hozott, csendben frissül. Az őrjárat írja (egy másik folyamat — `csereAllapot.js`).
         if (utvonal === '/api/csere-allapot') {
           // ⭐ D119 (⑥): a lap koinojáé (a családi őrjárat a család minden koinojába írja a körét); ha nem fut, az indító parancs.
-          const kep = csereAllapotKepe(await csereAllapota(KOINO).olvas(), Date.now());
+          const kep = csereAllapotKepe(await csereAllapota(KOINO).olvas(), Date.now(), { el: folyamatEl });
           if (!kep.orjarat.fut) {
             const o = (await koinokOrjaratai([...new Set([...(await ismertKoinok(alapHely())), KOINO])])).get(KOINO);
             kep.orjarat.inditas = o?.parancs ?? null;

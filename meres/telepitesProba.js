@@ -16,6 +16,7 @@
 // Használja: meres/mind.js (`telepites` — a `parancssor` csoportban).
 
 import { mkdtemp, mkdir, writeFile, readFile, rm, stat, cp } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -572,6 +573,120 @@ async function probaProgram(hova, jel, { hibas = false, git = false } = {}) {
 }
 
 /** A futó próba-program válasza a porton (melyik program felel) — vagy null. */
+// ===== ⭐ (2026-12-02 — a ④ kézi próbájának lelete): A LAP — a próba-sáv megosztási útja, a „nincs mit kipróbálni” teendője és a ↻ =====
+//
+// Csaba kézi próbája: (a) a „nincs mit kipróbálni” nem mondta, mi a teendő, és az ablak az előnézetet csak megnyitáskor kérte — egy
+// változtatás után be kellett zárni; (b) a próba-sáv („🧪 Most egy KIPRÓBÁLT változat fut”) csak az új koino-verziót ajánlotta, pedig
+// azonos maggal a megosztás útja a programfrissítés (KV7 (A), a ④d óta). A próba a VALÓDI lapon (fej nélküli Chrome): egy git nélküli,
+// próba-jelölős program, egy koino (a mag a születésben — ugyanaz), egy fejlesztési másolat. (1) az ablak: a sáv a programfrissítést
+// mondja; a „nincs mit kipróbálni” mellett a teendő és a ↻; (2) egy fájl a másolat felületén, a ↻ — az ablak BEZÁRÁSA NÉLKÜL: a
+// felület rétege 1 fájlt mond, és ott a „▶ Kipróbálom…”. Rontás: a ↻ nem kér új előnézetet → (2) bukik; a sáv a régi szöveget mondja →
+// (1) bukik.
+
+/** A telepített Chrome (vagy Edge, Chromium) — vagy null (a próba kimarad). `KOINO_CHROME` felülírja. (Mint a `nezetProba.js`-é.) */
+function chromeHelye() {
+  const jeloltek = [process.env.KOINO_CHROME,
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe') : null,
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+  return jeloltek.find((j) => j && existsSync(j)) ?? null;
+}
+
+/** Egy fej nélküli Chrome egy lapon, CDP-vel (a Node beépített WebSocketjével): `ertekel(kifejezes)` → az érték; `zar()`. */
+async function fejNelkuliLap(chrome, cim) {
+  const profil = await ujMappa('koino-lap-profil-');
+  const b = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+    '--remote-allow-origins=*', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+  let port = null;
+  for (let i = 0; i < 100 && !port; i++) {
+    await varj(200);
+    port = (await readFile(join(profil, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0].trim() || null;
+  }
+  if (!port) { b.kill(); throw new Error('a Chrome nem nyitott DevTools-portot'); }
+  const lap = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find((l) => l.type === 'page');
+  const ws = new WebSocket(lap.webSocketDebuggerUrl);
+  await new Promise((kesz, baj) => { ws.onopen = kesz; ws.onerror = () => baj(new Error('a CDP nem kapcsolódott')); });
+  let szam = 0;
+  const varok = new Map();
+  let betoltve = false;
+  ws.onmessage = (m) => {
+    const u = JSON.parse(m.data);
+    if (u.id && varok.has(u.id)) { const [kesz, baj] = varok.get(u.id); varok.delete(u.id); if (u.error) baj(new Error(u.error.message)); else kesz(u.result); }
+    else if (u.method === 'Page.loadEventFired') betoltve = true;
+  };
+  const kuld = (method, params = {}) => new Promise((kesz, baj) => { const id = ++szam; varok.set(id, [kesz, baj]); ws.send(JSON.stringify({ id, method, params })); });
+  await kuld('Page.enable');
+  await kuld('Runtime.enable');
+  await kuld('Page.navigate', { url: cim });
+  for (let i = 0; i < 100 && !betoltve; i++) await varj(200);
+  const ertekel = async (kifejezes) => {
+    const v = await kuld('Runtime.evaluate', { expression: kifejezes, awaitPromise: true, returnByValue: true });
+    if (v.exceptionDetails) throw new Error(v.exceptionDetails.exception?.description ?? v.exceptionDetails.text);
+    return v.result?.value;
+  };
+  return { ertekel, zar: () => { try { ws.close(); } catch { /* — */ } b.kill(); } };
+}
+
+proba('⭐ a ④ LAPJA (fej nélküli Chrome): a próba-sáv azonos maggal a programfrissítést mondja; a „nincs mit kipróbálni” mellett a teendő és a ↻ — ami bezárás nélkül újranéz',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-lap-');
+    const A = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    const fejl = join(otthon, 'koino-fejlesztes');
+    await programMasolata(A);
+    await writeFile(join(A, '.koino-proba'), JSON.stringify({ forras: fejl, kod: 'proba', mikor: Date.now() }));   // mintha egy kipróbált futna
+    await parancs(A, adat, ['koino', 'Lap-próba']);
+    await parancs(A, adat, ['telepit', 'masolat']);
+    const PORT = 8071;
+    const f = spawn(process.execPath, [join(A, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      // ⚠️ egy friss e-embernek a lap betöltéskor az „📝 Az adataid” ablakot nyitja — előbb azt zárjuk be (ahogy egy ember tenné)
+      for (let i = 0; i < 20; i++) {
+        await varj(250);
+        const cim = await lap.ertekel("document.querySelector('.modal-panel.latható .modal-cim')?.textContent ?? ''");
+        if (/Az adataid/.test(cim)) { await lap.ertekel("document.querySelector('.modal-panel.latható .modal-bezaro-gomb').click(), 'ok'"); await varj(500); break; }
+      }
+      await lap.ertekel("import('./js/koinoTelepites.js').then((m) => m.telepitesMegnyitasa()).then(() => 'nyitva')");
+      const szoveg = () => lap.ertekel('document.body.innerText');
+      let s1 = '';
+      for (let i = 0; i < 60 && !/nincs mit kipróbálni/.test(s1); i++) { await varj(250); s1 = await szoveg(); }
+      const sav = await lap.ertekel("[...document.querySelectorAll('p')].find((p) => p.textContent.includes('KIPRÓBÁLT változat fut'))?.textContent ?? ''");
+      const ujranezVan = await lap.ertekel("!!document.querySelector('[data-muvelet=\"ujranez\"]')");
+      // (2) egy fájl a másolat felületén — és a ↻ (az ablak nyitva marad)
+      await writeFile(join(fejl, 'felulet', 'css', 'lapproba.css'), '/* felulet/css/lapproba.css — a lap próbája */\n');
+      await lap.ertekel("document.querySelector('[data-muvelet=\"ujranez\"]')?.click(), 'ok'");
+      let s2 = '';
+      for (let i = 0; i < 60 && !/A felület: 1 fájl változik/.test(s2); i++) { await varj(250); s2 = await szoveg(); }
+      const kiprobalVan = await lap.ertekel("!!document.querySelector('[data-muvelet=\"kiprobal-elso\"]')");
+      const jo = {
+        sav: /gyermek nélkül — lent a „📦 Programfrissítés…”/.test(sav) && !/Új koino-verzió/.test(sav),
+        teendo: /nincs mit kipróbálni/.test(s1) && /Változtass a másolatban/.test(s1) && ujranezVan,
+        ujranezett: /A felület: 1 fájl változik/.test(s2) && kiprobalVan && !/nincs mit kipróbálni/.test(s2)
+      };
+      const ok = Object.values(jo).every(Boolean);
+      const ablak = await lap.ertekel("document.querySelector('.modal-panel.latható .modal-tartalom')?.textContent?.slice(0, 700) ?? ''");
+      if (!ok) process.stderr.write('    (a lap: ' + JSON.stringify({ jo, sav, ablak }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 const kiFelel = async (port) => {
   try { return await (await fetch('http://127.0.0.1:' + port + '/')).text(); } catch { return null; }
 };

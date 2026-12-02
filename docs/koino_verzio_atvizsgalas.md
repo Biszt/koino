@@ -328,3 +328,24 @@ tanúsítás útja) → ② KV2 → ③ KV4 + KV5 → ④ KV6 + KV7 → a teljes
     (csak a magot) — ott az „ugyanazt töltöd fel” nem ellenőrizhető (ártalmatlan); gyermek koinoban igen. A próba: `telepitesProba.js`
     +1 (B felülete más → kártyán, gyermek nélkül; C magja más → nem tölthet fel; A a kártyáról kiírja); két rontás, mind bukik. ⛔ Lelet:
     a feltöltő függvény a példányé — a fő példány és a felület kezelőjének kibontásába is fel kell venni.
+- **2026-12-02 — a ④ KÉZI PRÓBÁJA (Csaba, a próbamásolatban — `C:\Users\Csabika\koino-d132-proba`):** a másolat, a kipróbálás (a
+  változat a futó helyén, az eredeti a `koino-regi`-ben — a lemezen is ellenőrizve) és a „📦 Programfrissítés…” felkínálása működött.
+  Három lelet — Csaba: „Igen, mindet”: (1) **a kipróbálás után az őrjárat ~12 percig nem indult újra** — a felület indította őrjárat a
+  régi felülettel együtt leállt, de az életjele (két kör + 2 perc) frissnek látszott; javítva: az őrjárat a `pid`-jét is beírja
+  (`csereAllapot.js` `korKezdete`/`korVege`, az alak megőrzi), a kép a hívó `el` vizsgálójával (`koino.js` `folyamatEl` —
+  `process.kill(pid, 0)`) a halott pid-et nem futónak mondja (pid nélkül — régi program — a régi időablak); bármelyik felület-újraindítás
+  után ugyanígy segít; (2) **a próba-sáv csak az új koino-verziót ajánlotta** — azonos maggal a megosztás útja a programfrissítés (KV7
+  (A)); javítva: a sáv a mag szerint mondja; (3) **a „nincs mit kipróbálni”** nem mondta a teendőt, és az ablak az előnézetet csak
+  megnyitáskor kérte; javítva: a teendő (változtass a másolatban, magad vagy egy AI-jal) és egy „↻ Újranézem” gomb (a „▶ Kipróbálom…”
+  mellett is). Próbák: `csereAllapotProba.js` +1 (3 rontás), `parancssorProba.js` +1 (a valódi felület: halott pid mellett indít, élő
+  mellett nem — 2 rontás), `telepitesProba.js` +1 (a valódi lap fej nélküli Chrome-mal — a sáv, a teendő, a ↻ bezárás nélkül; 2
+  rontás). ⚠️ A lap-próbán egy friss e-embernek előbb az „📝 Az adataid” ablak nyílik — a próba azt bezárja (különben kitakarja).
+  ⭐ Egy gyanú, méréssel elvetve: a `.koino-proba` jelölő NEM kerül a kód-csomagba (a bejárás csak a kód-kiterjesztésű fájlokat veszi
+  — `kodCsomag.js` `KODNAK_VALO`); a kipróbált változat és a másolat kódja ugyanaz (417 fájl).
+  ⭐ A negyedik lelet (a „↩ Vissza” után — Csaba: „Igen, javítsd”): **a lap az üres „sajat”-ban nyílt meg** („👥 0”, „még nem ismerek
+  gondolatot”). A lap választása (`ter/valt`, a meghívó elfogadása) csak a felület folyamatában élt (`aktivKoino`), induláskor a
+  becenév koinoja nyílt meg — a lapról létrehozott koino viszont a saját becenevét kapja; így MINDEN újraindulás (kipróbálás,
+  telepítés, visszaállás, leállítás) után. Javítva: a választás egy helyi feljegyzésbe kerül (`<adat>/felulet-koino.json` — nem
+  esemény), és induláskor a lap ott nyílik meg, ha a koino még megvan (kimondja); a kifejezetten megadott becenév (`KOINO_AZONOSITO` —
+  az indítók maguktól nem adják) nyer. `parancssorProba.js` +1 (két koino; váltás → újraindulás → ott; a kifejezett becenév nyer —
+  2 rontás).

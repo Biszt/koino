@@ -130,7 +130,13 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     const e = f.elonezet;
     if (!e) return h;
     h += '<h4 class="koino-telepites__alcim">▶ Kipróbálás</h4>';
-    if (e.ugyanaz) return h + '<p class="koino-telepites__megjegyzes">A másolat ugyanaz, mint a futó program — még nincs mit kipróbálni.</p>';
+    // ⭐ (2026-12-02 — a ④ kézi próbájának lelete): mi a teendő, és az ablak az előnézetet csak megnyitáskor kérte — ↻ újra
+    const ujranez = '<button type="button" class="koino-telepites__gomb" data-muvelet="ujranez">↻ Újranézem</button>';
+    if (e.ugyanaz) {
+      return h + '<p class="koino-telepites__megjegyzes">A másolat még ugyanaz, mint a futó program — nincs mit kipróbálni. Változtass a '
+        + 'másolatban (a fenti mappában — magad, vagy add oda a fenti mondatot egy AI-nak), aztán nézd meg újra:</p>'
+        + '<div class="koino-telepites__gombok">' + ujranez + '</div>';
+    }
     const magMas = !e.mag.egyezik;
     h += '<p class="koino-telepites__leiras">Ami változik a futó programhoz képest:</p><ul class="koino-telepites__retegek">'
       + retegHtml(magMas ? '⚠ A számítás magja (más!)' : 'A számítás magja', e.retegek.mag, magMas)
@@ -153,7 +159,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
         + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="kiprobal-megse">Mégse</button>'
         + '<button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" data-muvelet="kiprobal">'
         + (bukott ? 'Mégis kipróbálom' : 'Igen, kipróbálom') + '</button></div>'
-      : '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
+      : '<div class="koino-telepites__gombok">' + ujranez + '<button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
         + 'data-muvelet="kiprobal-elso">▶ Kipróbálom…</button></div>';
     return h;
   };
@@ -189,9 +195,19 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
         + (futoProba ? 'eredeti' : 'előző') + ' programra</button></div><p class="koino-telepites__megjegyzes">' + (futoProba ? 'Az eredeti' : 'Az előző')
         + ' program: ' + html(hely.regi) + (futoProba ? ' (a próbák között megmarad).' : ' (a következő cseréig megmarad).') + '</p>'
       : '';
+    // ⭐ (2026-12-02 — a ④ kézi próbájának lelete): a megosztás útja a maggal együtt — azonos maggal a programfrissítés (KV7 (A),
+    // gyermek nélkül — a ④d óta), más maggal az új koino-verzió; a sáv korábban csak az utóbbit mondta
+    const v = el.verzio;
+    const megosztas = v?.magEgyezik === true && v.egyezik === true
+      ? 'ez ugyanaz, mint a koino születésének programja — nincs mit megosztani'
+      : v?.magEgyezik === true
+        ? 'a számítás magja ugyanaz, ezért ebben a koinoban, gyermek nélkül — lent a „📦 Programfrissítés…”'
+        : v?.magEgyezik === false
+          ? 'a számítás magja más, ezért új koino-verzióként — a fő menü „🧬 Új koino-verzió (gyermek)…” (a kártyára ez a program kerül)'
+          : 'azonos maggal lent a „📦 Programfrissítés…”, más maggal a fő menü „🧬 Új koino-verzió (gyermek)…”';
     const probaFut = futoProba && !kartya
-      ? '<p class="koino-telepites__figyelem">🧪 Most egy KIPRÓBÁLT változat fut (a fejlesztési másolatból). Ha megosztanád: a fő menü '
-        + '„🧬 Új koino-verzió (gyermek)…” — a kártyára ez a program kerül. Vissza az eredetire: lent.</p>'
+      ? '<p class="koino-telepites__figyelem">🧪 Most egy KIPRÓBÁLT változat fut (a fejlesztési másolatból). Ha megosztanád: '
+        + megosztas + '. Vissza az eredetire: lent.</p>'
       : '';
     if (!kartya) {
       tartalom.innerHTML = programHtml(el) + probaFut + (hely.lehet ? '' : '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: '
@@ -331,6 +347,21 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
       }
       kiprobalasMegerosites = true;
       rajzol();
+      return;
+    }
+    // ⭐ (2026-12-02): ↻ a másolat előnézete újra — egy változtatás után nem kell bezárni és újranyitni az ablakot
+    if (muvelet === 'ujranez') {
+      console.log('telepitesMegnyitasa - ÚJRANÉZÉS - KEZDÉS');
+      gomb.disabled = true;
+      gomb.textContent = 'Nézem…';
+      try {
+        el = await apiGet('telepites');
+      } catch (hiba) {
+        modal.hibaBeallitasa(hiba.message ?? 'Az előnézet most nem kérdezhető le.');
+      }
+      kiprobalasMegerosites = false;
+      rajzol();
+      console.log('telepitesMegnyitasa - ÚJRANÉZÉS - VÉGE', { ugyanaz: el?.fejlesztes?.elonezet?.ugyanaz ?? null });
       return;
     }
     if (muvelet === 'masolat' || muvelet === 'masolat-uj') {

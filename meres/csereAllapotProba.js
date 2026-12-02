@@ -82,6 +82,36 @@ proba('⛔ Ha az őrjárat nem jelentkezik (két ablak + tartalék), a lap azt m
     && mar.orjarat.korFut === false && mar.orjarat.utolsoJel === t0;
 });
 
+// ⭐ (2026-12-02 — a ④ kézi próbájának lelete): A HALOTT FOLYAMAT ÉLETJELE NEM ÉLET. Egy kipróbálás után a lap a régi (a felületével
+// együtt leállt) őrjárat friss jelét látta, és ~12 percig nem indított újat. Az őrjárat a pid-jét is beírja (a kör elején és végén —
+// a végén a kezdetit őrzi, ha nem kap újat); a kép a hívó `el` vizsgálójával a halott pid-et nem futónak mondja, az élőt igen; `el`
+// nélkül, és pid nélkül (régi program) a régi időablak dönt. A rossz pid kiesik. Rontás: (a) a kép az `el`-t nem nézi → a halott is
+// „fut” → bukik; (b) az alak a pid-et elhagyja → a beolvasott feljegyzésben nincs pid → bukik; (c) a kör vége a pid-et nem őrzi →
+// bukik.
+proba('⭐ A halott őrjárat friss életjele nem „fut” — a pid a feljegyzésben, az élő vizsgálója a hívóé; pid nélkül a régi időablak', () => {
+  const t0 = Date.UTC(2026, 11, 2, 22, 45, 0);
+  const elo = new Set([4242]);
+  const el = (pid) => elo.has(pid);
+  const kezd = korKezdete(uresCsereAllapot(), { perc: 5, port: 7377, most: t0, pid: 4242 });
+  const vege = korVege(kezd, { perc: 5, port: 7377, kovetkezo: t0 + 5 * PERC, most: t0 + 6000 });   // pid nélkül hívva
+  const beolvasott = csereAllapotAlakja(JSON.parse(JSON.stringify(vege)));
+  const halott = csereAllapotAlakja(JSON.parse(JSON.stringify(korVege(uresCsereAllapot(), { perc: 5, port: 7377,
+    kovetkezo: t0 + 5 * PERC, most: t0, pid: 999999 }))));
+  const regi = korVege(uresCsereAllapot(), { perc: 5, port: 7377, kovetkezo: t0 + 5 * PERC, most: t0 });   // pid nélkül (régi program)
+  const rossz = csereAllapotAlakja({ kor: { perc: 5, frissitve: t0, pid: -3 } });
+  const most = t0 + 60000;
+  const ki = {
+    megorizte: vege.kor.pid === 4242 && beolvasott.kor.pid === 4242,
+    eloFut: csereAllapotKepe(beolvasott, most, { el }).orjarat.fut === true,
+    halottNem: csereAllapotKepe(halott, most, { el }).orjarat.fut === false && csereAllapotKepe(halott, most, { el }).orjarat.utolsoJel === t0,
+    elNelkul: csereAllapotKepe(halott, most).orjarat.fut === true,
+    pidNelkul: regi.kor.pid === null && csereAllapotKepe(regi, most, { el }).orjarat.fut === true,
+    rosszKiesik: rossz.kor.pid === null
+  };
+  if (!Object.values(ki).every(Boolean)) console.log('    (ami bukott: ' + Object.keys(ki).filter((k) => !ki[k]).join(', ') + ')');
+  return Object.values(ki).every(Boolean);
+});
+
 proba('⚠️ A sérült feljegyzés nem töri el a lapot: ami nem illik, kiesik (a hiány kimondva)', () => {
   const rossz = csereAllapotAlakja({ kor: { perc: -1, port: 99999, fut: 'igen', frissitve: 'tegnap', kovetkezo: NaN },
     csere: { ido: 'most', uj: 3 } });
