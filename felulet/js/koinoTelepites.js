@@ -369,7 +369,9 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
       gomb.textContent = 'Másolom…';
       try {
         const m = await apiPost('program/masolat', { uj: muvelet === 'masolat-uj' });
-        el = { ...el, fejlesztes: { hova: m.hova, van: m.van, mondat: m.mondat } };
+        // ⭐ (2026-12-03 — a nagy ⓘ-bővítés próbájának lelete): a TELJES állapot újra, az előnézettel — eddig csak a másolat helye
+        // jött vissza, és a „▶ Kipróbálás” rész (a ↻-val) csak az ablak újranyitása után látszott
+        try { el = await apiGet('telepites'); } catch { el = { ...el, fejlesztes: { hova: m.hova, van: m.van, mondat: m.mondat } }; }
       } catch (hiba) {
         modal.hibaBeallitasa(hiba.message ?? 'A másolat nem készült el.');
       }

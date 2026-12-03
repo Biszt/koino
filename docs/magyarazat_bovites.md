@@ -93,3 +93,11 @@ koino a bővítés UTÁN indul).
 ## 5. Napló
 
 - **2026-12-03** — a felmérés (ez a dokumentum); a döntési kérdések Csabánál.
+- **2026-12-03** — Csaba: „Elfogadom” — mind a négy ajánlás: (B) a választások ÉS a mezők; két lépésnél az első gombon; a sorrend
+  A → B → C → D; a nevek az ablak bejegyzésének gyermekei.
+- **2026-12-03** — ✅ **A1: a program ablaka** — 12 bejegyzés (a visszaút; a programfrissítés és az űrlapja három mezője; a saját
+  változat, a másolat, az új másolat, az AI-nak szóló mondat, a ↻, a gyors próbák, a kipróbálás). Új elhelyezés: `szovegutan` (egy
+  mezőt magába foglaló címkében a felirat és a mező közé). ⛔ **Lelet (a próba fogta meg):** a „📋 Másolat” után az ablak nem kérte le
+  újra az előnézetet — a „▶ Kipróbálás” rész (a ↻-val) csak újranyitás után látszott; javítva (`koinoTelepites.js` — a teljes állapot
+  újra). Próba: `telepitesProba.js` +1 (a valódi lapon, az ablak négy állapotában; az ⓘ a saját buborékát nyitja, a gombot nem nyomja
+  meg) — 3 rontás mind bukik. A kézikönyv 129 bejegyzés.

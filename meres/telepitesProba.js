@@ -687,6 +687,95 @@ proba('⭐ a ④ LAPJA (fej nélküli Chrome): a próba-sáv azonos maggal a pro
     }
   });
 
+// ===== ⭐⭐ A NAGY ⓘ-BŐVÍTÉS (2026-12-03, `docs/magyarazat_bovites.md`): A PROGRAM ABLAKÁNAK MINDEN VÁLASZTÁSA MELLETT ⓘ =====
+//
+// A valódi lapon (fej nélküli Chrome), az ablak minden állapotában: (1) másolat nélkül — a visszaút (egy `-regi` program mellett), a
+// programfrissítés, a saját változat címe, a másolat; (2) a programfrissítés űrlapja — a három mező (a felirat és a mező között);
+// (3) a másolat után — az új másolat, az AI-nak szóló mondat másolása, a ↻; (4) egy változtatás és a ↻ után — a kipróbálás és a gyors
+// próbák jelölője. És egy ⓘ kattintása: a buborék a saját bejegyzésével nyílik, a gomb NEM indul (nincs megerősítés). Rontás: egy hely
+// választója elírva → az a választás ⓘ nélkül → bukik; a `szovegutan` mód a mezőt a felirat elé teszi → a sorrend-ellenőrzés bukik.
+/** Egy friss e-embernek a lap betöltéskor az „📝 Az adataid” ablakot nyitja — bezárjuk (ahogy egy ember tenné). */
+async function adataidBezarasa(lap) {
+  for (let i = 0; i < 20; i++) {
+    await varj(250);
+    const cim = await lap.ertekel("document.querySelector('.modal-panel.latható .modal-cim')?.textContent ?? ''");
+    if (/Az adataid/.test(cim)) { await lap.ertekel("document.querySelector('.modal-panel.latható .modal-bezaro-gomb').click(), 'ok'"); await varj(500); return; }
+  }
+}
+
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának minden választása és mezője mellett ⓘ — az ⓘ a saját buborékát nyitja, a gombot nem nyomja meg',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-valasztas-');
+    const A = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    const fejl = join(otthon, 'koino-fejlesztes');
+    await programMasolata(A);
+    await mkdir(join(otthon, 'koino-regi'), { recursive: true });
+    await writeFile(join(otthon, 'koino-regi', 'koino.js'), '// koino-regi/koino.js — a próba „előző programja” (csak a visszaút gombjához)\n');
+    await parancs(A, adat, ['koino', 'Választás-próba']);
+    const PORT = 8073;
+    const f = spawn(process.execPath, [join(A, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      await lap.ertekel("import('./js/koinoTelepites.js').then((m) => m.telepitesMegnyitasa()).then(() => 'nyitva')");
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      // a hely-választó → a várt bejegyzés: van-e ott ⓘ (a jel a figyelő után kerül ki — várunk rá)
+      const jelVan = (hely, nev) => varVmire('!!document.querySelector(' + JSON.stringify(hely) + ')?.querySelector('
+        + JSON.stringify('.koino-magyarazat__jel[data-nev="' + nev + '"]') + ')', 20);
+      const P = 'kezikonyv/menu/program/';
+      const hianyzik = [];
+      const nezd = async (lista) => { for (const [hely, nev] of lista) if (!(await jelVan(hely, P + nev))) hianyzik.push(nev); };
+      // (1) másolat nélkül
+      await varVmire("!!document.querySelector('.koino-telepites button[data-muvelet=\"masolat\"]')");
+      await nezd([['.koino-telepites button[data-muvelet="vissza"]', 'vissza'], ['.koino-telepites button[data-muvelet="frissites-urlap"]', 'frissites'],
+        ['.koino-telepites h3.koino-telepites__alcim:last-of-type', 'sajat-valtozat'], ['.koino-telepites button[data-muvelet="masolat"]', 'sajat-valtozat/masolat']]);
+      // (2) a programfrissítés űrlapja — a mezők (a jel a felirat és a mező között)
+      await lap.ertekel("document.querySelector('.koino-telepites button[data-muvelet=\"frissites-urlap\"]')?.click(), 'ok'");
+      await varVmire("!!document.querySelector('input[name=\"frissitesCim\"]')");
+      await nezd([['label:has(input[name="frissitesCim"])', 'frissites/cim'], ['label:has(input[name="frissitesLeiras"])', 'frissites/leiras'],
+        ['label:has(input[name="frissitesPont"])', 'frissites/pont']]);
+      const sorrend = await lap.ertekel("(() => { const l = document.querySelector('label:has(input[name=\"frissitesCim\"])'); const k = [...l.children];"
+        + " return k.findIndex((c) => c.classList.contains('koino-magyarazat__jel')) < k.findIndex((c) => c.tagName === 'INPUT'); })()");
+      // (3) a másolat után
+      await lap.ertekel("document.querySelector('.koino-telepites button[data-muvelet=\"masolat\"]')?.click(), 'ok'");
+      await varVmire("!!document.querySelector('.koino-telepites button[data-muvelet=\"ujranez\"]')", 120);
+      await nezd([['.koino-telepites button[data-muvelet="masolat-megerosites"]', 'sajat-valtozat/uj-masolat'],
+        ['.koino-telepites .koino-parancs__masol', 'sajat-valtozat/ai-mondat'], ['.koino-telepites button[data-muvelet="ujranez"]', 'sajat-valtozat/ujranez']]);
+      // (4) egy változtatás a másolatban, és a ↻ (a gombra — nem az ⓘ-re)
+      await writeFile(join(fejl, 'felulet', 'css', 'valasztasproba.css'), '/* felulet/css/valasztasproba.css — a választás-próba */\n');
+      await lap.ertekel("document.querySelector('.koino-telepites button[data-muvelet=\"ujranez\"]')?.click(), 'ok'");
+      await varVmire("!!document.querySelector('.koino-telepites button[data-muvelet=\"kiprobal-elso\"]')", 120);
+      await nezd([['.koino-telepites button[data-muvelet="kiprobal-elso"]', 'sajat-valtozat/kiprobalas'],
+        ['.koino-telepites label:has(input[data-mezo="proba"])', 'sajat-valtozat/gyors-probak']]);
+      // (5) az ⓘ kattintása: a saját buborék, a gomb NEM indul
+      await lap.ertekel("document.querySelector('.koino-telepites button[data-muvelet=\"kiprobal-elso\"] .koino-magyarazat__jel')?.click(), 'ok'");
+      await varVmire("!!document.querySelector('.koino-magyarazat__buborek .koino-magyarazat__cim')", 40);
+      const buborekCim = await lap.ertekel("document.querySelector('.koino-magyarazat__buborek .koino-magyarazat__cim')?.textContent ?? ''");
+      await varj(500);
+      const nemIndult = await lap.ertekel("!document.querySelector('.koino-telepites button[data-muvelet=\"kiprobal\"]')");
+      const jo = { mindHelyen: hianyzik.length === 0, sorrend: sorrend === true, buborek: /▶ Kipróbálom/.test(buborekCim), nemIndult };
+      const ok = Object.values(jo).every(Boolean);
+      const ablak = ok ? '' : await lap.ertekel("document.querySelector('.koino-telepites')?.textContent?.slice(0, 900) ?? ''");
+      if (!ok) process.stderr.write('    (A1: ' + JSON.stringify({ jo, hianyzik, buborekCim, sorrend, ablak }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 const kiFelel = async (port) => {
   try { return await (await fetch('http://127.0.0.1:' + port + '/')).text(); } catch { return null; }
 };

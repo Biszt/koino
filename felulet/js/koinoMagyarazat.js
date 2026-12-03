@@ -31,7 +31,8 @@ import { aktivEntitasMentese } from './utils/authHelper.js';
 /**
  * Hova kerül ⓘ: a választó (a dokumentumban), ha kell a felirat (`felirat` — az elem szövegének eleje; ha `cimke` is van, annak
  * a belső elemnek a szövege, pontos egyezéssel), a kézikönyv-név, és hogyan (`mod`): `elejere` / `vegere` — az elem belsejébe,
- * elölre / hátra; `utana` — az elem mögé (testvérként: gomb mellé).
+ * elölre / hátra; `utana` — az elem mögé (testvérként: gomb mellé); ⭐ `szovegutan` (2026-12-03, a nagy ⓘ-bővítés) — az elem első
+ * szövege mögé: egy mezőt magába foglaló címkében (`<label>A címe<input></label>`) a felirat és a mező közé.
  * ⭐ A próba (`meres/kezikonyvProba.js`) nézi, hogy minden itteni név szerepel-e a program alap-tartalmában.
  */
 // ⚠️ Csak a FŐ menü (`#hamburger-menu-kontener`): a kártyáknak is van menüjük ugyanazzal az elemmel, és néhány pontjuk ugyanúgy
@@ -121,6 +122,21 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-panel:has(#meghivo-info) .modal-cim', nev: 'kezikonyv/menu/meghivoim', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '📝 Az adataid', nev: 'kezikonyv/menu/eember-beallitasok', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '⚙️ eember beállítások', nev: 'kezikonyv/menu/eember-beallitasok', mod: 'vegere' },
+  // ----- ⭐⭐ A NAGY ⓘ-BŐVÍTÉS (2026-12-03 — Csaba: „minden opció mellett lenne i betü, az összes modalt bele értve”;
+  // `docs/magyarazat_bovites.md`): minden választás és mező a saját bejegyzésével, az ablakénak gyermekeként (a két lépéses
+  // választásnál az első gombján). A1 — a program ablaka (a visszaút a telepítés ablakában is ugyanez) -----
+  { hely: '.koino-telepites button[data-muvelet="vissza"]', nev: 'kezikonyv/menu/program/vissza', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="frissites-urlap"]', nev: 'kezikonyv/menu/program/frissites', mod: 'vegere' },
+  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesCim"])', nev: 'kezikonyv/menu/program/frissites/cim', mod: 'szovegutan' },
+  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesLeiras"])', nev: 'kezikonyv/menu/program/frissites/leiras', mod: 'szovegutan' },
+  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesPont"])', nev: 'kezikonyv/menu/program/frissites/pont', mod: 'szovegutan' },
+  { hely: '.koino-telepites h3.koino-telepites__alcim', felirat: '🛠 A saját változatod', nev: 'kezikonyv/menu/program/sajat-valtozat', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="masolat"]', nev: 'kezikonyv/menu/program/sajat-valtozat/masolat', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="masolat-megerosites"]', nev: 'kezikonyv/menu/program/sajat-valtozat/uj-masolat', mod: 'vegere' },
+  { hely: '.koino-telepites .koino-parancs__masol', nev: 'kezikonyv/menu/program/sajat-valtozat/ai-mondat', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="ujranez"]', nev: 'kezikonyv/menu/program/sajat-valtozat/ujranez', mod: 'vegere' },
+  { hely: '.koino-telepites label:has(input[data-mezo="proba"])', nev: 'kezikonyv/menu/program/sajat-valtozat/gyors-probak', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="kiprobal-elso"]', nev: 'kezikonyv/menu/program/sajat-valtozat/kiprobalas', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },
@@ -186,7 +202,10 @@ export function jelekElhelyezese(gyoker = document) {
       const jel = jelKeszitese(h.nev);
       if (h.mod === 'elejere') elem.prepend(jel);
       else if (h.mod === 'utana') elem.after(jel);
-      else elem.append(jel);
+      else if (h.mod === 'szovegutan') {
+        const szoveg = [...elem.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+        if (szoveg) szoveg.after(jel); else elem.prepend(jel);
+      } else elem.append(jel);
       uj++;
     }
   }

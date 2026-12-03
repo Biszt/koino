@@ -62,6 +62,66 @@
       "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”).\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
     },
     {
+      "nev": "kezikonyv/menu/program/vissza",
+      "cim": "↩ Vissza az előző (vagy az eredeti) programra",
+      "szoveg": "Az előző programodat indítja újra: a futó program leáll, és az előző kerül a helyére — a telepítéskor a program mellé, egy „-regi” mappába tette félre.\n\nHa most egy kipróbált változat fut, a gomb felirata „Vissza az eredeti programra”: az eredeti jön vissza, a kipróbált változat a „-probalt” mappába kerül (a forrása a fejlesztési másolatban marad). Az adataidhoz — a kulcsodhoz, a koinoidhoz — a csere nem nyúl."
+    },
+    {
+      "nev": "kezikonyv/menu/program/frissites",
+      "cim": "📦 Programfrissítés…",
+      "szoveg": "Akkor látszik, ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz — vagyis a koino ugyanazt számolná vele. Megnyit egy űrlapot: a programod egy kártyára kerül ebben a koinoban, gyermek nélkül, a teljes kódjával.\n\nA többiek a kártya „🧬 Kód” fülén megnézhetik, és a „⬇ Telepítés erre a készülékre…” gombbal telepíthetik — és a koinoban maradnak. A kártya aláírt esemény; a pontod rajta marad, és átrendezheted."
+    },
+    {
+      "nev": "kezikonyv/menu/program/frissites/cim",
+      "cim": "A címe",
+      "szoveg": "A programfrissítés kártyájának címe — erről ismerik fel a többiek a pakliban (például hogy mit javít). Kötelező."
+    },
+    {
+      "nev": "kezikonyv/menu/program/frissites/leiras",
+      "cim": "Leírás",
+      "szoveg": "Hosszabb magyarázat: mit változtattál, és miért. Nem kötelező; a kártya „Leírás” fülén olvasható."
+    },
+    {
+      "nev": "kezikonyv/menu/program/frissites/pont",
+      "cim": "Tudatpont rá",
+      "szoveg": "Ennyi tudatpontot teszel a kártyára (alapból 100), a szabad pontjaidból. A pont a prioritásodat mutatja, nem szavazat; később átrendezheted."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat",
+      "cim": "🛠 A saját változatod",
+      "szoveg": "Ha a programon változtatnál — magad vagy egy AI segítségével —, itt kezded. A program lemásolja magát egy fejlesztési mappába (a fájljai és a próbái, az adataid nélkül); abban dolgozol, a futó program addig nem változik.\n\nHa kész, kipróbálod: a változatod a futó helyén indul, az eredeti megmarad, és bármikor visszatérhetsz. Ha másokkal is megosztanád: azonos maggal programfrissítésként, más maggal új koino-verzióként."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat/masolat",
+      "cim": "📋 Másolat a fejlesztéshez",
+      "szoveg": "A program a teljes kódját és a próbáit egy fejlesztési mappába másolja, a program mellé — az adataid (a kulcsod, a koinoid) nélkül. Az ablak kiírja a mappa helyét, és egy mondatot az AI-nak. A mappában szabadon változtathatsz; a futó programot ez nem érinti."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat/uj-masolat",
+      "cim": "📋 Új másolat…",
+      "szoveg": "Újra lemásolja a futó programot a fejlesztési mappába. ⚠️ A meglévő másolatot felülírja: a benne lévő változtatásaid elvesznek — ezért előbb megkérdezi."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat/ai-mondat",
+      "cim": "Az AI-nak szóló mondat — Másolás",
+      "szoveg": "Ezt a mondatot add oda az AI-nak (egy kódoló asszisztensnek) a kérésed előtt. Megmondja neki: a fejlesztési másolatban dolgozzon, ne a futó programban; hol a belépési pont és a lap; melyik rész a számítás magja (ha azt változtatja, az új számítás — csak új koino-verzióként osztható meg); milyen fájlok kerülhetnek a programba; és hogyan futnak a próbák. A „Másolás” a vágólapra teszi."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat/ujranez",
+      "cim": "↻ Újranézem",
+      "szoveg": "Újra összeveti a fejlesztési másolatot a futó programmal. Egy változtatás után ezzel látod, mi változott — az ablak bezárása nélkül."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat/gyors-probak",
+      "cim": "Előtte a gyors próbák",
+      "szoveg": "Bejelölve a kipróbálás előtt a program lefuttatja a másolat gyors próbáit (a mag és a lánc próbái — a laptopon kb. fél perc, a telefonon néhány perc), és kiírja az eredményt. Ha a számítás magja más, alapból be van jelölve. Ha a próbák buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul."
+    },
+    {
+      "nev": "kezikonyv/menu/program/sajat-valtozat/kiprobalas",
+      "cim": "▶ Kipróbálom…",
+      "szoveg": "Megerősítés után cserél: a futó program leáll, a változatod a helyén indul, az eredeti egy „-regi” mappába kerül, és megmarad. Ha a változat 30 másodperc alatt nem felel, az eredeti fut újra. Visszatérni a „↩ Vissza az eredeti programra” gombbal lehet.\n\n⚠️ A kód a kulcsaiddal fut — csak olyat próbálj ki, amiben megbízol. Ha a számítás magja más, a mostani koinoidban más számítással futnál."
+    },
+    {
       "nev": "kezikonyv/menu/felderitesek",
       "cim": "📷 Felderítések",
       "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
