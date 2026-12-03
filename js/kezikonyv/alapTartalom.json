@@ -327,6 +327,11 @@
       "szoveg": "Egy koinohoz csatlakozol: beillesztheted a meghívódat (a telepítő sort is, egészében), vagy a koino nevét, ha már ismered. Meghívóval a program a meghívód készülékét társnak veszi és belép; a meghívód gépe a következő cserénél magától meghív — addig a lap kiírja, hol tart."
     },
     {
+      "nev": "kezikonyv/fejlec/ter-sav/uj-koino",
+      "cim": "🌱 Új koino…",
+      "szoveg": "Egy FÜGGETLEN koinot hozol létre: üres múlttal indul, egy új család első tagjaként — csak te vagy a tagja, a többieket meghívóval hívod be. Zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. Megadod a nevét, a leírását (nem kötelező) és a becenevét ezen a készüléken (a lap a névből javasolja); és kérheted a belépőktől a teljes nevet és a települést — ezt a meghívó tanúsítja, és később nem változtatható. A szabályai az alapértékek; tudatpont és kártya nem kell hozzá.\n\nA létrehozás után a lap a koinoba lép, és felkínálja a meghívást; az őrjáratát a felület magától elindítja. Egy meglévő koino új VÁLTOZATA (a múltjával együtt) más: azt a fő menü „🧬 Új koino-verzió (gyermek)…” pontja hozza létre."
+    },
+    {
       "nev": "kezikonyv/fejlec/ter-sav/tarsak",
       "cim": "🤝 Társak…",
       "szoveg": "A társak azok a készülékek (címek), akikkel a te készüléked cserélni próbál — a többieket ezeken keresztül ismeri meg. Itt felvehetsz egy címet (például egy barátodét a közös wifin), vagy levehetsz egyet. A legtöbbször nem kell hozzányúlnod: a program a meghívóból és a hálózatról magától talál társakat."

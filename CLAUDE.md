@@ -1260,6 +1260,21 @@ Nincs szerver és nincs adatbázis-kiszolgáló: **minden művelet egy aláírt 
 
 - Commit-üzenetek magyarul, a `main` branchre dolgozunk.
 - **A program:** módosítás után `node meres/mind.js` — minden próbának zöldnek kell lennie. Új próbánál **rontás-próba** is: kapcsold ki, amit mér, és nézd meg, hogy bukik-e. Ami parancsból érhető el, azt a `meres/parancssorProba.js` méri (viselkedést, nem feliratot).
+- ⭐⭐ **A KÉZIKÖNYV A VÁLTOZÁSSAL EGYÜTT (Csaba, 2026-12-03):** *„ez legyen benne a fejlesztési protokollba, hogy változáskor a
+  kézikönyvet is módosítani kell. két úton. az egyik, ha meg vagy hívva és kell nekünk a teszt koino, akkor a koino-n belül tegyél
+  módosítási javaslatot, az érintett i-kre, ha újrakezdés mellett döntök, akkor meg a programmal együtt frissítjük a szöveget.”*
+  Minden változásnál, ami egy ⓘ magyarázatát érinti (más viselkedés, új vagy megszűnt felületi elem — a szöveg a kódhoz igazodjon,
+  D129), a lépés része a kézikönyv átvezetése is:
+  - **(a) amíg a teszt koino kell, és Claude tag benne:** a koinon BELÜL szerkesztési javaslat az érintett kézikönyv-bejegyzésekre
+    (a koino szabálya szerint döntenek róla — a kézikönyvé legalább 3 nap, MA8 (B)). Így minden tag látja, akármelyik programmal
+    fut (a telefon csak terepkor frissül).
+  - **(b) ha Csaba az újrakezdés mellett dönt:** a program alap-tartalma (`js/kezikonyv/alapTartalom.json`) a programmal együtt
+    frissül (a nem módosított bejegyzést az új program magától hozza — MA5 (A)).
+  ⚠️ Ami a programhoz kötött, az mindkét úton a programmal megy: egy ÚJ ⓘ helye (`felulet/js/koinoMagyarazat.js`) és a neve az
+  alap-tartalomban (a `magyarazatProba.js` megköveteli, hogy minden kirakott név ott legyen).
+  📋 **A még át nem vezetett szövegek:** [`docs/kezikonyv_varolista.md`](docs/kezikonyv_varolista.md) — bejegyzésenként a mostani
+  és az új szöveg, és hogy melyik úton hol tart (2026-12-03: a D132 kilenc bejegyzése — ⚠️ a teszt koinok a terep hetén a D132
+  előtti programot futtatják, az (a) út időzítése Csabáé).
 
 ## Zárójeles jegyzetek konvenciója
 

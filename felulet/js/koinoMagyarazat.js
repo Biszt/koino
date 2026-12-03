@@ -125,6 +125,8 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🤝 Társak', nev: 'kezikonyv/fejlec/ter-sav/tarsak', mod: 'vegere' },
+  // ⭐ D132 (③b — KV4 (A)): a „🌱 Új koino” ablaka (a tér sávjának új gombja — a sáv ⓘ-jének részei közt is; 2026-12-03)
+  { hely: '.modal-cim', felirat: '🌱 Új koino', nev: 'kezikonyv/fejlec/ter-sav/uj-koino', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🌿 Bekapcsolódás egy gyermek-koinoba', nev: 'kezikonyv/menu/bekapcsolodas', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧬 Új koino-verzió', nev: 'kezikonyv/menu/koino-verzio', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧬 A program ezen a készüléken', nev: 'kezikonyv/menu/program', mod: 'vegere' },

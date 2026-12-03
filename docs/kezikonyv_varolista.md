@@ -1,0 +1,138 @@
+# A kézikönyv várólistája — a változások ⓘ-szövegei
+
+*A szabály: CLAUDE.md, Munkafolyamat — „A KÉZIKÖNYV A VÁLTOZÁSSAL EGYÜTT” (Csaba, 2026-12-03). Egy változás, ami egy ⓘ
+magyarázatát érinti, két úton jut a kézikönyvbe: **(a)** amíg a teszt koino kell, és Claude tag benne — a koinon belül szerkesztési
+javaslattal az érintett bejegyzésekre; **(b)** ha Csaba az újrakezdés mellett dönt — a program alap-tartalmával
+(`js/kezikonyv/alapTartalom.json`). Ami a programhoz kötött (egy ÚJ ⓘ helye és neve), az mindkét úton a programmal megy.*
+
+Ez a lista a még át nem vezetett szövegeket tartja: a mostanit, az újat, és hogy melyik úton hol tart. Minden állítás a kódból
+ellenőrizve (2026-12-03, a `3e32dfe` utáni állapot).
+
+## ⚠️ Az (a) út időzítése
+
+A két teszt koino (a fejlesztési `kjX136…` és a terep-koino `FUdyM5…`) tagjai a terep hetén a RÖGZÍTETT programot futtatják
+(`koino-terep`, a `dc51a00` állapot — a D131 és a D132 előtt; a telefon is ezt). Ebben a programban a D132 újdonságai nincsenek
+(„🌱 Új koino…”, „🛠 A saját változatod”, „📦 Programfrissítés…”, a lap indította őrjárat): ha a szöveg most kerülne a koinoba, olyan
+gombokat magyarázna, amik a tagok lapján nincsenek. ⏭️ Csaba döntése: az (a) javaslatok akkor menjenek fel, amikor a koino tagjai
+egy D132-es programra váltanak (a terep hete után), vagy már most.
+
+Egy kézikönyv-bejegyzésre javaslatot csak az tehet, aki tudatpontot rendelt hozzá (a koinon 1 passzív pontja nem az övé); a
+döntés legalább 3 nap (MA8 (B)). Egy gyermek koino a szülő kézikönyvét a születéséig örökli — a szülőben UTÁNA elfogadott módosítás
+a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindkettőben látszania kell.
+
+## ✅ Már a programban (mindkét úton a programmal megy)
+
+- **`kezikonyv/fejlec/ter-sav/uj-koino` — „🌱 Új koino…”** (ÚJ bejegyzés; a tér sávjának ⓘ-jében a részek közt, és a „🌱 Új koino”
+  ablak címénél) — 2026-12-03.
+
+## ⏳ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után
+
+### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim
+
+*Miért:* a tér sávján új gomb („🌱 Új koino…”, ③b); a kártyán az őrjárat állása (③a); a lap az utoljára választott koinoban nyílik
+meg (12-02).
+
+> A tér a koinoid FÖLÖTT áll: itt látod mindegyik koinot, amit ez a készülék ismer, kártyákon, a nevükkel és a legfontosabb
+> számaikkal. Egy koino kártyájára kattintva abba a koinoba lépsz, és a pakli azt mutatja. A lap megjegyzi, hol jártál utoljára: egy
+> újraindulás után is ott nyílik meg.
+>
+> A tér sávján rendezheted a koinoidat, létrehozhatsz egy új, független koinot („🌱 Új koino…”), csatlakozhatsz egy meglévőhöz (egy
+> meghívóval vagy a nevével), és felvehetsz egy társat. A kártyán az is látszik, fut-e a koino őrjárata — ha nem, a felület magától
+> elindítja.
+
+### 2. `kezikonyv/menu/bekapcsolodas` — 🌿 Bekapcsolódás…
+
+*Miért:* KV1 (A) — a szülő bármelyik tagja bekapcsolódhat; KV2 (A) — a mostani pontok; KV8 (A) — a gyermek kötelező adatai.
+
+> Egy koinoból GYERMEK koino születhet: egy új változat, más szabályokkal (például más tudatpont-kerettel) vagy más programmal. Itt
+> kapcsolódhatsz be egy olyan gyermekbe, amit a készüléked ismer — a szülő bármelyik tagja bekapcsolódhat, akkor is, ha a gyermek
+> születése után lett tag.
+>
+> A bekapcsolódással a szülőbeli múltad a gyermekben is a tiéd, és a MOSTANI pontjaidat (a gyermek születése előtti gondolatokon)
+> magaddal viszed — amennyi a gyermek keretébe fér; ha nem fér mind, kiválaszthatod, mit hagysz el. Ha a gyermek olyan adatokat kér
+> (például a teljes nevet), amiket a szülő nem kért, a bekapcsolódás után egy gyermekbeli tag tanúsítása (meghívása) kell ahhoz, hogy
+> tag legyél. A szülőben közben megmaradsz: a két koino párhuzamosan él, és mindkettőben részt vehetsz.
+
+### 3. `kezikonyv/menu/koino-verzio` — 🧬 Új koino-verzió (gyermek)…
+
+*Miért:* ④ — a saját változat kipróbálása; KV7 (A) — azonos maggal programfrissítés, gyermek nélkül.
+
+> Itt hozhatsz létre egy gyermek koinot: a nevét, a leírását, a szabályait (alapból a szülőéi), és hogy mennyi tudatpontot teszel
+> rá. A gyermek zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. A gyermek a koino-verzió kártyájával születik a
+> szülőben, és a kártya „Kód” fülén bárki megnézheti a teljes programot, amivel futni fog.
+>
+> A kód a te készülékeden FUTÓ program: aki egy új programverziót javasol, azt előbb kipróbálja („🧬 A program ezen a készüléken…” →
+> „🛠 A saját változatod”), és a kipróbált programból hozza létre a gyermeket. Ha a számítás magja ugyanaz, a változat gyermek nélkül,
+> ebben a koinoban is megosztható („📦 Programfrissítés…”). Aki csatlakozik, a kártya „Kód” fülének „⬇ Telepítés erre a
+> készülékre…” gombjával ugyanezt a programot telepítheti; ha más programmal fut, a lap ezt kimondja, de nem tiltja.
+
+### 4. `kezikonyv/menu/program` — 🧬 A program ezen a készüléken…
+
+*Miért:* ④ (KV6 (A), KV7 (A)) — a saját változat, a kipróbálás, a gyors próbák, a programfrissítés; a ↻ Újranézem (12-02).
+
+> Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió
+> kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy
+> kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”).
+>
+> 🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az
+> adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a
+> futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag
+> más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad
+> — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.
+>
+> 📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán
+> megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak.
+
+### 5. `kezikonyv/fejlec/ter-sav/csatlakozas` — 🔗 Csatlakozás egy koinohoz…
+
+*Miért:* ①c (A) — a gyermek meghívója a szülő tagjának bekapcsolódás.
+
+> Egy koinohoz csatlakozol: beillesztheted a meghívódat (a telepítő sort is, egészében), vagy a koino nevét, ha már ismered.
+> Meghívóval a program a meghívód készülékét társnak veszi és belép; a meghívód gépe a következő cserénél magától meghív — addig a
+> lap kiírja, hol tart. Ha a meghívó egy olyan koino GYERMEKÉÉ, aminek már tagja vagy, a lap megkérdezi, és belépés helyett
+> bekapcsolódsz: a szülőbeli múltad és a pontjaid jönnek (ha a gyermek születése még nincs a készülékeden, az első csere után
+> magától).
+
+### 6. `kezikonyv/fogalom/orjarat` — őrjárat
+
+*Miért:* ③a (KV5) — a felület indítja a hiányzó őrjáratokat.
+
+> A program háttér-köre (alapból ötpercenként): felkeresi a társakat és cserél velük, elkéri a hiányzó részeket, végzi a
+> felderítéseket, és számolja az értesítéseket — akkor is, ha a lap zárva van, amíg a koino fut. A felület a hiányzó őrjáratokat
+> magától elindítja (koino-családonként egyet), és amit ő indított, az vele együtt áll le.
+
+### 7. `kezikonyv/also-sav/csere` — 🔄 A csere (az utolsó bekezdése)
+
+*Miért:* ③a (KV5) — a felület indítja; a 12-02-i javítás — egy leállt őrjárat helyett fél percen belül.
+
+> Az ŐRJÁRAT a program háttérben futó része, ami rendszeresen (néhány percenként — a telefonon indítva percenként) megkeresi a
+> társaidat, és cserél velük. Ha nem fut, a készüléked magától nem cserél — a felület ilyenkor magától elindítja (az indulása után
+> fél perccel, és utána percenként ránéz); ha mégsem fut, a felirat megmondja, mivel indíthatod. Ha egy csere újat hoz, a lap
+> magától frissül; rákoppintva most is frissítheted.
+
+*(Az első két bekezdés változatlan.)*
+
+### 8. `kezikonyv/ablak/telepites` — ⬇ Telepítés a kártyáról (az első mondata)
+
+*Miért:* KV7 (A) — a programfrissítés-kártyáról is telepíthető.
+
+> Egy koino-verzió vagy programfrissítés kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombja nyitja. …
+
+*(A többi változatlan.)*
+
+### 9. `kezikonyv/fogalom/gyermek-koino` — gyermek-koino
+
+*Miért:* KV1 (A), KV2 (A).
+
+> Egy koinoból születő új koino (koino-verzió): más szabályokkal vagy más programmal. A szülő tagjai — a gyermek születése után
+> felvettek is — bekapcsolódhatnak, és a mostani pontjaikat — amennyi a gyermek keretébe fér — magukkal vihetik; a szülőben közben
+> megmaradnak.
+
+## ⏸️ Csaba kérése, még NEM kezdtük el (2026-12-03)
+
+*„láttam hogy a különböző modalok opciói, nincsenek külön külön magyarázva, hanem csak egy összesített, modal magyarázat van.
+szeretném, ha minden opció mellett lenne i betü, az összes modalt bele értve, ahól több opció is van. még ne kezd el.”*
+
+Ma egy ablaknak egy ⓘ-je van (a címénél — D129 ④c); kivétel a szerkesztési javaslat ablaka (a művelet-gombok feliratánál is). A
+kérés: minden ablakban, ahol több választás van (gomb, jelölő, mező-csoport), minden választás mellé saját ⓘ. ⏭️ Az első lépés, ha
+Csaba indítja: a felmérés — minden ablak és a választásai egy listán, és hogy melyik bejegyzés új, melyik egy meglévő része.
