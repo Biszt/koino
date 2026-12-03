@@ -165,6 +165,27 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-bekapcsolodas-sor__pontok li:first-child label', nev: 'kezikonyv/menu/bekapcsolodas/elhagyom', mod: 'vegere' },
   { hely: '.koino-bekapcsolodas-sor button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/bekapcsolodas/bekapcsolodom', mod: 'vegere' },
   { hely: '.koino-bekapcsolodas-sor button[data-muvelet="ter"]', nev: 'kezikonyv/menu/ter', mod: 'vegere' },
+  // ----- A7 — az új koino-verzió: a három mező, a szabályok (a csoport címénél és egyenként), a létrehozás -----
+  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="nev"])', nev: 'kezikonyv/menu/koino-verzio/nev', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="leiras"])', nev: 'kezikonyv/menu/koino-verzio/leiras', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="pont"])', nev: 'kezikonyv/menu/koino-verzio/pont', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap__szabalyok legend', nev: 'kezikonyv/menu/koino-verzio/szabalyok', mod: 'vegere' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="tudatpontKeret"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/tudatpont-keret', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="kategoriaKorlat"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/kategoria-korlat', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="tanusitasKell"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/tanusitas', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="felhatalmazasKell"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/felhatalmazas', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="koinonPeldany"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/koinon-peldany', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="elfogadasiKuszob"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/elfogadasi-kuszob', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="reszveteliKuszob"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/reszveteli-kuszob', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="minimumDontesiIdo"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/min-dontesi-ido', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="maximumDontesiIdo"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/max-dontesi-ido', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/koino-verzio/letrehozom', mod: 'vegere' },
+  { hely: '.koino-verzio-urlap button[data-muvelet="ter"]', nev: 'kezikonyv/menu/ter', mod: 'vegere' },
+  // ----- A8 — a koino-verzió és a programfrissítés kártyájának „🧬 Kód” füle (a fájlok listájából az elsőn) -----
+  { hely: '.koino-kod .koino-kod__allas', nev: 'kezikonyv/kartya/kod', mod: 'vegere' },
+  { hely: '.koino-kod__lista li:first-child .koino-kod__fajl', nev: 'kezikonyv/kartya/kod/fajl', mod: 'vegere' },
+  { hely: '.koino-kod__telepites button[data-muvelet="telepites"]', nev: 'kezikonyv/kartya/kod/telepites', mod: 'vegere' },
+  { hely: '.koino-kod__keres .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

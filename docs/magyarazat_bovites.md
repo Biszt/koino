@@ -110,3 +110,9 @@ koino a bővítés UTÁN indul).
   valódi lapon — a jel NEVÉT is nézi, hogy ne a másik ablaké legyen; a társ az ablakon át kerül fel); 1 rontás bukik. ⚠️ A
   bekapcsolódás és a kártyás telepítés ablakát most csak a fájl-szintű próba nézi (gyermek-koino és koino-verzió kártya kell
   hozzájuk) — a bővítés végi próba a valódi lapon. A kézikönyv 148 bejegyzés.
+- **2026-12-03** — ✅ **A7–A8: az új koino-verzió és a kártyája** — 17 új bejegyzés: a gyermek neve, leírása, a kártyára tett
+  pont, a szabályok (a csoport címénél és mind a kilenc: a tudatpont-keret, a kategória-korlát, a tanúsítás a 2. lépcsőhöz, a
+  felhatalmazás, a koinon őrzői, a két küszöb, a két döntési idő — a mai alapértékkel és a kapu határaival, `koinoSzabalyok.js`;
+  a tanúsítás és a felhatalmazás jelentése az `identitas.js`-ből), a létrehozás; a kártya „🧬 Kód” füle (az állás, egy fájl — a
+  lista első során —, a telepítés; a kód elhozása a meglévő bejegyzésre). A próba (A3–A5, A7) az új koino-verzió ablakát is nézi —
+  1 újabb rontás bukik. ⚠️ A „🧬 Kód” fület (koino-verzió kártya kell hozzá) most a fájl-szintű próba nézi. A kézikönyv 165 bejegyzés.

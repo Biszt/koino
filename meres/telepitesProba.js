@@ -779,7 +779,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának m
 // A3–A5: a csatlakozás, az új koino és a társak ablaka a valódi lapon — minden mező és választás mellett a SAJÁT bejegyzése (a
 // „becenev” és a „nev” mező két ablakban is van: az ablak dönti el, melyik bejegyzés); a társak listájában csak az első sor „Levétel”
 // gombján. Rontás: egy ablakra szűkítés elhagyva → a „becenev” a másik ablak bejegyzését is megkapja → bukik.
-proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5) a valódi lapon: a csatlakozás, az új koino és a társak ablakában minden mező és választás mellett a saját ⓘ-je',
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7) a valódi lapon: a csatlakozás, az új koino, a társak és az új koino-verzió ablakában minden mező és választás mellett a saját ⓘ-je',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
@@ -834,6 +834,18 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5) a valódi lapon: a csatlakozás, a
         + " document.querySelector('button[data-muvelet=\"felvesz\"]').click(); return 'ok'; })()");
       await varVmire("!!document.querySelector('.koino-tars button[data-muvelet=\"levesz\"]')");
       await nezd([['.koino-tars:first-child button[data-muvelet="levesz"]', T + 'tarsak/levetel']]);
+      await bezar();
+      // (4) A7 — az új koino-verzió űrlapja: a három mező, a szabályok csoportja és mind a kilenc szabály, a létrehozás
+      await lap.ertekel("import('./js/koinoVerzio.js').then((m) => m.koinoVerzioMegnyitasa()).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('[data-szabaly=\"koinonPeldany\"]')");
+      const V = 'kezikonyv/menu/koino-verzio/';
+      await nezd([['label:has([data-mezo="nev"])', V + 'nev'], ['label:has([data-mezo="leiras"])', V + 'leiras'],
+        ['label:has([data-mezo="pont"])', V + 'pont'], ['.koino-verzio-urlap__szabalyok legend', V + 'szabalyok'],
+        ...[['tudatpontKeret', 'tudatpont-keret'], ['kategoriaKorlat', 'kategoria-korlat'], ['tanusitasKell', 'tanusitas'],
+          ['felhatalmazasKell', 'felhatalmazas'], ['koinonPeldany', 'koinon-peldany'], ['elfogadasiKuszob', 'elfogadasi-kuszob'],
+          ['reszveteliKuszob', 'reszveteli-kuszob'], ['minimumDontesiIdo', 'min-dontesi-ido'], ['maximumDontesiIdo', 'max-dontesi-ido']]
+          .map(([k, n]) => ['label:has([data-szabaly="' + k + '"])', V + 'szabalyok/' + n]),
+        ['.koino-verzio-urlap button[data-muvelet="megerosites"]', V + 'letrehozom']]);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (A3–A5: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;

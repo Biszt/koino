@@ -72,6 +72,76 @@
       "szoveg": "Itt hozhatsz létre egy gyermek koinot: a nevét, a leírását, a szabályait (alapból a szülőéi), és hogy mennyi tudatpontot teszel rá. A gyermek zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. A gyermek a koino-verzió kártyájával születik a szülőben, és a kártya „Kód” fülén bárki megnézheti a teljes programot, amivel futni fog.\n\nA kód a te készülékeden FUTÓ program: aki egy új programverziót javasol, azt előbb kipróbálja („🧬 A program ezen a készüléken…” → „🛠 A saját változatod”), és a kipróbált programból hozza létre a gyermeket. Ha a számítás magja ugyanaz, a változat gyermek nélkül, ebben a koinoban is megosztható („📦 Programfrissítés…”). Aki csatlakozik, a kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombjával ugyanezt a programot telepítheti; ha más programmal fut, a lap ezt kimondja, de nem tiltja."
     },
     {
+      "nev": "kezikonyv/menu/koino-verzio/nev",
+      "cim": "A gyermek neve",
+      "szoveg": "Az új koino neve — a születésébe kerül, és utána nem változtatható. Kötelező (legfeljebb 200 jel); a kártya címe és a téren a neve is ez."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/leiras",
+      "cim": "Leírás",
+      "szoveg": "Miért kell ez a verzió — mit változtat a szülőhöz képest (a szabályain vagy a programján). A kártya „Leírás” fülén olvasható; ebből döntik el a többiek, bekapcsolódnak-e."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/pont",
+      "cim": "Tudatpont a kártyára",
+      "szoveg": "Ennyi tudatpontot teszel a koino-verzió kártyájára a szülőben, a szabad pontjaidból. A pont a prioritásodat mutatja, nem szavazat. ⚠️ A koino-verzió kártyákra tett pontok a gyermekbe NEM jönnek át (csak a szülőben számítanak)."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok",
+      "cim": "A szabályai",
+      "szoveg": "A gyermek szabályai — a születésébe kerülnek, és utána nem változnak. Alapból a szülőéi; amit átírsz, az lesz más. A határokat a program szabja (amit nem enged, azt kimondja). Egy szabály-változás nem programváltozás: ugyanaz a program számol vele, a koino születéséből."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/tudatpont-keret",
+      "cim": "Tudatpont-keret (fejenként)",
+      "szoveg": "Mennyi tudatpontja van mindenkinek ebben a koinoban — mindenkinek ugyanannyi (alapból 10 000; 1 és 10 000 között). Nem elkölthető, csak szétosztható és átrendezhető: a prioritást fejezi ki, nem szavazaterőt. Ha kisebb, mint a szülőé, a bekapcsolódók kevesebbet hozhatnak — a többit el kell hagyniuk."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/kategoria-korlat",
+      "cim": "Kategóriák egy gondolaton (legfeljebb)",
+      "szoveg": "Legfeljebb ennyi kategóriába sorolható egy gondolat (alapból 3; 0 és 16 között)."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/tanusitas",
+      "cim": "Tanúsítás a 2. lépcsőhöz",
+      "szoveg": "A tagság első lépcsője a meghívás (ahhoz egy meghívás elég). A 2. lépcső a bizalom következő foka: ennyi tanúsítás kell hozzá — a tanúsítók maguk is 2. lépcsős tagok (alapból 3; 1 és 16 között)."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/felhatalmazas",
+      "cim": "Felhatalmazás (az alapérték)",
+      "szoveg": "Hány felhatalmazás kell ahhoz, hogy egy 2. lépcsős tag másokat tanúsíthasson — a felhatalmazást 2. lépcsős tagok adják (alapból 5; 1 és 1000 között). Ez az alapérték: a terv szerint később a közösség mondja ki."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/koinon-peldany",
+      "cim": "A koinon őrzői darabonként",
+      "szoveg": "A koinon (a közös tartalom: a kézikönyv és az elfogadott általános egyezmények) darabokban, sok készüléken él — egy darabot ennyi készülék őrizzen (alapból 20). Minél több, annál biztosabb, hogy egy darab elérhető (ha egy készülék az idő 30%-ában elérhető, 20 őrzőnél 99,9% az esély, hogy egy válaszol), de annál több adatot tart egy-egy készülék. Kis koinoban egyetlen darab van, és azt mindenki tartja."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/elfogadasi-kuszob",
+      "cim": "Elfogadási küszöb (%)",
+      "szoveg": "A gondolatok alap-küszöbe: egy szerkesztési vagy általános javaslat elfogadásához a szavazók legalább ennyi százaléka támogassa (alapból 51; a tartózkodó is szavazónak számít). Egy gondolaton a tulajdonosai érték javaslattal mást is mondhatnak — akkor azok középértéke (mediánja) érvényes."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/reszveteli-kuszob",
+      "cim": "Részvételi küszöb (%)",
+      "szoveg": "Az alap-küszöb: a döntésben aktívan részt vevők legalább ennyi százaléka szavazzon (alapból 0 — nincs ilyen feltétel). Egy gondolaton a tulajdonosai érték javaslattal mást is mondhatnak."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/min-dontesi-ido",
+      "cim": "Legrövidebb döntési idő (mp)",
+      "szoveg": "Az alap-küszöb, másodpercben: egy szerkesztési vagy általános javaslat ennél hamarabb nem zárul — hogy legyen idő észrevenni (alapból 1 mp). Egy nap 86 400 mp."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/szabalyok/max-dontesi-ido",
+      "cim": "Leghosszabb döntési idő (mp)",
+      "szoveg": "Az alap-küszöb, másodpercben: egy szerkesztési vagy általános javaslat ennél tovább nem tart (alapból 604 800 mp = 7 nap). A legrövidebb és a leghosszabb között a bizonyosság dönt: minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb zárul."
+    },
+    {
+      "nev": "kezikonyv/menu/koino-verzio/letrehozom",
+      "cim": "Létrehozom…",
+      "szoveg": "Megerősítés után létrejön a gyermek: a születése és a kártyája aláírt esemény, nem vonható vissza. A születéseddel bekapcsolódsz a gyermekbe: a szülőben megmaradsz a teljes súlyoddal, és a pontjaid a gyermekben is számítanak (a koino-verzió kártyákra tettek kivételével). A kód a futó programod. A többiek a szülő cseréjével kapják a kártyát, és onnan bekapcsolódhatnak."
+    },
+    {
       "nev": "kezikonyv/menu/program",
       "cim": "🧬 A program ezen a készüléken…",
       "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”).\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
@@ -615,6 +685,21 @@
       "nev": "kezikonyv/kartya/menu/felderites",
       "cim": "📷 Felderítés (ebből az ágból)",
       "szoveg": "Egy felderítést indít ebből a kártyából, az ágára: a program az ágat a megadott mélységig bejárja, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nBeállíthatod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot. Az őrjárat végzi a háttérben; az állását a fő menü „Felderítések” ablakában látod. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+    },
+    {
+      "nev": "kezikonyv/kartya/kod",
+      "cim": "🧬 Kód — a koino-verzió és a programfrissítés kártyáján",
+      "szoveg": "A kártya programjának teljes kódja: a neve (a lenyomata), a fájljai és a méretük, és hogy ezen a készüléken mennyi van meg belőle. Megmondja, nálad ugyanez a program fut-e: ha csak a program többi része más (a felület, a protokoll), tájékoztat; ha a számítás magja más, figyelmeztet — akkor a koino képe nálad eltérhet. A „⚙ mag” jelű fájlok a számítás magjához tartoznak."
+    },
+    {
+      "nev": "kezikonyv/kartya/kod/fajl",
+      "cim": "Egy fájl a kódban",
+      "szoveg": "Egy fájlra kattintva a tartalma a lista alatt nyílik meg — így bárki ellenőrizheti, mi fut a kártya programjában, mielőtt telepíti."
+    },
+    {
+      "nev": "kezikonyv/kartya/kod/telepites",
+      "cim": "⬇ Telepítés erre a készülékre…",
+      "szoveg": "Akkor látszik, ha nálad nem ez a program fut. Megnyitja a „⬇ Telepítés a kártyáról” ablakot: előbb megmutatja, ki tette fel, mi változik rétegenként, és melyik koinodban futnál más számítással — csak utána, megerősítéssel telepít."
     },
     {
       "nev": "kezikonyv/fogalom",
