@@ -137,6 +137,34 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-telepites button[data-muvelet="ujranez"]', nev: 'kezikonyv/menu/program/sajat-valtozat/ujranez', mod: 'vegere' },
   { hely: '.koino-telepites label:has(input[data-mezo="proba"])', nev: 'kezikonyv/menu/program/sajat-valtozat/gyors-probak', mod: 'vegere' },
   { hely: '.koino-telepites button[data-muvelet="kiprobal-elso"]', nev: 'kezikonyv/menu/program/sajat-valtozat/kiprobalas', mod: 'vegere' },
+  // ----- A2 — a telepítés a kártyáról -----
+  { hely: '.koino-telepites button[data-muvelet="megerosites"]', nev: 'kezikonyv/ablak/telepites/telepitem', mod: 'vegere' },
+  { hely: '.koino-telepites .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'vegere' },
+  // ----- A3 — a csatlakozás (az „adataim” és a „társak” gomb a meglévő bejegyzésükre: egy dolog egy helyen); az őrjárat kézi
+  // indítása (a tér kártyáján is) -----
+  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="koino"])', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/meghivo', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="koino"]) label.koino-csatlakozas__mezo:has(input[name="becenev"])', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/becenev', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas button[data-muvelet="csatlakozom"]', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/csatlakozom', mod: 'vegere' },
+  { hely: '.koino-csatlakozas button[data-muvelet="adatok"]', nev: 'kezikonyv/menu/eember-beallitasok', mod: 'vegere' },
+  { hely: '.koino-csatlakozas button[data-muvelet="tarsak"]', nev: 'kezikonyv/fejlec/ter-sav/tarsak', mod: 'vegere' },
+  { hely: '.koino-orjarat--nem + .koino-parancs .koino-parancs__masol', nev: 'kezikonyv/fogalom/orjarat/inditas', mod: 'vegere' },
+  // ----- A4 — az új koino (az ablakot a profil-jelölője ismeri fel: a „nev” és a „becenev” mező más ablakban is van) -----
+  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="nev"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/nev', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="leiras"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/leiras', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="becenev"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/becenev', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas label:has(input[name="profil"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/profil', mod: 'vegere' },
+  { hely: '.koino-csatlakozas button[data-muvelet="letrehoz"]', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/letrehozom', mod: 'vegere' },
+  // ----- A5 — a társak (a lista sorainál csak az elsőn — ugyanaz a bejegyzés) -----
+  { hely: '.koino-tars:first-child button[data-muvelet="levesz"]', nev: 'kezikonyv/fejlec/ter-sav/tarsak/levetel', mod: 'vegere' },
+  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="hoszt"])', nev: 'kezikonyv/fejlec/ter-sav/tarsak/cim', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="port"])', nev: 'kezikonyv/fejlec/ter-sav/tarsak/port', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="hoszt"]) label.koino-csatlakozas__mezo:has(input[name="nev"])', nev: 'kezikonyv/fejlec/ter-sav/tarsak/nev', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas button[data-muvelet="felvesz"]', nev: 'kezikonyv/fejlec/ter-sav/tarsak/felveszem', mod: 'vegere' },
+  // ----- A6 — a bekapcsolódás (az „elhagyom” jelölők közül csak az elsőn) -----
+  { hely: '.koino-bekapcsolodas-sor__allas', nev: 'kezikonyv/menu/bekapcsolodas/keret', mod: 'vegere' },
+  { hely: '.koino-bekapcsolodas-sor__pontok li:first-child label', nev: 'kezikonyv/menu/bekapcsolodas/elhagyom', mod: 'vegere' },
+  { hely: '.koino-bekapcsolodas-sor button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/bekapcsolodas/bekapcsolodom', mod: 'vegere' },
+  { hely: '.koino-bekapcsolodas-sor button[data-muvelet="ter"]', nev: 'kezikonyv/menu/ter', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

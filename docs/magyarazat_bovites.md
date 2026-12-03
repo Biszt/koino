@@ -101,3 +101,12 @@ koino a bővítés UTÁN indul).
   újra az előnézetet — a „▶ Kipróbálás” rész (a ↻-val) csak újranyitás után látszott; javítva (`koinoTelepites.js` — a teljes állapot
   újra). Próba: `telepitesProba.js` +1 (a valódi lapon, az ablak négy állapotában; az ⓘ a saját buborékát nyitja, a gombot nem nyomja
   meg) — 3 rontás mind bukik. A kézikönyv 129 bejegyzés.
+- **2026-12-03** — ✅ **A2–A6: a telepítés, a csatlakozás, az új koino, a társak, a bekapcsolódás** — 19 új bejegyzés (a telepítés
+  és a kód elhozása; a meghívó, a becenév, a csatlakozom; az őrjárat kézi indítása — a tér kártyáján is; az új koino öt része; a
+  társak öt része; a bekapcsolódás kerete, az „elhagyom” és a bekapcsolódom), és a meglévők újra (az „adataim” → az eember
+  beállítások; a „társak…” → a társak; „a tér megnyitása” → a tér — egy dolog egy helyen). ⭐ Két szabály a helyekhez: (1) ahol egy
+  mező két ablakban is van („becenev”, „nev”), az ablak dönti el a bejegyzést (`.modal-panel:has(…)`); (2) egy LISTA soraiban csak
+  az első sor kap ⓘ-t (a „Levétel”, az „elhagyom”). Próba: `telepitesProba.js` +1 (a csatlakozás, az új koino és a társak a
+  valódi lapon — a jel NEVÉT is nézi, hogy ne a másik ablaké legyen; a társ az ablakon át kerül fel); 1 rontás bukik. ⚠️ A
+  bekapcsolódás és a kártyás telepítés ablakát most csak a fájl-szintű próba nézi (gyermek-koino és koino-verzió kártya kell
+  hozzájuk) — a bővítés végi próba a valódi lapon. A kézikönyv 148 bejegyzés.

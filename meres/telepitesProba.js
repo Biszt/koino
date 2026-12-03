@@ -776,6 +776,75 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának m
     }
   });
 
+// A3–A5: a csatlakozás, az új koino és a társak ablaka a valódi lapon — minden mező és választás mellett a SAJÁT bejegyzése (a
+// „becenev” és a „nev” mező két ablakban is van: az ablak dönti el, melyik bejegyzés); a társak listájában csak az első sor „Levétel”
+// gombján. Rontás: egy ablakra szűkítés elhagyva → a „becenev” a másik ablak bejegyzését is megkapja → bukik.
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5) a valódi lapon: a csatlakozás, az új koino és a társak ablakában minden mező és választás mellett a saját ⓘ-je',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-valasztas2-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Választás-próba']);
+    const PORT = 8075;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      // a hely → a várt bejegyzés: PONTOSAN az van-e ott (a jel nevét olvassuk ki — a rossz ablak bejegyzése is bukás)
+      const jelNeve = (hely) => lap.ertekel('[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
+        + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
+      const hibak = [];
+      const nezd = async (lista) => {
+        for (const [hely, nev] of lista) {
+          let n = '';
+          for (let i = 0; i < 20 && n !== nev; i++) { n = await jelNeve(hely); if (n !== nev) await varj(150); }
+          if (n !== nev) hibak.push(nev + ' ≠ ' + (n || '—'));
+        }
+      };
+      const bezar = async () => { await lap.ertekel("document.querySelector('.modal-panel.latható .modal-bezaro-gomb')?.click(), 'ok'"); await varj(600); };
+      const T = 'kezikonyv/fejlec/ter-sav/';
+      // (1) a csatlakozás
+      await lap.ertekel("import('./js/koinoCsatlakozas.js').then((m) => m.csatlakozasMegnyitasa()).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('input[name=\"koino\"]')");
+      await nezd([['label:has(input[name="koino"])', T + 'csatlakozas/meghivo'], ['label:has(input[name="becenev"])', T + 'csatlakozas/becenev'],
+        ['button[data-muvelet="csatlakozom"]', T + 'csatlakozas/csatlakozom']]);
+      await bezar();
+      // (2) az új koino
+      await lap.ertekel("import('./js/koinoCsatlakozas.js').then((m) => m.ujKoinoMegnyitasa()).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('input[name=\"profil\"]')");
+      await nezd([['label:has(input[name="nev"])', T + 'uj-koino/nev'], ['label:has(input[name="leiras"])', T + 'uj-koino/leiras'],
+        ['label:has(input[name="becenev"])', T + 'uj-koino/becenev'], ['label:has(input[name="profil"])', T + 'uj-koino/profil'],
+        ['button[data-muvelet="letrehoz"]', T + 'uj-koino/letrehozom']]);
+      await bezar();
+      // (3) a társak — egy cím felvétele az ablakon át, hogy legyen sor (a „Levétel” az elsőn)
+      await lap.ertekel("import('./js/koinoCsatlakozas.js').then((m) => m.tarsakMegnyitasa()).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('input[name=\"hoszt\"]')");
+      await nezd([['label:has(input[name="hoszt"])', T + 'tarsak/cim'], ['label:has(input[name="port"])', T + 'tarsak/port'],
+        ['label:has(input[name="nev"])', T + 'tarsak/nev'], ['button[data-muvelet="felvesz"]', T + 'tarsak/felveszem']]);
+      await lap.ertekel("(() => { document.querySelector('input[name=\"hoszt\"]').value = '10.0.0.9'; document.querySelector('input[name=\"port\"]').value = '7399';"
+        + " document.querySelector('button[data-muvelet=\"felvesz\"]').click(); return 'ok'; })()");
+      await varVmire("!!document.querySelector('.koino-tars button[data-muvelet=\"levesz\"]')");
+      await nezd([['.koino-tars:first-child button[data-muvelet="levesz"]', T + 'tarsak/levetel']]);
+      const ok = hibak.length === 0;
+      if (!ok) process.stderr.write('    (A3–A5: ' + JSON.stringify({ hibak }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 const kiFelel = async (port) => {
   try { return await (await fetch('http://127.0.0.1:' + port + '/')).text(); } catch { return null; }
 };
