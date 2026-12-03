@@ -3054,6 +3054,33 @@ proba('⭐ a felület a HALOTT őrjárat friss életjele mellett is elindítja a
     }
   });
 
+// ⭐ (2026-12-03 — egy második teszt koino a terep mellett): A FELÜLET INDÍTOTTA ŐRJÁRAT A BEÁLLÍTOTT PORTTÓL KERES. Eddig mindig a
+// 7373-tól (az alapport) — egy második adat-mappa koinoja a terep mellett a 7377-et kapta, amit a próbák is használnak. Egy koino
+// őrjárat nélkül; a felület `KOINO_ORJARAT_PORT=7425`-tel: a 7425-ön indítja. Rontás: a keresés az alapporttól → más port → bukik.
+proba('⭐ a felület indította őrjárat a beállított őrjárat-porttól keres (`KOINO_ORJARAT_PORT`), nem az alapporttól', async () => {
+  const a = await ujKeszulek();
+  const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+  let f = null;
+  let pid = null;
+  try {
+    await fut(a, 'koino', 'Port-próba', helyben);
+    f = await feluletet(a, 7429, { KOINO_ORJARAT_INDITAS: 'be', KOINO_ORJARAT_KESES: '1500', KOINO_ORJARAT_NEZES: '1500',
+      KOINO_ORJARAT_PORT: '7425', ...helyben });
+    for (let i = 0; i < 24 && !/elindítottam/.test(f.kimenet()); i++) await varj(500);
+    const n = f.kimenet();
+    const m = n.match(/elindítottam a\(z\) „[^”]*” őrjáratát \((\d+)-es port, pid (\d+)/);
+    pid = m ? Number(m[2]) : null;
+    const ok = Number(m?.[1]) === 7425;
+    if (!ok) process.stderr.write('    (a port: ' + JSON.stringify({ port: m?.[1] ?? null, naplo: n.slice(-300) }) + ')\n');
+    return ok;
+  } finally {
+    if (f) f.folyamat.kill();
+    if (pid) { try { process.kill(pid); } catch { /* már nem fut */ } }
+    await varj(1000);
+    await rm(a, { recursive: true, force: true });
+  }
+});
+
 // ⭐ (2026-12-02 — a ④ kézi próbájának lelete): A LAP AZ UTOLJÁRA VÁLASZTOTT KOINOBAN NYÍLIK MEG. Csaba a visszaállás után az üres
 // „sajat”-ban találta magát: a lap választása (`ter/valt`) csak a folyamatban élt, és a lapról létrehozott koino a saját becenevét
 // kapja. Két koino egy készüléken (a „sajat” P és a „masik” Q): (1) a lap Q-ba lép; (2) a felület újraindul — becenév nélkül: Q-ban

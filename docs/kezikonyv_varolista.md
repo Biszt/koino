@@ -24,8 +24,13 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
 
 - **`kezikonyv/fejlec/ter-sav/uj-koino` — „🌱 Új koino…”** (ÚJ bejegyzés; a tér sávjának ⓘ-jében a részek közt, és a „🌱 Új koino”
   ablak címénél) — 2026-12-03.
+- ⭐ **A lenti kilenc bejegyzés — a (b) úton, 2026-12-03** (Csaba: „töbszőr teszt koino-t kell futtatnunk … ha majd lefutott, akkor
+  törőljük, és megyünk tovább a legfrissebb teszt koino-val” → egy ÚJ teszt koino indul a legfrissebb programmal — ez újrakezdés: a
+  szövegek a programba kerültek, az új koino már ezekkel születik). A két régi teszt koinoba (a fejlesztési és a terep) NEM megy
+  javaslat: a terep hete után töröljük őket. ⏭️ Az új teszt koino a nagy ⓘ-bővítés (lent) UTÁN indul (Csaba, 12-03); onnantól a
+  változások az (a) úton mennek (Claude tag lesz benne).
 
-## ⏳ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után
+## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim
 

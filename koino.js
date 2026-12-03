@@ -9137,6 +9137,13 @@ async function csaladKorFeljegyzese(fn) {
 
 // ⭐ D119 (⑥): ennyi portot nézünk végig egy új őrjárat portjának (a 7373-tól kettesével — a páratlan a régi kézi próbáké).
 const ORJARAT_PORT_KERESES = 64;
+// ⭐ (2026-12-03 — egy második teszt koino a terep mellett): a keresés kezdete a beállított őrjárat-port (`KOINO_ORJARAT_PORT` — az
+// indítók is ezt adják a `sajat` őrjáratának), különben az alapport. ⛔ Eddig a felület indította őrjárat mindig a 7373-tól keresett:
+// egy második adat-mappa koinoja a terep (7373, 7375) mellett a 7377-et kapta — azt a próbák is használják.
+const ORJARAT_KERESES_KEZDETE = (() => {
+  const p = Number.parseInt(process.env.KOINO_ORJARAT_PORT ?? '', 10);
+  return Number.isInteger(p) && p > 0 && p < 65536 ? p : ALAP_PORT;
+})();
 
 /**
  * ⭐⭐ D119 (⑥): A KOINO ŐRJÁRATÁNAK INDÍTÓ PARANCSA — a lap ezt írja ki, ha egy koinonak nincs futó őrjárata (CS5 (A): két külön
@@ -9193,7 +9200,7 @@ async function koinokOrjaratai(koinok) {
         const kepviselo = tagok.includes(KOINO) ? KOINO : tagok.includes(x.csalad) ? x.csalad : tagok[0];
         const kx = allas.get(kepviselo);
         let port = kx.port && !foglalt.has(kx.port) ? kx.port : null;
-        for (let i = 0; port == null && i < ORJARAT_PORT_KERESES; i++) if (!foglalt.has(ALAP_PORT + 2 * i)) port = ALAP_PORT + 2 * i;
+        for (let i = 0; port == null && i < ORJARAT_PORT_KERESES; i++) if (!foglalt.has(ORJARAT_KERESES_KEZDETE + 2 * i)) port = ORJARAT_KERESES_KEZDETE + 2 * i;
         foglalt.add(port);
         const perc = futok[0]?.perc ?? kx.perc ?? 5;
         csaladParancsa.set(x.csalad, { parancs: await orjaratInditoParancsa(kepviselo, port, perc), indito: { koino: kepviselo, port, perc } });
