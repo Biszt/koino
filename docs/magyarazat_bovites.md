@@ -1,0 +1,95 @@
+# A nagy ⓘ-bővítés — minden ablak minden választása mellé ⓘ
+
+*Csaba (2026-12-03): „láttam hogy a különböző modalok opciói, nincsenek külön külön magyarázva, hanem csak egy összesített, modal
+magyarázat van. szeretném, ha minden opció mellett lenne i betü, az összes modalt bele értve, ahól több opció is van.” — majd: „Igen,
+kezdd” (a felméréssel). A magyarázat-réteg alapja: [`magyarazat_reteg.md`](magyarazat_reteg.md) (D129). Ez a dokumentum a bővítés
+felmérése és terve; az építés naplója a végén.*
+
+## 1. Mi van ma
+
+Egy ablaknak egy ⓘ-je van: a címénél (D129 ④c), és a buborék az egész ablakot magyarázza. Kivételek, ahol már választásonként van:
+- a **szerkesztési javaslat** ablaka — a művelet-gombok (törlés, módosítás, áthelyezés, egyesítés, csomag) feliratánál (④c 2b);
+- a **📱 Készülékeim** — az azonosság, a készülék sora, a határ, a kizárás, az új készülék, a papír (③);
+- a **tér sávja** — egy ⓘ, a részei a buborékból (vissza, rendezés, frissítés, csatlakozás, új koino, társak);
+- közös bejegyzések, minden ablakban ugyanaz: a szöveg-szerkesztő, a küszöbértékek, a kezdő tudatpont.
+
+## 2. A felmérés — ablakonként a választások
+
+*Statikus felmérés a kódból (2026-12-03, `8fc9768`): a gombok, jelölők, választók és mezők. A „Mégse”, „Bezárás”, „Rendben” és a
+megerősítő „Igen…” gombokat nem számoltam (lásd a 3. pont 1. kérdését). Ahol a választások adatból épülnek (pl. a rendezés módjai, az
+értesítés eseménytípusai), a szám a mai kódé. „kb.” = a pontos lista az építéskor, a kód olvasásával dől el.*
+
+### A) A koino ablakai (a koino saját fájljai — ezek a legújabbak, a D132 is itt) — kb. 60
+
+1. **🧬 A program ezen a készüléken** — ↩ vissza az előző/eredeti programra · 📦 programfrissítés… (a címe, a leírása, a tudatpont rá,
+   📦 feltöltöm) · 📋 másolat a fejlesztéshez / új másolat · az AI-nak szóló mondat másolása · ↻ újranézem · ☐ előtte a gyors
+   próbák · ▶ kipróbálom… — kb. 11
+2. **⬇ Telepítés a kártyáról** — ⬇ telepítem erre a készülékre · a hiányzó fájlok elkérése · ↩ vissza — kb. 3
+3. **🔗 Csatlakozás egy koinohoz** — a meghívó (vagy a koino neve) · a becenév · csatlakozom · (gyermek meghívójánál) igen,
+   bekapcsolódom · 📝 az adataim… · 🤝 társak… · a parancs másolása — kb. 7
+4. **🌱 Új koino** — a neve · a leírása · a becenév · ☐ a teljes név és a település kérése · 🌱 létrehozom — 5
+5. **🤝 Társak** — a társ levétele · a címe · a portja · a neve · felveszem — 5
+6. **🌿 Bekapcsolódás** — bekapcsolódom ide… · ☐ elhagyom (pontonként) · igen, bekapcsolódom · a tér megnyitása — 4
+7. **🧬 Új koino-verzió** — a gyermek neve · a leírása · a tudatpont a kártyára · a 9 szabály (a tudatpont-keret, a kategóriák egy
+   gondolaton, a tanúsítás a 2. lépcsőhöz, a felhatalmazás, a koinon őrzői darabonként, az elfogadási és a részvételi küszöb, a
+   legrövidebb és a leghosszabb döntési idő) · létrehozom — 13
+8. **A koino-verzió és a programfrissítés kártyája** — a „Leírás” és a „🧬 Kód” fül · ⬇ telepítés erre a készülékre — 3
+9. **🧩 A nézetek** (a koino nézetei, egy nézet kártyája, a bekapcsolás, az új nézet) — ▶ megnyitás · bekapcsolás… · kikapcsolás ·
+   ⬇ kérem a kódot · a kártya · ＋ új nézet… · a HTML-fájl · a nézet neve · a leírása · a tudatpont a kártyára · feltöltöm — kb. 11
+10. **📷 Felderítés és Felderítések** — hány csomópont · legfeljebb hány szint · ☐ a szöveg és a fájlok is · legfeljebb hány MB ·
+    a felderítés indítása · újra · törlés — 7
+
+### B) A fiókod ablakai — kb. 30
+
+11. **🔔 Értesítési beállítások** — a 7 eseménytípus (új szerkesztési vagy általános javaslat, elfogadva, elvetve, szavazási
+    határidő, tudatpont-változás, új gyerek entitás, küszöbváltozás) · ☐ csak ahol tudatpontom van · ☐ a készülékem is jelezzen ·
+    a gyakoriság (óránként, 6 óránként, naponta, hetente) · vissza az örököltre — kb. 13
+12. **🔔 Értesítések** — mind olvasottnak · egy értesítés törlése · továbbiak — 3
+13. **✉️ Meghívóim** — a meghívott teljes neve · ☐ a nyilatkozat · ✉️ új meghívó · a 📋 Termux- és a 💻 Windows-sor másolása ·
+    egy meghívó törlése — kb. 6
+14. **🌟 Tudatpontok** — a fülek (gondolat, kategória, gondolattípus, szerkesztési vagy általános javaslat és egyezmény) · ✏️ a pont
+    átírása — 6
+15. **📝 Az adataid / ⚙️ eember beállítások** — a mezők (a teljes név, a település, a becenév — a koino kötelező mezői) · mentés — kb. 4
+
+### C) A létrehozás és a döntés ablakai (örököltek) — kb. 20
+
+16. **✏️ Új gondolat** — a cím · a gondolattípus · a kategóriák (legfeljebb 3) — 3 (a szöveg, a küszöbök, a kezdő pont: közös ⓘ)
+17. **🏷️ Új kategória / 🧩 új gondolattípus** — a neve · 🌿 az ikon — 2 + 2
+18. **Szerkesztési javaslat** — az indoklás (a műveletek már megvannak) — 1
+19. **Küszöb érték javaslat** — az elfogadási küszöb · a részvételi küszöb · a legrövidebb · a leghosszabb döntési idő — 4 (ma egy
+    közös bejegyzés — ha külön-külön kell, a közös a „Részei” fölé kerül)
+20. **Tudatpont módosítás** — a pont · felmenők kitöltése 1-1 ponttal — 2
+21. **Részvételi szerep / részvételi beállítások** — a választható szerepek (rádiógombok) — kb. 4
+22. **Részletes adatok** — a hozzájárulók · egy küszöb eloszlása (az al-ablakok saját ⓘ-jükkel) — 2
+
+### D) A nézetek ablakai — kb. 15
+
+23. **🔍 Keresés** — a keresett szöveg · ☐ gondolat · ☐ kategória · ☐ gondolattípus — 4
+24. **↕ Rendezés** — hierarchikus · időrend · saját tudatpont · ágazati tudatpont · növekvő/csökkenő · alkalmaz — 6
+25. **🗺️ Struktúra / Síkidom** — nagyítás · kicsinyítés · az egész a képernyőn · (Síkidom) a pakli nézet — 3 + 4
+
+**Összesen kb. 125 új bejegyzés** (ma 117 van). A szövegeket — mint a D129 ④-nél — a kódból kell ellenőrizni, választásonként.
+
+## 3. Döntési kérdések (Csabáé)
+
+1. **Mi számít „opciónak”?** (A) minden választás, ami mást csinál (a gombok, a jelölők, a rádiógombok, a választólisták) — a mezők
+   NEM; (B) ⭐ az (A), és a mezők is (név, becenév, port, határ, szabályok — ezeknél gyakran épp a mező jelentése a kérdés); (C) minden,
+   a „Mégse”, „Bezárás”, „Rendben” és a megerősítő „Igen…” is. *Ajánlás: (B)* — egy szabály, amit egy próba is számon kérhet (minden
+   választásnál és mezőnél ⓘ, a felsorolt általános gombok kivételével), és a mezők (pl. a 9 szabály) magyarázata a legértékesebb.
+2. **Egy választás, két lépés** (pl. „▶ Kipróbálom…” → „Igen, kipróbálom”): *ajánlás:* egy ⓘ a választás első gombjánál; a
+   megerősítő lépés nem kap külön (ugyanazt mondaná).
+3. **A sorrend:** *ajánlás:* A) a koino ablakai (a legújabbak — a D132 is), B) a fiókod, C) a létrehozás és a döntés, D) a nézetek;
+   csoportonként a kézikönyv próbái, böngészős végigjárás és commit; a végén a teljes sor, és egy új próba: a valódi lapon minden
+   megnyitott ablakban minden választás mellett van ⓘ (a kivételek listájával).
+4. **A neve és a helye:** egy választás bejegyzése az ablak bejegyzésének gyermeke (pl. `kezikonyv/menu/program/kiprobalas`) — így az
+   ablak buborékában a „Részei” között is ott van. Az ⓘ a választás felirata mellett áll (mint a javaslat ablakában), és a
+   megnyomása a választást nem indítja el.
+
+## 4. A kézikönyv két útja
+
+A bővítés a programmal megy (új bejegyzések és helyek — a protokoll ⚠️ pontja); az új teszt koino ezzel születik (Csaba: a teszt
+koino a bővítés UTÁN indul).
+
+## 5. Napló
+
+- **2026-12-03** — a felmérés (ez a dokumentum); a döntési kérdések Csabánál.
