@@ -1024,13 +1024,14 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
 // C: a létrehozás és a döntés ablakai a valódi lapon. C1 — az új gondolat, kategória és gondolattípus (a mezők, az ikon, a
 // létrehozás), és a négy küszöb-mező (a közös „küszöbértékek” gyermekei — mindhárom ablakban ugyanaz). Rontás: (a) egy mező
 // dobozának stílusa elhagyva → az ⓘ a mező alá csúszik → bukik; (b) a küszöb-mező helye elírva → bukik.
-proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus ablakában minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus, és a döntés ablakaiban (érték javaslat, tudatpont, részvétel, részletes adatok) minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
     const otthon = await ujMappa('koino-valasztas4-');
     const adat = join(otthon, 'koino-adat');
     await parancs(GYOKER, adat, ['koino', 'Döntés-próba']);
+    await parancs(GYOKER, adat, ['gondolat', 'Egy gondolat', 'a gondolat szövege']);   // a C3 ablakai egy valódi kártyára nyílnak
     const PORT = 8079;
     const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
       KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
@@ -1094,6 +1095,51 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
       await nezd([['.tt-modal-mezo:has(> #gondolatTipus-nev)', GT + 'nev'], ['#gondolatTipus-ikon-gomb', GT + 'ikon'],
         ['#gondolatTipus-modal-mentes-gomb', GT + 'letrehozas'], ...kuszobok]);
       await mellette('#gondolatTipus-nev', 'a gondolattípus neve');
+      await bezar();
+      // (3) C3 — a döntés ablakai egy valódi kártyára (a pakli a kézikönyvvel nyílik: a próba gondolatára lépünk)
+      const vanKartya = await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const p = window.aktivPakli;"
+        + " for (let i = 0; i < 60 && !(p?.megjelenitettKulcs && (p.kartyaPeldanyok ?? []).length); i++) await varj(250);"
+        + " const { apiGet } = await import('./js/utils/apiHelper.js'); const l = await apiGet('pakli?rendezes=ido&irany=csokkeno&darab=50');"
+        + " const az = (l?.kartyak ?? []).find((k) => k.cim === 'Egy gondolat')?.azonosito; if (az) await p.init(az, 'Gondolat');"
+        + " const k = (p?.kartyaPeldanyok ?? []).find((x) => x?.entitas?.adatok?.cim === 'Egy gondolat'); window.__probaEntitas = k?.entitas ?? null; return !!k; })()");
+      if (!vanKartya) hibak.push('a próba gondolata nincs a pakliban');
+      const nyitE = (modul, beall) => lap.ertekel("import('./js/components/modals/" + modul + ".js').then(async (m) => { const e = window.__probaEntitas;"
+        + " const x = new m.default('modal-kontener', " + beall + "); await x.init(); await x.megnyitas(); return 'nyitva'; })");
+      // egy elem alatt (bárhol) ülő jel neve
+      const jelBenne = (hely) => lap.ertekel("[...document.querySelectorAll(" + JSON.stringify(hely + ' .koino-magyarazat__jel') + ")].map((j) => j.dataset.nev).join('|')");
+      const varjJelre = async (hely, nev, mi) => {
+        let n = '';
+        for (let i = 0; i < 20 && n !== nev; i++) { n = await jelBenne(hely); if (n !== nev) await varj(150); }
+        if (n !== nev) hibak.push(mi + ': ' + nev + ' ≠ ' + (n || '—'));
+      };
+      const EJ = 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/';
+      await nyitE('ErtekJavaslatModal', '{ entitasId: e.entitasId, entitasTipus: e.entitasTipus }');
+      await varVmire("!!document.querySelector('#ej-tamogatottsag')");
+      await nezd([...kuszobok, ['#ertek-javaslat-mentes-gomb', EJ + 'mentes']]);
+      await varjJelre('#ertek-javaslat-aktualis', EJ + 'aktualis', 'az érték javaslat medián-sora');
+      await bezar();
+      const TM = 'kezikonyv/kartya/menu/tudatpont-modositas/';
+      await nyitE('TudatpontModal', '{ entitasAdatok: e }');
+      await varVmire("!!document.querySelector('#tudatpont-ertek')");
+      await nezd([['label[for="tudatpont-ertek"]', TM + 'pont'], ['#tudatpont-felmeno-cim', TM + 'felmenok'], ['#tudatpont-modal-mentes-gomb', TM + 'mentes']]);
+      await bezar();
+      const RB = 'kezikonyv/kartya/menu/reszveteli-beallitasok/';
+      await nyitE('ReszveteliBeallitasokModal', '{ entitasAdatok: e }');
+      await varVmire("!!document.querySelector('#reszvetel-mentes-gomb')");
+      await nezd([['.szerepvalaszto__opcio:has(input[value="passziv"]) > span', RB + 'passziv'],
+        ['.szerepvalaszto__opcio:has(input[value="aktiv"]) > span', RB + 'aktiv'], ['#reszvetel-mentes-gomb', RB + 'mentes']]);
+      await bezar();
+      // a részletes adatok: a „Hozzájárulók” és az első küszöb-sor felirata mellett az al-ablak bejegyzése (a többi küszöb-soron nincs)
+      await nyitE('ReszletekModal', '{ entitas: e }');
+      await varVmire("[...document.querySelectorAll('.reszletek-modal__cimke')].some((c) => c.textContent.startsWith('Hozzájárulók'))");
+      const sorJele = (felirat) => lap.ertekel("(() => { const c = [...document.querySelectorAll('.reszletek-modal__sor > .reszletek-modal__cimke')]"
+        + ".find((x) => [...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() === " + JSON.stringify(felirat) + ");"
+        + " return c ? [...c.children].filter((j) => j.classList.contains('koino-magyarazat__jel')).map((j) => j.dataset.nev).join('|') : '(nincs sor)'; })()");
+      for (const [felirat, nev] of [['Hozzájárulók', 'kezikonyv/ablak/hozzajarulok'], ['Min. döntési idő', 'kezikonyv/ablak/eloszlas'], ['Max. döntési idő', '']]) {
+        let n = null;
+        for (let i = 0; i < 20 && n !== nev; i++) { n = await sorJele(felirat); if (n !== nev) await varj(150); }
+        if (n !== nev) hibak.push('a részletes adatok „' + felirat + '” sora: ' + (nev || '(semmi)') + ' ≠ ' + (n || '—'));
+      }
       await bezar();
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (C: ' + JSON.stringify({ hibak }) + ')\n');

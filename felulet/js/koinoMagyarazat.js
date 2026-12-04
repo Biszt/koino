@@ -273,6 +273,21 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: 'label.kuszob-mezo__cimke[for$="-reszvetel"]', nev: 'kezikonyv/ablak/kuszobok/reszvetel', mod: 'vegere' },
   { hely: 'label.kuszob-mezo__cimke[for$="-min-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/min-ido', mod: 'vegere' },
   { hely: 'label.kuszob-mezo__cimke[for$="-max-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/max-ido', mod: 'vegere' },
+  // ----- C3 — a döntés ablakai: a küszöb érték javaslat (a jelenlegi medián — üresen is —, a mentés), a tudatpont módosítás (a
+  // felmenők a szakasz címénél: a gomb letiltódhat, és a szövegét átírja), a részvételi szerep (a két szerep mindkét ablakban — az
+  // első pontnál felugró választóban is), a részletes adatok (a „részletek” gombok al-ablakai — a sor felirata mellett; a küszöb-sorok
+  // közül csak az elsőn) -----
+  { hely: '.ertek-javaslat-modal__aktualis-cim', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/aktualis', mod: 'vegere' },
+  { hely: '#ertek-javaslat-aktualis:not(:has(.ertek-javaslat-modal__aktualis-cim))', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/aktualis', mod: 'vegere' },
+  { hely: '#ertek-javaslat-mentes-gomb', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/mentes', mod: 'vegere' },
+  { hely: 'label.tudatpont-modal__cimke[for="tudatpont-ertek"]', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/pont', mod: 'vegere' },
+  { hely: '#tudatpont-felmeno-cim', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/felmenok', mod: 'vegere' },
+  { hely: '#tudatpont-modal-mentes-gomb', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/mentes', mod: 'vegere' },
+  { hely: '.szerepvalaszto__opcio:has(input[value="passziv"]) > span', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok/passziv', mod: 'vegere' },
+  { hely: '.szerepvalaszto__opcio:has(input[value="aktiv"]) > span', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok/aktiv', mod: 'vegere' },
+  { hely: '#reszvetel-mentes-gomb', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok/mentes', mod: 'vegere' },
+  { hely: '.reszletek-modal__sor > .reszletek-modal__cimke', felirat: 'Hozzájárulók', nev: 'kezikonyv/ablak/hozzajarulok', mod: 'vegere' },
+  { hely: '.reszletek-modal__sor > .reszletek-modal__cimke', felirat: 'Min. döntési idő', nev: 'kezikonyv/ablak/eloszlas', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

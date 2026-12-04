@@ -972,6 +972,21 @@
       "szoveg": "Itt döntöd el, hogyan veszel részt ennek a kártyának a döntéseiben.\n\nPasszív (figyelő): a tudatpontoddal azt jelzed, hogy fontos neked, de nem számítasz bele a szavazások részvételi arányába — így nem lassítod és nem akadályozod a döntéseket.\nAktív (résztvevő): beleszámítasz a részvételi arányba. Ha szavazol, magától aktív leszel.\n\nA pontjaidhoz nem nyúl. Csak akkor választható, ha van tudatpontod a kártyán."
     },
     {
+      "nev": "kezikonyv/kartya/menu/reszveteli-beallitasok/passziv",
+      "cim": "Passzív (figyelő)",
+      "szoveg": "Pontot tartasz a kártyán — jelzed, hogy fontos neked, és a készüléked őrzi —, de nem számítasz bele a döntések részvételi arányába, így nem lassítod és nem akadályozod őket. Szavazhatsz így is: a szavazatod abba a döntésbe beleszámít. Az első pontodnál ez az alap."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/reszveteli-beallitasok/aktiv",
+      "cim": "Aktív (résztvevő)",
+      "szoveg": "Részt veszel a kártya döntéseiben: beleszámítasz a részvételi arányba — ha egy döntésben nem szavazol, a részvétel ettől kisebb. Bármikor visszaválthatsz passzívra."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/reszveteli-beallitasok/mentes",
+      "cim": "Mentés",
+      "szoveg": "Elmenti a szerepedet: aláírt esemény kerül a koinoba, a pontjaid száma nem változik. Csak akkor lehet, ha van pontod a kártyán."
+    },
+    {
       "nev": "kezikonyv/kartya/menu/kereses",
       "cim": "🔍 Keresés (az ágon)",
       "szoveg": "Keresés cím szerint, csak ennek a kártyának az ágán belül. Egy találatra koppintva a pakli oda ugrik."
@@ -1017,6 +1032,21 @@
       "szoveg": "Itt teszel tudatpontot erre a kártyára, vagy veszel le róla. A tudatpont nem fogy el: mindenkinek ugyanannyi van, és bármikor átrendezheted. Azt fejezi ki, mennyire fontos neked ez a dolog — nem a szavazatod súlyát.\n\nAz ablak szól, ha a kártya egy felmenőjén nincs pontod (ez nem akadály); a „Felmenők kitöltése” gomb mindegyikre egy pontot tesz. Ha először teszel pontot egy kártyára, az ablak megkérdezi a részvételi szerepedet — passzív (figyelő) vagy aktív (résztvevő)."
     },
     {
+      "nev": "kezikonyv/kartya/menu/tudatpont-modositas/pont",
+      "cim": "Tudatpontjaid ezen az entitáson",
+      "szoveg": "Ennyi pontod legyen ezen a kártyán — 0 vagy több. A különbözet a szabad pontjaidból jön, vagy oda megy vissza; alatta látod az elérhető egyenlegedet. 0-val leveszed róla a pontodat: ha senkinek nem marad rajta pontja, a koino elfelejti. Az első pontodnál a szerepedet is megkérdezi (passzív vagy aktív)."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/tudatpont-modositas/felmenok",
+      "cim": "Felmenők kitöltése",
+      "szoveg": "Akkor jelenik meg, ha a kártya fölötti ágon van olyan kártya, amin nincs pontod. A gomb mindegyikre egy pontot tesz, felmenőnként megkérdezve a szerepedet — így az ág összesítése nem lesz félrevezető, és a kártya nem „lebeg” a fában. Nem kötelező: a mentés nélküle is működik. Szabad pont kell hozzá."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/tudatpont-modositas/mentes",
+      "cim": "Mentés",
+      "szoveg": "Elmenti a pontodat: aláírt esemény kerül a koinoba (az első pontodnál a választott szereppel), és a többiek a cserével kapják meg. Bármikor újra átírhatod."
+    },
+    {
       "nev": "kezikonyv/kartya/menu/reszletes-adatok",
       "cim": "ℹ️ Részletes adatok",
       "szoveg": "A kártya adatai egy ablakban. Gondolatnál: a címe, a típusa, a kategóriái, a szerkesztői (aki létrehozta, és akiknek a szerkesztési javaslata (módosítás) végrehajtódott — a legutóbbi elöl; név helyett a kulcsuk rövid alakja, a tiéd előtt „te”), mikor jött létre és mikor módosult utoljára, a tudatpontjai (a tiéd, az összes rajta, a hozzájárulók, az ágazati), a küszöbértékei és az azonosítója. Szerkesztési és általános javaslatnál a művelet, a létrehozója, az érintett entitások, a szavazás állása és a saját szavazatod; szerkesztési és általános egyezménynél a szavazás a lezáráskor és a tudatpontjai is. A tudatpontoknál a hozzájárulók listája, a küszöböknél egy-egy küszöb eloszlása külön ablakban nyílik.\n\nHa a kártya szeletét nem tartod (csak a születését ismered), a készüléked megnyitáskor elkéri a tartójától: az ablak alján megmondja, hogy az őrjárat hozza, és amíg úton van, magától frissül (4 másodperctől egyre ritkábban, legfeljebb percenként). Addig amit látsz, a készüléken ismert rész; ha megjött, azt is kiírja, hogy a tartójától nemrég elkért másolat."
@@ -1025,6 +1055,16 @@
       "nev": "kezikonyv/kartya/menu/kuszob-ertek-javaslat",
       "cim": "⚖️ Küszöb érték javaslat",
       "szoveg": "Itt mondod meg, szerinted mekkora támogatottság és részvétel kelljen ezen a gondolaton egy szerkesztési vagy általános javaslat elfogadásához, és mennyi legyen a legrövidebb és a leghosszabb döntési idő.\n\nEz érték javaslat — nem szerkesztési és nem általános javaslat: nincs róla szavazás. A gondolat küszöbei a rajta tudatpontot tartók érték javaslatainak középértékéből (mediánjából) számolódnak; ha senki nem adott meg semmit, az alapértékekből. Ehhez tudatpont kell ezen a kártyán."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/kuszob-ertek-javaslat/aktualis",
+      "cim": "Jelenlegi közös érték (medián)",
+      "szoveg": "A kártya érvényes küszöbei most, és hogy hány érték javaslatból számolódtak. Csak a kártyán tudatpontot tartók érték javaslata számít, mindenkié a legutóbbi; a középérték (medián) páros darabszámnál a kisebbik középső. Ha még senki nem adott be, a koino alapértékei érvényesek. A mezők a te korábbi érték javaslatoddal indulnak, ha van — különben a mostani értékekkel."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/kuszob-ertek-javaslat/mentes",
+      "cim": "Mentés",
+      "szoveg": "Elmenti az érték javaslatodat — mind a négy számot együtt. Aláírt esemény kerül a koinoba, és nincs róla szavazás: a kártya küszöbei a mediánnal újraszámolódnak. Ha később újra mented, az új a régi helyére lép. Amíg nincs pontod a kártyán, az érték javaslatod nem számít bele."
     },
     {
       "nev": "kezikonyv/kartya/menu/ertesitesi-beallitasok",

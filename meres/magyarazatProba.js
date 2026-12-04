@@ -418,7 +418,8 @@ const RESZLETEK_PROBA = `(async () => {
   await varj(300);
   const sorok = {};
   for (const s of document.querySelectorAll('#reszletek-modal-lista .reszletek-modal__sor')) {
-    const c = s.querySelector('.reszletek-modal__cimke')?.textContent?.trim();
+    // (a felirat az ⓘ nélkül — a nagy ⓘ-bővítés a „Hozzájárulók” és az első küszöb-sor felirata mellé tesz jelet)
+    const c = [...(s.querySelector('.reszletek-modal__cimke')?.childNodes ?? [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     const e = [...s.querySelectorAll('.reszletek-modal__ertek')].map((x) => x.textContent.trim()).join(' | ');
     if (c) sorok[c] = e;
   }

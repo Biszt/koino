@@ -149,3 +149,24 @@ koino a bővítés UTÁN indul).
   mellé (a kategóriánál és a gondolattípusnál kell — az új gondolatnál a mező amúgy sem teljes szélességű). ⚠️ A felmérés a
   szerkesztési javaslatnál csak az indoklást számolta — a 2. lépés típusonkénti űrlapjain (módosítás, áthelyezés, egyesítés,
   csomag) is vannak mezők: a C2 ezeké. Próba: `telepitesProba.js` +1 (C) — 2 rontás bukik. A kézikönyv 235 bejegyzés.
+- **2026-12-04** — ✅ **C3: a döntés ablakai** — 8 új bejegyzés: a küszöb érték javaslat (a jelenlegi medián — a kódból: csak a
+  kártyán tudatpontot tartók érték javaslata számít, mindenkié a legutóbbi, páros darabszámnál a kisebbik középső — és a mentés; a
+  négy mező a C1 közös bejegyzéseit kapja); a tudatpont módosítás (a pont, a felmenők — a szakasz címénél, mert a gomb letiltódhat
+  és a szövegét átírja —, a mentés); a részvételi szerep (a passzív és az aktív mindkét ablakban, az első pontnál felugró
+  választóban is; a mentés); a részletes adatok „részletek” gombjai az al-ablakok meglévő bejegyzéseit kapják, a sor felirata
+  mellett (a küszöb-sorok közül csak az elsőn). A RÉSZLETES ADATOK régi próbája a sor feliratát most az ⓘ nélkül olvassa. Próba: a
+  (C) böngészős próba egy valódi gondolatra nyitja a négy ablakot — +2 rontás bukik. A kézikönyv 243 bejegyzés.
+- **2026-12-04** — ⏸️ **C2 (a szerkesztési javaslat ablaka) — Csaba döntésére vár.** A mezők felmérése közben négy hézag a kódban
+  (a felület kitölteti, a program a beküldéskor eldobja — `koino.js` a `/api/javaslat` fordítása):
+  1. a **módosítás** „Gondolat típusa” és „Kategóriák (max. 3)” mezője — a végrehajtás (`szerkesztesiVegrehajtas.js`
+     `modositas`) csak a címet és a szöveget ismeri: a típus és a kategóriák szerkesztési javaslattal ma nem változtathatók;
+  2. egy **kategória vagy gondolattípus módosításánál** az „Új szöveg” (a leírás — a lap `szovegMezo`-ként küldi, a fordító csak a
+     `szoveg`-et olvassa; a végrehajtás értené);
+  3. az **egyesítés** „Az új entitás szülő gondolata” — a fordító nem adja át (a végrehajtás értené: `valtozas.szulo`); üresen a
+     legközelebbi közös ős (ez működik). Az „új entitás” a koinoban nem új: a több tudatpont-tulajdonosú forrás viszi tovább az
+     azonosítót (Csaba, 2026-09-08), a többi beleolvad;
+  4. a **szerkesztési egyezmény tárhelye** — szándékosan nincs (D17: az egyezmény azonosítója a javaslaté) — a felület mégis kéri,
+     a csomagnál kötelezőként.
+  ➕ Egy pontatlan örökölt mondat: a szerepválasztó szerint „ha szavazol, érték javaslatot adsz vagy javaslatot teszel, … aktívvá
+  válsz” — a koinoban a szavazó csak abba a döntésbe számít bele (a nevező az aktívak és a szavazók uniója), a szerepe nem billen,
+  az érték javaslat pedig nem érinti (`javaslatSzamitas.js`).
