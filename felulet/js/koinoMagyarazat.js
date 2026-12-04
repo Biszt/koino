@@ -257,6 +257,22 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-profil .form-mezo:has(input[name="telepules"])', nev: 'kezikonyv/menu/eember-beallitasok/telepules', mod: 'vegere' },
   { hely: '.koino-profil button[type="submit"]', nev: 'kezikonyv/menu/eember-beallitasok/mentes', mod: 'vegere' },
   { hely: '.modal-panel:has(.koino-profil) .modal-gomb', felirat: 'Most kihagyom', nev: 'kezikonyv/menu/eember-beallitasok/kihagyom', mod: 'vegere' },
+  // ----- ⭐⭐ C1 — az új gondolat, kategória és gondolattípus (a címke nélküli mezők dobozában — a stílus teszi a mező mellé), és a
+  // négy küszöb-mező (a közös „küszöbértékek” gyermekei — mind a négy ablakban, az érték javaslatéban is) -----
+  { hely: '.t-modal-mezo:has(> #gondolat-cim)', nev: 'kezikonyv/menu/uj-gondolat/cim', mod: 'vegere' },
+  { hely: '.t-modal-mezo:has(> #gondolat-tipus)', nev: 'kezikonyv/menu/uj-gondolat/tipus', mod: 'vegere' },
+  { hely: '.t-modal-mezo:has(> #gondolat-kategoria-valaszto)', nev: 'kezikonyv/menu/uj-gondolat/kategoriak', mod: 'vegere' },
+  { hely: '#gondolat-modal-mentes-gomb', nev: 'kezikonyv/menu/uj-gondolat/letrehozas', mod: 'vegere' },
+  { hely: '.k-modal-mezo:has(> #kategoria-nev)', nev: 'kezikonyv/menu/uj-kategoria/nev', mod: 'vegere' },
+  { hely: '#kategoria-ikon-gomb', nev: 'kezikonyv/menu/uj-kategoria/ikon', mod: 'vegere' },
+  { hely: '#kategoria-modal-mentes-gomb', nev: 'kezikonyv/menu/uj-kategoria/letrehozas', mod: 'vegere' },
+  { hely: '.tt-modal-mezo:has(> #gondolatTipus-nev)', nev: 'kezikonyv/menu/uj-gondolattipus/nev', mod: 'vegere' },
+  { hely: '#gondolatTipus-ikon-gomb', nev: 'kezikonyv/menu/uj-gondolattipus/ikon', mod: 'vegere' },
+  { hely: '#gondolatTipus-modal-mentes-gomb', nev: 'kezikonyv/menu/uj-gondolattipus/letrehozas', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-tamogatottsag"]', nev: 'kezikonyv/ablak/kuszobok/tamogatottsag', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-reszvetel"]', nev: 'kezikonyv/ablak/kuszobok/reszvetel', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-min-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/min-ido', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-max-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/max-ido', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

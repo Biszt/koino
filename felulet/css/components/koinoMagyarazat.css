@@ -165,3 +165,9 @@
 .meghivo-modal__letrehozas:has(> .meghivo-modal__uj-gomb + .koino-magyarazat__jel) > * { flex: 1 1 100%; }
 .meghivo-modal__letrehozas > .meghivo-modal__uj-gomb,
 .meghivo-modal__letrehozas > .meghivo-modal__uj-gomb + .koino-magyarazat__jel { flex: none; }
+
+/* ⭐⭐ A nagy ⓘ-bővítés (C1): az új gondolat, kategória és gondolattípus címke nélküli mezőinek dobozában az ⓘ a mező mellé (a
+   kategóriák címke-sora fölötte, teljes szélességben) */
+:is(.t-modal-mezo, .k-modal-mezo, .tt-modal-mezo):has(> .koino-magyarazat__jel) { display: flex; flex-flow: row wrap; align-items: center; gap: var(--space-2); }
+:is(.t-modal-mezo, .k-modal-mezo, .tt-modal-mezo):has(> .koino-magyarazat__jel) > :not(.koino-magyarazat__jel) { flex: 1 1 0; min-width: 0; }
+:is(.t-modal-mezo, .k-modal-mezo, .tt-modal-mezo):has(> .koino-magyarazat__jel) > .t-modal-kategoria-chipek { flex-basis: 100%; }

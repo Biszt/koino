@@ -377,14 +377,64 @@
       "szoveg": "Itt írsz egy új gondolatot: a címét, a szövegét (a szerkesztőben szöveget, képet, fájlt, linket, más kártyára mutató hivatkozást is tehetsz bele), a típusát és a kategóriáit (legfeljebb hármat). A fő menüből a gondolat a koino legfelső szintjére kerül; egy kártya menüjéből („Új gondolat létrehozása ebből”) annak a kártyának a gyereke lesz. Megadhatod a küszöbértékeit is — lásd az ablakban a küszöbök ⓘ-jét.\n\nA gondolatra tudatpontot kell tenned: amire senki nem tesz pontot, azt a koino elfelejti. A pontoddal azt is mondod, hogy ez fontos neked — és a készüléked ezzel vállalja, hogy őrzi."
     },
     {
+      "nev": "kezikonyv/menu/uj-gondolat/cim",
+      "cim": "Cím",
+      "szoveg": "Kötelező, legfeljebb 200 karakter. A kártyán és a listákban ez látszik a gondolatból. Később csak szerkesztési javaslattal változhat."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-gondolat/tipus",
+      "cim": "Gondolattípus",
+      "szoveg": "Nem kötelező. Milyen fajta a gondolat — kérdés, válasz, témakör, ismeret, feladat, vagy amit a közösség kitalált; a lista a koino gondolattípusai. Ha nincs megfelelő, a fő menüben újat hozhatsz létre („🧩 Új gondolat típus”)."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-gondolat/kategoriak",
+      "cim": "Kategóriák (legfeljebb 3)",
+      "szoveg": "Nem kötelező. A lenyílóból választott kategória címkeként jelenik meg fölötte; a ✕-szel leveszed. Legfeljebb hármat adhatsz — utána a lenyíló letiltódik. Az alkategóriák a szülőjük alatt, behúzva látszanak."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-gondolat/letrehozas",
+      "cim": "Létrehozás",
+      "szoveg": "Létrehozza a gondolatot: aláírt esemény kerül a koinoba — a létrehozás, a kezdő tudatpontod, és ha a küszöbökön változtattál, az érték javaslatod —, és a többiek a cserével kapják meg. Visszavonni nem lehet; később szerkesztési javaslattal módosítható vagy törölhető, és ha mindenki leveszi róla a pontját, a koino elfelejti."
+    },
+    {
       "nev": "kezikonyv/menu/uj-kategoria",
       "cim": "🏷️ Új kategória létrehozása",
       "szoveg": "A kategória a gondolatok besorolása, mint egy címke: egy gondolat legfeljebb három kategóriába tartozhat. Itt hozhatsz létre egy újat egy névvel, egy ikonnal (képfájl — kötelező) és leírással; alkategóriát egy kategória kártyájának menüjéből („Új alkategória létrehozása”). A kategória is a közösségé: tudatpont kell rá, és szerkesztési javaslattal módosítható."
     },
     {
+      "nev": "kezikonyv/menu/uj-kategoria/nev",
+      "cim": "A kategória neve",
+      "szoveg": "Kötelező, legfeljebb 100 karakter. Ezzel jelenik meg a kártyán és a gondolatok kategória-választójában."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-kategoria/ikon",
+      "cim": "🌿 Ikon kiválasztása",
+      "szoveg": "Kötelező: egy képfájl (PNG, JPEG, GIF, SVG vagy WebP) a készülékedről; a kiválasztás után előnézetet látsz. A kép a koino fájljai közé kerül, a kártya a lenyomatára mutat, és a többiek a cserével kapják meg."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-kategoria/letrehozas",
+      "cim": "Létrehozás",
+      "szoveg": "Létrehozza a kategóriát: aláírt esemény kerül a koinoba — a létrehozás, a kezdő tudatpontod, és ha a küszöbökön változtattál, az érték javaslatod. Egy kategória kártyájának menüjéből nyitva alkategória lesz. Visszavonni nem lehet; később szerkesztési javaslattal módosítható vagy törölhető."
+    },
+    {
       "nev": "kezikonyv/menu/uj-gondolattipus",
       "cim": "🧩 Új gondolat típus létrehozása",
       "szoveg": "A gondolattípus megmondja, milyen fajta egy gondolat: kérdés, válasz, témakör, ismeret, feladat — vagy amit a közösség kitalál. Itt hozhatsz létre egy újat egy névvel, egy ikonnal (képfájl — kötelező) és leírással. A típus is a közösségé: tudatpont kell rá, és szerkesztési javaslattal módosítható."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-gondolattipus/nev",
+      "cim": "A gondolattípus neve",
+      "szoveg": "Kötelező, legfeljebb 100 karakter. Ezzel jelenik meg a kártyán és a gondolatok típus-választójában."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-gondolattipus/ikon",
+      "cim": "🌿 Ikon kiválasztása",
+      "szoveg": "Kötelező: egy képfájl (PNG, JPEG, GIF, SVG vagy WebP) a készülékedről; a kiválasztás után előnézetet látsz. A kép a koino fájljai közé kerül, a kártya a lenyomatára mutat, és a többiek a cserével kapják meg."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-gondolattipus/letrehozas",
+      "cim": "Létrehozás",
+      "szoveg": "Létrehozza a gondolattípust: aláírt esemény kerül a koinoba — a létrehozás, a kezdő tudatpontod, és ha a küszöbökön változtattál, az érték javaslatod. Visszavonni nem lehet; később szerkesztési javaslattal módosítható vagy törölhető."
     },
     {
       "nev": "kezikonyv/menu/uj-nezet",
@@ -535,6 +585,26 @@
       "nev": "kezikonyv/ablak/kuszobok",
       "cim": "⚖️ A küszöbértékek",
       "szoveg": "Négy szám dönti el, mikor fogadja el a közösség egy szerkesztési vagy általános javaslatot ezen a gondolaton:\n\nTámogatottsági küszöb (%) — a szavazók hány százaléka támogassa (legalább 51; a tartózkodó is szavazónak számít).\nRészvételi arány küszöb (%) — a döntésben aktívan részt vevők hány százaléka szavazzon (0: nincs ilyen feltétel).\nMinimum döntési idő — ennél hamarabb egy szerkesztési vagy általános javaslat nem zárul (hogy legyen idő észrevenni).\nMaximum döntési idő — ennél tovább nem tart.\nA kettő között a döntési idő a bizonyosságtól függ: minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb zárul.\n\nAmit itt beírsz, az a TE érték javaslatod. A gondolat tényleges küszöbe a rajta tudatpontot tartók érték javaslatainak középértéke (mediánja); ha senki nem mondott semmit, a koino alapja. Az ablak a koino alapértékeit tölti be: ha nem változtatsz rajtuk, nem adsz be érték javaslatot, és a gondolat a koino alapját követi. Később a kártya menüjében („⚖️ Küszöb érték javaslat”) bármikor megadhatod vagy megváltoztathatod."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/tamogatottsag",
+      "cim": "Támogatottsági küszöb (%)",
+      "szoveg": "A szavazók legalább ennyi százaléka támogassa — 51 és 100 között. A tartózkodó is szavazónak számít, de nem támogat. Amit beírsz, az a te érték javaslatod; a tényleges küszöb a tudatpontot tartók érték javaslatainak középértéke (mediánja)."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/reszvetel",
+      "cim": "Részvételi arány küszöb (%)",
+      "szoveg": "A döntésben aktívan részt vevők legalább ennyi százaléka szavazzon — 0 és 100 között; a 0 azt jelenti, hogy nincs ilyen feltétel. Részt vevő az, aki tudatpontot tart az érintett kártyán, és nem passzív figyelő (a kártya „🙋 Részvételi beállítások” pontja), meg aki szavazott. Ez is a te érték javaslatod: a tényleges küszöb a mediánból jön."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/min-ido",
+      "cim": "Minimum döntési idő",
+      "szoveg": "Egy szerkesztési vagy általános javaslat ennél hamarabb nem zárul, akármilyen egyértelmű — hogy legyen idő észrevenni. A szám mellett az egységet választod (mp, perc, óra, nap, év); nem lehet negatív, és nem lehet több a maximumnál."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/max-ido",
+      "cim": "Maximum döntési idő",
+      "szoveg": "Egy szerkesztési vagy általános javaslat ennél tovább nem tart: ekkorra biztosan lezárul (legfeljebb 10 év). A minimum és a maximum között a bizonyosság dönt — minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb."
     },
     {
       "nev": "kezikonyv/ablak/kezdo-tudatpont",

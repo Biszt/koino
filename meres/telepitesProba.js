@@ -1021,6 +1021,91 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
     }
   });
 
+// C: a létrehozás és a döntés ablakai a valódi lapon. C1 — az új gondolat, kategória és gondolattípus (a mezők, az ikon, a
+// létrehozás), és a négy küszöb-mező (a közös „küszöbértékek” gyermekei — mindhárom ablakban ugyanaz). Rontás: (a) egy mező
+// dobozának stílusa elhagyva → az ⓘ a mező alá csúszik → bukik; (b) a küszöb-mező helye elírva → bukik.
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus ablakában minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-valasztas4-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Döntés-próba']);
+    const PORT = 8079;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const jelNeve = (hely, utana) => lap.ertekel(utana
+        ? "(() => { const s = document.querySelector(" + JSON.stringify(hely) + ")?.nextElementSibling; return s?.classList.contains('koino-magyarazat__jel') ? s.dataset.nev : ''; })()"
+        : '[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
+          + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
+      const hibak = [];
+      const nezd = async (lista) => {
+        for (const [hely, nev, utana] of lista) {
+          let n = '';
+          for (let i = 0; i < 20 && n !== nev; i++) { n = await jelNeve(hely, utana); if (n !== nev) await varj(150); }
+          if (n !== nev) hibak.push(nev + ' ≠ ' + (n || '—'));
+        }
+        const tiltott = await lap.ertekel("[...document.querySelectorAll(':disabled .koino-magyarazat__jel')].map((j) => j.dataset.nev).join('|')");
+        if (tiltott) hibak.push('letiltott elemben: ' + tiltott);
+      };
+      // a jel a mező MELLETT (ugyanabban a sorban, jobbra) — nem alatta
+      const mellette = async (mezo, mi) => {
+        const jo = await lap.ertekel("(() => { const m = document.querySelector(" + JSON.stringify(mezo) + "); const i = m?.getBoundingClientRect();"
+          + " const j = m?.parentElement.querySelector(':scope > .koino-magyarazat__jel')?.getBoundingClientRect();"
+          + " return !!j && j.top < i.bottom && j.bottom > i.top && j.left >= i.right - 1; })()");
+        if (!jo) hibak.push(mi + ': az ⓘ nem a mező mellett');
+      };
+      const bezar = async () => { await lap.ertekel("document.querySelector('.modal-panel.latható .modal-bezaro-gomb')?.click(), 'ok'"); await varj(600); };
+      const K = 'kezikonyv/ablak/kuszobok/';
+      const kuszobok = [['label[for$="-tamogatottsag"]', K + 'tamogatottsag'], ['label[for$="-reszvetel"]', K + 'reszvetel'],
+        ['label[for$="-min-ido-ertek"]', K + 'min-ido'], ['label[for$="-max-ido-ertek"]', K + 'max-ido']];
+      const nyit = (modul) => lap.ertekel("import('./js/components/modals/" + modul + ".js').then(async (m) => {"
+        + " const x = new m.default('modal-kontener', { mod: 'letrehozas' }); await x.init(); x.megnyitas(); return 'nyitva'; })");
+      // (1) C1 — az új gondolat
+      const G = 'kezikonyv/menu/uj-gondolat/';
+      await nyit('GondolatModal');
+      await varVmire("!!document.querySelector('#gondolat-cim') && !!document.querySelector('label[for$=\"-tamogatottsag\"]')");
+      await nezd([['.t-modal-mezo:has(> #gondolat-cim)', G + 'cim'], ['.t-modal-mezo:has(> #gondolat-tipus)', G + 'tipus'],
+        ['.t-modal-mezo:has(> #gondolat-kategoria-valaszto)', G + 'kategoriak'], ['#gondolat-modal-mentes-gomb', G + 'letrehozas'], ...kuszobok]);
+      await mellette('#gondolat-cim', 'az új gondolat címe');
+      await mellette('#gondolat-kategoria-valaszto', 'az új gondolat kategóriái');
+      await bezar();
+      // (2) C1 — az új kategória és az új gondolattípus
+      const KA = 'kezikonyv/menu/uj-kategoria/';
+      await nyit('KategoriaModal');
+      await varVmire("!!document.querySelector('#kategoria-nev') && !!document.querySelector('label[for$=\"-tamogatottsag\"]')");
+      await nezd([['.k-modal-mezo:has(> #kategoria-nev)', KA + 'nev'], ['#kategoria-ikon-gomb', KA + 'ikon'], ['#kategoria-modal-mentes-gomb', KA + 'letrehozas'],
+        ...kuszobok]);
+      await mellette('#kategoria-nev', 'a kategória neve');
+      await bezar();
+      const GT = 'kezikonyv/menu/uj-gondolattipus/';
+      await nyit('GondolatTipusModal');
+      await varVmire("!!document.querySelector('#gondolatTipus-nev') && !!document.querySelector('label[for$=\"-tamogatottsag\"]')");
+      await nezd([['.tt-modal-mezo:has(> #gondolatTipus-nev)', GT + 'nev'], ['#gondolatTipus-ikon-gomb', GT + 'ikon'],
+        ['#gondolatTipus-modal-mentes-gomb', GT + 'letrehozas'], ...kuszobok]);
+      await mellette('#gondolatTipus-nev', 'a gondolattípus neve');
+      await bezar();
+      const ok = hibak.length === 0;
+      if (!ok) process.stderr.write('    (C: ' + JSON.stringify({ hibak }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 const kiFelel = async (port) => {
   try { return await (await fetch('http://127.0.0.1:' + port + '/')).text(); } catch { return null; }
 };

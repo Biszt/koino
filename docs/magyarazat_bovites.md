@@ -141,3 +141,11 @@ koino a bővítés UTÁN indul).
   sorait a modál saját rajzolója adja; a meghívó az ablakon át jön létre; a letiltott „Új meghívó” melletti ⓘ-re valódi kattintás);
   a böngészős próbák mind nézik, hogy ⓘ ne üljön letiltott elemben — 5 rontás mind bukik. ⚠️ A „További tudatpontok” (100 fölött
   van) a fájl-szintű próbán. A kézikönyv 221 bejegyzés. ⏭️ C) a létrehozás és a döntés ablakai.
+- **2026-12-04** — ✅ **C1: az új gondolat, kategória és gondolattípus, és a küszöb-mezők** — 14 új bejegyzés: az új gondolat címe,
+  típusa, kategóriái és a létrehozás; a kategória és a gondolattípus neve, ikonja és a létrehozás; a négy küszöb-mező a közös
+  „⚖️ A küszöbértékek” gyermekeként (mind a négy ablakban — az érték javaslatéban is — ugyanaz; a határok a `kuszobErtekMezok.js`
+  ellenőrzéséből, a támogatottság és a részvétel számolása a `javaslatSzamitas.js`-ből: a tartózkodó szavazó, de nem támogat; a
+  részvétel nevezője az aktív tulajdonosok és a szavazók uniója). A címke nélküli mezők dobozában egy stílus teszi az ⓘ-t a mező
+  mellé (a kategóriánál és a gondolattípusnál kell — az új gondolatnál a mező amúgy sem teljes szélességű). ⚠️ A felmérés a
+  szerkesztési javaslatnál csak az indoklást számolta — a 2. lépés típusonkénti űrlapjain (módosítás, áthelyezés, egyesítés,
+  csomag) is vannak mezők: a C2 ezeké. Próba: `telepitesProba.js` +1 (C) — 2 rontás bukik. A kézikönyv 235 bejegyzés.
