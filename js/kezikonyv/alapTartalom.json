@@ -267,9 +267,109 @@
       "szoveg": "Itt látod, mi változott a koinoban azokon a részeken, amiket a készüléked tart — ahol tudatpontod van: új szerkesztési vagy általános javaslat, döntés (elfogadás, elvetés), szavazat, közeledő határidő, tudatpont-változás, új gyerek, küszöb-változás —, az értesítési beállításaid szerint.\n\nAz értesítéseket a te készüléked számolja ki, két pillanatkép különbségéből — nincs központ, ami küldené őket. Ami egy olyan ágon történik, amit a készüléked nem tart, arról nem tud, és nem is jelez. A legelső számolás csak kiindulópont: egy friss készülék nem kap értesítést a teljes múltról. A menügombon egy szám mutatja, hány olvasatlan van."
     },
     {
+      "nev": "kezikonyv/menu/ertesitesek/ertesites",
+      "cim": "Egy értesítés",
+      "szoveg": "Mi történt, melyik kártyán, és mikor — a küszöbváltozásnál a régi és az új érték is. A pötty jelzi, hogy még olvasatlan. Rákoppintva olvasottnak jelölődik, és a pakli a kártyához ugrik."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesek/torles",
+      "cim": "🗑️ Törlés",
+      "szoveg": "Leveszi ezt az értesítést a listádról. Csak ezen a készüléken: a koinoban semmit nem változtat, és az értesítés nem jön vissza."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesek/mind-olvasott",
+      "cim": "Mind olvasottnak",
+      "szoveg": "Az összes értesítést olvasottnak jelöli — egy kártya menüjéből nyitva csak az ág értesítéseit. A menügomb számlálója ennyivel csökken."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesek/tovabbiak",
+      "cim": "Továbbiak",
+      "szoveg": "A lista egyszerre 20 értesítést mutat; a gomb a következő 20-at fűzi alá. A postafiók legfeljebb 500 értesítést őriz, legfeljebb 30 napig — a régebbiek maguktól kikopnak."
+    },
+    {
       "nev": "kezikonyv/menu/ertesitesi-beallitasok",
       "cim": "🔔 Értesítési beállítások",
       "szoveg": "Itt választod ki, mely eseményekről kérsz értesítést — a fő menüből az egészre, egy kártya menüjéből egy ágra. Egy ágra tett beállítás a lejjebb lévő részekre is öröklődik, amíg ott felül nem írod; ahol semmi nincs, a fő menüs beállítás érvényes. Így például az egész kézikönyvre is feliratkozhatsz, hogy lásd, ha valaki módosítást javasol benne.\n\n„Csak ahol tudatpontom van” — bekapcsolva csak akkor jön értesítés, ha az esemény kártyáján saját tudatpontod van.\n\nA fő menüs beállításban a készüléked magától is jelezhet: felugró értesítéssel, az operációs rendszeren át (a gépeden vagy a telefonodon) — minden eseményről rögtön, vagy összefoglalva, 1–168 óránként. Ez akkor is jön, ha a lap zárva van, amíg a koino fut a készülékeden."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/uj-javaslat",
+      "cim": "Új szerkesztési vagy általános javaslat",
+      "szoveg": "Jelez, ha valaki más új szerkesztési vagy általános javaslatot tesz egy kártyára ezen az ágon. A saját javaslatodról nem kapsz értesítést."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/elfogadva",
+      "cim": "Szerkesztési vagy általános javaslat elfogadva",
+      "szoveg": "Jelez, ha egy szerkesztési vagy általános javaslat, ami ezen az ágon egy kártyát érint, elfogadásra kerül: a döntése lezárult, és elérte a küszöbértékeket. Ezt senki nem „mondja ki” — a készüléked számolja ki."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/elvetve",
+      "cim": "Szerkesztési vagy általános javaslat elvetve",
+      "szoveg": "Jelez, ha egy ilyen javaslat nem lép hatályba: a döntése lezárult, és nem érte el a küszöbértékeket."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/hatarido",
+      "cim": "Szavazási határidő",
+      "szoveg": "Jelez, ha egy még folyamatban lévő szerkesztési vagy általános javaslat döntése 24 órán belül lezárul — javaslatonként egyszer. Így még szavazhatsz, ha akarsz."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/tudatpont-valtozas",
+      "cim": "Tudatpont-változás",
+      "szoveg": "Jelez, ha MÁSOK tudatpontja változik egy kártyán ezen az ágon: valaki pontot tesz rá, levesz róla, vagy átrendezi. A saját pontod változásáról nem. Alatta megadhatod, mekkora változástól kérsz értesítést; ha üresen hagyod, minden változásnál jön."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/tudatpont-valtozas/sajat",
+      "cim": "Saját tudatpont (≥ pont vagy ≥ %)",
+      "szoveg": "A kártya SAJÁT pontjai — nem a te pontod, hanem ami közvetlenül ezen a kártyán van. ≥ pont: a mások pontja legalább ennyivel változott; ≥ %: legalább ennyi százalékkal, a kártya mostani pontjaihoz képest. Az üres mező nem számít; ha bármelyik kitöltött feltétel teljesül, jön az értesítés."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/tudatpont-valtozas/ossz",
+      "cim": "Összes (hierarchikus)",
+      "szoveg": "A kártya ágazati pontja: a kártya és az alatta lévő teljes ág pontjai együtt. ≥ pont: legalább ennyivel változott; ≥ %: legalább ennyi százalékkal, a mostani ágazati összeghez képest. Az értesítést a kártya saját pontjainak változása indítja — ez a feltétel csak azt dönti el, elég nagy-e."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/uj-gyerek",
+      "cim": "Új gyerek entitás",
+      "szoveg": "Jelez, ha valaki más új gondolatot, kategóriát vagy gondolattípust hoz létre közvetlenül egy kártya alatt ezen az ágon. A sajátodról nem."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/kuszob-valtozas",
+      "cim": "Küszöbváltozás",
+      "szoveg": "Jelez, ha egy kártya érvényes küszöbértékei változnak: az elfogadási és a részvételi küszöb, a legrövidebb és a leghosszabb döntési idő. Ezek a beadott küszöb érték javaslatok mediánjai, ezért egy új vagy átírt érték javaslat elmozdíthatja őket. Az értesítés a régi és az új értéket is mutatja."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/csak-ahol-pontom-van",
+      "cim": "Csak ahol tudatpontom van",
+      "szoveg": "Bekapcsolva a kipipált eseményekről csak akkor jön értesítés, ha azon a kártyán, ahol történt, neked is van tudatpontod. Így egy nagy ágra is feliratkozhatsz anélkül, hogy minden zugáról értesítést kapnál."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/keszulek",
+      "cim": "A készülékem is jelezzen",
+      "szoveg": "Bekapcsolva a készüléked felugró értesítéssel is jelez — a gépeden vagy a telefonodon, az operációs rendszeren át —, ugyanazokról, amiket fent kipipáltál. Csak a fő menüs beállításban van, mert az egész készülékre szól. Akkor jön, amikor a koino fut a készülékeden (a lap vagy az őrjárat); a lapnak nem kell nyitva lennie."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/osszefoglalo",
+      "cim": "Összefoglaló",
+      "szoveg": "Az értesítéseket gyűjti, és a megadott időközönként (alapból naponta) egyetlen felugró értesítést ad: hány új értesítés vár a postafiókban. Ha közben nem jött semmi, nem jelez."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/gyakorisag",
+      "cim": "Milyen gyakran",
+      "szoveg": "Az összefoglaló időköze órában: 1 és 168 (egy hét) között. A gombok (óránként, 6 óránként, naponta, hetente) csak beírják a számot. Azonnali módban nem számít."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/azonnal",
+      "cim": "Azonnal",
+      "szoveg": "Minden új értesítés külön felugró értesítés, rögtön, a kártya címével. Ha egyszerre sok jön, az első öt után egy összesítő jelez: „és még N új értesítés”."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/mentes",
+      "cim": "Mentés",
+      "szoveg": "Elmenti a beállítást. Egy kártya menüjéből nyitva mindig SAJÁT beállítást rögzít ezen a kártyán — akkor is, ha semmit nem változtattál —, így a fölötte lévő ág későbbi változása már nem hat rá. A beállítás csak ezen a készüléken él: nem esemény, nem megy a többiekhez."
+    },
+    {
+      "nev": "kezikonyv/menu/ertesitesi-beallitasok/vissza-az-orokoltre",
+      "cim": "Vissza az örököltre",
+      "szoveg": "Csak egy kártya menüjéből nyitva, és csak ha ezen a kártyán saját beállításod van: törli, és a kártya újra a legközelebbi felmenője beállítását követi (ha sehol nincs, a fő menüset). Az ablak nyitva marad, és az örökölt állapotot mutatja."
     },
     {
       "nev": "kezikonyv/menu/uj-gondolat",
@@ -322,6 +422,41 @@
       "szoveg": "Itt hívhatsz meg valakit a koinoba. Megadod a nevét, és elfogadod a nyilatkozatot; a program két telepítő sort ad a meghívóval: a 📋-t a meghívott a telefonján a Termuxba, a 💻-t a Windowsos gépén a PowerShellbe vagy a parancssorba másolja — mindkettő telepíti a programot, és a koinoba lép. Ha nála már fut a koino, a meghívót a lapon is beillesztheti.\n\nA meghívó egy hónapig él, egyszer használható, és amíg fel nem használták, visszavonhatod (🗑️). Amikor a meghívott készüléke először cserél a tiéddel, a te készüléked magától aláírja a meghívást — utána tag. A listában látod a meghívóid állását."
     },
     {
+      "nev": "kezikonyv/menu/meghivoim/nev",
+      "cim": "A meghívott teljes neve",
+      "szoveg": "Kötelező. A meghívó viszi magával: a meghívottnál az adatai űrlapján ezzel előtöltve jelenik meg (átírhatja). A listádon is erről ismered fel a meghívót."
+    },
+    {
+      "nev": "kezikonyv/menu/meghivoim/nyilatkozat",
+      "cim": "A nyilatkozat",
+      "szoveg": "Kötelező. Kijelented, hogy a meghívott valódi személy, és tudomásod szerint még nem csatlakozott ehhez a koinohoz. A nyilatkozat bekerül a meghívásba, amit a készüléked a te aláírásoddal tesz a koinoba. (A „tanúsítás” a koinoban mást jelent: a 2. lépcső neve.)"
+    },
+    {
+      "nev": "kezikonyv/menu/meghivoim/uj-meghivo",
+      "cim": "✉️ Új meghívó létrehozása",
+      "szoveg": "A név és a nyilatkozat után nyomható meg. Új meghívót készít: egy hónapig érvényes, egyszer használható, és a listában a 📋 vagy a 💻 sorral küldheted el. Meghívni csak tag tud. A nevet és a nyilatkozatot minden meghívónál újra meg kell adni."
+    },
+    {
+      "nev": "kezikonyv/menu/meghivoim/allas",
+      "cim": "A meghívó állása",
+      "szoveg": "Aktív: még felhasználható (és visszavonható) — mellette, hogy a meghívott jelentkezett-e már, és hányszor kopogtatott rá a készüléked. Felhasznált: a meghívott igazolta magát vele; a meghívását a készüléked írja alá, amint a belépése megérkezik. Visszavont, Lejárt: már nem használható."
+    },
+    {
+      "nev": "kezikonyv/menu/meghivoim/masolas",
+      "cim": "📋 Másolás telefonra",
+      "szoveg": "A meghívottnak küldendő EGY sort másolja a vágólapra: a telepítő sort, benne a meghívóval. A meghívott a telefonján a Termuxba illeszti — a sor telepíti a programot, és belép a koinoba. Ha nála már fut a koino, a sort a lapon is beillesztheti (🔗 Csatlakozás)."
+    },
+    {
+      "nev": "kezikonyv/menu/meghivoim/windows",
+      "cim": "💻 Másolás Windowsra",
+      "szoveg": "Ugyanez a meghívó, Windowsra: a meghívott a gépén a PowerShellbe vagy a parancssorba illeszti — a sor telepít, és belép a koinoba."
+    },
+    {
+      "nev": "kezikonyv/menu/meghivoim/visszavonas",
+      "cim": "🗑️ Visszavonás",
+      "szoveg": "Csak a még aktív meghívónál van. Megerősítés után visszavonja: aki ezzel a meghívóval jelentkezik, azt a készüléked már nem hívja meg."
+    },
+    {
       "nev": "kezikonyv/menu/keszulekeim",
       "cim": "📱 Készülékeim",
       "szoveg": "A készülékeid (telefon, laptop…), amiken ugyanaz az e-ember vagy: a felvételük, a kizárásuk, és hogy mennyi tudatpontot adjanak egymásnak. Az ablak részeit ott, az ablakban magyarázza egy-egy ⓘ."
@@ -332,9 +467,59 @@
       "szoveg": "Itt látod, hova tetted a tudatpontjaidat: a kártyákat, amiken pontod van, a legutóbb rendezettől kezdve — és hogy mennyi szabad pontod maradt. Egy sorra koppintva a pakli oda ugrik, a „Módosítás” gombbal a pontot itt is átírhatod. A pontod akkor is látszik, ha a kártyát a készüléked még nem ismeri.\n\nA tudatpont nem költődik el: bármikor átrendezheted, levehetsz egy kártyáról, és máshova teheted. Amiről mindenki leveszi a pontját, azt a koino elfelejti (kivétel a kézikönyv: azon a koinon — a közösség közös tárhelye — is tart egy pontot)."
     },
     {
+      "nev": "kezikonyv/menu/tudatpontok/szabad",
+      "cim": "Szabad tudatpontod",
+      "szoveg": "Ennyi tudatpontod nincs még kártyán — ezt teheted fel valahova. Amit egy kártyáról leveszel, ide jön vissza."
+    },
+    {
+      "nev": "kezikonyv/menu/tudatpontok/sor",
+      "cim": "Egy sor",
+      "szoveg": "Egy kártya, amin pontod van: az ikon a fajtáját mutatja (📄 gondolat, 🏷️ kategória, 🧩 gondolattípus, ✍️ szerkesztési vagy általános javaslat, 🤝 szerkesztési vagy általános egyezmény), mellette a címe és a rajta lévő pontod. A sorra koppintva a pakli a kártyához ugrik; a ✏️ a pontot írja át."
+    },
+    {
+      "nev": "kezikonyv/menu/tudatpontok/tovabbiak",
+      "cim": "További tudatpontok",
+      "szoveg": "A lista egyszerre 100 kártyát mutat; a gomb a következő 100-at fűzi alá, és kiírja, hány látszik az összesből."
+    },
+    {
       "nev": "kezikonyv/menu/eember-beallitasok",
       "cim": "⚙️ eember beállítások",
       "szoveg": "Itt adod meg az adataidat: a teljes nevedet (a meghívóból előtöltve), a becenevedet, az országodat, a régiódat, a településedet. Nem kötelező — de a többiek ezekből ismernek fel. Egy koino a születésekor kötelezővé tehet néhány mezőt: ezeket csillag jelöli, és a meghívó is viszi őket a meghívottnak. Az első belépéskor az űrlap magától nyílik (kihagyhatod), utána innen éred el."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/nev",
+      "cim": "Teljes név",
+      "szoveg": "A valódi, teljes neved — a meghívóból előtöltve, átírhatod. Ha a koino kéri (csillag), a meghívásod nélküle nem írható alá."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/becenev",
+      "cim": "Becenév",
+      "szoveg": "Rövid név — a lap ezt mutatja rólad (például az alsó sávban)."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/orszag",
+      "cim": "Ország",
+      "szoveg": "Az ország, ahol élsz. Nem kötelező, hacsak a koino nem kéri (csillag)."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/regio",
+      "cim": "Régió / Megye",
+      "szoveg": "A régió vagy a megye, ahol élsz. Nem kötelező, hacsak a koino nem kéri (csillag)."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/telepules",
+      "cim": "Település",
+      "szoveg": "A település, ahol élsz — egy helyi koino például ezt kérheti a születésekor. Nem kötelező, hacsak a koino nem kéri (csillag)."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/mentes",
+      "cim": "Mentés",
+      "szoveg": "Elmenti az adataidat a koinoba, a saját aláírásoddal; a többiek a cserével kapják meg. Az adatok külön darabban utaznak, a koinoban csak a lenyomatuk áll — egy véletlen sóval, hogy egy nevet ne lehessen találgatással ellenőrizni. Bármikor újra mentheted: az utolsó számít. Ha a koino kér mezőket (csillag), azok nélkül nem ment, és üres adatlapot sem."
+    },
+    {
+      "nev": "kezikonyv/menu/eember-beallitasok/kihagyom",
+      "cim": "Most kihagyom",
+      "szoveg": "Csak az első megnyitáskor van. Bezárja az űrlapot, és ebben a koinoban ezen a készüléken magától nem nyílik meg újra — később a fő menü „⚙️ eember beállítások” pontjából adhatod meg."
     },
     {
       "nev": "kezikonyv/ablak",

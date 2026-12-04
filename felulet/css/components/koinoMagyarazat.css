@@ -156,3 +156,12 @@
     max-height: 55vh;
   }
 }
+
+/* ⭐⭐ A nagy ⓘ-bővítés (B): az oszlopos elrendezésű helyeken az ⓘ a mező / a gomb MELLÉ kerüljön, ne külön sorba — a profil-űrlap
+   mezői (a mező mellett) és a meghívó létrehozása (a letiltható gomb UTÁN — `koinoMagyarazat.js`) */
+.koino-profil .form-mezo:has(> .koino-magyarazat__jel) { flex-direction: row; align-items: center; }
+.koino-profil .form-mezo:has(> .koino-magyarazat__jel) > .form-mezo__bemenet { flex: 1; min-width: 0; }
+.meghivo-modal__letrehozas:has(> .meghivo-modal__uj-gomb + .koino-magyarazat__jel) { flex-flow: row wrap; align-items: center; }
+.meghivo-modal__letrehozas:has(> .meghivo-modal__uj-gomb + .koino-magyarazat__jel) > * { flex: 1 1 100%; }
+.meghivo-modal__letrehozas > .meghivo-modal__uj-gomb,
+.meghivo-modal__letrehozas > .meghivo-modal__uj-gomb + .koino-magyarazat__jel { flex: none; }

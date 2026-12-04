@@ -125,3 +125,19 @@ koino a bővítés UTÁN indul).
   bekapcsolás ablakát (nézet-kártya kell hozzá) a fájl-szintű próba nézi.
 - **2026-12-04** — ✅ **AZ A CSOPORT KÉSZ** (a koino ablakai): 67 új bejegyzés (117 → 184); a felület 172/172, a kézikönyv 14/14, a
   telepítés 17/17 (benne a három böngészős próba). ⏭️ B) a fiókod ablakai.
+- **2026-12-04** — ✅ **B: a fiókod ablakai** — 37 új bejegyzés: az értesítési beállítások (a hét esemény, a tudatpont-változás két
+  küszöb-sora — a „saját” a kártya közvetlen pontja, az „összes” az ágazati; ⚠️ a kódból: az értesítést mindig a kártya saját
+  pontjainak változása indítja, az „összes” küszöb csak a nagyságát dönti el —, a „csak ahol tudatpontom van”, a készülék
+  értesítése, az összefoglaló, a gyakoriság (a négy gyorsválasztó gomb ugyanebben), az azonnal, a mentés, a vissza az örököltre); az
+  értesítések (egy értesítés, a törlés, a mind olvasottnak, a továbbiak — a lista első során); a meghívóim (a név, a nyilatkozat, az
+  új meghívó, az állás, a 📋, a 💻, a visszavonás — a gombok az első AKTÍV soron: `:nth-child(1 of …:has(…))`); a tudatpontok (a
+  szabad pont, egy sor, a további tudatpontok; a ✏️ a tudatpont módosítás ablakának bejegyzésére); az adataid (az öt mező, a
+  mentés, a „Most kihagyom”). A felmérés „fülek”-je a tudatpontok ablakában nincs (a kód: egy lista). ⛔ **Lelet (mérés, valódi
+  egérkattintással):** egy LETILTOTT gombban ülő ⓘ-re a böngésző a kattintást elnyeli — az A csoport három gombja épp akkor nem
+  magyarázott, amikor kellett volna (az új koino-verzió „Létrehozom…” és az új nézet „Feltöltöm…” amíg üres a név, a „Bekapcsolódom
+  ide…” ha nem fér a keretbe): az ⓘ-jük a gomb UTÁN áll (`utana`), ahogy az „Új meghívó”-é és a 📋/💻/🗑️-é is (a 📋 másoláskor a
+  saját szövegét átírja — a benne ülő ⓘ szöveggé válna). Az oszlopos helyeken (a profil-mezők, a meghívó létrehozása) egy stílus
+  teszi az ⓘ-t a mező/gomb mellé. Próba: `telepitesProba.js` +1 (a B öt ablaka a valódi lapon; az értesítések és a tudatpontok
+  sorait a modál saját rajzolója adja; a meghívó az ablakon át jön létre; a letiltott „Új meghívó” melletti ⓘ-re valódi kattintás);
+  a böngészős próbák mind nézik, hogy ⓘ ne üljön letiltott elemben — 5 rontás mind bukik. ⚠️ A „További tudatpontok” (100 fölött
+  van) a fájl-szintű próbán. A kézikönyv 221 bejegyzés. ⏭️ C) a létrehozás és a döntés ablakai.
