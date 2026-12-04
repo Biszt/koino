@@ -251,6 +251,11 @@ A mélység ettől ugyanaz: 2 és 3 tag is 1. mélység, két kosár. Hogy a tel
   szakaszban hiányoznak. Az újraindulás után a két őrjárat azonnal cserélt egymással és a család egy társával (a közös wifin a
   192.168.1.144:7373-on és kívülről a 31.46.251.189-en), „0 új esemény”: a hiányt a csere nem mutatja, csak a fent-napló. ⏭️ A
   ⑤c-ben: a szünetet külön szakaszként kezelni, ne a laptop elérhetőségének átlagába.
+- ⛔ **A laptop MÁSODIK SZÜNETE:** a három folyamat **2026-12-04 06:19 körül leállt** (a két adat-mappa utolsó írása; a laptop nem
+  indult újra — a rendszer 12-01 04:44 óta fut —, a Terminal panel fülei eltűntek: valószínűleg az app újraindulása vitte el őket).
+  **2026-12-04 23:07-kor** indultak újra (Csaba kért egy futó koinót, hogy megmutassa egy barátjának) — a fenti három sor, de most
+  **külön, kis méretre tett PowerShell-ablakokban** („koino terep – …” címmel), hogy az app újraindulása ne állítsa le őket. A
+  kiesés kb. **16,8 óra**; a ⑤c-ben ezt is külön szakaszként.
 
 ## A hét végén
 
