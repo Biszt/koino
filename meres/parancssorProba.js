@@ -8336,6 +8336,71 @@ proba('⭐ ÁTHELYEZÉSI javaslat a lapról — és a gyökérre helyezés is (`
   }
 });
 
+// ⭐⭐ A nagy ⓘ-bővítés C2 (2026-12-04): két mező, amit a lap kitöltetett, a fordító pedig NÉMÁN eldobott — a kategória (és a
+// gondolattípus) új leírása (a modal `szovegMezo`-ként küldi) és az egyesítés szülője (`egyesitesAdatok.ujEntitasAdatok.szuloId`).
+// És ami rossz helyre egyesítene (egy forrás leszármazottja alá — kör lenne), azt már a beküldés elutasítja. Rontás: (a) a fordító
+// a `szovegMezo`-t nem olvassa → bukik; (b) a szülőt nem adja át → bukik; (c) a beküldéskori ellenőrzés nélkül → bukik.
+proba('⭐⭐ C2: a lapról a kategória új LEÍRÁSA és az egyesítés SZÜLŐJE is hatályba lép — a forrás leszármazottja alá egyesítést a beküldés elutasítja',
+  async () => {
+    const hely = await ujKeszulek();
+    let kiszolgalo = null;
+    try {
+      await fut(hely, 'koino', 'Próba koino');
+      kiszolgalo = await feluletet(hely, 7490);
+      const { hiv } = kiszolgalo;
+      const gyors = { javaslatElfogadasiKuszob: 51, reszveteliAranyKuszob: 0, minimumDontesiIdo: 0, maximumDontesiIdo: 0 };
+      const hibak = [];
+
+      // (1) a kategória leírása — a modal alakjában (`nev` + `szovegMezo`)
+      const kat = await hiv('/api/kategoria', { method: 'POST', body: JSON.stringify({ nev: 'RÉGI NÉV', ...gyors }) });
+      const katId = kat.adat?.kategoria?._id;
+      const m = await hiv('/api/javaslat', { method: 'POST', body: JSON.stringify({
+        javaslatTipus: 'Modositas',
+        erintettEntitasok: [{ entitasId: katId, entitasTipus: 'Kategoria', muvelet: 'Modositas',
+          modositasAdatok: { nev: 'ÚJ NÉV', szovegMezo: [{ id: 'b1', tipus: 'szoveg', tartalom: 'A KATEGÓRIA ÚJ LEÍRÁSA' }] } }],
+        indoklas: [{ id: 'i1', tipus: 'szoveg', tartalom: 'Pontosítás.' }] }) });
+      if (m.allapot !== 200) hibak.push('a kategória módosítása: ' + m.allapot + ' ' + JSON.stringify(m.adat));
+
+      // (2) az egyesítés a CÉL alá — a modal alakjában
+      const uj = async (cim, szuloId) => (await hiv('/api/gondolat', { method: 'POST',
+        body: JSON.stringify({ cim, ...gyors, ...(szuloId ? { szuloId } : {}) }) })).adat.data._id;
+      const cel = await uj('CÉL');
+      const a = await uj('A FORRÁS');
+      const b = await uj('B FORRÁS');
+      const e = await hiv('/api/javaslat', { method: 'POST', body: JSON.stringify({
+        javaslatTipus: 'Egyesites',
+        erintettEntitasok: [{ entitasId: a, entitasTipus: 'Gondolat', muvelet: 'Egyesites' },
+          { entitasId: b, entitasTipus: 'Gondolat', muvelet: 'Egyesites' }],
+        egyesitesAdatok: { ujEntitasTipus: 'Gondolat', ujEntitasAdatok: { cim: 'EGYESÍTETT', szuloId: cel, szuloTipus: 'Gondolat' } },
+        indoklas: [{ id: 'i1', tipus: 'szoveg', tartalom: 'Egy dolog.' }] }) });
+      if (e.allapot !== 200) hibak.push('az egyesítés: ' + e.allapot + ' ' + JSON.stringify(e.adat));
+
+      // (3) a forrás leszármazottja alá: 400, és nem jön létre szerkesztési javaslat
+      const c = await uj('C FORRÁS');
+      const d = await uj('D FORRÁS');
+      const unoka = await uj('D GYEREKE', d);
+      const rossz = await hiv('/api/javaslat', { method: 'POST', body: JSON.stringify({
+        javaslatTipus: 'Egyesites',
+        erintettEntitasok: [{ entitasId: c, entitasTipus: 'Gondolat', muvelet: 'Egyesites' },
+          { entitasId: d, entitasTipus: 'Gondolat', muvelet: 'Egyesites' }],
+        egyesitesAdatok: { ujEntitasTipus: 'Gondolat', ujEntitasAdatok: { cim: 'ROSSZ HELY', szuloId: unoka, szuloTipus: 'Gondolat' } },
+        indoklas: [{ id: 'i1', tipus: 'szoveg', tartalom: 'Kör.' }] }) });
+      if (rossz.allapot !== 400 || !/leszármazott/.test(rossz.adat?.hiba ?? '')) hibak.push('a rossz hely: ' + rossz.allapot + ' ' + JSON.stringify(rossz.adat));
+
+      const kep = await fut(hely, 'allapot');
+      if (!/A KATEGÓRIA ÚJ LEÍRÁSA/.test(kep)) hibak.push('a kategória leírása nem látszik az állapotban');
+      const oldal = await hiv('/api/pakli?darab=10&rendezes=hierarchikus&agazat=' + cel);
+      const egyesitett = oldal.adat.kartyak.find((x) => x.cim === 'EGYESÍTETT' && x.tipus === 'Gondolat');   // (a szerkesztési javaslat kártyája is így hívják)
+      if (egyesitett?.szulo !== cel) hibak.push('az egyesített szülője: ' + (egyesitett?.szulo ?? '(nincs a CÉL alatt)'));
+      if (/ROSSZ HELY/.test(kep)) hibak.push('a rossz helyű szerkesztési javaslat mégis létrejött');
+      if (hibak.length) throw new Error(hibak.join(' · '));
+      return true;
+    } finally {
+      if (kiszolgalo) { kiszolgalo.folyamat.kill(); await varj(500); }
+      await rm(hely, { recursive: true, force: true });
+    }
+  });
+
 proba('⭐ A KERESÉS megtalálja az entitást — és a találat-szám FELÜLRŐL KORLÁTOS (D101 ⑤: típusonként, és ág-szűrve)', async () => {
   const hely = await ujKeszulek();
   let kiszolgalo = null;

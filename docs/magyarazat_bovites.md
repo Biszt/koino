@@ -170,3 +170,33 @@ koino a bővítés UTÁN indul).
   ➕ Egy pontatlan örökölt mondat: a szerepválasztó szerint „ha szavazol, érték javaslatot adsz vagy javaslatot teszel, … aktívvá
   válsz” — a koinoban a szavazó csak abba a döntésbe számít bele (a nevező az aktívak és a szavazók uniója), a szerepe nem billen,
   az érték javaslat pedig nem érinti (`javaslatSzamitas.js`).
+- **2026-12-04** — Csaba: „Ajánlott út” — a 2. és a 3. a programban, a 4. le a felületről, az 1. külön döntés (addig a két mező
+  sincs), a szerep mondata javítva; utána a C2 ⓘ-i.
+- **2026-12-04** — ✅ **C2: a szerkesztési javaslat ablaka** — 16 új bejegyzés: a módosítás címe és szövege; az áthelyezés új
+  szülője; az egyesítés típusa, neve, szülője, a források listája és a „+ Forrás” (a források mezőit a lista címe magyarázza — a
+  mezők nem kapnak); a csomag első tételének entitása, művelete, új címe, új szülője, a tétel eltávolítása, és a „+ Művelet”; az
+  indoklás és a beküldés. A meglévők a kódhoz igazítva: a módosítás (a típus és a kategóriák ma nem változtathatók), az egyesítés
+  (csak a cím jön a javaslatból, a szöveg a megmaradóé; a hely a megadott szülő, különben a közös ős), a részvételi beállítások (a
+  szavazás nem vált szerepet). A négy hézag:
+  1. a módosítás **típus- és kategória-mezője** nem épül (`JavaslatModal.js` — a metódusok megmaradtak, a döntés után onnan
+     kell bekötni őket, és a fordítót);
+  2. a kategória és a gondolattípus **új leírása** átjut (`koino.js` — a fordító a `szovegMezo`-t is olvassa);
+  3. az **egyesítés szülője** átjut — ⛔ **Lelet (mérés):** a végrehajtás a kimondott helyet VAKON fogadta el; egy forrás
+     leszármazottja szülőnek KÖRT csinált a fában (a próbával mérve: `kör: true`). Most a végrehajtás az elfogadáskori fán
+     ellenőrzi (`egyesitesHelyenekHibaja` — nem létező, maga is forrás, egy forrás leszármazottja): rossz helynél az egyesítés
+     megtörténik, de a közös ős alá, és a `kihagyottak` megmondja, miért; a beküldés ugyanezzel már előre elutasít (400). ⚠️ Ez
+     a SZÁMÍTÁS változása — de csak a kimondott szülőjű egyesítést érinti, amilyen eddig egy koinoban sem jöhetett létre (a lap
+     nem adta át, a parancssor nem ad);
+  4. a **tárhely** lekerült (a mező, a csomag kötelező ellenőrzése, a rakomány) — D17.
+  ⛔ **Második lelet (a C böngészős próbája):** a csomag első tétele (a kártya maga) a kereső-mezőben „✗ Nem található entitás”
+  lett — az örökölt mező az előre kitöltött azonosítót a `GET /api/gondolat/<azonosító>` (kategoria, gondolatTipus) végponton
+  ellenőrzi, és ilyen a koinoban nem volt: a csomag a kártyával nem volt beküldhető. Pótolva (`koino.js`, csak olvas, a
+  prototípus válasz-alakjában). Próba: `egyezmenyProba.js` +1 (a kimondott hely öt esete; 2 rontás bukik), `parancssorProba.js`
+  +1 (a leírás, a szülő, a rossz hely 400-a a lapról; 3 rontás bukik), a (C) böngészős próba a szerkesztési javaslat ablakával
+  (típusonként a jelek, a második tétel jel nélkül, a hiányzó mezők, a csomag tárhely nélkül átmegy, a szerep mondata; 4 rontás
+  bukik). A kézikönyv 259 bejegyzés. ⏭️ **Nyitva Csabának:** (a) a típus és a kategóriák változtatása szerkesztési javaslattal
+  (külön D); (b) ⚠️ ha egy MÁSIK készülékedről szavazol, amelyiknek nincs pontja a kártyán, a program 1 pontot tesz rá **aktívként**
+  (`muveletek.js` `keszulekPontjaHaAzonossagome`), és az azonosság szerepe ettől aktív lesz (D128: aktív, ha bármely lánca az) — a
+  passzív így a szavazással mégis átbillen; valószínűleg nem szándékos; (c) a kód szerint az oldalakra (fülekre) bontott szöveg
+  (a szerkesztő „oldal-navigációja”) a létrehozáskor és a módosításkor elveszhet: a lap objektumként küldi, a fordító csak tömböt
+  fogad — mérni kell.

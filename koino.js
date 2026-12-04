@@ -205,6 +205,7 @@ import { koinoKepe } from './js/allapot/ketReteg.js';
 import { szetosztottPontok, elakadtPontok } from './js/allapot/allapotSzamitas.js';
 import { ALLASPONT_MUVELET } from './js/allapot/szabalyok.js';
 import { sajatSzavazat } from './js/allapot/javaslatSzamitas.js';
+import { egyesitesHelyenekHibaja } from './js/allapot/szerkesztesiVegrehajtas.js';   // ⭐ a nagy ⓘ-bővítés C2: az egyesítés helye
 import { felszabaditas, buliVolt, MEGULEPEDES_BULIK } from './js/allapot/felszabaditas.js';
 // ⭐ B/1–B/2: a vállalás és az átmeneti tár (D75, D86, D90).
 import { vallalasSzamitasa } from './js/allapot/vallalas.js';
@@ -14547,7 +14548,14 @@ try {
                 const ujCim = typeof m.cim === 'string' ? m.cim : m.nev;
                 if (typeof ujCim === 'string' && ujCim.trim()) valtozas.cim = ujCim.trim();
                 // ⭐ A szöveg BLOKK-TÖMB a szerkesztőből (5.7) — a végrehajtás ezt is érti.
-                if (Array.isArray(m.szoveg)) valtozas.szoveg = m.szoveg.length ? m.szoveg : null;
+                // ⛔ A modal a kategóriánál és a gondolattípusnál a leírást `szovegMezo`-ként küldi (a prototípus
+                // mezőneve) — ezt a fordító eddig nem olvasta, és az új leírás NÉMÁN elveszett (a nagy ⓘ-bővítés C2
+                // felmérése találta, 2026-12-04). A koinoban minden típusnál a `szoveg` a mező.
+                const ujSzoveg = Array.isArray(m.szoveg) ? m.szoveg : m.szovegMezo;
+                if (Array.isArray(ujSzoveg)) valtozas.szoveg = ujSzoveg.length ? ujSzoveg : null;
+                // ⚠️ A `gondolatTipusId` és a `kategoriaIds` NEM ide tartozik: a végrehajtás (`modositas`) csak a címet és a
+                // szöveget ismeri — a típus és a kategóriák szerkesztési javaslattal ma nem változtathatók (ez az
+                // állapot-számítást érintené, külön döntés). A lap ezért nem is kínálja őket (`JavaslatModal.js`).
                 if (!Object.keys(valtozas).length) {
                   return { allapot: 400, adat: { hiba: 'a módosítás nem nevezett meg mezőt' } };
                 }
@@ -14556,13 +14564,30 @@ try {
                 valtozas = { szulo: typeof m.ujSzuloId === 'string' ? m.ujSzuloId : null };
               } else if (muvelet === 'Egyesites') {
                 // ⭐ Az ELSŐ érintett viszi a nevet (a többi beleolvad) — lásd `egyesit`.
-                const ujCim = test?.egyesitesAdatok?.ujEntitasAdatok?.cim
-                  ?? test?.egyesitesAdatok?.ujEntitasAdatok?.nev;
-                valtozas = (erintettek.length === 0 && typeof ujCim === 'string' && ujCim.trim())
-                  ? { cim: ujCim.trim() } : null;
+                const ujAdat = test?.egyesitesAdatok?.ujEntitasAdatok;
+                const ujCim = ujAdat?.cim ?? ujAdat?.nev;
+                if (erintettek.length === 0) {
+                  valtozas = {};
+                  if (typeof ujCim === 'string' && ujCim.trim()) valtozas.cim = ujCim.trim();
+                  // ⭐ A nagy ⓘ-bővítés C2 (2026-12-04): a lap „szülő” mezője eddig nem jutott át — az egyesített entitás
+                  // mindig a legközelebbi közös ős alá került. A végrehajtás érti (`valtozas.szulo`), és az elfogadáskor
+                  // is ellenőrzi; üresen nem küldjük (akkor a közös ős a hely).
+                  if (typeof ujAdat?.szuloId === 'string' && ujAdat.szuloId) valtozas.szulo = ujAdat.szuloId;
+                  if (!Object.keys(valtozas).length) valtozas = null;
+                }
               }
 
               erintettek.push({ entitas: r.entitasId, muvelet, valtozas });
+            }
+
+            // ⭐ AZ EGYESÍTÉS HELYE — már a beküldéskor ugyanaz az ellenőrzés, mint az elfogadáskor
+            // (`egyesitesHelyenekHibaja`): ami most rossz, azt ne kelljen napokig szavazni. ⚠️ A döntő ellenőrzés a
+            // végrehajtásé (addig a fa változhat) — ez csak korábban szól.
+            const egyesitesHelye = erintettek[0]?.muvelet === 'Egyesites' ? erintettek[0].valtozas?.szulo : undefined;
+            if (egyesitesHelye !== undefined) {
+              const { allapot } = await kepetKeszit(0, tar, KOINO);
+              const hiba = egyesitesHelyenekHibaja(allapot.entitasok, egyesitesHelye, new Set(erintettek.map((r) => r.entitas)));
+              if (hiba) return { allapot: 400, adat: { hiba: hiba.replace(/^⛔ /, '') } };
             }
 
             // ⚠️ AZ `egyezmenyTarhelyId`-T SZÁNDÉKOSAN NEM HASZNÁLJUK. A prototípusban külön
@@ -15147,6 +15172,21 @@ try {
             .sort((a, b) => (a.nev ?? '') < (b.nev ?? '') ? -1 : 1);
 
           return { adat: kategoriaE ? { kategoriak: lista } : { gondolatTipusok: lista } };
+        }
+
+        // ⭐ EGY ENTITÁS AZONOSÍTÓ SZERINT (a nagy ⓘ-bővítés C2, 2026-12-04) — az örökölt kereső-mező (`EntitasKeresoMezo`
+        // `setErtek` → `entitasKeresoHelper.js` `entitasEllenorzes`) így ellenőrzi az előre kitöltött azonosítót: a szerkesztési
+        // javaslat csomagjának első tétele a kártya maga. ⛔ Ez a végpont eddig nem volt: a mező a saját kártyára „✗ Nem található
+        // entitás”-t mutatott, és a csomag a kártyával nem volt beküldhető (a C böngészős próbája fogta meg). Csak olvas. A válasz
+        // a prototípus alakja (`{ gondolat: { _id, cim } }`, a kategóriánál és a gondolattípusnál `nev`); csak a három cím-viselő típus.
+        const egyEntitas = utvonal.match(/^\/api\/(gondolat|kategoria|gondolatTipus)\/([A-Za-z0-9_-]+)$/);
+        if (egyEntitas) {
+          const [, ut, az] = egyEntitas;
+          const keresett = { gondolat: 'Gondolat', kategoria: 'Kategoria', gondolatTipus: 'GondolatTipus' }[ut];
+          const { allapot } = await kepetKeszit(0, tar, KOINO);
+          const e = allapot.entitasok.get(az);
+          if (!e || e.tipus !== keresett) return { allapot: 404, adat: { hiba: 'nincs ilyen entitás ezen a koinon' } };
+          return { adat: { [ut]: { _id: e.azonosito, ...(keresett === 'Gondolat' ? { cim: e.cim } : { nev: e.cim }) } } };
         }
 
         // ===================================

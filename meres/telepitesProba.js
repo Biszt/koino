@@ -1024,7 +1024,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
 // C: a létrehozás és a döntés ablakai a valódi lapon. C1 — az új gondolat, kategória és gondolattípus (a mezők, az ikon, a
 // létrehozás), és a négy küszöb-mező (a közös „küszöbértékek” gyermekei — mindhárom ablakban ugyanaz). Rontás: (a) egy mező
 // dobozának stílusa elhagyva → az ⓘ a mező alá csúszik → bukik; (b) a küszöb-mező helye elírva → bukik.
-proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus, és a döntés ablakaiban (érték javaslat, tudatpont, részvétel, részletes adatok) minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus, a döntés ablakaiban (érték javaslat, tudatpont, részvétel, részletes adatok), és a szerkesztési javaslat ablakában (típusonként; a tárhely és a módosítás típus- és kategória-mezője nélkül) minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
@@ -1141,6 +1141,63 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
         if (n !== nev) hibak.push('a részletes adatok „' + felirat + '” sora: ' + (nev || '(semmi)') + ' ≠ ' + (n || '—'));
       }
       await bezar();
+      // (4) C2 — a szerkesztési javaslat ablaka a próba gondolatára: a típusonkénti mezők, a csomag első tétele (a második tételé
+      // nincs), az indoklás és a beküldés; a tárhely és a módosítás típus- és kategória-mezője NINCS; a csomag tárhely nélkül is
+      // átmegy az ellenőrzésen; és a szerepválasztó leírása a koino számítása szerint (a szavazás nem vált szerepet)
+      const JA = 'kezikonyv/ablak/javaslat/';
+      await lap.ertekel("import('./js/components/modals/JavaslatModal.js').then(async (m) => { const e = window.__probaEntitas;"
+        + " const x = new m.default('modal-kontener', { entitasAdatok: e }); await x.init(); x.megnyitas(); window.__probaJavaslat = x; return 'nyitva'; })");
+      await varVmire("!!document.querySelector('.javaslat-modal__tipus-gomb[data-tipus=\"Modositas\"]')");
+      const tipusra = async (t, mire) => {
+        await lap.ertekel("(document.querySelector('[data-lepes=\"2\"]:not(.javaslat-modal__lepes--rejtett) #javaslat-vissza-gomb')?.click(), 'ok')");
+        await varj(200);
+        await lap.ertekel("(document.querySelector('.javaslat-modal__tipus-gomb[data-tipus=\"" + t + "\"]')?.click(), 'ok')");
+        if (!(await varVmire(mire))) hibak.push('a(z) ' + t + ' formája nem nyílt meg');
+      };
+      const KM = '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke';
+      await tipusra('Modositas', "!!document.querySelector('#javaslat-modositas-cim')");
+      await nezd([['label[for="javaslat-modositas-cim"]', JA + 'modositas/cim'],
+        ['.javaslat-modal__mezo-csoport:has(> #javaslat-modositas-szoveg-kontener) > .javaslat-modal__cimke', JA + 'modositas/szoveg']]);
+      if (await lap.ertekel("[...document.querySelectorAll('#javaslat-forma-kontener label')].some((l) => /típusa|Kategóri/.test(l.textContent))"))
+        hibak.push('a módosításnál ott a típus vagy a kategóriák mezője');
+      await tipusra('Athelyezes', "!!document.querySelector('#javaslat-forma-kontener .entitas-kereso-mezo')");
+      await nezd([[KM, JA + 'athelyezes/szulo']]);
+      await tipusra('Egyesites', "!!document.querySelector('#javaslat-egyesites-uj-nev')");
+      await nezd([['label[for="javaslat-egyesites-uj-tipus"]', JA + 'egyesites/tipus'], ['label[for="javaslat-egyesites-uj-nev"]', JA + 'egyesites/nev'],
+        [KM, JA + 'egyesites/szulo'],
+        ['.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__cimke', JA + 'egyesites/forrasok'],
+        ['.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__masodlagos-gomb', JA + 'egyesites/uj-forras']]);
+      if (await jelBenne('#javaslat-egyesites-forras-lista')) hibak.push('a források mezőiben is van ⓘ (a lista címe magyarázza)');
+      await tipusra('Csomag', "!!document.querySelector('.javaslat-modal__csomag-tetel')");
+      const T1 = '.javaslat-modal__csomag-tetel:first-child';
+      const muveletre = (m) => lap.ertekel("(() => { const s = document.querySelector('" + T1 + " > select'); s.value = '" + m + "';"
+        + " s.dispatchEvent(new Event('change')); return 'ok'; })()");
+      await muveletre('Modositas');
+      await nezd([[T1 + ' > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', JA + 'csomag/tetel'], [T1 + ' > .javaslat-modal__cimke', JA + 'csomag/muvelet'],
+        [T1 + ' > div > .javaslat-modal__cimke', JA + 'csomag/uj-cim'], [T1 + ' > .javaslat-modal__masodlagos-gomb', JA + 'csomag/tetel-eltavolitasa'],
+        ['#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb', JA + 'csomag/uj-tetel']]);
+      await muveletre('Athelyezes');
+      await nezd([[T1 + ' > div > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', JA + 'csomag/uj-szulo']]);
+      await lap.ertekel("(document.querySelector('#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb').click(), 'ok')");
+      if (!(await varVmire("document.querySelectorAll('.javaslat-modal__csomag-tetel').length === 2"))) hibak.push('a második tétel nem jött létre');
+      await varj(300);
+      if (await jelBenne('.javaslat-modal__csomag-tetel:nth-child(2)')) hibak.push('a második tételben is van ⓘ (csak az első sor kap)');
+      await muveletre('Torles');
+      await lap.ertekel("(document.querySelector('[data-lepes=\"2\"] .javaslat-modal__tovabb-gomb').click(), 'ok')");
+      await varVmire("!document.querySelector('[data-lepes=\"3\"]').classList.contains('javaslat-modal__lepes--rejtett')");
+      await nezd([['.javaslat-modal__mezo-csoport:has(> #indoklas-szerkeszto-kontener) > .javaslat-modal__cimke', JA + 'indoklas'],
+        ['#javaslat-beküldes-gomb', JA + 'bekuldes']]);
+      if (await lap.ertekel("/tárhely/i.test(document.querySelector('.javaslat-modal').textContent) || !!document.querySelector('#egyezmeny-tarhely-kontener')"))
+        hibak.push('a szerkesztési egyezmény tárhelye még ott van');
+      // ⭐ a csomag tárhely nélkül is átmegy az ellenőrzésen (eddig kötelező volt) — az indoklás és a kezdő pont kitöltve
+      const ellenorzes = await lap.ertekel("(async () => { const x = window.__probaJavaslat; const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " x.indoklasSzerkeszto.getTartalom = () => [{ id: 'i', tipus: 'szoveg', tartalom: 'Indoklás.' }];"
+        + " document.querySelector('#javaslat-kezdo-tudatpont').value = '1';"
+        + " let h = 'x'; for (let i = 0; i < 20 && h; i++) { h = x._validalas(); if (h) await varj(150); } return h ?? ''; })()");
+      if (ellenorzes) hibak.push('a csomag ellenőrzése: ' + ellenorzes);
+      await bezar();
+      const szerep = await lap.ertekel("import('./js/components/modals/SzerepValasztoModal.js').then((m) => m.SZEREP_LEIRAS_HTML)");
+      if (/automatikusan aktív/.test(szerep) || !/szereped ettől nem változik/.test(szerep)) hibak.push('a szerepválasztó leírása a régi');
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (C: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;

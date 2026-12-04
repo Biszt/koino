@@ -15,10 +15,10 @@ export const SZEREP_LEIRAS_HTML = `
   <ul class="szerepvalaszto__leiras">
     <li><strong>Passzív (figyelő):</strong> csak figyeled az entitást és prioritást
       jelzel a tudatpontoddal. <em>Nem</em> számítasz a szavazások részvételi arányába,
-      így a passzív figyelők nem lassítják és nem akadályozzák a döntéseket.</li>
+      így a passzív figyelők nem lassítják és nem akadályozzák a döntéseket. (Ha mégis
+      szavazol, abba az egy döntésbe beleszámítasz — a szereped ettől nem változik.)</li>
     <li><strong>Aktív (résztvevő):</strong> részt veszel a döntéshozatalban —
-      beleszámítasz a részvételi arányba. (Ha szavazol, érték javaslatot adsz vagy
-      javaslatot teszel, amúgy is automatikusan aktívvá válsz.)</li>
+      beleszámítasz a részvételi arányba, akkor is, ha egy döntésben nem szavazol.</li>
   </ul>
   <p class="szerepvalaszto__megjegyzes">
     Ezt bármikor módosíthatod később a kártya menüjében a „Részvételi beállítások" pontnál.

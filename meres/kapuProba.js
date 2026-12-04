@@ -504,6 +504,8 @@ const SZANDEKOSAN_MAS = [
   'components/kartya/JavaslatKartya.js', 'components/kartya/KategoriaKartya.js', 'components/kartya/SzavazasFul.js',
   'components/modals/ErtesitesekModal.js', 'components/modals/ErtesitesiBeallitasModal.js', 'components/modals/JavaslatModal.js',
   'components/modals/ReszletekModal.js', 'components/modals/StrukturaModal.js', 'components/modals/TudatpontokModal.js',
+  // ⭐ a nagy ⓘ-bővítés C2 (2026-12-04): a szerep leírása a koino számítása szerint (a szavazás nem vált szerepet)
+  'components/modals/SzerepValasztoModal.js',
   'components/szovegSzerkeszto/eszkoztar/TipusFuggoEszkozokSav/EntitasHivatkozasPanel.js',
   'utils/entitasKeresoHelper.js', 'utils/javaslatMegnevezes.js', 'utils/sikidomFormak.js'
 ];

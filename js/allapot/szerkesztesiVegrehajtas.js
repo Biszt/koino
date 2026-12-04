@@ -571,6 +571,31 @@ function legkozelebbiKozosOs(entitasok, forrasAzonositok) {
 }
 
 /**
+ * ⛔ AZ EGYESÍTÉS KIMONDOTT HELYE — miért nem lehet az (a nagy ⓘ-bővítés C2, 2026-12-04).
+ *
+ * A gyökér (`null`) mindig jó. Egyébként a szülőnek léteznie kell, nem lehet maga is egyesítendő forrás (az beolvad
+ * vagy megmarad, de az egyesített nem kerülhet alá), és nem lehet egy forrás LESZÁRMAZOTTJA (kör lenne a fában).
+ *
+ * @param {Map<string, Object>} entitasok - az elfogadáskori fa (a források még benne vannak)
+ * @param {*} szulo - a javaslat `valtozas.szulo`-ja
+ * @param {Set<string>} forrasAzonositok
+ * @returns {string|null} a hiba szövege, vagy `null`, ha a hely jó
+ */
+export function egyesitesHelyenekHibaja(entitasok, szulo, forrasAzonositok) {
+  if (szulo === null) return null;
+  if (typeof szulo !== 'string') return 'az egyesítés megnevezett szülője nem azonosító';
+  if (!entitasok.has(szulo)) return 'az egyesítés megnevezett szülője nem létezik (talán elfelejtették)';
+  if (forrasAzonositok.has(szulo)) return 'az egyesítés megnevezett szülője maga is egyesítendő';
+  const latott = new Set();
+  for (let jaro = entitasok.get(szulo).szulo ?? null; jaro !== null && entitasok.has(jaro); jaro = entitasok.get(jaro).szulo ?? null) {
+    if (latott.has(jaro)) break;                         // már meglévő kör: nem a mi dolgunk
+    latott.add(jaro);
+    if (forrasAzonositok.has(jaro)) return '⛔ az egyesítés megnevezett szülője egy forrás leszármazottja — KÖRT csinálna a fában';
+  }
+  return null;
+}
+
+/**
  * ⭐⭐⭐ EGYESÍTÉS — és ez az EGYETLEN művelet, ami entitásokat von össze.
  *
  * A prototípus `egyesitesiVegrehajto.js`-e hét lépésben dolgozik: összesíti emberenként a
@@ -643,10 +668,25 @@ async function egyesites(allapot, egyezmeny, kik, alkalmazottak, kihagyottak, ku
   }
 
   // ----- 4. A HELY: a legközelebbi közös ős (vagy amit a javaslat mond) -----
+  //
+  // ⛔⛔ A KIMONDOTT SZÜLŐT ITT, A VÉGREHAJTÁSKOR IS ELLENŐRIZZÜK (a nagy ⓘ-bővítés C2, 2026-12-04). A lap eddig
+  // nem adta át, ezért ez az ág sosem futott; a végrehajtás vakon elfogadta. ⚠️ Ha a szülő egy FORRÁS
+  // LESZÁRMAZOTTJA, az egyesített entitás a saját ágába kerülne: KÖR a fában (a beolvasztott forrás gyerekei a
+  // győzteshez kötődnek, a győztes pedig az egyikük alá). A lap a beküldéskor is ellenőriz, de a javaslat és az
+  // elfogadás között a fa változhat (egy áthelyezés a szülőt egy forrás alá viheti), ezért a döntő ellenőrzés
+  // ITT van, az elfogadáskori fán — ahogy az áthelyezésnél (`athelyezes`), és ahogy a prototípus is tette
+  // („a beküldéskor ÉS a végrehajtáskor is”). ⭐ A rossz hely nem dönti el az egyesítést (bejelent, nem
+  // bíráskodik, D19): az egyesítés megtörténik, a hely a legközelebbi közös ős, a `kihagyottak` megmondja, miért.
   const kimondottSzulo = kik[0].valtozas?.szulo;
-  const ujSzulo = kimondottSzulo !== undefined
-    ? kimondottSzulo
-    : legkozelebbiKozosOs(entitasok, forrasAzonositok);
+  let ujSzulo = kimondottSzulo === undefined ? legkozelebbiKozosOs(entitasok, forrasAzonositok) : kimondottSzulo;
+  const helyHibaja = kimondottSzulo === undefined ? null : egyesitesHelyenekHibaja(entitasok, kimondottSzulo, forrasAzonositok);
+  if (helyHibaja) {
+    ujSzulo = legkozelebbiKozosOs(entitasok, forrasAzonositok);
+    kihagyottak.push({
+      javaslat: egyezmeny.javaslat, erintett: kik[0].entitas, muvelet: 'Egyesites',
+      ok: helyHibaja + ' — az egyesített entitás a források legközelebbi közös őse alá került'
+    });
+  }
 
   /** Egy ember pontjának hozzáadása a győzteshez. */
   const gyozteshez = (szerzo, adat) => {

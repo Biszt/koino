@@ -288,6 +288,27 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '#reszvetel-mentes-gomb', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok/mentes', mod: 'vegere' },
   { hely: '.reszletek-modal__sor > .reszletek-modal__cimke', felirat: 'Hozzájárulók', nev: 'kezikonyv/ablak/hozzajarulok', mod: 'vegere' },
   { hely: '.reszletek-modal__sor > .reszletek-modal__cimke', felirat: 'Min. döntési idő', nev: 'kezikonyv/ablak/eloszlas', mod: 'vegere' },
+  // ----- ⭐⭐ C2 — a szerkesztési javaslat ablaka: a 2. lépés típusonkénti mezői (a kereső-mezők — `EntitasKeresoMezo` — címkéjét a
+  // helyük különbözteti meg: a forma közvetlen mező-csoportjában az áthelyezésé és az egyesítésé — a felirat dönt —, a csomag első
+  // tételében az entitásé és a célé), a források és a csomag listájában csak az első sor (a források mezőit a lista címe
+  // magyarázza); a 3. lépésben az indoklás és a beküldés (a kezdő tudatpont közös ⓘ-je fent). A „Tovább →” és a „← Vissza”
+  // általános lépegetés — nem kap. -----
+  { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-cim"]', nev: 'kezikonyv/ablak/javaslat/modositas/cim', mod: 'vegere' },
+  { hely: '.javaslat-modal__mezo-csoport:has(> #javaslat-modositas-szoveg-kontener) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/modositas/szoveg', mod: 'vegere' },
+  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Új szülő gondolat', nev: 'kezikonyv/ablak/javaslat/athelyezes/szulo', mod: 'vegere' },
+  { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-tipus"]', nev: 'kezikonyv/ablak/javaslat/egyesites/tipus', mod: 'vegere' },
+  { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-nev"]', nev: 'kezikonyv/ablak/javaslat/egyesites/nev', mod: 'vegere' },
+  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Az új', nev: 'kezikonyv/ablak/javaslat/egyesites/szulo', mod: 'vegere' },
+  { hely: '.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/egyesites/forrasok', mod: 'vegere' },
+  { hely: '.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/egyesites/uj-forras', mod: 'vegere' },
+  { hely: '.javaslat-modal__csomag-tetel:first-child > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/tetel', mod: 'vegere' },
+  { hely: '.javaslat-modal__csomag-tetel:first-child > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/muvelet', mod: 'vegere' },
+  { hely: '.javaslat-modal__csomag-tetel:first-child > div > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/uj-cim', mod: 'vegere' },
+  { hely: '.javaslat-modal__csomag-tetel:first-child > div > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/uj-szulo', mod: 'vegere' },
+  { hely: '.javaslat-modal__csomag-tetel:first-child > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/csomag/tetel-eltavolitasa', mod: 'vegere' },
+  { hely: '#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/csomag/uj-tetel', mod: 'vegere' },
+  { hely: '.javaslat-modal__mezo-csoport:has(> #indoklas-szerkeszto-kontener) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/indoklas', mod: 'vegere' },
+  { hely: '#javaslat-beküldes-gomb', nev: 'kezikonyv/ablak/javaslat/bekuldes', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

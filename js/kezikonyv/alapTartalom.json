@@ -624,7 +624,17 @@
     {
       "nev": "kezikonyv/ablak/javaslat/modositas",
       "cim": "✍️ Módosítás",
-      "szoveg": "A kártya címének vagy szövegének új változatát javaslod — a szerkesztőben, ugyanúgy, mint egy új gondolatnál. Ha elfogadják, a kártya az új változatot mutatja; a régi a szerkesztési egyezmény „Lecserélt gondolat” fülén megmarad.\n\nAki nem ért egyet, és a szavazásánál külön ágat kér, annak a régi változat új ágként megmarad, a pontjaival (lásd a különválást a kártya szavazás-füleinél)."
+      "szoveg": "A kártya címének vagy szövegének új változatát javaslod — a szerkesztőben, ugyanúgy, mint egy új gondolatnál. A gondolat típusa és kategóriái szerkesztési javaslattal ma nem változtathatók. Ha elfogadják, a kártya az új változatot mutatja; a régi a szerkesztési egyezmény „Lecserélt gondolat” fülén megmarad.\n\nAki nem ért egyet, és a szavazásánál külön ágat kér, annak a régi változat új ágként megmarad, a pontjaival (lásd a különválást a kártya szavazás-füleinél)."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/modositas/cim",
+      "cim": "Új cím",
+      "szoveg": "A kártya új címe (kategóriánál és gondolattípusnál „Új név”: az új neve). A mező a mostanival indul: amit nem írsz át, az marad. Ha üresen hagyod, a cím nem változik. Ha a cím és a szöveg is a régi marad, az elfogadáskor nem változik semmi."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/modositas/szoveg",
+      "cim": "Új szöveg",
+      "szoveg": "A kártya szövegének (kategóriánál és gondolattípusnál: a leírásának) új változata, a szöveg-szerkesztőben. A mostanival indul — azt írod át. Ha elfogadják, ez lesz a kártya szövege; a régi a szerkesztési egyezmény „Lecserélt gondolat” fülén megmarad."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/athelyezes",
@@ -632,14 +642,84 @@
       "szoveg": "A kártyát egy másik szülő alá viszed — a gyerekeivel együtt, az egész ágát. Ha elfogadják, a kártya a fában az új helyén áll. A kézikönyv bejegyzései csak a kézikönyvön belül helyezhetők át."
     },
     {
+      "nev": "kezikonyv/ablak/javaslat/athelyezes/szulo",
+      "cim": "Új szülő gondolat",
+      "szoveg": "A gondolat, amely alá a kártya kerül — írd be a címét, és válaszd ki a találatok közül (vagy írd be az azonosítóját); a mező alatt látszik, mit választottál. Nem lehet maga a kártya, és nem lehet a kártya leszármazottja, mert az kört csinálna a fában: ezt az elfogadáskor a program ellenőrzi, és ha kört csinálna, az áthelyezés elmarad."
+    },
+    {
       "nev": "kezikonyv/ablak/javaslat/egyesites",
       "cim": "🔀 Egyesítés",
-      "szoveg": "Két vagy több kártyából egy lesz, a szerkesztési javaslatban megadott címmel és szöveggel. Az marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van; holtversenynél az első érintett. Az egyesített kártya a forrásai legközelebbi közös őse alá kerül.\n\nA többi beolvad: a tudatpontok átvándorolnak az egyesítettre, és a gyerekeik is oda kerülnek. Ha egy beolvadó kártyának voltak olyan ellenzői, akik külön ágat kértek, az a kártya megmarad nekik — a többiek pontjai akkor is átkerülnek. A kézikönyv bejegyzései nem egyesíthetők."
+      "szoveg": "Két vagy több kártyából egy lesz, a szerkesztési javaslatban megadott címmel. Az marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van; holtversenynél az első érintett; a szövege az övé marad. Az egyesített kártya a szerkesztési javaslatban megadott szülő alá kerül — ha nem adtak meg (vagy az elfogadáskor nem lehet ott), a forrásai legközelebbi közös őse alá.\n\nA többi beolvad: a tudatpontok átvándorolnak az egyesítettre, és a gyerekeik is oda kerülnek. Ha egy beolvadó kártyának voltak olyan ellenzői, akik külön ágat kértek, az a kártya megmarad nekik — a többiek pontjai akkor is átkerülnek. A kézikönyv bejegyzései nem egyesíthetők."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/egyesites/tipus",
+      "cim": "Új entitás típusa",
+      "szoveg": "Nem választható: a kártya típusa dönti el. Gondolatot csak gondolattal, kategóriát csak kategóriával lehet egyesíteni — a forrás-mezők is csak ilyet engednek."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/egyesites/nev",
+      "cim": "Új entitás neve",
+      "szoveg": "Az egyesített kártya címe (kategóriánál: neve) — kötelező. Az egyesített kártya nem új: az a forrás marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van — holtversenynél ez a kártya —, és ezt a címet kapja; a szövege az övé marad."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/egyesites/szulo",
+      "cim": "Az új entitás szülő gondolata",
+      "szoveg": "Hová kerüljön az egyesített kártya (kategóriánál: melyik kategória alá). Üresen a források legközelebbi közös őse alá — ha egy szülő alatt vannak, épp oda, vagyis semmi nem mozdul; ha nincs közös ős, a fa tetejére. Nem lehet egyesítendő kártya, és nem lehet egy forrás leszármazottja (az kört csinálna a fában). Ezt a program a beküldéskor és az elfogadáskor is ellenőrzi: ha addigra rossz lett (például egy áthelyezés miatt), az egyesítés akkor is megtörténik, csak a közös ős alá."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/egyesites/forrasok",
+      "cim": "További egyesítendő entitások",
+      "szoveg": "A többi kártya, amit ezzel összevonsz — mezőnként egy; írd be a címét, és válaszd ki a találatok közül. Ez a kártya (amin a szerkesztési javaslatot indítottad) magától benne van, ide ne írd be. Mindegyiken kell tudatpontod legyen, és mindegyik ugyanolyan típusú (gondolat a gondolattal, kategória a kategóriával)."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/egyesites/uj-forras",
+      "cim": "+ Forrás entitás hozzáadása",
+      "szoveg": "Még egy mezőt ad a listához, ha kettőnél több kártyát vonsz össze. Az üresen hagyott mezőket a beküldés kihagyja."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/csomag",
       "cim": "📦 Csomag",
       "szoveg": "Több változtatás egyben — például egy kártya áthelyezése és egy másik módosítása. A csomag minden részéről az a kör dönt, akinek tudatpontja van az adott érintett gondolaton, az ő küszöbükkel. A csomag akkor és csak akkor fogadódik el, ha MINDEN része eléri a saját küszöbét — különben egyik sem hajtódik végre."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/csomag/tetel",
+      "cim": "A tétel entitása",
+      "szoveg": "Melyik kártyát érinti ez a tétel — írd be a címét, és válaszd ki a találatok közül. Az első tétel ez a kártya (amin a szerkesztési javaslatot indítottad), de átírható. Minden érintett kártyán kell tudatpontod legyen."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/csomag/muvelet",
+      "cim": "Művelet",
+      "szoveg": "Mi történjen a tétel kártyájával: törlés, módosítás (a csomagban csak az új cím vagy név — a szöveget egy külön módosítás változtatja) vagy áthelyezés. Egyesítés csomagban nem lehet: arra az „Egyesítés” való."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/csomag/uj-cim",
+      "cim": "Új cím / név",
+      "szoveg": "A módosítás tételénél a kártya új címe (kategóriánál és gondolattípusnál: új neve) — kötelező."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/csomag/uj-szulo",
+      "cim": "Új szülő gondolat (a csomagban)",
+      "szoveg": "Az áthelyezés tételénél a gondolat, amely alá a tétel kártyája kerül — kötelező. Kört nem csinálhat a fában: ezt az elfogadáskor a program ellenőrzi, és ha kört csinálna, az a tétel elmarad (a többi végrehajtódik)."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/csomag/tetel-eltavolitasa",
+      "cim": "– Tétel eltávolítása",
+      "szoveg": "Kiveszi ezt a tételt a csomagból (a többi marad)."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/csomag/uj-tetel",
+      "cim": "+ Művelet hozzáadása",
+      "szoveg": "Új tételt ad a csomaghoz: egy kártyát és egy műveletet. Az üres tételeket a beküldés kihagyja."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/indoklas",
+      "cim": "Indoklás",
+      "szoveg": "Miért javasolod — kötelező, de egy mondat, egy kép vagy egy hivatkozás is elég. A szerkesztési javaslat kártyáján látszik: a szavazók ebből értik meg, mit és miért kérsz."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/bekuldes",
+      "cim": "Szerkesztési javaslat beküldése",
+      "szoveg": "Aláírt eseményként a koinoba kerül a szerkesztési javaslat, a kezdő tudatponttal együtt (a pontot rá teszed; több érintett kártyánál a részeire oszlik), és te magad támogatóként szavazol rá. Ha valami hiányzik (az indoklás, egy kötelező mező), az ablak megmondja, és nem küld be semmit."
     },
     {
       "nev": "kezikonyv/ablak/hozzajarulok",
@@ -969,7 +1049,7 @@
     {
       "nev": "kezikonyv/kartya/menu/reszveteli-beallitasok",
       "cim": "🙋 Részvételi beállítások",
-      "szoveg": "Itt döntöd el, hogyan veszel részt ennek a kártyának a döntéseiben.\n\nPasszív (figyelő): a tudatpontoddal azt jelzed, hogy fontos neked, de nem számítasz bele a szavazások részvételi arányába — így nem lassítod és nem akadályozod a döntéseket.\nAktív (résztvevő): beleszámítasz a részvételi arányba. Ha szavazol, magától aktív leszel.\n\nA pontjaidhoz nem nyúl. Csak akkor választható, ha van tudatpontod a kártyán."
+      "szoveg": "Itt döntöd el, hogyan veszel részt ennek a kártyának a döntéseiben.\n\nPasszív (figyelő): a tudatpontoddal azt jelzed, hogy fontos neked, de nem számítasz bele a szavazások részvételi arányába — így nem lassítod és nem akadályozod a döntéseket.\nAktív (résztvevő): beleszámítasz a részvételi arányba, akkor is, ha egy döntésben nem szavazol. Ha passzívként szavazol, abba az egy döntésbe beleszámítasz — a szereped ettől nem változik.\n\nA pontjaidhoz nem nyúl. Csak akkor választható, ha van tudatpontod a kártyán."
     },
     {
       "nev": "kezikonyv/kartya/menu/reszveteli-beallitasok/passziv",

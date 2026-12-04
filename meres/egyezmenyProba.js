@@ -409,6 +409,68 @@ proba('⭐ AZ EGYESÍTETT GONDOLAT A LEGKÖZELEBBI KÖZÖS ŐS ALÁ KERÜL', asy
     && k.allapot.entitasok.has(forrasok[1].azonosito) === false;
 });
 
+// ⭐⭐ A nagy ⓘ-bővítés C2 (2026-12-04): az egyesítés KIMONDOTT helye (`valtozas.szulo` az első érintetten) — a lap eddig nem adta
+// át, a végrehajtás vakon elfogadta. Ha a hely rossz (nem létezik, maga is forrás, egy forrás leszármazottja), az egyesítés
+// megtörténik, de a közös ős alá, és a `kihagyottak` megmondja, miért. Rontás: (a) a végrehajtás ellenőrzése nélkül a
+// leszármazott-eset KÖRT csinál → bukik; (b) a kimondott hely figyelmen kívül → a „CÉL” és a gyökér esete bukik.
+proba('⭐⭐ AZ EGYESÍTÉS KIMONDOTT HELYE: a megnevezett szülő alá kerül (a gyökérre is) — a rossz hely (egy forrás leszármazottja, maga a forrás, nem létező) a közös ős, és bejelenti; KÖR nem lesz',
+  async () => {
+    /** Egy egyesítés a kimondott hellyel (`hely(azonositok)` adja), és a kép. */
+    const egyesitesHellyel = async (hely) => {
+      const gazda = await ujEember();
+      const esemenyek = [];
+      const uj = async (cim, szulo) => {
+        const g = await gazda.tesz('GondolatLetrehozas', { cim, meret: 10, ...(szulo ? { szulo } : {}) }, KEZDET);
+        esemenyek.push(g, await gazda.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 10 }, KEZDET));
+        return g;
+      };
+      const kozos = await uj('KÖZÖS ŐS');
+      const cel = await uj('CÉL');
+      const forrasok = [];
+      for (const nev of ['BAL', 'JOBB']) {
+        const f = await uj(nev + '-FORRÁS', kozos.azonosito);
+        esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: f.azonosito, ertekek: KUSZOBOK }, KEZDET));
+        forrasok.push(f);
+      }
+      const unoka = await uj('A JOBB GYEREKE', forrasok[1].azonosito);
+      const szulo = hely({ kozos, cel, forrasok, unoka });
+      const javaslat = await gazda.tesz('Javaslat', {
+        fajta: 'szerkesztesi',
+        erintettek: forrasok.map((f, i) => ({ entitas: f.azonosito, muvelet: 'Egyesites',
+          valtozas: i === 0 ? { cim: 'EGYESÍTETT', szulo } : null }))
+      }, KEZDET + 1000);
+      esemenyek.push(javaslat, ...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
+      const k = await kep(esemenyek);
+      const e = (g) => k.allapot.entitasok.get(g.azonosito);
+      return { k, e, kozos, cel, forrasok, unoka };
+    };
+    /** Kör-e a fa valahol (a szülő-láncok bejárása). */
+    const vanKor = (k) => [...k.allapot.entitasok.keys()].some((az) => {
+      const latott = new Set();
+      for (let j = az; j; j = k.allapot.entitasok.get(j)?.szulo ?? null) { if (latott.has(j)) return true; latott.add(j); }
+      return false;
+    });
+    const kihagyva = (r, minta) => r.k.kihagyottak.some((x) => x.muvelet === 'Egyesites' && minta.test(x.ok));
+
+    const celba = await egyesitesHellyel(({ cel }) => cel.azonosito);
+    const gyokerre = await egyesitesHellyel(() => null);
+    const leszarmazott = await egyesitesHellyel(({ unoka }) => unoka.azonosito);
+    const forrasba = await egyesitesHellyel(({ forrasok }) => forrasok[1].azonosito);
+    const nemLetezo = await egyesitesHellyel(() => 'x'.repeat(43));
+    const hibak = [];
+    if (celba.e(celba.forrasok[0])?.szulo !== celba.cel.azonosito || celba.e(celba.forrasok[0])?.cim !== 'EGYESÍTETT'
+      || celba.k.kihagyottak.length) hibak.push('a CÉL alá');
+    if (gyokerre.e(gyokerre.forrasok[0])?.szulo !== null) hibak.push('a gyökérre');
+    if (leszarmazott.e(leszarmazott.forrasok[0])?.szulo !== leszarmazott.kozos.azonosito || vanKor(leszarmazott.k)
+      || !kihagyva(leszarmazott, /leszármazott/)) hibak.push('egy forrás leszármazottja');
+    // ⭐ …és az unoka (a beolvadt JOBB gyereke) az egyesített alá került — a fa egyben van
+    if (leszarmazott.e(leszarmazott.unoka)?.szulo !== leszarmazott.forrasok[0].azonosito) hibak.push('az unoka helye');
+    if (forrasba.e(forrasba.forrasok[0])?.szulo !== forrasba.kozos.azonosito || !kihagyva(forrasba, /maga is egyesítendő/)) hibak.push('maga a forrás');
+    if (nemLetezo.e(nemLetezo.forrasok[0])?.szulo !== nemLetezo.kozos.azonosito || !kihagyva(nemLetezo, /nem létezik/)) hibak.push('nem létező');
+    if (hibak.length) console.log('    ' + hibak.join(' · '));
+    return hibak.length === 0;
+  });
+
 proba('⛔⛔ A BEOLVASZTOTT FORRÁS NEM „ELAKADT PONT" — a pontja átment, nem veszett el', async () => {
   // ⚠️ EZ EGY CSAPDA, amit a felszabadítás tervezése hozott elő. A beolvasztott forrás
   // ugyanúgy „eltűnt", mint a törölt — de a pont sorsa ELLENTÉTES. Ha a felszabadítás a

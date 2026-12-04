@@ -8,10 +8,9 @@ import SzovegSzerkeszto from '../szovegSzerkeszto/SzovegSzerkeszto.js';
 import EntitasKeresoMezo from '../EntitasKeresoMezo.js';
 import { engedelyezettJavaslatTipusok, egyesitesForrasTipusok, egyesitesEredmenyTipus } from '../../utils/javaslatSzabalyok.js';
 
-// Speciális egyezmény tárhely érték Egyesítésnél:
-// azt jelzi a backendnek, hogy az egyesítésből létrejövő ÚJ entitás
-// lesz az egyezmény tárhelye (végrehajtás után a tényleges ID-ra cserélődik)
-const UJ_ENTITAS_TARHELY_PLACEHOLDER = 'eeeeeeeeeeeeeeeeeeee0001';
+// ⭐ A KOINOBAN NINCS „SZERKESZTÉSI EGYEZMÉNY TÁRHELYE” (a nagy ⓘ-bővítés C2, 2026-12-04): az egyezmény azonosítója
+// a szerkesztési javaslaté (D17), a helye az érintett entitás — nincs mit választani. A prototípus tárhely-mezője (és az
+// egyesítés helyőrző-azonosítója) ezért kimaradt: a lap kérte, a program eldobta, a csomagnál ráadásul kötelező volt.
 
 // ===== JAVASLAT MODAL OSZTÁLY =====
 // Három lépésben működik:
@@ -54,8 +53,6 @@ class JavaslatModal {
     this.forrasMezok = [];
     // Egyesítés: az új entitás szülő gondolatának mezője (KÖTELEZŐ)
     this.egyesitesSzuloMezo = null;
-    // 3. lépés: opcionális egyezmény tárhely mező
-    this.egyezmenyTarhelyMezo = null;
     // Csomag: tételek listája — { idMezo, muveletSelect, cimInput, celMezo, sorElem }
     this.csomagTetelek = [];
 
@@ -108,50 +105,11 @@ class JavaslatModal {
     // mert a statikus HTML-ben van (nem JS építi fel)
     this._indoklasSzerkesztoLetrehozasa();
 
-    // =============================================
-    // ÚJ - Egyezmény tárhely mező inicializálása
-    // =============================================
-    // Opcionális ID-ellenőrző mező a 3. lépésben: hova kerüljön
-    // a javaslat elfogadása után létrejövő egyezmény
-    this._egyezmenyTarhelyMezoLetrehozasa();
-
-    // =============================================
-    // ÚJ - MÓDOSÍTÁS választó-listák előtöltése (csak Gondolatnál)
-    // =============================================
-    // A módosítási forma a 2. lépésben épül fel; a gondolattípus- és
-    // kategória-legördülőhöz szükséges listákat itt, előre lekérjük, hogy
-    // a forma felépülésekor már rendelkezésre álljanak.
-    if ((this.entitasAdatok?.entitasTipus ?? 'Gondolat') === 'Gondolat') {
-      await this._modositasLenyilokBetoltese();
-    }
+    // ⭐ A koinoban NINCS egyezmény-tárhely (D17 — lásd a fájl tetején), és a módosítás a gondolattípust és a
+    // kategóriákat NEM változtatja (a végrehajtás csak a címet és a szöveget ismeri — külön döntés, a nagy
+    // ⓘ-bővítés C2, 2026-12-04): ezért a tárhely-mező nem épül, és a módosítás lenyílói sem töltődnek be.
 
     console.log('JavaslatModal.init - VÉGE');
-  }
-
-  // =============================================
-  // ÚJ - EGYEZMÉNY TÁRHELY MEZŐ LÉTREHOZÁSA
-  // =============================================
-  // A 3. lépés statikus HTML-jében lévő #egyezmeny-tarhely-kontener-be
-  // építi az opcionális ID-ellenőrző mezőt. Üresen hagyva a mentés
-  // az alapértelmezést használja (Egyesítés: új entitás placeholder,
-  // más típus: a javaslat szülő gondolata).
-  _egyezmenyTarhelyMezoLetrehozasa() {
-    console.log('JavaslatModal._egyezmenyTarhelyMezoLetrehozasa - KEZDÉS');
-
-    const kontener = document.getElementById('egyezmeny-tarhely-kontener');
-    if (!kontener) {
-      console.warn('JavaslatModal._egyezmenyTarhelyMezoLetrehozasa - kontener nem található');
-      return;
-    }
-
-    this.egyezmenyTarhelyMezo = new EntitasKeresoMezo(kontener, {
-      cimke:       'A szerkesztési egyezmény tárhelye (opcionális)', // A 3. lépésre lépéskor típusfüggően frissül (Csomagnál kötelező)
-      placeholder: 'Keress cím alapján a tárhelynek',
-      tipusok:     ['Gondolat'], // Az egyezmény tárhelye mindig gondolat
-      token:       this.token
-    });
-
-    console.log('JavaslatModal._egyezmenyTarhelyMezoLetrehozasa - VÉGE');
   }
 
   // =============================================
@@ -252,11 +210,6 @@ class JavaslatModal {
     if (this.egyesitesSzuloMezo) {
       this.egyesitesSzuloMezo.destroy();
       this.egyesitesSzuloMezo = null;
-    }
-
-    if (this.egyezmenyTarhelyMezo) {
-      this.egyezmenyTarhelyMezo.destroy();
-      this.egyezmenyTarhelyMezo = null;
     }
 
     this.forrasMezok.forEach(mezo => mezo.destroy());
@@ -393,19 +346,6 @@ class JavaslatModal {
       3: 'Indoklás'
     };
     this.modal?.tartalomFrissitese(cimek[ujLepes], null);
-
-    // =============================================
-    // Egyezmény tárhely felirata típusfüggően (a 3. lépésre lépéskor)
-    // =============================================
-    // Csomagnál KÖTELEZŐ megadni, hova kerüljön az elfogadott csomag egyezménye
-    // (a létrehozó dönt, nincs automatikus levezetés). Minden más típusnál opcionális.
-    if (ujLepes === 3 && this.egyezmenyTarhelyMezo) {
-      if (this.kivalasztottTipus === 'Csomag') {
-        this.egyezmenyTarhelyMezo.cimkeFrissitese('A szerkesztési egyezmény tárhelye * (ide kerül a csomag szerkesztési egyezménye)');
-      } else {
-        this.egyezmenyTarhelyMezo.cimkeFrissitese('A szerkesztési egyezmény tárhelye (opcionális)');
-      }
-    }
 
     console.log('JavaslatModal._lepesValtasa - VÉGE', { aktivLepes: this.aktivLepes });
   }
@@ -549,15 +489,11 @@ class JavaslatModal {
     // (a DOM-ba kerülés után azonnal, szinkron módon)
     this._modositasSzovegSzerkesztoLetrehozasa(szovegSzerkesztoKontener);
 
-    // =============================================
-    // ÚJ - Gondolattípus + kategória mezők (CSAK Gondolatnál)
-    // =============================================
-    // Kategória és gondolattípus csak a Gondolat entitásra értelmezett
-    // (a Kategória és a Gondolattípus entitásoknak nincs ilyen mezőjük).
-    if (gondolatE) {
-      this._modositasTipusMezoEpitese(kontener, adatok);
-      this._modositasKategoriaMezoEpitese(kontener, adatok);
-    }
+    // ⛔ A GONDOLATTÍPUS ÉS A KATEGÓRIÁK MEZŐJE A KOINOBAN NEM ÉPÜL (a nagy ⓘ-bővítés C2, 2026-12-04): a lap
+    // kitöltette, de a végrehajtás (`szerkesztesiVegrehajtas.js` `modositas`) csak a címet és a szöveget ismeri — a
+    // választás NÉMÁN elveszett. Hogy szerkesztési javaslattal változtathatók legyenek, az az állapot-számítást
+    // érinti: külön döntés. ⚠️ Addig az alábbi metódusok (`_modositasTipusMezoEpitese`, `_modositasKategoria…`)
+    // nem futnak — a döntés után innen kell újra bekötni őket (és a fordítót, `koino.js` `/api/javaslat`).
 
     console.log('JavaslatModal._modositasFormaEpitese - VÉGE');
   }
@@ -1320,12 +1256,6 @@ class JavaslatModal {
           return 'A csomag áthelyezési tételéhez érvényes cél gondolatot kell megadni.';
         }
       }
-
-      // Csomagnál KÖTELEZŐ az egyezmény tárhely: a létrehozó dönti el, hova kerül
-      // az elfogadott csomag egyezménye (nincs automatikus levezetés).
-      if (!this.egyezmenyTarhelyMezo?.getId()) {
-        return 'Csomagnál kötelező kiválasztani a szerkesztési egyezmény tárhelyét (keress cím alapján).';
-      }
     }
 
     const kontener       = document.getElementById(this.kontenerAzonosito);
@@ -1380,27 +1310,10 @@ class JavaslatModal {
       kontener?.querySelector('#javaslat-kezdo-tudatpont')?.value
     );
 
-    // =============================================
-    // ÚJ - Egyezmény tárhely meghatározása
-    // =============================================
-    // 1. Ha a felhasználó megadott érvényes tárhelyet, azt használjuk
-    // 2. Egyesítésnél az alapértelmezés a placeholder: az új entitás lesz a tárhely
-    // 3. Más típusnál az alapértelmezés a javaslat szülő gondolata
-    // A kiválasztott tárhely-entitás (id + típus) — a keresőből jön
-    const valasztottTarhely = this.egyezmenyTarhelyMezo?.getEntitas() ?? null;
-    let egyezmenyTarhelyId    = valasztottTarhely?.entitasId    ?? null;
-    let egyezmenyTarhelyTipus = valasztottTarhely?.entitasTipus ?? 'Gondolat';
-    if (!egyezmenyTarhelyId) {
-      egyezmenyTarhelyId = this.kivalasztottTipus === 'Egyesites'
-        ? UJ_ENTITAS_TARHELY_PLACEHOLDER
-        : (this.szuloAdatok?.szuloId ?? null);
-    }
-
+    // ⭐ Egyezmény-tárhely nincs (D17 — lásd a fájl tetején).
     const adatok = {
       javaslatTipus: this.kivalasztottTipus,
       szuloId:       this.szuloAdatok?.szuloId,
-      egyezmenyTarhelyId,
-      egyezmenyTarhelyTipus,   // A választott tárhely típusa (a backend csomagnál használja)
       indoklas,      // Blokkok tömbje vagy több oldalas objektum, nem sima string
       kezdoTudatpont,
       erintettEntitasok: this._erintettEntitasokOsszegyujtese()
@@ -1413,7 +1326,6 @@ class JavaslatModal {
     console.log('JavaslatModal._adatokOsszegyujtese - VÉGE', {
       tipus:              adatok.javaslatTipus,
       szuloId:            adatok.szuloId,
-      egyezmenyTarhelyId: adatok.egyezmenyTarhelyId,
       erintettekSzama:    adatok.erintettEntitasok.length
     });
     return adatok;
@@ -1557,22 +1469,7 @@ class JavaslatModal {
       }
     }
 
-    // =============================================
-    // ÚJ - Gondolattípus + kategóriák (CSAK Gondolatnál)
-    // =============================================
-    // Ezeket MINDIG beletesszük (a mezők előre ki vannak töltve a jelenlegi
-    // értékekkel), így a javaslat a típus és a kategóriák KÍVÁNT végállapotát
-    // rögzíti — és a törlésük is kifejezhető (üres típus / üres kategória-lista).
-    if (gondolatE) {
-      const tipusSelect = kontener?.querySelector('#javaslat-modositas-tipus');
-      if (tipusSelect) {
-        // Üres opció → null (nincs típus); egyébként a kiválasztott ID
-        modositasAdatok.gondolatTipusId = tipusSelect.value || null;
-      }
-
-      // A chipekből felépített kiválasztott kategória-ID lista (0–3 elem)
-      modositasAdatok.kategoriaIds = [...this.kivalasztottKategoriaIds];
-    }
+    // ⛔ A gondolattípus és a kategóriák nem mennek (a koinoban a módosítás nem ismeri őket — lásd a formánál).
 
     console.log('JavaslatModal._modositasAdatokOsszegyujtese - VÉGE', { modositasAdatok });
     return modositasAdatok;
