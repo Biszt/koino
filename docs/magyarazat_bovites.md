@@ -116,3 +116,12 @@ koino a bővítés UTÁN indul).
   a tanúsítás és a felhatalmazás jelentése az `identitas.js`-ből), a létrehozás; a kártya „🧬 Kód” füle (az állás, egy fájl — a
   lista első során —, a telepítés; a kód elhozása a meglévő bejegyzésre). A próba (A3–A5, A7) az új koino-verzió ablakát is nézi —
   1 újabb rontás bukik. ⚠️ A „🧬 Kód” fület (koino-verzió kártya kell hozzá) most a fájl-szintű próba nézi. A kézikönyv 165 bejegyzés.
+- **2026-12-04** — ✅ **A9–A10: a nézetek és a felderítés** — 19 új bejegyzés (a nézet megnyitása, bekapcsolása, kikapcsolása, a
+  kód elkérése, a kód olvasható alakja, a kártya; az új nézet négy mezője és a feltöltés; a felderítés négy mezője — az alapérték és
+  a határ a `felderites.js`-ből — és az indítás a láblécben; a felderítések állása, az újra és a törlés). ⭐ Kivétel a lista-szabály
+  alól: a „🧩 A koino nézetei” listájában MINDEN sor gombja kap ⓘ-t, mert a gombok soronként mások (az állásuk szerint) — az első sor
+  szabálya egy gombot ⓘ nélkül hagyhatna. Próba: a böngészős próba (A3–A5, A7, A9–A10) az új nézet, a nézetek és a felderítés
+  ablakát is nézi (a felderítést az ablakon át indítja, hogy legyen sor) — +1 rontás bukik. ⚠️ A nézet-kártya „🧩 Kód” fülét és a
+  bekapcsolás ablakát (nézet-kártya kell hozzá) a fájl-szintű próba nézi.
+- **2026-12-04** — ✅ **AZ A CSOPORT KÉSZ** (a koino ablakai): 67 új bejegyzés (117 → 184); a felület 172/172, a kézikönyv 14/14, a
+  telepítés 17/17 (benne a három böngészős próba). ⏭️ B) a fiókod ablakai.

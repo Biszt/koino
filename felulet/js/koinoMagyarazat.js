@@ -186,6 +186,33 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-kod__lista li:first-child .koino-kod__fajl', nev: 'kezikonyv/kartya/kod/fajl', mod: 'vegere' },
   { hely: '.koino-kod__telepites button[data-muvelet="telepites"]', nev: 'kezikonyv/kartya/kod/telepites', mod: 'vegere' },
   { hely: '.koino-kod__keres .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'vegere' },
+  // ----- A9 — a nézetek: a kártya „🧩 Kód” füle, a „🧩 A koino nézetei” lista (⚠️ itt MINDEN sor gombjai — a gombok soronként
+  // mások, az állásuk szerint), a bekapcsolás „▶ Megnyitás most”-ja, az új nézet ablaka -----
+  { hely: '.koino-nezet button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
+  { hely: '.koino-nezet button[data-muvelet="be"]', nev: 'kezikonyv/menu/nezetek/bekapcsolas', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="be"]', nev: 'kezikonyv/menu/nezetek/bekapcsolas', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak:has(.koino-nezet__siker) button[data-muvelet="bekapcsol"]', nev: 'kezikonyv/menu/nezetek/bekapcsolas', mod: 'vegere' },
+  { hely: '.koino-nezet button[data-muvelet="ki"]', nev: 'kezikonyv/menu/nezetek/kikapcsolas', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="ki"]', nev: 'kezikonyv/menu/nezetek/kikapcsolas', mod: 'vegere' },
+  { hely: '.koino-nezet button[data-muvelet="ker"]', nev: 'kezikonyv/menu/nezetek/kod-keres', mod: 'vegere' },
+  { hely: '.koino-nezet__kod summary', nev: 'kezikonyv/menu/nezetek/kod', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="kartya"]', nev: 'kezikonyv/menu/nezetek/kartya', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="uj"]', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak label.koino-nezet__mezo:has([data-mezo="fajl"])', nev: 'kezikonyv/menu/uj-nezet/fajl', mod: 'szovegutan' },
+  { hely: '.koino-nezet-ablak label.koino-nezet__mezo:has([data-mezo="cim"])', nev: 'kezikonyv/menu/uj-nezet/nev', mod: 'szovegutan' },
+  { hely: '.koino-nezet-ablak label.koino-nezet__mezo:has([data-mezo="leiras"])', nev: 'kezikonyv/menu/uj-nezet/leiras', mod: 'szovegutan' },
+  { hely: '.koino-nezet-ablak label.koino-nezet__mezo:has([data-mezo="pont"])', nev: 'kezikonyv/menu/uj-nezet/pont', mod: 'szovegutan' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/uj-nezet/feltoltom', mod: 'vegere' },
+  // ----- A10 — a felderítés beállítása (a négy mező és az indítás a láblécben) és a felderítések (a lista első során) -----
+  { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-k)', nev: 'kezikonyv/ablak/felderites/k', mod: 'szovegutan' },
+  { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-melyseg)', nev: 'kezikonyv/ablak/felderites/melyseg', mod: 'szovegutan' },
+  { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-torzs)', nev: 'kezikonyv/ablak/felderites/torzs', mod: 'vegere' },
+  { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-mb)', nev: 'kezikonyv/ablak/felderites/mb', mod: 'szovegutan' },
+  { hely: '#koino-felderites-indit', nev: 'kezikonyv/ablak/felderites/inditas', mod: 'vegere' },
+  { hely: '.koino-felderitesek .koino-felderites-sor:first-child .koino-felderites-sor__allas', nev: 'kezikonyv/menu/felderitesek/allas', mod: 'vegere' },
+  { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="ujra"]', nev: 'kezikonyv/menu/felderitesek/ujra', mod: 'vegere' },
+  { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="torol"]', nev: 'kezikonyv/menu/felderitesek/torles', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

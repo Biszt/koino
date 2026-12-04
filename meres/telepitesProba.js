@@ -779,7 +779,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának m
 // A3–A5: a csatlakozás, az új koino és a társak ablaka a valódi lapon — minden mező és választás mellett a SAJÁT bejegyzése (a
 // „becenev” és a „nev” mező két ablakban is van: az ablak dönti el, melyik bejegyzés); a társak listájában csak az első sor „Levétel”
 // gombján. Rontás: egy ablakra szűkítés elhagyva → a „becenev” a másik ablak bejegyzését is megkapja → bukik.
-proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7) a valódi lapon: a csatlakozás, az új koino, a társak és az új koino-verzió ablakában minden mező és választás mellett a saját ⓘ-je',
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7, A9–A10) a valódi lapon: a csatlakozás, az új koino, a társak, az új koino-verzió, az új nézet, a nézetek és a felderítés ablakában minden mező és választás mellett a saját ⓘ-je',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
@@ -846,6 +846,30 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7) a valódi lapon: a csatlakozá
           ['reszveteliKuszob', 'reszveteli-kuszob'], ['minimumDontesiIdo', 'min-dontesi-ido'], ['maximumDontesiIdo', 'max-dontesi-ido']]
           .map(([k, n]) => ['label:has([data-szabaly="' + k + '"])', V + 'szabalyok/' + n]),
         ['.koino-verzio-urlap button[data-muvelet="megerosites"]', V + 'letrehozom']]);
+      await bezar();
+      // (5) A9 — az új nézet ablaka és a nézetek listája (nézet-kártya nélkül: csak az „＋ Új nézet…”)
+      await lap.ertekel("import('./js/koinoNezet.js').then((m) => m.ujNezetMegnyitasa()).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('[data-mezo=\"fajl\"]')");
+      const U = 'kezikonyv/menu/uj-nezet/';
+      await nezd([['label:has([data-mezo="fajl"])', U + 'fajl'], ['label:has([data-mezo="cim"])', U + 'nev'],
+        ['.koino-nezet-ablak label:has([data-mezo="leiras"])', U + 'leiras'], ['.koino-nezet-ablak label:has([data-mezo="pont"])', U + 'pont'],
+        ['.koino-nezet-ablak button[data-muvelet="megerosites"]', U + 'feltoltom']]);
+      await bezar();
+      await lap.ertekel("import('./js/koinoNezet.js').then((m) => m.nezetekMegnyitasa()).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('.koino-nezet-ablak button[data-muvelet=\"uj\"]')");
+      await nezd([['.koino-nezet-ablak button[data-muvelet="uj"]', 'kezikonyv/menu/uj-nezet']]);
+      await bezar();
+      // (6) A10 — a felderítés beállítása (a négy mező, az indítás a láblécben), és az indítás után a felderítések első sora
+      await lap.ertekel("import('./js/koinoFelderites.js').then((m) => m.felderitesInditasa({ ag: 'gyoker' })).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('#koino-felderites-k')");
+      const F = 'kezikonyv/ablak/felderites/';
+      await nezd([['label:has(#koino-felderites-k)', F + 'k'], ['label:has(#koino-felderites-melyseg)', F + 'melyseg'],
+        ['label:has(#koino-felderites-torzs)', F + 'torzs'], ['label:has(#koino-felderites-mb)', F + 'mb'], ['#koino-felderites-indit', F + 'inditas']]);
+      await lap.ertekel("document.querySelector('#koino-felderites-indit').click(), 'ok'");
+      await varVmire("!!document.querySelector('.koino-felderitesek .koino-felderites-sor')", 80);
+      await nezd([['.koino-felderites-sor:first-child .koino-felderites-sor__allas', 'kezikonyv/menu/felderitesek/allas'],
+        ['.koino-felderites-sor:first-child button[data-muvelet="ujra"]', 'kezikonyv/menu/felderitesek/ujra'],
+        ['.koino-felderites-sor:first-child button[data-muvelet="torol"]', 'kezikonyv/menu/felderitesek/torles']]);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (A3–A5: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;

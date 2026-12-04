@@ -42,6 +42,36 @@
       "szoveg": "A közösség által feltöltött nézetek: egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg. A lista pont szerint rendezett, a bekapcsoltak elöl.\n\nEgy nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé, és a kód lenyomatához kötött — ha egy szerkesztési egyezmény új kódot hoz, a nézet kikapcsol, és a lap szól."
     },
     {
+      "nev": "kezikonyv/menu/nezetek/megnyitas",
+      "cim": "▶ Megnyitás",
+      "szoveg": "A bekapcsolt nézetet megnyitja: a pakli helyén rajzolja a koino közös képét. A nézet elszigetelten fut — olvas, nem ír, és kifelé nem szólhat. Ha nem nyitható meg, a lap megmondja, miért."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/bekapcsolas",
+      "cim": "🧩 Bekapcsolás…",
+      "szoveg": "Megnyitja a bekapcsolás ablakát: ki tette fel a nézetet, hány pont van rajta, mit lát és mit nem — és hogy a rajza nem bizonyíték. „Igen, bekapcsolom” után a nézet a TE készülékeden, ebben a koinoban fut, a kódja lenyomatához kötve: ha egy szerkesztési egyezmény új kódot hoz a kártyára, a nézet kikapcsol, és újra meg kell nézned."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/kikapcsolas",
+      "cim": "Kikapcsolás",
+      "szoveg": "Kikapcsolja a nézetet ezen a készüléken (ebben a koinoban). A kártyát és a kódot nem érinti — bármikor újra bekapcsolhatod."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/kod-keres",
+      "cim": "⬇ Kérem a kódot",
+      "szoveg": "A nézet kódja (a HTML-fájl) még nincs meg ezen a készüléken. A gomb elkéri: a következő csere elhozza a kártya vállalóitól. Ha pontot teszel a kártyára, magától is jön."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/kod",
+      "cim": "A kód (HTML) — olvasható, nem fut",
+      "szoveg": "A nézet teljes kódja olvasható formában — itt nem fut. A bekapcsolás előtt megnézheted, mit csinál."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/kartya",
+      "cim": "A kártya",
+      "szoveg": "A pakliban a nézet kártyájához ugrik: ott a leírása, a pontjai, és a „🧩 Kód” füle."
+    },
+    {
       "nev": "kezikonyv/menu/ter",
       "cim": "🌐 A tér — a koinoim",
       "szoveg": "A tér a koinoid FÖLÖTT áll: itt látod mindegyik koinot, amit ez a készülék ismer, kártyákon, a nevükkel és a legfontosabb számaikkal. Egy koino kártyájára kattintva abba a koinoba lépsz, és a pakli azt mutatja. A lap megjegyzi, hol jártál utoljára: egy újraindulás után is ott nyílik meg.\n\nA tér sávján rendezheted a koinoidat, létrehozhatsz egy új, független koinot („🌱 Új koino…”), csatlakozhatsz egy meglévőhöz (egy meghívóval vagy a nevével), és felvehetsz egy társat. A kártyán az is látszik, fut-e a koino őrjárata — ha nem, a felület magától elindítja."
@@ -212,6 +242,21 @@
       "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
     },
     {
+      "nev": "kezikonyv/menu/felderitesek/allas",
+      "cim": "Egy felderítés állása",
+      "szoveg": "Hol tart: fut (a fejléceknél vagy a törzsnél), kész, megállt (elérte a méretét), elakadt vagy megállítva; hány csomópont látszik a kértből, mekkora az ág (ha a tartója megmondta), mennyi helyet foglal a beállított MB-ból, hány kérés ment el, és mikor indult."
+    },
+    {
+      "nev": "kezikonyv/menu/felderitesek/ujra",
+      "cim": "Újra",
+      "szoveg": "Ugyanezzel a beállítással újra felderíti az ágat — egy friss pillanatkép a mostani állapotról."
+    },
+    {
+      "nev": "kezikonyv/menu/felderitesek/torles",
+      "cim": "Törlés",
+      "szoveg": "Leveszi a felderítést a listáról, és feloldja az adatai rögzítését: amit csak ez a felderítés hozott, azt a készülék idővel kitakaríthatja. Amin tudatpontod van, azt ez nem érinti."
+    },
+    {
       "nev": "kezikonyv/menu/felderites-egesz",
       "cim": "📷 Az egész koino felderítése…",
       "szoveg": "Egy felderítést indít az egész koinora, a gyökértől. Beállíthatod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot. Az őrjárat végzi a háttérben; az állását a „Felderítések” ablakban látod."
@@ -245,6 +290,31 @@
       "nev": "kezikonyv/menu/uj-nezet",
       "cim": "🧩 Új nézet…",
       "szoveg": "Itt tölthetsz fel egy nézetet: egy HTML-fájlt (egy kis programot, ami a koino gondolatait mutatja meg), egy címet, egy leírást, és a tudatpontot, amit rá teszel. A nézet egy kártya szövegében él, így bárki megnézheti a kódját, mielőtt bekapcsolja."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-nezet/fajl",
+      "cim": "A HTML-fájl",
+      "szoveg": "A nézet egyetlen HTML-fájl (a szkript és a stílus benne), legfeljebb 2 MB. A koino közös képét rajzolja; futáskor elszigetelten — olvas, nem ír, és kifelé nem szólhat."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-nezet/nev",
+      "cim": "A nézet neve (a kártya címe)",
+      "szoveg": "A nézet kártyájának címe — erről ismerik fel a pakliban és a „🧩 Nézetek…” listájában. Kötelező."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-nezet/leiras",
+      "cim": "Leírás (mit mutat?)",
+      "szoveg": "Mit mutat a nézet, és mire jó. A kártya „Leírás” fülén olvasható."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-nezet/pont",
+      "cim": "Tudatpont a kártyára",
+      "szoveg": "Ennyi tudatpontot teszel a nézet kártyájára (alapból 10) — pont nélkül nincs kártya. A pontot tevők a nézet kódját is tárolják. A pont a közösség jelzése, nem engedély: a nézetet mindenki maga kapcsolja be."
+    },
+    {
+      "nev": "kezikonyv/menu/uj-nezet/feltoltom",
+      "cim": "Feltöltöm…",
+      "szoveg": "Megerősítés után a nézet kártyája létrejön a koinoban (aláírt esemény, nem vonható vissza), és a többiek a cserével kapják. A kódja ezután csak szerkesztési egyezménnyel változhat. Ezen a készüléken is külön kell bekapcsolnod."
     },
     {
       "nev": "kezikonyv/menu/meghivoim",
@@ -345,6 +415,31 @@
       "nev": "kezikonyv/ablak/felderites",
       "cim": "📷 A felderítés beállítása",
       "szoveg": "Egy felderítés pillanatkép egy ágról (a kártya menüjéből) vagy az egész koinoról (a fő menüből): a program a megadott mélységig bejárja, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nBeállítod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot; a határokat a program szabja meg. Az őrjárat végzi a háttérben, az állását a „📷 Felderítések” ablakban látod. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+    },
+    {
+      "nev": "kezikonyv/ablak/felderites/k",
+      "cim": "Hány csomópont (a legfontosabbak)",
+      "szoveg": "Ennyi csomópontot hoz el az ágból — a legfontosabbakat, a pontjaik szerint (alapból 200, legfeljebb 2000)."
+    },
+    {
+      "nev": "kezikonyv/ablak/felderites/melyseg",
+      "cim": "Legfeljebb hány szint mélyen",
+      "szoveg": "Az ág tetejétől legfeljebb ennyi szint mélyre megy (legfeljebb 64). Üresen hagyva nincs korlát."
+    },
+    {
+      "nev": "kezikonyv/ablak/felderites/torzs",
+      "cim": "A szöveg és a fájlok is",
+      "szoveg": "Bejelölve a csomópontok TÖRZSÉT is elhozza — a szövegüket és a csatolt fájljaikat —, nem csak a fejlécüket (a címet, a pontokat). Több adat, lassabb. Alapból nincs bejelölve."
+    },
+    {
+      "nev": "kezikonyv/ablak/felderites/mb",
+      "cim": "Legfeljebb ennyi MB",
+      "szoveg": "A pillanatkép legfeljebb ennyi helyet foglalhat a készülékeden (alapból 20 MB, legfeljebb 500); ha eléri, a felderítés megáll. A felderítések együtt legfeljebb 1 GB-ot tarthatnak, és egyszerre legfeljebb 8 futhat."
+    },
+    {
+      "nev": "kezikonyv/ablak/felderites/inditas",
+      "cim": "Felderítés indítása",
+      "szoveg": "Elindítja a felderítést: a csomópontokat a háttérben az őrjárat hozza, és a készülékeden maradnak. Az állását a fő menü „📷 Felderítések” ablaka mutatja. A pillanatkép nem frissül, és értesítést nem ad — amit követni akarsz, arra tegyél tudatpontot."
     },
     {
       "nev": "kezikonyv/ablak/keszulekeim",
