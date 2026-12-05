@@ -35,7 +35,7 @@ import SikidomModal from './components/modals/SikidomModal.js';
 import TudatpontokModal from './components/modals/TudatpontokModal.js';
 import ErtesitesekModal from './components/modals/ErtesitesekModal.js';
 import ErtesitesiBeallitasModal from './components/modals/ErtesitesiBeallitasModal.js';
-import { aktivEntitasLekerese, aktivEntitasMentese, tokenLekerese } from './utils/authHelper.js';
+import { aktivEntitasLekerese, tokenLekerese } from './utils/authHelper.js';
 import { apiGet } from './utils/apiHelper.js';
 // ⭐ D112 ⑤: a felderítések ablaka (koinos többlet — a prototípusban nincs felderítés).
 import { felderitesekMegnyitasa, felderitesInditasa } from './koinoFelderites.js';
@@ -155,8 +155,8 @@ export class FoMenu {
   // =====================================
   async _navigalasEntitasra(entitasId, entitasTipus) {
     console.log('FoMenu._navigalasEntitasra', { entitasId, entitasTipus });
-    aktivEntitasMentese(entitasId, entitasTipus);
-    await this.pakli.init(entitasId, entitasTipus);
+    // ⭐ (2026-12-05, a nagy ⓘ-bővítés D lelete) lapos rendezésből is ugrik: a pakli hierarchikusra vált (`koinoPakli.js`)
+    await this.pakli.ugrasKartyara(entitasId, entitasTipus);
   }
 
   /** A pakli újratöltése a mentett kártyától (mint a prototípus `_pakliInditasa`-ja a modálok után). */

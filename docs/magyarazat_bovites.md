@@ -200,3 +200,24 @@ koino a bővítés UTÁN indul).
   passzív így a szavazással mégis átbillen; valószínűleg nem szándékos; (c) a kód szerint az oldalakra (fülekre) bontott szöveg
   (a szerkesztő „oldal-navigációja”) a létrehozáskor és a módosításkor elveszhet: a lap objektumként küldi, a fordító csak tömböt
   fogad — mérni kell.
+- **2026-12-05** — Csaba: „Igen, D jön”. ✅ **D: a nézetek ablakai** — 17 új bejegyzés: a keresés (a keresett szöveg — a cím
+  vagy a név, a kis- és nagybetű mindegy, az ékezet számít, fajtánként legfeljebb 20, az erősebb ág elöl —, a három pipa, egy
+  találat — a lista első során); a rendezés (a négy mód — ⚠️ a kódból: a „Saját tudatpont” a KÁRTYÁÉ, a rá közvetlenül tett összes
+  pont, nem a tiéd; csak az ágazati pont szerinti csökkenő sor ellenőrizhető a hálózaton is, a többi abból rendez, amit a készülék
+  ismer —, a „Sorrend” EGY ⓘ-vel a csoport címénél (két ellentétes választás — mint a gyakoriság gyorsválasztói), az „Alkalmaz”); a
+  struktúra és a síkidom három vezérlő gombja (az ⓘ a gomb sarkában — az oszlopuk nem nyúlik). A felmérés „(Síkidom) a pakli nézet”
+  pontja nincs: a síkidom kártya-panelje (a „Pakli nézet” menüponttal) ma nem nyílik meg — a pakli a dupla koppintással jön. Két
+  lelet:
+  1. ⛔ **Lapos rendezésből nem ugrott a pakli** (mérve, a prototípusban is így volt): ha a pakli időrendben vagy tudatpont szerint
+     állt, a keresés találata, a struktúra csomópontja, a síkidom dupla koppintása — a fő menüből és a kártya menüjéből is — csak
+     a lapos listát töltötte újra (a `Pakli.js` `init`-je lapos módban a célt figyelmen kívül hagyja; a kártyák újratöltője a
+     célt neki adja). A kézikönyv mindenhol az ugrást ígérte, és a Vissza visszajátszása is hierarchikusra vált. Javítva
+     (`koinoPakli.js` `ugrasKartyara` — a fő menü útja, `foMenu.js`, és a kártyák újratöltője a kész kártyán cserélve —, az
+     örökölt fájlhoz nem nyúlva): céllal ugrás, hierarchikusra váltva; cél nélkül (egy ablak bezárása után) marad a lista.
+  2. A síkidom **súgó-sora** szerint „koppintás a síkidomra: adatlap” — a kód szerint az egy koppintás ráközelít, a dupla a
+     paklira ugrik; a sor javítva (`sikidomModal.html`).
+  Próba: `telepitesProba.js` +1 (D) — a négy ablak a valódi menüből; a mező mellett és a sort kitöltve; az ⓘ a pipát, a rádiót és
+  a nagyítást nem indítja el; lapos rendezésből a keresés és a kártya újratöltője ugrik, cél nélkül a lista marad; a súgó. 7
+  rontás mind bukik (az első futásokban egy ingatagság: a második keresés a bezárt ablak mezőjébe írhatott — a próba a LÁTHATÓ
+  ablakot várja). A kézikönyv 276 bejegyzés. ⏭️ A bővítés vége: a teljes sor, a fájl-szintű próbán nézett ablakok próbája a valódi
+  lapon, a CLAUDE.md állapota.

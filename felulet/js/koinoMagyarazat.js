@@ -309,6 +309,27 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/csomag/uj-tetel', mod: 'vegere' },
   { hely: '.javaslat-modal__mezo-csoport:has(> #indoklas-szerkeszto-kontener) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/indoklas', mod: 'vegere' },
   { hely: '#javaslat-beküldes-gomb', nev: 'kezikonyv/ablak/javaslat/bekuldes', mod: 'vegere' },
+  // ----- ⭐⭐ D — a nézetek ablakai (2026-12-05): a keresés (a mező MELLETT — a stílus teszi oda —, a három pipa, a találatok
+  // listájából csak az első sor), a rendezés (a négy mód; a „Sorrend” két ellentétes választása EGY ⓘ a csoport címénél — mint
+  // az értesítési gyakoriság gyorsválasztói; az „Alkalmaz”), a struktúra és a síkidom három vezérlő gombja (a gomb sarkában — a
+  // stílus teszi oda; a vezérlőkön indított mozdulat a két nézetben nem húzás). -----
+  { hely: '#kereses-mezo', nev: 'kezikonyv/menu/kereses/szoveg', mod: 'utana' },
+  { hely: '.kereses-modal__tipus-pipa:has(> #kereses-tipus-gondolat)', nev: 'kezikonyv/menu/kereses/gondolat', mod: 'vegere' },
+  { hely: '.kereses-modal__tipus-pipa:has(> #kereses-tipus-kategoria)', nev: 'kezikonyv/menu/kereses/kategoria', mod: 'vegere' },
+  { hely: '.kereses-modal__tipus-pipa:has(> #kereses-tipus-gondolattipus)', nev: 'kezikonyv/menu/kereses/gondolattipus', mod: 'vegere' },
+  { hely: '#kereses-lista > .kereses-modal__elem:first-child', nev: 'kezikonyv/menu/kereses/talalat', mod: 'vegere' },
+  { hely: '.rendezes-modal__opcio:has(> input[value="hierarchikus"])', nev: 'kezikonyv/menu/rendezes/hierarchikus', mod: 'vegere' },
+  { hely: '.rendezes-modal__opcio:has(> input[value="ido"])', nev: 'kezikonyv/menu/rendezes/ido', mod: 'vegere' },
+  { hely: '.rendezes-modal__opcio:has(> input[value="sajatPont"])', nev: 'kezikonyv/menu/rendezes/sajat-pont', mod: 'vegere' },
+  { hely: '.rendezes-modal__opcio:has(> input[value="agazatiPont"])', nev: 'kezikonyv/menu/rendezes/agazati-pont', mod: 'vegere' },
+  { hely: '.rendezes-modal__irany > .rendezes-modal__legend', nev: 'kezikonyv/menu/rendezes/sorrend', mod: 'vegere' },
+  { hely: '.modal-panel:has(.rendezes-modal) .modal-gomb', felirat: 'Alkalmaz', nev: 'kezikonyv/menu/rendezes/alkalmaz', mod: 'vegere' },
+  { hely: '#struktura-zoom-be-gomb', nev: 'kezikonyv/menu/struktura/nagyitas', mod: 'vegere' },
+  { hely: '#struktura-zoom-ki-gomb', nev: 'kezikonyv/menu/struktura/kicsinyites', mod: 'vegere' },
+  { hely: '#struktura-illesztes-gomb', nev: 'kezikonyv/menu/struktura/egesz', mod: 'vegere' },
+  { hely: '#sikidom-zoom-be-gomb', nev: 'kezikonyv/menu/sikidom/nagyitas', mod: 'vegere' },
+  { hely: '#sikidom-zoom-ki-gomb', nev: 'kezikonyv/menu/sikidom/kicsinyites', mod: 'vegere' },
+  { hely: '#sikidom-illesztes-gomb', nev: 'kezikonyv/menu/sikidom/egesz', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

@@ -17,9 +17,49 @@
       "szoveg": "Itt keresel a koinoban cím szerint: gondolatot, kategóriát vagy gondolattípust (a szerkesztési és az általános javaslatokat és egyezményeket nem) — a pipákkal a fajtákat szűkítheted. A program azokat a címeket hozza, amelyekben a beírt szöveg benne van (a kis- és a nagybetű mindegy): így egy szó eleje a toldalékos alakokat is megtalálja. Több szót egymás mellett, a beírt sorrendben keres.\n\nAz első találatok abból jönnek, amit a készüléked már ismer. Közben a program a háttérben a hálózaton is kérdez (a társaidtól) — a koinoból, ami a készülékeden nincs meg, az onnan jöhet —, és az onnan jött találatokat utólag teszi a listához — az ablak megmondja, hol tart a keresés.\n\nEgy találatra kattintva a pakli oda ugrik. Egy ágra szűkítheted a keresést: akkor csak az alatta lévő gondolatok közt keres."
     },
     {
+      "nev": "kezikonyv/menu/kereses/szoveg",
+      "cim": "A keresett szöveg",
+      "szoveg": "Ide írod, mit keresel. A program a kártyák CÍMÉBEN keres (a kategóriánál és a gondolattípusnál a nevében) — a szövegükben nem. Az a cím talál, amelyben a beírt szöveg benne van: a kis- és a nagybetű mindegy, az ékezet viszont számít (a „kerdes” a „kérdés”-t nem találja meg).\n\nGépelés közben keres: amikor egy pillanatra megállsz. Üres mezőnél nem keres. Fajtánként legfeljebb 20 találatot mutat — a legerősebbeket, vagyis amelyek ágára a legtöbb tudatpont jutott."
+    },
+    {
+      "nev": "kezikonyv/menu/kereses/gondolat",
+      "cim": "📄 Gondolat",
+      "szoveg": "Bepipálva a gondolatok címében is keres — bármilyen típusú gondolatéban (kérdés, válasz, ismeret…). Ha kiveszed a pipát, a gondolatok kimaradnak a találatokból.\n\nA pipa változására a keresés azonnal újra lefut. Ha egyik fajta sincs bepipálva, a program nem keres, hanem szól."
+    },
+    {
+      "nev": "kezikonyv/menu/kereses/kategoria",
+      "cim": "🏷️ Kategória",
+      "szoveg": "Bepipálva a kategóriák nevében is keres. Ha kiveszed a pipát, a kategóriák kimaradnak a találatokból. A pipa változására a keresés azonnal újra lefut."
+    },
+    {
+      "nev": "kezikonyv/menu/kereses/gondolattipus",
+      "cim": "🧩 Gondolattípus",
+      "szoveg": "Bepipálva a gondolattípusok (kérdés, válasz, témakör…) nevében is keres. Ha kiveszed a pipát, a gondolattípusok kimaradnak a találatokból. A pipa változására a keresés azonnal újra lefut."
+    },
+    {
+      "nev": "kezikonyv/menu/kereses/talalat",
+      "cim": "Egy találat",
+      "szoveg": "Egy találat sora: elöl a fajtája (📄 gondolat, 🏷️ kategória, 🧩 gondolattípus), mellette a címe. A találatok fajtánként jönnek — előbb a gondolatok, aztán a kategóriák, végül a gondolattípusok —, fajtán belül az erősebb ág elöl.\n\nRákattintva az ablak bezárul, és a pakli arra a kártyára ugrik: a kártya a felmenőivel és a testvéreivel látszik. Ha a pakli épp lapos listát mutatott (időrend vagy tudatpont szerint), az ugrás a hierarchikus nézetre vált."
+    },
+    {
       "nev": "kezikonyv/menu/struktura",
       "cim": "🗺️ Struktúra nézet",
       "szoveg": "A koino fája egyben, rajzként: minden gondolat egy csomópont a szülője alatt, vonallal összekötve; a testvérek az ágazati pontjuk szerint állnak sorban (az ág minden tudatpontja együtt — az erősebb elöl). Ráközelítve egyre több látszik: előbb csak pöttyök, aztán az ikonjuk, a címük, végül az ágazati tudatpontjuk.\n\nA fa abból épül, amit a készüléked ismer. Ha valahol még hiányozhat egy ág, a nézet ezt kimondja, és a program elkéri a hiányzó részt a társaidtól — ilyenkor a fa a háttérben bővül. Egy nagyon nagy koinonál a nézet egy keretig (legfeljebb 5000 csomópont) mutatja a fát, a legerősebb ágakkal kezdve.\n\nEgy csomópontra koppintva a pakli oda ugrik. Egy ágra is megnyithatod: akkor csak az alatta lévő részfát látod."
+    },
+    {
+      "nev": "kezikonyv/menu/struktura/nagyitas",
+      "cim": "＋ Nagyítás",
+      "szoveg": "Közelebb hozza a fát (egy lépés 1,2-szeres), a képernyő közepe felé. Közelebbről egyre több látszik: előbb csak pöttyök, aztán az ikonok, a címek, végül az ágazati tudatpontok. Egy határon túl nem nagyít tovább.\n\nUgyanez két ujj széthúzásával vagy görgetéssel is megy — azok ott nagyítanak, ahol az ujjad vagy az egered áll."
+    },
+    {
+      "nev": "kezikonyv/menu/struktura/kicsinyites",
+      "cim": "－ Kicsinyítés",
+      "szoveg": "Távolabbra viszi a fát (egy lépés 1,2-szeres), a képernyő közepe felé — így többet látsz belőle egyszerre, kevesebb részlettel. Egészen a csak pöttyökből álló áttekintésig kicsinyíthetsz."
+    },
+    {
+      "nev": "kezikonyv/menu/struktura/egesz",
+      "cim": "⤢ Teljes fa",
+      "szoveg": "Visszaállítja a kezdő nézetet: az egész fa a képernyőn, középen. Ha egy kártya menüjéből nyitottad (egy ágra), az ág egésze. Egy kis fánál sem nagyít a közepesnél jobban — így marad hova közelíteni."
     },
     {
       "nev": "kezikonyv/menu/vilagterkep",
@@ -32,9 +72,54 @@
       "szoveg": "A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
     },
     {
+      "nev": "kezikonyv/menu/sikidom/nagyitas",
+      "cim": "＋ Nagyítás",
+      "szoveg": "Közelebb hozza a síkidomokat (egy lépés 1,2-szeres), a képernyő közepe felé. Amíg van mélyebb szint, a nagyításnak nincs határa: egy alakzat belsejébe mehetsz, és ott a gyerekei bukkannak elő (amelyiket a készüléked még nem ismeri, azt a program elkéri). Ahol nincs több gyerek, ott a nagyítás egy ponton megáll — ha közben megérkeznek, újra mehetsz tovább.\n\nUgyanez görgetéssel vagy két ujj széthúzásával is megy — azok ott nagyítanak, ahol az ujjad vagy az egered áll."
+    },
+    {
+      "nev": "kezikonyv/menu/sikidom/kicsinyites",
+      "cim": "－ Kicsinyítés",
+      "szoveg": "Távolabbra viszi a síkidomokat (egy lépés 1,2-szeres), a képernyő közepe felé — így a környezetük is látszik. Az egész koino nézeténél jóval kisebbre (a negyedénél tovább) nem kicsinyít, mert onnan már minden elveszne."
+    },
+    {
+      "nev": "kezikonyv/menu/sikidom/egesz",
+      "cim": "⤢ Teljes nézet",
+      "szoveg": "Az egész koino a képernyőn — akkor is, ha a nézetet egy kártya menüjéből, egy ágtól nyitottad (ilyenkor kilépsz az ágból az egészre)."
+    },
+    {
       "nev": "kezikonyv/menu/rendezes",
       "cim": "↕️ Rendezés",
       "szoveg": "Itt választod ki, milyen sorrendben mutassa a pakli a kártyákat.\n\n„Hierarchikus (kapcsolatok szerint)” — az alapnézet: egy kártya a felmenőivel, mellette a testvérei (tudatpont szerint). A lapos nézetek egy listát adnak: „idő” (mikor született), „saját pont” (mennyi tudatpont van rajta), „ágazati pont” (az egész ága mennyit kapott). Az irány csökkenő vagy növekvő, és a listát egy ágra is szűkítheted."
+    },
+    {
+      "nev": "kezikonyv/menu/rendezes/hierarchikus",
+      "cim": "🌳 Hierarchikus (kapcsolatok szerint)",
+      "szoveg": "Az alapnézet: a pakli a kiválasztott kártyától épül — fölötte a felmenői, alatta a legerősebb gyerekeinek lánca, mellette a testvérei (az erősebb ág elöl). Itt a „Sorrend” nem választható: a sorrendet a fa adja.\n\nHa a kártya menüjéből nyitottad az ablakot, a hierarchikus nézet akkor sem szűkül az ágra: az egész pakli vált vissza erre, a legutóbb kiválasztott kártyától."
+    },
+    {
+      "nev": "kezikonyv/menu/rendezes/ido",
+      "cim": "🕒 Időrend",
+      "szoveg": "Lapos lista: a kártyák egymás alatt — a szerkesztési javaslatoké is —, aszerint, mikor jöttek létre. Csökkenőben a legújabb elöl, növekvőben a legrégebbi.\n\nA lista abból áll, amit a készüléked ismer: ami a koinoból még nincs meg nálad, az nincs benne."
+    },
+    {
+      "nev": "kezikonyv/menu/rendezes/sajat-pont",
+      "cim": "🌟 Saját tudatpont (közvetlen)",
+      "szoveg": "Lapos lista a kártyák SAJÁT tudatpontja szerint: amennyi pontot közvetlenül erre a kártyára tettek, mindenki együtt. A „saját” a kártyáé — nem a tiéd. A gyerekeire tett pontok itt nem számítanak (azokat az „Ágazati tudatpont” adja).\n\nCsökkenőben a legtöbb pont elöl. A lista abból áll, amit a készüléked ismer."
+    },
+    {
+      "nev": "kezikonyv/menu/rendezes/agazati-pont",
+      "cim": "🌿 Ágazati tudatpont (az egész ág)",
+      "szoveg": "Lapos lista az ágazati tudatpont szerint: a kártyára ÉS az egész ágára (minden leszármazottjára) tett pontok együtt — ami alatt a közösség többet foglalkozik, az elöl.\n\nEz az egyetlen sorrend, amelyet a program a hálózaton is ellenőrizni tud (csökkenőben): ameddig biztos benne, ez a végleges sorrend; ahol még hiányozhat egy ág, a hiányzót elkéri a társaidtól, és a lista utólag igazodik. A többi lapos lista abból rendez, amit a készüléked ismer."
+    },
+    {
+      "nev": "kezikonyv/menu/rendezes/sorrend",
+      "cim": "Sorrend",
+      "szoveg": "A lapos listák iránya. „Csökkenő”: a nagyobb érték elöl — a legtöbb pont, a legújabb kártya. „Növekvő”: fordítva — a legkevesebb pont, a legrégebbi kártya. Egyenlő értéknél a sorrend állandó (a kártyák azonosítója dönt), így lapozás közben nem ugrál.\n\nA hierarchikus nézetben nem választható (ott a fa adja a sorrendet) — ezért halvány."
+    },
+    {
+      "nev": "kezikonyv/menu/rendezes/alkalmaz",
+      "cim": "Alkalmaz",
+      "szoveg": "Átállítja a paklit a választott rendezésre, és bezárja az ablakot. A lapos lista egyszerre 50 kártyát hoz, a többit lapozva kéri.\n\nHa a kártya menüjéből nyitottad, a lapos lista csak annak a kártyának az ágát mutatja. Ami nem dönthető el (mert egy felmenőjét a készüléked még nem ismeri), az kimarad — a program a hiányzó felmenőt elkéri, és kimondja.\n\nA választás a lap alján a vissza-lépések közé is bekerül. A lap újratöltése után a pakli a hierarchikus nézettel indul."
     },
     {
       "nev": "kezikonyv/menu/nezetek",

@@ -130,6 +130,38 @@ export class KoinoPakli extends Pakli {
     return rendben;
   }
 
+  /**
+   * ⭐ UGRÁS EGY KÁRTYÁRA — a kiválasztott lesz (mentve), és a pakli oda épül, LAPOS rendezésből is: akkor hierarchikusra
+   * vált (mint a Vissza visszajátszása — `alsoSav.js` `_allapotAlkalmazasa`). Hívja: a fő menü navigálása (`foMenu.js` — a
+   * keresés, a struktúra, a síkidom találata) és a kártyák menüje (lent, `kartyaPeldanyositasa`).
+   * ⛔ A nagy ⓘ-bővítés (D) lelete (2026-12-05): lapos rendezésben az ugrás eddig elakadt — a `Pakli.js` `init`-je lapos
+   * módban a célt figyelmen kívül hagyja, és a lista maradt (a prototípusban is így volt).
+   */
+  async ugrasKartyara(entitasId, entitasTipus) {
+    console.log('KoinoPakli.ugrasKartyara - KEZDÉS', { entitasId, entitasTipus, mod: this.rendezesMod });
+    aktivEntitasMentese(entitasId, entitasTipus);
+    if (this.rendezesMod !== 'hierarchikus') await this.rendezesBeallitasa('hierarchikus', this.rendezesIrany, null);
+    else await this.init(entitasId, entitasTipus);
+    console.log('KoinoPakli.ugrasKartyara - VÉGE', { kivalasztott: this.allapot.kivalasztottEntitasId });
+  }
+
+  /**
+   * ⭐ A kártyák újratöltője: ha a kártya CÉLT ad (azonosító és típus — a menüjéből az ág értesítései, tudatpontjai,
+   * keresése, struktúrája, síkidomja: mind ugrás), lapos rendezésben is ugrik. ⛔ A `Pakli.js` minden kártyának a saját
+   * központi újratöltőjét adja (a megadottat nem használja), ami a célt egy `init`-nek adja — és az lapos módban a célt
+   * figyelmen kívül hagyja. Ezért a KÉSZ kártyán cseréljük (a kártya hívásakor olvassa: `this.onUjratoltes`); cél nélkül
+   * (pl. egy ablak bezárása után) marad a megszokott újratöltés.
+   */
+  kartyaPeldanyositasa(...ervek) {
+    const kartya = super.kartyaPeldanyositasa(...ervek);
+    const eredeti = kartya?.onUjratoltes;
+    if (typeof eredeti === 'function') {
+      kartya.onUjratoltes = (entitasId, entitasTipus) => (entitasId && entitasTipus && this.rendezesMod !== 'hierarchikus'
+        ? this.ugrasKartyara(entitasId, entitasTipus) : eredeti(entitasId, entitasTipus));
+    }
+    return kartya;
+  }
+
   /** A „Frissítés” gomb: elfelejtjük a fa-szeleteket, és a mostani kártyától újra. */
   async frissites() {
     this.allapot.paklikEsTestverek = {};
