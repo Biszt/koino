@@ -66,8 +66,14 @@ export function ikonCime(ikon) {
   return eredet ? eredet + ikon : ikon;
 }
 
-/** A feloldott besorolás ({ azonosito, nev, ikon }) az ikon címével. */
-const besorolasIkonnal = (b) => (b && typeof b === 'object' ? { ...b, ikon: ikonCime(b.ikon) } : b);
+/**
+ * A feloldott besorolás ({ azonosito, nev, ikon }) az ikon címével — ⭐⭐ D133: és a prototípus azonosító-mezőivel (`id`, `_id`).
+ * ⛔ A szerkesztési javaslat ablaka (az örökölt `JavaslatModal`) a mostani típust az `adatok.gondolatTipus.id`-ből, a kategóriákat a
+ * `kategoria.id ?? kategoria._id`-ből tölti elő — enélkül az előtöltés üres maradt volna, és mivel a lap a besorolást MINDIG küldi,
+ * egy puszta címjavítás észrevétlenül KIVETTE volna a gondolat típusát és kategóriáit (a fordító eltérést látott volna).
+ */
+const besorolasIkonnal = (b) => (b && typeof b === 'object'
+  ? { ...b, id: b.azonosito ?? b.id ?? null, _id: b.azonosito ?? b._id ?? null, ikon: ikonCime(b.ikon) } : b);
 
 /**
  * Egy `/api/pakli` kártya → a prototípus kártya-alakja.

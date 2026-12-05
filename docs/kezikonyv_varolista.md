@@ -29,6 +29,12 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   szövegek a programba kerültek, az új koino már ezekkel születik). A két régi teszt koinoba (a fejlesztési és a terep) NEM megy
   javaslat: a terep hete után töröljük őket. ⏭️ Az új teszt koino a nagy ⓘ-bővítés (lent) UTÁN indul (Csaba, 12-03); onnantól a
   változások az (a) úton mennek (Claude tag lesz benne).
+- ⭐⭐ **D133 (a gondolat besorolása szerkesztési javaslattal) — 2026-12-05, a (b) úton, a programban:** két ÚJ bejegyzés
+  (`kezikonyv/ablak/javaslat/modositas/tipus`, `…/kategoriak` — az ⓘ helyük a programmal megy), és két átírt: a
+  `kezikonyv/ablak/javaslat/modositas` (eddig: „A gondolat típusa és kategóriái szerkesztési javaslattal ma nem változtathatók.”) és a
+  `kezikonyv/kartya/fulek` (a két fül a besorolást is mutatja). A D133 MAG-VÁLTOZÁS: a 2026-12-05-i teszt koino a régi maggal
+  született — az új program egy koino-verzióval (gyermek) vagy egy új teszt koinoval jut a tagokhoz; mindkét úton a program szövegével
+  (a bejegyzéseket a közösség nem módosította — MA5 (A)). (a) javaslat ezért nem kell.
 - **`kezikonyv/menu/meghivoim/uj-meghivo` — „✉️ Új meghívó létrehozása”** — 2026-12-05 (a koino nélküli készülék két hézaga,
   Csaba: „Igen, javítsd”): a „Meghívni csak tag tud.” mondat kiegészült — *„ha ebben a koinoban még nem vagy (ellenőrzött) tag —
   vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható.”* A (b) úton, a

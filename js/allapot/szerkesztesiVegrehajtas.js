@@ -81,11 +81,67 @@ export const ISMERT_MUVELETEK = ['Modositas', 'Athelyezes', 'Torles', 'Egyesites
 // A VÉGREHAJTÓK
 // ===================================
 
+// ===================================
+// ⭐⭐ D133: A GONDOLAT BESOROLÁSA (a típus és a kategóriák) — mikor változtatható
+// ===================================
+
+/** ⭐⭐ D133 (3.): legfeljebb ennyi kategória (a létrehozás és a módosítás ablakának korlátja — a prototípusé). */
+export const BESOROLAS_KATEGORIA_KORLAT = 3;
+
+/** ⭐⭐ D133: két kategória-lista ugyanaz-e (a sorrend számít — a lap is így mutatja). */
+function azonosKategoriak(a, b) {
+  const x = Array.isArray(a) ? a : [];
+  const y = Array.isArray(b) ? b : [];
+  return x.length === y.length && x.every((k, i) => k === y[i]);
+}
+
+/** ⭐⭐ D133: nevez-e meg a változás besorolást (a típust vagy a kategóriákat). */
+export function besorolastValtoztat(valtozas) {
+  return !!valtozas && typeof valtozas === 'object' && ('gondolatTipus' in valtozas || 'kategoriak' in valtozas);
+}
+
 /**
- * MÓDOSÍTÁS — a cím és/vagy a szöveg cseréje.
+ * ⭐⭐ D133 (1., 3., 4.): A BESOROLÁS HIBÁJA — a végrehajtás (az elfogadáskor) és a beküldés (előre) ugyanezt hívja, mint az egyesítés
+ * helyénél (`egyesitesHelyenekHibaja`). Csak a gondolatnál (nem a kézikönyv-bejegyzésnél); a típus `null` (nincs típus) vagy egy
+ * LÉTEZŐ gondolattípus; a kategóriák legfeljebb hárman, ismétlés nélkül, mind LÉTEZŐ kategória. ⚠️ Ami közben eltűnt (elfelejtették,
+ * törölték), az az elfogadáskor hiba — a módosítás akkor ELMARAD (a címé és a szövegé is: a szavazók egy egészre mondtak igent).
+ * @param {Map} entitasok - az állapot entitásai (az elfogadáskori fa)
+ * @param {Object|null} entitas - a módosítandó entitás
+ * @param {Object|null} valtozas
+ * @returns {string|null} a hiba szövege; null, ha rendben (vagy a változás nem nevez meg besorolást)
+ */
+export function besorolasHibaja(entitasok, entitas, valtozas) {
+  if (!besorolastValtoztat(valtozas)) return null;
+  if (!entitas) return null;                                          // a hiányzó entitást a végrehajtás külön mondja ki
+  if (entitas.tipus !== 'Gondolat' || entitas.rendszer !== undefined) {
+    return 'a típus és a kategóriák csak gondolatnál változtathatók (a kézikönyv-bejegyzésnél sem)';
+  }
+  const fajtaja = (az) => (typeof az === 'string' ? entitasok.get(az)?.tipus ?? null : null);
+  if ('gondolatTipus' in valtozas) {
+    const t = valtozas.gondolatTipus;
+    if (t !== null && typeof t !== 'string') return 'a javasolt gondolattípus nem azonosító';
+    if (t !== null && fajtaja(t) !== 'GondolatTipus') {
+      return 'a javasolt gondolattípus nem létezik (talán elfelejtették), vagy nem gondolattípus';
+    }
+  }
+  if ('kategoriak' in valtozas) {
+    const k = valtozas.kategoriak;
+    if (!Array.isArray(k) || k.some((x) => typeof x !== 'string')) return 'a javasolt kategóriák nem azonosítók listája';
+    if (k.length > BESOROLAS_KATEGORIA_KORLAT) return 'legfeljebb ' + BESOROLAS_KATEGORIA_KORLAT + ' kategória lehet';
+    if (new Set(k).size !== k.length) return 'egy kategória kétszer szerepel';
+    if (k.some((x) => fajtaja(x) !== 'Kategoria')) {
+      return 'egy javasolt kategória nem létezik (talán elfelejtették), vagy nem kategória';
+    }
+  }
+  return null;
+}
+
+/**
+ * MÓDOSÍTÁS — a cím és/vagy a szöveg cseréje; ⭐⭐ D133: és a gondolat típusáé és kategóriáié.
  *
  * ⚠️ Csak azt a mezőt írjuk át, amit a javaslat TÉNYLEG megnevezett. Egy `{ cim: 'Új' }`
- * változás nem törölheti a szöveget azzal, hogy nem beszélt róla.
+ * változás nem törölheti a szöveget azzal, hogy nem beszélt róla. (A besorolás érvényességét a hívó
+ * már ellenőrizte — `besorolasHibaja`.)
  */
 function modositas(entitas, valtozas) {
   const valtozott = [];
@@ -93,6 +149,15 @@ function modositas(entitas, valtozas) {
   if (typeof valtozas?.cim === 'string') {
     entitas.cim = valtozas.cim;
     valtozott.push('cim');
+  }
+  // ⭐⭐ D133 (2.): a besorolás — csak ami meg van nevezve (`null`: nincs típus; `[]`: nincs kategória)
+  if (valtozas && 'gondolatTipus' in valtozas) {
+    entitas.gondolatTipus = valtozas.gondolatTipus;
+    valtozott.push('gondolatTipus');
+  }
+  if (valtozas && 'kategoriak' in valtozas) {
+    entitas.kategoriak = [...valtozas.kategoriak];
+    valtozott.push('kategoriak');
   }
   // ⚠️⚠️ A SZÖVEG KÉTFÉLE ALAKÚ LEHET, és ez nem rendetlenség, hanem történet: a
   // parancssor egyszerű **szöveget** ad (egy sor), a szerkesztő viszont **blokkok
@@ -389,8 +454,9 @@ async function kulonvalas(entitas, regi, kulonvalok, egyezmeny, allapot) {
     szoveg: regi.szoveg,
     szulo: entitas.szulo,
     ikon: entitas.ikon ?? null,
-    gondolatTipus: entitas.gondolatTipus ?? null,
-    kategoriak: [...(entitas.kategoriak ?? [])],
+    // ⭐⭐ D133 (5.): a besorolás is a vitt változaté (elfogadottnál a régi, elvetettnél a javasolt) — ha az megnevezi
+    gondolatTipus: 'gondolatTipus' in regi ? regi.gondolatTipus : (entitas.gondolatTipus ?? null),
+    kategoriak: [...('kategoriak' in regi ? regi.kategoriak : (entitas.kategoriak ?? []))],
     ...(entitas.koinoVerzio ? { koinoVerzio: entitas.koinoVerzio } : {}),   // ⭐ D119: a koino-verzió gyermeke és kódja
     // ⭐⭐ D129: a kézikönyv-entitásból különvált ág HÉTKÖZNAPI gondolat (nem kézikönyv — a D14 alá esik), de megjegyzi, melyik
     // kézikönyv-névből vált ki: ha a közösség még nem módosította (a cím és a szöveg üres), a lap az eredeti szöveget rajzolja.
@@ -945,11 +1011,20 @@ async function egyReszVegrehajtasa(allapot, egyezmeny, resz, alkalmazottak, kiha
     // tömb vagy egy hivatkozás `===`-vel sosem egyezne.
     const javasoltSzoveg = resz.valtozas && 'szoveg' in resz.valtozas
       && ervenyesSzovegErtek(resz.valtozas.szoveg);
+    // ⭐⭐ D133 (5.): a támogatók ága a JAVASOLT besorolást is viszi — ha az érvényes; ha nem, nincs ág (kimondva)
+    const besorolasHiba = besorolasHibaja(allapot.entitasok, entitas, resz.valtozas);
+    if (besorolasHiba) {
+      kihagyottak.push({ javaslat: egyezmeny.javaslat, erintett: resz.entitas, muvelet: 'Kulonvalas', ok: besorolasHiba });
+      return { rendben: true, csendben: true };
+    }
     const ujValtozat = {
       cim: typeof resz.valtozas?.cim === 'string' ? resz.valtozas.cim : entitas.cim,
-      szoveg: javasoltSzoveg ? resz.valtozas.szoveg : entitas.szoveg
+      szoveg: javasoltSzoveg ? resz.valtozas.szoveg : entitas.szoveg,
+      gondolatTipus: resz.valtozas && 'gondolatTipus' in resz.valtozas ? resz.valtozas.gondolatTipus : (entitas.gondolatTipus ?? null),
+      kategoriak: [...(resz.valtozas && 'kategoriak' in resz.valtozas ? resz.valtozas.kategoriak : (entitas.kategoriak ?? []))]
     };
-    if (ujValtozat.cim === entitas.cim && azonosSzoveg(ujValtozat.szoveg, entitas.szoveg)) {
+    if (ujValtozat.cim === entitas.cim && azonosSzoveg(ujValtozat.szoveg, entitas.szoveg)
+      && ujValtozat.gondolatTipus === (entitas.gondolatTipus ?? null) && azonosKategoriak(ujValtozat.kategoriak, entitas.kategoriak)) {
       return { rendben: true, csendben: true };
     }
 
@@ -969,8 +1044,12 @@ async function egyReszVegrehajtasa(allapot, egyezmeny, resz, alkalmazottak, kiha
   if (muvelet === 'Modositas') {
     // ⭐ A RÉGI ÁLLAPOT A MÓDOSÍTÁS ELŐTT — ezt viszik a különválók. A prototípus is a
     // felülírás ELŐTT menti el (`regiAdatok`); utána már nem lenne visszafejthető.
-    regi = { cim: entitas.cim, szoveg: entitas.szoveg };
-    eredmeny = modositas(entitas, resz.valtozas);
+    // ⭐⭐ D133 (5.): a régi BESOROLÁS is (eddig a különváló ág a végrehajtás UTÁNI típust és kategóriákat kapta volna)
+    regi = { cim: entitas.cim, szoveg: entitas.szoveg, gondolatTipus: entitas.gondolatTipus ?? null,
+      kategoriak: [...(entitas.kategoriak ?? [])] };
+    // ⭐⭐ D133 (4.): a besorolás az ELFOGADÁSKORI fán — ha érvénytelen, az entitás módosítása elmarad (a cím és a szöveg is)
+    const besorolasHiba = besorolasHibaja(allapot.entitasok, entitas, resz.valtozas);
+    eredmeny = besorolasHiba ? { rendben: false, ok: besorolasHiba } : modositas(entitas, resz.valtozas);
 
     // ⭐⭐ ÉS AKI ELLENEZTE, DE KÜLÖN ÁGAT KÉRT, AZ MOST LÉP KI (2026-09-08).
     // ⚠️ Csak SIKERES módosítás után: ha nem változott semmi, nincs miről különválni.

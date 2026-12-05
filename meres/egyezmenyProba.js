@@ -1506,3 +1506,122 @@ proba('⭐⭐ D130 ①: ha mindenki leveszi róla a pontját, az elfogadott ált
   });
 
 export default futtatas;
+
+// ===================================
+// ⭐⭐ D133: A GONDOLAT BESOROLÁSA SZERKESZTÉSI JAVASLATTAL (Csaba, 2026-12-05: „lehessen, módosítani, és csináljuk most”)
+// ===================================
+//
+// A módosítás eddig csak a címet és a szöveget írta át — a lap típus- és kategória-választása némán elveszett. Most a típus
+// (`gondolatTipus` — azonosító vagy `null`) és a kategóriák (`kategoriak` — 0–3 azonosító) is: csak ami meg van nevezve; az
+// ELFOGADÁSKOR dől el, érvényes-e (létező gondolattípus, létező kategóriák, gondolatnál) — ha nem, az entitás módosítása elmarad
+// (a cím is), kimondva. A különváló a régi besorolást viszi; elvetettnél a támogató a javasoltat.
+// Rontás: a végrehajtó nem írja át a besorolást → (A) bukik; a különváló az új besorolást kapja → (A) bukik; az érvénytelen
+// besorolásnál a cím mégis átíródik → (C) bukik; a fajta nincs ellenőrizve → (C) bukik; a kategórián is átír → (D) bukik; az
+// elvetett ága a régit kapja → (E) bukik.
+
+/** Egy gondolat (a típusa T1, a kategóriája K1), mellette K2–K4 kategória és T2 típus; a javaslat a `valtozas`-t javasolja. */
+async function besorolasEset(valtozas, { ellenzoKer = false, tukor = false, erintett = null } = {}) {
+  const gazda = await ujEember();
+  const masodik = await ujEember();
+  const harmadik = await ujEember();
+  const esemenyek = [];
+  const letrehoz = async (adat) => {
+    const e = await gazda.tesz('GondolatLetrehozas', { meret: 10, ...adat }, KEZDET);
+    esemenyek.push(e, await gazda.tesz('TudatpontRendezes', { entitas: e.azonosito, pont: 5 }, KEZDET));
+    return e.azonosito;
+  };
+  const K1 = await letrehoz({ cim: 'Gyümölcs', tipus: 'Kategoria' });
+  const K2 = await letrehoz({ cim: 'Kert', tipus: 'Kategoria' });
+  const K3 = await letrehoz({ cim: 'Konyha', tipus: 'Kategoria' });
+  const K4 = await letrehoz({ cim: 'Piac', tipus: 'Kategoria' });
+  const T1 = await letrehoz({ cim: 'Ismeret', tipus: 'GondolatTipus' });
+  const T2 = await letrehoz({ cim: 'Kérdés', tipus: 'GondolatTipus' });
+  const masik = await letrehoz({ cim: 'Egy másik gondolat' });
+  const ids = { K1, K2, K3, K4, T1, T2, masik };
+  const g = await gazda.tesz('GondolatLetrehozas',
+    { cim: 'EREDETI', szoveg: 'régi szöveg', meret: 100, gondolatTipus: T1, kategoriak: [K1] }, KEZDET);
+  esemenyek.push(g);
+  const cel = erintett ? ids[erintett] : g.azonosito;
+  for (const [ki, pont] of [[gazda, 60], [masodik, 20], [harmadik, 10]]) {
+    esemenyek.push(await ki.tesz('TudatpontRendezes', { entitas: cel, pont }, KEZDET));
+  }
+  esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: cel, ertekek: KUSZOBOK }, KEZDET));
+  const v = typeof valtozas === 'function' ? valtozas(ids) : valtozas;
+  // ⭐ tükör: a harmadik javasol és támogat (külön ágat kér), a két nagy ellenzi; különben a két nagy támogat, a harmadik ellenez
+  const javaslo = tukor ? harmadik : gazda;
+  const javaslat = await javaslo.tesz('Javaslat', { fajta: 'szerkesztesi',
+    erintettek: [{ entitas: cel, muvelet: 'Modositas', valtozas: v }] }, KEZDET + 1000);
+  esemenyek.push(javaslat);
+  if (tukor) {
+    esemenyek.push(...await harmadik.szavaz(javaslat, { szavazat: 'Tamogat', kulonvalasIgeny: true }, KEZDET + 2000));
+    esemenyek.push(...await gazda.szavaz(javaslat, { szavazat: 'Ellenez' }, KEZDET + 2000));
+    esemenyek.push(...await masodik.szavaz(javaslat, { szavazat: 'Ellenez' }, KEZDET + 2000));
+  } else {
+    esemenyek.push(...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
+    esemenyek.push(...await masodik.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
+    esemenyek.push(...await harmadik.szavaz(javaslat, { szavazat: 'Ellenez', kulonvalasIgeny: ellenzoKer }, KEZDET + 2000));
+  }
+  const k = await kep(esemenyek);
+  return { k, ids, g: g.azonosito, cel, javaslat: javaslat.azonosito, foag: k.allapot.entitasok.get(cel) };
+}
+
+proba('⭐⭐ D133 (A): az elfogadott szerkesztési javaslat a TÍPUST és a KATEGÓRIÁKAT is átírja (a címmel együtt) — a különváló a RÉGI címet, szöveget ÉS besorolást viszi; a „Lecserélt” a régi besorolást is őrzi',
+  async () => {
+    const { k, ids, foag } = await besorolasEset((i) => ({ cim: 'ÚJ', gondolatTipus: i.T2, kategoriak: [i.K2, i.K3] }), { ellenzoKer: true });
+    const ujAg = k.allapot.entitasok.get(k.kulonvalasok[0]?.kulonvaltAg);
+    const a = k.alkalmazottak.find((x) => x.muvelet === 'Modositas');
+    const ok = foag.cim === 'ÚJ' && foag.gondolatTipus === ids.T2 && foag.kategoriak.join() === [ids.K2, ids.K3].join()
+      && ujAg?.cim === 'EREDETI' && ujAg.gondolatTipus === ids.T1 && ujAg.kategoriak.join() === ids.K1
+      && a?.mezok?.join() === 'cim,gondolatTipus,kategoriak' && a.regi?.gondolatTipus === ids.T1 && a.regi?.kategoriak?.join() === ids.K1;
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ foag: [foag.cim, foag.gondolatTipus, foag.kategoriak], ujAg: [ujAg?.cim, ujAg?.gondolatTipus, ujAg?.kategoriak], a }) + ')\n');
+    return ok;
+  });
+
+proba('⭐ D133 (B): csak a besorolás (cím nélkül) — a típus kivehető (`null`), a kategóriák is (`[]`); a cím és a szöveg marad',
+  async () => {
+    const { foag, k } = await besorolasEset({ gondolatTipus: null, kategoriak: [] });
+    const ok = foag.gondolatTipus === null && foag.kategoriak.length === 0 && foag.cim === 'EREDETI' && foag.szoveg === 'régi szöveg'
+      && k.kihagyottak.length === 0;
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ foag: [foag.cim, foag.gondolatTipus, foag.kategoriak], kihagyottak: k.kihagyottak }) + ')\n');
+    return ok;
+  });
+
+proba('⛔ D133 (C): érvénytelen besorolás az ELFOGADÁSKOR — nem létező vagy nem kategória, nem gondolattípus, négy kategória, ismétlés: az entitás módosítása ELMARAD (a cím is), és a kihagyottak kimondja, miért',
+  async () => {
+    const esetek = [
+      [(i) => ({ cim: 'ÚJ', kategoriak: [i.masik] }), /nem kategória/],
+      [(i) => ({ cim: 'ÚJ', kategoriak: ['N'.repeat(43)] }), /nem létezik/],
+      [(i) => ({ cim: 'ÚJ', gondolatTipus: i.K2 }), /nem gondolattípus/],
+      [(i) => ({ cim: 'ÚJ', kategoriak: [i.K1, i.K2, i.K3, i.K4] }), /legfeljebb 3/],
+      [(i) => ({ cim: 'ÚJ', kategoriak: [i.K2, i.K2] }), /kétszer/]
+    ];
+    const rossz = [];
+    for (const [v, minta] of esetek) {
+      const { foag, ids, k } = await besorolasEset(v);
+      const ki = k.kihagyottak.find((x) => x.muvelet === 'Modositas');
+      if (!(foag.cim === 'EREDETI' && foag.gondolatTipus === ids.T1 && foag.kategoriak.join() === ids.K1 && minta.test(ki?.ok ?? ''))) {
+        rossz.push({ minta: String(minta), cim: foag.cim, ok: ki?.ok ?? null });
+      }
+    }
+    if (rossz.length) process.stderr.write('    (' + JSON.stringify(rossz) + ')\n');
+    return rossz.length === 0;
+  });
+
+proba('⛔ D133 (D): csak GONDOLATNÁL — egy kategória „besorolása” nem változik (a módosítás elmarad, kimondva)',
+  async () => {
+    const { foag, ids, k } = await besorolasEset((i) => ({ cim: 'Gyümölcsök', gondolatTipus: i.T2 }), { erintett: 'K1' });
+    const ki = k.kihagyottak.find((x) => x.muvelet === 'Modositas');
+    const ok = foag.cim === 'Gyümölcs' && (foag.gondolatTipus ?? null) === null && /csak gondolatnál/.test(ki?.ok ?? '');
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ cim: foag.cim, t: foag.gondolatTipus, ki, T2: ids.T2.slice(0, 6) }) + ')\n');
+    return ok;
+  });
+
+proba('⭐⭐ D133 (E): ELVETETT szerkesztési javaslat — a főág besorolása nem változik, a támogató külön ága a JAVASOLT besorolást viszi',
+  async () => {
+    const { foag, ids, k, javaslat } = await besorolasEset((i) => ({ kategoriak: [i.K2], gondolatTipus: i.T2 }), { tukor: true });
+    const ujAg = k.allapot.entitasok.get(k.kulonvalasok[0]?.kulonvaltAg);
+    const ok = k.javaslatok.get(javaslat).statusz === 'elvetve' && foag.kategoriak.join() === ids.K1 && foag.gondolatTipus === ids.T1
+      && ujAg?.kategoriak?.join() === ids.K2 && ujAg.gondolatTipus === ids.T2 && ujAg.cim === 'EREDETI';
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ statusz: k.javaslatok.get(javaslat).statusz, foag: [foag.gondolatTipus, foag.kategoriak], ujAg: [ujAg?.cim, ujAg?.gondolatTipus, ujAg?.kategoriak] }) + ')\n');
+    return ok;
+  });

@@ -7,6 +7,7 @@ import ReszletekModal from '../modals/ReszletekModal.js';
 import GondolatModal from '../modals/GondolatModal.js';
 import ErtesitesiBeallitasModal from '../modals/ErtesitesiBeallitasModal.js';
 import { javaslatMegnevezes } from '../../utils/javaslatMegnevezes.js';
+import { besorolasSorElem } from '../../kartyaBesorolas.js';   // ⭐⭐ D133: a besorolás a „Módosított gondolat” fülön
 import { masodpercFelirat } from '../../utils/idoFormazo.js';
 
 // =============================================
@@ -191,6 +192,8 @@ class JavaslatKartya extends Kartya {
         cimElem.textContent = modositottGondolat.cim;
         modElem.appendChild(cimElem);
       }
+      // ⭐⭐ D133: ha a szerkesztési javaslat a típust vagy a kategóriákat is változtatja — a javasolt besorolás
+      if (modositottGondolat.besorolas) modElem.appendChild(besorolasSorElem(modositottGondolat.besorolas));
 
       const szovegKontener = document.createElement('div');
       modElem.appendChild(szovegKontener);

@@ -8,6 +8,7 @@ import ReszletekModal from '../modals/ReszletekModal.js';
 import GondolatModal from '../modals/GondolatModal.js';
 import ErtesitesiBeallitasModal from '../modals/ErtesitesiBeallitasModal.js';
 import { javaslatMegnevezes } from '../../utils/javaslatMegnevezes.js';
+import { besorolasSorElem } from '../../kartyaBesorolas.js';   // ⭐⭐ D133: a régi besorolás a „Lecserélt gondolat” fülön
 
 // =============================================
 // ÚJ - SzovegMezoMegjelenito + KartyaFulsav (külső fül-réteg) importja
@@ -147,6 +148,8 @@ class EgyezmenyKartya extends Kartya {
         cimElem.textContent = lecsereltGondolat.cim;
         lecsereltElem.appendChild(cimElem);
       }
+      // ⭐⭐ D133: ha a végrehajtás a típust vagy a kategóriákat is átírta — a régi besorolás
+      if (lecsereltGondolat.besorolas) lecsereltElem.appendChild(besorolasSorElem(lecsereltGondolat.besorolas));
 
       const szovegKontener = document.createElement('div');
       lecsereltElem.appendChild(szovegKontener);

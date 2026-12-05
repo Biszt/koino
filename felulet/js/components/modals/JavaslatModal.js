@@ -105,9 +105,18 @@ class JavaslatModal {
     // mert a statikus HTML-ben van (nem JS építi fel)
     this._indoklasSzerkesztoLetrehozasa();
 
-    // ⭐ A koinoban NINCS egyezmény-tárhely (D17 — lásd a fájl tetején), és a módosítás a gondolattípust és a
-    // kategóriákat NEM változtatja (a végrehajtás csak a címet és a szöveget ismeri — külön döntés, a nagy
-    // ⓘ-bővítés C2, 2026-12-04): ezért a tárhely-mező nem épül, és a módosítás lenyílói sem töltődnek be.
+    // ⭐ A koinoban NINCS egyezmény-tárhely (D17 — lásd a fájl tetején): a tárhely-mező nem épül.
+
+    // =============================================
+    // ÚJ - MÓDOSÍTÁS választó-listák előtöltése (csak Gondolatnál)
+    // =============================================
+    // A módosítási forma a 2. lépésben épül fel; a gondolattípus- és
+    // kategória-legördülőhöz szükséges listákat itt, előre lekérjük, hogy
+    // a forma felépülésekor már rendelkezésre álljanak.
+    // ⭐⭐ D133 (2026-12-05): a koinoban is (a C2 ezt is kivette — a próba első futása ezen akadt el: a típus-választó üres volt).
+    if ((this.entitasAdatok?.entitasTipus ?? 'Gondolat') === 'Gondolat') {
+      await this._modositasLenyilokBetoltese();
+    }
 
     console.log('JavaslatModal.init - VÉGE');
   }
@@ -489,11 +498,17 @@ class JavaslatModal {
     // (a DOM-ba kerülés után azonnal, szinkron módon)
     this._modositasSzovegSzerkesztoLetrehozasa(szovegSzerkesztoKontener);
 
-    // ⛔ A GONDOLATTÍPUS ÉS A KATEGÓRIÁK MEZŐJE A KOINOBAN NEM ÉPÜL (a nagy ⓘ-bővítés C2, 2026-12-04): a lap
-    // kitöltette, de a végrehajtás (`szerkesztesiVegrehajtas.js` `modositas`) csak a címet és a szöveget ismeri — a
-    // választás NÉMÁN elveszett. Hogy szerkesztési javaslattal változtathatók legyenek, az az állapot-számítást
-    // érinti: külön döntés. ⚠️ Addig az alábbi metódusok (`_modositasTipusMezoEpitese`, `_modositasKategoria…`)
-    // nem futnak — a döntés után innen kell újra bekötni őket (és a fordítót, `koino.js` `/api/javaslat`).
+    // =============================================
+    // ÚJ - Gondolattípus + kategória mezők (CSAK Gondolatnál)
+    // =============================================
+    // Kategória és gondolattípus csak a Gondolat entitásra értelmezett
+    // (a Kategória és a Gondolattípus entitásoknak nincs ilyen mezőjük).
+    // ⭐⭐ D133 (Csaba, 2026-12-05): a koinoban is — a végrehajtás most érti (`szerkesztesiVegrehajtas.js` `modositas`). A C2-ben
+    // (2026-12-04) a mező nem épült, mert a választás némán elveszett; ezek a prototípus sorai, változatlanul.
+    if (gondolatE) {
+      this._modositasTipusMezoEpitese(kontener, adatok);
+      this._modositasKategoriaMezoEpitese(kontener, adatok);
+    }
 
     console.log('JavaslatModal._modositasFormaEpitese - VÉGE');
   }
@@ -1469,7 +1484,23 @@ class JavaslatModal {
       }
     }
 
-    // ⛔ A gondolattípus és a kategóriák nem mennek (a koinoban a módosítás nem ismeri őket — lásd a formánál).
+    // =============================================
+    // ÚJ - Gondolattípus + kategóriák (CSAK Gondolatnál)
+    // =============================================
+    // Ezeket MINDIG beletesszük (a mezők előre ki vannak töltve a jelenlegi
+    // értékekkel), így a javaslat a típus és a kategóriák KÍVÁNT végállapotát
+    // rögzíti — és a törlésük is kifejezhető (üres típus / üres kategória-lista).
+    // ⭐⭐ D133: a koinoban a program csak a mostanitól ELTÉRŐT veszi fel a szerkesztési javaslatba (`koino.js` `/api/javaslat`).
+    if (gondolatE) {
+      const tipusSelect = kontener?.querySelector('#javaslat-modositas-tipus');
+      if (tipusSelect) {
+        // Üres opció → null (nincs típus); egyébként a kiválasztott ID
+        modositasAdatok.gondolatTipusId = tipusSelect.value || null;
+      }
+
+      // A chipekből felépített kiválasztott kategória-ID lista (0–3 elem)
+      modositasAdatok.kategoriaIds = [...this.kivalasztottKategoriaIds];
+    }
 
     console.log('JavaslatModal._modositasAdatokOsszegyujtese - VÉGE', { modositasAdatok });
     return modositasAdatok;

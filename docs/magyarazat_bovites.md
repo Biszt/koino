@@ -247,3 +247,6 @@ koino a bővítés UTÁN indul).
   helyreállítás — 12. pontjánál leírva). Mérve: a régi úton egy idegen későbbi javaslatának nevezője 2 lett (a passzív azonosság is
   benne), most 1. Az ⓘ-szövegeken nem kell változtatni (a „Részvételi beállítások” passzív szerepe most erre az útra is igaz). Nyitva
   marad: (a) a típus és a kategória változtatása (külön döntés — a mag része), (c) az oldalakra bontott szöveg (mérni).
+- **2026-12-05** — a C2-ben nyitva hagyott **(a) megépítve: D133** (a gondolat besorolása szerkesztési javaslattal — Csaba: „lehessen,
+  módosítani, és csináljuk most”). A módosítás típus- és kategória-mezője újra épül (ⓘ-vel: `kezikonyv/ablak/javaslat/modositas/tipus`,
+  `…/kategoriak`); a kézikönyv 278 bejegyzés. Nyitva marad: (c) az oldalakra bontott szöveg (mérni).

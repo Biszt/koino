@@ -894,7 +894,7 @@ export async function entitasSzovege(tar, koino, azonosito, beallitas = {}) {
   const f = await szovegFeloldasa(entitas.szoveg ?? null, beallitas.darabOlvas);
   const dontes = entitasDontese(entitas, kep.javaslatok);
   const modositott = await modositottValtozat(entitas, dontes, kep.entitasok, beallitas.darabOlvas);
-  const lecserelt = await lecsereltValtozat(entitas, dontes, kep.szerkesztesiAlkalmazasok, beallitas.darabOlvas);
+  const lecserelt = await lecsereltValtozat(entitas, dontes, kep.szerkesztesiAlkalmazasok, beallitas.darabOlvas, kep.entitasok);
   const eredmeny = {
     azonosito: entitas.azonosito,
     tipus: kartyaTipusa(entitas, dontes),
@@ -929,7 +929,21 @@ async function modositottValtozat(entitas, dontes, entitasok, darabOlvas) {
   const most = entitasok.get(resz ? resz.entitas : dontes.erintett) ?? null;
   const szoveg = 'szoveg' in v ? { szoveg: v.szoveg, hianyzik: !!v.szovegHianyzik }
     : await szovegFeloldasa(most?.szoveg ?? null, darabOlvas);
-  return { cim: v.cim ?? most?.cim ?? null, szoveg: szoveg.szoveg ?? null, ...(szoveg.hianyzik ? { szovegHianyzik: true } : {}) };
+  // ⭐⭐ D133 (6.): ha a szerkesztési javaslat a besorolást is változtatja, a fül a javasolt (teljes) besorolást is mutatja
+  const besorolasValtozik = 'gondolatTipus' in v || 'kategoriak' in v;
+  return { cim: v.cim ?? most?.cim ?? null, szoveg: szoveg.szoveg ?? null, ...(szoveg.hianyzik ? { szovegHianyzik: true } : {}),
+    ...(besorolasValtozik ? { besorolas: besorolasNevekkel(entitasok,
+      'gondolatTipus' in v ? v.gondolatTipus : (most?.gondolatTipus ?? null),
+      'kategoriak' in v ? v.kategoriak : (most?.kategoriak ?? [])) } : {}) };
+}
+
+/**
+ * ⭐⭐ D133 (6.): a besorolás a fülnek — a típus és a kategóriák nevei (amit már nem ismerünk, annak a rövid azonosítója).
+ * @returns {{tipus: string|null, kategoriak: Array<string>}}
+ */
+function besorolasNevekkel(entitasok, tipus, kategoriak) {
+  const neve = (az) => (entitasok?.get(az)?.cim ?? String(az).slice(0, 8) + '…');
+  return { tipus: typeof tipus === 'string' ? neve(tipus) : null, kategoriak: (Array.isArray(kategoriak) ? kategoriak : []).map(neve) };
 }
 
 /**
@@ -942,7 +956,7 @@ async function modositottValtozat(entitas, dontes, entitasok, darabOlvas) {
  * @param {Function} [darabOlvas]
  * @returns {Promise<{cim: string|null, szoveg: Array|string|null}|null>}
  */
-async function lecsereltValtozat(entitas, dontes, alkalmazasok, darabOlvas) {
+async function lecsereltValtozat(entitas, dontes, alkalmazasok, darabOlvas, entitasok = null) {
   if (entitas.tipus !== 'Javaslat' || dontes?.fajta !== 'szerkesztesi' || dontes.statusz !== 'elfogadva') return null;
   const resz = entitas.toredek ? (dontes.reszek?.[entitas.toredek.sorszam - 1] ?? null) : null;
   const erintett = resz ? resz.entitas : dontes.erintett;
@@ -951,7 +965,10 @@ async function lecsereltValtozat(entitas, dontes, alkalmazasok, darabOlvas) {
     .find((x) => x.javaslat === javaslat && x.erintett === erintett && x.muvelet === 'Modositas' && x.regi);
   if (!a) return null;
   const f = await szovegFeloldasa(a.regi.szoveg ?? null, darabOlvas);
-  return { cim: a.regi.cim ?? null, szoveg: f.szoveg ?? null, ...(f.hianyzik ? { szovegHianyzik: true } : {}) };
+  // ⭐⭐ D133 (6.): ha a végrehajtás a besorolást is átírta, a fül a régit is mutatja (a végrehajtás `regi`-je hordozza)
+  const besorolasValtozott = (a.mezok ?? []).some((m) => m === 'gondolatTipus' || m === 'kategoriak');
+  return { cim: a.regi.cim ?? null, szoveg: f.szoveg ?? null, ...(f.hianyzik ? { szovegHianyzik: true } : {}),
+    ...(besorolasValtozott ? { besorolas: besorolasNevekkel(entitasok, a.regi.gondolatTipus ?? null, a.regi.kategoriak ?? []) } : {}) };
 }
 
 /**

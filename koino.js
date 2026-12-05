@@ -20,6 +20,7 @@
 //   node koino.js gondolat "Cím" "szöveg"  — új gondolat (+100 tudatpont)
 //   node koino.js pont <azonosító> <pont> [passziv]
 //   node koino.js javaslat <azonosító> "Új cím" ["indoklás"]
+//   node koino.js besorol <gondolat> [tipus=<azonosító|nincs>] [kategoriak=<a,b,c|nincs>] ["indoklás"]   (D133)
 //   node koino.js torol <azonosító> ["indoklás"]
 //   node koino.js athelyez <mit> <hova|gyoker> ["indoklás"]
 //   node koino.js egyesit <az1>,<az2>[,...] "Egyesített cím" ["indoklás"]
@@ -205,7 +206,7 @@ import { koinoKepe } from './js/allapot/ketReteg.js';
 import { szetosztottPontok, elakadtPontok } from './js/allapot/allapotSzamitas.js';
 import { ALLASPONT_MUVELET } from './js/allapot/szabalyok.js';
 import { sajatSzavazat } from './js/allapot/javaslatSzamitas.js';
-import { egyesitesHelyenekHibaja } from './js/allapot/szerkesztesiVegrehajtas.js';   // ⭐ a nagy ⓘ-bővítés C2: az egyesítés helye
+import { egyesitesHelyenekHibaja, besorolasHibaja, besorolastValtoztat } from './js/allapot/szerkesztesiVegrehajtas.js';   // ⭐ a nagy ⓘ-bővítés C2: az egyesítés helye; ⭐⭐ D133: a besorolás
 import { felszabaditas, buliVolt, MEGULEPEDES_BULIK } from './js/allapot/felszabaditas.js';
 // ⭐ B/1–B/2: a vállalás és az átmeneti tár (D75, D86, D90).
 import { vallalasSzamitasa } from './js/allapot/vallalas.js';
@@ -11642,6 +11643,7 @@ try {
     case 'javaslat':
     case 'torol':
     case 'egyesit':
+    case 'besorol':
     case 'athelyez': {
       const { allapot } = await kepetKeszit();
 
@@ -11687,6 +11689,27 @@ try {
         muvelet = 'Torles';
         valtozas = null;
         indoklas = ervek[1] ?? null;
+      } else if (parancs === 'besorol') {
+        // ⭐⭐ D133 (7.): a gondolat besorolása — `tipus=<azonosító|nincs>`, `kategoriak=<a,b,c|nincs>` (rövid azonosító is jó);
+        // a többi érv az indoklás. Csak ami meg van nevezve; az érvényességet a beküldés előtt nézzük (mint a lapon).
+        muvelet = 'Modositas';
+        valtozas = {};
+        const tobbi = [];
+        for (const x of ervek.slice(1)) {
+          if (x.startsWith('tipus=')) {
+            const t = x.slice(6);
+            valtozas.gondolatTipus = t === 'nincs' || t === '' ? null : feloldas(t, allapot.entitasok.keys());
+          } else if (x.startsWith('kategoriak=')) {
+            const k = x.slice(11);
+            valtozas.kategoriak = k === 'nincs' || k === '' ? [] : k.split(',').map((y) => feloldas(y.trim(), allapot.entitasok.keys()));
+          } else tobbi.push(x);
+        }
+        if (!besorolastValtoztat(valtozas)) {
+          throw new Error('Mit változtassak? node koino.js besorol <gondolat> [tipus=<azonosító|nincs>] [kategoriak=<a,b,c|nincs>] ["indoklás"]');
+        }
+        const hiba = besorolasHibaja(allapot.entitasok, allapot.entitasok.get(erintett) ?? null, valtozas);
+        if (hiba) throw new Error('A besorolás nem javasolható: ' + hiba);
+        indoklas = tobbi.join(' ') || null;
       } else {
         // ⭐ A „gyoker" szó a gyökérre helyezést jelenti — a `null` szülőt a parancssorban
         // nem lehet leírni, és az üres érv félreérthető lenne.
@@ -14553,9 +14576,23 @@ try {
                 // felmérése találta, 2026-12-04). A koinoban minden típusnál a `szoveg` a mező.
                 const ujSzoveg = Array.isArray(m.szoveg) ? m.szoveg : m.szovegMezo;
                 if (Array.isArray(ujSzoveg)) valtozas.szoveg = ujSzoveg.length ? ujSzoveg : null;
-                // ⚠️ A `gondolatTipusId` és a `kategoriaIds` NEM ide tartozik: a végrehajtás (`modositas`) csak a címet és a
-                // szöveget ismeri — a típus és a kategóriák szerkesztési javaslattal ma nem változtathatók (ez az
-                // állapot-számítást érintené, külön döntés). A lap ezért nem is kínálja őket (`JavaslatModal.js`).
+                // ⭐⭐ D133 (2.): a típus és a kategóriák. A lap (a prototípus kódja) MINDIG küldi őket, a mostanival kitöltve — a
+                // szerkesztési javaslatba csak az kerül, ami a gondolat mostani besorolásától ELTÉR (egy puszta címjavítás így nem
+                // hordoz besorolást). A kategóriáknál a halmaz számít (a sorrend nem). Az érvényességet lent, a beküldéskor nézzük.
+                if ('gondolatTipusId' in m || 'kategoriaIds' in m) {
+                  const { allapot: most } = await kepetKeszit(0, tar, KOINO);
+                  const g = most.entitasok.get(r.entitasId);
+                  if ('gondolatTipusId' in m) {
+                    const t = typeof m.gondolatTipusId === 'string' && m.gondolatTipusId ? m.gondolatTipusId : null;
+                    if (t !== (g?.gondolatTipus ?? null)) valtozas.gondolatTipus = t;
+                  }
+                  if ('kategoriaIds' in m) {
+                    const k = m.kategoriaIds;
+                    const regi = new Set(g?.kategoriak ?? []);
+                    const ugyanaz = Array.isArray(k) && k.length === regi.size && k.every((x) => regi.has(x));
+                    if (!ugyanaz) valtozas.kategoriak = k;
+                  }
+                }
                 if (!Object.keys(valtozas).length) {
                   return { allapot: 400, adat: { hiba: 'a módosítás nem nevezett meg mezőt' } };
                 }
@@ -14588,6 +14625,15 @@ try {
               const { allapot } = await kepetKeszit(0, tar, KOINO);
               const hiba = egyesitesHelyenekHibaja(allapot.entitasok, egyesitesHelye, new Set(erintettek.map((r) => r.entitas)));
               if (hiba) return { allapot: 400, adat: { hiba: hiba.replace(/^⛔ /, '') } };
+            }
+            // ⭐⭐ D133 (4.): A BESOROLÁS — már a beküldéskor ugyanaz az ellenőrzés, mint az elfogadáskor (`besorolasHibaja`)
+            if (erintettek.some((r) => r.muvelet === 'Modositas' && besorolastValtoztat(r.valtozas))) {
+              const { allapot } = await kepetKeszit(0, tar, KOINO);
+              for (const r of erintettek) {
+                if (r.muvelet !== 'Modositas') continue;
+                const hiba = besorolasHibaja(allapot.entitasok, allapot.entitasok.get(r.entitas) ?? null, r.valtozas);
+                if (hiba) return { allapot: 400, adat: { hiba } };
+              }
             }
 
             // ⚠️ AZ `egyezmenyTarhelyId`-T SZÁNDÉKOSAN NEM HASZNÁLJUK. A prototípusban külön

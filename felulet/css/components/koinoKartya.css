@@ -292,3 +292,6 @@
 .sikidom-modal__nezet > .koino-megjegyzes {
   top: calc(var(--space-4, 1rem) + 1.75rem);
 }
+
+/* ⭐⭐ D133: a besorolás sora a szerkesztési javaslat „Módosított gondolat” és a szerkesztési egyezmény „Lecserélt gondolat” fülén */
+.kartya-besorolas { margin: 0.25rem 0 0.4rem; font-size: 0.85em; opacity: 0.85; line-height: 1.4; }

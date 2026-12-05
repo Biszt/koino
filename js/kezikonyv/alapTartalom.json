@@ -709,7 +709,7 @@
     {
       "nev": "kezikonyv/ablak/javaslat/modositas",
       "cim": "✍️ Módosítás",
-      "szoveg": "A kártya címének vagy szövegének új változatát javaslod — a szerkesztőben, ugyanúgy, mint egy új gondolatnál. A gondolat típusa és kategóriái szerkesztési javaslattal ma nem változtathatók. Ha elfogadják, a kártya az új változatot mutatja; a régi a szerkesztési egyezmény „Lecserélt gondolat” fülén megmarad.\n\nAki nem ért egyet, és a szavazásánál külön ágat kér, annak a régi változat új ágként megmarad, a pontjaival (lásd a különválást a kártya szavazás-füleinél)."
+      "szoveg": "A kártya címének vagy szövegének új változatát javaslod — a szerkesztőben, ugyanúgy, mint egy új gondolatnál —, gondolatnál a típusát és a kategóriáit is (a mezők a mostanival indulnak; csak az kerül a szerkesztési javaslatba, ami eltér). Ha elfogadják, a kártya az új változatot mutatja; a régi (ha a besorolás is változott, a régi típussal és kategóriákkal együtt) a szerkesztési egyezmény „Lecserélt gondolat” fülén megmarad.\n\nAki nem ért egyet, és a szavazásánál külön ágat kér, annak a régi változat (a régi besorolással) új ágként megmarad, a pontjaival (lásd a különválást a kártya szavazás-füleinél)."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/modositas/cim",
@@ -720,6 +720,16 @@
       "nev": "kezikonyv/ablak/javaslat/modositas/szoveg",
       "cim": "Új szöveg",
       "szoveg": "A kártya szövegének (kategóriánál és gondolattípusnál: a leírásának) új változata, a szöveg-szerkesztőben. A mostanival indul — azt írod át. Ha elfogadják, ez lesz a kártya szövege; a régi a szerkesztési egyezmény „Lecserélt gondolat” fülén megmarad."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/modositas/tipus",
+      "cim": "Gondolat típusa",
+      "szoveg": "Csak gondolatnál. A mostani típusával indul; ha másikat választasz (vagy a „– Nincs típus –”-t), a szerkesztési javaslat a gondolat típusát is módosítja — ha ugyanazt hagyod, a típus nem kerül bele.\n\nAz elfogadáskor a választott típusnak még léteznie kell: ha közben elfelejtették, a módosítás egésze elmarad (a cím és a szöveg is — a szavazók egy egészre mondtak igent), és a szerkesztési egyezmény kimondja, miért."
+    },
+    {
+      "nev": "kezikonyv/ablak/javaslat/modositas/kategoriak",
+      "cim": "Kategóriák",
+      "szoveg": "Csak gondolatnál, legfeljebb 3. A mostaniakkal indul: a listából adsz hozzá, a × leveszi. Ha a kategóriák halmaza eltér a mostanitól, a szerkesztési javaslat a kategóriákat is módosítja (a sorrend nem számít; ha mindet leveszed, a gondolatnak nem lesz kategóriája) — ha ugyanaz marad, nem kerül bele.\n\nAz elfogadáskor mindegyik kategóriának még léteznie kell — különben a módosítás egésze elmarad, és a szerkesztési egyezmény kimondja, miért."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/athelyezes",
@@ -1099,7 +1109,7 @@
     {
       "nev": "kezikonyv/kartya/fulek",
       "cim": "A kártya fülei",
-      "szoveg": "Ha egy kártyának több része van, a szövege fölött fülek állnak; egy fülre koppintva az a rész látszik. Ha csak egy része van, nincs fülsáv.\n\nGondolatnál: „Gondolat” — maga a szöveg; „Másik ág” — ha a gondolat egy döntésnél kettévált, itt látod, mikor és hogyan, és a másik ágra koppintva a pakli oda ugrik (több különválásnál a fülek számozottak).\nSzerkesztési és általános javaslatnál: „Indoklás” — miért javasolja a szerzője; „Módosított gondolat” — módosításnál az új változat; „Szavazás” — itt szavazol.\nSzerkesztési egyezménynél: „Lecserélt gondolat” — a módosítás előtti változat; „Indoklás”."
+      "szoveg": "Ha egy kártyának több része van, a szövege fölött fülek állnak; egy fülre koppintva az a rész látszik. Ha csak egy része van, nincs fülsáv.\n\nGondolatnál: „Gondolat” — maga a szöveg; „Másik ág” — ha a gondolat egy döntésnél kettévált, itt látod, mikor és hogyan, és a másik ágra koppintva a pakli oda ugrik (több különválásnál a fülek számozottak).\nSzerkesztési és általános javaslatnál: „Indoklás” — miért javasolja a szerzője; „Módosított gondolat” — módosításnál az új változat (ha a típus vagy a kategóriák is változnak, a javasolt besorolással); „Szavazás” — itt szavazol.\nSzerkesztési egyezménynél: „Lecserélt gondolat” — a módosítás előtti változat (ha a besorolás is változott, a régi típussal és kategóriákkal); „Indoklás”."
     },
     {
       "nev": "kezikonyv/kartya/szavazas",

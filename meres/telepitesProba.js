@@ -1143,7 +1143,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
 // C: a létrehozás és a döntés ablakai a valódi lapon. C1 — az új gondolat, kategória és gondolattípus (a mezők, az ikon, a
 // létrehozás), és a négy küszöb-mező (a közös „küszöbértékek” gyermekei — mindhárom ablakban ugyanaz). Rontás: (a) egy mező
 // dobozának stílusa elhagyva → az ⓘ a mező alá csúszik → bukik; (b) a küszöb-mező helye elírva → bukik.
-proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus, a döntés ablakaiban (érték javaslat, tudatpont, részvétel, részletes adatok), és a szerkesztési javaslat ablakában (típusonként; a tárhely és a módosítás típus- és kategória-mezője nélkül) minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus, a döntés ablakaiban (érték javaslat, tudatpont, részvétel, részletes adatok), és a szerkesztési javaslat ablakában (típusonként; a tárhely nélkül — ⭐⭐ D133: a módosítás típus- és kategória-mezőjével) minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
@@ -1277,10 +1277,10 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
       };
       const KM = '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke';
       await tipusra('Modositas', "!!document.querySelector('#javaslat-modositas-cim')");
+      // ⭐⭐ D133 (2026-12-05): a típus és a kategóriák mezője a koinoban is épül (a C2-ben nem épült) — a saját ⓘ-jükkel
       await nezd([['label[for="javaslat-modositas-cim"]', JA + 'modositas/cim'],
-        ['.javaslat-modal__mezo-csoport:has(> #javaslat-modositas-szoveg-kontener) > .javaslat-modal__cimke', JA + 'modositas/szoveg']]);
-      if (await lap.ertekel("[...document.querySelectorAll('#javaslat-forma-kontener label')].some((l) => /típusa|Kategóri/.test(l.textContent))"))
-        hibak.push('a módosításnál ott a típus vagy a kategóriák mezője');
+        ['.javaslat-modal__mezo-csoport:has(> #javaslat-modositas-szoveg-kontener) > .javaslat-modal__cimke', JA + 'modositas/szoveg'],
+        ['label[for="javaslat-modositas-tipus"]', JA + 'modositas/tipus'], ['label[for="javaslat-modositas-kategoria"]', JA + 'modositas/kategoriak']]);
       await tipusra('Athelyezes', "!!document.querySelector('#javaslat-forma-kontener .entitas-kereso-mezo')");
       await nezd([[KM, JA + 'athelyezes/szulo']]);
       await tipusra('Egyesites', "!!document.querySelector('#javaslat-egyesites-uj-nev')");
@@ -1499,6 +1499,148 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
 // kártyán épp a futó program van; a létrehozó már tagja a gyermeknek; a kód megvan; 100-nál kevesebb tudatpont), a próba a program
 // VALÓDI válaszát módosítja a lapon (`fetch`) — a rajzolás és az ⓘ-k a lapé. És a lefedettség: minden ablakban minden választás
 // mellett ⓘ (a kivételekkel).
+// ===== ⭐⭐ D133 (Csaba, 2026-12-05: „lehessen, módosítani, és csináljuk most”): A BESOROLÁS A VALÓDI LAPON =====
+//
+// A szerkesztési javaslat ablaka (az örökölt `JavaslatModal`) a mostani típust és kategóriákat a KÁRTYA adatából tölti elő, és MINDIG
+// küldi őket. ⛔ A próba lelete: a kártya a besorolást `{ azonosito, nev, ikon }` alakban adta, az ablak `id`-t keresett — az előtöltés
+// üres maradt, és egy puszta címjavítás KIVETTE volna a gondolat típusát és kategóriáit (`kartyaAdat.js` most `id`-t is ad). A próba: a
+// valódi kártyáról nyitott ablak előtöltése; a puszta címjavítás után a besorolás marad; a besorolás módosítása az ablakon át
+// (a választó és a kategória-lista); a folyamatban lévő szerkesztési javaslat „Módosított gondolat” füle a javasolt, a szerkesztési
+// egyezmény „Lecserélt gondolat” füle a régi besorolást mutatja.
+// Rontás: (a) az `id` nélkül → bukik (a címjavítás kiveszi a besorolást); (b) a kártya nem írja ki a besorolást → bukik.
+proba('⭐⭐ D133 a valódi lapon: a szerkesztési javaslat ablaka a kártyáról a MOSTANI típussal és kategóriákkal indul — a puszta címjavítás nem veszi ki őket; az ablakon át a besorolás módosul; a „Módosított gondolat” a javasolt, a „Lecserélt gondolat” a régi besorolást mutatja',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-besorolas-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Besorolás-próba']);
+    for (const k of ['Gyümölcs', 'Kert']) await parancs(GYOKER, adat, ['kategoria', k]);
+    for (const t of ['Ismeret', 'Kérdés']) await parancs(GYOKER, adat, ['gondolattipus', t]);
+    const PORT = 8055;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const hibak = [];
+      const fedetlenGyujto = new Set();
+      const api = "const { apiGet, apiPost } = await import('./js/utils/apiHelper.js');";
+      const zar = () => lap.ertekel("import('./js/components/modals/Modal.js').then(async ({ default: Modal }) => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " for (let i = 0; i < 6 && Modal.vanNyitottModal(); i++) { Modal.legfelsoModalBezarasa(); await varj(300); } return 'ok'; })");
+      // az azonosítók, és a két gondolat (az ALMA azonnal dönt, a KÖRTE az alap-küszöbökkel — a szerkesztési javaslata folyamatban marad)
+      const az = await lap.ertekel("(async () => { " + api
+        + " const k = (await apiGet('kategoria'))?.kategoriak ?? []; const t = (await apiGet('gondolatTipus'))?.gondolatTipusok ?? [];"
+        + " const id = (l, n) => l.find((x) => x.nev === n)?._id ?? null;"
+        + " const r = { K1: id(k, 'Gyümölcs'), K2: id(k, 'Kert'), T1: id(t, 'Ismeret'), T2: id(t, 'Kérdés') };"
+        + " const gyors = { javaslatElfogadasiKuszob: 51, reszveteliAranyKuszob: 0, minimumDontesiIdo: 0, maximumDontesiIdo: 0 };"
+        + " r.alma = (await apiPost('gondolat', { cim: 'ALMA', kezdoTudatpont: 10, gondolatTipusId: r.T1, kategoriaIds: [r.K1], ...gyors }))?.data?._id ?? null;"
+        + " r.korte = (await apiPost('gondolat', { cim: 'KÖRTE', kezdoTudatpont: 10, gondolatTipusId: r.T1, kategoriaIds: [r.K1] }))?.data?._id ?? null;"
+        + " return r; })()");
+      if (Object.values(az).some((x) => !x)) throw new Error('az előkészítés: ' + JSON.stringify(az));
+      const besorolasa = (azonosito) => lap.ertekel("(async () => { " + api
+        + " const k = ((await apiGet('pakli?darab=50&rendezes=ido&irany=csokkeno'))?.kartyak ?? []).find((x) => x.azonosito === " + JSON.stringify(azonosito) + ");"
+        + " const a = (b) => b?.azonosito ?? null; return { cim: k?.cim ?? null, t: a(k?.gondolatTipus), k: (k?.kategoriak ?? []).map(a).sort().join() }; })()");
+      // a valódi kártyáról nyitott szerkesztési javaslat ablaka (a pakli a kártyára ugrik; a példány adata az ablaké)
+      const ablakKartyarol = async (azonosito) => {
+        const van = await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const p = window.aktivPakli;"
+          + " for (let i = 0; i < 60 && !(p?.megjelenitettKulcs && (p.kartyaPeldanyok ?? []).length); i++) await varj(250);"
+          + " await p.ugrasKartyara(" + JSON.stringify(azonosito) + ", 'Gondolat');"
+          + " let k = null; for (let i = 0; i < 40 && !k; i++) { k = (p.kartyaPeldanyok ?? []).find((x) => x?.entitas?.entitasId === " + JSON.stringify(azonosito) + "); if (!k) await varj(250); }"
+          + " if (!k) return false; const m = await import('./js/components/modals/JavaslatModal.js');"
+          + " const x = new m.default('modal-kontener', { entitasAdatok: k.entitas, onSiker: (u) => { window.__probaUjJavaslat = u?._id ?? null; } });"
+          + " await x.init(); x.megnyitas(); window.__probaJavaslat = x; return true; })()");
+        if (!van) { hibak.push('a kártya nincs a pakliban: ' + azonosito.slice(0, 8)); return false; }
+        await varVmire("!!document.querySelector('.javaslat-modal__tipus-gomb[data-tipus=\"Modositas\"]')");
+        await lap.ertekel("(document.querySelector('.modal-panel.latható .javaslat-modal__tipus-gomb[data-tipus=\"Modositas\"]').click(), 'ok')");
+        // ⛔ (a próba első változatának lelete) ha a forma nem áll össze, a lépések NEM maradhatnak ki csendben — kimondva, bukik
+        const kesz = await varVmire("!!document.querySelector('.modal-panel.latható #javaslat-modositas-tipus') && document.querySelector('.modal-panel.latható #javaslat-modositas-tipus').options.length > 2");
+        if (!kesz) hibak.push('a módosítás formája nem állt össze: ' + JSON.stringify(await lap.ertekel("({ ablak: document.querySelector('.modal-panel.latható .modal-cim')?.textContent ?? null,"
+          + " tipusGombok: document.querySelectorAll('.modal-panel.latható .javaslat-modal__tipus-gomb').length, tipusMezo: document.querySelectorAll('#javaslat-modositas-tipus').length,"
+          + " opciok: document.querySelector('.modal-panel.latható #javaslat-modositas-tipus')?.options?.length ?? null, cim: !!document.querySelector('.modal-panel.latható #javaslat-modositas-cim') })")));
+        return kesz;
+      };
+      const bekuldes = () => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const x = window.__probaJavaslat;"
+        + " document.querySelector('.modal-panel.latható [data-lepes=\"2\"] .javaslat-modal__tovabb-gomb').click(); await varj(400);"
+        + " x.indoklasSzerkeszto.getTartalom = () => [{ id: 'i', tipus: 'szoveg', tartalom: 'Indoklás.' }];"
+        + " document.querySelector('.modal-panel.latható #javaslat-kezdo-tudatpont').value = '1';"
+        + " document.querySelector('.modal-panel.latható #javaslat-beküldes-gomb').click();"
+        + " for (let i = 0; i < 40 && document.querySelector('#javaslat-beküldes-gomb')?.isConnected && document.querySelector('.modal-panel.latható #javaslat-beküldes-gomb'); i++) await varj(250);"
+        + " return document.querySelector('.modal-panel.latható .modal-hiba, .modal-panel.latható [role=alert]')?.textContent?.trim() ?? ''; })()");
+
+      // (1) az előtöltés a valódi kártyáról: a típus T1, a kategória K1 — és a két mező ⓘ-je
+      if (await ablakKartyarol(az.alma)) {
+        const elo = await lap.ertekel("({ t: document.querySelector('.modal-panel.latható #javaslat-modositas-tipus').value, k: [...(window.__probaJavaslat.kivalasztottKategoriaIds ?? [])].join(),"
+          + " chip: document.querySelector('.modal-panel.latható #javaslat-modositas-kategoria-chipek')?.textContent ?? '' })");
+        if (elo.t !== az.T1 || elo.k !== az.K1 || !/Gyümölcs/.test(elo.chip)) hibak.push('(1) az előtöltés: ' + JSON.stringify(elo));
+        for (const [hely, nev] of [['label[for="javaslat-modositas-tipus"]', 'kezikonyv/ablak/javaslat/modositas/tipus'],
+          ['label[for="javaslat-modositas-kategoria"]', 'kezikonyv/ablak/javaslat/modositas/kategoriak']]) {
+          const kif = "[...(document.querySelector(" + JSON.stringify(hely) + ")?.children ?? [])].filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')";
+          if (!(await varVmire(kif + ' === ' + JSON.stringify(nev), 20))) hibak.push('(1) ⓘ: ' + nev);
+        }
+        await lefedesFeljegyzese(lap, fedetlenGyujto);
+        // (2) puszta címjavítás — a besorolás marad
+        await lap.ertekel("(() => { const c = document.querySelector('.modal-panel.latható #javaslat-modositas-cim'); c.value = 'ALMA ÚJ'; c.dispatchEvent(new Event('input', { bubbles: true })); return 'ok'; })()");
+        const h2 = await bekuldes();
+        if (h2) hibak.push('(2) a beküldés: ' + h2);
+        await zar();
+        let b2 = null;
+        for (let i = 0; i < 20 && b2?.cim !== 'ALMA ÚJ'; i++) { b2 = await besorolasa(az.alma); if (b2?.cim !== 'ALMA ÚJ') await varj(300); }
+        if (b2?.cim !== 'ALMA ÚJ' || b2.t !== az.T1 || b2.k !== az.K1) hibak.push('(2) a címjavítás után: ' + JSON.stringify(b2));
+      }
+      // (3) a besorolás módosítása az ablakon át: a típus T2, egy kategória hozzá (K2)
+      if (await ablakKartyarol(az.alma)) {
+        await lap.ertekel("(() => { const t = document.querySelector('.modal-panel.latható #javaslat-modositas-tipus'); t.value = " + JSON.stringify(az.T2) + "; t.dispatchEvent(new Event('change', { bubbles: true }));"
+          + " const k = document.querySelector('.modal-panel.latható #javaslat-modositas-kategoria'); k.value = " + JSON.stringify(az.K2) + "; k.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()");
+        const h3 = await bekuldes();
+        if (h3) hibak.push('(3) a beküldés: ' + h3);
+        await zar();
+        let b3 = null;
+        for (let i = 0; i < 20 && b3?.t !== az.T2; i++) { b3 = await besorolasa(az.alma); if (b3?.t !== az.T2) await varj(300); }
+        if (b3?.t !== az.T2 || b3.k !== [az.K1, az.K2].sort().join()) hibak.push('(3) a módosítás után: ' + JSON.stringify(b3));
+      }
+      // (4) a két fül: a KÖRTE folyamatban lévő szerkesztési javaslata (a javasolt besorolás), az ALMA szerkesztési egyezménye (a régi)
+      const fulek = await lap.ertekel("(async () => { " + api
+        + " const j = await apiPost('javaslat', { javaslatTipus: 'Modositas', erintettEntitasok: [{ entitasId: " + JSON.stringify(az.korte) + ", entitasTipus: 'Gondolat',"
+        + " muvelet: 'Modositas', modositasAdatok: { gondolatTipusId: " + JSON.stringify(az.T2) + ", kategoriaIds: [" + JSON.stringify(az.K2) + "] } }],"
+        + " indoklas: [{ id: 'i', tipus: 'szoveg', tartalom: 'x' }], kezdoTudatpont: 1 });"
+        // (az ALMA besorolás-javaslatának azonosítóját a valódi ablak adta vissza a beküldés után — `onSiker`)
+        + " return { jid: j?.javaslat?._id ?? null, eid: window.__probaUjJavaslat ?? null, etipus: 'Javaslat' }; })()");
+      if (!fulek.jid || !fulek.eid) hibak.push('(4) a két kártya: ' + JSON.stringify(fulek));
+      // …és a kártya ki is írja (a két örökölt kártya a fülön)
+      const fulSzovege = async (azonosito, tipus, felirat) => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const p = window.aktivPakli;"
+        + " await p.ugrasKartyara(" + JSON.stringify(azonosito) + ", " + JSON.stringify(tipus) + ");"
+        + " let f = null; for (let i = 0; i < 40 && !f; i++) { f = [...document.querySelectorAll('.pakli-kartya--kivalasztott .kartya-fulsav__ful')]"
+        + ".find((x) => x.textContent.trim().startsWith(" + JSON.stringify(felirat) + ")); if (!f) await varj(250); }"
+        + " if (!f) return null; f.click(); let s = null; for (let i = 0; i < 20 && !s; i++) { s = document.querySelector('.pakli-kartya--kivalasztott .kartya-besorolas'); if (!s) await varj(200); }"
+        + " return s?.textContent ?? ''; })()");
+      if (fulek.jid) {
+        const t = await fulSzovege(fulek.jid, 'Javaslat', 'Módosított gondolat');
+        if (!/Típus: Kérdés/.test(t ?? '') || !/Kategóriák: Kert/.test(t ?? '')) hibak.push('(4) a Módosított gondolat füle: ' + JSON.stringify(t));
+      }
+      if (fulek.eid) {
+        const t = await fulSzovege(fulek.eid, fulek.etipus ?? 'Javaslat', 'Lecserélt gondolat');
+        if (!/Típus: Ismeret/.test(t ?? '') || !/Kategóriák: Gyümölcs/.test(t ?? '')) hibak.push('(4) a Lecserélt gondolat füle: ' + JSON.stringify(t));
+      }
+      for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
+      const ok = hibak.length === 0;
+      if (!ok) process.stderr.write('    (D133: ' + JSON.stringify({ hibak, fulek }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (a vége) a valódi lapon: a koino-verzió és a nézet kártyájának „Kód” füle, a telepítés a kártyáról, a bekapcsolódás, a nézet bekapcsolása és listája, a „További tudatpontok” — minden választás mellett a saját ⓘ-je, letiltott gombban nem',
   async () => {
     const chrome = chromeHelye();

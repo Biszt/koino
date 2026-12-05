@@ -6967,6 +6967,56 @@ az eredeti a `-regi`-ben marad, a próba a `-probalt`-ba, a visszaút az eredeti
 programmal megy — különben a git-index csapdája újra) · ④d `programfrissites` és a lap „📦 Programfrissítés…” (gyermek nélkül, csak
 azonos maggal; a mag nem változott — a kártya kódját a program teszi a képre). A próbák: `telepitesProba.js` +6; tizenegy rontás.
 
+### D133. A GONDOLAT BESOROLÁSA SZERKESZTÉSI JAVASLATTAL — „LEHESSEN MÓDOSÍTANI, ÉS CSINÁLJUK MOST” (2026-12-05)
+
+*Amiből jött:* a nagy ⓘ-bővítés C2 lelete (2026-12-04, [`magyarazat_bovites.md`](magyarazat_bovites.md)): a szerkesztési javaslat
+ablakában a módosításnál a gondolattípus és a kategóriák mezője ki volt töltve, de a végrehajtás (`szerkesztesiVegrehajtas.js`
+`modositas`) csak a címet és a szöveget ismerte — a választás NÉMÁN elveszett. A mezőt levettük, a kérdés Csabáé lett. Csaba
+(2026-12-05): *„lehessen, módosítani, és csináljuk most.”*
+
+**A döntés:** egy gondolat típusa és kategóriái a módosító szerkesztési javaslattal változtathatók — a címmel és a szöveggel együtt
+vagy külön, ugyanazzal a joggal és ugyanazokkal a küszöbökkel, mint a cím és a szöveg módosítása (a gondolatéival).
+
+**A részletek** (Claude ajánlása, a prototípus nyomán — Csaba felülbírálhatja):
+
+1. **Csak a gondolatnál.** A kategóriának, a gondolattípusnak és a szerkesztési vagy általános javaslatnak nincs besorolása; a
+   kézikönyv-bejegyzésnek sem (a kézikönyv képe nem hordoz besorolást).
+2. **A javaslat csak azt nevezi meg, ami változik:** `valtozas.gondolatTipus` (egy gondolattípus azonosítója, vagy `null`: nincs
+   típus) és `valtozas.kategoriak` (azonosítók listája; `[]`: nincs kategória). A lap (a prototípus kódja, változatlanul) a mezőket
+   a mostanival tölti ki, és mindig küldi őket; a program (a fordító) csak a mostanitól ELTÉRŐT veszi fel — a kategóriáknál a
+   halmaz számít, a sorrend nem —, így egy puszta címjavítás nem hordoz besorolást.
+3. **Legfeljebb 3 kategória, ismétlés nélkül** — a létrehozás és a módosítás ablakának korlátja (a prototípusé); a módosításnál a
+   számítás is ellenőrzi.
+4. **Az elfogadáskor dől el, érvényes-e:** a hivatkozott típus létező gondolattípus, a kategóriák létező kategóriák legyenek. Ha
+   nem (közben törölték, vagy más fajta), az entitás módosítása ELMARAD — a címé és a szövegé is: a szavazók egy egészre mondtak
+   igent —, és a `kihagyottak` kimondja, miért. A beküldés ugyanezzel előre ellenőriz (400), mint az egyesítés helye.
+5. **A különválás a régi besorolást viszi:** aki ellenezte, és külön ágat kért, a módosítás előtti címmel, szöveggel, típussal és
+   kategóriákkal megy tovább (eddig a különváló ág a végrehajtás UTÁNI besorolást kapta volna).
+6. **A lap:** a szerkesztési javaslat ablakában a módosításnál a típus és a kategóriák mezője (ⓘ-vel); a szerkesztési javaslat
+   „Módosított gondolat” füle és a szerkesztési egyezmény „Lecserélt gondolat” füle a besorolást is mutatja, ha az változik.
+7. **A parancssor:** `besorol <gondolat> [tipus=<azonosító|nincs>] [kategoriak=<a,b,c|nincs>] ["indoklás"]`.
+
+⚠️ **A következmény: MAG-VÁLTOZÁS.** A végrehajtás a számítás magjában van — az új program magja más. A futó koinokban (a
+2026-12-05-i teszt koino, a terep) az új program „más számítást” jelez (D123); az út a D132 (a koino-verziók): új koino-verzió
+(gyermek) az új programmal, vagy új teszt koino — Csaba dönti el.
+
+✅ **Megépítve (2026-12-05):** a számítás (`szerkesztesiVegrehajtas.js` — `besorolasHibaja`, a `modositas` a két mezővel, a `regi` a
+régi besorolással, a különválás mindkét iránya); a fordító és a beküldéskori ellenőrzés (`koino.js` `/api/javaslat`); a `besorol`
+parancs; a lap (a `JavaslatModal` a prototípus soraival — a két mező és a lenyílók betöltése; a két kártya-fül a besorolás sorával,
+`kartyaBesorolas.js`); a kézikönyv (2 új bejegyzés — a típus és a kategóriák mezője —, 2 átírva: a módosítás és a kártya fülei).
+Leletek (mérve):
+- ⛔ **A kártya a besorolást `{ azonosito, nev, ikon }` alakban adta, az örökölt ablak `id`-t keresett** — az előtöltés üres maradt,
+  és mivel a lap mindig küldi a két mezőt, egy PUSZTA CÍMJAVÍTÁS kivette volna a gondolat típusát és kategóriáit (rontással mérve:
+  a címjavítás után a típus `null`, a kategóriák üresek). Most a `kartyaAdat.js` (a fordítás helye) `id`-t és `_id`-t is ad.
+- ⛔ **A C2 a lenyílók betöltését is kivette az `init()`-ből** — a típus-választóban csak a „– Nincs típus –” állt. Visszatéve (a
+  prototípus sorai).
+- ⛔ **A böngészős próba első változata VAKON ment át:** a lépései egy `if (ablak megnyílt)` feltételben álltak, és amikor a forma nem
+  állt össze, csendben kimaradtak — hiba nélkül. Most a forma hiánya kimondva bukik; a próbát öt rontás bizonyítja.
+- ⭐ **A különválás a végrehajtás UTÁN fut** — a régi besorolást a `regi`-nek előre el kell mentenie, különben a különváló ág a régi
+  szöveggel, de az új besorolással jött volna létre.
+Próbák: `egyezmenyProba.js` +5 (6 rontás), `parancssorProba.js` +1 (3 rontás), `telepitesProba.js` +1 böngészős (5 rontás), és a C
+böngészős próba a két mezőt (és az ⓘ-jüket) várja. A mag új (a `szerkesztesiVegrehajtas.js` a magban van): `JXvNUFMX3G3H…` → `weP6L-lclVW4…`. A teljes sor mind zöld (1649 + 2 ismert, 63 perc).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

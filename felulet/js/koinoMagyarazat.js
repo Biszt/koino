@@ -296,6 +296,9 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // általános lépegetés — nem kap. -----
   { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-cim"]', nev: 'kezikonyv/ablak/javaslat/modositas/cim', mod: 'vegere' },
   { hely: '.javaslat-modal__mezo-csoport:has(> #javaslat-modositas-szoveg-kontener) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/modositas/szoveg', mod: 'vegere' },
+  // ⭐⭐ D133 (2026-12-05): a módosítás típus- és kategória-mezője (csak gondolatnál épül — a C2-ben nem épült)
+  { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-tipus"]', nev: 'kezikonyv/ablak/javaslat/modositas/tipus', mod: 'vegere' },
+  { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-kategoria"]', nev: 'kezikonyv/ablak/javaslat/modositas/kategoriak', mod: 'vegere' },
   { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Új szülő gondolat', nev: 'kezikonyv/ablak/javaslat/athelyezes/szulo', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-tipus"]', nev: 'kezikonyv/ablak/javaslat/egyesites/tipus', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-nev"]', nev: 'kezikonyv/ablak/javaslat/egyesites/nev', mod: 'vegere' },
