@@ -221,3 +221,20 @@ koino a bővítés UTÁN indul).
   rontás mind bukik (az első futásokban egy ingatagság: a második keresés a bezárt ablak mezőjébe írhatott — a próba a LÁTHATÓ
   ablakot várja). A kézikönyv 276 bejegyzés. ⏭️ A bővítés vége: a teljes sor, a fájl-szintű próbán nézett ablakok próbája a valódi
   lapon, a CLAUDE.md állapota.
+- **2026-12-05** — Csaba: „Igen, zárjuk le”. ✅ **A bővítés vége — a felmérés 3. pontjának próbája:**
+  1. **A lefedettség a valódi lapon** (`telepitesProba.js` `fedetlenek`): mind a hat böngészős próba minden megnyitott
+     ablakában megkeresi azt a látható gombot, mezőt, választót, amely mellett nincs ⓘ. Fedett, ha az ⓘ benne ül, utána áll, a
+     címkéjében, a `legend`-jében, a dobozában, a csoportja címénél (osztálya szerint cím-szerű elem — egy mező saját `label`-je
+     nem), vagy ha a társa (az idő mértékegysége az értékéé) fedett; a listák nem első sorában az első sor megfelelője dönt; a
+     szöveg-szerkesztő egészében (egy közös ⓘ). Kivétel az általános gomb, és két szándékos: a programfrissítés „📦 Feltöltöm”-je
+     (két lépés — a 2. kérdés), és a változás rétegeinek lenyitói. A szabály első futása 9 + 63 + 16 „fedetlent” jelzett — mind a
+     szabály hiánya volt (a sor maga a gomb, a szerkesztő, a mértékegység, a kereső-mező címkéje feljebb); valódi hiányt nem.
+  2. **A csak fájl-szinten nézett ablakok a valódi lapon** (új próba — valódi koino-verzió és nézet kártyával; ahol egy állapot
+     egy próba-koinoban nem áll elő, a program valódi válaszát módosítja a lapon): a koino-verzió kártya „🧬 Kód” füle (a telepítés
+     gombja, a kód elhozása), a telepítés a kártyáról (a „⬇ Telepítem…”, a kód elhozása), a bekapcsolódás (a keret, az „elhagyom”,
+     a „Bekapcsolódom ide…”, a megerősítés), a nézet kártyájának „🧩 Kód” füle (kikapcsolva, bekapcsolva, a kód nélkül), a nézet
+     bekapcsolása, a nézetek listája, a „További tudatpontok”.
+  ⛔ **Lelet (mérve):** ha a kód már KÉRVE van, a „📦 A kód elhozása” gomb letiltódik („⏳ a kód kérve…”), és az ⓘ-je benne ült —
+  a kattintását a böngésző elnyelte volna (a B lelete). Javítva: az ⓘ a gomb mögött (`utana` — a kártya „Kód” fülén és a telepítés
+  ablakában). Rontás: a régi hely bukik; egy hely elhagyása bukik; ⭐ a kezdő tudatpont ⓘ-jének elhagyása — amit egyik próba sem
+  sorol fel név szerint — a lefedettségen bukik (három ablakban).

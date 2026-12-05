@@ -139,7 +139,8 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-telepites button[data-muvelet="kiprobal-elso"]', nev: 'kezikonyv/menu/program/sajat-valtozat/kiprobalas', mod: 'vegere' },
   // ----- A2 — a telepítés a kártyáról -----
   { hely: '.koino-telepites button[data-muvelet="megerosites"]', nev: 'kezikonyv/ablak/telepites/telepitem', mod: 'vegere' },
-  { hely: '.koino-telepites .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'vegere' },
+  // ⛔ (a bővítés vége, mérve) a kérés után a gomb LETILTOTT („⏳ a kód kérve”) — a benne ülő ⓘ kattintását a böngésző elnyelné: mögötte
+  { hely: '.koino-telepites .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'utana' },
   // ----- A3 — a csatlakozás (az „adataim” és a „társak” gomb a meglévő bejegyzésükre: egy dolog egy helyen); az őrjárat kézi
   // indítása (a tér kártyáján is) -----
   { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="koino"])', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/meghivo', mod: 'szovegutan' },
@@ -185,7 +186,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-kod .koino-kod__allas', nev: 'kezikonyv/kartya/kod', mod: 'vegere' },
   { hely: '.koino-kod__lista li:first-child .koino-kod__fajl', nev: 'kezikonyv/kartya/kod/fajl', mod: 'vegere' },
   { hely: '.koino-kod__telepites button[data-muvelet="telepites"]', nev: 'kezikonyv/kartya/kod/telepites', mod: 'vegere' },
-  { hely: '.koino-kod__keres .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'vegere' },
+  { hely: '.koino-kod__keres .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'utana' },
   // ----- A9 — a nézetek: a kártya „🧩 Kód” füle, a „🧩 A koino nézetei” lista (⚠️ itt MINDEN sor gombjai — a gombok soronként
   // mások, az állásuk szerint), a bekapcsolás „▶ Megnyitás most”-ja, az új nézet ablaka -----
   { hely: '.koino-nezet button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },

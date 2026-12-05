@@ -707,6 +707,115 @@ async function adataidBezarasa(lap) {
   }
 }
 
+// ===================================
+// ⭐⭐ A NAGY ⓘ-BŐVÍTÉS — A LEFEDETTSÉG (a bővítés vége, 2026-12-05): a felmérés 3. pontjának szabálya („minden választásnál és
+// mezőnél ⓘ, a felsorolt általános gombok kivételével”) a valódi lapon, minden böngészős próba minden megnyitott ablakában
+// ===================================
+//
+// A lapon fut (a `toString`-jével): a legfelső nyitott ablak (vagy a megadott elem) látható gombjai, mezői, választói közül azok,
+// amelyek mellett nincs ⓘ. Egy választás „fedett”, ha az ⓘ:
+//   · benne ül, közvetlenül utána áll, a címkéjében (a befoglaló vagy a `for`-os), a csoportja `legend`-jében, vagy a dobozában
+//     (a mező mellett);
+//   · a CSOPORTJA CÍMÉNÉL: egy legfeljebb öt szinttel feljebb álló ős első eleme (`legend`, vagy az osztálya: …cimke, …bazis,
+//     …alcim, …felirat — egy sima `label` nem: az egy mező sajátja) — vagy a választás előtt álló címke —, és benne az ⓘ (pl. a kereső-mező címkéje, az
+//     értesítés küszöb-sorának neve, a források listájának címe);
+//   · a TÁRSA: az előtte álló mező fedett (az idő mértékegysége az értékéhez tartozik);
+//   · ⭐ a LISTA-szabály: egy ismétlődő sor (ő maga vagy egy őse — a testvérei ugyanolyan osztályúak) nem első példányában akkor,
+//     ha az ELSŐ sor megfelelője fedett;
+//   · egy EGÉSZÉBEN magyarázott rész belsejében, ha annak megvan az ⓘ-je: a szöveg-szerkesztő (D129 ④c 2a — egy közös ⓘ).
+// Kivétel az általános gomb (Mégse, Bezárás, Rendben, a megerősítő „Igen…”, a lépegető „Tovább →” / „← Vissza”, a bezáró ✕), és
+// ami nem látszik (a rejtett fájl-mező helyett a gombja látszik). A többi kivétel a `LEFEDES_KIVETELEK` — a próbák ugyanazt kapják.
+// A visszaadott leírás: az ablak címe › a választás (a `data-muvelet`, a `name`, az azonosító vagy a felirata).
+function fedetlenek(gyokerValaszto) {
+  const JEL = 'koino-magyarazat__jel';
+  const panelek = [...document.querySelectorAll(gyokerValaszto || '.modal-panel.latható')];
+  const gyoker = panelek[panelek.length - 1];
+  if (!gyoker) return [];
+  const isJel = (e) => !!e && e.classList?.contains(JEL);
+  const vanBenne = (e) => !!e?.querySelector?.('.' + JEL);
+  const felirat = (e) => [...e.childNodes].filter((n) => !isJel(n)).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+  const ALTALANOS = /^(Mégse|Bezárás|Rendben|Igen\b|Tovább →|← Vissza|✕|×)/;
+  const lathato = (e) => {
+    const r = e.getBoundingClientRect();
+    const st = getComputedStyle(e);
+    return e.getClientRects().length > 0 && r.width > 2 && r.height > 2 && st.visibility !== 'hidden' && st.opacity !== '0';
+  };
+  const cimSzeru = (e) => !!e && (e.tagName === 'LABEL' || e.tagName === 'LEGEND' || /(cimke|bazis|alcim|felirat)/.test(String(e.className)));
+  // (egy ős ELSŐ eleme csak akkor csoport-cím, ha az osztálya szerint az — egy mező saját címkéje nem magyarázza a szomszédait)
+  const csoportCim = (e) => !!e && (e.tagName === 'LEGEND' || /(cimke|bazis|alcim|felirat)/.test(String(e.className)));
+  const vezerlo = (e) => !!e && /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName);
+  const sajatFedett = (c) => {
+    if (vanBenne(c) || isJel(c.nextElementSibling)) return true;
+    const l = c.closest('label');
+    if (l && vanBenne(l)) return true;
+    if (c.id) { const lf = gyoker.querySelector('label[for="' + CSS.escape(c.id) + '"]'); if (lf && vanBenne(lf)) return true; }
+    const fs = c.closest('fieldset');
+    if (fs && vanBenne(fs.querySelector(':scope > legend'))) return true;
+    if (c.parentElement && [...c.parentElement.children].some(isJel)) return true;
+    const elozo = c.previousElementSibling;
+    if (cimSzeru(elozo) && vanBenne(elozo)) return true;
+    if (vezerlo(elozo) && elozo !== c && sajatFedett(elozo)) return true;
+    let a = c.parentElement;
+    for (let szint = 0; szint < 5 && a && a !== gyoker && gyoker.contains(a); szint++, a = a.parentElement) {
+      const elso = a.firstElementChild;
+      if (elso && !elso.contains(c) && csoportCim(elso) && vanBenne(elso)) return true;
+    }
+    return false;
+  };
+  // az ismétlődő sor: a választás maga vagy egy őse, amelynek testvérei közt ugyanilyen osztályú van, és nem ő az első
+  const ismetlodoSora = (c) => {
+    for (let a = c; a && a !== gyoker && gyoker.contains(a); a = a.parentElement) {
+      const p = a.parentElement;
+      if (!p || (!a.className && !/^(LI|TR)$/.test(a.tagName))) continue;   // (a listák sorai osztály nélkül is sorok)
+      const tarsak = [...p.children].filter((x) => x.tagName === a.tagName && x.className === a.className);
+      if (tarsak.length > 1 && tarsak[0] !== a) return { a, elso: tarsak[0] };
+    }
+    return null;
+  };
+  const fajta = (c) => c.tagName + (c.dataset?.muvelet ? '[data-muvelet="' + c.dataset.muvelet + '"]' : '') + (c.type ? '[type="' + c.type + '"]' : '');
+  const fedett = (c) => {
+    if (sajatFedett(c)) return true;
+    const egesz = c.closest('.szoveg-szerkeszto');
+    if (egesz && vanBenne(egesz)) return true;
+    const s = ismetlodoSora(c);
+    if (!s) return false;
+    if (s.a === c) return sajatFedett(s.elso);
+    const azonosak = [...s.a.querySelectorAll('*')].filter((x) => fajta(x) === fajta(c));
+    const megfelelo = [...s.elso.querySelectorAll('*')].filter((x) => fajta(x) === fajta(c))[azonosak.indexOf(c)];
+    return !!megfelelo && sajatFedett(megfelelo);
+  };
+  const cim = felirat(gyoker.querySelector('.modal-cim') ?? gyoker).slice(0, 40);
+  const ki = [];
+  for (const c of gyoker.querySelectorAll('button, input:not([type="hidden"]), select, textarea, summary, [role="button"]')) {
+    if (isJel(c) || c.closest('.koino-magyarazat__buborek') || !lathato(c)) continue;
+    if (c.classList.contains('modal-bezaro-gomb') || c.classList.contains('hamburger-gomb')) continue;
+    const f = felirat(c);
+    if (/^(BUTTON|SUMMARY)$/.test(c.tagName) && ALTALANOS.test(f)) continue;
+    if (fedett(c)) continue;
+    ki.push(cim + ' › ' + (c.dataset?.muvelet ? c.tagName.toLowerCase() + '[data-muvelet=' + c.dataset.muvelet + ']'
+      : c.name ? c.tagName.toLowerCase() + '[name=' + c.name + ']' : c.id ? '#' + c.id : c.tagName.toLowerCase() + ' „' + f.slice(0, 30) + '”'));
+  }
+  return ki;
+}
+
+/**
+ * A szándékos kivételek (a leírás része vagy minta), indokkal: (1) egy választás, két lépés — a második gomb az első ⓘ-jével (a
+ * felmérés 3. pontjának 2. kérdése): a programfrissítés űrlapjának „📦 Feltöltöm”-je; (2) a változás rétegeinek lenyitói (a
+ * kipróbálás előnézetében a felsorolás része, nem választás).
+ */
+const LEFEDES_KIVETELEK = [/› button\[data-muvelet=frissites\]$/, /› summary „(A számítás magja|⚠ A számítás magja|A felület|A többi)/];
+
+/** A lefedettség feljegyzése a gyűjtőbe (a legfelső ablak, vagy a megadott elem). */
+async function lefedesFeljegyzese(lap, gyujto, gyokerValaszto = null) {
+  const ki = await lap.ertekel('(' + fedetlenek.toString() + ')(' + JSON.stringify(gyokerValaszto) + ')');
+  for (const x of ki ?? []) gyujto.add(x);
+}
+
+/** A gyűjtő a kivételek nélkül (egy kivétel: a leírás része vagy egy minta) — ami marad, az ⓘ nélküli választás. */
+function lefedesHibai(gyujto, kivetelek = []) {
+  return [...gyujto].filter((x) => !kivetelek.some((k) => (k instanceof RegExp ? k.test(x) : x.includes(k))));
+}
+
 proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának minden választása és mezője mellett ⓘ — az ⓘ a saját buborékát nyitja, a gombot nem nyomja meg',
   async () => {
     const chrome = chromeHelye();
@@ -738,7 +847,9 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának m
         + JSON.stringify('.koino-magyarazat__jel[data-nev="' + nev + '"]') + ')', 20);
       const P = 'kezikonyv/menu/program/';
       const hianyzik = [];
-      const nezd = async (lista) => { for (const [hely, nev] of lista) if (!(await jelVan(hely, P + nev))) hianyzik.push(nev); };
+      const fedetlenGyujto = new Set();
+      const nezd = async (lista) => { for (const [hely, nev] of lista) if (!(await jelVan(hely, P + nev))) hianyzik.push(nev);
+        await lefedesFeljegyzese(lap, fedetlenGyujto); };
       // (1) másolat nélkül
       await varVmire("!!document.querySelector('.koino-telepites button[data-muvelet=\"masolat\"]')");
       await nezd([['.koino-telepites button[data-muvelet="vissza"]', 'vissza'], ['.koino-telepites button[data-muvelet="frissites-urlap"]', 'frissites'],
@@ -768,9 +879,11 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A1) a valódi lapon: a program ablakának m
       await varj(500);
       const nemIndult = await lap.ertekel("!document.querySelector('.koino-telepites button[data-muvelet=\"kiprobal\"]')");
       const jo = { mindHelyen: hianyzik.length === 0, sorrend: sorrend === true, buborek: /▶ Kipróbálom/.test(buborekCim), nemIndult };
+      const fedetlen = lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK);
+      jo.lefedes = fedetlen.length === 0;
       const ok = Object.values(jo).every(Boolean);
       const ablak = ok ? '' : await lap.ertekel("document.querySelector('.koino-telepites')?.textContent?.slice(0, 900) ?? ''");
-      if (!ok) process.stderr.write('    (A1: ' + JSON.stringify({ jo, hianyzik, buborekCim, sorrend, ablak }) + ')\n');
+      if (!ok) process.stderr.write('    (A1: ' + JSON.stringify({ jo, hianyzik, fedetlen, buborekCim, sorrend, ablak }) + ')\n');
       return ok;
     } finally {
       if (lap) lap.zar();
@@ -809,6 +922,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7, A9–A10) a valódi lapon: a c
         : '[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
           + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
       const hibak = [];
+      const fedetlenGyujto = new Set();
       const nezd = async (lista) => {
         for (const [hely, nev, utana] of lista) {
           let n = '';
@@ -818,6 +932,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7, A9–A10) a valódi lapon: a c
         // ⭐ (B, mérve): letiltott gombban ülő ⓘ-re a kattintást a böngésző elnyeli — ilyen ne legyen
         const tiltott = await lap.ertekel("[...document.querySelectorAll(':disabled .koino-magyarazat__jel')].map((j) => j.dataset.nev).join('|')");
         if (tiltott) hibak.push('letiltott gombban: ' + tiltott);
+        await lefedesFeljegyzese(lap, fedetlenGyujto);
       };
       const bezar = async () => { await lap.ertekel("document.querySelector('.modal-panel.latható .modal-bezaro-gomb')?.click(), 'ok'"); await varj(600); };
       const T = 'kezikonyv/fejlec/ter-sav/';
@@ -879,6 +994,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (A3–A5, A7, A9–A10) a valódi lapon: a c
       await nezd([['.koino-felderites-sor:first-child .koino-felderites-sor__allas', 'kezikonyv/menu/felderitesek/allas'],
         ['.koino-felderites-sor:first-child button[data-muvelet="ujra"]', 'kezikonyv/menu/felderitesek/ujra'],
         ['.koino-felderites-sor:first-child button[data-muvelet="torol"]', 'kezikonyv/menu/felderitesek/torles']]);
+      for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (A3–A5: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;
@@ -920,6 +1036,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
         : '[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
           + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
       const hibak = [];
+      const fedetlenGyujto = new Set();
       const nezd = async (lista) => {
         for (const [hely, nev, utana] of lista) {
           let n = '';
@@ -928,6 +1045,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
         }
         const tiltott = await lap.ertekel("[...document.querySelectorAll(':disabled .koino-magyarazat__jel')].map((j) => j.dataset.nev).join('|')");
         if (tiltott) hibak.push('letiltott gombban: ' + tiltott);
+        await lefedesFeljegyzese(lap, fedetlenGyujto);
       };
       // a lista első-sor szabálya: a második sor NEM kap ⓘ-t
       const nincsJel = async (hely, utana) => { await varj(300); const n = await jelNeve(hely, utana); if (n) hibak.push('a 2. soron is: ' + n); };
@@ -1010,6 +1128,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
       const S = '.meghivo-modal__elem:first-child ';
       await nezd([[S + '.meghivo-modal__statusz', M + 'allas'], [S + '.meghivo-modal__masol:first-child', M + 'masolas', true],
         [S + '.meghivo-modal__masol:not(:first-child)', M + 'windows', true], [S + '.meghivo-modal__visszavon', M + 'visszavonas', true]]);
+      for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (B: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;
@@ -1050,6 +1169,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
         : '[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
           + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
       const hibak = [];
+      const fedetlenGyujto = new Set();
       const nezd = async (lista) => {
         for (const [hely, nev, utana] of lista) {
           let n = '';
@@ -1058,6 +1178,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
         }
         const tiltott = await lap.ertekel("[...document.querySelectorAll(':disabled .koino-magyarazat__jel')].map((j) => j.dataset.nev).join('|')");
         if (tiltott) hibak.push('letiltott elemben: ' + tiltott);
+        await lefedesFeljegyzese(lap, fedetlenGyujto);
       };
       // a jel a mező MELLETT (ugyanabban a sorban, jobbra) — nem alatta
       const mellette = async (mezo, mi) => {
@@ -1198,6 +1319,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
       await bezar();
       const szerep = await lap.ertekel("import('./js/components/modals/SzerepValasztoModal.js').then((m) => m.SZEREP_LEIRAS_HTML)");
       if (/automatikusan aktív/.test(szerep) || !/szereped ettől nem változik/.test(szerep)) hibak.push('a szerepválasztó leírása a régi');
+      for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (C: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;
@@ -1236,6 +1358,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
         : '[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
           + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
       const hibak = [];
+      const fedetlenGyujto = new Set();
       const nezd = async (lista) => {
         for (const [hely, nev, utana] of lista) {
           let n = '';
@@ -1244,6 +1367,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
         }
         const tiltott = await lap.ertekel("[...document.querySelectorAll(':disabled .koino-magyarazat__jel')].map((j) => j.dataset.nev).join('|')");
         if (tiltott) hibak.push('letiltott elemben: ' + tiltott);
+        await lefedesFeljegyzese(lap, fedetlenGyujto);
       };
       const zar = () => lap.ertekel("import('./js/components/modals/Modal.js').then(async ({ default: Modal }) => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
         + " document.querySelector('.koino-magyarazat__bezar')?.click();"
@@ -1357,8 +1481,182 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
         }
         await zar();
       }
+      for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (D: ' + JSON.stringify({ hibak }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
+// A bővítés vége — a csak fájl-szinten nézett ablakok a valódi lapon: a koino-verzió kártya „🧬 Kód” füle (a telepítés gombja és
+// a kód elhozása), a telepítés a kártyáról, a bekapcsolódás, a nézet-kártya „🧩 Kód” füle, a nézet bekapcsolása, a nézetek listája
+// és a „További tudatpontok”. A kártyák valódiak (`koinoverzio`, `nezet uj`); ahol egy ÁLLAPOT egy próba-koinoban nem áll elő (a
+// kártyán épp a futó program van; a létrehozó már tagja a gyermeknek; a kód megvan; 100-nál kevesebb tudatpont), a próba a program
+// VALÓDI válaszát módosítja a lapon (`fetch`) — a rajzolás és az ⓘ-k a lapé. És a lefedettség: minden ablakban minden választás
+// mellett ⓘ (a kivételekkel).
+proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (a vége) a valódi lapon: a koino-verzió és a nézet kártyájának „Kód” füle, a telepítés a kártyáról, a bekapcsolódás, a nézet bekapcsolása és listája, a „További tudatpontok” — minden választás mellett a saját ⓘ-je, letiltott gombban nem',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-valasztas6-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Zárás-próba']);
+    await parancs(GYOKER, adat, ['gondolat', 'Alma gondolat', 'az alma szövege']);
+    await parancs(GYOKER, adat, ['koinoverzio', 'Gyermek-próba']);
+    const nezetFajl = join(otthon, 'proba-nezet.html');
+    await writeFile(nezetFajl, '<!doctype html><meta charset="utf-8"><title>Próbanézet</title><p>A próba nézete.</p>\n');
+    await parancs(GYOKER, adat, ['nezet', 'uj', nezetFajl, 'Próbanézet']);
+    const PORT = 8057;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const jelNeve = (hely, utana) => lap.ertekel(utana
+        ? "(() => { const s = document.querySelector(" + JSON.stringify(hely) + ")?.nextElementSibling; return s?.classList.contains('koino-magyarazat__jel') ? s.dataset.nev : ''; })()"
+        : '[...(document.querySelector(' + JSON.stringify(hely) + ')?.children ?? [])]'
+          + ".filter((c) => c.classList.contains('koino-magyarazat__jel')).map((c) => c.dataset.nev).join('|')");
+      const hibak = [];
+      const fedetlenGyujto = new Set();
+      const nezd = async (lista, gyoker = null) => {
+        for (const [hely, nev, utana] of lista) {
+          let n = '';
+          for (let i = 0; i < 20 && n !== nev; i++) { n = await jelNeve(hely, utana); if (n !== nev) await varj(150); }
+          if (n !== nev) hibak.push(nev + ' ≠ ' + (n || '—') + ' (' + hely + ')');
+        }
+        const tiltott = await lap.ertekel("[...document.querySelectorAll(':disabled .koino-magyarazat__jel')].map((j) => j.dataset.nev).join('|')");
+        if (tiltott) hibak.push('letiltott elemben: ' + tiltott);
+        await lefedesFeljegyzese(lap, fedetlenGyujto, gyoker);
+      };
+      const zar = () => lap.ertekel("import('./js/components/modals/Modal.js').then(async ({ default: Modal }) => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " document.querySelector('.koino-magyarazat__bezar')?.click();"
+        + " for (let i = 0; i < 6 && Modal.vanNyitottModal(); i++) { Modal.legfelsoModalBezarasa(); await varj(300); } return 'ok'; })");
+      const menubol = (felirat) => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " const keres = () => [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont')]"
+        + ".find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === " + JSON.stringify(felirat) + ");"
+        + " if (!keres()) { document.querySelector('#hamburger-menu-kontener .hamburger-gomb')?.click(); await varj(600); }"
+        + " const p = keres(); p?.click(); return !!p; })()");
+      // ⭐ a program VALÓDI válaszának módosítása a lapon: egy útvonal (az `/api/` utáni eleje) → a módosító (null: kikapcsolva)
+      const csonk = (ut, modosito) => lap.ertekel("(() => { window.__csonkok = window.__csonkok ?? {}; window.__csonkok[" + JSON.stringify(ut) + "] = "
+        + (modosito ?? 'null') + "; if (!window.__csonkFetch) { const e = window.fetch.bind(window); window.__csonkFetch = e;"
+        + " window.fetch = async (u, o) => { const s = String(u?.url ?? u); const m = (o?.method ?? 'GET').toUpperCase();"
+        + " for (const [ut, mod] of Object.entries(window.__csonkok)) { if (!mod || m !== 'GET' || !s.includes('/api/' + ut)) continue;"
+        + " const v = await e(u, o); const j = await v.json(); return new Response(JSON.stringify(mod(j)), { status: 200, headers: { 'Content-Type': 'application/json' } }); }"
+        + " return e(u, o); }; } return 'ok'; })()");
+      // egy kártyára lépés, és a fülére kattintás (a kiválasztott kártyán)
+      const kartyara = (cimResz) => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const p = window.aktivPakli;"
+        + " for (let i = 0; i < 60 && !(p?.megjelenitettKulcs && (p.kartyaPeldanyok ?? []).length); i++) await varj(250);"
+        + " const { apiGet } = await import('./js/utils/apiHelper.js'); const l = await apiGet('pakli?rendezes=ido&irany=csokkeno&darab=50');"
+        + " const k = (l?.kartyak ?? []).find((x) => String(x.cim ?? '').includes(" + JSON.stringify(cimResz) + ")); if (!k) return null;"
+        + " await p.ugrasKartyara(k.azonosito, k.entitasTipus ?? k.tipus ?? 'Gondolat');"
+        + " for (let i = 0; i < 40 && p.allapot.kivalasztottEntitasId !== k.azonosito; i++) await varj(250); return k.azonosito; })()");
+      const fulre = (felirat) => lap.ertekel("(() => { const f = [...document.querySelectorAll('.pakli-kartya--kivalasztott .kartya-fulsav__ful')]"
+        + ".find((x) => x.textContent.trim().startsWith(" + JSON.stringify(felirat) + ")); f?.click(); return !!f; })()");
+      const K = '.pakli-kartya--kivalasztott ';
+
+      // (1) A KOINO-VERZIÓ KÁRTYÁJÁNAK „🧬 Kód” FÜLE — más program fut (a telepítés gombja), egy fájl hiányzik (a kód elhozása)
+      await csonk('kod?kartya=', "(j) => ({ ...j, egyezik: false, mag: { ...(j.mag ?? {}), egyezik: true }, megvan: Math.max(0, (j.jegyzek ?? []).length - 1) })");
+      await csonk('torzs?entitas=', "(j) => ({ ...j, kerhetok: [{ kod: true, meret: 20480 }], kertek: [] })");
+      const kv = await kartyara('Gyermek-próba');
+      if (!kv) hibak.push('a koino-verzió kártyája nincs a pakliban');
+      if (!(await fulre('🧬 Kód'))) hibak.push('a koino-verzió kártyáján nincs „🧬 Kód” fül');
+      await varVmire("!!document.querySelector('" + K + ".koino-kod__keres .koino-torzs-kerheto') && !!document.querySelector('" + K + ".koino-kod__telepites button')");
+      await nezd([[K + '.koino-kod .koino-kod__allas', 'kezikonyv/kartya/kod'], [K + '.koino-kod__lista li:first-child .koino-kod__fajl', 'kezikonyv/kartya/kod/fajl'],
+        [K + '.koino-kod__telepites button[data-muvelet="telepites"]', 'kezikonyv/kartya/kod/telepites'],
+        [K + '.koino-kod__keres .koino-torzs-kerheto', 'kezikonyv/ablak/telepites/kod-elhozasa', true]], K + '.koino-kod');
+      // a kód már kérve: a gomb letiltott — az ⓘ-je ne üljön benne (a böngésző a kattintását elnyelné)
+      await csonk('torzs?entitas=', "(j) => ({ ...j, kerhetok: [{ kod: true, meret: 20480 }], kertek: ['kod:' + " + JSON.stringify(kv ?? '') + "] })");
+      await fulre('Leírás');
+      await varj(300);
+      await fulre('🧬 Kód');
+      await varVmire("!!document.querySelector('" + K + ".koino-kod__keres .koino-torzs-kerheto:disabled')");
+      await varj(500);
+      await nezd([[K + '.koino-kod__keres .koino-torzs-kerheto:disabled', 'kezikonyv/ablak/telepites/kod-elhozasa', true]], K + '.koino-kod');
+
+      // (2) A TELEPÍTÉS A KÁRTYÁRÓL — más program a kártyán, minden fájl megvan (a „⬇ Telepítem…”), majd egy hiányzik (a kód elhozása)
+      await csonk('telepites?kartya=', "(j) => ({ ...j, ugyanaz: false, teljes: true, osszes: 3, megvan: 3, hely: { ...(j.hely ?? {}), lehet: true, regi: 'koino-regi' },"
+        + " figyelmeztetes: j.figyelmeztetes ?? 'a próba figyelmeztetése' })");
+      await lap.ertekel("(document.querySelector('" + K + ".koino-kod__telepites button[data-muvelet=\"telepites\"]')?.click(), 'ok')");
+      if (!(await varVmire("!!document.querySelector('.modal-panel.latható .koino-telepites button[data-muvelet=\"megerosites\"]')"))) hibak.push('a telepítés ablaka nem nyílt meg');
+      await nezd([['.modal-panel.latható .modal-cim', 'kezikonyv/ablak/telepites'], ['.koino-telepites button[data-muvelet="megerosites"]', 'kezikonyv/ablak/telepites/telepitem']]);
+      await zar();
+      await csonk('telepites?kartya=', "(j) => ({ ...j, ugyanaz: false, teljes: false, osszes: 3, megvan: 2, hely: { ...(j.hely ?? {}), lehet: true, regi: 'koino-regi' },"
+        + " figyelmeztetes: j.figyelmeztetes ?? 'a próba figyelmeztetése' })");
+      await csonk('torzs?entitas=', "(j) => ({ ...j, kerhetok: [{ kod: true, meret: 20480 }], kertek: [] })");
+      await lap.ertekel("(document.querySelector('" + K + ".koino-kod__telepites button[data-muvelet=\"telepites\"]')?.click(), 'ok')");
+      await varVmire("!!document.querySelector('.modal-panel.latható .koino-telepites .koino-torzs-kerheto')");
+      await nezd([['.koino-telepites .koino-torzs-kerheto', 'kezikonyv/ablak/telepites/kod-elhozasa', true]]);
+      await zar();
+
+      // (3) A BEKAPCSOLÓDÁS — egy gyermek, ahová bekapcsolódhatsz, két hozott ponttal (az „elhagyom” az elsőn), majd a megerősítés
+      await csonk('bekapcsolodas', "(j) => ({ ...j, gyermekek: ((j.gyermekek ?? []).length ? j.gyermekek : [{ azonosito: 'g'.repeat(43), nev: 'Gyermek-próba' }])"
+        + ".map((g) => ({ ...g, lehet: true, ok: null, keret: 1000, lancPont: 3, hianyzoMezok: [], pontok: [{ azonosito: 'a'.repeat(43), cim: 'Alma gondolat', pont: 10 },"
+        + " { azonosito: 'b'.repeat(43), cim: 'Körte gondolat', pont: 5 }] })) })");
+      await menubol('Bekapcsolódás…');
+      if (!(await varVmire("!!document.querySelector('.koino-bekapcsolodas-sor button[data-muvelet=\"megerosites\"]')"))) hibak.push('a bekapcsolódás sora nem jött');
+      await nezd([['.koino-bekapcsolodas-sor__allas', 'kezikonyv/menu/bekapcsolodas/keret'], ['.koino-bekapcsolodas-sor__pontok li:first-child label', 'kezikonyv/menu/bekapcsolodas/elhagyom'],
+        ['.koino-bekapcsolodas-sor button[data-muvelet="megerosites"]', 'kezikonyv/menu/bekapcsolodas/bekapcsolodom', true]]);
+      await lap.ertekel("(document.querySelector('.koino-bekapcsolodas-sor button[data-muvelet=\"megerosites\"]').click(), 'ok')");
+      await varVmire("!!document.querySelector('.koino-bekapcsolodas-sor button[data-muvelet=\"bekapcsolodom\"]')");
+      await nezd([['.koino-bekapcsolodas-sor__pontok li:first-child label', 'kezikonyv/menu/bekapcsolodas/elhagyom']]);   // (újrarajzolva — a jel visszakerül)
+      await zar();
+      await csonk('bekapcsolodas', null);
+
+      // (4) A NÉZET KÁRTYÁJÁNAK „🧩 Kód” FÜLE (kikapcsolva) → a bekapcsolás ablaka → bekapcsolva: a fül és a nézetek listája
+      const nz = await kartyara('Próbanézet');
+      if (!nz) hibak.push('a nézet kártyája nincs a pakliban');
+      if (!(await fulre('🧩 Kód'))) hibak.push('a nézet kártyáján nincs „🧩 Kód” fül');
+      await varVmire("!!document.querySelector('" + K + ".koino-nezet button[data-muvelet=\"be\"]') && !!document.querySelector('" + K + ".koino-nezet__kod summary')");
+      await nezd([[K + '.koino-nezet button[data-muvelet="be"]', 'kezikonyv/menu/nezetek/bekapcsolas'], [K + '.koino-nezet__kod summary', 'kezikonyv/menu/nezetek/kod']], K + '.koino-nezet');
+      await lap.ertekel("(document.querySelector('" + K + ".koino-nezet button[data-muvelet=\"be\"]').click(), 'ok')");
+      if (!(await varVmire("!!document.querySelector('.modal-panel.latható .koino-nezet-ablak button[data-muvelet=\"bekapcsol\"]:not(:disabled)')"))) hibak.push('a bekapcsolás ablaka nem jött');
+      await nezd([]);
+      await lap.ertekel("(document.querySelector('.koino-nezet-ablak button[data-muvelet=\"bekapcsol\"]').click(), 'ok')");
+      if (!(await varVmire("!!document.querySelector('.koino-nezet-ablak .koino-nezet__siker')"))) hibak.push('a nézet nem kapcsolt be');
+      await nezd([['.koino-nezet-ablak button[data-muvelet="megnyit"]', 'kezikonyv/menu/nezetek/megnyitas']]);
+      await zar();
+      await fulre('Leírás');
+      await varj(300);
+      await fulre('🧩 Kód');
+      await varVmire("!!document.querySelector('" + K + ".koino-nezet button[data-muvelet=\"ki\"]')");
+      await nezd([[K + '.koino-nezet button[data-muvelet="megnyit"]', 'kezikonyv/menu/nezetek/megnyitas'], [K + '.koino-nezet button[data-muvelet="ki"]', 'kezikonyv/menu/nezetek/kikapcsolas']],
+        K + '.koino-nezet');
+      // a kód még nincs meg ezen a készüléken: a „⬇ Kérem a kódot”
+      await csonk('nezet?kartya=', "(j) => ({ ...j, megvan: false })");
+      await fulre('Leírás');
+      await varj(300);
+      await fulre('🧩 Kód');
+      await varVmire("!!document.querySelector('" + K + ".koino-nezet button[data-muvelet=\"ker\"]')");
+      await nezd([[K + '.koino-nezet button[data-muvelet="ker"]', 'kezikonyv/menu/nezetek/kod-keres']], K + '.koino-nezet');
+      await csonk('nezet?kartya=', null);
+      await menubol('Nézetek…');
+      await varVmire("!!document.querySelector('.modal-panel.latható .koino-nezet-ablak button[data-muvelet=\"ki\"]')");
+      await nezd([['.koino-nezet-ablak button[data-muvelet="megnyit"]', 'kezikonyv/menu/nezetek/megnyitas'], ['.koino-nezet-ablak button[data-muvelet="ki"]', 'kezikonyv/menu/nezetek/kikapcsolas'],
+        ['.koino-nezet-ablak button[data-muvelet="kartya"]', 'kezikonyv/menu/nezetek/kartya'], ['.koino-nezet-ablak button[data-muvelet="uj"]', 'kezikonyv/menu/uj-nezet']]);
+      await zar();
+
+      // (5) A „TOVÁBBI TUDATPONTOK” — a program szerint van következő oldal
+      await csonk('tudatpont/aktiv-hozzarendelesek', "(j) => ({ ...j, kovetkezoKurzor: 'kovetkezo', osszes: 150, koinoMegjegyzes: j.koinoMegjegyzes ?? null })");
+      await menubol('Tudatpontok');
+      if (!(await varVmire("!!document.querySelector('.tudatpontok-modal > .koino-tovabb')"))) hibak.push('a „További tudatpontok” nem jött');
+      await nezd([['.tudatpontok-modal > .koino-tovabb', 'kezikonyv/menu/tudatpontok/tovabbiak']]);
+      await zar();
+
+      for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
+      const ok = hibak.length === 0;
+      if (!ok) process.stderr.write('    (vége: ' + JSON.stringify({ hibak }) + ')\n');
       return ok;
     } finally {
       if (lap) lap.zar();
