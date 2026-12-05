@@ -942,7 +942,8 @@ async function modositottValtozat(entitas, dontes, entitasok, darabOlvas) {
  * @returns {{tipus: string|null, kategoriak: Array<string>}}
  */
 function besorolasNevekkel(entitasok, tipus, kategoriak) {
-  const neve = (az) => (entitasok?.get(az)?.cim ?? String(az).slice(0, 8) + '…');
+  // ⭐ a már nem létező (törölt, elfelejtett) típus vagy kategória kimondva — nem egy azonosító-töredék
+  const neve = (az) => (entitasok?.get(az)?.cim ?? '(már nem létező)');
   return { tipus: typeof tipus === 'string' ? neve(tipus) : null, kategoriak: (Array.isArray(kategoriak) ? kategoriak : []).map(neve) };
 }
 

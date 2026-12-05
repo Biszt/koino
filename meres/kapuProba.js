@@ -507,7 +507,9 @@ const SZANDEKOSAN_MAS = [
   // ⭐ a nagy ⓘ-bővítés C2 (2026-12-04): a szerep leírása a koino számítása szerint (a szavazás nem vált szerepet)
   'components/modals/SzerepValasztoModal.js',
   'components/szovegSzerkeszto/eszkoztar/TipusFuggoEszkozokSav/EntitasHivatkozasPanel.js',
-  'utils/entitasKeresoHelper.js', 'utils/javaslatMegnevezes.js', 'utils/sikidomFormak.js'
+  'utils/entitasKeresoHelper.js', 'utils/javaslatMegnevezes.js', 'utils/sikidomFormak.js',
+  // ⭐⭐ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): a kategóriát nem lehet egyesíteni (nincs rá gomb)
+  'utils/javaslatSzabalyok.js'
 ];
 // ⭐ HÁROM FÁJL — és a `FeltoltesKezelo` 2026-09-12-óta MÁR NEM köztük van: a fájl-réteg
 // megépültével bájtra visszakerült a prototípus változata, és csak az `apiHelper` két

@@ -155,8 +155,22 @@ const TILTOTT_MUVELETEK = {
 /** ⭐⭐ D129: a kézikönyv-entitás típusa a szabály-rétegben (az állapotban `Gondolat` + `rendszer` mező). */
 const KEZIKONYV_TIPUS = 'Kezikonyv';
 
-/** Egyesíteni CSAK ezeket lehet (a prototípus: „Gondolatot Gondolattal, Kategóriát Kategóriával"). */
-const EGYESITHETO_TIPUSOK = ['Gondolat', 'Kategoria'];
+/**
+ * Egyesíteni CSAK ezt lehet. ⭐⭐ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): a prototípus a kategóriát is engedte
+ * („Gondolatot Gondolattal, Kategóriát Kategóriával"), de a kategória BESOROLÁS — a gondolatok az azonosítójára mutatnak, és a
+ * beolvadó kategória azonosítója eltűnt volna a gondolataiból (nem kerültek át a megmaradóba). Ezért csak gondolat.
+ */
+const EGYESITHETO_TIPUSOK = ['Gondolat'];
+
+/**
+ * ⭐⭐ D133 (8.): egyesíthető-e egy (számított) entitás-típus — a beküldés előre ugyanezt kérdezi (a parancssor és a lap
+ * fordítója), hogy a szabály EGY helyen legyen.
+ * @param {string|undefined} tipus
+ * @returns {boolean}
+ */
+export function egyesithetoTipus(tipus) {
+  return EGYESITHETO_TIPUSOK.includes(tipus);
+}
 
 /**
  * A javaslat SZÁRMAZTATOTT fajtája — a prototípus `javaslatTipus` mezőjének megfelelője.
@@ -913,9 +927,9 @@ export function szabalyokErvenyesitese(esemenyek, beallitas = {}) {
           continue;
         }
 
-        // ----- ⛔ EGYESÍTÉS: AZONOS TÍPUS, ÉS CSAK GONDOLAT VAGY KATEGÓRIA -----
+        // ----- ⛔ EGYESÍTÉS: AZONOS TÍPUS, ÉS CSAK GONDOLAT -----
         // *„Egyesíteni csak azonos típusú entitásokat lehet: Gondolatot Gondolattal,
-        // Kategóriát Kategóriával."*
+        // Kategóriát Kategóriával."* ⭐⭐ D133 (8.): a kategóriát már nem (Csaba: „Csak gondolat”).
         if (fajta === 'Egyesites') {
           const tipusok = new Set(kik.map((r) => entitasTipusok.get(r.entitas)).filter(Boolean));
           if (tipusok.size > 1) {

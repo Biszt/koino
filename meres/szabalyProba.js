@@ -10,7 +10,9 @@ import { join } from 'node:path';
 
 import { allapotSzamitasa } from '../js/allapot/allapotSzamitas.js';
 import { javaslatokSzamitasa } from '../js/allapot/javaslatSzamitas.js';
-import { szabalyokErvenyesitese, TUDATPONT_KERET, toredekAzonosito } from '../js/allapot/szabalyok.js';
+import { szabalyokErvenyesitese, TUDATPONT_KERET, toredekAzonosito, egyesithetoTipus } from '../js/allapot/szabalyok.js';
+// ⭐⭐ D133 (8.): a lap saját szabály-listája (örökölt fájl) — a próba a kettőt összeveti
+import { engedelyezettJavaslatTipusok } from '../felulet/js/utils/javaslatSzabalyok.js';
 import { esemenyLetrehozasa } from '../js/esemeny/esemeny.js';
 import { esemenyTarNyitasa } from '../js/tar/fajlTar.js';
 import {
@@ -562,6 +564,29 @@ proba('⛔ EGYESÍTENI CSAK AZONOS TÍPUSÚT lehet', async () => {
   ], [...alap, ...g2.esemenyek], kezdet);
 
   return vegyes !== null && vegyes.ok.includes('azonos típusú') && azonos === null;
+});
+
+// ⛔⛔ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): a prototípus a kategóriát is engedte egyesíteni — de a beolvadó kategória
+// azonosítója a gondolataiból eltűnt volna (nem kerültek át a megmaradóba). ⭐ A lap a saját listájából rajzolja a gombokat
+// (`javaslatSzabalyok.js`) — a két forrásnak egyeznie kell. Rontás: `EGYESITHETO_TIPUSOK` újra a kategóriával → bukik; a lap
+// listájában a kategórián újra az egyesítés → bukik.
+proba('⛔⛔ D133 (8.): KATEGÓRIÁT SEM LEHET EGYESÍTENI — csak gondolatot (két gondolaté rendben); a lap gombjai ugyanezt mondják', async () => {
+  const kezdet = Date.UTC(2026, 0, 1);
+  const ki = await ujEember();
+  const k1 = await entitas(ki, 'Kategoria', 'Gyümölcs', kezdet);
+  const k2 = await entitas(ki, 'Kategoria', 'Kert', kezdet);
+  const g1 = await entitas(ki, 'Gondolat', 'Alma', kezdet);
+  const g2 = await entitas(ki, 'Gondolat', 'Körte', kezdet);
+  const alap = [...k1.esemenyek, ...k2.esemenyek, ...g1.esemenyek, ...g2.esemenyek];
+  const egyesites = (a, b) => javaslatKivetel(ki, [
+    { entitas: a.e.azonosito, muvelet: 'Egyesites', valtozas: null },
+    { entitas: b.e.azonosito, muvelet: 'Egyesites', valtozas: null }
+  ], alap, kezdet);
+  const kategoriak = await egyesites(k1, k2);
+  const gondolatok = await egyesites(g1, g2);
+  return kategoriak !== null && kategoriak.ok.includes('nem lehet egyesíteni') && gondolatok === null
+    && egyesithetoTipus('Gondolat') && !egyesithetoTipus('Kategoria') && !egyesithetoTipus('GondolatTipus')
+    && ['Gondolat', 'Kategoria', 'GondolatTipus'].every((t) => engedelyezettJavaslatTipusok(t).includes('Egyesites') === egyesithetoTipus(t));
 });
 
 proba('⛔ AZ EGYESÍTÉS NEM KEVERHETŐ más művelettel egy javaslatban', async () => {

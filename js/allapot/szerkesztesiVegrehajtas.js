@@ -145,6 +145,9 @@ export function besorolasHibaja(entitasok, entitas, valtozas) {
  */
 function modositas(entitas, valtozas) {
   const valtozott = [];
+  // ⛔ D133: a nem objektum alakú változás (egy kézzel összerakott esemény: szöveg, szám) nem nevez meg mezőt — az `in`
+  // operátor rajta kivételt dobna, és az egész számítást eldöntené.
+  if (!valtozas || typeof valtozas !== 'object') return { rendben: false, ok: 'a változás nem nevezett meg mezőt' };
 
   if (typeof valtozas?.cim === 'string') {
     entitas.cim = valtozas.cim;
@@ -832,8 +835,22 @@ async function egyesites(allapot, egyezmeny, kik, alkalmazottak, kihagyottak, ku
   }
 
   // ----- 7. AZ EGYESÍTETT CÍM ÉS SZÖVEG, ÉS A HELY -----
+  //
+  // ⛔⛔ D133 (2026-12-05): AZ EGYESÍTÉS A BESOROLÁST NEM VÁLTOZTATJA. A `modositas` a D133 óta a típust és a kategóriákat is
+  // átírja — a módosítás útján a hívó előbb ellenőriz (`besorolasHibaja`), itt nem. Egy kézzel összerakott egyesítés így egy
+  // KATEGÓRIÁNAK adott volna kategóriát, és egy rossz alakú érték (`kategoriak: 5`) az egész számítást eldöntötte volna (a
+  // `[...5]` kivételt dob — mindenkinél). Ezért ide CSAK a cím és a szöveg megy; ha a változás besorolást is nevez, a
+  // `kihagyottak` kimondja (bejelent, nem bíráskodik — D19). A besorolás a módosítás dolga.
   const mezok = ['pontok'];
-  const cimCsere = modositas(gyoztes, kik[0].valtozas);
+  const egyesitesValtozasa = kik[0].valtozas && typeof kik[0].valtozas === 'object' ? kik[0].valtozas : null;
+  if (besorolastValtoztat(egyesitesValtozasa)) {
+    kihagyottak.push({
+      javaslat: egyezmeny.javaslat, erintett: kik[0].entitas, muvelet: 'Egyesites',
+      ok: 'az egyesítés a típust és a kategóriákat nem változtatja (az a módosítás dolga — D133); a többi megtörtént'
+    });
+  }
+  const { gondolatTipus: _tipus, kategoriak: _kategoriak, ...cimEsSzoveg } = egyesitesValtozasa ?? {};
+  const cimCsere = modositas(gyoztes, cimEsSzoveg);
   if (cimCsere.rendben) mezok.push(...cimCsere.mezok);
   if (ujSzulo !== gyoztes.szulo && ujSzulo !== gyoztes.azonosito) {
     gyoztes.szulo = ujSzulo ?? null;

@@ -35,6 +35,10 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/kartya/fulek` (a két fül a besorolást is mutatja). A D133 MAG-VÁLTOZÁS: a 2026-12-05-i teszt koino a régi maggal
   született — az új program egy koino-verzióval (gyermek) vagy egy új teszt koinoval jut a tagokhoz; mindkét úton a program szövegével
   (a bejegyzéseket a közösség nem módosította — MA5 (A)). (a) javaslat ezért nem kell.
+  ⭐⭐ **A D133 8. pontja (Csaba: „Csak gondolat” — a kategória nem egyesíthető), ugyanígy a (b) úton:** öt átírt bejegyzés —
+  `kezikonyv/ablak/javaslat/egyesites` („Két vagy több gondolatból egy lesz…”, „Csak gondolat egyesíthető: kategória, gondolattípus
+  és a kézikönyv bejegyzései nem.”), `…/egyesites/tipus`, `…/nev`, `…/szulo` (a „kategóriánál:” részek nélkül) és `…/forrasok`
+  („és mindegyik gondolat legyen.”).
 - **`kezikonyv/menu/meghivoim/uj-meghivo` — „✉️ Új meghívó létrehozása”** — 2026-12-05 (a koino nélküli készülék két hézaga,
   Csaba: „Igen, javítsd”): a „Meghívni csak tag tud.” mondat kiegészült — *„ha ebben a koinoban még nem vagy (ellenőrzött) tag —
   vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható.”* A (b) úton, a

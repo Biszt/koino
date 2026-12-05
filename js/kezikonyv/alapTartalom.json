@@ -744,27 +744,27 @@
     {
       "nev": "kezikonyv/ablak/javaslat/egyesites",
       "cim": "🔀 Egyesítés",
-      "szoveg": "Két vagy több kártyából egy lesz, a szerkesztési javaslatban megadott címmel. Az marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van; holtversenynél az első érintett; a szövege az övé marad. Az egyesített kártya a szerkesztési javaslatban megadott szülő alá kerül — ha nem adtak meg (vagy az elfogadáskor nem lehet ott), a forrásai legközelebbi közös őse alá.\n\nA többi beolvad: a tudatpontok átvándorolnak az egyesítettre, és a gyerekeik is oda kerülnek. Ha egy beolvadó kártyának voltak olyan ellenzői, akik külön ágat kértek, az a kártya megmarad nekik — a többiek pontjai akkor is átkerülnek. A kézikönyv bejegyzései nem egyesíthetők."
+      "szoveg": "Két vagy több gondolatból egy lesz, a szerkesztési javaslatban megadott címmel. Az marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van; holtversenynél az első érintett; a szövege az övé marad. Az egyesített kártya a szerkesztési javaslatban megadott szülő alá kerül — ha nem adtak meg (vagy az elfogadáskor nem lehet ott), a forrásai legközelebbi közös őse alá.\n\nA többi beolvad: a tudatpontok átvándorolnak az egyesítettre, és a gyerekeik is oda kerülnek. Ha egy beolvadó kártyának voltak olyan ellenzői, akik külön ágat kértek, az a kártya megmarad nekik — a többiek pontjai akkor is átkerülnek. Csak gondolat egyesíthető: kategória, gondolattípus és a kézikönyv bejegyzései nem."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/egyesites/tipus",
       "cim": "Új entitás típusa",
-      "szoveg": "Nem választható: a kártya típusa dönti el. Gondolatot csak gondolattal, kategóriát csak kategóriával lehet egyesíteni — a forrás-mezők is csak ilyet engednek."
+      "szoveg": "Nem választható: egyesíteni csak gondolatot lehet, gondolattal — a forrás-mezők is csak gondolatot engednek. Kategóriát és gondolattípust nem: azok besorolások, a gondolatok rájuk mutatnak."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/egyesites/nev",
       "cim": "Új entitás neve",
-      "szoveg": "Az egyesített kártya címe (kategóriánál: neve) — kötelező. Az egyesített kártya nem új: az a forrás marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van — holtversenynél ez a kártya —, és ezt a címet kapja; a szövege az övé marad."
+      "szoveg": "Az egyesített gondolat címe — kötelező. Az egyesített kártya nem új: az a forrás marad meg (az azonosítójával, a rá mutató hivatkozásokkal), amelyiknek több tudatpont-tulajdonosa van — holtversenynél ez a kártya —, és ezt a címet kapja; a szövege az övé marad."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/egyesites/szulo",
       "cim": "Az új entitás szülő gondolata",
-      "szoveg": "Hová kerüljön az egyesített kártya (kategóriánál: melyik kategória alá). Üresen a források legközelebbi közös őse alá — ha egy szülő alatt vannak, épp oda, vagyis semmi nem mozdul; ha nincs közös ős, a fa tetejére. Nem lehet egyesítendő kártya, és nem lehet egy forrás leszármazottja (az kört csinálna a fában). Ezt a program a beküldéskor és az elfogadáskor is ellenőrzi: ha addigra rossz lett (például egy áthelyezés miatt), az egyesítés akkor is megtörténik, csak a közös ős alá."
+      "szoveg": "Hová kerüljön az egyesített gondolat. Üresen a források legközelebbi közös őse alá — ha egy szülő alatt vannak, épp oda, vagyis semmi nem mozdul; ha nincs közös ős, a fa tetejére. Nem lehet egyesítendő kártya, és nem lehet egy forrás leszármazottja (az kört csinálna a fában). Ezt a program a beküldéskor és az elfogadáskor is ellenőrzi: ha addigra rossz lett (például egy áthelyezés miatt), az egyesítés akkor is megtörténik, csak a közös ős alá."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/egyesites/forrasok",
       "cim": "További egyesítendő entitások",
-      "szoveg": "A többi kártya, amit ezzel összevonsz — mezőnként egy; írd be a címét, és válaszd ki a találatok közül. Ez a kártya (amin a szerkesztési javaslatot indítottad) magától benne van, ide ne írd be. Mindegyiken kell tudatpontod legyen, és mindegyik ugyanolyan típusú (gondolat a gondolattal, kategória a kategóriával)."
+      "szoveg": "A többi kártya, amit ezzel összevonsz — mezőnként egy; írd be a címét, és válaszd ki a találatok közül. Ez a kártya (amin a szerkesztési javaslatot indítottad) magától benne van, ide ne írd be. Mindegyiken kell tudatpontod legyen, és mindegyik gondolat legyen."
     },
     {
       "nev": "kezikonyv/ablak/javaslat/egyesites/uj-forras",

@@ -8,7 +8,8 @@
 //
 // Szabályok (Csaba, 2026-07-22):
 //   • Gondolat      → mindegyik (Törlés, Módosítás, Áthelyezés, Egyesítés, Csomag)
-//   • Kategória     → Törlés, Módosítás, Egyesítés (áthelyezés TILTOTT; egyesítés csak kategóriával)
+//   • Kategória     → Törlés, Módosítás (áthelyezés és egyesítés TILTOTT — ⭐⭐ a koino D133 (8.), Csaba, 2026-12-05:
+//                     „Csak gondolat”; a prototípus az egyesítést még engedte)
 //   • Gondolattípus → Törlés, Módosítás (áthelyezés és egyesítés TILTOTT)
 //   • Egyezmény     → Törlés, Áthelyezés (módosítás/egyesítés TILTOTT) [Törlés: Csaba, 2026-08-01]
 //   • Javaslat      → mindegyik (nincs külön korlát)
@@ -19,7 +20,7 @@ const OSSZES_TIPUS = ['Torles', 'Modositas', 'Athelyezes', 'Egyesites', 'Csomag'
 // Entitástípus → engedélyezett javaslat-típusok
 const ENGEDELYEZETT_TIPUSOK = {
   Gondolat:      ['Torles', 'Modositas', 'Athelyezes', 'Egyesites', 'Csomag'],
-  Kategoria:     ['Torles', 'Modositas', 'Egyesites'],
+  Kategoria:     ['Torles', 'Modositas'],
   GondolatTipus: ['Torles', 'Modositas'],
   Egyezmeny:     ['Torles', 'Athelyezes'],
   Javaslat:      ['Torles', 'Modositas', 'Athelyezes', 'Egyesites', 'Csomag']
@@ -36,8 +37,8 @@ export function engedelyezettJavaslatTipusok(entitasTipus) {
 
 /**
  * Az egyesítés EREDMÉNY-típusa (és egyben a résztvevők közös típusa) a kártya
- * entitástípusából: Gondolatot csak Gondolattal, Kategóriát csak Kategóriával lehet
- * egyesíteni (Gondolattípust egyáltalán nem — arra nincs is Egyesítés gomb).
+ * entitástípusából: Gondolatot csak Gondolattal lehet egyesíteni (Gondolattípust és — a koino
+ * D133 (8.) óta — Kategóriát sem: arra nincs is Egyesítés gomb).
  * @param {string} entitasTipus - a kártya (indító) entitás típusa
  * @returns {string} 'Kategoria' vagy 'Gondolat'
  */

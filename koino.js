@@ -204,7 +204,7 @@ import { programAlapTartalma, kezikonyvSzovege, programJavaslatai } from './js/k
 import { szuletesLanc, szuloTagsagaEpitese, bekapcsolodasokEllenorzese, koinoNezete, lancNezete } from './js/allapot/koinoLanc.js';
 import { koinoKepe } from './js/allapot/ketReteg.js';
 import { szetosztottPontok, elakadtPontok } from './js/allapot/allapotSzamitas.js';
-import { ALLASPONT_MUVELET } from './js/allapot/szabalyok.js';
+import { ALLASPONT_MUVELET, egyesithetoTipus } from './js/allapot/szabalyok.js';
 import { sajatSzavazat } from './js/allapot/javaslatSzamitas.js';
 import { egyesitesHelyenekHibaja, besorolasHibaja, besorolastValtoztat } from './js/allapot/szerkesztesiVegrehajtas.js';   // ⭐ a nagy ⓘ-bővítés C2: az egyesítés helye; ⭐⭐ D133: a besorolás
 import { felszabaditas, buliVolt, MEGULEPEDES_BULIK } from './js/allapot/felszabaditas.js';
@@ -11657,6 +11657,12 @@ try {
         if (!ujCim) throw new Error('Mi legyen az egyesített gondolat címe?');
 
         const feloldva = azonositok.map((a) => feloldas(a, allapot.entitasok.keys()));
+        // ⭐⭐ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): már itt szólunk — a szabály-réteg az elfogadáskor is kivételnek veszi
+        const nemGondolat = feloldva.map((az) => allapot.entitasok.get(az)).find((x) => x && !egyesithetoTipus(x.tipus));
+        if (nemGondolat) {
+          throw new Error('Egyesíteni csak gondolatot lehet — „' + (nemGondolat.cim ?? nemGondolat.azonosito.slice(0, 8)) + '” '
+            + nemGondolat.tipus + ' (D133: a kategória és a gondolattípus nem egyesíthető).');
+        }
         const e = await javaslatLetrehozasa(kornyezet, {
           fajta: 'szerkesztesi',
           erintettek: feloldva.map((entitas, i) => ({
@@ -14579,16 +14585,20 @@ try {
                 // ⭐⭐ D133 (2.): a típus és a kategóriák. A lap (a prototípus kódja) MINDIG küldi őket, a mostanival kitöltve — a
                 // szerkesztési javaslatba csak az kerül, ami a gondolat mostani besorolásától ELTÉR (egy puszta címjavítás így nem
                 // hordoz besorolást). A kategóriáknál a halmaz számít (a sorrend nem). Az érvényességet lent, a beküldéskor nézzük.
+                // ⛔ D133 (2026-12-05): a mostani besorolásból a NEM LÉTEZŐ (törölt, elfelejtett, beolvadt) azonosító nem számít —
+                // a kártya sem mutatja (`pakli.js` `besorolas`), így a lap sem küldi vissza; nélküle egy puszta címjavítás
+                // besorolás-változásnak látszott volna (a halott azonosító „kivétele”).
                 if ('gondolatTipusId' in m || 'kategoriaIds' in m) {
                   const { allapot: most } = await kepetKeszit(0, tar, KOINO);
                   const g = most.entitasok.get(r.entitasId);
+                  const el = (az) => typeof az === 'string' && most.entitasok.has(az);
                   if ('gondolatTipusId' in m) {
                     const t = typeof m.gondolatTipusId === 'string' && m.gondolatTipusId ? m.gondolatTipusId : null;
-                    if (t !== (g?.gondolatTipus ?? null)) valtozas.gondolatTipus = t;
+                    if (t !== (el(g?.gondolatTipus) ? g.gondolatTipus : null)) valtozas.gondolatTipus = t;
                   }
                   if ('kategoriaIds' in m) {
                     const k = m.kategoriaIds;
-                    const regi = new Set(g?.kategoriak ?? []);
+                    const regi = new Set((g?.kategoriak ?? []).filter(el));
                     const ugyanaz = Array.isArray(k) && k.length === regi.size && k.every((x) => regi.has(x));
                     if (!ugyanaz) valtozas.kategoriak = k;
                   }
@@ -14625,6 +14635,16 @@ try {
               const { allapot } = await kepetKeszit(0, tar, KOINO);
               const hiba = egyesitesHelyenekHibaja(allapot.entitasok, egyesitesHelye, new Set(erintettek.map((r) => r.entitas)));
               if (hiba) return { allapot: 400, adat: { hiba: hiba.replace(/^⛔ /, '') } };
+            }
+            // ⭐⭐ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): egyesíteni csak gondolatot — már a beküldéskor (a lap nem
+            // is kínálja; a szabály-réteg az elfogadáskor kivételnek veszi). A még nem ismert entitás hiány, nem vád (D19).
+            if (erintettek.some((r) => r.muvelet === 'Egyesites')) {
+              const { allapot } = await kepetKeszit(0, tar, KOINO);
+              const nemGondolat = erintettek.map((r) => r.muvelet === 'Egyesites' ? allapot.entitasok.get(r.entitas) : null)
+                .find((x) => x && !egyesithetoTipus(x.tipus));
+              if (nemGondolat) {
+                return { allapot: 400, adat: { hiba: 'egyesíteni csak gondolatot lehet (a kategória és a gondolattípus nem egyesíthető)' } };
+              }
             }
             // ⭐⭐ D133 (4.): A BESOROLÁS — már a beküldéskor ugyanaz az ellenőrzés, mint az elfogadáskor (`besorolasHibaja`)
             if (erintettek.some((r) => r.muvelet === 'Modositas' && besorolastValtoztat(r.valtozas))) {

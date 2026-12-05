@@ -6995,6 +6995,17 @@ vagy külön, ugyanazzal a joggal és ugyanazokkal a küszöbökkel, mint a cím
 6. **A lap:** a szerkesztési javaslat ablakában a módosításnál a típus és a kategóriák mezője (ⓘ-vel); a szerkesztési javaslat
    „Módosított gondolat” füle és a szerkesztési egyezmény „Lecserélt gondolat” füle a besorolást is mutatja, ha az változik.
 7. **A parancssor:** `besorol <gondolat> [tipus=<azonosító|nincs>] [kategoriak=<a,b,c|nincs>] ["indoklás"]`.
+8. ⭐⭐ **Csak gondolat egyesíthető** (Csaba, 2026-12-05, a második körben: *„Csak gondolat”*). Csaba kérdése volt: *„mi lessz azokkal
+   a gondolatokkal, amik kiválasztották az adott kategóriát/gondolat típust, és az módosúl? pl. ikon csere, név csere, tőrlés.”* A
+   válasz (a kódból): a gondolat csak az AZONOSÍTÓT őrzi, a kártya a nevet és az ikont a mostani állapotból olvassa — a név csere
+   mindenhol azonnal látszik; ikont szerkesztési javaslattal ma nem lehet cserélni; a törölt (vagy elfelejtett) kategória azonosítója
+   a gondolatban marad, de a kártya nem mutatja. ⛔ A kategória-EGYESÍTÉSNÉL viszont (a prototípus engedte: „Kategóriát
+   Kategóriával”) a beolvadó kategória gondolatai NEM kerültek át a megmaradóba — elvesztették a kategóriát. Két út volt: csak
+   gondolat (Csaba eredeti szándéka: *„úgy vóltam vele, hogy csak a gondolatokat lehet egyesíteni, hogy ne bonyolítsuk annyira”*),
+   vagy az átvitel (a P2P-ben egy később érkező gondolat a régi kategóriát nevezheti — átirányító lista kellene). Csaba: csak
+   gondolat. A szabály egy helyen (`szabalyok.js` `egyesithetoTipus`): a szabály-réteg kivételnek veszi, a beküldés 400, a parancssor
+   `egyesit`-je hibát ad, a lap nem kínálja (az örökölt `javaslatSzabalyok.js` — a kapu-próba eltérés-listáján; a szabály-próba a
+   két forrást összeveti).
 
 ⚠️ **A következmény: MAG-VÁLTOZÁS.** A végrehajtás a számítás magjában van — az új program magja más. A futó koinokban (a
 2026-12-05-i teszt koino, a terep) az új program „más számítást” jelez (D123); az út a D132 (a koino-verziók): új koino-verzió
@@ -7016,6 +7027,24 @@ Leletek (mérve):
   szöveggel, de az új besorolással jött volna létre.
 Próbák: `egyezmenyProba.js` +5 (6 rontás), `parancssorProba.js` +1 (3 rontás), `telepitesProba.js` +1 böngészős (5 rontás), és a C
 böngészős próba a két mezőt (és az ⓘ-jüket) várja. A mag új (a `szerkesztesiVegrehajtas.js` a magban van): `JXvNUFMX3G3H…` → `weP6L-lclVW4…`. A teljes sor mind zöld (1649 + 2 ismert, 63 perc).
+
+✅ **A második kör (2026-12-05 este, a 31a26db után — az új teszt koino születése ELŐTT):** Csaba kérdése (lent, 8.) nyomán
+átnézve a besorolásra mutató utakat:
+- ⛔⛔ **Az EGYESÍTÉS a besorolást ellenőrzés nélkül írta át.** A győztesre ugyanaz a `modositas` fut, ami a D133 óta a típust és
+  a kategóriákat is átírja — a módosítás útján a hívó előbb ellenőriz (`besorolasHibaja`), az egyesítésén nem. Egy kézzel
+  összerakott egyesítés így egy kategóriának típust adhatott, és egy rossz alakú érték (`kategoriak: 5`) az EGÉSZ számítást
+  eldöntötte (mérve: „valtozas.kategoriak is not iterable” — mindenkinél). Most az egyesítés csak a címet és a szöveget adja át,
+  és ha a besorolást is nevezték, a `kihagyottak` kimondja; a `modositas` a nem objektum alakú változáson sem dől el (eddig egy
+  szöveg a változás helyén kivételt dobott — a módosítás útján is).
+- ⛔ **A halott azonosító a fordítóban:** a törölt kategória azonosítója a gondolatban marad, a kártya nem mutatja, így a lap sem
+  küldi vissza — a fordító viszont a TÁROLT listával vetett össze, és egy puszta címjavítás besorolás-változásnak látszott (mérve:
+  a javaslatba `kategoriak: [K1]` került). Most a nem létező azonosító nem számít. A „Lecserélt gondolat” fülön a már nem létező
+  típus vagy kategória „(már nem létező)” — nem egy azonosító-töredék.
+- ⭐⭐ **A kategória-egyesítés megszűnt** (8.).
+Próbák: `egyezmenyProba.js` +1 (D133 (F), 5 rontás), `parancssorProba.js` +1 (3 rontás), `szabalyProba.js` +1 (2 rontás — a mag
+és a lap szabálya); a kézikönyv 5 bejegyzése átírva (az egyesítés: csak gondolat). A mag ismét új (a `szabalyok.js` és a
+`szerkesztesiVegrehajtas.js`): `weP6L-lclVW4…` → `fWFy4QcPODS-…` — az új teszt koino ezzel születik. A teljes sor mind zöld
+(1652 + 2 ismert, 65 perc).
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 

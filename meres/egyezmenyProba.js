@@ -1625,3 +1625,69 @@ proba('⭐⭐ D133 (E): ELVETETT szerkesztési javaslat — a főág besorolása
     if (!ok) process.stderr.write('    (' + JSON.stringify({ statusz: k.javaslatok.get(javaslat).statusz, foag: [foag.gondolatTipus, foag.kategoriak], ujAg: [ujAg?.cim, ujAg?.gondolatTipus, ujAg?.kategoriak] }) + ')\n');
     return ok;
   });
+
+// ⛔⛔ D133 (F) — a lelet (2026-12-05, a D133 commitja után, Csaba kérdése nyomán — „mi lesz a gondolatokkal, ha a kategória
+// módosul?”): az EGYESÍTÉS a győztesre ugyanazt a `modositas`-t futtatja, ami a D133 óta a besorolást is átírja — de itt a
+// `besorolasHibaja` ellenőrzése NÉLKÜL. Egy kézzel összerakott egyesítés így egy kategóriának típust adhatott, egy gondolat
+// besorolását ellenőrzés nélkül írta át, és egy rossz alakú érték (`kategoriak: 5`, vagy egy szöveg a változás helyén) az EGÉSZ
+// számítást eldöntötte (kivétel — mindenkinél). Most az egyesítés csak a címet és a szöveget adja át, és kimondja, ha a
+// besorolást is nevezték. ⭐⭐ És (D133 8. — Csaba: „Csak gondolat”) két kategória egyesítése már KIVÉTEL. Rontás: a teljes változás
+// a `modositas`-nak → (1), (2) bukik; a bejelentés nélkül → (1) bukik; a kategória újra egyesíthető → (3) bukik; a
+// `modositas` alak-őre nélkül → (5) bukik; mindkettő nélkül (a régi kód) → (4) is.
+proba('⛔⛔ D133 (F): az EGYESÍTÉS a besorolást nem változtatja — a beleírt típus és kategóriák (a rossz alakú is) nem íródnak át, a számítás nem dől el (a módosítás útján sem); a cím igen, és a kihagyottak kimondja; két kategória egyesítése KIVÉTEL (D133 8.)',
+  async () => {
+    /** Két forrás egyesítése (`fajta`: két gondolat, T1/K1 besorolással — vagy két kategória), az elsőn a `valtozas(ids)`. */
+    const egyesites = async (fajta, valtozas) => {
+      const gazda = await ujEember();
+      const esemenyek = [];
+      const uj = async (adat) => {
+        const g = await gazda.tesz('GondolatLetrehozas', { meret: 10, ...adat }, KEZDET);
+        esemenyek.push(g, await gazda.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 10 }, KEZDET));
+        return g.azonosito;
+      };
+      const K1 = await uj({ cim: 'Gyümölcs', tipus: 'Kategoria' });
+      const K2 = await uj({ cim: 'Kert', tipus: 'Kategoria' });
+      const T1 = await uj({ cim: 'Ismeret', tipus: 'GondolatTipus' });
+      const T2 = await uj({ cim: 'Kérdés', tipus: 'GondolatTipus' });
+      const ids = { K1, K2, T1, T2 };
+      const forrasok = fajta === 'Kategoria' ? [K1, K2]
+        : [await uj({ cim: 'BAL', gondolatTipus: T1, kategoriak: [K1] }), await uj({ cim: 'JOBB', gondolatTipus: T1, kategoriak: [K1] })];
+      for (const f of forrasok) esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: f, ertekek: KUSZOBOK }, KEZDET));
+      const javaslat = await gazda.tesz('Javaslat', { fajta: 'szerkesztesi',
+        erintettek: forrasok.map((f, i) => ({ entitas: f, muvelet: 'Egyesites', valtozas: i === 0 ? valtozas(ids) : null })) }, KEZDET + 1000);
+      esemenyek.push(javaslat, ...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
+      let k;
+      try { k = await kep(esemenyek); } catch (hiba) { return { dobott: String(hiba?.message ?? hiba) }; }
+      const megvan = forrasok.map((f) => k.allapot.entitasok.get(f)).filter(Boolean);
+      return { k, ids, gyoztes: megvan.length === 1 ? megvan[0] : null, statusz: k.javaslatok.get(javaslat.azonosito)?.statusz ?? null,
+        bejelentve: k.kihagyottak.some((x) => x.muvelet === 'Egyesites' && /nem változtatja/.test(x.ok)),
+        kivetel: k.allapot.kivetelek.find((x) => x.azonosito === javaslat.azonosito) ?? null,
+        forrasok: forrasok.map((f) => k.allapot.entitasok.get(f) ?? null) };
+    };
+    const rossz = [];
+    const nezd = (nev, r, feltetel) => {
+      const ok = !r.dobott && r.statusz === 'elfogadva' && !!r.gyoztes && feltetel(r);
+      if (!ok) rossz.push({ nev, dobott: r.dobott ?? null, statusz: r.statusz, gy: r.gyoztes && [r.gyoztes.cim, r.gyoztes.gondolatTipus, r.gyoztes.kategoriak], bejelentve: r.bejelentve });
+    };
+    // (1) két gondolat: a beleírt T2 és K2 nem íródik át, a cím igen, kimondva
+    nezd('gondolat', await egyesites('Gondolat', (i) => ({ cim: 'EGYESÍTETT', gondolatTipus: i.T2, kategoriak: [i.K2] })),
+      (r) => r.gyoztes.cim === 'EGYESÍTETT' && r.gyoztes.gondolatTipus === r.ids.T1 && r.gyoztes.kategoriak.join() === r.ids.K1 && r.bejelentve);
+    // (2) a rossz alakú kategóriák (szám) — a számítás nem dől el
+    nezd('kategoriak: 5', await egyesites('Gondolat', () => ({ cim: 'EGYESÍTETT', kategoriak: 5 })),
+      (r) => r.gyoztes.cim === 'EGYESÍTETT' && r.gyoztes.kategoriak.join() === r.ids.K1 && r.bejelentve);
+    // (3) két kategória: ⭐⭐ D133 (8. — Csaba: „Csak gondolat”) óta az egyesítésük KIVÉTEL — mindkettő marad, a régi nevével, típus nélkül
+    const kr = await egyesites('Kategoria', (i) => ({ cim: 'Kert és gyümölcs', gondolatTipus: i.T2 }));
+    if (kr.dobott || !/nem lehet egyesíteni/.test(kr.kivetel?.ok ?? '') || kr.forrasok.map((e) => e?.cim).join() !== 'Gyümölcs,Kert'
+      || kr.forrasok.some((e) => (e?.gondolatTipus ?? null) !== null)) {
+      rossz.push({ nev: 'kategória', dobott: kr.dobott ?? null, kivetel: kr.kivetel?.ok ?? null, forrasok: kr.forrasok?.map((e) => e && [e.cim, e.gondolatTipus]) });
+    }
+    // (4) szöveg a változás helyén — a számítás nem dől el (a cím a régi marad)
+    nezd('szöveg-változás', await egyesites('Gondolat', () => 'EGYESÍTETT'), (r) => r.gyoztes.gondolatTipus === r.ids.T1);
+    // (5) a MÓDOSÍTÁS útján is: szöveg a változás helyén — nem dől el a számítás, a módosítás elmarad
+    try {
+      const { foag, ids } = await besorolasEset('EGYESÍTETT');
+      if (!(foag.cim === 'EREDETI' && foag.gondolatTipus === ids.T1)) rossz.push({ nev: 'módosítás-szöveg', cim: foag.cim });
+    } catch (hiba) { rossz.push({ nev: 'módosítás-szöveg', dobott: String(hiba?.message ?? hiba) }); }
+    if (rossz.length) process.stderr.write('    (' + JSON.stringify(rossz) + ')\n');
+    return rossz.length === 0;
+  });

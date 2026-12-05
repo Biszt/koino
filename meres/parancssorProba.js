@@ -8469,6 +8469,71 @@ proba('⭐⭐ D133: a lapról a szerkesztési javaslat a gondolat TÍPUSÁT és 
     }
   });
 
+// ⛔⛔ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): KATEGÓRIÁT NEM LEHET EGYESÍTENI. A beolvadó kategória azonosítója a gondolataiból
+// eltűnt volna (nem kerültek át a megmaradóba) — ezért a kategória-egyesítés megszűnt: a lap nem kínálja, a beküldés 400, a parancssor
+// `egyesit`-je hibát ad (és a szabály-réteg az elfogadáskor kivételnek veszi — `szabalyProba.js`). ⭐ És a TÖRÖLT kategória a gondolat
+// besorolásában (a gondolat az azonosítóját őrzi, a kártya nem mutatja): a lap a látott kategóriákat küldi — a fordító a halott
+// azonosítót nem számolja, így egy puszta címjavítás nem lesz besorolás-változás.
+// Rontás: (a) a beküldés ellenőrzése nélkül → (1) bukik; (b) a parancssor ellenőrzése nélkül → (3) bukik; (c) a fordító a halottat is
+// számolja → (4) bukik.
+proba('⛔⛔ D133 (8.): KATEGÓRIÁT NEM LEHET EGYESÍTENI (csak gondolatot) — a lapról 400, a parancssor `egyesit`-je hibát ad, két gondolaté átmegy; és a törölt kategória a puszta címjavítást nem teszi besorolás-változássá',
+  async () => {
+    const hely = await ujKeszulek();
+    let kiszolgalo = null;
+    try {
+      await fut(hely, 'koino', 'Próba koino');
+      kiszolgalo = await feluletet(hely, 7434);
+      const { hiv } = kiszolgalo;
+      const gyors = { javaslatElfogadasiKuszob: 51, reszveteliAranyKuszob: 0, minimumDontesiIdo: 0, maximumDontesiIdo: 0 };
+      const hibak = [];
+      const indoklas = [{ id: 'i1', tipus: 'szoveg', tartalom: 'Próba.' }];
+      const kat = async (nev) => (await hiv('/api/kategoria', { method: 'POST', body: JSON.stringify({ nev, ...gyors }) })).adat?.kategoria?._id;
+      const gon = async (cim, kategoriaIds = []) => (await hiv('/api/gondolat', { method: 'POST',
+        body: JSON.stringify({ cim, ...gyors, kategoriaIds }) })).adat?.data?._id;
+      const K1 = await kat('Gyümölcs');
+      const K2 = await kat('Kert');
+      const K3 = await kat('Konyha');
+      const G1 = await gon('ALMA', [K1, K3]);
+      const G2 = await gon('KÖRTE');
+      const egyesites = (a, b, tipus) => hiv('/api/javaslat', { method: 'POST', body: JSON.stringify({ javaslatTipus: 'Egyesites',
+        erintettEntitasok: [{ entitasId: a, entitasTipus: tipus, muvelet: 'Egyesites' }, { entitasId: b, entitasTipus: tipus, muvelet: 'Egyesites' }],
+        egyesitesAdatok: { ujEntitasTipus: tipus, ujEntitasAdatok: { cim: 'EGYESÍTETT', nev: 'EGYESÍTETT' } }, indoklas }) });
+
+      // (1) két kategória a lapról: 400
+      const k = await egyesites(K1, K2, 'Kategoria');
+      if (k.allapot !== 400 || !/csak gondolatot/.test(k.adat?.hiba ?? '')) hibak.push('(1) két kategória: ' + k.allapot + ' ' + JSON.stringify(k.adat));
+      // (3) a parancssor `egyesit`-je: hibát ad, és nem születik szerkesztési javaslat
+      const ki = await fut(hely, 'egyesit', K1 + ',' + K2, 'Kert és gyümölcs').catch((h) => String(h?.message ?? h));
+      if (!/Egyesíteni csak gondolatot lehet/.test(ki) || /Szerkesztési javaslat beadva/.test(ki)) hibak.push('(3) a parancs: ' + ki.slice(-240));
+      const kartyak = async () => (await hiv('/api/pakli?darab=50&rendezes=ido&irany=csokkeno')).adat?.kartyak ?? [];
+      if ((await kartyak()).some((x) => x.cim === 'Kert és gyümölcs' || x.cim === 'EGYESÍTETT')) hibak.push('(1)/(3) mégis született egyesítés');
+
+      // (4) a TÖRÖLT kategória: a K3 törlése (a gyors küszöbökkel azonnal elfogadva) — az ALMA kártyája csak a K1-et mutatja
+      const t = await hiv('/api/javaslat', { method: 'POST', body: JSON.stringify({ javaslatTipus: 'Torles',
+        erintettEntitasok: [{ entitasId: K3, entitasTipus: 'Kategoria', muvelet: 'Torles' }], indoklas }) });
+      const alma = async (cim) => (await kartyak()).find((x) => x.cim === cim && x.tipus === 'Gondolat');
+      const azon = (b) => b?.azonosito ?? b?.id ?? b?._id ?? null;
+      const latott = (await alma('ALMA'))?.kategoriak?.map(azon) ?? null;
+      if (t.allapot !== 200 || latott?.join() !== K1) hibak.push('(4) a törlés után a kártya: ' + t.allapot + ' ' + JSON.stringify(latott));
+      // a lap a LÁTOTT kategóriákat küldi vissza (a K1-et) — a szerkesztési javaslatba csak a cím kerül
+      const m = await hiv('/api/javaslat', { method: 'POST', body: JSON.stringify({ javaslatTipus: 'Modositas',
+        erintettEntitasok: [{ entitasId: G1, entitasTipus: 'Gondolat', muvelet: 'Modositas',
+          modositasAdatok: { cim: 'ALMA ÚJ', gondolatTipusId: null, kategoriaIds: [K1] } }], indoklas }) });
+      const jk = (await kartyak()).find((x) => x.cim === 'ALMA ÚJ' && x.tipus !== 'Gondolat');
+      const v = jk?.javaslat?.erintettek?.[0]?.valtozas ?? jk?.erintettek?.[0]?.valtozas ?? jk?.javaslat?.valtozas ?? null;
+      if (m.allapot !== 200 || !v || 'kategoriak' in v || 'gondolatTipus' in v) hibak.push('(4) a címjavítás: ' + m.allapot + ' ' + JSON.stringify(v));
+
+      // (2) két gondolat egyesítése átmegy (a próba nem vak) — a végén, hogy az ALMA a (4)-ben még meglegyen
+      const g = await egyesites(G1, G2, 'Gondolat');
+      if (g.allapot !== 200) hibak.push('(2) két gondolat: ' + g.allapot + ' ' + JSON.stringify(g.adat));
+      if (hibak.length) throw new Error(hibak.join(' · '));
+      return true;
+    } finally {
+      if (kiszolgalo) { kiszolgalo.folyamat.kill(); await varj(500); }
+      await rm(hely, { recursive: true, force: true });
+    }
+  });
+
 proba('⭐ A KERESÉS megtalálja az entitást — és a találat-szám FELÜLRŐL KORLÁTOS (D101 ⑤: típusonként, és ág-szűrve)', async () => {
   const hely = await ujKeszulek();
   let kiszolgalo = null;
