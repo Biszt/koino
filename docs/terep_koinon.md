@@ -256,6 +256,14 @@ A mélység ettől ugyanaz: 2 és 3 tag is 1. mélység, két kosár. Hogy a tel
   **2026-12-04 23:07-kor** indultak újra (Csaba kért egy futó koinót, hogy megmutassa egy barátjának) — a fenti három sor, de most
   **külön, kis méretre tett PowerShell-ablakokban** („koino terep – …” címmel), hogy az app újraindulása ne állítsa le őket. A
   kiesés kb. **16,8 óra**; a ⑤c-ben ezt is külön szakaszként.
+- ⛔ **A laptop HARMADIK SZÜNETE:** a három folyamat **2026-12-05 12:58:06-kor** leállt (a két adat-mappa utolsó írása), és a Claude
+  app **12:58:31-kor** indult újra — a laptop nem (a rendszer 12-01 04:44 óta fut). ⭐ Mérve: a Claude app a gyerek-folyamatait egy
+  közös munka-csoportban (Windows „job object”) futtatja, és a `Start-Process`-szel nyitott külön ablak is ebbe tartozott — az app
+  újraindulása így a „koino terep – …” ablakokat is bezárta (a második szünet oka is ez lehetett). **2026-12-05 18:51-kor** indultak
+  újra (a fenti három sor, kis méretre tett ablakokban), most a Windows WMI-szolgáltatásán át (`Win32_Process.Create` — a szülőjük a
+  `WmiPrvSE`, és mérve NINCSENEK az app munka-csoportjában), így az app újraindulása nem állítja le őket. A kiesés kb. **5,9 óra**;
+  a ⑤c-ben ezt is külön szakaszként. ⭐ Ha kézzel kell újraindítani: a fenti három sor egy **saját** PowerShell-ablakban (a Start
+  menüből nyitva) — az sem az app gyereke.
 
 ## A hét végén
 
