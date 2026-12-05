@@ -139,7 +139,7 @@ meg (12-02).
 > felvettek is — bekapcsolódhatnak, és a mostani pontjaikat — amennyi a gyermek keretébe fér — magukkal vihetik; a szülőben közben
 > megmaradnak.
 
-## ⏸️ Csaba kérése, még NEM kezdtük el (2026-12-03)
+## ✅ Csaba kérése (2026-12-03) — KÉSZ: a nagy ⓘ-bővítés (2026-12-05, [`magyarazat_bovites.md`](magyarazat_bovites.md); 276 bejegyzés, a lefedettség-próba)
 
 *„láttam hogy a különböző modalok opciói, nincsenek külön külön magyarázva, hanem csak egy összesített, modal magyarázat van.
 szeretném, ha minden opció mellett lenne i betü, az összes modalt bele értve, ahól több opció is van. még ne kezd el.”*
