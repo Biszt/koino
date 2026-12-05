@@ -329,12 +329,13 @@ proba('⭐⭐ A MŰVELET IS A LÁNC KERETÉVEL SZÁMOL (9.9) — a telefonnak 0 
 // ===================================
 
 /** Egy laptop (a belépéssel — a teljes kerettel), egy telefon (ugyanaz az azonosság), egy gondolat a laptop 10 pontjával — tárban. */
-async function ketKeszulek() {
+// ⭐ (2026-12-05) `szerep`: a laptop pontjának szerepe (alapból nincs kimondva — a számítás aktívnak veszi)
+async function ketKeszulek({ szerep = null } = {}) {
   const tar = await ujTar();
   const laptop = await ujEember(KOINO);
   const telefon = await ujEember(KOINO, await tesztKeszulek('telefon', laptop.kulcspar.azonossagKulcspar));
   const g = await laptop.tesz('GondolatLetrehozas', { cim: 'Közös' });
-  const lp = await laptop.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 10 });
+  const lp = await laptop.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 10, ...(szerep ? { szerep } : {}) });
   const lista = await tagokkal([g, lp]);
   for (let i = 0; i < 2; i++) for (const e of lista) await esemenyMentese(tar, e);
   // A két készülék találkozott (③): egymás tanúsítványát ismerik — a telefoné így a laptop tárában is megvan.
@@ -593,6 +594,59 @@ proba('⭐⭐ A SZAVAZÁS ÉS A JAVASLAT JOGA KÉSZÜLÉKENKÉNT (12. pont — (
   return telefonPontja(mindenA, A.telefon, A.g)?.adat?.pont === 1 && !kiesettA.has(ja.azonosito)
     && telefonPontja(mindenB, B.telefon, B.g)?.adat?.pont === 1 && szt.keszulek === B.telefon.keszulek
     && db?.szavazok === 1 && db.ellenzok === 1 && db.tamogatok === 0 && !telefonPontja(mindenB, B.telefon, gc);
+});
+
+// ⭐ (2026-12-05 — Csaba: „Igen, javítsd”): A MÁSIK KÉSZÜLÉK PONTJA A SZEREPET NEM BILLENTI. A 12. pont 1 pontja eddig mindig
+// AKTÍVKÉNT ment: a passzív figyelő, aki a másik készülékéről szavazott (vagy tett javaslatot), az entitáson tartósan aktív lett — és
+// egy idegen KÉSŐBBI javaslatának nevezőjébe akkor is beleszámított, ha arra nem szavazott (az első készülékéről szavazva nem). Most
+// az 1 pont az azonosság meglévő szerepével megy: passzív marad passzív, aktív marad aktív; a szavazata ugyanúgy számít (a jog a
+// ponté, nem a szerepé).
+// Rontás: az 1 pont megint mindig aktív → a passzív eset bukik (a szerep, és az idegen második javaslatának nevezője 2).
+proba('⭐ (2026-12-05) a MÁSIK KÉSZÜLÉK PONTJA a szerepet nem billenti (12. pont) — passzív figyelő a telefonjáról szavaz és javasol: az 1 pontja passzív, az azonosság passzív marad, a szavazata számít, és egy későbbi javaslat nevezőjébe nem kerül be; aktív tulajdonosnál aktív marad', async () => {
+  const NAP = 24 * 3600 * 1000;
+  const telefonPontja = (minden, telefon, entitas) => minden.find((e) => e.tipus === 'TudatpontRendezes' && e.keszulek === telefon.keszulek
+    && e.adat.entitas === entitas);
+  const eset = async (szerep) => {
+    const K = await ketKeszulek({ szerep });
+    await keretAtvetele(K.kT, await keretAtadasa(K.kL, K.telefon.keszulek, 300));
+    // egy idegen aktív tulajdonos: két javaslat a gondolatra (mindkettőt támogatja); az azonosság csak az elsőre szavaz — a telefonjáról
+    const idegen = await ujEember(KOINO);
+    const ip = await idegen.tesz('TudatpontRendezes', { entitas: K.g.azonosito, pont: 10 });
+    const j1 = await idegen.tesz('Javaslat', { fajta: 'szerkesztesi', erintett: K.g.azonosito, muvelet: 'Modositas',
+      valtozas: { cim: 'Egy' }, indoklas: 'a' });
+    const j2 = await idegen.tesz('Javaslat', { fajta: 'szerkesztesi', erintett: K.g.azonosito, muvelet: 'Modositas',
+      valtozas: { cim: 'Kettő' }, indoklas: 'b' });
+    const idegenSzavazatai = [...await idegen.szavaz(j1, { szavazat: 'Tamogat' }), ...await idegen.szavaz(j2, { szavazat: 'Tamogat' })];
+    for (let i = 0; i < 2; i++) for (const e of await tagokkal([ip, j1, j2, ...idegenSzavazatai])) await esemenyMentese(K.tar, e);
+    await szavazas(K.kT, j1.azonosito, 'Tamogat');
+    const minden = await koinoEsemenyei(K.tar, KOINO);
+    const allapot = allapotSzamitasa(minden);
+    const dontesek = javaslatokSzamitasa(allapot.szamitok, allapot, Date.now() + 10 * NAP);
+    // a javaslattétel útja is (egy második azonosság-pár, ugyanazzal a szereppel): a telefon javasol a laptop gondolatára
+    const J = await ketKeszulek({ szerep });
+    await keretAtvetele(J.kT, await keretAtadasa(J.kL, J.telefon.keszulek, 300));
+    await javaslatLetrehozasa(J.kT, { erintett: J.g.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Új' }, indoklas: 'x' });
+    const mindenJ = await koinoEsemenyei(J.tar, KOINO);
+    const allapotJ = allapotSzamitasa(mindenJ);
+    return {
+      pontSzerep: telefonPontja(minden, K.telefon, K.g.azonosito)?.adat?.szerep ?? null,
+      azonossagSzerep: allapot.entitasok.get(K.g.azonosito)?.hozzajarulok.get(K.laptop.szerzo)?.szerep ?? null,
+      azonossagPont: allapot.entitasok.get(K.g.azonosito)?.hozzajarulok.get(K.laptop.szerzo)?.pont ?? null,
+      j1: [dontesek.get(j1.azonosito)?.szavazok, dontesek.get(j1.azonosito)?.tamogatok],
+      j2Nevezo: dontesek.get(j2.azonosito)?.nevezo ?? null,
+      javaslatPontSzerep: telefonPontja(mindenJ, J.telefon, J.g.azonosito)?.adat?.szerep ?? null,
+      javaslatAzonossagSzerep: allapotJ.entitasok.get(J.g.azonosito)?.hozzajarulok.get(J.laptop.szerzo)?.szerep ?? null
+    };
+  };
+  const passziv = await eset('passziv');
+  const aktiv = await eset(null);
+  const ok = passziv.pontSzerep === 'passziv' && passziv.azonossagSzerep === 'passziv' && passziv.azonossagPont === 11
+    && passziv.j1[0] === 2 && passziv.j1[1] === 2 && passziv.j2Nevezo === 1
+    && passziv.javaslatPontSzerep === 'passziv' && passziv.javaslatAzonossagSzerep === 'passziv'
+    && aktiv.pontSzerep === 'aktiv' && aktiv.azonossagSzerep === 'aktiv' && aktiv.j1[0] === 2 && aktiv.j2Nevezo === 2
+    && aktiv.javaslatPontSzerep === 'aktiv' && aktiv.javaslatAzonossagSzerep === 'aktiv';
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ passziv, aktiv }) + ')\n');
+  return ok;
 });
 
 // ===================================

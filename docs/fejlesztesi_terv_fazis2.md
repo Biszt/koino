@@ -6497,6 +6497,11 @@ elfogadom. mehetünk tovább.”** — KU1–KU7 mind ⭐.*
     eseményből); ha a telefon szavazna egy gondolatról, amin csak a laptopnak van pontja, előbb magától 1 pontot tesz rá a saját
     részéből (ahogy ma a szerkesztési vagy általános javaslatra), és azzal szavaz. *(A (B) — az azonosság bármelyik láncára hivatkozni — elavult bizonyítékot
     adna: a laptop közben levehette a pontot.)*
+    ⭐ **(2026-12-05 — Csaba: „Igen, javítsd”) Az 1 pont az azonosság MEGLÉVŐ SZEREPÉVEL megy** (passzív marad passzív, aktív marad
+    aktív — az azonosság aktív, ha bármely pozitív lánca az). ⛔ Eddig mindig aktívként: a passzív figyelő, aki a másik készülékéről
+    szavazott vagy tett javaslatot, az entitáson tartósan aktív lett, és minden későbbi döntés nevezőjébe beleszámított, akkor is, ha
+    nem szavazott — az első készülékéről szavazva ez nem történt meg (ott a szavazás csak az adott döntés nevezőjébe tesz). A
+    szavazati jog a szereptől nem függ, csak a ponttól. (`muveletek.js` — nem a mag; `keszulekProba.js`, 3 rontás bukik.)
 13. **A név a születés lenyomata** (Csaba, 2026-11-15 — KC1 (A)): az azonosság születése az első kulcsot, a csere-kulcs lenyomatát és
     a fizetési kulcsot együtt köti, és a NÉV ebből a lenyomatból jön (a KERI „önmagát címző” azonosítója) — ugyanarra a névre más
     lekötés nem létezhet, egy tolvaj az azonosság kulcsával sem köthet le mást. A név a kulcscsere után is marad (KU3 (A)); a születés

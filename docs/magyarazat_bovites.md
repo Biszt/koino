@@ -242,3 +242,8 @@ koino a bővítés UTÁN indul).
      program” próbája) + 1 bukó: a magyarázat „5 másodpercenként rángatozik” böngészős próbája (`ritkul` hamis) — az ismerten
      terhelés-érzékeny (CLAUDE.md, az állapot-sor); magában háromból háromszor zöld. A program 417 fájl / 9247,2 KB. ✅ **A nagy
      ⓘ-bővítés kész** → ⏭️ az új teszt koino.
+- **2026-12-05** — a C2-ben nyitva hagyott **(b) javítva** (Csaba: „Igen, javítsd”): a másik készülék 1 pontja az azonosság meglévő
+  szerepével megy — a passzív figyelő a másik készülékéről szavazva sem lesz tartósan aktív (a D128 — a kulcs: több készülék és a
+  helyreállítás — 12. pontjánál leírva). Mérve: a régi úton egy idegen későbbi javaslatának nevezője 2 lett (a passzív azonosság is
+  benne), most 1. Az ⓘ-szövegeken nem kell változtatni (a „Részvételi beállítások” passzív szerepe most erre az útra is igaz). Nyitva
+  marad: (a) a típus és a kategória változtatása (külön döntés — a mag része), (c) az oldalakra bontott szöveg (mérni).

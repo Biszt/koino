@@ -1691,11 +1691,14 @@ export async function kezelesGondozasa(kornyezet, jegyzek, { most = Date.now() }
  * tárban lévő láncaim utolsó pont-eseményeiből (láncónként a legnagyobb sorszámú). A szavazás és a javaslattétel ebből tudja,
  * hogy a jog egy MÁSIK készülékemé: ilyenkor ez a készülék előbb magától 1 pontot tesz rá a saját részéből (a jogot az esemény a
  * saját láncából bizonyítja — D85). ⚠️ Csak a kiváltó: a jogról a számítás dönt.
+ * ⭐ (2026-12-05) és a SZEREPE is: aktív, ha bármely pozitív lánca aktív — ugyanúgy, mint a számításban (`javaslatSzamitas.js`
+ * `azonossagPontja`; a szerep az eseményben csak a kimondott `passziv` esetén passzív — `allapotSzamitas.js`).
  * @param {Object} kornyezet
  * @param {string} entitas
- * @returns {Promise<number>}
+ * @returns {Promise<{osszeg: number, szerep: 'aktiv'|'passziv'}>}
  */
 async function azonossagomPontja(kornyezet, entitas) {
+  console.log('azonossagomPontja - KEZDÉS', { entitas: String(entitas).slice(0, 8) });
   const utolso = new Map();   // lánc → az utolsó pont-eseménye ezen az entitáson
   for (const e of await azonossagEsemenyei(kornyezet.tar, kornyezet.szerzo)) {
     if (e.tipus !== 'TudatpontRendezes' || e.adat?.entitas !== entitas || esemenyKoinoja(e) !== kornyezet.koino) continue;
@@ -1703,20 +1706,32 @@ async function azonossagomPontja(kornyezet, entitas) {
     if (!eddigi || e.sorszam > eddigi.sorszam) utolso.set(lancKulcsa(e), e);
   }
   let osszeg = 0;
-  for (const e of utolso.values()) if (e.adat.pont > 0) osszeg += e.adat.pont;
-  return osszeg;
+  let aktiv = false;
+  for (const e of utolso.values()) {
+    if (!(e.adat.pont > 0)) continue;
+    osszeg += e.adat.pont;
+    if (e.adat.szerep !== 'passziv') aktiv = true;
+  }
+  const szerep = aktiv ? 'aktiv' : 'passziv';
+  console.log('azonossagomPontja - VÉGE', { osszeg, szerep });
+  return { osszeg, szerep };
 }
 
 /**
  * ⭐⭐ D128 (12. pont): ha ennek a készüléknek nincs pontja az entitáson, de az azonosságomnak (egy másik készülékemnek) van,
  * 1 pontot tesz rá a saját részéből — a jog így a saját láncából bizonyítható. ⛔ Ha a készüléknek nincs szabad pontja, a
  * pont-rendezés kimondja (a keret az átadással jön).
+ * ⭐ (2026-12-05 — Csaba: „Igen, javítsd”): az 1 pont az AZONOSSÁG MEGLÉVŐ SZEREPÉVEL megy. ⛔ Eddig mindig aktívként: a passzív
+ * figyelő, aki a MÁSIK készülékéről szavazott (vagy tett javaslatot), ettől az entitáson tartósan aktív lett (az azonosság aktív, ha
+ * bármely lánca az), és minden későbbi döntés nevezőjébe beleszámított, akkor is, ha nem szavazott — ugyanez az első készülékéről
+ * nem történt meg (ott a szavazás csak az adott döntés nevezőjébe tesz). A szavazati jog a szereptől nem függ (csak a ponttól).
  * @returns {Promise<boolean>} van-e (most már) pontja a készüléknek az entitáson
  */
 async function keszulekPontjaHaAzonossagome(kornyezet, entitas, ido) {
   if ((await sajatKiosztott(kornyezet, entitas)).regi > 0) return true;
-  if ((await azonossagomPontja(kornyezet, entitas)) <= 0) return false;
-  await tudatpontRendezese(kornyezet, entitas, 1, 'aktiv', undefined, ido !== undefined ? { ido } : {});
+  const azonossag = await azonossagomPontja(kornyezet, entitas);
+  if (azonossag.osszeg <= 0) return false;
+  await tudatpontRendezese(kornyezet, entitas, 1, azonossag.szerep, undefined, ido !== undefined ? { ido } : {});
   return true;
 }
 
