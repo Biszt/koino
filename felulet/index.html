@@ -283,7 +283,7 @@ alsoSav = new AlsoSav(pakli, foMenu, { pakliLathato: () => !document.getElementB
 alsoSav.init();
 alsoSav.kezdoAllapotRogzitese();
 // ⭐⭐ D122: „Meghívtak? illeszd be ide” — vagy, ha már beléptél, az adataid (egyszer, kihagyható)
-elsoMegnyitas({ csatlakozas: () => csatlakozasMegnyitasa({ utana: async () => { await terNezet.betoltes(); } }) });
+elsoMegnyitas({ csatlakozas: (b) => csatlakozasMegnyitasa({ ...b, utana: async () => { await terNezet.betoltes(); } }) });
 </script>
 
 </body>

@@ -17,3 +17,13 @@
 /* a profil-űrlap (a regisztrációs űrlap stílusával — `regisztracioForm.css`) */
 .koino-profil__leiras { margin: 0 0 8px; font-size: 0.85em; opacity: 0.85; line-height: 1.4; }
 .koino-profil { margin-top: 4px; }
+
+/* ⭐ (2026-12-05): ha a meghívás most nem lehetséges (a készülék nem ismer koinot, vagy itt nem vagyok tag) — az űrlap tetején, előre */
+.koino-meghivo-akadaly {
+  margin: 0 0 8px;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  background: var(--szin-figyelmeztetes-hatter, #fff4d6);
+  font-size: 0.88em;
+  line-height: 1.4;
+}

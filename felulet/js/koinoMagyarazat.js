@@ -531,7 +531,11 @@ function buborekUjrakerdezese(jel, nev, elozok, b, koz, proba) {
 
 /** A buborék tartalma egy bejegyzésből (a megnyitáskor és az újrakérdezéskor ugyanez). */
 function buborekRajzolasa(buborek, jel, nev, elozok, b) {
-  const forras = !b.ismert ? 'Ezt a programod nem ismeri — a közösség hozta létre.'
+  // ⭐ (2026-12-05) `kezikonyvNelkul`: koino (vagy a koino kézikönyve) nélkül a program szövege jön — kártyája nincs, a közösség nem
+  // módosíthatta; a „📖 A kézikönyvben” gomb ilyenkor elmarad (nincs hova ugrania)
+  const forras = b.kezikonyvNelkul ? '📦 A program szövege — itt nincs koino-kézikönyv (még nincs koino ezen a készüléken, vagy ennek a '
+      + 'koinonak nincs kézikönyve), így a közösség nem módosíthatta.'
+    : !b.ismert ? 'Ezt a programod nem ismeri — a közösség hozta létre.'
     : b.forras === 'kozosseg' ? '✍️ A közösség módosította.' : '📦 A program szövege.';
   // ⭐⭐ a koinon pontja (mindig 1 — a közösség közös tárhelye őrzi) külön: a közösség pontjait mondjuk
   const kozossegi = Math.max(0, (b.osszesPont ?? 0) - (b.koinonPont ?? 0));
@@ -553,15 +557,15 @@ function buborekRajzolasa(buborek, jel, nev, elozok, b) {
     // ⭐⭐ D130 (③e): a program megjegyzése (a nem a darabomba eső bejegyzés közösségi módosításairól)
     + (b.koinoMegjegyzes ? '<p class="koino-magyarazat__megjegyzes">' + html(b.koinoMegjegyzes) + '</p>' : '')
     + '<div class="koino-magyarazat__lab"><span>' + html(forras + pont) + '</span>'
-    + '<button type="button" class="koino-magyarazat__gomb" title="A pakliban: tudatpontot tehetsz rá, és jobbat javasolhatsz">'
-    + '📖 A kézikönyvben</button></div>';
+    + (b.azonosito ? '<button type="button" class="koino-magyarazat__gomb" title="A pakliban: tudatpontot tehetsz rá, és jobbat javasolhatsz">'
+      + '📖 A kézikönyvben</button>' : '') + '</div>';
   szovegRajzolasa(buborek.querySelector('.koino-magyarazat__szoveg'), b);
   buborek.querySelector('.koino-magyarazat__bezar').onclick = buborekBezarasa;
   buborek.querySelector('.koino-magyarazat__vissza')?.addEventListener('click', () => buborekNyitasa(jel, elozok.at(-1), elozok.slice(0, -1)));
   for (const r of buborek.querySelectorAll('.koino-magyarazat__resz')) {
     r.addEventListener('click', () => buborekNyitasa(jel, r.dataset.nev, [...elozok, nev]));
   }
-  buborek.querySelector('.koino-magyarazat__gomb').addEventListener('click', () => kezikonyvbenMegnyitas(b.azonosito));
+  buborek.querySelector('.koino-magyarazat__gomb')?.addEventListener('click', () => kezikonyvbenMegnyitas(b.azonosito));
   buborekHelyezese(buborek, jel);
 }
 

@@ -70,9 +70,12 @@ export class TerNezet {
       // ⭐ D119 (⑥): a friss készülék — a csatlakozás és a társ a tér sávján (eddig csak parancs volt).
       const ures = document.createElement('p');
       ures.className = 'koino-megjegyzes';
-      // ⭐⭐ D121 (⑤): a meghívó — egy beillesztés, a többi magától
-      ures.textContent = 'Ez a készülék még egy koinot sem ismer. Ha meghívtak: a meghívót (egy „koino-meghivo:1:…” szöveget) illeszd '
-        + 'be a „🔗 Csatlakozás egy koinohoz…” ablakban — a tér sávján; a többi magától megy.';
+      // ⭐⭐ D121 (⑤): a meghívó — egy beillesztés, a többi magától. ⭐ (2026-12-05 — Csaba, az új teszt koino előtt): az új koino útja
+      // is (eddig csak a csatlakozást mondta — annak, aki maga indít egyet, nem azt, hol kezdje); a meghívó előtagja szám nélkül (a mai a
+      // 2-es, a szöveg az 1-est mondta).
+      ures.textContent = 'Ez a készülék még egy koinot sem ismer. Te indítasz egy újat? „🌱 Új koino…” — a tér sávján. Ha meghívtak: '
+        + 'a meghívót (egy „koino-meghivo:…” kezdetű sort) illeszd be a „🔗 Csatlakozás egy koinohoz…” ablakban — ugyanott; a többi '
+        + 'magától megy.';
       this.kontener.appendChild(ures);
     }
 

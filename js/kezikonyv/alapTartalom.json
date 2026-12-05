@@ -569,7 +569,7 @@
     {
       "nev": "kezikonyv/menu/meghivoim/uj-meghivo",
       "cim": "✉️ Új meghívó létrehozása",
-      "szoveg": "A név és a nyilatkozat után nyomható meg. Új meghívót készít: egy hónapig érvényes, egyszer használható, és a listában a 📋 vagy a 💻 sorral küldheted el. Meghívni csak tag tud. A nevet és a nyilatkozatot minden meghívónál újra meg kell adni."
+      "szoveg": "A név és a nyilatkozat után nyomható meg. Új meghívót készít: egy hónapig érvényes, egyszer használható, és a listában a 📋 vagy a 💻 sorral küldheted el. Meghívni csak tag tud: ha ebben a koinoban még nem vagy (ellenőrzött) tag — vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható. A nevet és a nyilatkozatot minden meghívónál újra meg kell adni."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/allas",

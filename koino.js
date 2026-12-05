@@ -14890,7 +14890,18 @@ try {
         if (utvonal === '/api/kezikonyv/bejegyzes') {
           const b = await kezikonyvBejegyzese(olvasoTar, KOINO, { nev: kereses.get('nev') ?? '', szerzo, nezet: pakliNezet,
             darabOlvas: (lenyomat) => fajlBlobTarolo(KOINO).olvas(lenyomat) });
-          if (!b) return { allapot: 404, adat: { hiba: 'nincs ilyen kézikönyv-bejegyzés (vagy ennek a koinonak nincs kézikönyve)' } };
+          if (!b) {
+            // ⭐ (2026-12-05 — a koino nélküli készülék próbájának lelete): koino nélkül (a friss készüléken, az első ablakokban) — vagy
+            // egy kézikönyv nélküli koinoban — eddig MINDEN ⓘ „Ehhez még nincs magyarázat”-ot mondott, pont ott, ahol a legjobban kell.
+            // Most a program saját szövege (a buborék kimondja: a közösség itt nem módosíthatta; kártya és pont nincs hozzá).
+            const nev = kereses.get('nev') ?? '';
+            const alap = programAlapTartalma();
+            const p = alap.nevSzerint.get(nev);
+            if (!p) return { allapot: 404, adat: { hiba: 'nincs ilyen kézikönyv-bejegyzés (vagy ennek a koinonak nincs kézikönyve)' } };
+            return { adat: { nev, azonosito: null, cim: p.cim, szoveg: p.szoveg, forras: 'program', ismert: true, kezikonyvNelkul: true,
+              osszesPont: 0, sajatPont: 0, koinonPont: 0, programJavaslat: null,
+              gyerekek: alap.bejegyzesek.filter((x) => x.szulo === nev).map((x) => ({ nev: x.nev, cim: x.cim })) } };
+          }
           // ⭐⭐ D130 (③e, KO9 (A)): ha a bejegyzés nem a koinon-darabomba esik, a közösség módosításait a darab tartói őrzik — elkérjük
           // (a DARABOT: a döntés minden eseményét hordja), a megjegyzés kimondja, és a buborék újrakérdez, amíg úton van.
           const tartottSzeletek = typeof pakliNezet.tartott === 'function' ? await pakliNezet.tartott() : null;

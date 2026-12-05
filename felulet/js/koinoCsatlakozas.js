@@ -82,11 +82,13 @@ export function orjaratHtml(o) {
 
 /**
  * A csatlakozás ablaka.
- * @param {{koino?: string, nev?: string|null, zart?: boolean|null, utana?: Function|null}} [b] - a `koino` előre
- *   kitöltve (a tér kártyájáról ismert gyermek); az `utana` a sikeres csatlakozás után (a tér frissítése)
+ * @param {{koino?: string, nev?: string|null, zart?: boolean|null, utana?: Function|null, uresKeszulek?: boolean}} [b] - a `koino` előre
+ *   kitöltve (a tér kártyájáról ismert gyermek); az `utana` a sikeres csatlakozás után (a tér frissítése); ⭐ (2026-12-05) az
+ *   `uresKeszulek` az első megnyitásé (a készülék még egy koinot sem ismer): az ablak az új koino útját is mondja — aki maga indít
+ *   egyet, annak nincs meghívója (az új teszt koino előtt mérve: az ablak csak a meghívót kérte)
  */
-export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = null, utana = null } = {}) {
-  console.log('csatlakozasMegnyitasa - KEZDÉS', { koino: rovid(koino) });
+export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = null, utana = null, uresKeszulek = false } = {}) {
+  console.log('csatlakozasMegnyitasa - KEZDÉS', { koino: rovid(koino), uresKeszulek });
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-csatlakozas';
   const modal = new Modal(MODAL_KONTENER, {
@@ -164,6 +166,8 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
       + '(egészben — ha a telepítő sorral együtt jött, az is jó): a többi magától megy — a csatlakozás, a belépés, és a következő '
       + 'csere után a meghívód gépe tagnak hív meg. Egy koino puszta neve (43 jel) is beilleszthető: akkor a belépést és a társat '
       + 'külön kell megadni.</p>'
+      + (uresKeszulek && !kartyarol ? '<p class="koino-csatlakozas__leiras koino-csatlakozas__uj-koino">🌱 <strong>Te indítasz egy új '
+        + 'koinot?</strong> Ahhoz nem kell meghívó: zárd be ezt az ablakot, és a tér sávján válaszd az „🌱 Új koino…”-t.</p>' : '')
       + '<label class="koino-csatlakozas__mezo">A meghívó — vagy a koino neve'
       + '<input type="text" name="koino" spellcheck="false" autocomplete="off" maxlength="4000" value="' + html(koino) + '"'
       + (kartyarol ? ' readonly' : '') + ' placeholder="koino-meghivo:2:… — vagy 43 jel"></label>'

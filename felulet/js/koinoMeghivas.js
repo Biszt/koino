@@ -7,7 +7,9 @@
 //     Termuxba —, a 💻 ugyanezt Windowsra (a PowerShellbe vagy a parancssorba — elágazás 232), a 🗑️ visszavon). A program a prototípus útvonalain felel (`/api/meghivo/sajat`, `/api/meghivo`, `/api/meghivo/:id/visszavonas`,
 //     `/api/meghivo/kotelezo`). A koinos többlet: a nyilatkozat szövege („Kijelentem…” — a koinoban a „tanúsítás” a 2. lépcső
 //     neve), egy magyarázó sor, a lejárt meghívó felirata, és a 📋 az egész sort másolja (a listában a rövid kód látszik, mint a
-//     prototípusban — a program `kod`-ja a meghívó azonosítójából, a `szoveg` az egész sor).
+//     prototípusban — a program `kod`-ja a meghívó azonosítójából, a `szoveg` az egész sor). ⭐ (2026-12-05) Ha a meghívás most
+//     nem lehetséges — a készülék még egy koinot sem ismer, vagy ebben a koinoban nem vagyok (ellenőrzött) tag —, az ablak ezt
+//     ELŐRE kimondja (az űrlap tetején), és az űrlapot letiltja (eddig csak a gomb megnyomása után, koino nélkül is „ebben a koinoban”).
 //   · a PROFIL-ŰRLAP (a regisztrációs űrlap kinézetével): teljes név (a meghívóból előtöltve, átírható), becenév, ország, régió,
 //     település — nem kötelező (ha a koino nem várja); az első megnyitáskor magától, utána a fő menü „eember beállítások” pontja.
 //   · a belépő VÁRAKOZÁSA (`varakozasHtml` — a csatlakozás ablaka mutatja): a meghívó gépe a következő cserénél magától meghív.
@@ -44,8 +46,9 @@ function koruleIr(metodus, fn) {
   MeghivoModal.prototype[metodus] = uj;
 }
 
-// a nyilatkozat szövege és a magyarázat (a sablon bájtra a prototípusé — a szövegét itt cseréljük)
-koruleIr('init', function (ertek) {
+// a nyilatkozat szövege és a magyarázat (a sablon bájtra a prototípusé — a szövegét itt cseréljük); és ha a meghívás most nem
+// lehetséges (nincs koino, vagy nem vagyok tag), az előre kimondva, az űrlap letiltva
+koruleIr('init', async function (ertek) {
   const tanusitas = document.getElementById('meghivo-tanusitas');
   const span = tanusitas?.parentElement?.querySelector('span');
   if (span) {
@@ -62,8 +65,46 @@ koruleIr('init', function (ertek) {
       + 'következő csere után magától tag lesz (ehhez a te gépeden is futnia kell a koinonak).';
     letrehozas.appendChild(p);
   }
+  const akadaly = await meghivasAkadalya();
+  if (akadaly && letrehozas && !letrehozas.querySelector('.koino-meghivo-akadaly')) {
+    const p = document.createElement('p');
+    p.className = 'koino-meghivo-akadaly';
+    p.setAttribute('role', 'status');
+    p.textContent = '⚠ ' + akadaly;
+    letrehozas.prepend(p);
+    // ⚠️ csak a három vezérlő — az ⓘ jelek (a MutationObserver rakja ki őket) nyithatók maradnak
+    for (const id of ['meghivo-nev', 'meghivo-tanusitas', 'meghivo-uj-gomb']) {
+      const el = document.getElementById(id);
+      if (el) el.disabled = true;
+    }
+  }
+  console.log('MeghivoModal.init (koinos többlet) - VÉGE', { akadaly: !!akadaly });
   return ertek;
 });
+
+/**
+ * ⭐ (2026-12-05 — az új teszt koino előtt, Csaba képernyőképe): MIÉRT NEM LEHET MOST MEGHÍVNI — a program csak tagtól fogad el
+ * meghívót (`koino.js` `meghivoKiadasa`: „Meghívni csak tag tud — te még nem vagy (ellenőrzött) tag ebben a koinoban”). Eddig ezt az
+ * ablak csak az „Új meghívó létrehozása” megnyomása után mondta, és egy koino nélküli készüléken is „ebben a koinoban”-t írt — mintha
+ * lenne koino. Most előre: a készülék nem ismer koinot (a tér üres — mint az `elsoMegnyitas`-nál), vagy ebben a koinoban nem vagyok
+ * tag (a `profil` válasza — ugyanaz a `tagE`, amit a meghívó kiadása néz).
+ * @returns {Promise<string|null>} a figyelmeztetés szövege; null, ha tag vagyok (vagy a kérdés nem sikerült — akkor a program mondja ki)
+ */
+async function meghivasAkadalya() {
+  console.log('meghivasAkadalya - KEZDÉS');
+  let ter = null;
+  try { ter = await apiGet('ter'); } catch { return null; }
+  if (!(ter?.kartyak ?? []).length) {
+    return 'Ezen a készüléken még nincs koino — meghívni egy koino tagja tud. Indíts egyet a tér sávján („🌱 Új koino…”), vagy '
+      + 'ha meghívtak, csatlakozz („🔗 Csatlakozás egy koinohoz…”, ugyanott).';
+  }
+  let profil = null;
+  try { profil = await apiGet('profil'); } catch { return null; }
+  if (profil?.tag !== false) return null;
+  console.log('meghivasAkadalya - VÉGE', { belepve: !!profil.belepve });
+  return 'Ebben a koinoban még nem vagy (ellenőrzött) tag — meghívni csak tag tud.' + (profil.belepve
+    ? ' A meghívód gépe a következő cserénél magától meghív (ehhez az ő gépén is futnia kell a koinonak).' : '');
+}
 
 // a 📋 a meghívottnak küldendő EGÉSZ sort másolja (a listában a rövid kód látszik, mint a prototípusban), mellette a 💻 a windowsosat
 // (a prototípus másolója a gomb szövegét visszaállítja, így egy második gomb ugyanazzal az osztállyal is jól jár), és a lejárt
@@ -209,7 +250,8 @@ export function varakozasHtml(t) {
 export async function elsoMegnyitas({ csatlakozas }) {
   try {
     const ter = await apiGet('ter');
-    if (!(ter?.kartyak ?? []).length) { await csatlakozas(); return; }
+    // ⭐ (2026-12-05): az üres készülék — a csatlakozás ablaka az új koino útját is mondja (aki maga indít, annak nincs meghívója)
+    if (!(ter?.kartyak ?? []).length) { await csatlakozas({ uresKeszulek: true }); return; }
     const en = await apiGet('en');
     const allapot = await apiGet('profil');
     let kihagyva = false;

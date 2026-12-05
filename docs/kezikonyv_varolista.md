@@ -29,6 +29,12 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   szövegek a programba kerültek, az új koino már ezekkel születik). A két régi teszt koinoba (a fejlesztési és a terep) NEM megy
   javaslat: a terep hete után töröljük őket. ⏭️ Az új teszt koino a nagy ⓘ-bővítés (lent) UTÁN indul (Csaba, 12-03); onnantól a
   változások az (a) úton mennek (Claude tag lesz benne).
+- **`kezikonyv/menu/meghivoim/uj-meghivo` — „✉️ Új meghívó létrehozása”** — 2026-12-05 (a koino nélküli készülék két hézaga,
+  Csaba: „Igen, javítsd”): a „Meghívni csak tag tud.” mondat kiegészült — *„ha ebben a koinoban még nem vagy (ellenőrzött) tag —
+  vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható.”* A (b) úton, a
+  programban. Az új teszt koino (2026-12-05 este, az `1f9de8d` programmal született) a RÉGI szöveget mutatja, amíg a tagjai a
+  régi programot futtatják — és a régi program így is viselkedik (csak a gomb után szól). Az (a) javaslat ezért NEM kell: a
+  bejegyzést a közösség nem módosította, így a programfrissítéssel magától az újat mutatja (MA5 (A)).
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
