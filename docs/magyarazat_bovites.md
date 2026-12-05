@@ -238,3 +238,7 @@ koino a bővítés UTÁN indul).
   a kattintását a böngésző elnyelte volna (a B lelete). Javítva: az ⓘ a gomb mögött (`utana` — a kártya „Kód” fülén és a telepítés
   ablakában). Rontás: a régi hely bukik; egy hely elhagyása bukik; ⭐ a kezdő tudatpont ⓘ-jének elhagyása — amit egyik próba sem
   sorol fel név szerint — a lefedettségen bukik (három ablakban).
+  3. **A teljes sor** (2026-12-05, 64 perc, a terep mellett): 1642 próbából 1639 zöld + 2 ismert hiba (a D124 két „valódi régi
+     program” próbája) + 1 bukó: a magyarázat „5 másodpercenként rángatozik” böngészős próbája (`ritkul` hamis) — az ismerten
+     terhelés-érzékeny (CLAUDE.md, az állapot-sor); magában háromból háromszor zöld. A program 417 fájl / 9247,2 KB. ✅ **A nagy
+     ⓘ-bővítés kész** → ⏭️ az új teszt koino.
