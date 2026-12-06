@@ -2285,6 +2285,42 @@ proba('⭐ (Windowson) a telepítő sor után a lap CSAK kattintásra nyílik (C
   return ok;
 });
 
+// ===== ⭐ A KOINO IKONJA (Csaba, 2026-12-06: „nekem a D tetszik” — a közös metszet) =====
+
+// Rontás: (a) az alak a forrásban változik, a fájlokat nem írtuk újra (vagy a `felulet/koino.svg` kézzel átírva) → bukik (svg, ico);
+// (b) a lap nem hivatkozik rá → bukik (lap); (c) a kapu nem SVG-ként adja → bukik (kapu); (d) a telepítő nem teszi a parancsikonra
+// → bukik (parancsikon). ⚠️ Hogy a Windows a parancsikonon megmutatja-e, kézzel mérve (2026-12-06: az Intéző a nyíllal mutatta, a
+// .NET mind a hat méretet beolvasta — a kis méretek ezért BMP-k).
+proba('⭐ a KOINO IKONJA (Csaba, 2026-12-06): a lap füle és a windowsos parancsikon egy forrásból — a tárban lévő SVG és ICO egyezik vele, a lap és a telepítő használja', async () => {
+  const ikon = await import('../js/ikon/koinoIkon.js');
+  const { kapuNyitasa } = await import('../js/felulet/kapu.js');
+  const svg = (await readFile(join(GYOKER, 'felulet', 'koino.svg'), 'utf8')).replace(/\r\n/g, '\n');
+  const kepek = ikon.icoKepei(await readFile(join(GYOKER, 'windows', 'koino.ico')));
+  const lap = await readFile(join(GYOKER, 'felulet', 'index.html'), 'utf8');
+  const telepito = await readFile(join(GYOKER, 'windows', 'telepit.ps1'), 'utf8');
+  const kapu = await kapuNyitasa({ mappa: join(GYOKER, 'felulet'), kezelo: async () => null, port: 0 });
+  let kiszolgalt = {};
+  try {
+    const v = await fetch('http://127.0.0.1:' + kapu.port + '/koino.svg');
+    kiszolgalt = { allapot: v.status, tipus: v.headers.get('content-type'), test: (await v.text()).replace(/\r\n/g, '\n') };
+  } finally {
+    await kapu.zar();
+  }
+  const ikonSor = telepito.indexOf("$ikon.IconLocation = $ikonFajl + ',0'");
+  const jo = {
+    svg: svg === ikon.svgSzovege(),
+    ico: !!kepek && kepek.length === ikon.ICO_MERETEK.length && kepek.every((k, i) => k.meret === ikon.ICO_MERETEK[i]
+      && Buffer.from(k.pixelek).equals(Buffer.from(ikon.raszter(k.meret)))),
+    lap: /<link rel="icon" href="\.\/koino\.svg" type="image\/svg\+xml">/.test(lap),
+    kapu: kiszolgalt.allapot === 200 && kiszolgalt.tipus === 'image/svg+xml' && kiszolgalt.test === ikon.svgSzovege(),
+    parancsikon: telepito.includes("$ikonFajl = Join-Path $PSScriptRoot 'koino.ico'") && ikonSor > 0
+      && telepito.indexOf('$ikon.Save()') > ikonSor
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, tipus: kiszolgalt.tipus, kepek: kepek?.map((k) => k.meret) }) + ')\n');
+  return ok;
+});
+
 export default async function (csendes) {
   const eredmeny = await futtatas(csendes);
   for (const m of mappak) await rm(m, { recursive: true, force: true }).catch(() => {});

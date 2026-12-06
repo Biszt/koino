@@ -6393,6 +6393,14 @@ kapcsolva; a Windows Terminalban — `WT_SESSION` — „Ctrl + kattintás a cí
 a Windows 10 régi konzolablaka), ott megnyitja — különben másolni kellene. A `koino` parancs és az asztali ikon továbbra is megnyitja.
 A próba: `telepitesProba.js` (2 — a valódi indítókkal és felülettel, a telefonon egy ál-`termux-open-url`-lel), 6 rontás; ⚠️ a régi
 konzolablak ága böngésző nélkül nem mérhető.
+⭐ **2026-12-06 — a koino ikonja** (Csaba: *„van már neki saját ikonja?”* → négy változat → *„nekem a D tetszik”*): a „közös
+metszet” — három egymásba érő, átlátszó krémszínű kör a lap zöldjén (`#2d5a27`), a közepük a legvilágosabb. Egy forrásból
+(`js/ikon/koinoIkon.js` — az alak, a raszter 8×8-as élsimítással, a PNG és az ICO külső könyvtár nélkül; kiírás: `node
+meres/ikonIras.js`): a lap fülének ikonja (`felulet/koino.svg`, az `index.html` hivatkozik rá) és a windowsos asztali parancsikoné
+(`windows/koino.ico` — a telepítő teszi rá; e nélkül a PowerShellé látszott). ⚠️ Mérve: az Intéző a PNG-s kis méreteket is mutatta,
+de a .NET képkezelője nem olvasta be őket — ezért a 256 alatti méretek BMP-k, a 256-os PNG (a .NET így mind a hatot beolvassa). A
+próba: `telepitesProba.js` (1 — a tárban lévő SVG és ICO a forrással, pixelre; a lap hivatkozása; a kapu SVG-ként adja; a telepítő
+a mentés előtt beállítja), 4 rontás. ⏸️ A telefon kezdőképernyője (Termux:Widget) Csaba döntésére vár.
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 

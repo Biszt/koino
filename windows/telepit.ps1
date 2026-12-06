@@ -174,6 +174,10 @@ try {
   $ikon.Arguments = '-NoProfile -ExecutionPolicy Bypass -NoExit -File "' + $indito + '"'
   $ikon.WorkingDirectory = $HOME
   $ikon.Description = 'A koino indítása (a lap és az őrjárat)'
+  # ⭐ A koino saját ikonja (Csaba, 2026-12-06: „nekem a D tetszik” — a közös metszet; `js/ikon/koinoIkon.js`) — enélkül a
+  # PowerShellé látszana. Ha a csomagból hiányzik (egy régebbi program), marad a PowerShellé.
+  $ikonFajl = Join-Path $PSScriptRoot 'koino.ico'
+  if (Test-Path -LiteralPath $ikonFajl) { $ikon.IconLocation = $ikonFajl + ',0' }
   $ikon.Save()
   Write-Host '✓ Telepítve. A következő indításhoz elég az asztalon a „koino” ikon.'
 } catch {

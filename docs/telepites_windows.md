@@ -34,7 +34,8 @@ nélkül.
 
 ## Ezután
 
-**Minden további indításhoz elég az asztalon a „koino” ikon.** A telepítő teszi oda. Ugyanazt indítja: a lapot és az
+**Minden további indításhoz elég az asztalon a „koino” ikon** (a koino saját jele: három egymásba érő kör a zöldön). A telepítő
+teszi oda. Ugyanazt indítja: a lapot és az
 őrjáratot, egy ablakban.
 
 A program parancsai ugyanazzal az adattal: `%USERPROFILE%\koino\windows\koino.cmd ter`, `… koino.cmd belep`, és
@@ -57,7 +58,8 @@ megmutatja, ki tette fel, mi változik, és hogy a kód a kulcsaiddal fog futni.
   `koino`-ban `.git` mappa van) nem cserél le. Ha a csere nem sikerül (például egy parancsablak áll a régi
   mappában), kiírja, és a régi program indul.
 - **A [`telepit.ps1`](../windows/telepit.ps1):** ha kell, hozza a Node-ot (`winget install OpenJS.NodeJS.LTS`).
-  Megvizsgálja, hogy a Node tud-e Ed25519-et, mert a koino minden műveletet aláír. Az asztalra teszi a „koino” ikont, és
+  Megvizsgálja, hogy a Node tud-e Ed25519-et, mert a koino minden műveletet aláír. Az asztalra teszi a „koino” ikont (a
+  [`koino.ico`](../windows/koino.ico)-val — ha a csomagból hiányzik, a PowerShellé marad), és
   átadja a meghívót az indítónak.
 - **Az [`indit.ps1`](../windows/indit.ps1):** a meghívóval csatlakozik és belép, elindítja a felületet és (ha már van
   koino) az őrjáratot, ugyanabban az ablakban, és megnyitja a lapot — ⭐ a telepítő sor után nem (Csaba, 2026-12-06: *„az első
