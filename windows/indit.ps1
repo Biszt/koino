@@ -20,7 +20,8 @@
 #
 # Beállítható (környezet): KOINO_ADAT (alapból %USERPROFILE%\koino-adat — a program mappáján KÍVÜL, hogy a program újratelepítése
 # ne vigye el a kulcsot), KOINO_AZONOSITO (a becenév, alapból sajat), KOINO_ORJARAT_PORT (7373), KOINO_FELULET_PORT (7499),
-# KOINO_KOR (az őrjárat köre percben, 1), KOINO_BONGESZO (`nem`: a lap nem nyílik meg magától — a próbáknak).
+# KOINO_KOR (az őrjárat köre percben, 1), KOINO_BONGESZO (üres: a lap magától megnyílik; `kattintasra`: csak kiírja, ha a cím
+# kattintható — a telepítő sor után; `nem`: soha — a próbáknak).
 # ⚠️ UTF-8 BOM-mal mentve: a Windows PowerShell 5.1 a BOM nélküli szkriptet ANSI-ként olvasná (a magyar betűk elromlanának) — a
 # meghívó-próba őrzi.
 
@@ -133,7 +134,16 @@ try {
     exit 1
   }
   Write-Host ('✓ A felület fut: ' + $cim)
-  if ($env:KOINO_BONGESZO -ne 'nem') { Start-Process $cim }
+  # ⭐ A LAP MEGNYITÁSA (Csaba, 2026-12-06: „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha
+  # rákattintanak a linkre”): a telepítő `KOINO_BONGESZO=kattintasra`-val hív — ha az ablak a címet kattinthatóvá teszi (a Windows
+  # Terminal: Ctrl + kattintás; a benne futó parancsoknak a WT_SESSION-t adja), csak kiírjuk, és megmondjuk, hogyan nyílik. A régi
+  # konzolablakban (Windows 10) a cím nem kattintható — ott megnyitjuk, különben másolni kellene. Az asztali ikon (üres) mindig
+  # megnyitja; `nem`: soha (a próbáknak).
+  if ($env:KOINO_BONGESZO -eq 'kattintasra' -and $env:WT_SESSION) {
+    Write-Host '  Megnyitás: Ctrl + kattintás a címre.'
+  } elseif ($env:KOINO_BONGESZO -ne 'nem') {
+    Start-Process $cim
+  }
 
   if (VanKoino) {
     $orjarat = OrjaratIndul

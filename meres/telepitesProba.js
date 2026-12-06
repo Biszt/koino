@@ -2172,6 +2172,119 @@ proba('⭐ a TELEFON (sh): `koino lap` a FUTÓ felület címét adja (egy újrai
   return ok;
 });
 
+// ===== ⭐ A TELEPÍTŐ SOR UTÁN A LAP CSAK KATTINTÁSRA NYÍLIK (Csaba, 2026-12-06: „az első telepítéskor még se nyissa meg a böngészőt
+// automatikusan, hanem csak ha rákattintanak a linkre”) =====
+
+// Egy szabad port (az indító a felület naplójában ezzel a porttal keresi a címet — a 0 nem jó).
+async function szabadPort() {
+  const { createServer } = await import('node:net');
+  const k = createServer();
+  await new Promise((kesz) => k.listen(0, '127.0.0.1', kesz));
+  const port = k.address().port;
+  await new Promise((kesz) => k.close(kesz));
+  return port;
+}
+
+// Egy indító futtatása, amíg kimondja, hogy fut („Leállítás: Ctrl+C”) — a lap megnyitása addigra eldőlt. Utána a fát leállítjuk
+// (Windowson `taskkill /T`: a héj leállítása a felületet nem vinné magával; máshol TERM — az indító csapdája a sajátjait leállítja).
+function inditoFuttatasa(parancs, ervek, env) {
+  return new Promise((kesz) => {
+    const p = spawn(parancs, ervek, { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    let ki = '';
+    let vege = false;
+    const leallit = async () => {
+      if (vege) return;
+      vege = true;
+      clearTimeout(ora);
+      if (WINDOWS) await new Promise((t) => execFile('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true }, () => t()));
+      else p.kill('SIGTERM');
+      await varj(500);
+      kesz(ki);
+    };
+    const ora = setTimeout(leallit, 30000);
+    p.stdout.on('data', (d) => { ki += d; if (/Leállítás: Ctrl\+C/.test(ki)) leallit(); });
+    p.stderr.on('data', (d) => { ki += d; });
+    p.on('close', () => { if (!vege) { vege = true; clearTimeout(ora); kesz(ki); } });
+  });
+}
+
+const KOINO_NELKUL = { KOINO_NAPLO: '', KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' };
+
+// A valódi `indit.sh` a valódi felülettel, egy ál-`termux-open-url`-lel (a megnyitott címet feljegyzi). Rontás: (a) a telepítő nem
+// adja át a `kattintasra`-t → bukik (telepito); (b) az indító nem nézi a `kattintasra`-t → a koppintható címet is megnyitja, tipp
+// nélkül → bukik (koppinthato); (c) nem nézi a beállítást (mindig csak kiír) → a kikapcsolt koppintásnál sem nyit → bukik
+// (nemKoppinthato); (d) a sima indítás sem nyit → bukik (sima).
+proba('⭐ a TELEFON (sh): a telepítő sor után a lap CSAK koppintásra nyílik (Csaba, 2026-12-06) — a cím kiírva, a tippel; kikapcsolt koppintásnál és a `koino` parancsnál magától megnyílik', async () => {
+  let shVan = false;
+  try { shVan = execFileSync('sh', ['-c', 'echo igen'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() === 'igen'; } catch { shVan = false; }
+  if (!shVan) { process.stdout.write('    (nincs sh — kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-tel-kattint-');
+  const ut = (...x) => join(otthon, ...x).replace(/\\/g, '/');
+  await mkdir(join(otthon, 'bin'), { recursive: true });
+  await writeFile(join(otthon, 'bin', 'termux-open-url'), '#!/bin/sh\necho "$1" > "$KOINO_ADAT/megnyitva"\n', { mode: 0o755 });
+  const indito = join(GYOKER, 'termux', 'indit.sh').replace(/\\/g, '/');
+  const alap = { ...process.env, ...KOINO_NELKUL, KOINO_PROBA_BIN: ut('bin') };
+  delete alap.KOINO_BONGESZO;
+  const futas = async (nev, { bongeszo, koppintas }) => {
+    await mkdir(join(otthon, nev, 'adat'), { recursive: true });
+    await mkdir(join(otthon, nev, 'haz', '.termux'), { recursive: true });
+    if (koppintas) await writeFile(join(otthon, nev, 'haz', '.termux', 'termux.properties'), 'terminal-onclick-url-open = ' + koppintas + '\n');
+    const env = { ...alap, KOINO_ADAT: ut(nev, 'adat'), HOME: ut(nev, 'haz'), KOINO_FELULET_PORT: String(await szabadPort()) };
+    if (bongeszo) env.KOINO_BONGESZO = bongeszo;
+    // az ál-parancs a PATH elejére (a Git Bash-nek a saját alakjában)
+    const ki = await inditoFuttatasa('sh', ['-c', 'PATH="$(cygpath -u "$KOINO_PROBA_BIN" 2>/dev/null || echo "$KOINO_PROBA_BIN"):$PATH"; '
+      + 'export PATH; exec sh "$0"', indito], env);
+    return { ki, megnyitva: (await readFile(join(otthon, nev, 'adat', 'megnyitva'), 'utf8').catch(() => '')).trim() };
+  };
+  const koppinthato = await futas('a', { bongeszo: 'kattintasra', koppintas: 'true' });
+  const nemKoppinthato = await futas('b', { bongeszo: 'kattintasra', koppintas: 'false' });
+  const sima = await futas('c', { koppintas: 'true' });
+  // a telepítő: a valódi `telepit.sh` egy ál-program mappájában (az ál-indító csak kiírja, mit kapott), egy ál-Termuxban
+  await mkdir(join(otthon, 'prog', 'termux'), { recursive: true });
+  await cp(join(GYOKER, 'termux', 'telepit.sh'), join(otthon, 'prog', 'termux', 'telepit.sh'));
+  await writeFile(join(otthon, 'prog', 'termux', 'indit.sh'), 'echo "BONGESZO=[$KOINO_BONGESZO]"\n');
+  await mkdir(join(otthon, 'prefix', 'bin'), { recursive: true });
+  await mkdir(join(otthon, 'thaz'), { recursive: true });
+  const t = await futtat('sh', [ut('prog', 'termux', 'telepit.sh')], { env: { ...alap, PREFIX: ut('prefix'), HOME: ut('thaz') }, windowsHide: true })
+    .then((r) => r.stdout + r.stderr, (h) => String(h.stdout ?? '') + String(h.stderr ?? h.message));
+  const TIPP = 'Megnyitás: koppints a címre.';
+  const CIM = /^http:\/\/127\.0\.0\.1:\d+\/\?kulcs=[A-Za-z0-9_-]+$/;
+  const jo = {
+    koppinthato: /✓ A felület fut: http:\/\/127\.0\.0\.1:/.test(koppinthato.ki) && koppinthato.ki.includes(TIPP) && koppinthato.megnyitva === '',
+    nemKoppinthato: CIM.test(nemKoppinthato.megnyitva) && !nemKoppinthato.ki.includes(TIPP),
+    sima: CIM.test(sima.megnyitva) && !sima.ki.includes(TIPP),
+    telepito: /BONGESZO=\[kattintasra\]/.test(t)
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) {
+    process.stderr.write('    (' + JSON.stringify({ jo, koppinthato: koppinthato.ki.slice(-400), nemKoppinthato, sima: sima.megnyitva,
+      t: t.slice(-300) }) + ')\n');
+  }
+  return ok;
+});
+
+// A valódi `indit.ps1` a valódi felülettel, a Windows Terminalban (WT_SESSION). Rontás: (a) az indító nem nézi a `kattintasra`-t →
+// nincs tipp → bukik (tipp); (b) a telepítő nem állítja be, vagy csak az indító hívása után → bukik (telepito). ⚠️ A régi
+// konzolablak ága (WT_SESSION nélkül megnyit) böngésző nélkül nem mérhető — egy `elseif` sor.
+proba('⭐ (Windowson) a telepítő sor után a lap CSAK kattintásra nyílik (Csaba, 2026-12-06) — a Windows Terminalban a cím kiírva, a Ctrl + kattintás tippjével', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-win-kattint-');
+  await mkdir(join(otthon, 'adat'), { recursive: true });
+  const env = { ...process.env, ...KOINO_NELKUL, KOINO_ADAT: join(otthon, 'adat'), KOINO_FELULET_PORT: String(await szabadPort()),
+    KOINO_BONGESZO: 'kattintasra', WT_SESSION: 'proba' };
+  const ki = await inditoFuttatasa('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
+    join(GYOKER, 'windows', 'indit.ps1')], env);
+  const telepito = await readFile(join(GYOKER, 'windows', 'telepit.ps1'), 'utf8');
+  const beallitas = telepito.indexOf("$env:KOINO_BONGESZO = 'kattintasra'");
+  const jo = {
+    tipp: /✓ A felület fut: http:\/\/127\.0\.0\.1:\d+\/\?kulcs=/.test(ki) && ki.includes('Megnyitás: Ctrl + kattintás a címre.'),
+    telepito: beallitas > 0 && telepito.indexOf('& $indito @args') > beallitas
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, ki: ki.slice(-500) }) + ')\n');
+  return ok;
+});
+
 export default async function (csendes) {
   const eredmeny = await futtatas(csendes);
   for (const m of mappak) await rm(m, { recursive: true, force: true }).catch(() => {});

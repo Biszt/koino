@@ -182,6 +182,10 @@ try {
 }
 Write-Host ''
 
+# ⭐ Csaba (2026-12-06): „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha rákattintanak a linkre” —
+# a telepítő sor után az indító csak kiírja a címet, ha az ablak kattinthatóvá teszi (`indit.ps1`, „A LAP MEGNYITÁSA”); az asztali
+# ikon megnyitja. (A sor saját PowerShell-folyamatban fut — a beállítás vele együtt elmúlik.)
+$env:KOINO_BONGESZO = 'kattintasra'
 # ⭐ D122: a meghívó (ha a telepítő sor végén ott van) az indítóhoz megy — az fogadja el
 & $indito @args
 exit $LASTEXITCODE

@@ -44,7 +44,8 @@ yes | pkg upgrade && pkg install -y nodejs git procps && { if [ -d ~/koino ]; th
 ```
 
    Ez frissíti a Termuxot, telepíti a Node-ot és a gitet, letölti a koinot, megvizsgálja, hogy a telefon tud-e aláírni
-   (Ed25519), felveszi a `koino` parancsot, és **elindítja**: a böngészőben megnyílik a lap. ⏱ Az első alkalommal
+   (Ed25519), felveszi a `koino` parancsot, és **elindítja**: kiírja a lap címét — **koppints rá**, és a böngészőben
+   megnyílik a lap. ⏱ Az első alkalommal
    néhány perc, sok szöveg gördül — ez normális.
    ⭐ **Ha a koino már fent van, ugyanez a sor FRISSÍTI** (2026-11-06, D123): a program mappáját a legújabbra állítja (az
    adatod a `~/koino-adat`-ban marad), és ha egy másik Termux-ablakban még a régi koino fut, leállítja, és az újjal indít.
@@ -71,6 +72,9 @@ adattal: `koino belep`, `koino meghiv <horgony>`, `koino ter` …
 telepítés, a visszaút) után a régi fül „jelszó kell”-t mond, és a háttérben induló program a telefonon nem tud új fület nyitni. A
 `koino lap` kiírja és megnyitja a futó program lapját; ha nem fut, megmondja. ⭐ **A kiírt címek koppintásra megnyílnak:** a telepítő
 bekapcsolja a Termux `terminal-onclick-url-open` beállítását (a `~/.termux/termux.properties`-ben — ha már kimondtad, nem nyúl hozzá).
+⭐ **A telepítő sor után a lap nem nyílik meg magától** (Csaba, 2026-12-06: *„az első telepítéskor még se nyissa meg a böngészőt
+automatikusan, hanem csak ha rákattintanak a linkre”*): a cím kiírva, koppintásra nyílik. Ha a koppintást kikapcsoltad, megnyílik (a
+cím különben csak másolással jutna a böngészőbe). A `koino` parancs mindig megnyitja.
 
 ⚠️ **Hogy az Android ne állítsa le a háttérben:** Beállítások → Alkalmazások → Termux → Akkumulátor → **Nem korlátozott**.
 A koino futás közben ébren tartja a telefont (`termux-wake-lock`), és a Termux értesítést mutat — amíg ez látszik, fut.

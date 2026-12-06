@@ -85,5 +85,9 @@ if [ "$KOINO_INDITAS" = "nem" ]; then
   exit 0
 fi
 
+# ⭐ Csaba (2026-12-06): „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha rákattintanak a linkre” —
+# a telepítő sor után az indító csak kiírja a címet (koppintásra nyílik — fent bekapcsoltuk); a későbbi indítások (`koino`) megnyitják.
+KOINO_BONGESZO=kattintasra
+export KOINO_BONGESZO
 # ⭐ D122: a meghívó (ha a telepítő sor végén ott van) az indítóhoz megy — az fogadja el
 exec sh "$KONYVTAR/termux/indit.sh" "$@"

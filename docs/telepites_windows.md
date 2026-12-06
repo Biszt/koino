@@ -22,7 +22,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "cd ~; Remove-Item -Recur
    **Igen**-nel.
 4. Amikor az őrjárat elindul, a Windows tűzfala megkérdezi, hogy a Node.js kommunikálhat-e. Nyomd meg az **Engedélyezés**
    gombot; a „Magánhálózatok” pipa elég.
-5. A böngészőben megnyílik a lap, már a koinoban. Az első megnyitáskor az adataidat kéri (nem kötelező). A következő
+5. Az ablak kiírja a lap címét: **Ctrl + kattintás** a címre, és a böngészőben megnyílik a lap, már a koinoban (a régi
+   konzolablakban — Windows 10 — a cím nem kattintható, ott magától megnyílik). Az első megnyitáskor az adataidat kéri (nem kötelező). A következő
    cserénél a meghívód gépe magától tagnak hív meg; ehhez az ő gépén is futnia kell a koinonak.
 
 **Az ablakot hagyd nyitva**, ebben fut a koino. Leállítás: Ctrl+C vagy az ablak bezárása.
@@ -59,7 +60,9 @@ megmutatja, ki tette fel, mi változik, és hogy a kód a kulcsaiddal fog futni.
   Megvizsgálja, hogy a Node tud-e Ed25519-et, mert a koino minden műveletet aláír. Az asztalra teszi a „koino” ikont, és
   átadja a meghívót az indítónak.
 - **Az [`indit.ps1`](../windows/indit.ps1):** a meghívóval csatlakozik és belép, elindítja a felületet és (ha már van
-  koino) az őrjáratot, ugyanabban az ablakban, és megnyitja a lapot. Ez a `termux/indit.sh` párja.
+  koino) az őrjáratot, ugyanabban az ablakban, és megnyitja a lapot — ⭐ a telepítő sor után nem (Csaba, 2026-12-06: *„az első
+  telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha rákattintanak a linkre”*): ott csak kiírja, Ctrl +
+  kattintásra nyílik (a Windows Terminal; a régi konzolablakban megnyitja). Ez a `termux/indit.sh` párja.
 
 ## Hol mi van
 

@@ -6386,6 +6386,13 @@ csak kézzel lehetett megtalálni. ✅ Csaba: *„legyen a (B)”* — a `koino 
 ha nem fut, kimondja), a lap a telefonon ezt mondja a csere után; és (Csaba: *„a termux amikor kiírja az új lineket, tudjuk őket
 kattínthatóvá tenni, hogy ne keljen kimásólni?”*) a telepítő bekapcsolja a Termux `terminal-onclick-url-open` beállítását (ha még
 nincs kimondva): a kiírt címek koppintásra megnyílnak. A próba: `telepitesProba.js` (sh-val), 3 rontás. (Elágazás 251.)
+⭐ **2026-12-06** (Csaba: *„az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha rákattintanak a
+linkre”* — és a kérdésre: csak a telepítő sor után, a későbbi indítások maradnak): a telepítő `KOINO_BONGESZO=kattintasra`-val hívja
+az indítót, az pedig csak kiírja a címet, a tippel (a Termuxban „koppints a címre”, ha a `terminal-onclick-url-open` be van
+kapcsolva; a Windows Terminalban — `WT_SESSION` — „Ctrl + kattintás a címre”). Ahol a cím nem kattintható (a kikapcsolt koppintás,
+a Windows 10 régi konzolablaka), ott megnyitja — különben másolni kellene. A `koino` parancs és az asztali ikon továbbra is megnyitja.
+A próba: `telepitesProba.js` (2 — a valódi indítókkal és felülettel, a telefonon egy ál-`termux-open-url`-lel), 6 rontás; ⚠️ a régi
+konzolablak ága böngésző nélkül nem mérhető.
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 

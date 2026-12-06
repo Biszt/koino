@@ -18,7 +18,8 @@
 # a meghívó készüléke társnak, belépés), aztán indul: a lap már a koinoban nyílik, és a következő csere után tag vagy.
 #
 # Beállítható (környezet): KOINO_ADAT (alapból ~/koino-adat), KOINO_AZONOSITO (a becenév, alapból sajat), KOINO_ORJARAT_PORT
-# (7373), KOINO_FELULET_PORT (7499), KOINO_KOR (az őrjárat köre percben, 1).
+# (7373), KOINO_FELULET_PORT (7499), KOINO_KOR (az őrjárat köre percben, 1), KOINO_BONGESZO (üres: a lap magától megnyílik;
+# `kattintasra`: csak kiírja, ha a cím koppintható — a telepítő sor után; `nem`: soha — a próbáknak).
 # Csak POSIX sh (a Termux `sh`-ja dash). Hálózatot és rendszer-beállítást nem érint.
 
 KONYVTAR=$(cd "$(dirname "$0")/.." && pwd)
@@ -128,7 +129,17 @@ if [ -z "$CIM" ]; then
   leallitas 1
 fi
 echo "✓ A felület fut: $CIM"
-command -v termux-open-url >/dev/null 2>&1 && termux-open-url "$CIM"
+# ⭐ A LAP MEGNYITÁSA (Csaba, 2026-12-06: „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha
+# rákattintanak a linkre”): a telepítő `KOINO_BONGESZO=kattintasra`-val hív — ha a Termux a kiírt címet koppintásra megnyitja (a
+# `terminal-onclick-url-open` be van kapcsolva; a telepítő kapcsolja be), csak kiírjuk, és megmondjuk, hogyan nyílik. Ha nincs
+# bekapcsolva (valaki `false`-ra állította), a cím nem koppintható — akkor megnyitjuk, különben másolni kellene. A `koino` parancs
+# (üres) mindig megnyitja; `nem`: soha (a próbáknak).
+if [ "$KOINO_BONGESZO" = "kattintasra" ] && grep -q "^[[:space:]]*terminal-onclick-url-open[[:space:]]*=[[:space:]]*true" \
+    "$HOME/.termux/termux.properties" 2>/dev/null; then
+  echo "  Megnyitás: koppints a címre."
+elif [ "$KOINO_BONGESZO" != "nem" ]; then
+  command -v termux-open-url >/dev/null 2>&1 && termux-open-url "$CIM"
+fi
 
 if van_koino; then
   orjarat_indul
