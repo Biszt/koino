@@ -6407,6 +6407,10 @@ segít): az indítók (`termux/indit.sh`, `windows/indit.ps1`) a párosítás el
 **rákérdeznek** (Csaba: *„Kérdezzen rá”*): igennél a régi adat-mappát átnevezik (`…-regi-<dátum>`, nem törlik), és üres mappával
 párosítanak; nemnél — és felelet nélkül — semmihez nem nyúlnak, és kilépnek. A próba: `telepitesProba.js` (2 — a valódi indítókkal,
 „i”, „n” és bemenet nélkül), 5 rontás.
+⭐ **2026-12-06 — a „Még nincs koinod” téves volt** (a párosítás utáni terepi lelet): a párosítás és a lap „🌱 Új koino…”-ja a koino
+nevét adja becenévnek, az indítók viszont csak a `sajat`-ot keresték — így a telefon (és a laptop minden indításkor) azt írta, hogy
+nincs koinója. Most: ha más becenév alatt van koino, „A koinod őrjáratát a lap indítja el, fél perc múlva.” (D132 ③a — a felület
+indítja). A próba: `telepitesProba.js` (1 — mindkét indító, a valódi felülettel), 3 rontás.
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 

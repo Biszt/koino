@@ -132,6 +132,15 @@ function VanKoino {
   return [bool]($t -and $t.Contains('"' + $BECENEV + '"'))
 }
 
+# ⭐ Van-e koino MÁS becenév alatt? (Csaba, 2026-12-06 — a `termux/indit.sh` párja: a lap „🌱 Új koino…”-ja és a párosítás a koino
+# nevét adja becenévnek, nem a `sajat`-ot.) Ezek őrjáratát a felület indítja (D132 ③a — fél perccel az indulása után).
+function VanMasKoino {
+  $f = Join-Path $env:KOINO_ADAT 'becenevek.json'
+  if (-not (Test-Path $f)) { return $false }
+  $t = Get-Content -Path $f -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+  return [bool]($t -and $t -match '"[A-Za-z0-9_-]{43}"')
+}
+
 function OrjaratIndul {
   $p = Inditas 'orjarat' @('orjarat', $KOR, $ORJARAT_PORT)
   Write-Host ('✓ Az őrjárat fut (' + $ORJARAT_PORT + '-es kapu, ' + $KOR + ' percenként) — a naplója: ' + (Join-Path $env:KOINO_ADAT 'orjarat.log'))
@@ -171,6 +180,8 @@ try {
 
   if (VanKoino) {
     $orjarat = OrjaratIndul
+  } elseif (VanMasKoino) {
+    Write-Host '· A koinod őrjáratát a lap indítja el, fél perc múlva.'
   } else {
     Write-Host '· Még nincs koinod: a lapon csatlakozz egyhez („🔗 Csatlakozás egy koinohoz…”) — az őrjárat utána magától indul.'
   }

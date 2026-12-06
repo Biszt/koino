@@ -130,6 +130,13 @@ van_koino() {
   grep -q "\"$BECENEV\"" "$KOINO_ADAT/becenevek.json" 2>/dev/null
 }
 
+# ⭐ Van-e koino MÁS becenév alatt? (Csaba, 2026-12-06 — a párosítás után a telefon „Még nincs koinod”-ot írt, pedig volt: a lap
+# „🌱 Új koino…”-ja és a párosítás a koino nevét adja becenévnek, nem a `sajat`-ot.) Ezek őrjáratát a felület indítja (D132 ③a —
+# az indulása után fél perccel), az indító csak kimondja.
+van_mas_koino() {
+  grep -q '"[A-Za-z0-9_-]\{43\}"' "$KOINO_ADAT/becenevek.json" 2>/dev/null
+}
+
 orjarat_indul() {
   node "$PROGRAM" orjarat "$KOR" "$ORJARAT_PORT" > "$NAPLO_ORJARAT" 2>&1 &
   ORJARAT=$!
@@ -171,6 +178,8 @@ fi
 
 if van_koino; then
   orjarat_indul
+elif van_mas_koino; then
+  echo "· A koinod őrjáratát a lap indítja el, fél perc múlva."
 else
   echo "· Még nincs koinod: a lapon csatlakozz egyhez („🔗 Csatlakozás egy koinohoz…”) — az őrjárat utána magától indul."
 fi

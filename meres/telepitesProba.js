@@ -2351,6 +2351,48 @@ proba('⭐ (Windowson) a párosító kód egy MÁR AZONOSSÁGGAL BÍRÓ gépen (
   return ok;
 });
 
+// ===== ⭐ A KOINO MÁS BECENÉV ALATT (Csaba, 2026-12-06: a párosítás után a telefon „Még nincs koinod”-ot írt) =====
+
+// Rontás: (a) az indító csak a `sajat`-ot nézi (a régi) → „Még nincs koinod” → bukik (mas); (b) a más becenevű koinóra is a
+// „Még nincs”-et mondja → bukik; (c) üres mappánál is a „lap indítja”-t → bukik (ures).
+proba('⭐ az INDÍTÓK (sh és Windows): ha a koino egy MÁSIK becenév alatt van (a párosítás, a „🌱 Új koino…”), nem mondják, hogy „Még nincs koinod” — az őrjáratát a lap indítja; üres mappánál marad a régi mondat', async () => {
+  const otthon = await ujMappa('koino-masbecenev-');
+  const ID = 'GIUOtFR7OAMIi25vO4ijqhNlRVQpQUnGZS1WWtAwFfM';
+  const mappa = async (nev, vanKoino) => {
+    const adat = join(otthon, nev);
+    await mkdir(join(adat, ID), { recursive: true });
+    if (vanKoino) {
+      await writeFile(join(adat, 'becenevek.json'), JSON.stringify({ 'koino-teszt3': ID }, null, 1));
+      await writeFile(join(adat, ID, 'esemenyek.jsonl'), '');
+    }
+    return adat;
+  };
+  const env = async (adat) => ({ ...process.env, ...KOINO_NELKUL, KOINO_ADAT: adat.replace(/\\/g, '/'), KOINO_BONGESZO: 'nem',
+    KOINO_FELULET_PORT: String(await szabadPort()) });
+  const LAP = 'A koinod őrjáratát a lap indítja el';
+  const NINCS = 'Még nincs koinod';
+  const eredmeny = {};
+  let shVan = false;
+  try { shVan = execFileSync('sh', ['-c', 'echo igen'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() === 'igen'; } catch { shVan = false; }
+  if (shVan) {
+    const indito = join(GYOKER, 'termux', 'indit.sh').replace(/\\/g, '/');
+    eredmeny.shMas = await inditoFuttatasa('sh', [indito], await env(await mappa('sh-mas', true)));
+    eredmeny.shUres = await inditoFuttatasa('sh', [indito], await env(await mappa('sh-ures', false)));
+  }
+  if (WINDOWS) {
+    const ps = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', join(GYOKER, 'windows', 'indit.ps1')];
+    eredmeny.wMas = await inditoFuttatasa('powershell.exe', ps, await env(await mappa('w-mas', true)));
+    eredmeny.wUres = await inditoFuttatasa('powershell.exe', ps, await env(await mappa('w-ures', false)));
+  }
+  const jo = {};
+  for (const [k, ki] of Object.entries(eredmeny)) {
+    jo[k] = /✓ A felület fut/.test(ki) && (k.endsWith('Mas') ? ki.includes(LAP) && !ki.includes(NINCS) : ki.includes(NINCS) && !ki.includes(LAP));
+  }
+  const ok = Object.keys(jo).length > 0 && Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, ...Object.fromEntries(Object.entries(eredmeny).map(([k, v]) => [k, v.slice(-300)])) }) + ')\n');
+  return ok;
+});
+
 // ===== ⭐ A KOINO IKONJA (Csaba, 2026-12-06: „nekem a D tetszik” — a közös metszet) =====
 
 // Rontás: (a) az alak a forrásban változik, a fájlokat nem írtuk újra (vagy a `felulet/koino.svg` kézzel átírva) → bukik (svg, ico);
