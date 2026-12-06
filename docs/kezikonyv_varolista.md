@@ -49,6 +49,9 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/menu/meghivoim`, `…/uj-meghivo`, `…/masolas` (a címe „📱 Másolás telefonra”) és `kezikonyv/ablak/keszulekeim/felvetel`.
   A teszt-2 koino ezek ELŐTT született (12-06), de a bejegyzéseket a közösség nem módosította: a frissített programmal a program
   szövegére váltanak (MA5 (A)) — (a) javaslat nem kell.
+- ⭐ **D129 13. (B) — a tippek is az ⓘ-be (Csaba, 2026-12-06) — a (b) úton:** négy bejegyzés — `kezikonyv/fejlec/belepes` (átírva),
+  `kezikonyv/kartya/kod`, `kezikonyv/ablak/telepites/kod-elhozasa`, `kezikonyv/menu/bekapcsolodas`. A teszt-2-ben a közösség nem
+  módosította őket (MA5 (A)) — (a) javaslat nem kell.
 - **`kezikonyv/menu/meghivoim/uj-meghivo` — „✉️ Új meghívó létrehozása”** — 2026-12-05 (a koino nélküli készülék két hézaga,
   Csaba: „Igen, javítsd”): a „Meghívni csak tag tud.” mondat kiegészült — *„ha ebben a koinoban még nem vagy (ellenőrzött) tag —
   vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható.”* A (b) úton, a

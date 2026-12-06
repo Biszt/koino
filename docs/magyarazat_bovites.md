@@ -275,3 +275,12 @@ koino a bővítés UTÁN indul).
   kézikönyvben; rontás: egy régi szöveg vissza → bukik, egy átvitt mondat ki → bukik); a böngészős próba a síkidom súgó-sorában
   csak az ⓘ-t, a szerepválasztónál üres leírást vár; a kapu-próba eltérés-listáján a `kuszobErtekMezok.js`. ⏸️ Nem nyúltunk a
   `title` buborékokhoz (egérrel rámutatva jelennek meg, telefonon nem).
+- **2026-12-06** — ⭐ **(B) a tippek is az ⓘ-be** (Csaba a három út közül: *„(B) Tipp az ⓘ-be”* — (A) maradjon, (C) a
+  figyelmeztetések is). Kikerült: a belépő sávjának két 💡 tippje (mikor talál rád a meghívód, mi a teendő, ha sokáig áll; a meghívó
+  lejárata — állapot — marad) és az őrjárat-tipp, a meghívás várakozásának feltétele és frissülése, a felvett készülék és a kezelő
+  magyarázata, a „kód a kártya vállalóitól jön” (a nézetnél és a koino-verziónál), a telepítés „mind kell / a csere hozza” része, a
+  bekapcsolódás elavult tippje (a parancs helyett ma a menü), a csatlakozás sikerének zárt-gyermek magyarázata. A kézikönyvbe:
+  `kezikonyv/fejlec/belepes` (átírva: a sáv már nem mondja ki — az ⓘ mondja), `kezikonyv/kartya/kod`, `…/telepites/kod-elhozasa`,
+  `kezikonyv/menu/bekapcsolodas`. Marad a lapon: a figyelmeztetések (pl. „nem vonható vissza”, „Biztos? … felülírja”, „A kód a
+  kulcsaiddal fut”) és a teendők (pl. a párosítás sora, „ha az ellenőrző kód nem egyezik, zárd ki”, „kérd el (lent)”, az üres tér és
+  az üres készülék útja). A „CSAK AZ ⓘ MAGYARÁZ” próba +12 régi darab, +6 átvitt mondat (2 rontás bukik); a felület próbái zöldek.

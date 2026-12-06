@@ -110,8 +110,8 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
     tartalom.innerHTML = (elonezet?.megjegyzes ? '<p class="koino-megjegyzes">' + html(elonezet.megjegyzes) + '</p>' : '')
       + (gyermekek.length ? gyermekek.map(gyermekSora).join('')
-        : '<p class="koino-megjegyzes">Ennek a koinonak nincs ismert gyermeke ezen a készüléken. Gyermeket a '
-          + '<code>koino "&lt;név&gt;" szulo=…</code> paranccsal lehet létrehozni, vagy a csere (egy fájl) hozza el a születését.</p>');
+        // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): honnan jön egy gyermek, az ablak ⓘ-je mondja
+        : '<p class="koino-megjegyzes">Ennek a koinonak nincs ismert gyermeke ezen a készüléken.</p>');
   };
 
   const betolt = async () => {

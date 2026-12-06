@@ -222,10 +222,10 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
       + '</code> · a futó: <code title="' + html(el.sajat?.lenyomat) + '">' + html(rovid(el.sajat?.lenyomat)) + '</code></p>';
     // ⭐ TK4: a fájlok
     h += el.osszes === null
-      ? '<p class="koino-megjegyzes">A kód jegyzéke még nincs meg ezen a készüléken — kérd el (lent), és a következő csere hozza.</p>'
+      ? '<p class="koino-megjegyzes">A kód jegyzéke még nincs meg ezen a készüléken — kérd el (lent).</p>'
       : el.teljes ? '<p class="koino-telepites__leiras">A fájljai: mind megvan (' + el.osszes + ').</p>'
-        : '<p class="koino-megjegyzes">A fájljai: ' + el.megvan + '/' + el.osszes + ' van meg — a telepítéshez mind kell. Kérd el (lent): '
-          + 'a következő cserék hozzák.</p>';
+        // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): hogy minden fájlja kell, és a csere hozza el, a gomb ⓘ-je mondja
+        : '<p class="koino-megjegyzes">A fájljai: ' + el.megvan + '/' + el.osszes + ' van meg — kérd el (lent).</p>';
     if (!el.teljes) h += '<div class="koino-telepites__keres"></div>';
     // ⭐ TK2: a rétegek
     if (el.retegek) {

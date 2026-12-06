@@ -53,8 +53,8 @@ function keszulekHtml(d, kezelo) {
 /** A felvétel (a párosítás) része. */
 function felvetelHtml(f, kezelo) {
   if (!kezelo) {
-    return '<p class="koino-keszulekek__megjegyzes">Ez egy <strong>felvett</strong> készülék: az azonosságod kulcsa nincs rajta. Új készüléket'
-      + ' felvenni és kizárni a kezelő készülékeden tudsz.</p>';
+    // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): hogy a felvételt és a kizárást a kezelőn végzed, az ablak ⓘ-je mondja
+    return '<p class="koino-keszulekek__megjegyzes">Ez egy <strong>felvett</strong> készülék: az azonosságod kulcsa nincs rajta.</p>';
   }
   if (!f || f.allapot === 'nincs' || f.allapot === 'lejart' || f.allapot === 'megszakitva' || f.allapot === 'kesz') {
     const elozo = f?.allapot === 'kesz' && f.felvett
@@ -105,7 +105,7 @@ export async function keszulekeimMegnyitasa() {
   const rajzol = () => {
     if (!adat) { tartalom.innerHTML = '<p>Betöltés…</p>'; return; }
     tartalom.innerHTML = '<p class="koino-keszulekek__leiras">Az azonosságod: <code>' + html(adat.rovidNev) + '</code> — '
-      + (adat.kezelo ? 'ez a <strong>kezelő</strong> készüléked (itt van az azonosságod kulcsa).' : 'ez egy felvett készülék.') + '</p>'
+      + (adat.kezelo ? 'ez a <strong>kezelő</strong> készüléked.' : 'ez egy felvett készülék.') + '</p>'
       + (uzenet ? '<p class="koino-keszulekek__uzenet">' + html(uzenet) + '</p>' : '')
       + '<ul class="koino-keszulekek__lista">' + adat.keszulekek.map((d) => keszulekHtml(d, adat.kezelo)).join('') + '</ul>'
       + '<h4>Új készülék</h4>' + felvetelHtml(adat.felvetel, adat.kezelo) + papirHtml(adat.papir);

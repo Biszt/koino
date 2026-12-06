@@ -141,8 +141,8 @@ async function kodFulBetoltese(elem, kartya) {
   }
   const magban = new Set(a.mag?.utak ?? []);
   if (!a.jegyzek) {
-    elem.innerHTML = fej + '<p class="koino-megjegyzes">A kód jegyzéke még nem jött meg erre a készülékre. A kód a kártya '
-      + 'vállalóitól jön: ha pontot teszel a kártyára, a csere elhozza.</p>';
+    // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): honnan jön a kód, a fül ⓘ-je mondja
+    elem.innerHTML = fej + '<p class="koino-megjegyzes">A kód jegyzéke még nem jött meg erre a készülékre.</p>';
     return;
   }
   elem.innerHTML = fej + '<div class="koino-kod__keres"></div><ul class="koino-kod__lista">' + fajlok.map((f) => '<li><button type="button" class="koino-kod__fajl"'

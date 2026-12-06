@@ -6632,7 +6632,9 @@ fejlesztést.”*
     régi magyarázó szövegek (az ablakok bevezetői, a mezők és a választások alatti súgók, a gombok alatti leírások, a „hogyan
     működik” bekezdések) kikerültek — amit csak ők mondtak, az a kézikönyv bejegyzésébe került. **Ami marad a lapon:** az állapot
     (mi van most), a hiba, az üres lista, az eredmény és az utána következő teendő, a helyzethez kötött tipp (pl. ha a belépés
-    sokáig áll), és a visszavonhatatlan lépés előtti egy mondatos figyelmeztetés. A részletek és a próba:
+    sokáig áll), és a visszavonhatatlan lépés előtti egy mondatos figyelmeztetés. ⭐ **(B)** (Csaba, 2026-12-06: *„(B) Tipp az
+    ⓘ-be”*): a helyzethez kötött tippek is az ⓘ mögé kerültek — a lapon a figyelmeztetés és a lépésről lépésre teendő marad. A
+    részletek és a próba:
     [`magyarazat_bovites.md`](magyarazat_bovites.md) (2026-12-06).
 
 **Az építés sorrendje:** ① **a mag** — az alap-tartalom fájlja (név, szülő, cím, szöveg, típus), az azonosító (koino + név), az

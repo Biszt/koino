@@ -503,7 +503,9 @@ proba('⭐⭐ D129 (③): a felület minden ⓘ-helyének neve szerepel a progra
 // van. szóval azt szeretném, hogy ha csak i betüs magyarázó szövegek lennének mindenhól.”): CSAK AZ ⓘ MAGYARÁZ. A régi magyarázó
 // szövegek (egy-egy jellemző darabjuk) nincsenek a felület fájljaiban, és ami csak bennük állt, az a kézikönyv bejegyzésébe került.
 // Ami marad a lapon: az állapot, a hiba, az üres lista, az eredmény és az utána következő teendő, a helyzethez kötött tipp, és a
-// visszavonhatatlan lépés előtti egy mondatos figyelmeztetés. Rontás: egy régi szöveg vissza → bukik; egy átvitt mondat ki → bukik.
+// visszavonhatatlan lépés előtti egy mondatos figyelmeztetés. ⭐ (B) (Csaba, 2026-12-06: „(B) Tipp az ⓘ-be”): a helyzethez kötött
+// tippek is az ⓘ-be kerültek — a figyelmeztetések és a teendők maradnak. Rontás: egy régi szöveg vissza → bukik; egy átvitt mondat
+// ki → bukik.
 const REGI_MAGYARAZATOK = [
   ['html/components/modals/ertekJavaslatModal.html', 'Itt javasolhatsz küszöbértékeket'],
   ['html/components/modals/ertesitesiBeallitasModal.html', 'Válaszd ki, mely eseményekről'],
@@ -535,7 +537,20 @@ const REGI_MAGYARAZATOK = [
   ['js/koinoNezet.js', 'A közösség feltöltött nézetei ebben a koinoban'],
   ['js/koinoNezet.js', 'Egy nézet egy HTML-fájl'],
   ['js/koinoVerzio.js', 'A koino-verzió egy gyermek-koino'],
-  ['js/koinoVerzio.js', 'Zárt koino: a tartalmát csak a tagjai']
+  ['js/koinoVerzio.js', 'Zárt koino: a tartalmát csak a tagjai'],
+  // (B) a tippek
+  ['js/koinoBelepes.js', 'Akkor tud rád találni'],
+  ['js/koinoBelepes.js', 'Ha sokáig itt áll'],
+  ['js/koinoBelepes.js', 'hogyan indíthatod el'],
+  ['js/koinoMeghivas.js', 'futnia kell a koinonak'],
+  ['js/koinoMeghivas.js', 'Ez az ablak magától frissül'],
+  ['js/koinoKeszulekek.js', 'a kezelő készülékeden tudsz'],
+  ['js/koinoKeszulekek.js', 'itt van az azonosságod kulcsa'],
+  ['js/koinoNezet.js', 'vállalóitól jön'],
+  ['js/koinoVerzio.js', 'vállalóitól jön'],
+  ['js/koinoTelepites.js', 'a telepítéshez mind kell'],
+  ['js/koinoBekapcsolodas.js', 'paranccsal lehet létrehozni'],
+  ['js/koinoCsatlakozas.js', 'ZART_GYERMEK']
 ];
 const ATVITT_MONDATOK = [
   ['kezikonyv/menu/sikidom', 'húzással mozgatod'],
@@ -545,9 +560,16 @@ const ATVITT_MONDATOK = [
   ['kezikonyv/menu/felderitesek', 'ha nem fut, a felderítés nem halad'],
   ['kezikonyv/menu/program', 'az első csere előtt még nincs előző program'],
   ['kezikonyv/ablak/telepites', 'a közösség jelzése — nem engedély'],
-  ['kezikonyv/menu/uj-nezet', 'csak szerkesztési egyezménnyel változhat']
+  ['kezikonyv/menu/uj-nezet', 'csak szerkesztési egyezménnyel változhat'],
+  // (B) a tippek
+  ['kezikonyv/fejlec/belepes', 'két hálózat között néhány percbe telhet'],
+  ['kezikonyv/fejlec/belepes', 'lehet, hogy a meghívót visszavonta'],
+  ['kezikonyv/fejlec/belepes', 'az alsó sáv mutatja, hogyan indíthatod el'],
+  ['kezikonyv/kartya/kod', 'a kártya vállalóitól jön'],
+  ['kezikonyv/ablak/telepites/kod-elhozasa', 'a telepítéshez minden fájl kell'],
+  ['kezikonyv/menu/bekapcsolodas', 'Gyermeket a fő menü']
 ];
-proba('⭐⭐ D129 13.: CSAK AZ ⓘ MAGYARÁZ — a régi magyarázó szövegek nincsenek a felületen, és ami csak bennük állt, az a kézikönyvben van',
+proba('⭐⭐ D129 13.: CSAK AZ ⓘ MAGYARÁZ — a régi magyarázó szövegek és (B) a tippek nincsenek a felületen, és ami csak bennük állt, az a kézikönyvben van',
   async () => {
     const megvan = [];
     for (const [fajl, darab] of REGI_MAGYARAZATOK) {

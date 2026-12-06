@@ -164,7 +164,7 @@
     {
       "nev": "kezikonyv/menu/bekapcsolodas",
       "cim": "🌿 Bekapcsolódás…",
-      "szoveg": "Egy koinoból GYERMEK koino születhet: egy új változat, más szabályokkal (például más tudatpont-kerettel) vagy más programmal. Itt kapcsolódhatsz be egy olyan gyermekbe, amit a készüléked ismer — a szülő bármelyik tagja bekapcsolódhat, akkor is, ha a gyermek születése után lett tag.\n\nA bekapcsolódással a szülőbeli múltad a gyermekben is a tiéd, és a MOSTANI pontjaidat (a gyermek születése előtti gondolatokon) magaddal viszed — amennyi a gyermek keretébe fér; ha nem fér mind, kiválaszthatod, mit hagysz el. Ha a gyermek olyan adatokat kér (például a teljes nevet), amiket a szülő nem kért, a bekapcsolódás után egy gyermekbeli tag tanúsítása (meghívása) kell ahhoz, hogy tag legyél. A szülőben közben megmaradsz: a két koino párhuzamosan él, és mindkettőben részt vehetsz."
+      "szoveg": "Egy koinoból GYERMEK koino születhet: egy új változat, más szabályokkal (például más tudatpont-kerettel) vagy más programmal. Gyermeket a fő menü „🧬 Új koino-verzió (gyermek)…” pontja hoz létre; egy másik tag gyermekének születését a csere hozza el a készülékedre. Itt kapcsolódhatsz be egy olyan gyermekbe, amit a készüléked ismer — a szülő bármelyik tagja bekapcsolódhat, akkor is, ha a gyermek születése után lett tag.\n\nA bekapcsolódással a szülőbeli múltad a gyermekben is a tiéd, és a MOSTANI pontjaidat (a gyermek születése előtti gondolatokon) magaddal viszed — amennyi a gyermek keretébe fér; ha nem fér mind, kiválaszthatod, mit hagysz el. Ha a gyermek olyan adatokat kér (például a teljes nevet), amiket a szülő nem kért, a bekapcsolódás után egy gyermekbeli tag tanúsítása (meghívása) kell ahhoz, hogy tag legyél. A szülőben közben megmaradsz: a két koino párhuzamosan él, és mindkettőben részt vehetsz."
     },
     {
       "nev": "kezikonyv/menu/bekapcsolodas/keret",
@@ -839,7 +839,7 @@
     {
       "nev": "kezikonyv/ablak/telepites/kod-elhozasa",
       "cim": "📦 A kód elhozása",
-      "szoveg": "A kártya kódja (a program fájljai) nagyobb a törzs-határnál: aki nem vállalja a kártyát, az csak kérésre hozza el. A gomb felveszi a kérést, és a következő csere elhozza — utána telepíthető. Bekapcsolódáskor magától jön."
+      "szoveg": "A kártya kódja (a program fájljai) nagyobb a törzs-határnál: aki nem vállalja a kártyát, az csak kérésre hozza el. A gomb felveszi a kérést, és a következő cserék elhozzák — a telepítéshez minden fájl kell, utána telepíthető. Bekapcsolódáskor magától jön."
     },
     {
       "nev": "kezikonyv/ablak/felderites",
@@ -1084,7 +1084,7 @@
     {
       "nev": "kezikonyv/fejlec/belepes",
       "cim": "A belépő sávja",
-      "szoveg": "Amíg még nem vagy tag, ez a sáv mutatja, hol tart az első kapcsolat a meghívóddal: ✔ a meghívót elfogadtad · 📡 a készüléked bejelentkezett a hálózaton · 🚪 kopog a meghívód készülékén · 🤝 megvan a kapcsolat · ✅ bent vagy.\n\nA meghívód készülékének is futnia kell, hogy befogadjon. Ha fél óráig nincs kapcsolat, a sáv megmondja, mi kell hozzá; és ha a te készülékeden nem fut az őrjárat, azt is — enélkül nincs keresés."
+      "szoveg": "Amíg még nem vagy tag, ez a sáv mutatja, hol tart az első kapcsolat a meghívóddal: ✔ a meghívót elfogadtad · 📡 a készüléked bejelentkezett a hálózaton · 🚪 kopog a meghívód készülékén · 🤝 megvan a kapcsolat · ✅ bent vagy.\n\nA meghívód készülékének is futnia kell, hogy befogadjon: ha ugyanazon a wifin vagytok, azonnal megy, két hálózat között néhány percbe telhet. Ha a te készülékeden nem fut az őrjárat, a sáv kimondja — enélkül nincs keresés; az alsó sáv mutatja, hogyan indíthatod el. Ha fél óráig nincs kapcsolat, a sáv a meghívód lejáratát is mutatja. Ha a kapcsolat megvan, de sokáig nem lépsz be, a meghívód nézze meg a „✉️ Meghívóim” ablakát — lehet, hogy a meghívót visszavonta, vagy valaki más már felhasználta."
     },
     {
       "nev": "kezikonyv/fejlec/allapot",
@@ -1254,7 +1254,7 @@
     {
       "nev": "kezikonyv/kartya/kod",
       "cim": "🧬 Kód — a koino-verzió és a programfrissítés kártyáján",
-      "szoveg": "A kártya programjának teljes kódja: a neve (a lenyomata), a fájljai és a méretük, és hogy ezen a készüléken mennyi van meg belőle. Megmondja, nálad ugyanez a program fut-e: ha csak a program többi része más (a felület, a protokoll), tájékoztat; ha a számítás magja más, figyelmeztet — akkor a koino képe nálad eltérhet. A „⚙ mag” jelű fájlok a számítás magjához tartoznak."
+      "szoveg": "A kártya programjának teljes kódja: a neve (a lenyomata), a fájljai és a méretük, és hogy ezen a készüléken mennyi van meg belőle. Megmondja, nálad ugyanez a program fut-e: ha csak a program többi része más (a felület, a protokoll), tájékoztat; ha a számítás magja más, figyelmeztet — akkor a koino képe nálad eltérhet. A „⚙ mag” jelű fájlok a számítás magjához tartoznak. Ha a kód jegyzéke még nem jött meg a készülékedre, a kártya vállalóitól jön: ha pontot teszel a kártyára, a csere elhozza."
     },
     {
       "nev": "kezikonyv/kartya/kod/fajl",

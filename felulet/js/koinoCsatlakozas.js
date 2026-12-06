@@ -26,8 +26,6 @@ const MEGHIVO_ELOTAG = 'koino-meghivo:';
 const VARAKOZAS_MS = 5000;
 // ⚠️ D118/3 (4.6): a gyermekben az a tag, aki a szülőben tag volt ÉS bekapcsolódott, vagy akit a gyermekben meghívtak — a csatlakozás
 // egyik sem: egy ZÁRT gyermek a tartalmát csak tagnak adja ki.
-const ZART_GYERMEK = 'Zárt koino: a tartalmát csak tagnak adják ki — a csatlakozástól még nem leszel tag benne. Ha a szülőjében tag '
-  + 'voltál a születésekor, a „🌿 Bekapcsolódás…” bekapcsol (akkor tag leszel, a súlyoddal); különben egy tagjának kell meghívnia.';
 
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const rovid = (az) => String(az ?? '').slice(0, 8) + '…';
@@ -148,7 +146,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
         kovetkezo.push('A születése még nincs a készüléken: egy társ hozza, akinél megvan — vedd fel a meghívód címét a '
           + '<button type="button" class="koino-csatlakozas__link" data-muvelet="tarsak">🤝 Társak…</button> ablakban.');
       }
-      if (siker.kartyarol && siker.zart) kovetkezo.push(ZART_GYERMEK);
+      // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): a zárt gyermek magyarázata (a csatlakozástól még nem leszel tag) a meghívó-mező ⓘ-jében
       if (!siker.kartyarol) {
         // a kártyáról ismert gyermekben a tagság a szülőből öröklődik (D118/3) — ott nincs mit tenni
         kovetkezo.push('Ha még nem vagy tag: a belépés ma még parancs (<code>node koino.js belep</code>) — a kiírt horgonyodat '

@@ -18,8 +18,7 @@
 //
 // Használja: `index.html`.
 
-/** ⭐ Ha a kapcsolat után ennyi idővel sincs tagság, a sáv megmondja, mit nézzen meg a meghívó. */
-const KAPCSOLAT_UTAN_SEGITSEG = 10 * 60 * 1000;
+// (⭐ D129 13. (B), 2026-12-06: a „ha sokáig áll” tipp — 10 perccel a kapcsolat után — az ⓘ-be került: `kezikonyv/fejlec/belepes`)
 
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -46,10 +45,10 @@ function nap(ms, toldalek = false) {
 /**
  * ⭐ A sáv szövege a belépés képéből (`csereAllapot.js` `belepesKepe`) — tiszta függvény (a próba is hívhatja).
  * @param {Object|null} b - a kép (`adatok.belepes`)
- * @param {{orjaratFut?: boolean, most?: number}} [k] - `most`: a lap órája (a program ugyanezen a gépen fut)
+ * @param {{orjaratFut?: boolean}} [k]
  * @returns {string|null} a sáv HTML-je, vagy null (nincs mit mutatni)
  */
-export function belepesSavHtml(b, { orjaratFut = true, most = Date.now() } = {}) {
+export function belepesSavHtml(b, { orjaratFut = true } = {}) {
   if (!b) return null;
   if (b.allapot === 'tag') {
     return '<p class="koino-belepes__cim">✅ Bent vagy a koinoban (' + html(ora(b.tag)) + ') — jönnek a gondolatok.</p>'
@@ -91,17 +90,12 @@ export function belepesSavHtml(b, { orjaratFut = true, most = Date.now() } = {})
     : '⏸ A meghívód készülékét még nem keresem.';
   let tobb = '';
   if (!orjaratFut) {
-    tobb += '<p class="koino-belepes__figyelem">⏸ Most nem keresem: a készülékeden nem fut a koino őrjárata (az alsó sáv mutatja,'
-      + ' hogyan indíthatod el).</p>';
+    tobb += '<p class="koino-belepes__figyelem">⏸ Most nem keresem: a készülékeden nem fut a koino őrjárata.</p>';
   }
-  if (b.segitseg) {
-    tobb += '<p class="koino-belepes__segitseg">💡 Akkor tud rád találni, ha a meghívód készülékén is fut a koino. Ha ugyanazon a'
-      + ' wifin vagytok, azonnal megy; két hálózat között néhány percbe telhet.'
-      + (b.lejar ? ' A meghívód ' + html(nap(b.lejar, true)) + '-ig érvényes.' : '') + '</p>';
-  }
-  if (b.kapcsolat && most - b.kapcsolat >= KAPCSOLAT_UTAN_SEGITSEG) {
-    tobb += '<p class="koino-belepes__segitseg">💡 Ha sokáig itt áll: a meghívód nézze meg a „Meghívóim” ablakát — lehet, hogy a'
-      + ' meghívót visszavonta, vagy valaki más már felhasználta.</p>';
+  // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): a két 💡 tipp (mikor talál rád, mi a teendő, ha sokáig áll) a sáv ⓘ-jében (`kezikonyv/fejlec/belepes`); a
+  // meghívó lejárata állapot — marad
+  if (b.segitseg && b.lejar) {
+    tobb += '<p class="koino-belepes__segitseg">A meghívód ' + html(nap(b.lejar, true)) + '-ig érvényes.</p>';
   }
   return '<p class="koino-belepes__cim">' + cim + '</p><ul class="koino-belepes__lepesek">' + sorok.join('') + '</ul>' + tobb;
 }
@@ -118,7 +112,7 @@ export function belepesSavInditasa(elem) {
   const rajzol = (a) => {
     const b = a?.belepes ?? null;
     const kod = b && !(b.allapot === 'tag' && bezarva === b.tag)
-      ? belepesSavHtml(b, { orjaratFut: a?.orjarat?.fut !== false, most: Number.isFinite(a?.most) ? a.most : Date.now() }) : null;
+      ? belepesSavHtml(b, { orjaratFut: a?.orjarat?.fut !== false }) : null;
     if (!kod) {
       elem.hidden = true;
       elem.innerHTML = '';

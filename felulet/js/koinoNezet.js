@@ -120,8 +120,7 @@ async function kodFulBetoltese(elem, kartya) {
   }
   s += '<div class="koino-nezet__gombok">' + gombok.join('') + '</div>';
   if (!n.megvan) {
-    s += '<p class="koino-megjegyzes">A kód még nincs meg ezen a készüléken. A kártya vállalóitól jön: ha pontot teszel a kártyára, '
-      + 'vagy elkéred, a következő csere elhozza.</p>';
+    s += '<p class="koino-megjegyzes">A kód még nincs meg ezen a készüléken.</p>';   // (honnan jön — a gomb ⓘ-je; D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben)
     elem.innerHTML = s;
     return;
   }

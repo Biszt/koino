@@ -97,7 +97,7 @@ async function meghivasAkadalya() {
   if (profil?.tag !== false) return null;
   console.log('meghivasAkadalya - VÉGE', { belepve: !!profil.belepve });
   return 'Ebben a koinoban még nem vagy (ellenőrzött) tag — meghívni csak tag tud.' + (profil.belepve
-    ? ' A meghívód gépe a következő cserénél magától meghív (ehhez az ő gépén is futnia kell a koinonak).' : '');
+    ? ' A meghívód gépe a következő cserénél magától meghív.' : '');   // (a feltétele — az ő gépén is fusson — az ⓘ-ben; D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben)
 }
 
 // a 📱 a meghívottnak küldendő EGÉSZ sort másolja (a listában a rövid kód látszik, mint a prototípusban), mellette a 💻 a windowsosat
@@ -229,8 +229,8 @@ export async function profilUrlapMegnyitasa({ elso = false, koino = null } = {})
 export function varakozasHtml(t) {
   if (!t?.horgony) return '<p class="koino-meghivas__leiras">Még nincs belépésed ebben a koinoban.</p>';
   if (t.tag) return '<p class="koino-meghivas__tag">✅ Tag vagy ebben a koinoban — a meghívásod megérkezett.</p>';
-  return '<p class="koino-meghivas__leiras">⏳ A meghívód gépe a következő cserénél magától meghív — ehhez az ő gépén is futnia '
-    + 'kell a koinonak. Ez az ablak magától frissül.</p>';
+  // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): a feltétel (az ő gépén is fusson) és a frissülés az ⓘ-ben
+  return '<p class="koino-meghivas__leiras">⏳ A meghívód gépe a következő cserénél magától meghív.</p>';
 }
 
 /**
