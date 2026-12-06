@@ -755,6 +755,29 @@ Csaba telefonja) kivitt naplója és az elemzés: **a 100. mérés** (`meres/ere
 - **(C) marad:** a közös NAT-os tartók miatt túl-replikál (a biztonságos irány), a zaj miatt viszont alá is: a zaj-cím egy hiányzó tartót
   „pótol” — kis koinoban ez a valódi veszteséget eltakarhatja.
 
+✅ **Csaba (2026-12-06): „KO22: (A)”** — csak a felelő tartó számít, készülék szerint.
+
+**A KO22 építésének terve (kód előtt):**
+1. **A kérdés** — a meglévő `felkeres` + `kerdes: true` (a ④c3 kérdezése): a kérdezett a gyors ellenőrzéssel felel, és ha a kosarat a
+   saját vagy egy segítő kosarában tartja, `mar`-t mond; a válasz a nyitó jelével jön (`r.jel.alairo` — a KÉSZÜLÉKE). A kérdés nem
+   jegyez fel semmit a kérdezettnél. Protokoll-változás nem kell.
+2. **A megerősítések jegyzéke** (kosaranként, a lemezen): készülékenként a legutolsó `mar` ideje és címe. **A számlálás: 1 (én) + a
+   megerősített készülékek** — akik az utolsó `KOINON_MEGEROSITES_IDO`-n belül `mar`-t mondtak (javaslat: 1 óra — három címjegyzék-kör;
+   a 97. „mindig T tartó online” értelmében), a saját aláíróm nélkül.
+3. **A kopogás** (a címjegyzék-körben, a számlálással): a kosár témájának DHT-hirdetői (cím:port szerint, a saját cím:portom nélkül)
+   és ⭐ **a kötéseim** (az ismert társaim — a helyi hálón is elérhetők, így az egy NAT mögötti tartó a közös külső cím nélkül is felel)
+   közül azokra, akik fél órája nincsenek megerősítve, és nincsenek a „néma címek” jegyzékében: egy kérdés-kérelem (kosaranként körönként
+   legfeljebb ~10 cím). A válasz a rés-munkából jön, külön jellel (a pótlás kérdezésétől elválasztva) → a jegyzékbe.
+4. **A zaj:** a nem felelő cím 3 kör után a meglévő néma-jegyzékbe (6 óra) — addig nem kopogok rá.
+5. **Az átmenet:** amíg egy kosárra még egy válasz sem jött (a legelső körök), a régi cím-szám marad — hogy egy friss készülék ne
+   indítson pótlást a válaszok előtt (a mai szabály mintájára: ha egy DHT-gép sem felelt, a régi számlálás marad).
+6. **A terep naplója:** a számlálás bejegyzésében a megerősített készülékek lenyomata és a kopogott címek száma (a következő terep így
+   ezt méri).
+7. **Próbák:** a tiszta számlálás egységpróbája; a parancssori próba két tartóval egy címen (két porton — egy NAT mögött) és egy nem
+   felelő címmel: a régi alakban „1 + a zaj”, az újban 2, a zaj nem számít; rontások.
+8. **Utána:** a 97–99. újrafuttatása a blokkos kiesésekkel (a 100. mérés 5. pontja). A változás a csere-rétegben van, nem a számítás
+magjában (az építés végén a mag nevével mérve).
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -1026,3 +1049,5 @@ Csaba telefonja) kivitt naplója és az elemzés: **a 100. mérés** (`meres/ere
   folyamat leállítva (a telefonon Csabáé). ⭐ **A ⑤c — a 100. mérés** (15. szakasz): a számlálás két hibája (az egy címen lévő tartók
   láthatatlanok, a DHT zaja beszámít), a KO17 nem mérhető (a ráhagyás marad), a kopogtató út terhe elhanyagolható; a 97–99.
   újrafuttatása a javítás utánra. ⏸️ **KO22** (hogyan számoljon a fenntartó kör) Csabánál.
+- **2026-12-06** — ✅ **Csaba: „KO22: (A)”** — csak a felelő tartó számít, készülék szerint. Az építés terve: 15. szakasz (8 pont, kód
+  előtt).
