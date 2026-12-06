@@ -78,7 +78,7 @@ const MINTAK = {
 };
 
 /** Egy lapos rács: az i. készülék a h. órában fent van-e (`fent[i * orak + h]`). */
-function fentRacs(db, orak, { arany, esti }, v) {
+function fentRacs(db, orak, { arany, esti, blokk = null }, v) {
   const fent = new Uint8Array(db * orak);
   for (let i = 0; i < db; i++) {
     const x = v();
@@ -86,8 +86,20 @@ function fentRacs(db, orak, { arany, esti }, v) {
     const kezdet = esti && v() < 0.8 ? 17 + Math.floor(v() * 6) : Math.floor(v() * 24);
     const hossz = 2 + Math.floor(v() * 5);
     const sor = i * orak;
+    let allapotFent = blokk ? v() < blokk.arany : true;
     for (let nap = 0; nap * 24 < orak; nap++) {
       if (fajta === 'mindig') {
+        // ⭐⭐ a 101. mérés (a terep alakja — a 100. mérés): ha a minta `blokk`-ot mond, a „mindig” gép nem óránként függetlenül esik ki,
+        // hanem ritkán és hosszan — két állapotú lánc: fentről óránként (1 − A) / (A · H) eséllyel le, lentről 1 / H eséllyel fel (az
+        // átlagos elérhetőség A, egy kiesés átlagosan H óra)
+        if (blokk) {
+          const le = (1 - blokk.arany) / (blokk.arany * blokk.hossz), fel = 1 / blokk.hossz;
+          for (let o = 0; o < 24 && nap * 24 + o < orak; o++) {
+            allapotFent = allapotFent ? v() >= le : v() < fel;
+            fent[sor + nap * 24 + o] = allapotFent ? 1 : 0;
+          }
+          continue;
+        }
         for (let o = 0; o < 24 && nap * 24 + o < orak; o++) fent[sor + nap * 24 + o] = v() < 0.9 ? 1 : 0;
         continue;
       }
@@ -422,6 +434,30 @@ if (!csak || csak === 'E') {
         const e = szimulacio({ N0, minta, szabaly: 'jelolt', ...kb, ...hb });
         console.log('    ' + hnev + ': ' + sor(e));
       }
+    }
+  }
+}
+
+// ⭐⭐ A 101. MÉRÉS — A TEREP ALAKJA (a 100. mérés: a „mindig” gép futás közben végig fent, a kiesése ritka és hosszú — a laptopon 40,5 /
+// 16,8 / 5,9 óra egy hét alatt, a terep egészén 65%). A régi minták „mindig” gépe óránként függetlenül 90%; itt ugyanazok a keverékek,
+// a „mindig” gép blokkosan: 90% átlagosan 17 órás kiesésekkel (a terep mediánja), és a terep szerint 65% átlagosan 21 órással.
+const TEREP_MINTAK = {
+  'gépes — a régi (a „mindig” óránként 90%)': { arany: [0.3, 0.5, 0.2], esti: false },
+  'gépes — a „mindig” blokkosan (90%, átlag 17 óra)': { arany: [0.3, 0.5, 0.2], esti: false, blokk: { arany: 0.9, hossz: 17 } },
+  'gépes — a „mindig” a terep szerint (65%, átlag 21 óra)': { arany: [0.3, 0.5, 0.2], esti: false, blokk: { arany: 0.65, hossz: 21 } },
+  'telefonos — a régi': { arany: [0.1, 0.5, 0.4], esti: false },
+  'telefonos — a „mindig” blokkosan (90%, 17 óra)': { arany: [0.1, 0.5, 0.4], esti: false, blokk: { arany: 0.9, hossz: 17 } },
+  'telefonos, esti — a régi': { arany: [0.1, 0.5, 0.4], esti: true },
+  'telefonos, esti — a „mindig” a terep szerint (65%, 21 óra)': { arany: [0.1, 0.5, 0.4], esti: true, blokk: { arany: 0.65, hossz: 21 } }
+};
+
+if (!csak || csak === 'F') {
+  // a megépült beállítás (a 98. — KO14 (A), KO15 (A), KO16 (A), KO17 (A)): 10 jelölt a DHT-mintáról, sorsolás, DHT-késés, a látott cél 25
+  const MEGEPULT = { szabaly: 'jelolt', jeloltSzam: 10, valasztas: 'sorsolas', dhtKeses: true, jeloltKeses: true, T: 25 };
+  console.log('F) A 101. MÉRÉS — A TEREP ALAKJA (N0 = ' + N0 + ', a megépült beállítás: 10 jelölt, sorsolás, DHT-késés, a látott cél 25)');
+  for (const [nev, minta] of Object.entries(TEREP_MINTAK)) {
+    for (const [knev, kb] of Object.entries(KOINOK)) {
+      console.log('  ' + nev + ' · ' + knev.split(' (')[0] + ': ' + sor(szimulacio({ N0, minta, ...MEGEPULT, ...kb })));
     }
   }
 }

@@ -795,7 +795,7 @@ magjában (az építés végén a mag nevével mérve).
 - ⚠️ Ami marad: (1) a felkért jelölt SAJÁT hiány-megnézése (`koinonFelkeresekFeldolgozasa`) cím szerinti — ő a kosarat még nem tartja,
   nincs kit kérdeznie; (2) a ④d2 „hamis hirdető” (elég különböző cím elnyomja a pótlást) már csak az átmenetben áll — utána egy hamis
   hirdetőnek felelő KÉSZÜLÉKEK kellenek (minden készülék-kulcs egynek számít); (3) a kérdés egy találkozáskor a sima csere helyett
-  fut (kosaranként legfeljebb félóránként); (4) a 97–99. újrafuttatása.
+  fut (kosaranként legfeljebb félóránként); (4) ✅ a 97–99. újrafuttatása: a 101. mérés (lent, a naplóban).
 
 ## 6. Napló
 
@@ -1072,3 +1072,7 @@ magjában (az építés végén a mag nevével mérve).
   előtt).
 - **2026-12-06** — ✅ **a KO22 megépítve** (Csaba: „Igen, kezdd”) — 15. szakasz. A témakör próbái zöldek (a koinon-darabok 29, a terep 5,
   a kérelmek 50, a parancssor D130-as próbái 18 — köztük az új); a mag nem változott. A teljes sor mind zöld: 1656 + 2 ismert (65 perc).
+- **2026-12-06** — ✅ **a 101. mérés: a 97–99. újra a terep alakjával** (Csaba: „Igen, jöhet”): a „mindig” gép blokkosan kiesve (90%,
+  17 óra; a terep szerint 65%, 21 óra) — a megállapítások állnak (soha nincs kosár online tartó nélkül, kosár nem vész el); a régi,
+  óránként független minta a cél alatti órákra pesszimista volt (12,8 → 1,0%); 65%-nál több tartó és ~1,5× teher; a legnagyobb
+  egyéni teher nő (≤ ~184 MB a 256 MB-os keret alatt). A ⑤c ezzel lezárult; új KO-kérdés nem kell.

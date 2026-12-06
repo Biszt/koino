@@ -5372,6 +5372,51 @@ nézet jele, a sorrendet nem dönti el. → a felderítetlen rész (D116).
 
 ---
 
+## 101. ⭐⭐ A TEREP ALAKJA A SZIMULÁCIÓBAN — a 97–99. újra, a blokkos kiesésekkel (D130 ⑤c, 2026-12-06, a laptopon)
+
+A 100. mérés szerint a „mindig bekapcsolt” gép futás közben végig fent van, a kiesése ritka és hosszú. A 96–99. mintáiban a „mindig” gép
+óránként, egymástól függetlenül 90%-ban fent. Itt ugyanazok a keverékek (gépes 30 / 50 / 20%, telefonos 10 / 50 / 40%, esti), a
+„mindig” gép blokkosan: **(a)** 90% átlagosan 17 órás kiesésekkel (a terep mediánja), **(b)** a terep szerint 65% átlagosan 21 órással.
+A modell egy két állapotú lánc (fentről óránként (1 − A) / (A · H) eséllyel le, lentről 1 / H eséllyel fel — jó véletlenforrással mérve:
+90,0% / 17,0 óra és 65,2% / 21,0 óra). `meres/koinonOnlineMeres.js` **F)** — a megépült beállítás (a 98.: 10 jelölt a DHT-mintáról,
+sorsolás, DHT-késés, a látott cél 25; 10 000 tag, 90 nap, a mérés az utolsó 30-on — a „régi” sorok a 98. számait adják vissza), és
+`meres/koinonMelysegMeres.js` **E)** — a megépült (C) szabály a nagyszülővel (a 99.: növekvő koino, 150 nap, 48 és 6 órás észrevétel).
+
+**F) — a 97–98. beállítása** (stabil / fogyó koino; „25 alatt”: az órák aránya, amikor egy kosárnak 25-nél kevesebb tartója volt valóban
+online):
+
+| minta | 25 alatt | tartó / kosár | a teher átlaga |
+|---|---|---|---|
+| gépes — a régi | 12,8 / 31,7% | 67 / 62 | 6,6 / 8,7 MB |
+| gépes — blokkos 90% | 1,0 / 7,3% | 75 / 69 | 7,4 / 9,6 MB |
+| gépes — a terep szerint 65% | 2,3 / 11,3% | 101 / 91 | 9,9 / 12,6 MB |
+| telefonos — a régi | 15,6 / 39,9% | 128 / 115 | 12,6 / 16,1 MB |
+| telefonos — blokkos 90% | 5,6 / 24,1% | 139 / 127 | 13,5 / 17,5 MB |
+| esti — a régi | 11,4 / 26,4% | 87 / 76 | 8,6 / 10,6 MB |
+| esti — a terep szerint 65% | 2,1 / 10,4% | 129 / 107 | 12,6 / 15,0 MB |
+
+Minden sorban: egy sincs online 0,00%, elveszett kosár nincs; a legnagyobb teher az átlag 1,5–2,0-szerese (az estiben 3,2–3,5 — mint a
+98.-ban); a pótlás 0,00–0,12 MB / készülék / nap; egy órában legfeljebb 1–5 új szerep egy készüléken.
+
+**E) — a 99. beállítása** (növekvő koino, (C) a nagyszülővel): minden mintán és változatban a 25 alatti órák 0,0–1,0% (a kettéválás után
+3 napig legfeljebb 2,9%), egy sincs online 0,00%; a teher átlaga 9–18 MB (a régi mintákéval ±15%-on belül), a pótlás 0,13–0,59 MB /
+készülék / nap. ⚠️ Egy dolog nő: a **legnagyobb egyéni teher** — a régi mintákon 36–157 MB, a blokkosakon 38–184 MB (a telefonos, blokkos
+90%: 170 / 184 MB). Az oka: egy hosszú kiesés alatt a pótlás a fent maradtakra esik, és ők tartók MARADNAK (a szerep nem vándorol vissza —
+Csaba szabálya). A 256 MB-os keret alatt marad; a segítő szerepek legfeljebb 11–32-ig (a jel határát, a 32-t két esetben érte el — a
+régi mintákon is).
+
+⭐ **A következtetés:** (1) **A 97–99. megállapításai a terep alakjával is állnak:** soha nincs kosár online tartó nélkül, kosár nem vész
+el. (2) ⭐ **A régi minta pesszimista volt a cél alatti órákra:** ugyanazzal az átlaggal a blokkos kiesésnél a 25 alatti órák aránya a
+stabil koinoban 12,8 → 1,0% (gépes), 15,6 → 5,6% (telefonos). A rövid, szétszórt kiesés minden órában apró lyukakat ütött, amit az
+óránként egy pótlás nem győzött; a ritka, hosszú kiesést a pótlás befoltozza, és a pótolt tartó marad. (3) Ha a „mindig” gép csak
+65%-ban van fent (a terep laptopja), a rendszer több tartóval (101 / 129 kosaranként) és kb. 1,5-szeres teherrel (10–15 MB) ugyanazt
+hozza. (4) ⚠️ A legnagyobb egyéni teher nő (a növekvő koinoban legfeljebb ~184 MB a 256 MB-os keret alatt) — egy kisebb keretnél
+(például egy telefonon) a keret szerinti leadás (④c2) dolgozna; most nem kell dönteni, de egy telefonos keret-beállításnál ezt figyelni
+kell. (5) Nem mérte: a KO22 kérdéseinek forgalmát egy nagy koinoban (kosaranként félóránként legfeljebb 10 kérdés — a 100. mérés terepén
+elhanyagolható), és a valódi napi és alkalmi készülékeket (a terepen csak „mindig” gépek voltak).
+
+---
+
 ## 100. ⭐⭐ A TEREP — egy hét a valódi hálón: az elérhetőség, a DHT, a kosarak számlálása és a pótlás (D130 ⑤c, 2026-12-06, a laptopon és a telefonon)
 
 A Terep koino (`FUdyM5…`, `koinonPeldany=1` — két kosár, `1:0` és `1:1`, a látott cél 2) három tagsággal: Csaba laptopja (7373),
@@ -5406,7 +5451,7 @@ ráhagyása (1,25) marad; a méréséhez a telefon mobilneten kell (a KO21 erede
 11 a minta párján is jelentkezett, 21 döntés (3 választott), 3 felkérés. A közvetlen kopogásra 17 jelöltből 6 felelt (35%). **A kopogtató
 út terhe egy hét alatt 17 kopogás — elhanyagolható.** ⚠️ A pótlásokat a láthatatlanság indította: a kosarak valójában teljesek voltak.
 
-**5. A 97–99. újra a valódi profillal — ⏸️ most nem.** A 97–99. szimulációi a számlálást pontosnak veszik (a látott szám a valóban fent
+**5. A 97–99. újra a valódi profillal — ✅ a KO22 után: a 101. mérés.** A 97–99. szimulációi a számlálást pontosnak veszik (a látott szám a valóban fent
 lévő tartóké, legfeljebb a DHT késésével); a terep szerint a mai számlálás ennél sokkal rosszabb (3.). Előbb a számlálást kell javítani;
 utána érdemes a mintákat a blokkos kiesésekkel (1.) újrafuttatni. Nyitva marad a próba-futás lelete is (a bekapcsolódó tag az átmeneti
 tárban — a mélység tagszáma): két-három taggal a mélység nem változik, ez a terep nem mondhat róla semmit.
