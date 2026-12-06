@@ -2285,6 +2285,72 @@ proba('⭐ (Windowson) a telepítő sor után a lap CSAK kattintásra nyílik (C
   return ok;
 });
 
+// ===== ⭐ A PÁROSÍTÁS, HA MÁR VAN AZONOSSÁG (Csaba, 2026-12-06: a telefon elutasította a kódot — „Kérdezzen rá”) =====
+
+// Egy indító a párosító kóddal, egy MEGLÉVŐ azonossággal (`kulcs.json`), a megadott válasszal (null: nincs bemenet). A kód hamis: a
+// félretétel után a párosítás elbukik — itt csak a kérdés és a félretétel számít.
+async function parositasMeglevoAzonossaggal(nev, valasz, inditas) {
+  const otthon = await ujMappa('koino-parosit-' + nev + '-');
+  const adat = join(otthon, 'koino-adat');
+  await mkdir(adat, { recursive: true });
+  await writeFile(join(adat, 'kulcs.json'), '{"regi":"' + nev + '"}');
+  const { ki, kod } = await new Promise((kesz) => {
+    const { parancs, ervek } = inditas('koino-parosit.1.HAMIS');
+    const p = spawn(parancs, ervek, { env: { ...process.env, ...KOINO_NELKUL, KOINO_ADAT: adat.replace(/\\/g, '/'), KOINO_BONGESZO: 'nem' },
+      stdio: [valasz === null ? 'ignore' : 'pipe', 'pipe', 'pipe'], windowsHide: true });
+    let k = '';
+    p.stdout.on('data', (d) => { k += d; });
+    p.stderr.on('data', (d) => { k += d; });
+    if (valasz !== null) { p.stdin.write(valasz + '\n'); p.stdin.end(); }
+    const ora = setTimeout(() => p.kill(), 60000);
+    p.on('close', (c) => { clearTimeout(ora); kesz({ ki: k, kod: c }); });
+  });
+  const { readdir } = await import('node:fs/promises');
+  const regiek = (await readdir(otthon)).filter((x) => /^koino-adat-regi-\d{8}-\d{6}$/.test(x));
+  const regiKulcs = regiek.length === 1 ? await readFile(join(otthon, regiek[0], 'kulcs.json'), 'utf8').catch(() => '') : '';
+  const helyben = await readFile(join(adat, 'kulcs.json'), 'utf8').catch(() => null);
+  return { ki, kod, felreteve: regiek.length === 1 && regiKulcs === '{"regi":"' + nev + '"}' && helyben === null && existsSync(adat),
+    marad: regiek.length === 0 && helyben === '{"regi":"' + nev + '"}' };
+}
+
+// Rontás: (a) nincs kérdés (a régi viselkedés) → a program elutasítja, semmi nem kerül félre → bukik (igen); (b) a „nem”-re is
+// félretesz → bukik (nem); (c) bemenet nélkül félretesz → bukik (csend); (d) a félretétel töröl, nem átnevez → bukik (igen).
+proba('⭐ a TELEFON (sh): a párosító kód egy MÁR AZONOSSÁGGAL BÍRÓ készüléken (Csaba, 2026-12-06) — rákérdez; igennél a régi adat-mappát átnevezi (nem törli) és párosítana, nemnél és felelet nélkül semmihez nem nyúl', async () => {
+  let shVan = false;
+  try { shVan = execFileSync('sh', ['-c', 'echo igen'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() === 'igen'; } catch { shVan = false; }
+  if (!shVan) { process.stdout.write('    (nincs sh — kihagyva)\n'); return true; }
+  const indito = join(GYOKER, 'termux', 'indit.sh').replace(/\\/g, '/');
+  const inditas = (kod) => ({ parancs: 'sh', ervek: [indito, kod] });
+  const igen = await parositasMeglevoAzonossaggal('i', 'i', inditas);
+  const nem = await parositasMeglevoAzonossaggal('n', 'n', inditas);
+  const csend = await parositasMeglevoAzonossaggal('c', null, inditas);
+  const jo = {
+    igen: igen.felreteve && /már van egy korábbi koino-azonosság/.test(igen.ki) && /✓ Félretéve: /.test(igen.ki)
+      && /A párosítás: ez a készülék/.test(igen.ki),
+    nem: nem.marad && nem.kod === 0 && /a régi azonosságod a helyén maradt/.test(nem.ki) && !/A párosítás: ez a készülék/.test(nem.ki),
+    csend: csend.marad && csend.kod === 0 && !/A párosítás: ez a készülék/.test(csend.ki)
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, igen: igen.ki.slice(-400), nem: nem.ki.slice(-300), csend: csend.ki.slice(-300) }) + ')\n');
+  return ok;
+});
+
+// Rontás: ugyanazok, a windowsos indítóban. A „nem” itt a -NonInteractive (a Read-Host nem kérdezhet — az „nem”).
+proba('⭐ (Windowson) a párosító kód egy MÁR AZONOSSÁGGAL BÍRÓ gépen (Csaba, 2026-12-06) — rákérdez; igennél a régi adat-mappát átnevezi (nem törli), felelet nélkül semmihez nem nyúl', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const ps = (...e) => ['-NoProfile', '-ExecutionPolicy', 'Bypass', ...e, '-File', join(GYOKER, 'windows', 'indit.ps1')];
+  const igen = await parositasMeglevoAzonossaggal('wi', 'i', (kod) => ({ parancs: 'powershell.exe', ervek: [...ps(), kod] }));
+  const csend = await parositasMeglevoAzonossaggal('wc', null, (kod) => ({ parancs: 'powershell.exe', ervek: [...ps('-NonInteractive'), kod] }));
+  const jo = {
+    igen: igen.felreteve && /már van egy korábbi koino-azonosság/.test(igen.ki) && /✓ Félretéve: /.test(igen.ki)
+      && /A párosítás: ez a készülék/.test(igen.ki),
+    csend: csend.marad && csend.kod === 0 && /a régi azonosságod a helyén maradt/.test(csend.ki) && !/A párosítás: ez a készülék/.test(csend.ki)
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, igen: igen.ki.slice(-400), csend: csend.ki.slice(-300) }) + ')\n');
+  return ok;
+});
+
 // ===== ⭐ A KOINO IKONJA (Csaba, 2026-12-06: „nekem a D tetszik” — a közös metszet) =====
 
 // Rontás: (a) az alak a forrásban változik, a fájlokat nem írtuk újra (vagy a `felulet/koino.svg` kézzel átírva) → bukik (svg, ico);

@@ -62,8 +62,9 @@ yes | pkg upgrade && pkg install -y nodejs git procps && { if [ -d ~/koino ]; th
    2. pont helyett: telepít, és a laptopodtól megkapja a tanúsítványát — a telefon ugyanaz az e-ember lesz, mint a laptopod, de az
    azonosságod kulcsa NEM kerül rá (egy ellopott telefonnal így nem lehet a laptopodat kizárni). A két gép **ugyanazon a wifin**
    legyen; a kód 10 percig érvényes. A végén mindkét gép kiír egy 6 jeles **ellenőrző kódot** — nézd meg, hogy egyezik-e.
-   ⚠️ Ha a telefonon már van egy MÁSIK koino-azonosság, a párosítás nem írja felül (azt külön kell kérni: `koino keszulek csatlakoz
-   <kód> felulir` — a régi azonosság ezen a telefonon elveszik).
+   ⚠️ Ha a telefonon már van egy MÁSIK koino-azonosság, a sor **rákérdez** (Csaba, 2026-12-06): „Félreteszem? (i/n)” — igennél a
+   régi adat-mappát átnevezi (`~/koino-adat-regi-<dátum>`, nem törli; a régi koinoidban ez a telefon nem fut tovább), és párosít;
+   nemnél semmihez nem nyúl. (Kézzel, a régi megtartása nélkül: `koino keszulek csatlakoz <kód> felulir`.)
 
 **Ezután minden indításhoz elég ennyi a Termuxban:** `koino` — leállítás: **Ctrl+C**. A program parancsai ugyanazzal az
 adattal: `koino belep`, `koino meghiv <horgony>`, `koino ter` …

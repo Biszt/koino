@@ -66,6 +66,30 @@ if ($ervek.Count -gt 0) {
 
 New-Item -ItemType Directory -Force -Path $env:KOINO_ADAT | Out-Null
 if ($parosito) {
+  # ⭐ HA MÁR VAN AZONOSSÁG (Csaba, 2026-12-06 — a `termux/indit.sh` párja; a kérdésre: „Kérdezzen rá”): a program egy meglévő
+  # azonosságot (`kulcs.json`) csak kimondva ír felül. Igennél a régi adat-mappát FÉLRETESSZÜK (átnevezve, nem törölve), és üres
+  # mappával párosítunk; nemnél semmihez nem nyúlunk, és kilépünk. Ha nincs, aki feleljen (-NonInteractive), az „nem”.
+  if (Test-Path -LiteralPath (Join-Path $env:KOINO_ADAT 'kulcs.json')) {
+    Write-Host ('· Ezen a készüléken már van egy korábbi koino-azonosság (' + $env:KOINO_ADAT + ').')
+    Write-Host '  A párosításhoz félre kell tenni: a mappát átnevezem, nem törlöm — a régi koinoidban ez a készülék nem fut tovább.'
+    $valasz = ''
+    try { $valasz = Read-Host '  Félreteszem? (i/n)' } catch { $valasz = '' }
+    if (@('i', 'igen') -contains ([string]$valasz).Trim().ToLower()) {
+      $regiAdat = $env:KOINO_ADAT + '-regi-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+      try {
+        Rename-Item -LiteralPath $env:KOINO_ADAT -NewName (Split-Path -Leaf $regiAdat) -ErrorAction Stop
+      } catch {
+        Write-Host ('⚠ A mappát nem sikerült átnevezni (' + $_.Exception.Message + ') — semmihez nem nyúltam.')
+        exit 1
+      }
+      New-Item -ItemType Directory -Force -Path $env:KOINO_ADAT | Out-Null
+      Write-Host ('✓ Félretéve: ' + $regiAdat)
+    } else {
+      Write-Host ''
+      Write-Host '· Rendben, a régi azonosságod a helyén maradt — a párosítás elmaradt. (Indítás a régivel: az asztali ikon)'
+      exit 0
+    }
+  }
   Write-Host '· A párosítás: ez a készülék a kezelő készülékedtől kapja a tanúsítványát…'
   & $NODE $PROGRAM keszulek csatlakoz $parosito
   # ⛔ Ha nem sikerül, NEM indulunk tovább: az indulás egy új azonosságot szülne.

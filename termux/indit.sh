@@ -68,6 +68,34 @@ fi
 
 mkdir -p "$KOINO_ADAT"
 if [ -n "$PAROSITO" ]; then
+  # ⭐ HA MÁR VAN AZONOSSÁG (Csaba, 2026-12-06 — a telefon a párosító kódot elutasította: „Ezen a készüléken már van azonosság”, és
+  # az indító új kódot kért, ami nem segít; a kérdésre: „Kérdezzen rá”): a program egy meglévő azonosságot (`kulcs.json` — a program
+  # is ezt nézi) csak kimondva ír felül. Itt megkérdezzük: igennél a régi adat-mappát FÉLRETESSZÜK (átnevezve, nem törölve — a régi
+  # koinoidban ez a készülék nem fut tovább), és üres mappával párosítunk; nemnél semmihez nem nyúlunk, és kilépünk. Ha nincs, aki
+  # feleljen (nem terminál), az „nem”.
+  if [ -f "$KOINO_ADAT/kulcs.json" ]; then
+    echo "· Ezen a készüléken már van egy korábbi koino-azonosság ($KOINO_ADAT)."
+    echo "  A párosításhoz félre kell tenni: a mappát átnevezem, nem törlöm — a régi koinoidban ez a készülék nem fut tovább."
+    printf "  Félreteszem? (i/n) "
+    VALASZ=""
+    read -r VALASZ || VALASZ=""
+    case "$VALASZ" in
+      i|I|igen|Igen|IGEN)
+        REGI_ADAT="$KOINO_ADAT-regi-$(date +%Y%m%d-%H%M%S)"
+        if ! mv "$KOINO_ADAT" "$REGI_ADAT"; then
+          echo "⚠ A mappát nem sikerült átnevezni — semmihez nem nyúltam."
+          exit 1
+        fi
+        mkdir -p "$KOINO_ADAT"
+        echo "✓ Félretéve: $REGI_ADAT"
+        ;;
+      *)
+        echo
+        echo "· Rendben, a régi azonosságod a helyén maradt — a párosítás elmaradt. (Indítás a régivel: koino)"
+        exit 0
+        ;;
+    esac
+  fi
   echo "· A párosítás: ez a készülék a kezelő készülékedtől kapja a tanúsítványát…"
   # ⛔ Ha nem sikerül, NEM indulunk tovább: az indulás egy új azonosságot szülne (és a párosításhoz utána a felülírás kellene).
   if ! node "$PROGRAM" keszulek csatlakoz "$PAROSITO"; then

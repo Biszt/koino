@@ -6401,6 +6401,12 @@ meres/ikonIras.js`): a lap fülének ikonja (`felulet/koino.svg`, az `index.html
 de a .NET képkezelője nem olvasta be őket — ezért a 256 alatti méretek BMP-k, a 256-os PNG (a .NET így mind a hatot beolvassa). A
 próba: `telepitesProba.js` (1 — a tárban lévő SVG és ICO a forrással, pixelre; a lap hivatkozása; a kapu SVG-ként adja; a telepítő
 a mentés előtt beállítja), 4 rontás. ⏸️ A telefon kezdőképernyője (Termux:Widget) Csaba döntésére vár.
+⭐ **2026-12-06 — a párosítás egy már azonossággal bíró készüléken** (a D128 ④b terepi lelete: Csaba telefonja a párosító kódot
+elutasította — rajta volt a 11-17-i azonosság; a program egy csonka „… felulir” parancsot írt, az indító pedig új kódot kért, ami nem
+segít): az indítók (`termux/indit.sh`, `windows/indit.ps1`) a párosítás előtt megnézik a `kulcs.json`-t (a program is ezt), és
+**rákérdeznek** (Csaba: *„Kérdezzen rá”*): igennél a régi adat-mappát átnevezik (`…-regi-<dátum>`, nem törlik), és üres mappával
+párosítanak; nemnél — és felelet nélkül — semmihez nem nyúlnak, és kilépnek. A próba: `telepitesProba.js` (2 — a valódi indítókkal,
+„i”, „n” és bemenet nélkül), 5 rontás.
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 
