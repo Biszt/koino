@@ -643,6 +643,174 @@ export function koinonLatottCimek({ tarsak = [], szuloTarsak = [], sajatCimek = 
 }
 
 // ===================================
+// ⭐⭐ D130 KO22 (A) — `koinon_atvizsgalas.md` 15.: A MEGERŐSÍTETT TARTÓK
+// ===================================
+//
+// Csaba (2026-12-06): „KO22: (A)”. A 100. mérés (a terep) szerint a címek szerinti számlálás két okból is félrevisz: az egy címen (egy
+// NAT mögött) lévő tartók láthatatlanok (a saját külső címem kimarad, két tartó egy címen egynek számít), a DHT zaja (egy-egy soha
+// vissza nem térő idegen cím) viszont beszámít. ⭐ Ezért egy kosár tartója az a KÉSZÜLÉK, amelyik egy kérdésre (a ④c3 kérdezése —
+// `felkeres` + `kerdes`) „már tartom”-mal felelt (a válasz a nyitó jelével jön: a tábla-aláírója — `vonal.js` `tarsKosarJele`). A
+// DHT címei és a kötéseim csak a kérdezendők. A jegyzék (`<koino>/koinon-megerositesek.json`) HELYI megfigyelés — nem esemény, nem
+// terjed (3. szabály); ha elveszik, az átmenet (a régi cím-szám) áll vissza, amíg újra nem jönnek a válaszok.
+//
+// Az alakja: `{ kosarak: { <darab-kulcs>: { elso, keszulekek: { <tábla-aláíró>: { ido, cim, port } } } },
+//               cimek: { <cím:port>: { kerdezve, nema, valasz } } }` — az `elso` a kosár első kérdése (az átmenet ebből tudja, volt-e
+// már idő a válaszokra), a `nema` az utolsó válasz óta kiment kérdések száma (a zaj).
+
+/** Egy megerősítés ennyi ideig számít (három címjegyzék-kör — a 97. „mindig T tartó online” értelmében). */
+export const KOINON_MEGEROSITES_IDO = 60 * 60 * 1000;
+/** Egy címet legfeljebb ennyi időnként kérdezek (a megerősítés így egy órán belül megújul). */
+export const KOINON_UJRAKERDEZES = 30 * 60 * 1000;
+/** Az átmenet: a kosár első kérdése után ennyi ideig a régi (cím szerinti) szám is számít — hogy a válaszok előtt ne induljon pótlás. */
+export const KOINON_VALASZ_VARAS = 30 * 60 * 1000;
+/** Kosaranként körönként legfeljebb ennyi kérdezett cím (a kötéseim előbb, ebből legfeljebb `KOINON_KERDES_KOTES_KORLAT`). */
+export const KOINON_KERDES_KORLAT = 10;
+export const KOINON_KERDES_KOTES_KORLAT = 4;
+/** A zaj: ennyi válasz nélküli kérdés után a cím `KOINON_NEMA_TILTAS` ideig nem kérdezett (a kopogtatás néma-jegyzékének mintájára). */
+export const KOINON_NEMA_KOROK = 3;
+export const KOINON_NEMA_TILTAS = 6 * 60 * 60 * 1000;
+const MEGEROSITES_ELEVULES = 24 * 60 * 60 * 1000;
+const MEGEROSITES_KOSAR_KORLAT = 64;
+const MEGEROSITES_KESZULEK_KORLAT = 64;
+const MEGEROSITES_CIM_KORLAT = 512;
+const ALAIRO_MINTA = /^[A-Za-z0-9_-]{43}$/;
+
+const cimKulcsa = (cim, port) => {
+  const c = cimNormalizalasa(cim);
+  const p = Number(port);
+  return c && Number.isInteger(p) && p > 0 && p < 65536 ? c + ':' + p : null;
+};
+const idoE = (x) => Number.isFinite(x) && x >= 0;
+
+/**
+ * A megerősítések jegyzékének alakja (lemezről olvasva): a hibás bejegyzés kiesik, a lista korlátos (9. szabály).
+ * @returns {{kosarak: Object, cimek: Object}}
+ */
+export function megerositesekAlakja(x) {
+  const kosarak = {};
+  for (const [kulcs, k] of Object.entries(x?.kosarak && typeof x.kosarak === 'object' ? x.kosarak : {})
+    .slice(-MEGEROSITES_KOSAR_KORLAT)) {
+    if (!koinonDarabBol(kulcs) || !k || typeof k !== 'object') continue;
+    const keszulekek = {};
+    for (const [a, y] of Object.entries(k.keszulekek && typeof k.keszulekek === 'object' ? k.keszulekek : {})
+      .slice(-MEGEROSITES_KESZULEK_KORLAT)) {
+      if (ALAIRO_MINTA.test(a) && y && idoE(y.ido)) keszulekek[a] = { ido: y.ido, cim: typeof y.cim === 'string' ? y.cim : null,
+        port: Number.isInteger(y.port) ? y.port : null };
+    }
+    kosarak[kulcs] = { elso: idoE(k.elso) ? k.elso : null, keszulekek };
+  }
+  const cimek = {};
+  for (const [c, y] of Object.entries(x?.cimek && typeof x.cimek === 'object' ? x.cimek : {}).slice(-MEGEROSITES_CIM_KORLAT)) {
+    if (typeof c !== 'string' || c.length > 80 || !y || !idoE(y.kerdezve)) continue;
+    cimek[c] = { kerdezve: y.kerdezve, nema: Number.isInteger(y.nema) && y.nema >= 0 ? y.nema : 0, valasz: idoE(y.valasz) ? y.valasz : null };
+  }
+  return { kosarak, cimek };
+}
+
+/** A régi bejegyzések elhagyása (egy napnál régebbi megerősítés és kérdés) — a jegyzék nem nő a végtelenségig. */
+function megerositesekTakaritasa(j, most) {
+  for (const [kulcs, k] of Object.entries(j.kosarak)) {
+    for (const [a, y] of Object.entries(k.keszulekek)) if (most - y.ido > MEGEROSITES_ELEVULES) delete k.keszulekek[a];
+    if (!Object.keys(k.keszulekek).length && (!idoE(k.elso) || most - k.elso > MEGEROSITES_ELEVULES)) delete j.kosarak[kulcs];
+  }
+  for (const [c, y] of Object.entries(j.cimek)) if (most - y.kerdezve > MEGEROSITES_ELEVULES) delete j.cimek[c];
+  return megerositesekAlakja(j);
+}
+
+/**
+ * A kosár MEGERŐSÍTETT tartói: a készülékek, amelyek az utolsó `ido`-n belül „már tartom”-mal feleltek — a saját készülékem nélkül.
+ * @param {Object} jegyzek @param {string} kulcs - a kosár darab-kulcsa
+ * @param {{most: number, sajatAlairo?: string|null, ido?: number}} b
+ * @returns {Set<string>} a tábla-aláírók
+ */
+export function megerositettKeszulekek(jegyzek, kulcs, { most, sajatAlairo = null, ido = KOINON_MEGEROSITES_IDO } = {}) {
+  const k = megerositesekAlakja(jegyzek).kosarak[kulcs];
+  return new Set(Object.entries(k?.keszulekek ?? {}).filter(([a, y]) => a !== sajatAlairo && most - y.ido <= ido).map(([a]) => a));
+}
+
+/**
+ * ⭐⭐ KO22 (A): A KOSÁR SZÁMLÁLÁSA — én (1) + a megerősített tartók. Az ÁTMENET: amíg a kosár első kérdése óta nem telt el
+ * `KOINON_VALASZ_VARAS` (vagy még nem kérdeztem), a régi, cím szerinti szám is számít (a kettő közül a nagyobb) — egy friss
+ * készülék ne indítson pótlást, mielőtt a válaszok megjöhettek volna.
+ * @param {{jegyzek: Object, kulcs: string, most: number, sajatAlairo?: string|null, regiLatott?: number, varas?: number}} b
+ * @returns {{latott: number, megerositett: Set<string>, atmenet: boolean}}
+ */
+export function koinonMegerositettSzamlalas({ jegyzek, kulcs, most, sajatAlairo = null, regiLatott = 1, varas = KOINON_VALASZ_VARAS }) {
+  const j = megerositesekAlakja(jegyzek);
+  const megerositett = megerositettKeszulekek(j, kulcs, { most, sajatAlairo });
+  const elso = j.kosarak[kulcs]?.elso;
+  if (!idoE(elso) || most - elso < varas) {
+    return { latott: Math.max(Number.isInteger(regiLatott) && regiLatott >= 1 ? regiLatott : 1, 1 + megerositett.size), megerositett,
+      atmenet: true };
+  }
+  return { latott: 1 + megerositett.size, megerositett, atmenet: false };
+}
+
+/**
+ * ⭐⭐ KO22 (A): KIKET KÉRDEZZEK a kosárról — a jelöltek sorrendjében (a hívó a kötéseimet teszi előre), címenként egyszer, a saját
+ * cím:portjaim nélkül; kimarad, akit `KOINON_UJRAKERDEZES`-en belül már kérdeztem, és a néma cím (`KOINON_NEMA_KOROK` válasz nélküli
+ * kérdés után `KOINON_NEMA_TILTAS` ideig — a DHT zaja).
+ * @param {{jegyzek: Object, jeloltek?: Array<{cim: string, port: number, alairo?: string}>, sajat?: Array<{cim: string, port: number}>,
+ *   most: number, korlat?: number}} b
+ * @returns {Array<{cim: string, port: number, alairo?: string}>}
+ */
+export function kerdezendoCimek({ jegyzek, jeloltek = [], sajat = [], most, korlat = KOINON_KERDES_KORLAT }) {
+  const j = megerositesekAlakja(jegyzek);
+  const sajatK = new Set((Array.isArray(sajat) ? sajat : []).map((s) => cimKulcsa(s?.cim, s?.port)).filter(Boolean));
+  const lattuk = new Set();
+  const ki = [];
+  for (const t of Array.isArray(jeloltek) ? jeloltek : []) {
+    const k = cimKulcsa(t?.cim, t?.port);
+    if (!k || lattuk.has(k) || sajatK.has(k)) continue;
+    lattuk.add(k);
+    const c = j.cimek[k];
+    if (c && most - c.kerdezve < KOINON_UJRAKERDEZES) continue;
+    if (c && c.nema >= KOINON_NEMA_KOROK && most - c.kerdezve < KOINON_NEMA_TILTAS) continue;
+    ki.push({ cim: cimNormalizalasa(t.cim), port: Number(t.port), ...(typeof t.alairo === 'string' && ALAIRO_MINTA.test(t.alairo)
+      ? { alairo: t.alairo } : {}) });
+    if (ki.length >= korlat) break;
+  }
+  return ki;
+}
+
+/**
+ * A kérdés kiment: a kosár első kérdése (az átmenethez), és címenként a kérdezés ideje — ha az előző kérdésre nem jött válasz, a
+ * `nema` nő (a zaj számlálója).
+ * @returns {Object} az új jegyzék
+ */
+export function kerdesFeljegyzese(jegyzek, { kulcs, celok = [], most }) {
+  const j = megerositesekAlakja(jegyzek);
+  if (!koinonDarabBol(kulcs)) return j;
+  j.kosarak[kulcs] ??= { elso: most, keszulekek: {} };
+  if (!idoE(j.kosarak[kulcs].elso)) j.kosarak[kulcs].elso = most;
+  for (const c of celok) {
+    const k = cimKulcsa(c?.cim, c?.port);
+    if (!k) continue;
+    const x = j.cimek[k];
+    const felelt = x && idoE(x.valasz) && x.valasz >= x.kerdezve;
+    j.cimek[k] = { kerdezve: most, nema: x && !felelt ? x.nema + 1 : 1, valasz: x?.valasz ?? null };
+  }
+  return megerositesekTakaritasa(j, most);
+}
+
+/**
+ * Egy válasz a kérdésre: a cím felelt (a `nema` nullázódik); ha „már tartom” volt, és a válaszoló készülék megnevezte magát (a
+ * nyitó jelében), a kosár megerősített tartója lett.
+ * @param {{kulcs: string, alairo?: string|null, cim: string, port: number, tartja: boolean, most: number}} b
+ * @returns {Object} az új jegyzék
+ */
+export function valaszFeljegyzese(jegyzek, { kulcs, alairo = null, cim, port, tartja, most }) {
+  const j = megerositesekAlakja(jegyzek);
+  const k = cimKulcsa(cim, port);
+  if (k) j.cimek[k] = { kerdezve: j.cimek[k]?.kerdezve ?? most, nema: 0, valasz: most };
+  if (tartja === true && typeof alairo === 'string' && ALAIRO_MINTA.test(alairo) && koinonDarabBol(kulcs)) {
+    j.kosarak[kulcs] ??= { elso: most, keszulekek: {} };
+    j.kosarak[kulcs].keszulekek[alairo] = { ido: most, cim: k ? cimNormalizalasa(cim) : null, port: k ? Number(port) : null };
+  }
+  return megerositesekTakaritasa(j, most);
+}
+
+// ===================================
 // ⭐⭐ D130 (④c2 — `koinon_atvizsgalas.md` 11., 4., 6., 8. pont): A FELKÉRÉS ÉS A KERET
 // ===================================
 //
@@ -964,6 +1132,12 @@ export function kettevalasSzovege(x) {
  * @returns {string}
  */
 export function kosarSzamlalasSzovege(x) {
+  // ⭐⭐ KO22 (A): az átmenet után a szám a MEGERŐSÍTETT tartóké (a kérdésre „már tartom”-mal felelt készülékek és én); az átmenetben
+  // (és a régi jegyzékben — `megerositett` nélkül) a régi szöveg
+  if (Number.isInteger(x.megerositett) && x.atmenet !== true) {
+    return x.latott + ' tartó (én és ' + x.megerositett + ' megerősített — a kérdésre „már tartom”-mal felelt)' + ', a cél ' + x.cel
+      + (x.latott < x.cel ? ' — kevés' : '');
+  }
   return x.latott + ' tartó látszik a DHT-n' + (x.nagyszulovel ? ' (a szülő- és a nagyszülő-kosáréval együtt)'
     : x.szulovel ? ' (a szülő-kosáréval együtt)' : '') + ', a cél ' + x.cel + (x.latott < x.cel ? ' — kevés' : '');
 }

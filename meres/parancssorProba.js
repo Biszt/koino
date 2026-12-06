@@ -6421,6 +6421,104 @@ proba('⭐⭐ D130 (④c3): a PÓTLÁS — a cél alatti kosáron a sorsolás ut
   }
 });
 
+// ⭐⭐ D130 KO22 (A) (Csaba, 2026-12-06 — a 100. mérés után): A MEGERŐSÍTETT TARTÓK a valódi programban. Egy r = 1-es koinoban A és két
+// tag (P, Q), mindhárom ugyanazon a gépen (127.0.0.1 — mintha egy NAT mögött volnának); P a `koinon segit`-tel A kosarát is tartja, Q
+// nem. Egy hamis DHT-n A kosarának témáján P és Q postaládája, és két IDEGEN, soha nem felelő cím (a DHT zaja). (1) A régi, cím szerinti
+// szám (az átmenetben): 3 tartó — magam és a két zaj-cím; P (a saját IP-mmel) láthatatlan. A számlálás kérdést küld (P, Q, a zaj).
+// (2) A őrjárata a kérdést kiviszi: P „tartja (megerősítve)”, Q „nem tartja”, a zaj nem felel. (3) Az átmenet után (a próbának
+// `KOINO_KOINON_VARAS=0`): 2 tartó — én és 1 megerősített; a jegyzékben P tábla-aláírója. Rontás: a szám a régi marad → a (3) 3-at
+// mond → bukik; a válasz nem a megerősítések jegyzékébe megy (a pótlás útjára) → a (2) nem „tartja” → bukik; a kérdés nem kap
+// `szamlalas` jelet → ugyanez.
+proba('⭐⭐ D130 KO22 (A): a MEGERŐSÍTETT TARTÓK — egy címen (egy NAT mögött) a felelő tartó számít, a DHT zaja nem; az átmenet után a szám a megerősítéseké', async () => {
+  const { hamisHalozat } = await import('./dhtProba.js');
+  const { cimjegyzekTema, koinonDarabKulcsai, koinonDarabBol } = await import('../js/csere/cimjegyzek.js');
+  const a = await ujKeszulek();
+  const probalt = [];
+  const PA = 8187, PO = 8189, PP = 8191, PQ = 8193;
+  const halo = await hamisHalozat(12);
+  const dht = { KOINO_DHT_BELEPOK: halo.belepo(0), KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
+  const tiszta = (x) => x.replace(/\x1b\[[0-9;]*m/g, '');
+  const futok = [];
+  let naplo = '';
+  try {
+    await fut(a, 'koino', 'Megerősítés', 'próba', TAGOSITO, 'koinonPeldany=1', dht);
+    await fut(a, 'tabla', dht);
+    const K = await koinoNeve(a);
+    const alairo = async (h) => JSON.parse(await readFile(join(h, 'tabla-kulcs.json'), 'utf8').catch(() => '{}')).alairoNyilvanos ?? null;
+    const aAl = await alairo(a);
+    if (!aAl) { process.stdout.write('    (KO22: A tábla-kulcsa nincs meg)\n'); return false; }
+    const aKosar = koinonDarabKulcsai(aAl, 1)[0];
+    const ad = koinonDarabBol(aKosar).darab;
+    const jel = '1:' + ad;
+    // két tag, akiknek a saját kosara nem az A-é
+    const tagok = [];
+    for (let i = 0; i < 16 && tagok.length < 2; i++) {
+      const j = await ujKeszulek();
+      probalt.push(j);
+      await fut(j, 'tabla', dht);
+      const al = await alairo(j);
+      if (al && koinonDarabKulcsai(al, 1)[0] !== aKosar) tagok.push(j);
+    }
+    if (tagok.length < 2) { process.stdout.write('    (KO22: nem találtam két tagot)\n'); return false; }
+    const [p, q] = tagok;
+    for (const t of [p, q]) {
+      await fut(t, 'csatlakoz', K, dht);
+      await fut(t, 'belep', dht);
+      await csereKor(a, t, 7996, { ...dht, KOINO_KISZOLGALAS: 'mindent' });
+    }
+    await csereKor(a, p, 7996, { ...dht, KOINO_KISZOLGALAS: 'mindent' });
+    const pAl = await alairo(p);
+    const segit = tiszta(await fut(p, 'koinon', 'segit', jel, dht));
+    // A kosarának témáján: P és Q postaládája (127.0.0.1 — A saját IP-je) és két idegen, soha nem felelő cím
+    const tema = cimjegyzekTema(K, 'szelet', aKosar).toString('hex');
+    for (const g of halo.gepek) {
+      g.hirdetok ??= new Map();
+      g.hirdetok.set(tema, [{ cim: '127.0.0.1', port: PP }, { cim: '127.0.0.1', port: PQ }, { cim: '10.0.0.8', port: 1 }, { cim: '10.0.0.9', port: 1 }]);
+    }
+    // (1) az átmenetben a régi szám, és a kérdés kimegy
+    const elotte = tiszta(await fut(a, 'cimjegyzek', 'hirdet', String(PA), dht));
+    // (2) a kérdést A őrjárata viszi ki (P és Q postaládája figyel)
+    futok.push(spawn(process.execPath, [KOINO_JS, 'figyel', String(PP)], { env: { ...process.env, KOINO_ADAT: p, KOINO_NAPLO: '', ...dht }, stdio: 'ignore' }));
+    futok.push(spawn(process.execPath, [KOINO_JS, 'figyel', String(PQ)], { env: { ...process.env, KOINO_ADAT: q, KOINO_NAPLO: '', ...dht }, stdio: 'ignore' }));
+    await varj(1500);
+    const oa = spawn(process.execPath, [KOINO_JS, 'orjarat', '0.05', String(PO)],
+      { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...dht }, stdio: ['ignore', 'pipe', 'pipe'] });
+    futok.push(oa);
+    oa.stdout.on('data', (x) => { naplo += x; });
+    const tartja = 'számlálás (' + jel + '): 127.0.0.1:' + PP + ' — tartja (megerősítve)';
+    const nemTartja = 'számlálás (' + jel + '): 127.0.0.1:' + PQ + ' — nem tartja';
+    for (let i = 0; i < 120 && !(tiszta(naplo).includes(tartja) && tiszta(naplo).includes(nemTartja)); i++) await varj(500);
+    const n = tiszta(naplo);
+    for (const f of futok) f.kill();
+    futok.length = 0;
+    await varj(800);
+    // (3) az átmenet után (a próbának azonnal): a megerősítések száma
+    const utana = tiszta(await fut(a, 'cimjegyzek', 'hirdet', String(PA), { ...dht, KOINO_KOINON_VARAS: '0' }));
+    const jegyzek = JSON.parse(await readFile(join(await koinoMappa(a), 'koinon-megerositesek.json'), 'utf8').catch(() => '{}'));
+    const ki = {
+      segit: segit.includes('✓ a ' + jel + ' kosár segítő tartója vagyok'),
+      elotte: elotte.includes('koinon-kosár ' + jel + ' (3 tartó látszik a DHT-n, a cél 2)'),
+      tartja: n.includes(tartja),
+      nemTartja: n.includes(nemTartja),
+      zajNemFelelt: !/számlálás \([^)]*\): 10\.0\.0\.[89]:1 — /.test(n),
+      utana: utana.includes('koinon-kosár ' + jel + ' (2 tartó (én és 1 megerősített — a kérdésre „már tartom”-mal felelt), a cél 2)'),
+      jegyzek: !!pAl && !!jegyzek.kosarak?.[aKosar]?.keszulekek?.[pAl]
+    };
+    if (!Object.values(ki).every(Boolean)) {
+      process.stdout.write('    (KO22 — ami bukott: ' + Object.keys(ki).filter((k) => !ki[k]).join(', ') + ' · ' + JSON.stringify({
+        jel, segit: segit.slice(0, 160), elotte: (elotte.match(/koinon-kosár[^\n]*/) ?? [''])[0],
+        utana: (utana.match(/koinon-kosár[^\n]*/) ?? [''])[0], naplo: (n.match(/[^\n]*(🧺|függő kérelem)[^\n]*/g) ?? []).join(' | ').slice(0, 1600),
+        jegyzek: JSON.stringify(jegyzek).slice(0, 600) }).slice(0, 3000) + ')\n');
+    }
+    return Object.values(ki).every(Boolean);
+  } finally {
+    for (const f of futok) f.kill();
+    halo.bezar();
+    await varj(1000);
+    for (const h of [a, ...probalt]) await rm(h, { recursive: true, force: true });
+  }
+});
+
 // ⭐⭐ D130 (④c4 — KO18 (C), KO19 (A), `koinon_atvizsgalas.md` 12.): A KETTÉVÁLÁS, AZ ÁTADÁS ÉS A NAGYSZÜLŐ a valódi programban. Egy
 // r = 1-es nyílt koinoban A az alapító; két tag belépése után az 1. mélységen áll. A általános egyezményeket hoz létre, amíg egy a saját
 // 1. mélységű kosarának MÁSIK (2. mélységű) felébe nem esik (S). Egy negyedik tag után A a 2. mélységre lép: (1) a `koinon kosarak` S-t

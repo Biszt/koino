@@ -87,14 +87,17 @@ function kerelemAlakja(x) {
   return { az: x.az, fajta: x.fajta, kulcs: x.kulcs, n: Number.isInteger(x.n) ? x.n : 20, m: x.m === true,
     ...(utan ? { utan } : {}), ...(ker ? { ker } : {}), ...(x.hatter === true ? { hatter: true } : {}),
     ...(x.fajta === 'felkeres' && x.kerdes === true ? { kerdes: true } : {}),
+    // ⭐⭐ D130 KO22 (A): a fenntartó kör SZÁMLÁLÁSÁNAK kérdése (nem a pótlásé — a válaszát máshová jegyzem)
+    ...(x.fajta === 'felkeres' && x.kerdes === true && x.szamlalas === true ? { szamlalas: true } : {}),
     ido, probalt: Number.isInteger(x.probalt) ? x.probalt : 0, celok, kopogtatok, ...(meddig !== null ? { meddig } : {}) };
 }
 
 /** Ugyanaz a kérelem-e (fajta + kulcs + a folytatás helye + a kérdés) — egy folytatás, egy másik kérdés KÜLÖN kérelem. */
 const kerKulcs = (k) => (k ? k.k + '|' + k.s + '|' + k.darab + '|' + k.kerdes : null);
-function ugyanaz(x, fajta, kulcs, utan, ker = null, kerdes = false) {
+function ugyanaz(x, fajta, kulcs, utan, ker = null, kerdes = false, szamlalas = false) {
   return x.fajta === fajta && x.kulcs === kulcs && (x.utan?.az ?? null) === (utan?.az ?? null) && (x.utan?.p ?? null) === (utan?.p ?? null)
-    && kerKulcs(x.ker) === kerKulcs(ker) && (x.kerdes === true) === (kerdes === true);   // ⭐⭐ D130 (④c3): a kérdezés külön kérelem
+    && kerKulcs(x.ker) === kerKulcs(ker) && (x.kerdes === true) === (kerdes === true)   // ⭐⭐ D130 (④c3): a kérdezés külön kérelem
+    && (x.szamlalas === true) === (szamlalas === true);   // ⭐⭐ KO22 (A): a számlálás kérdése is külön (a pótlásétól)
 }
 
 /** Egy (lemezről olvasott) nyilvántartás alakja — a hibás bejegyzés kiesik, a lista korlátos. */
@@ -112,11 +115,11 @@ export function nyilvantartasAlakja(x) {
  * @returns {{nyilvantartas: Object, az: string, uj: boolean}}
  */
 export function kerelemFelvetele(ny, { fajta, kulcs, n = 20, m = false, utan = null, ker = null, hatter = false, celok = [],
-  kopogtatok = [], meddig = null, kerdes = false }, most, azonosito) {
+  kopogtatok = [], meddig = null, kerdes = false, szamlalas = false }, most, azonosito) {
   const alap = nyilvantartasAlakja(ny);
   const utanJo = utanAlakja(utan);
   const kerJo = kerAlakja(ker);
-  const meglevo = alap.fuggo.find((x) => ugyanaz(x, fajta, kulcs, utanJo, kerJo, kerdes));
+  const meglevo = alap.fuggo.find((x) => ugyanaz(x, fajta, kulcs, utanJo, kerJo, kerdes, szamlalas));
   if (meglevo) {
     const celKulcs = (c) => c.hoszt + ':' + c.port;
     const lattuk = new Set(meglevo.celok.map(celKulcs));
@@ -133,7 +136,8 @@ export function kerelemFelvetele(ny, { fajta, kulcs, n = 20, m = false, utan = n
     return { nyilvantartas: alap, az: meglevo.az, uj: false };
   }
   const uj = kerelemAlakja({ az: azonosito, fajta, kulcs, n, m, ...(utanJo ? { utan: utanJo } : {}), ...(kerJo ? { ker: kerJo } : {}),
-    ...(hatter ? { hatter: true } : {}), ...(kerdes === true ? { kerdes: true } : {}), ido: most, probalt: 0, celok, kopogtatok,
+    ...(hatter ? { hatter: true } : {}), ...(kerdes === true ? { kerdes: true } : {}),
+    ...(kerdes === true && szamlalas === true ? { szamlalas: true } : {}), ido: most, probalt: 0, celok, kopogtatok,
     ...(Number.isFinite(meddig) ? { meddig } : {}) });
   if (!uj) throw new Error('hibás kérelem: ' + fajta + ' ' + kulcs);
   alap.fuggo.push(uj);

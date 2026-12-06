@@ -1232,6 +1232,40 @@ export function koinonTartokTarolo(koino, hely = alapHely()) {
 }
 
 /**
+ * ⭐⭐ D130 KO22 (A): A MEGERŐSÍTETT TARTÓK — a helyi jegyzék (`<koino>/koinon-megerositesek.json`): kosaranként a „már tartom”-mal
+ * felelt készülékek, címenként a kérdezés és a válasz ideje (az alakja és a szabályai: `js/csere/cimjegyzek.js`
+ * `megerositesekAlakja`). ⚠️ HELYI megfigyelés (nem esemény, nem terjed — 3. szabály); ha elveszik, a számlálás átmenete (a régi,
+ * cím szerinti szám) áll vissza, amíg a válaszok újra meg nem jönnek. Az írás átnevezéssel kerül a helyére.
+ * @returns {{olvas: Function, ir: Function, fajl: string}}
+ */
+export function koinonMegerositesTarolo(koino, hely = alapHely()) {
+  const fajl = join(hely, koino, 'koinon-megerositesek.json');
+  return {
+    fajl,
+    /** @returns {Promise<Object>} a nyers tartalom (a hívó normalizálja) — hiba esetén üres */
+    async olvas() {
+      try {
+        const j = JSON.parse(await readFile(fajl, 'utf8'));
+        return j && typeof j === 'object' && !Array.isArray(j) ? j : {};
+      } catch {
+        return {};
+      }
+    },
+    async ir(adat) {
+      await mkdir(dirname(fajl), { recursive: true });
+      const ideiglenes = fajl + '.' + process.pid + '-' + Math.random().toString(36).slice(2) + '.uj';
+      try {
+        await writeFile(ideiglenes, JSON.stringify(adat), 'utf8');
+        await rename(ideiglenes, fajl);
+      } catch (hiba) {
+        await rm(ideiglenes, { force: true }).catch(() => {});
+        throw hiba;
+      }
+    }
+  };
+}
+
+/**
  * ⭐⭐ D130 (④c1): A SEGÍTŐ SZEREPEIM — a helyi jegyzék (`<koino>/koinon-szerepek.json`): `{ segito: { <darab-kulcs>: { ido, ok } } }` —
  * a kosarak, amelyeket a sajátom mellett tartok (a ④c pótlása, vagy a `koinon segit` parancs vállalta). ⭐ Csaba (2026-11-26): „ne
  * vándoróljon folyton” — a szerep MARAD (az offline nem azonos az elmenttel: aki visszajön, tartó marad), leadni csak a megtelt

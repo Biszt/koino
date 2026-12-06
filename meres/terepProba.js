@@ -77,6 +77,28 @@ proba('⭐⭐ D130 (⑤a): a napló — a számlálás a címeket lenyomatként 
   return Object.values(ki).every(Boolean);
 });
 
+// ⭐⭐ KO22 (A) (Csaba, 2026-12-06): a számlálás bejegyzése a MEGERŐSÍTETT tartók lenyomatát (a készülékük szerint, egyszer) és a
+// kérdezett címek számát is viszi; a napló alakja megtartja (a régi bejegyzés nélküle is jó); az elemzés a kosaranként mediánjukat
+// mondja. Rontás: a napló alakja elhagyja az `m`-et → a `naplo` és az `elemzes` bukik; az aláíró nyersen kerül a bejegyzésbe → a
+// `nyersNincs` bukik.
+proba('⭐⭐ KO22 (A): a számlálás bejegyzése a megerősített tartók lenyomatát és a kérdezett címek számát viszi — a napló és az elemzés is', () => {
+  const A1 = 'A'.repeat(43), A2 = 'B'.repeat(43);
+  const b = szamlalasBejegyzes({ most: 5, jel: '1:0', latott: 3, cel: 2, cimek: [], koino: 'K', megerositett: [A1, A2, A1], kerdezett: 4 });
+  const regi = szamlalasBejegyzes({ most: 6, jel: '1:0', latott: 1, cel: 2, cimek: [], koino: 'K' });
+  const n = naploAlakja({ szamlalas: [b, regi, { ...b, t: 7, m: ['rossz'], q: -1 }, { ...b, t: 8 }] });
+  const e = terepElemzese([{ fajta: 'koino-terep-1', koino: 'K', keszulek: 'xxxxxxxxxxxx', ido: 10, fent: [[1, 10, null]], ...n, potlas: [] }]);
+  const k = e.kosarak.find((y) => y.jel === '1:0');
+  const ki = {
+    bejegyzes: Array.isArray(b.m) && b.m.length === 2 && b.q === 4 && !('m' in regi) && !('q' in regi),
+    nyersNincs: !JSON.stringify(b).includes(A1),
+    naplo: n.szamlalas.length === 4 && n.szamlalas[0].m?.length === 2 && n.szamlalas[0].q === 4 && !('m' in n.szamlalas[1])
+      && n.szamlalas[2].m?.length === 0 && !('q' in n.szamlalas[2]),
+    elemzes: k?.megerositettDb === 3 && k?.megerositettMedian === 2
+  };
+  if (!Object.values(ki).every(Boolean)) process.stdout.write('    (' + JSON.stringify({ ki, b, k }) + ')\n');
+  return Object.values(ki).every(Boolean);
+});
+
 // A TEREP-ELEMZÉS egy kitalált terepen: két készülék (X 3 órán át fent, D az első órában), X számlálásai — 30 percnél D-t látja (fent
 // volt), 90 percnél is (D 60 perce lekapcsolt → 30 perces késés), 100 percnél egy idegen címet; a saját címét nem. Az elérhetőség a terep
 // EGÉSZ idején (D: 1/3); a pótlások és a kosarak összegzése. Rontás: az elérhetőség a készülék saját ablakán → a `dArany` bukik; a késés a

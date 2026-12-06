@@ -108,6 +108,7 @@ import {
   osszegzesTarolo,
   koinonTarolo,   // ⭐⭐ D130 (③d): a koinon ellenőrzött tömör alakjai
   koinonTartokTarolo,   // ⭐⭐ D130 (④b): a kosaraim látott tartói (a legutóbbi számlálás)
+  koinonMegerositesTarolo,   // ⭐⭐ D130 KO22 (A): a megerősített tartók (a kérdés válaszai)
   koinonSzerepTarolo,   // ⭐⭐ D130 (④c1): a segítő szerepeim (a kosarak a sajátom mellett)
   koinonPotlasTarolo,   // ⭐⭐ D130 (④c3): a pótlásaim (a sorsolás, a folyó pótlás, az utolsó eredménye)
   terepTarolo,          // ⭐⭐ D130 (⑤a): a terep műszerei (a fent-szakaszok, a számlálás és a pótlás naplója)
@@ -238,7 +239,10 @@ import {
   // ⭐⭐ D130 (④d3): a kopogtató út csak kevés közvetlen válasz után
   kopogtatoUtKell, KOINON_KOZVETLEN_KOROK,
   // ⭐⭐ D130 (⑤a): a látott címek (a terep számlálás-naplójához — egy forrásból a számlálással)
-  koinonLatottCimek
+  koinonLatottCimek,
+  // ⭐⭐ D130 KO22 (A): a megerősített tartók (a kérdésre „már tartom”-mal felelt készülékek)
+  megerositesekAlakja, koinonMegerositettSzamlalas, kerdezendoCimek, kerdesFeljegyzese, valaszFeljegyzese, KOINON_KERDES_KOTES_KORLAT,
+  KOINON_VALASZ_VARAS
 } from './js/csere/cimjegyzek.js';
 // ⭐⭐ D130 (⑤a): a terep műszerei — a lenyomat, a fent-szakaszok, a naplók alakja
 import {
@@ -5084,6 +5088,11 @@ async function sajatHirdetendoTemak() {
  * én), és ha a látott cél (`koinonLatottCel` — a `koinonPeldany` 1,25-szöröse) alatt van, egy MÁSODIK PILLANTÁS a szülő-kosár témájára
  * (egy keresés, csak hiány esetén — a sekélyebb tartó az enyémet is egészében tartja). Az eredmény a helyi jegyzékbe
  * (`koinonTartokTarolo` — a `vallalas` ebből mondja ki; a ④c pótlása ebből indul). ⚠️ A szám tájékoztató, nem bizonyíték (3. szabály).
+ * ⭐⭐ D130 KO22 (A) (Csaba, 2026-12-06 — a 100. mérés után): a szám most a MEGERŐSÍTETT tartóké — én + a készülékek, amelyek egy
+ * kérdésre (`felkeres` + `kerdes`) az utolsó órában „már tartom”-mal feleltek (`koinonMegerositettSzamlalas`); a DHT címei és a
+ * kötéseim csak a kérdezendők (`kerdezendoCimek` — a kötéseim előbb: az egy NAT mögötti tartó a közös külső cím nélkül is felel). A
+ * kérdés egy függő kérelem (`szamlalas` jellel — a válasz a `szamlalasValaszFeljegyzese`-be megy). Az átmenetben (az első kérdés után
+ * fél óráig) a régi, cím szerinti szám is számít.
  * @param {Object} kliens - a nyitott DHT-kliens
  * @param {Array<{fajta: string, kulcs: string, tarsak?: Array}>} eredmeny - a hirdetés eredménye témánként
  * @param {{kulso?: {cim: string}|null}} [b] - a mért külső címem (az is a sajátom)
@@ -5102,10 +5111,27 @@ async function kosaraimSzamlalasa(kliens, eredmeny, { kulso = null } = {}) {
   const ki = [];
   const terepSzamlalasok = [];
   const tarsai = async (k) => (await temakKeresese(kliens, temaValtozatai((n) => cimjegyzekTema(KOINO, 'szelet', k, n)))).tarsak;
+  // ⭐⭐ D130 KO22 (A): a megerősítések, a saját aláíróm és cím:portjaim, és a kötéseim (a mostani címükkel és a tábla-aláírójukkal)
+  const most = Date.now();
+  const megerTar = koinonMegerositesTarolo(KOINO);
+  let mj = megerositesekAlakja(await megerTar.olvas());
+  const sajatAlairo = (await tablaKulcsBiztositasa()).alairoNyilvanos;
+  const sajatCimPortok = await sajatJeloltCimek({ kulso });
+  let kotesJeloltek = [];
+  try {
+    kotesJeloltek = kotesLista(await kotesTaram().olvas()).slice(0, KOINON_KERDES_KOTES_KORLAT)
+      .map((kk) => { const c = kotesCimei(kk)[0]; return c ? { cim: c.hoszt, port: Number(c.port), alairo: kk.alairo } : null; })
+      .filter(Boolean);
+  } catch { /* a kötés-jegyzék segédeszköz */ }
+  const kerdesek = [];
   for (const e of kosarak) {
     // ⚠️ Ha egyetlen DHT-gép sem felelt, a szám semmit nem mondana (csak magamat látnám): a régi számlálás marad
     if (!(e.probalt > 0)) { if (regi[e.kulcs]) jegyzek[e.kulcs] = regi[e.kulcs]; continue; }
-    let latott = koinonLatottTartok({ tarsak: e.tarsak, sajatCimek });
+    // a régi, cím szerinti szám csak az átmenethez és a naplóhoz; a szám a megerősítésekből (KO22 (A))
+    const szamol = (fole) => koinonMegerositettSzamlalas({ jegyzek: mj, kulcs: e.kulcs, most, sajatAlairo, varas: KOINON_VARAS,
+      regiLatott: koinonLatottTartok({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek }) });
+    let sz = szamol([]);
+    let latott = sz.latott;
     let szulovel = false, nagyszulovel = false;
     const orokolt = orokoltek.has(e.kulcs);
     // az örökölt kosárnál a „nélkülem” számít: a pillantás addig, amíg nélkülem is el nem éri a célt
@@ -5115,25 +5141,50 @@ async function kosaraimSzamlalasa(kliens, eredmeny, { kulso = null } = {}) {
     try {
       if (latott < hatar && szulo) {
         fole.push(...await tarsai(szulo));
-        latott = koinonLatottTartok({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek });
+        sz = szamol(fole);
+        latott = sz.latott;
         szulovel = true;
       }
       // ⭐⭐ D130 (④c4 — KO19 (A)): ha a szülővel együtt is kevés, a NAGYSZÜLŐ is (egy keresés — a kettéválás átmenetében a durvább
       // szerepek ott vannak)
       if (latott < hatar && nagyszulo) {
         fole.push(...await tarsai(nagyszulo));
-        latott = koinonLatottTartok({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek });
+        sz = szamol(fole);
+        latott = sz.latott;
         nagyszulovel = true;
       }
     } catch { /* a DHT segédeszköz — az eddigi szám marad */ }
-    const x = { kulcs: e.kulcs, latott, cel, szulovel, ...(nagyszulovel ? { nagyszulovel } : {}), ido: Date.now() };
+    // ⭐⭐ KO22 (A): a kérdés — a kötéseim előbb, aztán a kosár (és a fölötte lévők) DHT-hirdetői; a saját cím:portjaim, a nemrég
+    // kérdezettek és a néma címek (a zaj) nélkül
+    const celok = kerdezendoCimek({ jegyzek: mj, jeloltek: [...kotesJeloltek, ...(e.tarsak ?? []), ...fole], sajat: sajatCimPortok, most });
+    if (celok.length) { kerdesek.push({ kulcs: e.kulcs, celok }); mj = kerdesFeljegyzese(mj, { kulcs: e.kulcs, celok, most }); }
+    const x = { kulcs: e.kulcs, latott, cel, szulovel, ...(nagyszulovel ? { nagyszulovel } : {}), megerositett: sz.megerositett.size,
+      ...(sz.atmenet ? { atmenet: true } : {}), kerdezett: celok.length, ido: Date.now() };
     if (orokolt) Object.assign(x, { orokolt: true, ...orokoltEllenorzese({ sor: regi[e.kulcs]?.sor, sorIdo: regi[e.kulcs]?.sorIdo, latott, cel }) });
     jegyzek[e.kulcs] = x;
     ki.push(x);
     // ⭐⭐ D130 (⑤a): a terep számlálás-naplójába — ugyanazok a címek, amiket a számlálás számolt (`koinonLatottCimek`), lenyomatként
     const d = koinonDarabBol(e.kulcs);
     terepSzamlalasok.push(szamlalasBejegyzes({ most: x.ido, jel: d.melyseg + ':' + d.darab, latott, cel, szulovel, nagyszulovel,
-      cimek: koinonLatottCimek({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek }), koino: KOINO }));
+      cimek: koinonLatottCimek({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek }), koino: KOINO,
+      megerositett: [...sz.megerositett], kerdezett: celok.length }));
+  }
+  // ⭐⭐ KO22 (A): a kérdések — a jegyzékbe (újraolvasva, a zár alatt: a válaszok közben is íródhatnak) és függő kérelemként
+  if (kerdesek.length) {
+    try {
+      await megerositesModositasa(async () => {
+        let j = megerositesekAlakja(await megerTar.olvas());
+        for (const q of kerdesek) j = kerdesFeljegyzese(j, { kulcs: q.kulcs, celok: q.celok, most });
+        await megerTar.ir(j);
+        let ny = await kerelmekOlvasasa();
+        for (const q of kerdesek) {
+          ny = kerelemFelvetele(ny, { fajta: 'felkeres', kulcs: q.kulcs, kerdes: true, szamlalas: true, hatter: true, kopogtatok: [],
+            celok: q.celok.map((c) => ({ hoszt: c.cim, port: c.port, ...(c.alairo ? { alairo: c.alairo } : {}) })) }, most, randomUUID())
+            .nyilvantartas;
+        }
+        await kerelmekIrasa(ny);
+      });
+    } catch (hiba) { console.warn('a számlálás kérdései most nem mentek ki', { ok: hiba.message }); }
   }
   if (terepSzamlalasok.length) {
     await terepNaploba((n) => { for (const b of terepSzamlalasok) n.szamlalas = hozzafuz(n.szamlalas, b, SZAMLALAS_KORLAT); });
@@ -6541,11 +6592,51 @@ async function fuggoKerelemMunkaja(allapot, halo, tars, fk) {
   return vege;
 }
 
+/** ⭐⭐ D130 KO22 (A): az átmenet hossza — a próbáknak `KOINO_KOINON_VARAS` (ms; 0: az első kérdés után már csak a megerősítés). */
+const KOINON_VARAS = Number.isInteger(Number.parseInt(process.env.KOINO_KOINON_VARAS ?? '', 10))
+  && Number.parseInt(process.env.KOINO_KOINON_VARAS, 10) >= 0 ? Number.parseInt(process.env.KOINO_KOINON_VARAS, 10) : KOINON_VALASZ_VARAS;
+
+/** ⭐⭐ D130 KO22 (A): a megerősítések jegyzékének írása egy sorban (a számlálás és a válaszok ugyanazt a fájlt írják). */
+let megerositesZar = Promise.resolve();
+function megerositesModositasa(fn) {
+  const p = megerositesZar.then(fn);
+  megerositesZar = p.catch(() => {});
+  return p;
+}
+
+/**
+ * ⭐⭐ D130 KO22 (A): A SZÁMLÁLÁS KÉRDÉSÉNEK VÁLASZA (a rés-munkából): ha a társ kiszolgálta, és „már tartom” volt, a nyitó jelében
+ * megnevezett készüléke (`r.jel.alairo`) a kosár megerősített tartója; ha bármit felelt, a címe nem néma. A felelt cím kikerül a
+ * kérelem céljai közül (az utolsóval a kérelem lezárul). Ha a társ most nem szolgál ki (a kerete), a cél marad — később újra.
+ */
+async function szamlalasValaszFeljegyzese(fk, r, tars) {
+  const tartja = r?.kiszolgalta === true && r.felkeres?.allapot === 'mar';
+  const kesobb = r?.kiszolgalta !== true && !!r?.kesobb;
+  await megerositesModositasa(async () => {
+    const t = koinonMegerositesTarolo(KOINO);
+    await t.ir(valaszFeljegyzese(await t.olvas(), { kulcs: fk.kulcs, alairo: r?.jel?.alairo ?? null, cim: tars.cim, port: tars.port,
+      tartja, most: Date.now() }));
+  });
+  if (!kesobb) {
+    let ny = celKivetele(await kerelmekOlvasasa(), fk.az, tars.cim, tars.port);
+    if (!(ny.fuggo.find((x) => x.az === fk.az)?.celok.length)) ny = kerelemLezarasa(ny, fk.az, 'a számlálás kérdése lezárult', Date.now());
+    await kerelmekIrasa(ny);
+  }
+  const d = koinonDarabBol(fk.kulcs);
+  kiir(SZIN.halvany + '  🧺 ' + ora() + ' számlálás (' + (d ? d.melyseg + ':' + d.darab : '?') + '): ' + tars.cim + ':' + tars.port + ' — '
+    + (tartja ? 'tartja (megerősítve)' : kesobb ? 'most nem szolgál ki — később újra' : 'nem tartja') + SZIN.vege);
+}
+
 /**
  * Egy függő kérelem eredménye — a lezárás vagy a próbálkozás, és a kiírás (az egyes és a sorozatos munka közös útja).
  * @returns {Promise<number>} hány új esemény jött
  */
 async function fuggoEredmenyFeldolgozasa(fk, r, tars) {
+  // ⭐⭐ D130 KO22 (A): a számlálás kérdése — a válasz a megerősítések jegyzékébe (a pótlástól függetlenül)
+  if (fk.fajta === 'felkeres' && fk.kerdes && fk.szamlalas) {
+    await szamlalasValaszFeljegyzese(fk, r, tars);
+    return 0;
+  }
   // ⭐⭐ D130 (④c3): a pótló kérdezése nem zárul le egy válasszal — a jelöltek válaszait gyűjti (és a kimerüléskor dönt)
   if (fk.fajta === 'felkeres' && fk.kerdes) {
     await potlasValaszFeljegyzese(fk, r, tars);

@@ -32,6 +32,9 @@ import {
   koinonHirdetendoTemak, koinonKeresoKulcsai, cimjegyzekTema, figyelendoKopogtatok, temaKopogtatoja,
   // ⭐⭐ D130 (④b): a látott tartók és a látott cél
   koinonLatottTartok, koinonLatottCel, kosarSzamlalasSzovege, KOINON_KESES_RAHAGYAS,
+  // ⭐⭐ D130 KO22 (A): a megerősített tartók
+  megerositesekAlakja, koinonMegerositettSzamlalas, kerdezendoCimek, kerdesFeljegyzese, valaszFeljegyzese, KOINON_VALASZ_VARAS,
+  KOINON_MEGEROSITES_IDO, KOINON_UJRAKERDEZES, KOINON_NEMA_TILTAS,
   // ⭐⭐ D130 (④c1): a segítő kosarak a nyitó jelben
   koinonKosarKulcsai, kosarJelSzovege, kosarJelOlvasasa, kozosKoinonKosarak, koinonTeher, KOINON_KOSAR_JEL_KORLAT,
   // ⭐⭐ D130 (④c2): a felkérés és a keret
@@ -467,6 +470,53 @@ proba('⭐⭐ D130 (④b): a látott tartók címenként egyszer, a saját címe
     szulo: koinonLatottTartok({ tarsak: [t('10.0.0.1')], szuloTarsak: [t('10.0.0.1', 9), t('10.0.0.3')] }) === 3,
     szoveg: kosarSzamlalasSzovege({ latott: 3, cel: 25, szulovel: true }) === '3 tartó látszik a DHT-n (a szülő-kosáréval együtt), a cél 25 — kevés'
       && kosarSzamlalasSzovege({ latott: 25, cel: 25 }) === '25 tartó látszik a DHT-n, a cél 25'
+  };
+  if (!Object.values(ki).every(Boolean)) process.stdout.write('    (' + JSON.stringify(ki) + ')\n');
+  return Object.values(ki).every(Boolean);
+});
+
+// ⭐⭐ D130 KO22 (A) (Csaba, 2026-12-06): a kosár tartója az a KÉSZÜLÉK, amelyik a kérdésre „már tartom”-mal felelt — nem a DHT címe.
+// Egy címen (egy NAT mögött) két felelő készülék kettő; a soha nem felelő cím (a DHT zaja) nem számít, és 3 válasz nélküli kérdés után
+// 6 óráig nem kérdezett; a saját készülékem nem számít kétszer; a megerősítés egy óráig él; az átmenetben (az első kérdés után fél óráig)
+// a régi, cím szerinti szám is számít. Rontás: a cím szerint számol (a port nélkül) → az `egyCimen` bukik; a néma cím tiltása nélkül →
+// a `zaj` bukik; az átmenet nélkül → az `atmenet` bukik; a saját aláírómat is számolja → a `sajat` bukik.
+proba('⭐⭐ D130 KO22 (A): a megerősített tartók — én + a „már tartom”-mal felelő KÉSZÜLÉKEK (egy címen kettő is), a zaj nem; az átmenet; a kérdezendők', () => {
+  const K = koinonDarabKulcsa(1, 0);
+  const a = (b) => b.repeat(43);
+  const [A1, A2, EN] = [a('A'), a('B'), a('C')];
+  const PERC = 60 * 1000;
+  const t0 = 1_800_000_000_000;
+  const NAT = '203.0.113.5', ZAJ = '198.51.100.7';
+  // az első kérdés: a két NAT mögötti tartó (két port), és egy zaj-cím
+  let j = kerdesFeljegyzese(megerositesekAlakja({}), { kulcs: K, most: t0,
+    celok: [{ cim: NAT, port: 4000 }, { cim: NAT, port: 4001 }, { cim: ZAJ, port: 9 }] });
+  const elotte = koinonMegerositettSzamlalas({ jegyzek: j, kulcs: K, most: t0 + PERC, sajatAlairo: EN, regiLatott: 2 });
+  j = valaszFeljegyzese(j, { kulcs: K, alairo: A1, cim: NAT, port: 4000, tartja: true, most: t0 + 2 * PERC });
+  j = valaszFeljegyzese(j, { kulcs: K, alairo: A2, cim: NAT, port: 4001, tartja: true, most: t0 + 3 * PERC });
+  // a saját válaszom (egy másik portomról) és egy nem tartó, egy rossz alakú aláíró
+  j = valaszFeljegyzese(j, { kulcs: K, alairo: EN, cim: NAT, port: 4002, tartja: true, most: t0 + 3 * PERC });
+  j = valaszFeljegyzese(j, { kulcs: K, alairo: a('D'), cim: '10.0.0.9', port: 7, tartja: false, most: t0 + 3 * PERC });
+  j = valaszFeljegyzese(j, { kulcs: K, alairo: 'rossz', cim: '10.0.0.8', port: 7, tartja: true, most: t0 + 3 * PERC });
+  const t1 = t0 + KOINON_VALASZ_VARAS + PERC;
+  const utana = koinonMegerositettSzamlalas({ jegyzek: j, kulcs: K, most: t1, sajatAlairo: EN, regiLatott: 2 });
+  // a zaj: még kétszer kérdezem válasz nélkül → 3 néma kérdés → 6 óráig kimarad
+  j = kerdesFeljegyzese(j, { kulcs: K, most: t0 + 31 * PERC, celok: [{ cim: ZAJ, port: 9 }] });
+  j = kerdesFeljegyzese(j, { kulcs: K, most: t0 + 62 * PERC, celok: [{ cim: ZAJ, port: 9 }] });
+  const jeloltek = [{ cim: NAT, port: 4000, alairo: A1 }, { cim: NAT, port: 4001 }, { cim: ZAJ, port: 9 }, { cim: NAT, port: 4002 },
+    { cim: '::ffff:' + NAT, port: 4000 }, { cim: '192.0.2.1', port: 5 }];
+  const sajat = [{ cim: NAT, port: 4002 }];
+  const kerd = (most) => kerdezendoCimek({ jegyzek: j, jeloltek, sajat, most }).map((c) => c.cim + ':' + c.port).join(',');
+  const ki = {
+    atmenet: elotte.atmenet === true && elotte.latott === 2 && utana.atmenet === false,
+    egyCimen: utana.latott === 3 && utana.megerositett.has(A1) && utana.megerositett.has(A2),
+    sajat: !utana.megerositett.has(EN) && !utana.megerositett.has(a('D')) && utana.megerositett.size === 2,
+    // fél órán belül senkit nem kérdezek újra; utána a NAT két portját és az újat igen, a zajt (3 néma kérdés) és a sajátomat nem
+    ujra: kerd(t0 + 10 * PERC) === '192.0.2.1:5' && kerd(t0 + 62 * PERC + KOINON_UJRAKERDEZES) === NAT + ':4000,' + NAT + ':4001,192.0.2.1:5',
+    zaj: !kerd(t0 + 2 * 60 * PERC).includes(ZAJ) && kerd(t0 + 62 * PERC + KOINON_NEMA_TILTAS).includes(ZAJ + ':9'),
+    // a megerősítés egy óráig él
+    elevul: koinonMegerositettSzamlalas({ jegyzek: j, kulcs: K, most: t0 + 3 * PERC + KOINON_MEGEROSITES_IDO + PERC, sajatAlairo: EN })
+      .latott === 1,
+    alak: Object.keys(megerositesekAlakja({ kosarak: { rossz: { elso: 1 } }, cimek: { x: { kerdezve: 'a' } } }).kosarak).length === 0
   };
   if (!Object.values(ki).every(Boolean)) process.stdout.write('    (' + JSON.stringify(ki) + ')\n');
   return Object.values(ki).every(Boolean);

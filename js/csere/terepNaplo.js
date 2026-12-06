@@ -75,7 +75,10 @@ export function fentFeljegyzes(fent, { most, k = null }) {
 export function naploAlakja(x) {
   const szamlalas = (Array.isArray(x?.szamlalas) ? x.szamlalas : [])
     .filter((s) => s && Number.isFinite(s.t) && jelE(s.k) && Number.isInteger(s.l) && Number.isInteger(s.c) && Array.isArray(s.a))
-    .map((s) => ({ t: s.t, k: s.k, l: s.l, c: s.c, sz: [0, 1, 2].includes(s.sz) ? s.sz : 0, a: s.a.filter(lenyomatE).slice(0, LENYOMAT_KORLAT) }))
+    .map((s) => ({ t: s.t, k: s.k, l: s.l, c: s.c, sz: [0, 1, 2].includes(s.sz) ? s.sz : 0, a: s.a.filter(lenyomatE).slice(0, LENYOMAT_KORLAT),
+      // ⭐⭐ KO22 (A): a megerősített készülékek lenyomata és a kérdezett címek száma (a régi naplóban nincs)
+      ...(Array.isArray(s.m) ? { m: s.m.filter(lenyomatE).slice(0, LENYOMAT_KORLAT) } : {}),
+      ...(Number.isInteger(s.q) && s.q >= 0 ? { q: s.q } : {}) }))
     .slice(-SZAMLALAS_KORLAT);
   const potlas = (Array.isArray(x?.potlas) ? x.potlas : [])
     .filter((p) => p && Number.isFinite(p.t) && typeof p.e === 'string' && jelE(p.k))
@@ -87,9 +90,13 @@ export function naploAlakja(x) {
  * Egy számlálás bejegyzése: a kosár jele (`m:d`), a látott szám és a cél, hogy a szülőre (1) / a nagyszülőre (2) is ránézett-e, és a
  * látott címek lenyomata (legfeljebb `LENYOMAT_KORLAT`).
  */
-export function szamlalasBejegyzes({ most, jel, latott, cel, szulovel = false, nagyszulovel = false, cimek = [], koino }) {
+export function szamlalasBejegyzes({ most, jel, latott, cel, szulovel = false, nagyszulovel = false, cimek = [], koino, megerositett = null,
+  kerdezett = null }) {
   const a = [...new Set([...cimek].map((c) => cimLenyomata(koino, c)).filter(Boolean))].slice(0, LENYOMAT_KORLAT);
-  return { t: most, k: jel, l: latott, c: cel, sz: nagyszulovel ? 2 : szulovel ? 1 : 0, a };
+  // ⭐⭐ KO22 (A): a megerősített tartók (a kérdésre „már tartom”-mal felelt készülékek) lenyomata, és hány címet kérdeztem
+  const m = Array.isArray(megerositett) ? [...new Set(megerositett.map((x) => keszulekLenyomata(koino, x)))].slice(0, LENYOMAT_KORLAT) : null;
+  return { t: most, k: jel, l: latott, c: cel, sz: nagyszulovel ? 2 : szulovel ? 1 : 0, a, ...(m ? { m } : {}),
+    ...(Number.isInteger(kerdezett) && kerdezett >= 0 ? { q: kerdezett } : {}) };
 }
 
 /** Egy bejegyzés hozzáadása egy korlátos listához. */
@@ -175,8 +182,9 @@ export function terepElemzese(kivitelek, { ora = (t) => new Date(t).getHours() }
   // ===== 4. A KOSARAK — a látott szám és a cél =====
   const kosarak = new Map();
   for (const s of k.flatMap((x) => x.szamlalas)) {
-    const y = kosarak.get(s.k) ?? { jel: s.k, db: 0, kevesDb: 0, latott: [] };
+    const y = kosarak.get(s.k) ?? { jel: s.k, db: 0, kevesDb: 0, latott: [], megerositett: [] };
     y.db++; if (s.l < s.c) y.kevesDb++; y.latott.push(s.l);
+    if (Array.isArray(s.m)) y.megerositett.push(s.m.length);   // ⭐⭐ KO22 (A)
     kosarak.set(s.k, y);
   }
   return {
@@ -188,6 +196,7 @@ export function terepElemzese(kivitelek, { ora = (t) => new Date(t).getHours() }
       valasztott: dontesek.filter((p) => p.v === true).length, felkeres: db('felkeres'),
       kozvetlenFelelt: parjan.reduce((a, p) => a + (Number.isInteger(p.f) ? p.f : 0), 0),
       kozvetlenKerdezett: parjan.reduce((a, p) => a + (Number.isInteger(p.n) ? p.n : 0), 0) },
-    kosarak: [...kosarak.values()].map((y) => ({ jel: y.jel, db: y.db, kevesDb: y.kevesDb, median: medianja(y.latott) }))
+    kosarak: [...kosarak.values()].map((y) => ({ jel: y.jel, db: y.db, kevesDb: y.kevesDb, median: medianja(y.latott),
+      ...(y.megerositett.length ? { megerositettMedian: medianja(y.megerositett), megerositettDb: y.megerositett.length } : {}) }))
   };
 }

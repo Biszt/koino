@@ -62,5 +62,7 @@ console.log();
 console.log('4. A KOSARAK (a látott szám a számlálásokban)');
 for (const y of e.kosarak) {
   console.log('  ' + y.jel + ': ' + y.db + ' számlálás, a látott szám mediánja ' + sz(y.median) + ', a cél alatt ' + y.kevesDb
-    + ' alkalommal (' + sz(y.db ? y.kevesDb / y.db * 100 : NaN) + '%)');
+    + ' alkalommal (' + sz(y.db ? y.kevesDb / y.db * 100 : NaN) + '%)'
+    // ⭐⭐ KO22 (A): a megerősített tartók (a kérdésre „már tartom”-mal felelt készülékek — a régi naplóban nincs)
+    + (y.megerositettDb ? '; a megerősített tartók mediánja ' + sz(y.megerositettMedian) + ' (' + y.megerositettDb + ' számlálásban)' : ''));
 }

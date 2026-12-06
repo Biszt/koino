@@ -778,6 +778,25 @@ Csaba telefonja) kivitt naplója és az elemzés: **a 100. mérés** (`meres/ere
 8. **Utána:** a 97–99. újrafuttatása a blokkos kiesésekkel (a 100. mérés 5. pontja). A változás a csere-rétegben van, nem a számítás
 magjában (az építés végén a mag nevével mérve).
 
+✅ **A KO22 megépítve (2026-12-06):**
+- `js/csere/cimjegyzek.js`: a megerősítések jegyzéke (`megerositesekAlakja`), a számlálás (`koinonMegerositettSzamlalas` — én + az
+  utolsó órában „már tartom”-mal felelt készülékek, a saját aláíróm nélkül; az átmenetben a régi szám is), a kérdezendők
+  (`kerdezendoCimek` — a kötéseim előbb, legfeljebb 10, a saját cím:portjaim, a fél órán belül kérdezettek és a néma címek nélkül), a
+  kérdés és a válasz feljegyzése; a szöveg az átmenet után: „N tartó (én és M megerősített …)”.
+- `js/csere/fuggoKerelmek.js`: a `szamlalas` jel — a számlálás kérdése nem olvad össze a pótlás kérdezésével.
+- `koino.js`: a `kosaraimSzamlalasa` a megerősítésekből számol, és kérdést vesz fel (háttér-kérelemként); a válasz a
+  `szamlalasValaszFeljegyzese`-be (a tábla-aláíró a nyitó jelből; a „most nem szolgál ki” társ célja marad); a jegyzék egy zár alatt
+  íródik (`koinon-megerositesek.json` — `fajlTar.js` `koinonMegerositesTarolo`); a próbáknak `KOINO_KOINON_VARAS`.
+- A terep naplója: a számlálás bejegyzésében a megerősített készülékek lenyomata (`m`) és a kérdezett címek száma (`q`); az elemzés
+  kosaranként a mediánjukat mondja.
+- Próbák: `koinonDarabProba.js` +1 (4 rontás), `terepProba.js` +1 (2 rontás), `parancssorProba.js` +1 — valódi folyamatokkal: egy
+  címen (127.0.0.1) a felelő tartó számít, a két zaj-cím nem; az átmenetben a régi szám 3, utána 2 (3 rontás). A mag nem változott
+  (`fWFy4QcPODS-…`).
+- ⚠️ Ami marad: (1) a felkért jelölt SAJÁT hiány-megnézése (`koinonFelkeresekFeldolgozasa`) cím szerinti — ő a kosarat még nem tartja,
+  nincs kit kérdeznie; (2) a ④d2 „hamis hirdető” (elég különböző cím elnyomja a pótlást) már csak az átmenetben áll — utána egy hamis
+  hirdetőnek felelő KÉSZÜLÉKEK kellenek (minden készülék-kulcs egynek számít); (3) a kérdés egy találkozáskor a sima csere helyett
+  fut (kosaranként legfeljebb félóránként); (4) a 97–99. újrafuttatása.
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -1051,3 +1070,5 @@ magjában (az építés végén a mag nevével mérve).
   újrafuttatása a javítás utánra. ⏸️ **KO22** (hogyan számoljon a fenntartó kör) Csabánál.
 - **2026-12-06** — ✅ **Csaba: „KO22: (A)”** — csak a felelő tartó számít, készülék szerint. Az építés terve: 15. szakasz (8 pont, kód
   előtt).
+- **2026-12-06** — ✅ **a KO22 megépítve** (Csaba: „Igen, kezdd”) — 15. szakasz. A témakör próbái zöldek (a koinon-darabok 29, a terep 5,
+  a kérelmek 50, a parancssor D130-as próbái 18 — köztük az új); a mag nem változott. A teljes sor mind zöld: 1656 + 2 ismert (65 perc).
