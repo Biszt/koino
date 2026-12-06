@@ -13901,6 +13901,22 @@ try {
             kiir(SZIN.halvany + '  A lap az utoljára választott koinoban nyílik meg: ' + rovidAzonosito(utolso) + SZIN.vege);
           }
         } catch { /* nincs feljegyzés — a becenév koinoja */ }
+        // ⭐ (2026-12-07 — a párosítás utáni terepi lelet): ha nincs választás, és a becenév SEM egy ismert koinóé — a párosított
+        // telefon a koinót a kezelő becenevével kapja („koino-teszt3”), „sajat” nincs; a fel nem oldott becenév egy üres álkoinó
+        // lenne (a lap 10 000 pontot, „még nem volt csere”-t és üres paklit mutatott, miközben a valódi koino ott volt és cserélt) —,
+        // a lap a készüléken ismert koinók közül a LEGUTÓBB ÍRTBAN nyílik meg (az eseményei fájlja szerint). Egy koinónál az az egy.
+        if (aktivKoino === KOINO && !azonositoAlaku(KOINO)) {
+          const ismertek = (await ismertKoinok(alapHely()).catch(() => [])).filter(azonositoAlaku);
+          let legutobbi = null;
+          for (const k of ismertek) {
+            const ido = (await stat(join(alapHely(), k, 'esemenyek.jsonl')).catch(() => null))?.mtimeMs ?? 0;
+            if (!legutobbi || ido > legutobbi.ido) legutobbi = { k, ido };
+          }
+          if (legutobbi) {
+            aktivKoino = legutobbi.k;
+            kiir(SZIN.halvany + '  A lap a készülék koinojában nyílik meg: ' + rovidAzonosito(legutobbi.k) + SZIN.vege);
+          }
+        }
       }
 
       // ===================================

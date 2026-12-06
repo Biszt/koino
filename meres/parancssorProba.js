@@ -4571,6 +4571,43 @@ proba('⭐ a SZABAD PONT a lapon a KÉSZÜLÉKÉ (Csaba, 2026-12-06): a felvett 
     }
   });
 
+// ⭐ A LAP A KÉSZÜLÉK KOINOJÁBAN NYÍLIK, HA A „SAJAT” NEM KOINO (2026-12-07 — a párosítás utáni terepi lelet: a párosított telefon a
+// koinót a kezelő becenevével kapta, „sajat” nem volt, és a lap egy üres álkoinót mutatott — 10 000 pont, „még nem volt csere”, üres
+// pakli —, miközben a valódi koino ott volt és cserélt). Egy készülék koinója csak a „kert” becenév alatt: a lap (választás nélkül)
+// abban nyílik, a 🌟 a valódi (10 000 − a gondolat 100-a). Ahol a „sajat” él, ott az marad. Rontás: a fel nem oldott becenév marad →
+// az aktív „sajat” → bukik (kert).
+proba('⭐ a LAP a készülék KOINOJÁBAN nyílik, ha a „sajat” nem koino (2026-12-07 — a párosított telefon): nem egy üres álkoinóban; ahol a „sajat” él, ott az marad',
+  async () => {
+    const K = await ujKeszulek();
+    const S = await ujKeszulek();
+    const lapok = [];
+    try {
+      await fut(K, 'koino', 'Kert', { KOINO_AZONOSITO: 'kert' });
+      await fut(K, 'gondolat', 'Kerti', 'a kertben', { KOINO_AZONOSITO: 'kert' });
+      const kert = await koinoNeve(K, 'kert');
+      await fut(S, 'koino', 'Saját');
+      const sajat = await koinoNeve(S);
+      const lapK = await feluletet(K, 7727);
+      lapok.push(lapK);
+      const lapS = await feluletet(S, 7729);
+      lapok.push(lapS);
+      const m = {
+        kAktiv: (await lapK.hiv('/api/ter')).adat?.aktiv, kSzabad: (await lapK.hiv('/api/eember/sajat-adatok')).adat?.tudatpontok,
+        sAktiv: (await lapS.hiv('/api/ter')).adat?.aktiv
+      };
+      const r = { kert: !!kert && m.kAktiv === kert && m.kSzabad === 9900, sajat: !!sajat && m.sAktiv === sajat };
+      if (!Object.values(r).every(Boolean)) {
+        process.stderr.write('    (álkoinó-próba: ' + JSON.stringify({ r, m, kert, sajat }) + ')\n');
+        return false;
+      }
+      return true;
+    } finally {
+      for (const lap of lapok) lap.folyamat.kill();
+      await varj(500);
+      for (const h of [K, S]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
 // ⭐⭐ D128 (③d — 9.12, KH2 (A)): A KOINO-LISTA ÉS A CSATLAKOZÁS a parancssorból. A telefon a Kertvárosban (a laptoppal közös) és az
 // Olvasókörben (csak ő) tag. A cserében a két saját készülék megmondja egymásnak a koinoit (egy idegennek nem); a laptop a telefon
 // kizárásakor az Olvasókört is felsorolja (a vágás a telefon listájáé), csatlakozik hozzá, és amint az eseményei megjönnek, egy ottani

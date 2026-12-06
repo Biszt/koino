@@ -6425,6 +6425,13 @@ program az alapot jegyzi (nem a számot). A felvétel végén UGYANAZ állítja 
 rossz értékre a felvétel el sem indul. A parancssor párja: `keszulek felvesz hatar=<pont>`. Az ⓘ: a mező a határ bejegyzését kapja, a
 felvétel és a határ bejegyzése kimondja. A próba: `parancssorProba.js` (1 — a parancssori felvétel 1000-rel, a cserék után 1000 megy
 át; a lap végpontjai), 3 rontás; ⚠️ a lap mezőjét böngészővel nem mértem (a lefedettség-próba a horgonyt nézi).
+⭐ **2026-12-07 — a lap a készülék koinojában nyílik, ha a „sajat” nem koino** (a frissítés utáni terepi lelet: a telefon lapja
+még mindig 10 000-et, „még nem volt csere”-t és üres paklit mutatott — mérve a gyökér: a párosított telefon a koinót a kezelő
+becenevével kapja (`koino-teszt3`), „sajat” nincs, a lapon soha nem választott; a fel nem oldott „sajat” becenév egy ÜRES ÁLKOINÓ
+lett, és a lap abban állt, miközben a valódi koino ott volt és cserélt). Most: ha nincs választás (`felulet-koino.json`), és a becenév
+sem egy ismert koinóé, a lap a készülék ismert koinói közül a LEGUTÓBB ÍRTBAN nyílik. A próba: `parancssorProba.js` (1 — egy csak
+„kert” becenevű koino: a lap abban, a 🌟 a valódi; ahol a „sajat” él, ott az marad), 1 rontás (a rontás pontosan a telefon tünetét
+adja: aktív „sajat”, 10 000).
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 
