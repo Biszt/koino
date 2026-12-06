@@ -313,6 +313,16 @@ A műszerek kikapcsolása: a laptopon (a 8. lépés első sora után) `node koin
 `KOINO_AZONOSITO=terep koino terep ki`. A telefonon Ctrl+C, aztán a megszokott koinód újra: `koino`. A Terep a fejlesztési koino
 családjában marad; hogy kell-e még, az elemzés után együtt döntjük el.
 
+## ✅ A lezárás (2026-12-06)
+
+Csaba: *„Lezárjuk most”*. A kivitel: `$HOME	erep-laptop.json` (7 fent-szakasz, 704 számlálás, 129 pótlás-esemény),
+`$HOME	erep-claude.json` (7 / 698 / 128) — a rögzített másolatból, 15:41-kor —, és a telefonról `$HOME	erep-telefon.json` (21 / 628 /
+115, 15:36-kor). ⛔ *A telefonon a Letöltések nézet nem mutatta a Termuxból `cp`-vel másolt fájlt* (a nézet csak a nyilvántartott
+letöltéseket listázza) — a fájlt Csaba így is áthozta. A laptopon a műszerek kikapcsolva (`terep ki` mindkét tagságban), a három
+folyamat leállítva. ⏭️ A telefonon (Csabáé): `KOINO_AZONOSITO=terep koino terep ki`, a terep-ablakban Ctrl+C, aztán a megszokott
+koinó: `koino`. ⚠️ A telefon terep-őrjárata **12-03 22:04 óta nem futott** (a fent-napló és a számlálások ott érnek véget) — az oka
+nyitott. Az elemzés: **a 100. mérés** (`meres/eredmenyek.md`) és a `koinon_atvizsgalas.md` 15. szakasza (benne a KO22).
+
 ## A próba-futás (2026-11-28)
 
 Egy próba-mappában, három álkészülékkel (a laptop, az én tagságom és a telefon; mindegyik külön adat-mappával és porttal, DHT nélkül,

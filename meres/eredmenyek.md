@@ -5372,6 +5372,49 @@ nézet jele, a sorrendet nem dönti el. → a felderítetlen rész (D116).
 
 ---
 
+## 100. ⭐⭐ A TEREP — egy hét a valódi hálón: az elérhetőség, a DHT, a kosarak számlálása és a pótlás (D130 ⑤c, 2026-12-06, a laptopon és a telefonon)
+
+A Terep koino (`FUdyM5…`, `koinonPeldany=1` — két kosár, `1:0` és `1:1`, a látott cél 2) három tagsággal: Csaba laptopja (7373),
+az én tagságom ugyanazon a laptopon (7375) és Csaba telefonja (Termux). A KO21 módosítva: a telefon a hét nagy részében a közös wifin
+volt. 2026-11-29 01:32 – 12-06 15:41 (182 óra), a rögzített másolatból (`dc51a00`, a telefonéval azonos program). Eszköz: `node
+koino.js terep kivisz` mindhárom tagságban, `node meres/terepElemzes.js`, és a nyers fájlok átnézése (a számlálások látott címei, a
+pótlások okai).
+
+**1. Az elérhetőség — futás közben szinte mindig, a kiesés ritka és hosszú.** A laptop 65% (118,7 óra), a telefon 64% (116,0 óra) — de
+amíg futottak, gyakorlatilag végig fent voltak. A laptop kiesése három blokk: 40,5 óra (a Windows Update újraindította a gépet), 16,8
+és 5,9 óra (a Claude app újraindulása vitte el a folyamatokat). A telefoné egy: **12-03 22:04-től a kivitelig (~65,5 óra) a terep
+őrjárata nem futott** (az oka nyitott). A telefon 21 szakasza a hálózatváltásoké (a közös wifi és a mobilnet, a szolgáltató címcseréi) —
+a rések percesek. ⭐ Egy „mindig bekapcsolt” készülék tehát nem órák szerint szórva esik ki (a 96. mintája: az órák 90%-a, óránként
+függetlenül), hanem ritkán és hosszan — egy újraindítás, egy leállt folyamat. A napszak-profil itt a kiesések időpontját mutatja, nem
+napi ritmust.
+
+**2. A DHT késése (KO17) — ezen a terepen nem mérhető.** 2 látás egy másik terep-készülékről (mindkettő valóban fent volt), 2030
+számlálásból. A három tagság a hét nagy részében ugyanazon a külső címen volt, és a számláló a saját címét kihagyja (3a). → A KO17 (A)
+ráhagyása (1,25) marad; a méréséhez a telefon mobilneten kell (a KO21 eredeti (A)-ja).
+
+**3. ⛔ A számlálás két hibája (a fő lelet).**
+- **(a) Az egy címen lévő tartók láthatatlanok.** A `koinonLatottCimek` (`js/csere/cimjegyzek.js`) a látott tartókat **IP-cím szerint**
+  számolja (port nélkül), és a saját címeimet (a külső címet is) kihagyja: ugyanazon a NAT-on a többi tartó — egy háztartás készülékei
+  — nem számít, és két tartó egy idegen címen egynek számít. A terepen a három tagság egymást szinte sosem látta.
+- **(b) A DHT zaja beszámít.** A számlálások 42 / 43 / 4%-ában (laptop / telefon / az én tagságom) volt idegen cím: **325 / 268 / 28
+  KÜLÖNBÖZŐ** idegen cím, egyik sem fordult elő két számlálásnál többször — egy valódi tartó címe visszatérne. A „látott 2” így
+  többnyire a számláló maga + egy zaj-cím (a 2026-11-29-i közvetlen lekérdezés lelete — `koinon_atvizsgalas.md` — most egy héten át).
+- Az eredmény: a látott szám mediánja 1 mindkét kosárban, a cél alatt 74% (`1:1`) és 68% (`1:0`) — pedig amíg futottak, mindig 3
+  tartó volt. A két hiba véletlenül „kiegyenlíti” egymást: a zaj a láthatatlan tartók helyére lép.
+
+**4. A pótlás és a kopogtató út.** 337 próbálkozás: 316 nem indult (nincs jelölt — a témában nem volt más koino-készülék), 21 indult,
+11 a minta párján is jelentkezett, 21 döntés (3 választott), 3 felkérés. A közvetlen kopogásra 17 jelöltből 6 felelt (35%). **A kopogtató
+út terhe egy hét alatt 17 kopogás — elhanyagolható.** ⚠️ A pótlásokat a láthatatlanság indította: a kosarak valójában teljesek voltak.
+
+**5. A 97–99. újra a valódi profillal — ⏸️ most nem.** A 97–99. szimulációi a számlálást pontosnak veszik (a látott szám a valóban fent
+lévő tartóké, legfeljebb a DHT késésével); a terep szerint a mai számlálás ennél sokkal rosszabb (3.). Előbb a számlálást kell javítani;
+utána érdemes a mintákat a blokkos kiesésekkel (1.) újrafuttatni. Nyitva marad a próba-futás lelete is (a bekapcsolódó tag az átmeneti
+tárban — a mélység tagszáma): két-három taggal a mélység nem változik, ez a terep nem mondhat róla semmit.
+
+→ **KO22** (új kérdés — `docs/koinon_atvizsgalas.md`): hogyan számoljon a fenntartó kör, hogy se a zaj, se a közös cím ne vigye félre.
+
+---
+
 ## 99. ⭐⭐ A KOINON MÉLYSÉGÉNEK VÁLTOZÁSA — mi legyen kettéváláskor a kosár másik felével (D130 ④c4, KO18 előtt, 2026-11-27, a laptopon)
 
 Csaba: „Igen, mérd meg” (a ④c3 után; `koinon_atvizsgalas.md` 11., 7. pont). A 97–98. mérés a mélységet állandónak vette. Itt a koino

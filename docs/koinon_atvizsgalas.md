@@ -729,6 +729,32 @@ IPv4 (`dht.js` — a `nodes6` későbbi munka). A ⑤c a terep-fájlokból méri
 KO-kérdés): a látott címet csak akkor számolni, ha tartóként már felelt (a ④d3 közvetlen kopogása kérdez), vagy a kopogtatás „a DHT
 zaja” jegyzéke (a 3 kör óta néma címek 6 órás tiltása — az őrjárat már vezeti) a számlálásból is kihagyja a zaj-címeket.
 
+## 15. A ⑤c — a terep elemzése és a KO22 (2026-12-06, kód előtt)
+
+A terep (⑤b) 2026-11-29 01:32 – 12-06 15:41 futott; Csaba (12-06): *„Lezárjuk most”*. A három tagság (Csaba laptopja, az én tagságom,
+Csaba telefonja) kivitt naplója és az elemzés: **a 100. mérés** (`meres/eredmenyek.md`). Röviden:
+1. **Az elérhetőség:** futás közben szinte 100%; a kiesések ritkák és hosszúak (a laptop: egy Windows-frissítés és két app-újraindulás —
+   40,5 / 16,8 / 5,9 óra; a telefon terep-őrjárata 12-03 22:04 után nem futott). A 96. „mindig” mintája (az órák 90%-a, óránként
+   függetlenül) ehhez képest más alakú.
+2. **A DHT késése (KO17):** nem mérhető — a három tagság egy címen volt, 2030 számlálásból 2 látás. A ráhagyás (1,25) marad.
+3. ⛔ **A számlálás két hibája:** (a) az egy címen (egy NAT mögött) lévő tartók nem számítanak — a `koinonLatottCimek` IP-cím szerint
+   számol, a saját külső címemet kihagyja; (b) a DHT zaja beszámít — a számlálások 42–43%-ában (a laptopon és a telefonon) egy-egy soha
+   vissza nem térő idegen cím. A kosarak látott mediánja így 1 volt (a cél alatt 68–74%), pedig 3 tartó futott.
+4. **A pótlás:** 337 próbálkozásból 316 „nincs jelölt”, 21 indult; a közvetlen kopogásra 17-ből 6 felelt — a kopogtató út terhe egy hét
+   alatt 17 kopogás.
+5. **A 97–99. újrafuttatása** a számlálás javítása utánra marad (a szimulációk pontos számlálást feltételeznek).
+
+**KO22 — hogyan számoljon a fenntartó kör?** (Csabáé)
+- **(A) ⭐ csak a felelő tartó számít:** a DHT látott címei csak jelöltek; a számláló közvetlenül rájuk kopog (a ④d3 közvetlen
+  kérdezésének mintájára — kopogtató nélkül), és a FELELŐ tartókat a készülékük szerint számolja. A zaj-cím nem felel, nem számít; egy
+  NAT mögött a több tartó külön számít; magamat a készülékem szerint hagyom ki, nem a címem szerint. Ára: körönként kosaranként annyi
+  rövid kopogás, ahány címet a DHT ad (a terepen 1–3) — a kopogtató út terhe a terepen elhanyagolható volt.
+- **(B) cím:port szerint + a zaj-jegyzék:** a portot is figyelembe veszem (a saját cím:portomat hagyom ki), és a kopogtatás „néma címek”
+  jegyzéke a számlálásból is kihagy. Kopogás nélkül, olcsóbb — de a NAT a portot átírhatja (egy tartó két portról kétnek látszhat), és a
+  jegyzék csak arról tud, akit már kopogtattunk.
+- **(C) marad:** a közös NAT-os tartók miatt túl-replikál (a biztonságos irány), a zaj miatt viszont alá is: a zaj-cím egy hiányzó tartót
+  „pótol” — kis koinoban ez a valódi veszteséget eltakarhatja.
+
 ## 6. Napló
 
 - **2026-11-19** — az átvizsgálás (kód nélkül); a KO1–KO5 Csabánál.
@@ -996,3 +1022,7 @@ zaja” jegyzéke (a 3 kör óta néma címek 6 órás tiltása — az őrjárat
   szerző a két tagot csak az átmeneti tárban tartotta (KV3), így 1 tagot látott — a 0. mélységen az egész koinont tartotta, és a próba
   ezért ment át. Most 3 tagot lát (1. mélység), így a ③c „⚠️ próba nélkül” pontja — a `koino.js` csak küldő ágának koinon-kulcsa — a
   futások egy részében (amikor a szerző saját darabja nem az egyezményé) már próbán van; a determinisztikus próbája ⏭️ nyitva.
+- **2026-12-06** — ✅ **a terep lezárva** (Csaba: „Lezárjuk most”): a kivitel mindhárom tagságban, a laptopon a műszerek ki és a három
+  folyamat leállítva (a telefonon Csabáé). ⭐ **A ⑤c — a 100. mérés** (15. szakasz): a számlálás két hibája (az egy címen lévő tartók
+  láthatatlanok, a DHT zaja beszámít), a KO17 nem mérhető (a ráhagyás marad), a kopogtató út terhe elhanyagolható; a 97–99.
+  újrafuttatása a javítás utánra. ⏸️ **KO22** (hogyan számoljon a fenntartó kör) Csabánál.
