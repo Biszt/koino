@@ -44,6 +44,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/fejlec/ter-sav/csatlakozas/meghivo` — a kártyáról jövő csatlakozás és a zárt gyermek; `kezikonyv/fejlec/ter-sav/tarsak`
   — az induló címek; `kezikonyv/menu/felderitesek`; `kezikonyv/menu/program`; `kezikonyv/ablak/telepites`; `kezikonyv/menu/uj-nezet`).
   Az új teszt koino (teszt-2) még nem született meg — a program szövegével születik.
+- ⭐ **A telepítő sorok ikonja (Csaba, 2026-12-06: „a linuxos ikon, nem konzisztens a windowsos ikonnal”) — a (b) úton:** a
+  telefon sorát a 📋 helyett a 📱 jelöli (a Windowsét a 💻) — a meghívó sorában és a Készülékeim párosításában; négy bejegyzés:
+  `kezikonyv/menu/meghivoim`, `…/uj-meghivo`, `…/masolas` (a címe „📱 Másolás telefonra”) és `kezikonyv/ablak/keszulekeim/felvetel`.
+  A teszt-2 koino ezek ELŐTT született (12-06), de a bejegyzéseket a közösség nem módosította: a frissített programmal a program
+  szövegére váltanak (MA5 (A)) — (a) javaslat nem kell.
 - **`kezikonyv/menu/meghivoim/uj-meghivo` — „✉️ Új meghívó létrehozása”** — 2026-12-05 (a koino nélküli készülék két hézaga,
   Csaba: „Igen, javítsd”): a „Meghívni csak tag tud.” mondat kiegészült — *„ha ebben a koinoban még nem vagy (ellenőrzött) tag —
   vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható.”* A (b) úton, a

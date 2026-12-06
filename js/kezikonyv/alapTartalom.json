@@ -554,7 +554,7 @@
     {
       "nev": "kezikonyv/menu/meghivoim",
       "cim": "✉️ Meghívóim",
-      "szoveg": "Itt hívhatsz meg valakit a koinoba. Megadod a nevét, és elfogadod a nyilatkozatot; a program két telepítő sort ad a meghívóval: a 📋-t a meghívott a telefonján a Termuxba, a 💻-t a Windowsos gépén a PowerShellbe vagy a parancssorba másolja — mindkettő telepíti a programot, és a koinoba lép. Ha nála már fut a koino, a meghívót a lapon is beillesztheti.\n\nA meghívó egy hónapig él, egyszer használható, és amíg fel nem használták, visszavonhatod (🗑️). Amikor a meghívott készüléke először cserél a tiéddel, a te készüléked magától aláírja a meghívást — utána tag. A listában látod a meghívóid állását."
+      "szoveg": "Itt hívhatsz meg valakit a koinoba. Megadod a nevét, és elfogadod a nyilatkozatot; a program két telepítő sort ad a meghívóval: a 📱-t a meghívott a telefonján a Termuxba, a 💻-t a Windowsos gépén a PowerShellbe vagy a parancssorba másolja — mindkettő telepíti a programot, és a koinoba lép. Ha nála már fut a koino, a meghívót a lapon is beillesztheti.\n\nA meghívó egy hónapig él, egyszer használható, és amíg fel nem használták, visszavonhatod (🗑️). Amikor a meghívott készüléke először cserél a tiéddel, a te készüléked magától aláírja a meghívást — utána tag. A listában látod a meghívóid állását."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/nev",
@@ -569,7 +569,7 @@
     {
       "nev": "kezikonyv/menu/meghivoim/uj-meghivo",
       "cim": "✉️ Új meghívó létrehozása",
-      "szoveg": "A név és a nyilatkozat után nyomható meg. Új meghívót készít: egy hónapig érvényes, egyszer használható, és a listában a 📋 vagy a 💻 sorral küldheted el. Meghívni csak tag tud: ha ebben a koinoban még nem vagy (ellenőrzött) tag — vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható. A nevet és a nyilatkozatot minden meghívónál újra meg kell adni."
+      "szoveg": "A név és a nyilatkozat után nyomható meg. Új meghívót készít: egy hónapig érvényes, egyszer használható, és a listában a 📱 vagy a 💻 sorral küldheted el. Meghívni csak tag tud: ha ebben a koinoban még nem vagy (ellenőrzött) tag — vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható. A nevet és a nyilatkozatot minden meghívónál újra meg kell adni."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/allas",
@@ -578,7 +578,7 @@
     },
     {
       "nev": "kezikonyv/menu/meghivoim/masolas",
-      "cim": "📋 Másolás telefonra",
+      "cim": "📱 Másolás telefonra",
       "szoveg": "A meghívottnak küldendő EGY sort másolja a vágólapra: a telepítő sort, benne a meghívóval. A meghívott a telefonján a Termuxba illeszti — a sor telepíti a programot, és belép a koinoba. Ha nála már fut a koino, a sort a lapon is beillesztheti (🔗 Csatlakozás)."
     },
     {
@@ -894,7 +894,7 @@
     {
       "nev": "kezikonyv/ablak/keszulekeim/felvetel",
       "cim": "Új készülék felvétele",
-      "szoveg": "Itt kapcsolsz egy új készüléket (például a telefonodat) az azonosságodhoz. A kezelő készülékeden indítod: a lap egyetlen sort ad (és a QR-kódját) — ezt kell az új készüléken bemásolni a Termuxba (Windowson a 💻 sort a parancssorba). A sor telepíti vagy frissíti a programot, és a hálózaton megkeresi a kezelőt.\n\nAmikor az új készülék felkerült, mindkét gép kiír egy ELLENŐRZŐ KÓDOT (pl. VF4-KB9). Nézd meg, hogy a kettő egyezik-e: ha igen, biztosan a te készüléked került fel, nem egy idegené.\n\nA felvett készüléken nincs rajta az azonosságod kulcsa (az a kezelőn marad) — így ha a telefonodat ellopják, a tolvaj nem vehet fel újabb készüléket a nevedben. A felvett készülék a következő cserék után megkapja a koinoidat és a tudatpontjai részét (lásd: a határ).\n\nA felvétel csak ideig vár; a Mégse gombbal leállíthatod, és újat kezdhetsz."
+      "szoveg": "Itt kapcsolsz egy új készüléket (például a telefonodat) az azonosságodhoz. A kezelő készülékeden indítod: a lap egyetlen sort ad (és a QR-kódját) — ezt kell az új készüléken bemásolni: telefonon a 📱 sort a Termuxba, Windowson a 💻 sort a parancssorba. A sor telepíti vagy frissíti a programot, és a hálózaton megkeresi a kezelőt.\n\nAmikor az új készülék felkerült, mindkét gép kiír egy ELLENŐRZŐ KÓDOT (pl. VF4-KB9). Nézd meg, hogy a kettő egyezik-e: ha igen, biztosan a te készüléked került fel, nem egy idegené.\n\nA felvett készüléken nincs rajta az azonosságod kulcsa (az a kezelőn marad) — így ha a telefonodat ellopják, a tolvaj nem vehet fel újabb készüléket a nevedben. A felvett készülék a következő cserék után megkapja a koinoidat és a tudatpontjai részét (lásd: a határ).\n\nA felvétel csak ideig vár; a Mégse gombbal leállíthatod, és újat kezdhetsz."
     },
     {
       "nev": "kezikonyv/ablak/keszulekeim/papir",

@@ -1275,13 +1275,14 @@ Nincs szerver és nincs adatbázis-kiszolgáló: **minden művelet egy aláírt 
   alap-tartalomban (a `magyarazatProba.js` megköveteli, hogy minden kirakott név ott legyen).
   📋 **A még át nem vezetett szövegek:** [`docs/kezikonyv_varolista.md`](docs/kezikonyv_varolista.md) — bejegyzésenként a mostani
   és az új szöveg, és hogy melyik úton hol tart (2026-12-03: a D132 kilenc bejegyzése a (b) úton a programban — egy ÚJ teszt koino indul a legfrissebb
-  programmal, a nagy ⓘ-bővítés után — ✅ a bővítés 2026-12-05-én kész; 🚧 **az új teszt koino 2026-12-05 este indult**: a program
-  rögzített másolatából (`C:\Users\Csabika\koino-teszt` — `git clone`, `core.autocrlf=false`, az `1f9de8d` állapot; a mag
-  `JXvNUFMX3G3H…`, ugyanaz, mint a `C:\koino`-é a koino nélküli készülék javítása után is). Csaba felülete (az őrjáratát a felület
-  indítja, a 7411-től): `$env:KOINO_ADAT = "$HOME\koino-adat-teszt"; $env:KOINO_ORJARAT_PORT = '7411'; cd $HOME\koino-teszt; node
-  koino.js felulet 7420`; Claude: `KOINO_ADAT=$HOME\koino-adat-claude-teszt`, `orjarat 1 7413`. ⚠️ Az indítás egy **saját**
+  programmal, a nagy ⓘ-bővítés után — ✅ a bővítés 2026-12-05-én kész; az első új teszt koino (`aspCM6ET…`, 12-05 este) a D133
+  mag-változása miatt leállt (Csaba, 12-06: *„nem kell egyik sem”*); 🚧 **a teszt-2 koino 2026-12-06-án indult** (`gdpT5vx6…`): a
+  program rögzített másolatából (`C:\Users\Csabika\koino-teszt-2` — `git clone` a `C:\koino`-ból, `core.autocrlf=false`, frissítése
+  `git pull --ff-only`; a mag `fWFy4QcPODS-…`). Csaba felülete (az őrjáratát a felület indítja, a 7441-től): `$env:KOINO_ADAT =
+  "$HOME\koino-adat-teszt-2"; $env:KOINO_ORJARAT_PORT = '7441'; cd $HOME\koino-teszt-2; node koino.js felulet 7440`; Claude:
+  `KOINO_ADAT=$HOME\koino-adat-claude-teszt-2`, `orjarat 1 7443` (tag 2026-12-06 délután). ⚠️ Az indítás egy **saját**
   PowerShell-ablakból (vagy a WMI-n át) — a Claude app gyerekeként indított ablakot az app újraindulása bezárja
-  ([`terep_koinon.md`](docs/terep_koinon.md), a harmadik szünet); a két régi teszt koinot a terep hete után töröljük).
+  ([`terep_koinon.md`](docs/terep_koinon.md), a harmadik szünet); a régi teszt koinok adatát a terep hete után töröljük).
 
 ## Zárójeles jegyzetek konvenciója
 

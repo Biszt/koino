@@ -1128,6 +1128,11 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
       const S = '.meghivo-modal__elem:first-child ';
       await nezd([[S + '.meghivo-modal__statusz', M + 'allas'], [S + '.meghivo-modal__masol:first-child', M + 'masolas', true],
         [S + '.meghivo-modal__masol:not(:first-child)', M + 'windows', true], [S + '.meghivo-modal__visszavon', M + 'visszavonas', true]]);
+      // ⭐ (Csaba, 2026-12-06: „a linuxos ikon, nem konzisztens a windowsos ikonnal”): a két másoló gomb ikonja a KÉSZÜLÉKET mondja —
+      // 📱 a telefon (Termux), 💻 a Windowsos gép (az ⓘ nélkül olvasva). Rontás: a telefoné újra 📋 → bukik.
+      const ikonok = await lap.ertekel("[...document.querySelectorAll('" + S + ".meghivo-modal__masol')].map((g) => [...g.childNodes]"
+        + ".filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim())");
+      if (JSON.stringify(ikonok) !== JSON.stringify(['📱', '💻'])) hibak.push('a meghívó másoló gombjainak ikonja: ' + JSON.stringify(ikonok));
       for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (B: ' + JSON.stringify({ hibak }) + ')\n');

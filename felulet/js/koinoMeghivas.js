@@ -3,10 +3,10 @@
 // Felelősség: ⭐⭐ D121, D122 — A MEGHÍVÁS A LAPON (koinos többlet a prototípus „Meghívóim” ablaka KÖRÉ): „egy bemásolás, és a
 // következő csere után bent vagy”.
 //   · „✉️ Meghívóim” — a prototípus `MeghivoModal`-ja BÁJTRA VÁLTOZATLANUL (a meghívott teljes neve + a nyilatkozat → „Új meghívó
-//     létrehozása”; a saját meghívók listája: a 📋 a meghívottnak küldendő EGY sort másolja — a telepítő sort a meghívóval, a
+//     létrehozása”; a saját meghívók listája: a 📱 a meghívottnak küldendő EGY sort másolja — a telepítő sort a meghívóval, a
 //     Termuxba —, a 💻 ugyanezt Windowsra (a PowerShellbe vagy a parancssorba — elágazás 232), a 🗑️ visszavon). A program a prototípus útvonalain felel (`/api/meghivo/sajat`, `/api/meghivo`, `/api/meghivo/:id/visszavonas`,
 //     `/api/meghivo/kotelezo`). A koinos többlet: a nyilatkozat szövege („Kijelentem…” — a koinoban a „tanúsítás” a 2. lépcső
-//     neve), egy magyarázó sor, a lejárt meghívó felirata, és a 📋 az egész sort másolja (a listában a rövid kód látszik, mint a
+//     neve), a lejárt meghívó felirata, és a 📱 az egész sort másolja (a listában a rövid kód látszik, mint a
 //     prototípusban — a program `kod`-ja a meghívó azonosítójából, a `szoveg` az egész sor). ⭐ (2026-12-05) Ha a meghívás most
 //     nem lehetséges — a készülék még egy koinot sem ismer, vagy ebben a koinoban nem vagyok (ellenőrzött) tag —, az ablak ezt
 //     ELŐRE kimondja (az űrlap tetején), és az űrlapot letiltja (eddig csak a gomb megnyomása után, koino nélkül is „ebben a koinoban”).
@@ -100,7 +100,9 @@ async function meghivasAkadalya() {
     ? ' A meghívód gépe a következő cserénél magától meghív (ehhez az ő gépén is futnia kell a koinonak).' : '');
 }
 
-// a 📋 a meghívottnak küldendő EGÉSZ sort másolja (a listában a rövid kód látszik, mint a prototípusban), mellette a 💻 a windowsosat
+// a 📱 a meghívottnak küldendő EGÉSZ sort másolja (a listában a rövid kód látszik, mint a prototípusban), mellette a 💻 a windowsosat
+// ⭐ (Csaba, 2026-12-06: „a linuxos ikon, nem konzisztens a windowsos ikonnal”): a két ikon a KÉSZÜLÉKET mondja — 📱 a telefon
+// (Termux), 💻 a Windowsos gép (a prototípus másoló 📋-ja helyett; operációsrendszer-ikon a karakterkészletben nincs)
 // (a prototípus másolója a gomb szövegét visszaállítja, így egy második gomb ugyanazzal az osztállyal is jól jár), és a lejárt
 // meghívó felirata (a prototípusban nincs lejárat)
 koruleIr('_elemHtml', function (h, meghivo) {
@@ -109,7 +111,7 @@ koruleIr('_elemHtml', function (h, meghivo) {
   if (meghivo?.szoveg) {
     ki = ki.replace('class="meghivo-modal__masol" data-kod="' + meghivo.kod + '" title="Kód másolása">📋</button>',
       'class="meghivo-modal__masol" data-kod="' + html(meghivo.szoveg) + '" title="A meghívó másolása telefonra — a Termuxba (egy sor: '
-      + 'küldd el a meghívottnak)">📋</button>'
+      + 'küldd el a meghívottnak)">📱</button>'
       + (meghivo.windowsSzoveg ? '<button type="button" class="meghivo-modal__masol" data-kod="' + html(meghivo.windowsSzoveg)
         + '" title="A meghívó másolása Windowsra — a PowerShellbe vagy a parancssorba (egy sor: küldd el a meghívottnak)">💻</button>'
         : ''));

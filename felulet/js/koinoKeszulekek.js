@@ -67,7 +67,7 @@ function felvetelHtml(f, kezelo) {
     + ' hordozza (a telefon kamerája szöveggé olvassa). A két gép ugyanazon a hálózaton legyen.</p>'
     + '<div class="koino-keszulekek__qr">' + (f.qr ?? '') + '</div>'
     + '<textarea class="koino-keszulekek__sor" readonly rows="4">' + html(f.telepitoSor) + '</textarea>'
-    + '<div class="koino-keszulekek__gombok"><button type="button" class="koino-keszulekek__gomb" data-masol="termux">📋 A Termuxba</button>'
+    + '<div class="koino-keszulekek__gombok"><button type="button" class="koino-keszulekek__gomb" data-masol="termux">📱 A Termuxba</button>'
     + '<button type="button" class="koino-keszulekek__gomb" data-masol="windows">💻 Windowsra</button>'
     + '<button type="button" class="koino-keszulekek__gomb" data-megse>Mégse</button></div>'
     + '<p class="koino-keszulekek__megjegyzes">Várok… (a kód ' + new Date(f.lejar).toLocaleTimeString() + '-ig érvényes)</p></div>';

@@ -215,7 +215,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="torol"]', nev: 'kezikonyv/menu/felderitesek/torles', mod: 'vegere' },
   // ----- ⭐⭐ B — a fiókod ablakai. ⚠️ Egy LETILTOTT gombban ülő ⓘ-re a böngésző a kattintást elnyeli (mérve, 2026-12-04, valódi
   // egérkattintással) — ahol a gomb tartósan le lehet tiltva (amíg egy mező üres), az ⓘ a gomb UTÁN áll (`utana`); és ott is, ahol a
-  // gomb a saját szövegét átírja (a 📋 másolás után „✅”, majd a régi szöveg — az ⓘ-vel együtt, puszta szövegként). B1 — az
+  // gomb a saját szövegét átírja (a 📱 és a 💻 másolás után „✅”, majd a régi szöveg — az ⓘ-vel együtt, puszta szövegként). B1 — az
   // értesítések (a lista első során) és az értesítési beállítások -----
   { hely: '.ertesitesek-modal__sor:first-child .ertesitesek-modal__cim', nev: 'kezikonyv/menu/ertesitesek/ertesites', mod: 'vegere' },
   { hely: '.ertesitesek-modal__sor:first-child .ertesitesek-modal__torol', nev: 'kezikonyv/menu/ertesitesek/torles', mod: 'utana' },
