@@ -50,8 +50,12 @@ function keszulekHtml(d, kezelo) {
     + hatar + kizar + '</li>';
 }
 
-/** A felvétel (a párosítás) része. */
-function felvetelHtml(f, kezelo) {
+/**
+ * A felvétel (a párosítás) része. ⭐ (Csaba, 2026-12-06 — „Kérdezze meg”): a gomb előtt a HATÁR mezője — mennyit adjon neki ez a
+ * készülék magától; előre kitöltve az alappal (a keret 20%-a — `alapHatar`, a programtól). Ha az alap marad, a program az alapot
+ * jegyzi (nem a számot), ahogy a készülék sorában az üres mező.
+ */
+function felvetelHtml(f, kezelo, alapHatar) {
   if (!kezelo) {
     // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): hogy a felvételt és a kizárást a kezelőn végzed, az ablak ⓘ-je mondja
     return '<p class="koino-keszulekek__megjegyzes">Ez egy <strong>felvett</strong> készülék: az azonosságod kulcsa nincs rajta.</p>';
@@ -59,9 +63,13 @@ function felvetelHtml(f, kezelo) {
   if (!f || f.allapot === 'nincs' || f.allapot === 'lejart' || f.allapot === 'megszakitva' || f.allapot === 'kesz') {
     const elozo = f?.allapot === 'kesz' && f.felvett
       ? '<p class="koino-keszulekek__siker">Felvetted: „' + html(f.felvett.nev) + '” — az ellenőrző kód: <strong class="koino-keszulekek__kod">'
-        + html(f.felvett.ellenorzo) + '</strong>. Az új készüléken ugyanezt kell látnod; ha nem egyezik, zárd ki.</p>'
+        + html(f.felvett.ellenorzo) + '</strong>.' + (Number.isSafeInteger(f.hatar) ? ' A határa: ' + f.hatar + ' pont.' : '')
+        + ' Az új készüléken ugyanezt kell látnod; ha nem egyezik, zárd ki.</p>'
       : f?.allapot === 'lejart' ? '<p class="koino-keszulekek__megjegyzes">Az előző párosítás lejárt — új készülék nem jelentkezett.</p>' : '';
-    return elozo + '<button type="button" class="koino-keszulekek__gomb koino-keszulekek__gomb--fo" data-felvetel>➕ Új készülék felvétele</button>';
+    const alap = Number.isSafeInteger(alapHatar) ? String(alapHatar) : '';
+    return elozo + '<label class="koino-keszulekek__uj-hatar">Mennyit adjak neki magától: <input type="number" min="0" step="100"'
+      + ' data-uj-hatar data-alap="' + alap + '" value="' + alap + '" placeholder="alap: a keret 20%-a"> tudatpont</label>'
+      + '<button type="button" class="koino-keszulekek__gomb koino-keszulekek__gomb--fo" data-felvetel>➕ Új készülék felvétele</button>';
   }
   return '<div class="koino-keszulekek__parositas"><p>Az új készüléken (a telefonon) <strong>egy sort</strong> másolj a Termuxba — a QR ugyanezt'
     + ' hordozza (a telefon kamerája szöveggé olvassa). A két gép ugyanazon a hálózaton legyen.</p>'
@@ -108,7 +116,7 @@ export async function keszulekeimMegnyitasa() {
       + (adat.kezelo ? 'ez a <strong>kezelő</strong> készüléked.' : 'ez egy felvett készülék.') + '</p>'
       + (uzenet ? '<p class="koino-keszulekek__uzenet">' + html(uzenet) + '</p>' : '')
       + '<ul class="koino-keszulekek__lista">' + adat.keszulekek.map((d) => keszulekHtml(d, adat.kezelo)).join('') + '</ul>'
-      + '<h4>Új készülék</h4>' + felvetelHtml(adat.felvetel, adat.kezelo) + papirHtml(adat.papir);
+      + '<h4>Új készülék</h4>' + felvetelHtml(adat.felvetel, adat.kezelo, adat.alapHatar) + papirHtml(adat.papir);
   };
 
   const betolt = async () => {
@@ -136,7 +144,11 @@ export async function keszulekeimMegnyitasa() {
     try {
       if (cel.hasAttribute('data-felvetel')) {
         uzenet = '';
-        adat.felvetel = await apiPost('keszulek/felvetel', {});
+        // ⭐ (2026-12-06): a határ a felvételkor — az alap (vagy üres) → null: a program az alapot jegyzi
+        const mezo = tartalom.querySelector('input[data-uj-hatar]');
+        const ertek = mezo?.value?.trim() ?? '';
+        const hatar = ertek === '' || ertek === mezo?.dataset.alap ? null : Number(ertek);
+        adat.felvetel = await apiPost('keszulek/felvetel', { hatar });
         rajzol();
         figyel();
       } else if (cel.hasAttribute('data-megse')) {

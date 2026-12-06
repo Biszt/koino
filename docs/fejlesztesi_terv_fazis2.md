@@ -6418,6 +6418,13 @@ alap, ha ez a készülék írta az azonosság horgonyát, + az átvett) − a ki
 régi szám az e-ember egészéé volt (mérve: mindkét gépen 9900, a telefon valójában 2000-et oszthat ki). A kézikönyv már a helyeset
 mondta („EZEN A KÉSZÜLÉKEN”); a „Szabad tudatpontod” bejegyzés is kimondja. ⭐ A mag nem változott (a `pakli.js` és a `muveletek.js`
 nincs benne — a kód a `koino.js` végpontjaiban). A próba: `parancssorProba.js` (1 — két készülék, két valódi lap), 2 rontás.
+⭐ **2026-12-06 — a határ a felvételkor** (Csaba: *„a készülékre szánt tudatpont mennyiséget sem kellett megadnom létrehozáskor”* →
+*„Kérdezze meg”*): a „📱 Készülékeim” „➕ Új készülék felvétele” gombja előtt egy mező — „Mennyit adjak neki magától” —, előre
+kitöltve az alappal (a belépett koino keretének 20%-a: `atfolyasHatarAlap`, az ablak adataiban `alapHatar`); ha az alap marad, a
+program az alapot jegyzi (nem a számot). A felvétel végén UGYANAZ állítja be, mint utólag a készülék sora (`szemelyesHatarBeallitasa`);
+rossz értékre a felvétel el sem indul. A parancssor párja: `keszulek felvesz hatar=<pont>`. Az ⓘ: a mező a határ bejegyzését kapja, a
+felvétel és a határ bejegyzése kimondja. A próba: `parancssorProba.js` (1 — a parancssori felvétel 1000-rel, a cserék után 1000 megy
+át; a lap végpontjai), 3 rontás; ⚠️ a lap mezőjét böngészővel nem mértem (a lefedettség-próba a horgonyt nézi).
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 

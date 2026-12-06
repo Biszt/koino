@@ -4780,6 +4780,64 @@ proba('⭐⭐ D128 (④c): a személyes határ — a laptop a telefonnak 1000-et
     }
   });
 
+// ⭐ A HATÁR A FELVÉTELKOR (Csaba, 2026-12-06: „a készülékre szánt tudatpont mennyiséget sem kellett megadnom létrehozáskor” —
+// „Kérdezze meg”). A parancssorból: `keszulek felvesz hatar=1000` → a telefon felkerül, a laptop a cserén 1000-et ad (nem az alap
+// 2000-et); rossz határral a felvétel el sem indul. A lapon: az ablak az alapot adja a mezőbe (2000), a rossz értéket elutasítja, a
+// jóval a párosítás a határral vár. Rontás: a határt a felvétel nem állítja be → 2000 megy át → bukik (atadas); a rosszat elfogadja →
+// bukik (rossz, lapRossz); az alap hiányzik → bukik (lapAlap).
+proba('⭐ a HATÁR a FELVÉTELKOR (Csaba, 2026-12-06): `keszulek felvesz hatar=1000` — a csere után 1000 megy át; rosszal nem indul; a lap mezője az alappal, a rossz értéket elutasítja',
+  async () => {
+    const L = await ujKeszulek();
+    const T = await ujKeszulek();
+    const TEL_ALAP = { KOINO_KESZULEK_NEV: 'telefon', KOINO_KISZOLGALAS: 'alap' };
+    let felvesz = null;
+    let lap = null;
+    try {
+      await fut(L, 'koino', 'Felvételi-határ-próba');
+      const A = await koinoNeve(L);
+      const rossz = await fut(L, 'keszulek', 'felvesz', 'hatar=-5');
+      felvesz = spawn(process.execPath, [KOINO_JS, 'keszulek', 'felvesz', 'hatar=1000'],
+        { env: { ...process.env, KOINO_ADAT: L, KOINO_NAPLO: '', KOINO_PAROSITAS_VARAKOZAS: '60000' }, stdio: ['ignore', 'pipe', 'pipe'] });
+      let lKi = '';
+      felvesz.stdout.on('data', (d) => { lKi += d; });
+      felvesz.stderr.on('data', (d) => { lKi += d; });
+      const vege = new Promise((t) => felvesz.on('exit', t));
+      for (let i = 0; i < 80 && !/keszulek csatlakoz koino-parosit/.test(lKi); i++) await varj(250);
+      const kod = lKi.match(/keszulek csatlakoz (koino-parosit\.1\.[A-Za-z0-9_-]+)/)?.[1] ?? '';
+      await fut(T, 'keszulek', 'csatlakoz', kod, 'nev=telefon');
+      await vege;
+      await csereKor(L, T, 7721, TEL_ALAP);
+      await csereKor(L, T, 7723, TEL_ALAP);
+      const atadasok = (await readFile(join(L, A, 'esemenyek.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l))
+        .filter((e) => e.tipus === 'KeretAtadas');
+      // a lap: egy másik laptop (a párosítás folyamatonként egy — itt a felület folyamatáé)
+      lap = await feluletet(L, 7725);
+      const lista = (await lap.hiv('/api/keszulekek')).adat;
+      const lapRossz = await lap.hiv('/api/keszulek/felvetel', { method: 'POST', body: JSON.stringify({ hatar: 'sok' }) });
+      const lapJo = await lap.hiv('/api/keszulek/felvetel', { method: 'POST', body: JSON.stringify({ hatar: 1500 }) });
+      await lap.hiv('/api/keszulek/felvetel/megse', { method: 'POST', body: '{}' });
+      const r = {
+        rossz: /nemnegatív egész/.test(rossz) && !/ÚJ KÉSZÜLÉK FELVÉTELE/.test(rossz),
+        felvett: /Felvettem: „telefon”/.test(lKi) && /A határa: 1000 pont/.test(lKi),
+        atadas: atadasok.length === 1 && atadasok[0].adat.pont === 1000,
+        lapAlap: lista?.alapHatar === 2000,
+        lapRossz: lapRossz.allapot === 400 && /nemnegatív egész/.test(lapRossz.adat?.hiba ?? ''),
+        lapJo: lapJo.allapot === 200 && lapJo.adat?.allapot === 'var' && lapJo.adat?.hatar === 1500
+      };
+      if (!Object.values(r).every(Boolean)) {
+        process.stderr.write('    (felvételi-határ-próba: ' + JSON.stringify({ r, rossz: rossz.slice(-200), lKi: lKi.slice(-300),
+          atadasok: atadasok.map((e) => e.adat?.pont), alap: lista?.alapHatar, lapRossz, lapJo: { ...lapJo, adat: { ...lapJo.adat, qr: undefined } } }) + ')\n');
+        return false;
+      }
+      return true;
+    } finally {
+      felvesz?.kill();
+      lap?.folyamat.kill();
+      await varj(500);
+      for (const h of [L, T]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
 // ⭐⭐ D128 (④b): A „📱 KÉSZÜLÉKEIM” A LAPON. A laptop lapja: a lista (a kezelő); az „Új készülék felvétele” párosítást indít (a lap a
 // telepítő sort és a QR-t kapja — benne a párosító kód); a telefon a kóddal felkerül, és a lap a felvett készüléket és az ellenőrző kódot
 // mondja (ugyanaz, mint a telefoné); a határ a lapról állítható; a kizárás a lapról megy. A menüpont és az ablak a lapon van.

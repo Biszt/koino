@@ -96,6 +96,17 @@
   width: 8rem;
 }
 
+/* ⭐ (2026-12-06): a határ a felvételkor — a „➕ Új készülék felvétele” gomb előtt */
+.koino-keszulekek__uj-hatar {
+  display: block;
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.9em;
+}
+
+.koino-keszulekek__uj-hatar input {
+  width: 8rem;
+}
+
 .koino-keszulekek__gomb {
   padding: 0.35rem 0.8rem;
   border: 1px solid currentColor;

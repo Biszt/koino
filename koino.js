@@ -302,7 +302,9 @@ import {
   // ⭐⭐ D119 (①a): a koino-verzió — a gyermek születése a szülőben, a kóddal; és a szabad pontjaim (az előzetes vizsgálathoz).
   koinoVerzioLetrehozasa, szabadTudatpontjaim,
   // ⭐⭐ D126 (PR4): a nézet-kártya (a kód a szövegében, egy csatolt HTML-fájl)
-  nezetLetrehozasa
+  nezetLetrehozasa,
+  // ⭐ (Csaba, 2026-12-06): a határ a felvételkor — az alapértéke a lap mezőjébe
+  atfolyasHatarAlap
 } from './js/muveletek.js';
 // ⭐⭐ D126 (PR4): a közösség feltöltött nézetei — a kártya szabályai, a bekapcsolás (a lenyomathoz kötve, koinonként), és a
 // nézet-felület (a keret tartalma, a kérdés-készlet, a válaszok alakja)
@@ -1164,16 +1166,30 @@ function folyoParositasAllapota() {
   const p = folyoParositas;
   if (!p) return { allapot: 'nincs' };
   return { allapot: p.allapot, szoveg: p.szoveg, telepitoSor: p.telepitoSor, windowsSor: p.windowsSor, qr: p.qr, lejar: p.lejar,
-    felvett: p.felvett };
+    felvett: p.felvett, hatar: p.hatar ?? null };
 }
 
-/** A lap „Új készülék felvétele” gombja: ha egy párosítás már vár, azt adja; különben újat indít. */
-async function parositasLaprol() {
+/**
+ * ⭐ A HATÁR A FELVÉTELKOR (Csaba, 2026-12-06: „a készülékre szánt tudatpont mennyiséget sem kellett megadnom létrehozáskor” —
+ * „Kérdezze meg”): a felvétel egy határral indulhat (null: az alap, a keret 20%-a); ha a készülék felkerült, UGYANAZ állítja be,
+ * mint utólag a készülék sorában (`szemelyesHatarBeallitasa`). Rossz értékre a felvétel el sem indul.
+ */
+function felveteliHatar(hatar) {
+  if (hatar === null || hatar === undefined || hatar === '') return null;
+  const pont = Number(hatar);
+  if (!Number.isSafeInteger(pont) || pont < 0) throw new Error('A határ egy nemnegatív egész (pont) — vagy üresen az alap (a keret 20%-a).');
+  return pont;
+}
+
+/** A lap „Új készülék felvétele” gombja: ha egy párosítás már vár, azt adja; különben újat indít (a határral — fent). */
+async function parositasLaprol({ hatar = null } = {}) {
   if (folyoParositas?.allapot === 'var') return folyoParositasAllapota();
+  const pont = felveteliHatar(hatar);
   const p = await parositasInditasa();
-  const sajat = { ...p, allapot: 'var', felvett: null, qr: qrSvg(p.telepitoSor) };
+  const sajat = { ...p, allapot: 'var', felvett: null, qr: qrSvg(p.telepitoSor), hatar: pont };
   folyoParositas = sajat;
-  p.kesz.then((felvett) => {
+  p.kesz.then(async (felvett) => {
+    if (felvett && pont !== null) await szemelyesHatarBeallitasa(felvett.keszulek, pont).catch(() => { sajat.hatar = null; });
     if (folyoParositas !== sajat) return;
     sajat.allapot = felvett ? 'kesz' : (sajat.megszakitva ? 'megszakitva' : 'lejart');
     sajat.felvett = felvett;
@@ -9873,9 +9889,12 @@ try {
         break;
       }
       if (ervek[0] !== 'felvesz') {
-        throw new Error('node koino.js keszulek felvesz   (az új készüléken utána: node koino.js keszulek csatlakoz <a párosító kód>)'
+        throw new Error('node koino.js keszulek felvesz [hatar=<pont>]   (az új készüléken utána: node koino.js keszulek csatlakoz <a párosító kód>)'
           + '   ·   node koino.js keszulek hatar <készülék> <pont | alap>');
       }
+      // ⭐ (Csaba, 2026-12-06 — „Kérdezze meg”): a határ a felvételkor is megadható (`hatar=<pont>`; nélküle az alap, a keret 20%-a) —
+      // ugyanaz, mint a lap mezője (`felveteliHatar`)
+      const felveteliPont = felveteliHatar(ervek.find((x) => typeof x === 'string' && x.startsWith('hatar='))?.slice(6) ?? null);
       const ido = Number(process.env.KOINO_PAROSITAS_VARAKOZAS) > 0 ? Number(process.env.KOINO_PAROSITAS_VARAKOZAS) : PAROSITAS_ELETTARTAM;
       const p = await parositasInditasa({ varakozas: ido });
       kiir(SZIN.vastag + 'ÚJ KÉSZÜLÉK FELVÉTELE (D128)' + SZIN.vege + ' — a telefonon EGY sor a Termuxba (a QR ezt hordozza — a kamera'
@@ -9896,6 +9915,10 @@ try {
         break;
       }
       kiir(SZIN.jo + 'Felvettem: „' + felvett.nev + '” (' + rovidAzonosito(felvett.keszulek) + ')' + SZIN.vege);
+      if (felveteliPont !== null) {
+        await szemelyesHatarBeallitasa(felvett.keszulek, felveteliPont);
+        kiir('  A határa: ' + felveteliPont + ' pont — ennyit adok neki magától (utólag: node koino.js keszulek hatar …).');
+      }
       kiir('  Az ellenőrző kód: ' + SZIN.vastag + felvett.ellenorzo + SZIN.vege + '  — az új készüléken ugyanezt kell látnod.'
         + ' Ha nem egyezik: node koino.js kizar ' + felvett.keszulek.slice(0, 8));
       break;
@@ -14487,7 +14510,7 @@ try {
                 }
                 return { adat: folyoParositasAllapota() };
               }
-              return { adat: await parositasLaprol() };
+              return { adat: await parositasLaprol({ hatar: test?.hatar ?? null }) };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }
@@ -15111,7 +15134,11 @@ try {
 
         // ⭐⭐ D119 (⑥): A TÁRSAK — az induló címek (készülék-szintű), a sikerük helyi megfigyelésével (sosem terjed).
         // ⭐⭐ D128 (④b): a „📱 Készülékeim” adatai, és a lapról indított párosítás állása
-        if (utvonal === '/api/keszulekek') return { adat: await keszulekekLapja() };
+        // ⭐ (2026-12-06): a felvétel határ-mezőjének alapértéke — a belépett koino keretének 20%-a (`atfolyasHatarAlap`)
+        if (utvonal === '/api/keszulekek') {
+          const keret = (await koinomSzabalyai(kornyezet).catch(() => null))?.tudatpontKeret;
+          return { adat: { ...await keszulekekLapja(), alapHatar: Number.isSafeInteger(keret) ? atfolyasHatarAlap(keret) : null } };
+        }
         if (utvonal === '/api/keszulek/felvetel') return { adat: folyoParositasAllapota() };
 
         if (utvonal === '/api/tarsak') {

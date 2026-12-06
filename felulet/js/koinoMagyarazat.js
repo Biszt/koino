@@ -349,6 +349,8 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-keszulekek__leiras', nev: 'kezikonyv/ablak/keszulekeim', mod: 'vegere' },
   { hely: '.koino-keszulekek__keszulek .koino-keszulekek__fej', nev: 'kezikonyv/ablak/keszulekeim/keszulek', mod: 'vegere' },
   { hely: '.koino-keszulekek__hatar label', nev: 'kezikonyv/ablak/keszulekeim/hatar', mod: 'vegere' },
+  // ⭐ (2026-12-06): a határ a felvételkor — ugyanaz a bejegyzés, mint a készülék sorában
+  { hely: 'label.koino-keszulekek__uj-hatar', nev: 'kezikonyv/ablak/keszulekeim/hatar', mod: 'vegere' },
   { hely: '.koino-keszulekek button[data-kizar]', nev: 'kezikonyv/ablak/keszulekeim/kizaras', mod: 'utana' },
   { hely: '.koino-keszulekek h4', felirat: 'Új készülék', nev: 'kezikonyv/ablak/keszulekeim/felvetel', mod: 'vegere' },
   { hely: '.koino-keszulekek h4', felirat: 'A papír', nev: 'kezikonyv/ablak/keszulekeim/papir', mod: 'vegere' }
