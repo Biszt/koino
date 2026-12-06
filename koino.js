@@ -15488,7 +15488,11 @@ try {
           const talalat = await hianyzoFelmenok(olvasoTar, KOINO, decodeURIComponent(azonosito),
             { ...lapHorgonya, szerzo, nezet: pakliNezet });
           if (!talalat) return { allapot: 404, adat: { hiba: 'nincs ilyen entitás' } };
-          return { adat: talalat };
+          // ⭐ (Csaba, 2026-12-06 — „A készülék sajátját”): az „Elérhető egyenleged” is EZEN A KÉSZÜLÉKEN — mint az alsó sáv 🌟-ja
+          // (lent, `/api/eember/sajat-adatok`); ha nem számolható, a pakli (az e-ember egészéé) marad.
+          const egyenleg = await szabadTudatpontjaim(kornyezet).catch(() => null);
+          return { adat: egyenleg === null || !talalat.data ? talalat
+            : { ...talalat, data: { ...talalat.data, eemberEgyenleg: egyenleg } } };
         }
 
         // ===================================
@@ -15520,10 +15524,16 @@ try {
           // ⭐ D122 (Csaba, a terepi próbán): az alsó sáv a profilom BECENEVÉT mutatja, ha van — különben a kulcsom rövid alakját
           const profil = await profilomAllapota().catch(() => null);
           const becenev = typeof profil?.mezok?.becenev === 'string' ? profil.mezok.becenev.trim() : '';
+          // ⭐ (Csaba, 2026-12-06 — „A készülék sajátját”; a párosítás utáni terepi lelet): a szabad pont EZEN A KÉSZÜLÉKEN — a láncom
+          // kerete (az alap, ha ez a készülék írta az azonosság horgonyát, + amit a többi készülékemtől átvettem) − a kiosztottam:
+          // UGYANAZ a számítás, amivel a művelet a kiosztást ellenőrzi (`szabadTudatpontjaim`). Az e-ember egészéé (`lista.szabad`)
+          // félrevezetett: egy felvett telefon 10 000-et mutatott, de csak az átvett keretét oszthatja ki (a kézikönyv is ezt mondja).
+          // Ha nem számolható (pl. még nincs koino), az e-emberé marad.
+          const szabad = await szabadTudatpontjaim(kornyezet).catch(() => lista.szabad);
           return { adat: {
             success: true, eemberNev: becenev || rovidAzonosito(szerzo), nev: profil?.mezok?.nev ?? null, email: null,
             emailMegerositve: false,
-            lokacio: null, tudatpontok: lista.szabad
+            lokacio: null, tudatpontok: szabad
           } };
         }
 

@@ -6411,6 +6411,13 @@ párosítanak; nemnél — és felelet nélkül — semmihez nem nyúlnak, és k
 nevét adja becenévnek, az indítók viszont csak a `sajat`-ot keresték — így a telefon (és a laptop minden indításkor) azt írta, hogy
 nincs koinója. Most: ha más becenév alatt van koino, „A koinod őrjáratát a lap indítja el, fél perc múlva.” (D132 ③a — a felület
 indítja). A próba: `telepitesProba.js` (1 — mindkét indító, a valódi felülettel), 3 rontás.
+⭐ **2026-12-06 — a 🌟 a KÉSZÜLÉKÉ** (a párosítás utáni terepi lelet: a felvett telefon 10 000-et mutatott; Csaba: *„A készülék
+sajátját”*): a lap alsó sávjának 🌟-ja és a „Tudatpontok” ablak „Szabad tudatpontod”-ja (`eember/sajat-adatok`), és a „Tudatpont
+módosítás” „Elérhető egyenleged”-je (`tudatpont/hianyzo-felmenok`) mostantól a `szabadTudatpontjaim`-ból jön — a láncom kerete (az
+alap, ha ez a készülék írta az azonosság horgonyát, + az átvett) − a kiosztottam, UGYANAZ, amivel a művelet a kiosztást ellenőrzi. A
+régi szám az e-ember egészéé volt (mérve: mindkét gépen 9900, a telefon valójában 2000-et oszthat ki). A kézikönyv már a helyeset
+mondta („EZEN A KÉSZÜLÉKEN”); a „Szabad tudatpontod” bejegyzés is kimondja. ⭐ A mag nem változott (a `pakli.js` és a `muveletek.js`
+nincs benne — a kód a `koino.js` végpontjaiban). A próba: `parancssorProba.js` (1 — két készülék, két valódi lap), 2 rontás.
 
 ### D126. A KÖZÖSSÉG FELTÖLTÖTT NÉZETEI: „A KÁRTYA SZÖVEGÉBEN, A SAJÁT KOINOJÁBAN, NÉGY RÉTEG MÖGÖTT” (2026-11-08)
 

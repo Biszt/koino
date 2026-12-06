@@ -604,7 +604,7 @@
     {
       "nev": "kezikonyv/menu/tudatpontok/szabad",
       "cim": "Szabad tudatpontod",
-      "szoveg": "Ennyi tudatpontod nincs még kártyán — ezt teheted fel valahova. Amit egy kártyáról leveszel, ide jön vissza."
+      "szoveg": "Ennyi tudatpontod szabad még EZEN A KÉSZÜLÉKEN — ezt teheted fel valahova. Ha több készüléked van, a kereted megoszlik köztük (📱 Készülékeim, a határ). Amit egy kártyáról leveszel, ide jön vissza."
     },
     {
       "nev": "kezikonyv/menu/tudatpontok/sor",

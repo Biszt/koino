@@ -4522,6 +4522,55 @@ proba('⭐⭐ D128 (③c): a laptop és a telefon cseréje — a kapu a társ k�
     }
   });
 
+// ⭐ A SZABAD PONT A LAPON: A KÉSZÜLÉKÉ (Csaba, 2026-12-06 — „A készülék sajátját”; a párosítás utáni terepi lelet: a felvett
+// telefon 🌟 10 000-et mutatott, pedig csak az átvett keretét oszthatja ki). A laptop egy gondolatra 100-at tesz, a cserén a
+// telefonnak a határig (2000) átad, a telefon átveszi. A két gép lapja: az alsó sáv 🌟-ja (`eember/sajat-adatok`) és a „Tudatpont
+// módosítás” egyenlege (`hianyzo-felmenok`) a KÉSZÜLÉKÉ — a telefonon 2000, a laptopon 10 000 − 2000 − 100 = 7900. Rontás: az
+// e-ember egészéé (a régi) → a telefonon nem 2000 → bukik; csak az egyik végpont javítva → a másik bukik.
+proba('⭐ a SZABAD PONT a lapon a KÉSZÜLÉKÉ (Csaba, 2026-12-06): a felvett telefon 🌟-ja és egyenlege az átvett keret (2000), a laptopé a sajátja (7900) — nem az e-ember egészéé',
+  async () => {
+    const L = await ujKeszulek();
+    const T = await ujKeszulek();
+    const TEL = { KOINO_KESZULEK_NEV: 'telefon' };
+    const lapok = [];
+    try {
+      await fut(L, 'koino', 'Szabadpont-próba');
+      const A = await koinoNeve(L);
+      await fut(L, 'gondolat', 'Laptopé', 'a gondolat-parancs 100 pontot tesz rá');
+      // a gondolat TELJES azonosítója (a végpont ezt várja — a kiírt rövid alak nem elég): a létrehozó eseményé
+      const g = (await readFile(join(L, A, 'esemenyek.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l))
+        .find((e) => e.tipus === 'GondolatLetrehozas')?.azonosito;
+      await copyFile(join(L, 'kulcs.json'), join(T, 'kulcs.json'));
+      await fut(T, 'csatlakoz', A, TEL);
+      await csereKor(L, T, 7713, TEL);
+      await fut(L, 'kivisz', join(L, 'l.jsonl'));
+      await fut(T, 'behoz', join(L, 'l.jsonl'), TEL);
+      const tAllapot = await fut(T, 'allapot', TEL);
+      const lapT = await feluletet(T, 7715, TEL);
+      lapok.push(lapT);
+      const lapL = await feluletet(L, 7717);
+      lapok.push(lapL);
+      const sav = async (lap) => (await lap.hiv('/api/eember/sajat-adatok')).adat?.tudatpontok;
+      // (a lap útja: `tudatpont/hianyzo-felmenok/<típus>/<azonosító>` — `TudatpontModal.js`)
+      const egyenleg = async (lap) => (await lap.hiv('/api/tudatpont/hianyzo-felmenok/gondolat/' + encodeURIComponent(g))).adat?.data?.eemberEgyenleg;
+      const m = { tSav: await sav(lapT), tEgyenleg: await egyenleg(lapT), lSav: await sav(lapL), lEgyenleg: await egyenleg(lapL) };
+      const r = {
+        atvette: /keret: 1 átadást átvettem egy másik készülékemtől/.test(tAllapot),
+        telefon: m.tSav === 2000 && m.tEgyenleg === 2000,
+        laptop: m.lSav === 7900 && m.lEgyenleg === 7900
+      };
+      if (!Object.values(r).every(Boolean)) {
+        process.stderr.write('    (szabadpont-próba: ' + JSON.stringify({ r, m, g }) + ')\n');
+        return false;
+      }
+      return true;
+    } finally {
+      for (const lap of lapok) lap.folyamat.kill();
+      await varj(500);
+      for (const h of [L, T]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
 // ⭐⭐ D128 (③d — 9.12, KH2 (A)): A KOINO-LISTA ÉS A CSATLAKOZÁS a parancssorból. A telefon a Kertvárosban (a laptoppal közös) és az
 // Olvasókörben (csak ő) tag. A cserében a két saját készülék megmondja egymásnak a koinoit (egy idegennek nem); a laptop a telefon
 // kizárásakor az Olvasókört is felsorolja (a vágás a telefon listájáé), csatlakozik hozzá, és amint az eseményei megjönnek, egy ottani
