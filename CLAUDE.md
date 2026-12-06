@@ -1284,7 +1284,10 @@ Nincs szerver és nincs adatbázis-kiszolgáló: **minden művelet egy aláírt 
   program rögzített másolatából (`C:\Users\Csabika\koino-teszt-2` — `git clone` a `C:\koino`-ból, `core.autocrlf=false`, frissítése
   `git pull --ff-only`; a mag `fWFy4QcPODS-…`). Csaba felülete (az őrjáratát a felület indítja, a 7441-től): `$env:KOINO_ADAT =
   "$HOME\koino-adat-teszt-2"; $env:KOINO_ORJARAT_PORT = '7441'; cd $HOME\koino-teszt-2; node koino.js felulet 7440`; Claude:
-  `KOINO_ADAT=$HOME\koino-adat-claude-teszt-2`, `orjarat 1 7443` (tag 2026-12-06 délután). ⚠️ Az indítás egy **saját**
+  `KOINO_ADAT=$HOME\koino-adat-claude-teszt-2`, `orjarat 1 7443` (tag 2026-12-06 délután). ⏹️ **2026-12-06 este a teszt-2 is
+  leállt** (Csaba: *„kezdjük akkor elölről”* → „Teljesen új”): minden régi adat- és program-mappa a
+  `C:\Users\Csabika\koino-archiv-2026-12-06`-ban (áthelyezve, nem törölve); Csaba a **telepítő sorral** kezd, ahogy egy új e-ember
+  (`%USERPROFILE%\koino`, `koino-adat`, az asztali ikon), a lapon új koinot alapít, a telefont párosítja, és meghív. ⚠️ Az indítás egy **saját**
   PowerShell-ablakból (vagy a WMI-n át) — a Claude app gyerekeként indított ablakot az app újraindulása bezárja
   ([`terep_koinon.md`](docs/terep_koinon.md), a harmadik szünet); a régi teszt koinok adatát a terep hete után töröljük).
 
