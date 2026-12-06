@@ -84,13 +84,6 @@
   line-height: 1.2;
 }
 
-/* Leírás — kisebb, halványabb, második sor */
-.javaslat-modal__tipus-gomb-leiras {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  line-height: 1.3;
-}
-
 /* ===== 2. ÉS 3. LÉPÉS: VISSZA GOMB ===== */
 .javaslat-modal__vissza-gomb {
   display: inline-flex;

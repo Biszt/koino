@@ -1318,7 +1318,8 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
       if (ellenorzes) hibak.push('a csomag ellenőrzése: ' + ellenorzes);
       await bezar();
       const szerep = await lap.ertekel("import('./js/components/modals/SzerepValasztoModal.js').then((m) => m.SZEREP_LEIRAS_HTML)");
-      if (/automatikusan aktív/.test(szerep) || !/szereped ettől nem változik/.test(szerep)) hibak.push('a szerepválasztó leírása a régi');
+      // ⭐⭐ D129 13. (2026-12-06): a két szerep magyarázata az ⓘ-ben (a választások mellett) — a lapon nincs külön leírás
+      if (szerep !== '') hibak.push('a szerepválasztó leírása még a lapon: ' + JSON.stringify(String(szerep).slice(0, 80)));
       for (const x of lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK)) hibak.push('ⓘ nélkül: ' + x);
       const ok = hibak.length === 0;
       if (!ok) process.stderr.write('    (C: ' + JSON.stringify({ hibak }) + ')\n');
@@ -1475,9 +1476,11 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
         // (a mérő maga: a gomb megnyomása számol)
         await lap.ertekel("(document.querySelector('#" + elotag + "-zoom-be-gomb').click(), 'ok')");
         if ((await lap.ertekel('window.__zoomDb')) !== 1) hibak.push(felirat + ': a nagyítás mérője nem számolt (' + (await lap.ertekel('window.__zoomDb')) + ')');
+        // ⭐⭐ D129 13. (Csaba, 2026-12-06: csak az ⓘ magyaráz): a súgó-sorban csak az ⓘ áll — a mozdulatokat a buborék mondja el
         if (elotag === 'sikidom') {
-          const sugo = await lap.ertekel("document.querySelector('.sikidom-modal__sugo')?.textContent ?? ''");
-          if (/adatlap/.test(sugo) || !/dupla koppintás: a pakli oda ugrik/.test(sugo)) hibak.push('a síkidom súgója: ' + sugo.trim());
+          const sugo = await lap.ertekel("(() => { const s = document.querySelector('.sikidom-modal__sugo'); return s ? { jel: !!s.querySelector('.koino-magyarazat__jel'),"
+            + " szoveg: [...s.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() } : null; })()");
+          if (!sugo?.jel || sugo.szoveg) hibak.push('a síkidom súgó-sora: ' + JSON.stringify(sugo));
         }
         await zar();
       }

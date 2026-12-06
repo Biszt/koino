@@ -109,7 +109,6 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- ⭐ D129 (④c 2c) a döntés ablakai: a címnél a kártya-menü pontjának bejegyzése (az érték javaslatnál a küszöbök is), a
   // Részletek al-ablakai külön -----
   { hely: '.modal-panel:has(.ertek-javaslat-modal) .modal-cim', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat', mod: 'vegere' },
-  { hely: '.ertek-javaslat-modal__bevezeto', nev: 'kezikonyv/ablak/kuszobok', mod: 'vegere' },
   { hely: '.modal-panel:has(#tudatpont-ertek) .modal-cim', nev: 'kezikonyv/kartya/menu/tudatpont-modositas', mod: 'vegere' },
   { hely: '.modal-panel:has(.szerepvalaszto) .modal-cim', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok', mod: 'vegere' },
   { hely: '.modal-panel:has(.reszletek-modal) .modal-cim', nev: 'kezikonyv/kartya/menu/reszletes-adatok', mod: 'vegere' },

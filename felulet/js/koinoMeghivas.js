@@ -46,7 +46,8 @@ function koruleIr(metodus, fn) {
   MeghivoModal.prototype[metodus] = uj;
 }
 
-// a nyilatkozat szövege és a magyarázat (a sablon bájtra a prototípusé — a szövegét itt cseréljük); és ha a meghívás most nem
+// a nyilatkozat szövege (a sablon bájtra a prototípusé — a szövegét itt cseréljük); ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) a prototípus
+// tájékoztató sávja („A regisztráció meghívásos…”) üres — a meghívó magyarázata az ablak címénél az ⓘ; és ha a meghívás most nem
 // lehetséges (nincs koino, vagy nem vagyok tag), az előre kimondva, az űrlap letiltva
 koruleIr('init', async function (ertek) {
   const tanusitas = document.getElementById('meghivo-tanusitas');
@@ -55,16 +56,9 @@ koruleIr('init', async function (ertek) {
     span.innerHTML = 'Kijelentem, hogy a meghívott <strong>valódi személy</strong>, és tudomásom szerint <strong>még nem '
       + 'csatlakozott</strong> ehhez a koinohoz.';
   }
+  const info = document.getElementById('meghivo-info');
+  if (info) info.textContent = '';
   const letrehozas = document.querySelector('.meghivo-modal__letrehozas');
-  if (letrehozas && !letrehozas.querySelector('.koino-meghivo-magyarazat')) {
-    const p = document.createElement('p');
-    p.className = 'koino-meghivo-magyarazat';
-    p.textContent = 'A meghívó egy hónapig érvényes, és egyszer használható. A 📋 és a 💻 egy-egy sort másol (ugyanazzal a '
-      + 'meghívóval) — küldd el a meghívottnak azt, amelyik neki kell: a 📋-t a telefonján a Termuxba, a 💻-t a Windowsos gépén a '
-      + 'PowerShellbe vagy a parancssorba másolja (mindkettő telepít is); ha nála már fut a koino, a lapon is beillesztheti. A '
-      + 'következő csere után magától tag lesz (ehhez a te gépeden is futnia kell a koinonak).';
-    letrehozas.appendChild(p);
-  }
   const akadaly = await meghivasAkadalya();
   if (akadaly && letrehozas && !letrehozas.querySelector('.koino-meghivo-akadaly')) {
     const p = document.createElement('p');
@@ -182,17 +176,14 @@ export async function profilUrlapMegnyitasa({ elso = false, koino = null } = {})
   const kotelezo = new Set(allapot.kotelezo ?? []);
 
   const tartalom = document.createElement('div');
-  tartalom.innerHTML = '<p class="koino-profil__leiras">' + (elso
-    ? 'Üdv a koinoban! Ha szeretnéd, add meg az adataidat — a többiek ezekből ismernek fel. Nem kötelező, és később a fő menü '
-      + '„eember beállítások” pontjában is megadhatod.'
-    : 'Az adataid ebben a koinoban — a többiek ezekből ismernek fel.'
-      + (!allapot.tag && allapot.meghivoval ? ' A meghívód a meghíváskor ezt tanúsítja.' : '')) + '</p>'
+  // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): az első megnyitás köszöntése marad; hogy mire jó és kötelező-e, az ablak címénél az ⓘ mondja el
+  tartalom.innerHTML = (elso ? '<p class="koino-profil__leiras">Üdv a koinoban!</p>' : '')
     + '<div class="regisztracio-form__altalanos-hiba" role="alert"></div>'
     + '<form class="regisztracio-form koino-profil" novalidate>'
     + PROFIL_MEZOK.map((m) => '<div class="form-mezo"><input class="form-mezo__bemenet" type="text" name="' + m.kulcs + '" '
       + 'placeholder="' + html(m.cimke + (kotelezo.has(m.kulcs) ? ' *' : '')) + '" aria-label="' + html(m.cimke) + '" autocomplete="'
       + m.autocomplete + '" maxlength="120" value="' + html(ertekek[m.kulcs] ?? '') + '"></div>').join('')
-    + (kotelezo.size ? '<p class="koino-profil__leiras">* a koino ezeket kéri — a meghívásod ezek nélkül nem írható alá.</p>' : '')
+    + (kotelezo.size ? '<p class="koino-profil__leiras">* a koino ezeket kéri.</p>' : '')
     + '<button type="submit" class="btn-regisztracio">Mentés</button></form>';
 
   const modal = new Modal(MODAL_KONTENER, {

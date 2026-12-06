@@ -82,12 +82,12 @@ export function orjaratHtml(o) {
 
 /**
  * A csatlakozás ablaka.
- * @param {{koino?: string, nev?: string|null, zart?: boolean|null, utana?: Function|null, uresKeszulek?: boolean}} [b] - a `koino` előre
+ * @param {{koino?: string, nev?: string|null, utana?: Function|null, uresKeszulek?: boolean}} [b] - a `koino` előre
  *   kitöltve (a tér kártyájáról ismert gyermek); az `utana` a sikeres csatlakozás után (a tér frissítése); ⭐ (2026-12-05) az
  *   `uresKeszulek` az első megnyitásé (a készülék még egy koinot sem ismer): az ablak az új koino útját is mondja — aki maga indít
  *   egyet, annak nincs meghívója (az új teszt koino előtt mérve: az ablak csak a meghívót kérte)
  */
-export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = null, utana = null, uresKeszulek = false } = {}) {
+export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = null, uresKeszulek = false } = {}) {
   console.log('csatlakozasMegnyitasa - KEZDÉS', { koino: rovid(koino), uresKeszulek });
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-csatlakozas';
@@ -111,11 +111,10 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
     if (kerdes) {
       // ⭐⭐ D132 (①c (A) — Csaba: „bekapcsolódjon”): a meghívó egy olyan koino gyermekéé, aminek tagja vagyok — belépés helyett
       // bekapcsolódás; előbb kimondva és megkérdezve (aláírt esemény, nem vonható vissza)
+      // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a helyzet és a figyelmeztetés marad — hogy mi jön át és mi marad, az ablak címénél az ⓘ mondja el
       tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌿 Ez a koino a(z) <strong>' + html(kerdes.szuloNev ?? rovid(kerdes.szulo))
-        + '</strong> gyermeke, aminek tagja vagy. Belépés helyett <strong>bekapcsolódsz</strong>: a szülőbeli múltad és a pontjaid '
-        + 'jönnek (amennyi a gyermek keretébe fér), és a szülőben is megmaradsz — a két koino párhuzamos.</p>'
-        + '<p class="koino-csatlakozas__leiras">A bekapcsolódás aláírt esemény — nem vonható vissza. Ha a gyermek születése még nincs '
-        + 'a készülékeden, az első csere hozza, és utána magától bekapcsolódsz.</p>'
+        + '</strong> gyermeke, aminek tagja vagy: belépés helyett <strong>bekapcsolódsz</strong>.</p>'
+        + '<p class="koino-csatlakozas__leiras">A bekapcsolódás aláírt esemény — nem vonható vissza.</p>'
         + '<div class="koino-csatlakozas__gombok">'
         + '<button type="button" class="koino-csatlakozas__gomb" data-muvelet="bekapcsolodas-megse"' + (folyamatban ? ' disabled' : '')
         + '>Mégse</button>'
@@ -162,24 +161,17 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, zart = nul
         + '<ul class="koino-csatlakozas__lepesek">' + kovetkezo.map((s) => '<li>' + s + '</li>').join('') + '</ul>';
       return;
     }
-    tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">⭐ <strong>Meghívtak?</strong> Illeszd be ide a meghívót, amit kaptál '
-      + '(egészben — ha a telepítő sorral együtt jött, az is jó): a többi magától megy — a csatlakozás, a belépés, és a következő '
-      + 'csere után a meghívód gépe tagnak hív meg. Egy koino puszta neve (43 jel) is beilleszthető: akkor a belépést és a társat '
-      + 'külön kell megadni.</p>'
-      + (uresKeszulek && !kartyarol ? '<p class="koino-csatlakozas__leiras koino-csatlakozas__uj-koino">🌱 <strong>Te indítasz egy új '
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető, a kártyáról jövő csatlakozás és a becenév magyarázata a mezők ⓘ-jében; az üres készülék
+    // teendője (az új koino útja) marad — az a mostani állapotról szól
+    tartalom.innerHTML = (uresKeszulek && !kartyarol ? '<p class="koino-csatlakozas__leiras koino-csatlakozas__uj-koino">🌱 <strong>Te indítasz egy új '
         + 'koinot?</strong> Ahhoz nem kell meghívó: zárd be ezt az ablakot, és a tér sávján válaszd az „🌱 Új koino…”-t.</p>' : '')
       + '<label class="koino-csatlakozas__mezo">A meghívó — vagy a koino neve'
       + '<input type="text" name="koino" spellcheck="false" autocomplete="off" maxlength="4000" value="' + html(koino) + '"'
       + (kartyarol ? ' readonly' : '') + ' placeholder="koino-meghivo:2:… — vagy 43 jel"></label>'
-      + (kartyarol && nev ? '<p class="koino-csatlakozas__leiras">A koino-verzió kártyájáról: <strong>' + html(nev) + '</strong> — a '
-        + 'családod őrjárata felveszi (nem bekapcsolódsz vele: a súlyod a szülőben marad; bekapcsolódni a fő menü „🌿 Bekapcsolódás…” pontjával).'
-        + (zart ? ' ' + ZART_GYERMEK : '') + '</p>' : '')
+      + (kartyarol && nev ? '<p class="koino-csatlakozas__leiras">A koino-verzió kártyájáról: <strong>' + html(nev) + '</strong>.</p>' : '')
       + '<label class="koino-csatlakozas__mezo">Becenév ezen a készüléken (nem kötelező)'
       + '<input type="text" name="becenev" spellcheck="false" autocomplete="off" maxlength="32" value="'
       + html(!kartyarol && elonezet.szabad ? elonezet.sajatBecenev : '') + '" placeholder="pl. kert"></label>'
-      + '<p class="koino-csatlakozas__leiras">A becenévvel indítható a koino őrjárata (a 43 jeles név helyett).'
-      + (elonezet.szabad ? ' A „' + html(elonezet.sajatBecenev) + '” a felület saját beceneve, és még szabad: ha ezt adod, a sima '
-        + '<code>node koino.js orjarat</code> (és a felület következő indítása) is ezt a koinot nyitja.' : '') + '</p>'
       + '<div class="koino-csatlakozas__gombok"><button type="button" class="koino-csatlakozas__gomb koino-csatlakozas__gomb--fo" '
       + 'data-muvelet="csatlakozom"' + (folyamatban ? ' disabled' : '') + '>' + (folyamatban ? 'Csatlakozom…' : 'Csatlakozom') + '</button></div>';
   };
@@ -300,18 +292,14 @@ export async function ujKoinoMegnyitasa({ belepes = null } = {}) {
   });
   let folyamatban = false;
   let becenevAtirva = false;
-  tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌱 Egy <strong>független</strong> koino: üres múlttal indul, egy új család '
-    + 'első tagjaként — csak te vagy a tagja, a többieket meghívóval hívod be. Zárt: a tartalmát csak a tagjai kapják meg. A szabályai '
-    + 'az alapértékek; tudatpont és kártya nem kell hozzá. (Egy koino új <em>változata</em> — a múltjával — a fő menü „🧬 Új '
-    + 'koino-verzió (gyermek)…” pontja.)</p>'
-    + '<label class="koino-csatlakozas__mezo">A koino neve<input type="text" name="nev" maxlength="200" autocomplete="off" '
+  // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető és az őrjárat mondata kikerült — az ablak címénél és a mezőknél az ⓘ mondja el
+  tartalom.innerHTML = '<label class="koino-csatlakozas__mezo">A koino neve<input type="text" name="nev" maxlength="200" autocomplete="off" '
     + 'placeholder="pl. Kertbarát kör"></label>'
     + '<label class="koino-csatlakozas__mezo">Leírás (nem kötelező)<input type="text" name="leiras" maxlength="1000" autocomplete="off"></label>'
     + '<label class="koino-csatlakozas__mezo">Becenév ezen a készüléken<input type="text" name="becenev" maxlength="32" '
     + 'spellcheck="false" autocomplete="off" placeholder="a névből"></label>'
     + '<label class="koino-csatlakozas__leiras"><input type="checkbox" name="profil"> A belépőktől kérem a <strong>teljes nevet</strong> '
-    + 'és a <strong>települést</strong> (a meghívó tanúsítja — később nem változtatható).</label>'
-    + '<p class="koino-csatlakozas__leiras">Az őrjáratát a felület magától elindítja — külön ablak nem kell.</p>'
+    + 'és a <strong>települést</strong> (később nem változtatható).</label>'
     + '<div class="koino-csatlakozas__gombok"><button type="button" class="koino-csatlakozas__gomb koino-csatlakozas__gomb--fo" '
     + 'data-muvelet="letrehoz">🌱 Létrehozom</button></div>';
   const mezo = (n) => tartalom.querySelector('[name="' + n + '"]');
@@ -377,10 +365,8 @@ export async function tarsakMegnyitasa({ utana = null } = {}) {
     + html(t.port) + '">Levétel</button></li>';
 
   const rajzol = () => {
-    tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">Az induló címek: ezeket hívja az őrjárat minden körében (minden '
-      + 'koinodnak). A rendszeres társaidat (a kötéseket) a csere magától jegyzi — ide csak az első találkozáshoz kell cím '
-      + '(pl. a meghívód gépe a helyi hálón vagy a nyilvános címén).</p>'
-      + (uzenet ? '<p class="koino-csatlakozas__uzenet">' + uzenet + '</p>' : '')
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
+    tartalom.innerHTML = (uzenet ? '<p class="koino-csatlakozas__uzenet">' + uzenet + '</p>' : '')
       + (adat.tarsak.length ? '<ul class="koino-tarsak">' + adat.tarsak.map(tarsSora).join('') + '</ul>'
         : '<p class="koino-megjegyzes">Még nincs induló cím.</p>')
       + '<div class="koino-csatlakozas__sor">'

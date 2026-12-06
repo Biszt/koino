@@ -39,6 +39,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/ablak/javaslat/egyesites` („Két vagy több gondolatból egy lesz…”, „Csak gondolat egyesíthető: kategória, gondolattípus
   és a kézikönyv bejegyzései nem.”), `…/egyesites/tipus`, `…/nev`, `…/szulo` (a „kategóriánál:” részek nélkül) és `…/forrasok`
   („és mindegyik gondolat legyen.”).
+- ⭐⭐ **D129 13. (Csaba, 2026-12-06: csak az ⓘ magyaráz) — a (b) úton, a programban:** a lapról kikerült régi magyarázó
+  szövegek tartalma nyolc bejegyzésbe került (`kezikonyv/menu/sikidom`, `kezikonyv/menu/struktura` — a mozdulatok;
+  `kezikonyv/fejlec/ter-sav/csatlakozas/meghivo` — a kártyáról jövő csatlakozás és a zárt gyermek; `kezikonyv/fejlec/ter-sav/tarsak`
+  — az induló címek; `kezikonyv/menu/felderitesek`; `kezikonyv/menu/program`; `kezikonyv/ablak/telepites`; `kezikonyv/menu/uj-nezet`).
+  Az új teszt koino (teszt-2) még nem született meg — a program szövegével születik.
 - **`kezikonyv/menu/meghivoim/uj-meghivo` — „✉️ Új meghívó létrehozása”** — 2026-12-05 (a koino nélküli készülék két hézaga,
   Csaba: „Igen, javítsd”): a „Meghívni csak tag tud.” mondat kiegészült — *„ha ebben a koinoban még nem vagy (ellenőrzött) tag —
   vagy a készüléken még nincs koino —, az ablak ezt a tetején előre kimondja, és az űrlap addig nem használható.”* A (b) úton, a

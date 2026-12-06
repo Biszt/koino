@@ -250,3 +250,28 @@ koino a bővítés UTÁN indul).
 - **2026-12-05** — a C2-ben nyitva hagyott **(a) megépítve: D133** (a gondolat besorolása szerkesztési javaslattal — Csaba: „lehessen,
   módosítani, és csináljuk most”). A módosítás típus- és kategória-mezője újra épül (ⓘ-vel: `kezikonyv/ablak/javaslat/modositas/tipus`,
   `…/kategoriak`); a kézikönyv 278 bejegyzés. Nyitva marad: (c) az oldalakra bontott szöveg (mérni).
+- **2026-12-06** — ⭐⭐ **Csak az ⓘ magyaráz** (D129 13. — Csaba: *„duplikáltnak gondolom azt az útmutatást, ahól az i betük
+  melett, a régi magyarázó szöveg is ott van. szóval azt szeretném, hogy ha csak i betüs magyarázó szövegek lennének
+  mindenhól.”*). A szabály: ami azt magyarázza, MI EZ és HOGYAN MŰKÖDIK, az megy (az ⓘ mondja el); ami a MOSTANI állapotról szól,
+  az marad (az állapot, a hiba, az üres lista, az eredmény és az utána következő teendő, a helyzethez kötött tipp, a
+  visszavonhatatlan lépés előtti egy mondatos figyelmeztetés). Ami kikerült:
+  1. **a régi ablakok:** a küszöb érték javaslat bevezetője, az új gondolat/kategória/gondolattípus küszöb-magyarázata és a négy
+     küszöb-mező súgója, az értesítési beállítások bevezetője és minden sorának magyarázata (az ütem két leírásával; a forrás-sor csak
+     az állapotot mondja), a szerkesztési javaslat öt művelet-gombjának alsó sora és a csomag magyarázata, a síkidom és a struktúra
+     súgó-sora (a sor üres marad — az ⓘ és a program megjegyzése helye), a szavazás „bármikor megváltoztathatod”-ja, a két szerep
+     leírása (mindkét ablakban), a meghívó ablakának tájékoztató sávja;
+  2. **a koino ablakai:** a csatlakozás bevezetője, a kártyáról jövő csatlakozás és a becenév magyarázata (a bekapcsolódás kérdése
+     a helyzetet és a figyelmeztetést tartja), az új koino bevezetője és az őrjárat mondata, a társak bevezetője, a bekapcsolódás
+     bevezetője, a meghívó magyarázó sora, az adataid magyarázata (az első megnyitás köszöntése marad), a felderítés bevezetője és a
+     felderítések lábjegyzete, a programfrissítés és a saját változat bevezetője (a programablak többi szövege állapot és
+     figyelmeztetés), a nézetek listájának, az új nézetnek és a bekapcsolás eredményének magyarázata, a koino-verzió bevezetője és
+     a zártság mondata.
+  A kézikönyvbe került, ami csak a régi szövegben állt (a (b) úton — `kezikonyv_varolista.md`): a síkidom és a struktúra
+  mozdulatai, a kártyáról jövő csatlakozás és a zárt gyermek (`…/csatlakozas/meghivo`), az induló címek (`…/tarsak`), a felderítés
+  az őrjárattal (`kezikonyv/menu/felderitesek`), az előző program hiánya (`kezikonyv/menu/program`), a pont nem engedély és a
+  fájlok helye (`kezikonyv/ablak/telepites`), a nézet kártyája és futása (`kezikonyv/menu/uj-nezet`). Új ⓘ-hely nem kellett: minden
+  érintett ablak címénél már volt. Az érték javaslat ablakában a bevezetőhöz kötött küszöb-ⓘ megszűnt (a cím és a négy mező ⓘ-je
+  marad). Próba: `kezikonyvProba.js` +1 („CSAK AZ ⓘ MAGYARÁZ” — 31 régi szöveg-darab nincs a felületen, 8 átvitt mondat a
+  kézikönyvben; rontás: egy régi szöveg vissza → bukik, egy átvitt mondat ki → bukik); a böngészős próba a síkidom súgó-sorában
+  csak az ⓘ-t, a szerepválasztónál üres leírást vár; a kapu-próba eltérés-listáján a `kuszobErtekMezok.js`. ⏸️ Nem nyúltunk a
+  `title` buborékokhoz (egérrel rámutatva jelennek meg, telefonon nem).

@@ -9,6 +9,8 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+/* ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) a koino a sávot üresen hagyja — az ⓘ-horgony helye (az ablak felismerése) */
+.meghivo-modal__info:empty { display: none; }
 
 /* ===== ÚJ MEGHÍVÓ BLOKK ===== */
 .meghivo-modal__letrehozas {

@@ -107,10 +107,8 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
       return;
     }
     const gyermekek = elonezet?.gyermekek ?? [];
-    tartalom.innerHTML = '<p class="koino-bekapcsolodas__leiras">A bekapcsolódással egy gyermekébe is belépsz — ebben a koinoban megmaradsz, a '
-      + 'teljes súlyoddal (a kettő párhuzamos). A gyermek a szülőre épül (a múlt közös), és ott a súlyt a bekapcsolódó hozza. '
-      + 'Csak a készüléken ismert gyermekek látszanak.</p>'
-      + (elonezet?.megjegyzes ? '<p class="koino-megjegyzes">' + html(elonezet.megjegyzes) + '</p>' : '')
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
+    tartalom.innerHTML = (elonezet?.megjegyzes ? '<p class="koino-megjegyzes">' + html(elonezet.megjegyzes) + '</p>' : '')
       + (gyermekek.length ? gyermekek.map(gyermekSora).join('')
         : '<p class="koino-megjegyzes">Ennek a koinonak nincs ismert gyermeke ezen a készüléken. Gyermeket a '
           + '<code>koino "&lt;név&gt;" szulo=…</code> paranccsal lehet létrehozni, vagy a csere (egy fájl) hozza el a születését.</p>');

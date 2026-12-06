@@ -245,7 +245,7 @@ export class TerNezet {
             gomb.type = 'button';
             gomb.className = 'koino-kartya__csalad-csatlakozom';
             gomb.textContent = 'Csatlakozom…';
-            gomb.addEventListener('click', () => csatlakozasMegnyitasa({ koino: k.azonosito, nev: k.nev, zart: k.zart,
+            gomb.addEventListener('click', () => csatlakozasMegnyitasa({ koino: k.azonosito, nev: k.nev,
               utana: () => this.betoltes() }));
             sor.appendChild(gomb);
           }

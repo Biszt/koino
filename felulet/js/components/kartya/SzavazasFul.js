@@ -84,7 +84,7 @@ class SzavazasFul {
     const bevezeto = document.createElement('p');
     bevezeto.className   = 'szavazas-ful__bevezeto';
     bevezeto.textContent = this.szavazhat
-      ? 'Hogyan döntesz? A szavazatodat később bármikor megváltoztathatod.'
+      ? 'Hogyan döntesz?'   // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) a többit (a szavazat megváltoztatható) az ⓘ mondja el
       : this.tiltvaIndok;
     this.kontener.appendChild(bevezeto);
 

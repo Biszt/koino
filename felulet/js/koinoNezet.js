@@ -205,8 +205,7 @@ export async function nezetBekapcsolasMegnyitasa({ kartya, utana = null }) {
   const rajzol = (folyamatban = false, kesz = false) => {
     if (kesz) {
       tartalom.innerHTML = '<p class="koino-nezet__siker">✅ Bekapcsolva ezen a készüléken, ebben a koinoban.</p>'
-        + '<p class="koino-nezet__leiras">A fő menü „🧩 Nézetek…” pontjából is megnyithatod. Ha egy szerkesztési egyezmény új kódot hoz a kártyára, '
-        + 'a nézet kikapcsol — az új kódot újra meg kell nézned.</p><div class="koino-nezet__gombok"><button type="button" '
+        + '<div class="koino-nezet__gombok"><button type="button" '
         + 'class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit">▶ Megnyitás most</button></div>';
       return;
     }
@@ -272,9 +271,8 @@ export async function nezetekMegnyitasa() {
       return;
     }
     const lista = v.kartyak ?? [];
-    tartalom.innerHTML = '<p class="koino-nezet__leiras">A közösség feltöltött nézetei ebben a koinoban — egy nézet a koino közös képét '
-      + 'rajzolja, olvas, nem ír. A saját készülékeden kapcsolod be.</p>'
-      + (lista.length ? '<ul class="koino-nezet__lista">' + lista.map((n) => '<li class="koino-nezet__elem"><div><strong>🧩 '
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
+    tartalom.innerHTML = (lista.length ? '<ul class="koino-nezet__lista">' + lista.map((n) => '<li class="koino-nezet__elem"><div><strong>🧩 '
         + html(n.cim) + '</strong> · ' + n.pont + ' pont' + (n.kod ? ' · ' + html(n.kod.nev) : ' · nincs kódja')
         + (n.kod && !n.megvan ? ' · <em>a kód még nincs meg</em>' : '') + '<br>' + (ALLAS[n.allas] ?? '') + '</div>'
         + '<div class="koino-nezet__gombok">'
@@ -352,10 +350,8 @@ export async function ujNezetMegnyitasa() {
       return;
     }
     const ki = folyamatban || megerosites ? ' disabled' : '';
-    tartalom.innerHTML = '<p class="koino-nezet__leiras">Egy nézet egy HTML-fájl (a szkript és a stílus benne), ami a koino közös képét '
-      + 'rajzolja. A kártyája a koinoban mindenkihez eljut; a kódja a „🧩 Kód” fülön olvasható, és csak egyezménnyel változhat. Futni '
-      + 'csak annál fut, aki a saját készülékén bekapcsolja — elszigetelten: olvas, nem ír, kifelé nem szólhat.</p>'
-      + '<label class="koino-nezet__mezo">A HTML-fájl <input type="file" data-mezo="fajl" accept=".html,.htm,text/html"' + ki + '></label>'
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
+    tartalom.innerHTML = '<label class="koino-nezet__mezo">A HTML-fájl <input type="file" data-mezo="fajl" accept=".html,.htm,text/html"' + ki + '></label>'
       + (ertekek.fajl ? '<p class="koino-nezet__leiras">' + html(ertekek.fajl.name) + ' · ' + kb(ertekek.fajl.size) + '</p>' : '')
       + '<label class="koino-nezet__mezo">A nézet neve (a kártya címe) <input type="text" data-mezo="cim" maxlength="200" value="'
       + html(ertekek.cim) + '"' + ki + '></label>'

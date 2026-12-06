@@ -238,19 +238,16 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
     }
     const sz = szuloSzabalyai();
     const ki = (x) => (folyamatban || megerosites ? ' disabled' : '') + x;
-    tartalom.innerHTML = '<p class="koino-verzio-urlap__leiras">A koino-verzió egy gyermek-koino: a „' + html(elo.nev ?? '?')
-      + '” koinora épül (a múlt közös, a súlyt a bekapcsolódó hozza), a saját szabályaival, és a kódja a te FUTÓ programod — a '
-      + 'kártyája „Kód” fülén bárki ellenőrizheti.</p>'
-      + '<label class="koino-verzio-urlap__mezo">A gyermek neve <input type="text" data-mezo="nev" maxlength="200" value="'
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető és a zártság mondata kikerült — az ablak címénél és a mezőknél az ⓘ mondja el
+    tartalom.innerHTML = '<label class="koino-verzio-urlap__mezo">A gyermek neve <input type="text" data-mezo="nev" maxlength="200" value="'
       + html(ertekek.nev) + '"' + ki('') + '></label>'
       + '<label class="koino-verzio-urlap__mezo">Leírás (miért kell ez a verzió?) <textarea data-mezo="leiras" rows="3"'
       + ki('') + '>' + html(ertekek.leiras) + '</textarea></label>'
       + '<label class="koino-verzio-urlap__mezo">Tudatpont a kártyára (szabad: ' + elo.szabadPont + ') <input type="number"'
       + ' data-mezo="pont" min="1" max="' + elo.szabadPont + '" value="' + (ertekek.pont ?? Math.min(elo.kezdoPont, elo.szabadPont))
       + '"' + ki('') + '></label>'
-      // ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): minden koino zárt — a „nyílt” jelölő kikerült; a lap kimondja
-      + '<p class="koino-verzio-urlap__leiras">Zárt koino: a tartalmát csak a tagjai kapják meg (D131 — minden koino zárt).</p>'
-      + '<fieldset class="koino-verzio-urlap__szabalyok"><legend>A szabályai (a szülőé az alap — amit átírsz, az lesz más)</legend>'
+      // ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): minden koino zárt — a „nyílt” jelölő kikerült (az ⓘ mondja ki)
+      + '<fieldset class="koino-verzio-urlap__szabalyok"><legend>A szabályai</legend>'
       + Object.keys(SZABALY_NEVEK).filter((k) => k in sz).map((k) => '<label class="koino-verzio-urlap__szabaly">'
         + html(SZABALY_NEVEK[k]) + ' <input type="number" data-szabaly="' + k + '" value="' + (ertekek.szabalyok[k] ?? sz[k]) + '"'
         + ki('') + '></label>').join('') + '</fieldset>'
@@ -258,7 +255,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
       + ' (<code title="' + html(elo.program.lenyomat) + '">' + html(rovid(elo.program.lenyomat)) + '</code>).'
       // ⭐ D123 (PR1): a gyermeket a számítás MAGJA köti — a többi réteg később szabadon változhat
       + (elo.mag ? ' A gyermeket a számítás magja köti: <code title="' + html(elo.mag.lenyomat) + '">' + html(rovid(elo.mag.lenyomat))
-        + '</code> — a felület és a többi réteg később új koino nélkül is frissülhet.' : '') + '</p>'
+        + '</code>.' : '') + '</p>'
       + (megerosites
         ? '<p class="koino-verzio-urlap__figyelem">Biztos? A gyermek születése és a kártya aláírt esemény — nem vonható vissza. A '
           + 'születéseddel bekapcsolódsz a gyermekbe: itt megmaradsz a teljes súlyoddal, és a pontjaid a gyermekben is számítanak (a '

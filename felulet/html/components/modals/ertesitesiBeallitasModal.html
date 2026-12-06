@@ -8,11 +8,7 @@
   <!-- Melyik entitásra vonatkozik (a JS tölti fel, ha kap címet) -->
   <p class="ertesitesi-beallitas-modal__entitas" id="ertesites-beallitas-entitas"></p>
 
-  <!-- Bevezető magyarázat (globális módban a JS felülírja a szöveget) -->
-  <p class="ertesitesi-beallitas-modal__bevezeto" id="ertesites-beallitas-bevezeto">
-    Válaszd ki, mely eseményekről kérsz értesítést ebben az ágazatban. A beállítás a
-    lejjebb lévő csomópontokra is öröklődik, amíg ott felül nem írod.
-  </p>
+  <!-- ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) a bevezető és a sorok magyarázata kikerült: a címnél és minden sornál az ⓘ mondja el -->
 
   <!-- Forrás-magyarázat: örökölt / saját / nincs (a JS tölti fel megnyitáskor) -->
   <p class="ertesitesi-beallitas-modal__info" id="ertesites-beallitas-info" aria-live="polite"></p>
@@ -27,10 +23,6 @@
     <input type="checkbox" id="ertesites-tudatpont-szuro" class="ertesitesi-beallitas-modal__pipa">
     <span class="ertesitesi-beallitas-modal__szoveg">
       <span class="ertesitesi-beallitas-modal__felirat">Csak ahol tudatpontom van</span>
-      <span class="ertesitesi-beallitas-modal__magyarazat">
-        Bekapcsolva csak akkor kapsz értesítést, ha az esemény entitásán saját tudatpontod
-        van. (Szerkesztési vagy általános egyezményen történt eseményre nem vonatkozik.)
-      </span>
     </span>
   </label>
 
@@ -43,10 +35,6 @@
       <input type="checkbox" id="ertesites-email-kapcsolo" class="ertesitesi-beallitas-modal__pipa">
       <span class="ertesitesi-beallitas-modal__szoveg">
         <span class="ertesitesi-beallitas-modal__felirat">E-mailben is kérem az értesítéseket</span>
-        <span class="ertesitesi-beallitas-modal__magyarazat">
-          Ugyanazokról az eseményekről, amiket fent kipipáltál — csak levélben is.
-          Bármikor kikapcsolhatod itt.
-        </span>
       </span>
     </label>
 
@@ -62,7 +50,7 @@
         <input type="radio" name="ertesites-email-mod" value="osszefoglalo"
                id="ertesites-email-mod-osszefoglalo">
         <span>
-          <strong>Összefoglaló</strong> — egy levél, benne az időszak értesítései
+          <strong>Összefoglaló</strong>
         </span>
       </label>
 
@@ -86,7 +74,7 @@
         <input type="radio" name="ertesites-email-mod" value="azonnal"
                id="ertesites-email-mod-azonnal">
         <span>
-          <strong>Azonnal</strong> — minden értesítésről külön levél, rögtön
+          <strong>Azonnal</strong>
         </span>
       </label>
 

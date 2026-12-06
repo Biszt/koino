@@ -106,13 +106,6 @@
   display: none;
 }
 
-/* ===== BEVEZETŐ MAGYARÁZAT ===== */
-.ertesitesi-beallitas-modal__bevezeto {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  margin: 0 0 var(--space-3);
-}
-
 /* ===== FORRÁS-MAGYARÁZAT (örökölt / saját / nincs) ===== */
 .ertesitesi-beallitas-modal__info {
   background: var(--color-surface-offset);
@@ -173,11 +166,6 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
-}
-
-.ertesitesi-beallitas-modal__magyarazat {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
 }
 
 /* ===== TUDATPONT-KÜSZÖB PANEL (a „Tudatpont-változás” alatt) ===== */

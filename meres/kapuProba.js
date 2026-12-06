@@ -509,7 +509,9 @@ const SZANDEKOSAN_MAS = [
   'components/szovegSzerkeszto/eszkoztar/TipusFuggoEszkozokSav/EntitasHivatkozasPanel.js',
   'utils/entitasKeresoHelper.js', 'utils/javaslatMegnevezes.js', 'utils/sikidomFormak.js',
   // ⭐⭐ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): a kategóriát nem lehet egyesíteni (nincs rá gomb)
-  'utils/javaslatSzabalyok.js'
+  'utils/javaslatSzabalyok.js',
+  // ⭐⭐ D129 13. (Csaba, 2026-12-06: csak az ⓘ magyaráz): a küszöb-mezők alatti súgó kikerült
+  'components/modals/kuszobErtekMezok.js'
 ];
 // ⭐ HÁROM FÁJL — és a `FeltoltesKezelo` 2026-09-12-óta MÁR NEM köztük van: a fájl-réteg
 // megépültével bájtra visszakerült a prototípus változata, és csak az `apiHelper` két

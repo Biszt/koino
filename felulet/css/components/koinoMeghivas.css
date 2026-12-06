@@ -1,10 +1,8 @@
 /* felulet/css/components/koinoMeghivas.css */
 
 /* Felelősség: ⭐⭐ D121, D122 — a meghívás a lapon (koinos többlet): a prototípus „Meghívóim” ablaka köré (a meghívó szövege
-   egy sor — a listában a rövid kód látszik, a 📋 az egészet másolja; a magyarázó sor), a belépő várakozása, és a profil-űrlap szövegei. A
+   egy sor — a listában a rövid kód látszik, a 📋 az egészet másolja — a magyarázó sor 2026-12-06 óta az ⓘ-ben), a belépő várakozása, és a profil-űrlap szövegei. A
    színek a lap meglévő változóiból (`base/variables.css`). */
-
-.koino-meghivo-magyarazat { margin: 0; font-size: var(--text-sm, 0.85em); color: var(--color-text-muted); line-height: 1.4; }
 
 /* ⭐ M8 / B5 (a): a meghívó sorában a belépés állása (jelentkezett-e a rekeszben, hány kopogás; igazolta-e) — saját sorban */
 .koino-meghivo-allas { flex-basis: 100%; font-size: 0.8em; opacity: 0.85; line-height: 1.3; }

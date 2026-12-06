@@ -10,20 +10,10 @@ import Modal from './Modal.js';
 const SZEREP_KONTENER_ID = 'szerepvalaszto-kontener';
 
 // ===== A PASSZÍV/AKTÍV SZEREP LEÍRÁSA (KÖZÖS SZÖVEG) =====
-// Egy helyen tartjuk, hogy mindenhol ugyanazt a magyarázatot lássa a eember.
-export const SZEREP_LEIRAS_HTML = `
-  <ul class="szerepvalaszto__leiras">
-    <li><strong>Passzív (figyelő):</strong> csak figyeled az entitást és prioritást
-      jelzel a tudatpontoddal. <em>Nem</em> számítasz a szavazások részvételi arányába,
-      így a passzív figyelők nem lassítják és nem akadályozzák a döntéseket. (Ha mégis
-      szavazol, abba az egy döntésbe beleszámítasz — a szereped ettől nem változik.)</li>
-    <li><strong>Aktív (résztvevő):</strong> részt veszel a döntéshozatalban —
-      beleszámítasz a részvételi arányba, akkor is, ha egy döntésben nem szavazol.</li>
-  </ul>
-  <p class="szerepvalaszto__megjegyzes">
-    Ezt bármikor módosíthatod később a kártya menüjében a „Részvételi beállítások" pontnál.
-  </p>
-`;
+// ⭐⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a két szerep magyarázata kikerült — mindkét ablakban a két választás mellett az ⓘ
+// mondja el (`kezikonyv/kartya/menu/reszveteli-beallitasok/passziv`, `…/aktiv`). Az üres szöveg marad, hogy a másik
+// ablak (`ReszveteliBeallitasokModal.js`) bájtra a prototípusé maradhasson.
+export const SZEREP_LEIRAS_HTML = '';
 
 // ===== SZEREP VÁLASZTÓ MODAL OSZTÁLY =====
 // Felelősség: egyetlen entitásra bekéri a részvételi szerepet (passzív/aktív).

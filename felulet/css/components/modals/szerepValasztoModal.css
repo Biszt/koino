@@ -40,28 +40,4 @@
   accent-color: var(--color-primary);
 }
 
-/* A két szerep magyarázata */
-.szerepvalaszto__leiras {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface-offset);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  list-style: none;
-}
-
-.szerepvalaszto__leiras li {
-  font-size: var(--text-sm);
-  color: var(--color-text);
-  line-height: 1.45;
-}
-
-/* Zárómegjegyzés (átállítható később) */
-.szerepvalaszto__megjegyzes {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  line-height: 1.4;
-}
+/* (a két szerep magyarázata és a zárómegjegyzés kikerült — D129 13.: csak az ⓘ magyaráz) */

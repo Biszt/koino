@@ -6627,6 +6627,13 @@ fejlesztést.”*
     címének darabjai — az osztály- és azonosító-nevek, a felismerő feliratok — ott vannak-e a felület programjában: egy átnevezett
     elemről az ⓘ némán eltűnne), és a **valódi lapon**, fej nélküli Chrome-mal (a nézet-próba eszközével, csomag nélkül): a fő
     felületeken az ⓘ ténylegesen kikerül, a buborék a program szövegével nyílik, és az ⓘ a gombját nem indítja el.
+13. ⭐⭐ **Csak az ⓘ magyaráz** (Csaba, 2026-12-06: *„duplikáltnak gondolom azt az útmutatást, ahól az i betük melett, a régi
+    magyarázó szöveg is ott van. szóval azt szeretném, hogy ha csak i betüs magyarázó szövegek lennének mindenhól.”*): a lapon a
+    régi magyarázó szövegek (az ablakok bevezetői, a mezők és a választások alatti súgók, a gombok alatti leírások, a „hogyan
+    működik” bekezdések) kikerültek — amit csak ők mondtak, az a kézikönyv bejegyzésébe került. **Ami marad a lapon:** az állapot
+    (mi van most), a hiba, az üres lista, az eredmény és az utána következő teendő, a helyzethez kötött tipp (pl. ha a belépés
+    sokáig áll), és a visszavonhatatlan lépés előtti egy mondatos figyelmeztetés. A részletek és a próba:
+    [`magyarazat_bovites.md`](magyarazat_bovites.md) (2026-12-06).
 
 **Az építés sorrendje:** ① **a mag** — az alap-tartalom fájlja (név, szülő, cím, szöveg, típus), az azonosító (koino + név), az
 entitás születési esemény nélkül, a D14 kivétele, a kapu (pont és szerkesztési javaslat a rendszer-entitásra), a vállalás (mindenki tartja), a

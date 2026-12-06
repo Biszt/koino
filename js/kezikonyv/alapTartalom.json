@@ -44,7 +44,7 @@
     {
       "nev": "kezikonyv/menu/struktura",
       "cim": "🗺️ Struktúra nézet",
-      "szoveg": "A koino fája egyben, rajzként: minden gondolat egy csomópont a szülője alatt, vonallal összekötve; a testvérek az ágazati pontjuk szerint állnak sorban (az ág minden tudatpontja együtt — az erősebb elöl). Ráközelítve egyre több látszik: előbb csak pöttyök, aztán az ikonjuk, a címük, végül az ágazati tudatpontjuk.\n\nA fa abból épül, amit a készüléked ismer. Ha valahol még hiányozhat egy ág, a nézet ezt kimondja, és a program elkéri a hiányzó részt a társaidtól — ilyenkor a fa a háttérben bővül. Egy nagyon nagy koinonál a nézet egy keretig (legfeljebb 5000 csomópont) mutatja a fát, a legerősebb ágakkal kezdve.\n\nEgy csomópontra koppintva a pakli oda ugrik. Egy ágra is megnyithatod: akkor csak az alatta lévő részfát látod."
+      "szoveg": "A koino fája egyben, rajzként: minden gondolat egy csomópont a szülője alatt, vonallal összekötve; a testvérek az ágazati pontjuk szerint állnak sorban (az ág minden tudatpontja együtt — az erősebb elöl). Ráközelítve egyre több látszik: előbb csak pöttyök, aztán az ikonjuk, a címük, végül az ágazati tudatpontjuk.\n\nA fa abból épül, amit a készüléked ismer. Ha valahol még hiányozhat egy ág, a nézet ezt kimondja, és a program elkéri a hiányzó részt a társaidtól — ilyenkor a fa a háttérben bővül. Egy nagyon nagy koinonál a nézet egy keretig (legfeljebb 5000 csomópont) mutatja a fát, a legerősebb ágakkal kezdve.\n\nHúzással (vagy két ujjal görgetve) mozgatod, az ujjaid széthúzásával vagy a ＋ és － gombbal nagyítod — közelebb több részlet látszik. Egy csomópontra koppintva a pakli oda ugrik. Egy ágra is megnyithatod: akkor csak az alatta lévő részfát látod."
     },
     {
       "nev": "kezikonyv/menu/struktura/nagyitas",
@@ -69,7 +69,7 @@
     {
       "nev": "kezikonyv/menu/sikidom",
       "cim": "🔷 Síkidom nézet",
-      "szoveg": "A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
+      "szoveg": "A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne: húzással mozgatod, görgetéssel (telefonon két ujjal csippentve) nagyítod. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
     },
     {
       "nev": "kezikonyv/menu/sikidom/nagyitas",
@@ -259,7 +259,7 @@
     {
       "nev": "kezikonyv/menu/program",
       "cim": "🧬 A program ezen a készüléken…",
-      "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”).\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
+      "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”) — az első csere előtt még nincs előző program. Telepíteni egy koino-verzió vagy programfrissítés kártya „🧬 Kód” fülén lehet.\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
     },
     {
       "nev": "kezikonyv/menu/program/vissza",
@@ -324,7 +324,7 @@
     {
       "nev": "kezikonyv/menu/felderitesek",
       "cim": "📷 Felderítések",
-      "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+      "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. A felderítést az őrjárat végzi: ha nem fut, a felderítés nem halad. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
     },
     {
       "nev": "kezikonyv/menu/felderitesek/allas",
@@ -524,7 +524,7 @@
     {
       "nev": "kezikonyv/menu/uj-nezet",
       "cim": "🧩 Új nézet…",
-      "szoveg": "Itt tölthetsz fel egy nézetet: egy HTML-fájlt (egy kis programot, ami a koino gondolatait mutatja meg), egy címet, egy leírást, és a tudatpontot, amit rá teszel. A nézet egy kártya szövegében él, így bárki megnézheti a kódját, mielőtt bekapcsolja."
+      "szoveg": "Itt tölthetsz fel egy nézetet: egy HTML-fájlt (egy kis programot, ami a koino gondolatait mutatja meg), egy címet, egy leírást, és a tudatpontot, amit rá teszel. A nézet egy kártya szövegében él, így bárki megnézheti a kódját, mielőtt bekapcsolja.\n\nA kártyája a koinoban mindenkihez eljut; a kódja (a szkript és a stílus a HTML-fájlban) csak szerkesztési egyezménnyel változhat. Futni csak annál fut, aki a saját készülékén bekapcsolja — zárt keretben: a koinoból csak olvas, nem ír, és kifelé nem szólhat."
     },
     {
       "nev": "kezikonyv/menu/uj-nezet/fajl",
@@ -829,7 +829,7 @@
     {
       "nev": "kezikonyv/ablak/telepites",
       "cim": "⬇ Telepítés a kártyáról",
-      "szoveg": "Egy koino-verzió vagy programfrissítés kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombja nyitja. Mielőtt telepítesz, az ablak megmutatja: ki tette fel a kódot, hány tudatpont van rajta, megvan-e minden fájlja (ha nem, elkérheted), rétegenként mi változik a futó programodhoz képest, és melyik koinodban futnál más számítással — ezt kimondja, de nem tiltja. ⚠️ A kód a kulcsaiddal fut: csak olyat telepíts, amiben megbízol.\n\nTelepítéskor a program az új kódot a régi mellé írja ki, és cserél: a futó program leáll, az új egy új fülön nyílik meg; ha az új nem felel, a régi fut újra. A visszaút („↩ Vissza az előző programra”) itt és a fő menü „🧬 A program ezen a készüléken…” ablakában van."
+      "szoveg": "Egy koino-verzió vagy programfrissítés kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombja nyitja. Mielőtt telepítesz, az ablak megmutatja: ki tette fel a kódot, hány tudatpont van rajta (ez a közösség jelzése — nem engedély), megvan-e minden fájlja (ha nem, elkérheted), rétegenként mi változik a futó programodhoz képest (a fájlokat a kártya „🧬 Kód” fülén olvashatod), és melyik koinodban futnál más számítással — ezt kimondja, de nem tiltja. ⚠️ A kód a kulcsaiddal fut: csak olyat telepíts, amiben megbízol.\n\nTelepítéskor a program az új kódot a régi mellé írja ki, és cserél: a futó program leáll, az új egy új fülön nyílik meg; ha az új nem felel, a régi fut újra. A visszaút („↩ Vissza az előző programra”) itt és a fő menü „🧬 A program ezen a készüléken…” ablakában van."
     },
     {
       "nev": "kezikonyv/ablak/telepites/telepitem",
@@ -1009,7 +1009,7 @@
     {
       "nev": "kezikonyv/fejlec/ter-sav/csatlakozas/meghivo",
       "cim": "A meghívó — vagy a koino neve",
-      "szoveg": "Ide illeszd be a meghívót, amit kaptál — egészben; ha a telepítő sorral együtt jött, az is jó. A meghívóval a többi magától megy: a program a meghívód készülékét társnak veszi, belép, és a következő csere után a meghívód gépe tagnak hív meg.\n\nEgy koino puszta neve (43 jel) is beilleszthető: akkor a társat és a belépést külön kell megadni."
+      "szoveg": "Ide illeszd be a meghívót, amit kaptál — egészben; ha a telepítő sorral együtt jött, az is jó. A meghívóval a többi magától megy: a program a meghívód készülékét társnak veszi, belép, és a következő csere után a meghívód gépe tagnak hív meg.\n\nEgy koino puszta neve (43 jel) is beilleszthető: akkor a társat és a belépést külön kell megadni.\n\nEgy koino-verzió kártyájáról (a tér kártyáján a „Csatlakozom…”) a mező már ki van töltve: a gyermeket a családod őrjárata veszi fel — ettől nem kapcsolódsz be, a súlyod a szülőben marad (bekapcsolódni a fő menü „🌿 Bekapcsolódás…” pontjával lehet). A gyermek zárt, mint minden koino: a tartalmát csak tagnak adja ki, a csatlakozástól még nem leszel tag benne. Ha a szülőjében tag voltál a születésekor, a „🌿 Bekapcsolódás…” bekapcsol (akkor tag leszel, a súlyoddal); különben egy tagjának kell meghívnia."
     },
     {
       "nev": "kezikonyv/fejlec/ter-sav/csatlakozas/becenev",
@@ -1054,7 +1054,7 @@
     {
       "nev": "kezikonyv/fejlec/ter-sav/tarsak",
       "cim": "🤝 Társak…",
-      "szoveg": "A társak azok a készülékek (címek), akikkel a te készüléked cserélni próbál — a többieket ezeken keresztül ismeri meg. Itt felvehetsz egy címet (például egy barátodét a közös wifin), vagy levehetsz egyet. A legtöbbször nem kell hozzányúlnod: a program a meghívóból és a hálózatról magától talál társakat."
+      "szoveg": "A társak azok a készülékek (címek), akikkel a te készüléked cserélni próbál — a többieket ezeken keresztül ismeri meg. Itt felvehetsz egy címet (például egy barátodét a közös wifin), vagy levehetsz egyet. A legtöbbször nem kell hozzányúlnod: a program a meghívóból és a hálózatról magától talál társakat.\n\nAz itteni címeket (az induló címeket) az őrjárat minden körében hívja, minden koinodnak. A rendszeres társaidat (a kötéseket) a csere magától jegyzi — ide csak az első találkozáshoz kell cím, például a meghívód gépéé a helyi hálón vagy a nyilvános címén."
     },
     {
       "nev": "kezikonyv/fejlec/ter-sav/tarsak/levetel",

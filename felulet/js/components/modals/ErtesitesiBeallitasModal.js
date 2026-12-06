@@ -11,21 +11,22 @@ import { tokenLekerese } from '../../utils/authHelper.js';
 // a backend enumban dormant módon megmarad). A `szavazasiHatarido` 2026-07-18 óta
 // ÉLES (a cron küldi, ha egy aktív javaslat határideje közeleg).
 const ERTESITES_TIPUSOK = [
-  { ertek: 'ujJavaslat',        felirat: 'Új szerkesztési vagy általános javaslat',        magyarazat: 'Ha új szerkesztési vagy általános javaslat érkezik ebben az ágazatban.' },
-  { ertek: 'javaslatElfogadas', felirat: 'Szerkesztési vagy általános javaslat elfogadva', magyarazat: 'Ha egy szerkesztési vagy általános javaslatot elfogadnak.' },
-  { ertek: 'javaslatElvetve',   felirat: 'Szerkesztési vagy általános javaslat elvetve',   magyarazat: 'Ha egy szerkesztési vagy általános javaslat nem lép hatályba.' },
-  { ertek: 'szavazasiHatarido', felirat: 'Szavazási határidő', magyarazat: 'Ha egy szerkesztési vagy általános javaslat döntési ideje hamarosan lejár ebben az ágazatban.' },
-  { ertek: 'tudatpontValtozas', felirat: 'Tudatpont-változás', magyarazat: 'Ha a tudatpont-eloszlás változik az entitáson.' },
-  { ertek: 'ujGyerekEntitas',   felirat: 'Új gyerek entitás',  magyarazat: 'Ha új gondolat/entitás jön létre ez alatt.' },
-  { ertek: 'kuszobValtozas',    felirat: 'Küszöbváltozás',     magyarazat: 'Ha az entitás érvényes küszöbértékei (mediánjai) változnak.' },
+  { ertek: 'ujJavaslat',        felirat: 'Új szerkesztési vagy általános javaslat' },
+  { ertek: 'javaslatElfogadas', felirat: 'Szerkesztési vagy általános javaslat elfogadva' },
+  { ertek: 'javaslatElvetve',   felirat: 'Szerkesztési vagy általános javaslat elvetve' },
+  { ertek: 'szavazasiHatarido', felirat: 'Szavazási határidő' },
+  { ertek: 'tudatpontValtozas', felirat: 'Tudatpont-változás' },
+  { ertek: 'ujGyerekEntitas',   felirat: 'Új gyerek entitás' },
+  { ertek: 'kuszobValtozas',    felirat: 'Küszöbváltozás' },
 ];
 
 // A forrás (honnan jön az érvényes beállítás) → emberi magyarázat a felület tetejére
 const FORRAS_SZOVEG = {
-  sajat:    '🔒 Saját beállítás ezen a csomóponton – a felülről jövő későbbi változás nem hat rá.',
-  orokolt:  '↳ A legközelebbi felmenő beállítását örökli. Mentéssel ide rögzíted ezt az ágat.',
-  globalis: '🌐 A globális (fő menüs) alapbeállítást örökli. Mentéssel ide rögzíted ezt az ágat.',
-  nincs:    'Nincs még beállítás sem itt, sem a felmenőkön. Pipáld ki, miről kérsz értesítést ebben az ágazatban.',
+  // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) csak az állapot — a teendőt (a mentés, az öröklés) az ⓘ mondja el
+  sajat:    '🔒 Saját beállítás ezen a csomóponton.',
+  orokolt:  '↳ A legközelebbi felmenő beállítását örökli.',
+  globalis: '🌐 A globális (fő menüs) alapbeállítást örökli.',
+  nincs:    'Nincs még beállítás sem itt, sem a felmenőkön.',
 };
 
 // ===== ÉRTESÍTÉSI BEÁLLÍTÁS MODAL OSZTÁLY =====
@@ -123,14 +124,7 @@ class ErtesitesiBeallitasModal {
       cimkeElem.textContent = this.entitasCim;
     }
 
-    // Globális módban a bevezető szöveg más (nincs „ágazat”, ez az alapbeállítás)
-    if (this.globalis) {
-      const bevezetoElem = document.getElementById('ertesites-beallitas-bevezeto');
-      if (bevezetoElem) {
-        bevezetoElem.textContent =
-          'Válaszd ki, mely eseményekről kérj értesítést ALAPBÓL. Ez mindenre érvényes, amíg egy csomóponton felül nem írod.';
-      }
-    }
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) a bevezető szöveg kikerült — a globális mód magyarázata is az ⓘ-ben
 
     // Az eseménytípus checkbox-sorainak (+ a tudatpont-küszöb panel) beinjektálása
     const mezokKontener = document.getElementById('ertesites-beallitas-mezok');
@@ -174,7 +168,7 @@ class ErtesitesiBeallitasModal {
   }
 
   // ===== CHECKBOX-SOROK HTML =====
-  // Az eseménytípusokból épít egy-egy pipálható sort (felirat + magyarázat).
+  // Az eseménytípusokból épít egy-egy pipálható sort (a felirat — a magyarázat az ⓘ-ben, D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz).
   // A `tudatpontValtozas` sora ALÁ beszúrja a 4 küszöb-mezőt (bázis × mérték).
   _checkboxokHtml() {
     return ERTESITES_TIPUSOK.map((tipus) => {
@@ -183,7 +177,6 @@ class ErtesitesiBeallitasModal {
         <input type="checkbox" name="ertesites-tipus" value="${tipus.ertek}" class="ertesitesi-beallitas-modal__pipa">
         <span class="ertesitesi-beallitas-modal__szoveg">
           <span class="ertesitesi-beallitas-modal__felirat">${tipus.felirat}</span>
-          <span class="ertesitesi-beallitas-modal__magyarazat">${tipus.magyarazat}</span>
         </span>
       </label>`;
       // A tudatpont-változás alá kerülnek a küszöb-mezők
@@ -273,7 +266,7 @@ class ErtesitesiBeallitasModal {
 
         const infoElem = document.getElementById('ertesites-beallitas-info');
         if (infoElem) {
-          infoElem.textContent = 'Ez az alapbeállítás – mindenre érvényes, amíg egy csomóponton felül nem írod.';
+          infoElem.textContent = '🌐 Ez az alapbeállítás.';
           infoElem.dataset.forras = 'globalis';
         }
 

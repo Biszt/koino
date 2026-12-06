@@ -69,9 +69,6 @@ export async function felderitesInditasa({ ag, cim = '' }) {
   tartalom.className = 'koino-felderites';
   tartalom.innerHTML = `
     <p class="koino-felderites__cim">📷 ${ag === 'gyoker' ? 'Az egész koino' : html(cim || 'Ez az ág')}</p>
-    <p class="koino-felderites__leiras">Egyszeri pillanatkép: az ág legfontosabb csomópontjai a háttérben érkeznek (az
-      őrjárat hozza), és a készülékeden maradnak. Nem frissül és értesítést nem ad — amit követni akarsz, arra tegyél
-      tudatpontot.</p>
     <label class="koino-felderites__mezo">Hány csomópont (a legfontosabbak)
       <input type="number" id="koino-felderites-k" min="1" max="${hatar.k}" value="${alap.k}"></label>
     <label class="koino-felderites__mezo">Legfeljebb hány szint mélyen
@@ -158,8 +155,7 @@ export async function felderitesekMegnyitasa() {
       lista = v?.felderitesek ?? [];
       tartalom.innerHTML = lista.length
         ? lista.map(felderitesSora).join('')
-          + '<p class="koino-megjegyzes">Pillanatképek: nem frissülnek és értesítést nem adnak — a követés eszköze a tudatpont. '
-          + 'A felderítést az őrjárat végzi; ha nem fut, nem halad.</p>'
+
         : '<p class="koino-megjegyzes">Még nincs felderítés. Egy kártya menüjéből („📷 Felderítés…”) indíthatsz egyet.</p>';
     } catch (hiba) {
       tartalom.innerHTML = '<p class="koino-megjegyzes">A felderítések most nem kérdezhetők le: ' + html(hiba.message) + '</p>';

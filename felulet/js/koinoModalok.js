@@ -428,11 +428,8 @@ koruleIr(ErtesitesiBeallitasModal, '_adatokBetoltese', function () {
 // betöltés után, és a kapcsolót engedi (a prototípus e-mail cím hiányában letiltaná). Az ütem (azonnal / összefoglaló N
 // óránként) ugyanaz.
 const KESZULEK_FELIRATOK = [
-  ['E-mailben is kérem az értesítéseket', 'A készülékem is jelezzen (felugró értesítéssel)'],
-  ['Ugyanazokról az eseményekről, amiket fent kipipáltál — csak levélben is.',
-    'Ugyanazokról az eseményekről, amiket fent kipipáltál — a gépeden vagy a telefonodon, felugró értesítéssel, amikor a koino fut.'],
-  ['egy levél, benne az időszak értesítései', 'egy értesítés, benne az időszak értesítéseinek száma'],
-  ['minden értesítésről külön levél, rögtön', 'minden értesítés külön, rögtön']
+  ['E-mailben is kérem az értesítéseket', 'A készülékem is jelezzen (felugró értesítéssel)']
+  // (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz — a sorok magyarázata és az ütem leírása kikerült: csak a felirat marad)
 ];
 
 koruleIr(ErtesitesiBeallitasModal, '_emailAllapotBetoltese', function () {

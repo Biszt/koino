@@ -935,10 +935,7 @@ class JavaslatModal {
   _csomagFormaEpitese(kontener) {
     console.log('JavaslatModal._csomagFormaEpitese - KEZDÉS');
 
-    const info = document.createElement('p');
-    info.className   = 'javaslat-modal__info-szoveg';
-    info.textContent = 'A csomag több műveletet tartalmaz, amelyeket a közösség egyben fogad el vagy vet el. Adj hozzá tételeket, és válaszd ki mindegyikhez a műveletet.';
-    kontener.appendChild(info);
+    // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a csomag magyarázata kikerült — a „Csomag” gomb ⓘ-je mondja el
 
     const tetelLista = document.createElement('div');
     tetelLista.id = 'javaslat-csomag-tetel-lista';

@@ -68,8 +68,3 @@
   border-color: var(--color-primary);
 }
 
-/* ===== SÚGÓ SZÖVEG ===== */
-.kuszob-mezo__sugo {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}

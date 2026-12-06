@@ -62,7 +62,6 @@ export function kuszobMezokHtml(prefix) {
           min="51" max="100" step="1"
           aria-label="Támogatottsági küszöb százalékban (51–100)"
         />
-        <span class="kuszob-mezo__sugo">Mekkora támogatottság kell az elfogadáshoz (51–100%).</span>
       </div>
 
       <!-- ── RÉSZVÉTELI ARÁNY KÜSZÖB (%) ── -->
@@ -77,7 +76,6 @@ export function kuszobMezokHtml(prefix) {
           min="0" max="100" step="1"
           aria-label="Részvételi arány küszöb százalékban (0–100)"
         />
-        <span class="kuszob-mezo__sugo">Mekkora részvétel kell a döntéshez (0–100%).</span>
       </div>
 
       <!-- ── MINIMUM DÖNTÉSI IDŐ ── -->
@@ -99,7 +97,6 @@ export function kuszobMezokHtml(prefix) {
             aria-label="Minimum döntési idő egysége"
           >${_idoEgysegOpciok('mp')}</select>
         </div>
-        <span class="kuszob-mezo__sugo">Ennyi ideig biztosan nyitva marad a döntés.</span>
       </div>
 
       <!-- ── MAXIMUM DÖNTÉSI IDŐ ── -->
@@ -121,7 +118,6 @@ export function kuszobMezokHtml(prefix) {
             aria-label="Maximum döntési idő egysége"
           >${_idoEgysegOpciok('ev')}</select>
         </div>
-        <span class="kuszob-mezo__sugo">Eddig biztosan lezárul a döntés.</span>
       </div>
 
     </div>

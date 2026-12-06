@@ -84,8 +84,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     // ⚠️ egy független koino születése a programot nem nevezi meg (az \`egyezik\` null) — ott is felkínáljuk (csak a mag számít)
     if (!v || v.magEgyezik !== true || v.egyezik === true) return '';
     let h = '<h3 class="koino-telepites__alcim">📦 Programfrissítés</h3><p class="koino-telepites__leiras">A futó program más, mint a '
-      + 'koino születésének programja, de a számítás magja ugyanaz: megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról '
-      + 'telepítik, és a koinoban maradnak.</p>';
+      + 'koino születésének programja, de a számítás magja ugyanaz.</p>';   // (a teendő az ⓘ-ben — D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz)
     if (!frissitesUrlap) {
       return h + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="frissites-urlap">'
         + '📦 Programfrissítés…</button></div>';
@@ -113,13 +112,12 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     if (!f) return '';
     let h = '<h3 class="koino-telepites__alcim">🛠 A saját változatod</h3>';
     if (!f.van) {
-      return h + '<p class="koino-telepites__leiras">Ha a programon változtatnál (akár egy AI segítségével): a program lemásolja magát a '
-        + 'fejlesztéshez — minden fájlja és a próbái, az adataid nélkül. A másolatban dolgozol; a futó program addig nem változik.</p>'
-        + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
+      // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — a cím és a gomb ⓘ-je mondja el
+      return h + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
         + 'data-muvelet="masolat">📋 Másolat a fejlesztéshez</button></div>';
     }
     h += '<p class="koino-telepites__leiras">A fejlesztési másolat: <code>' + html(f.hova) + '</code></p>'
-      + '<p class="koino-telepites__leiras">Másold be az AI-nak (ebből tudja, hol dolgozzon):</p>' + parancsHtml(f.mondat);
+      + '<p class="koino-telepites__leiras">Másold be az AI-nak:</p>' + parancsHtml(f.mondat);
     h += ujMasolat
       ? '<p class="koino-telepites__figyelem">Biztos? Az új másolat a meglévőt felülírja — a benne lévő változtatásaid elvesznek.</p>'
         + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="masolat-megse">Mégse'
@@ -148,8 +146,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     }
     h += probaHtml(f.proba);
     const bejelolve = probaKell ?? magMas;
-    h += '<label class="koino-telepites__leiras"><input type="checkbox" data-mezo="proba"' + (bejelolve ? ' checked' : '') + '> Előtte a gyors '
-      + 'próbák (a mag és a lánc — a laptopon fél perc, a telefonon néhány perc)</label>';
+    h += '<label class="koino-telepites__leiras"><input type="checkbox" data-mezo="proba"' + (bejelolve ? ' checked' : '') + '> Előtte a gyors próbák</label>';
     if (!e.hely.lehet) return h + '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: ' + html(e.hely.ok) + '</p>';
     if (f.proba?.allapot === 'fut') return h;
     const bukott = f.proba?.allapot === 'bukott';
@@ -211,13 +208,12 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
       : '';
     if (!kartya) {
       tartalom.innerHTML = programHtml(el) + probaFut + (hely.lehet ? '' : '<p class="koino-megjegyzes">A csere ezen a készüléken nem megy: '
-        + html(hely.ok) + '</p>') + (vissza || '<p class="koino-telepites__megjegyzes">Előző program nincs: a visszaút az első csere '
-        + 'után lesz. Telepíteni egy koino-verzió kártya „🧬 Kód” fülén lehet.</p>') + frissitesHtml(el.verzio) + fejlesztesHtml(el.fejlesztes);
+        + html(hely.ok) + '</p>') + (vissza || '<p class="koino-telepites__megjegyzes">Előző program nincs.</p>') + frissitesHtml(el.verzio) + fejlesztesHtml(el.fejlesztes);
       return;
     }
     const k = el.kartya;
     let h = '<p class="koino-telepites__leiras">A kártya: <strong>' + html(k.cim) + '</strong> — feltöltötte <code title="'
-      + html(k.szerzo) + '">' + html(rovid(k.szerzo)) + '</code>, ' + k.pont + ' tudatpont rajta (a közösség jelzése — nem engedély).</p>';
+      + html(k.szerzo) + '">' + html(rovid(k.szerzo)) + '</code>, ' + k.pont + ' tudatpont rajta.</p>';
     if (el.ugyanaz) {
       tartalom.innerHTML = h + '<p class="koino-kod__egyezik">✓ Ezen a készüléken már ez a program fut — nincs mit telepíteni.</p>' + vissza;
       return;
@@ -236,7 +232,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
       h += '<ul class="koino-telepites__retegek">'
         + retegHtml(el.mag?.egyezik === false ? '⚠ A számítás magja (más!)' : 'A számítás magja', el.retegek.mag, el.mag?.egyezik === false)
         + retegHtml('A felület', el.retegek.felulet) + retegHtml('A többi (a protokoll, a helyi viselkedés)', el.retegek.tobbi)
-        + '</ul><p class="koino-telepites__megjegyzes">' + el.retegek.ugyanaz + ' fájl változatlan. A fájlokat a „🧬 Kód” fülön olvashatod.</p>';
+        + '</ul><p class="koino-telepites__megjegyzes">' + el.retegek.ugyanaz + ' fájl változatlan.</p>';
     }
     // ⭐ TK3: a más mag koinonként
     if (el.mas?.length) {
