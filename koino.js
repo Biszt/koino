@@ -9058,7 +9058,9 @@ async function allapotKiirasa(napokMulva) {
         : muveletNeve(e.muvelet) + ': „' + (e.valtozas?.cim ?? '—') + '"') + SZIN.vege);
     kiir('      ' + SZIN.halvany + j.azonosito.slice(0, 8)
       + ' · megszületett: ' + new Date(e.megszuletett).toLocaleString('hu-HU')
-      + ' · ' + p.tamogatok + '/' + p.szavazok + ' támogató (' + szazalek(p.tamogatottsagEzrelek) + ')'
+      // ⭐ D134 (ET-2/6): a támogatottság az állást foglalók (igen + nem) között — a tartózkodó külön, a részvételben számít
+      + ' · ' + p.tamogatok + '/' + (p.tamogatok + p.ellenzok) + ' támogató (' + szazalek(p.tamogatottsagEzrelek) + ')'
+      + (p.tartozkodok ? ' · ' + p.tartozkodok + ' tartózkodó' : '')
       + ' · részvétel ' + szazalek(p.reszveteliEzrelek) + SZIN.vege);
 
     // ⭐⭐ A HATÁLY — csak az ÁLTALÁNOSNÁL van (D27). *A TÉNY örök (fent, a pillanatképben),

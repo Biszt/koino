@@ -245,31 +245,43 @@ export function allasSzamokbol(javaslatEsemeny, { tamogatok, ellenzok, tartozkod
   // pedig azt is elkapja, aki a szavazása UTÁN vált passzívra. A halmazt a hívó adja.
 
   // ----- 3. AZ ELFOGADÁS FELTÉTELE — EGÉSZ ARITMETIKÁVAL -----
+  //
+  // ⭐⭐ D134 (ET-2/6 — a tartózkodás, Csaba, 2026-11-08): *„a tartózkodás, a támogatottsági arányt nem módosítja, a
+  // részvételt viszont növeli, ezért a bizonyossági mutatót is növeli, ezért rövidebb lesz a döntési idő.”* A támogatottság
+  // tehát az igenek aránya az ÁLLÁST FOGLALÓK (igen + nem) között — a tartózkodó a nevezőben sincs. ⛔ Eddig (a prototípus
+  // szerint) a tartózkodó a nevezőben volt, így a tartózkodás az elfogadás ELLEN hatott: 5 igen, 4 nem, 2 tartózkodik =
+  // 5/11 = 45% → elvetve, pedig az igenek többen voltak a nemeknél. Ha senki nem mondott se igent, se nemet, nincs elfogadás.
+  //
   // Ahelyett, hogy százalékot számolnánk és kerekítenénk, kereszt-szorzunk:
-  //   tamogatok / szavazok >= kuszob / 100   ⟺   tamogatok * 100 >= kuszob * szavazok
+  //   tamogatok / allastFoglalok >= kuszob / 100   ⟺   tamogatok * 100 >= kuszob * allastFoglalok
   // Így a döntést SOHA nem befolyásolja kerekítés.
-  const tamogatottsagTeljesul = szavazok > 0
-    && tamogatok * 100 >= kuszobok.elfogadasiKuszob * szavazok;
+  const allastFoglalok = tamogatok + ellenzok;
+  const tamogatottsagTeljesul = allastFoglalok > 0
+    && tamogatok * 100 >= kuszobok.elfogadasiKuszob * allastFoglalok;
+  // A részvételbe a tartózkodó IS beleszámít (a `szavazok` mindhármat összeadja) — ez nem változott.
   const reszvetelTeljesul = nevezo > 0
     ? szavazok * 100 >= kuszobok.reszveteliKuszob * nevezo
     : false;
   const kuszobTeljesul = tamogatottsagTeljesul && reszvetelTeljesul;
 
   // ----- 4. ARÁNYOK A MEGJELENÍTÉSHEZ (ezrelékben, kerekítve) -----
-  // Ezek NEM döntenek semmiről — csak mutatják az állását.
+  // Ezek NEM döntenek semmiről — csak mutatják az állását. ⭐ D134 (ET-2/6): a támogatói és az ellenzői arány az állást
+  // foglalók között (a kettő együtt 1000 — a kártya ugyanazt mutatja, amiről a küszöb dönt), a tartózkodói arány a szavazók
+  // között (hányan nem foglaltak állást a szavazók közül).
   const ezrelek = (szamlalo, nevezoErtek) =>
     nevezoErtek > 0 ? Math.round((szamlalo * 1000) / nevezoErtek) : 0;
 
-  const tamogatottsagEzrelek = ezrelek(tamogatok, szavazok);
-  const ellenzoiEzrelek = ezrelek(ellenzok, szavazok);
+  const tamogatottsagEzrelek = ezrelek(tamogatok, allastFoglalok);
+  const ellenzoiEzrelek = ezrelek(ellenzok, allastFoglalok);
   const tartozkodoiEzrelek = ezrelek(tartozkodok, szavazok);
   const reszveteliEzrelek = ezrelek(szavazok, nevezo);
 
   // ----- 5. BIZONYOSSÁGI MUTATÓ -----
-  // Egyértelműség = a támogatottság és az ellenzés KÜLÖNBSÉGE (0 = döntetlen,
-  // 1000 = egyöntetű). A tartózkodás önálló szelet: nem olvad bele egyikbe sem,
-  // tehát a passzivitás csökkenti az egyértelműséget.
-  const egyertelmusegEzrelek = Math.abs(tamogatottsagEzrelek - ellenzoiEzrelek);
+  // Egyértelműség = az igenek és a nemek KÜLÖNBSÉGE az állást foglalók között (0 = döntetlen, 1000 = egyöntetű).
+  // ⭐ D134 (ET-2/6): a tartózkodás ebbe sem számít — de a részvételbe igen, ezért a tartózkodás NÖVELI a bizonyosságot, és
+  // RÖVIDÍTI a döntési időt (eddig csökkentette). ⚠️ Közvetlenül a különbségből, nem a két kerekített arányéból (az ±1
+  // ezreléket csúszhatott): 5 igen, 4 nem → 1/9 = 111‰.
+  const egyertelmusegEzrelek = ezrelek(Math.abs(tamogatok - ellenzok), allastFoglalok);
   const bizonyossagiMutato = Math.round((egyertelmusegEzrelek + reszveteliEzrelek) / 2);
 
   // ----- 6. DÖNTÉSI IDŐ -----

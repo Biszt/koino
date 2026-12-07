@@ -202,14 +202,68 @@ proba('Döntetlen → alacsony bizonyosság, HOSSZÚ döntési idő', async () =
   return j.bizonyossagiMutato < 400 && j.dontesiIdo > 300000;
 });
 
-proba('A tartózkodás CSÖKKENTI az egyértelműséget (nem olvad bele egyik oldalba sem)', async () => {
-  const egyontetu = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Tamogat'] });
-  const tartozkodos = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Tartozkodik'] });
+// ===== ⭐⭐ D134 (ET-2/6): A TARTÓZKODÁS — A TÁMOGATOTTSÁGBA NEM, A RÉSZVÉTELBE IGEN =====
+//
+// Csaba (2026-11-08): *„a tartózkodás, a támogatottsági arányt nem módosítja, a részvételt viszont növeli, ezért a bizonyossági
+// mutatót is növeli, ezért rövidebb lesz a döntési idő.”* ⛔ Eddig (a prototípus szerint) a tartózkodó a támogatottság
+// nevezőjében volt — a tartózkodás az elfogadás ELLEN hatott, és az egyértelműséget is csökkentette (az előző próba ezt őrizte).
+// A számok a `terv_szavazas.md` 8. szakaszának példái: 11 jogosult, 51%, a döntési idő 1 mp – 7 nap.
+const ET26_KUSZOBOK = { elfogadasiKuszob: 51, reszveteliKuszob: 0, minimumDontesiIdo: 1, maximumDontesiIdo: 604800 };
+const tobbszor = (n, mi) => Array(n).fill(mi);
 
-  const a = await javaslatAllapot(egyontetu, egyontetu.kezdet + 10 * NAP);
-  const b = await javaslatAllapot(tartozkodos, tartozkodos.kezdet + 10 * NAP);
-  return b.bizonyossagiMutato < a.bizonyossagiMutato;
-});
+proba('⭐⭐ D134 (ET-2/6): a tartózkodás a támogatottságba NEM számít — 5 igen, 4 nem, 2 tartózkodik: ELFOGADVA (5/9), a mutató 556‰, ~3,1 nap',
+  async () => {
+    // A létrehozó passzív — így a nevező pontosan a 11 szavazó.
+    const eset = await esetFelepitese({ szavazatok: [...tobbszor(5, 'Tamogat'), ...tobbszor(4, 'Ellenez'), ...tobbszor(2, 'Tartozkodik')],
+      kuszobok: ET26_KUSZOBOK, szerepek: { letrehozo: 'passziv' } });
+    const j = await javaslatAllapot(eset, eset.kezdet + 10 * NAP);
+    // A régi szabállyal: 5/11 = 455‰ < 51% → elvetve; az egyértelműség |455 − 364| = 91‰ → a mutató 546‰.
+    return j.statusz === 'elfogadva' && j.tamogatottsagTeljesul === true && j.egyezmeny !== null
+      && j.nevezo === 11 && j.szavazok === 11
+      && j.tamogatottsagEzrelek === 556 && j.ellenzoiEzrelek === 444 && j.tartozkodoiEzrelek === 182
+      && j.reszveteliEzrelek === 1000 && j.bizonyossagiMutato === 556
+      && j.dontesiIdo === 1 + Math.floor(604799 * 444 / 1000);   // 268 531 mp ≈ 3,1 nap
+  });
+
+proba('⭐⭐ D134 (ET-2/6): a tartózkodás a részvételbe IGEN — NÖVELI a bizonyosságot, RÖVIDÍTI a döntési időt (mint ha nem szavaznának: 465‰, ~3,7 nap)',
+  async () => {
+    const tartozkodnak = await esetFelepitese({ szavazatok: [...tobbszor(5, 'Tamogat'), ...tobbszor(4, 'Ellenez'), ...tobbszor(2, 'Tartozkodik')],
+      kuszobok: ET26_KUSZOBOK, szerepek: { letrehozo: 'passziv' } });
+    // Ugyanaz, de a két ember NEM szavaz — aktív tulajdonosként a nevezőben marad.
+    const hallgatnak = await esetFelepitese({ szavazatok: [...tobbszor(5, 'Tamogat'), ...tobbszor(4, 'Ellenez')],
+      kuszobok: ET26_KUSZOBOK, szerepek: { letrehozo: 'passziv' } });
+    for (let i = 0; i < 2; i++) {
+      const ember = await ujEember();
+      hallgatnak.esemenyek.push(await ember.tesz('TudatpontRendezes',
+        { entitas: hallgatnak.gondolat.azonosito, pont: 10, szerep: 'aktiv' }, hallgatnak.kezdet));
+    }
+    const a = await javaslatAllapot(tartozkodnak, tartozkodnak.kezdet + 10 * NAP);
+    const b = await javaslatAllapot(hallgatnak, hallgatnak.kezdet + 10 * NAP);
+    return a.statusz === 'elfogadva' && b.statusz === 'elfogadva'
+      && a.tamogatottsagEzrelek === b.tamogatottsagEzrelek           // a támogatottság ugyanaz (5/9)
+      && b.nevezo === 11 && b.reszveteliEzrelek === 818 && b.bizonyossagiMutato === 465
+      && a.bizonyossagiMutato === 556 && a.dontesiIdo < b.dontesiIdo;
+  });
+
+proba('⭐ D134 (ET-2/6): a tartózkodás az egyértelműséget NEM rontja — két igen és egy tartózkodás ugyanolyan biztos, mint három igen',
+  async () => {
+    const egyontetu = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Tamogat'] });
+    const tartozkodos = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Tartozkodik'] });
+    const a = await javaslatAllapot(egyontetu, egyontetu.kezdet + 10 * NAP);
+    const b = await javaslatAllapot(tartozkodos, tartozkodos.kezdet + 10 * NAP);
+    // Mindkettő: egyértelműség 1000‰, részvétel 3/4 = 750‰ → 875‰. (A régi szabállyal a tartózkodós 708‰ volt.)
+    return a.bizonyossagiMutato === 875 && b.bizonyossagiMutato === 875 && b.tamogatottsagEzrelek === 1000;
+  });
+
+proba('⛔ D134 (ET-2/6): ha mindenki tartózkodik, NINCS elfogadás — a nulla állást foglaló nem „teljesíti” a küszöböt',
+  async () => {
+    const eset = await esetFelepitese({ szavazatok: tobbszor(3, 'Tartozkodik'), kuszobok: ET26_KUSZOBOK });
+    const j = await javaslatAllapot(eset, eset.kezdet + 10 * NAP);
+    // 0 × 100 ≥ 51 × 0 igaz volna — az `allastFoglalok > 0` feltétel nélkül a három tartózkodás elfogadna.
+    return j.statusz === 'elvetve' && j.tamogatottsagTeljesul === false && j.egyezmeny === null
+      && j.tamogatottsagEzrelek === 0 && j.ellenzoiEzrelek === 0 && j.tartozkodoiEzrelek === 1000
+      && Number.isInteger(j.bizonyossagiMutato);
+  });
 
 // ===== AZ EGYEZMÉNY =====
 

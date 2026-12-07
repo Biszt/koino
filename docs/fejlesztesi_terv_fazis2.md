@@ -7195,6 +7195,20 @@ terjesztett koino előtt; a teszt koinóknál új család.
 szavazással (a saját küszöbökkel, a rögzített szavazási idővel, az élő állással) → ③ az átvizsgálás a titkos szavazás
 kriptográfiájáról, mérésekkel → ④ a titkos általános szavazás.
 
+✅ **① Megépítve (2026-12-07 — Csaba: „Építsük az ET-2/6-ot”): a tartózkodás a támogatottságba nem, a részvételbe igen.** Egy helyen
+(`javaslatSzamitas.js` `allasSzamokbol` — ezen megy a teljes számítás és a lezárási összegzés is): az elfogadás `igen × 100 ≥
+küszöb × (igen + nem)`, és ha senki nem foglalt állást, nincs elfogadás; a támogatói és az ellenzői arány az állást foglalók között
+(a kettő együtt 1000‰ — a kártya ✔️ ❌ jele ugyanazt mutatja, amiről a küszöb dönt), a tartózkodói a szavazók között; az
+egyértelműség `|igen − nem| / (igen + nem)`, közvetlenül a különbségből (eddig a két kerekített arányéból — ±1‰-et csúszhatott).
+⚠️ Mivel a szerkesztési és az általános javaslat ma még egy gépezeten megy, a szabály mindkettőre érvényes — a D134 szerint is így
+kell. A parancssor az egyezménynél „igen/(igen + nem) támogató”-t és külön a tartózkodókat írja (eddig „támogató/szavazó”-t). A
+kézikönyv 6 bejegyzése átírva (a küszöbök ablaka és a támogatottsági mezője, a koino-verzió elfogadási küszöbe, a kártya
+mutatói, a szavazás, a bizonyossági mutató). Próbák: `javaslatProba.js` — a régi „a tartózkodás CSÖKKENTI az egyértelműséget”
+próba (a régi szabályt őrizte) helyett négy: a 8. szakasz két példája pontos számokkal (5 igen, 4 nem, 2 tartózkodik → elfogadva,
+556‰, 268 531 mp; ugyanez hallgatással → 465‰), az egyértelműség nem romlik, és a csak tartózkodás nem fogad el; 5 rontás,
+mindegyikre bukik. ⚠️ **MAG-VÁLTOZÁS:** `fWFy4QcPODS-…` → `OCbKOyVBCvO9-…` — a futó teszt koinók a régi maggal maradnak (a lap „más
+számítást” jelez); az új programmal új teszt koino (vagy koino-verzió) kell.
+
 ### D135. A NÉZETEK: „NINCS FŐ NÉZET, CSAK ALAPÉRTELMEZETT” (2026-12-07)
 
 *Amiből jött:* a D134 átbeszélése, ahol a nézet-kártya kódjának szerkesztési javaslattal való változása szóba került — Csaba: *„a
