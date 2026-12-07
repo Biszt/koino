@@ -32,7 +32,6 @@
 //   node koino.js visszavon <horgony>       — ⭐ a felhatalmazás visszavétele
 //   node koino.js lattam                    — ⭐ buli-elismerés (D61)
 //   node koino.js altalanos "Az álláspont" <hely> ["indoklás"]  — ÁLTALÁNOS javaslat
-//   node koino.js allast <egyezmény> csatlakozik|tiltakozik|utkozik [másik] [indoklás]
 //   node koino.js felszabadit [buli]
 //   node koino.js szavaz <javaslat> tamogat|ellenez|tartozkodik [kulonag]
 //   node koino.js mentes <fájl>            — a kulcs kimentése
@@ -203,7 +202,9 @@ import { szabalyokAlakiHibaja, ALAP_SZABALYOK, koinoSzabalyai, teljesSzabalyok, 
 import { rendszerNevE, rendszerAzonosito, esemenyRendszerNevei, KOINON } from './js/esemeny/rendszerEntitas.js';
 import { programAlapTartalma, kezikonyvSzovege, programJavaslatai } from './js/kezikonyv/kezikonyv.js';
 import { szuletesLanc, szuloTagsagaEpitese, bekapcsolodasokEllenorzese, koinoNezete, lancNezete } from './js/allapot/koinoLanc.js';
-import { koinoKepe } from './js/allapot/ketReteg.js';
+import { koinoKepe, koinonraKerul } from './js/allapot/ketReteg.js';
+// ⭐⭐ D134 (K6 (A)): a koino létszáma — ma ismeretlen (az ET-8 hozza); a koinonra kerülés bemenete
+import { koinoLetszama } from './js/allapot/koinoLetszam.js';
 import { szetosztottPontok, elakadtPontok } from './js/allapot/allapotSzamitas.js';
 import { ALLASPONT_MUVELET, egyesithetoTipus } from './js/allapot/szabalyok.js';
 import { sajatSzavazat } from './js/allapot/javaslatSzamitas.js';
@@ -281,7 +282,7 @@ import {
 } from './js/csere/keresoReteg.js';
 import {
   koinoLetrehozasa, koinomSzabalyai, bekapcsolodas, programFrissitesLetrehozasa, gondolatLetrehozasa, kategoriaLetrehozasa, gondolatTipusLetrehozasa, tudatpontRendezese, ertekJavaslat,
-  javaslatLetrehozasa, szavazas, allasfoglalas, TUDATPONT_KERET,
+  javaslatLetrehozasa, szavazas, TUDATPONT_KERET,
   // ⭐ A SZAKASZ 4 HÉT MŰVELETE (2026-09-12) — eddig egyik sem volt elérhető kézzel.
   belepes, meghivas, felhatalmazas, tanusitas, bemutatkozas, lattam, felhatalmazasVisszavonasa,
   helyreallitasokGondozasa, helyreallitasMegallitasa, helyreallitasJovahagyasa,   // ⭐⭐ D128 (②e3, ②f): a segítő; a megállítás
@@ -4112,8 +4113,11 @@ async function kepetKeszit(napokMulva = 0, melyikTar = tar, melyikKoino = KOINO)
   // ⭐ A HÁROM FÁZIS (az állapot, a döntések, az elfogadott szerkesztési egyezmények rávezetése — 2026-09-06) — ⭐⭐ D118
   // (③) óta a koino képe (`ketReteg.js`): szülőre épülő koinonál két rétegben (a múlt az ős szabályaival, rögzítve; a
   // jelen a koinoéval, a súly csak a bekapcsolódóké). A `pakli.js` ugyanezt hívja — így a parancssor és a lap ugyanazt mondja.
+  // ⭐⭐ D134 (K5–K6): a koino létszáma a koinonra kerüléshez (ma ismeretlen — az ET-8 hozza)
+  const koinoLetszam = koinoLetszama();
   const { allapot, javaslatok } = await koinoKepe(esemenyek, { koino: melyikKoino, most: Date.now() + napokMulva * NAP,
-    osszegzesek, csakAtmeneti, ...(vallalt ? { nemTartott: (az) => !vallalt.has(az) } : {}) });
+    osszegzesek, csakAtmeneti, ...(vallalt ? { nemTartott: (az) => !vallalt.has(az) } : {}),
+    ...(koinoLetszam !== null ? { koinoLetszam } : {}) });
   // ⭐⭐ D132 (④d — KV7): a programfrissítés-kártyákra a kódjuk (a koino-verzió alakjában — a mag nem ismeri)
   programFrissitesekRaTetele(allapot, esemenyek);
 
@@ -7509,7 +7513,11 @@ async function lezarasiOsszegzesekKiadasa() {
  */
 async function koinonOsszegzesekKiadasa() {
   const { allapot, javaslatok } = await kepetKeszit();
-  const jelolt = [...javaslatok].filter(([, j]) => j.fajta === 'altalanos' && j.statusz === 'elfogadva' && !j.mult);
+  // ⭐⭐ D134 (K5–K6): csak a koinonra kerülők — a támogatóik a koino létszámának legalább `koinonTamogatas` %-a; a létszám
+  // nélkül (az ET-8 hozza) egy sem
+  const letszam = koinoLetszama();
+  const arany = (await koinomSzabalyai(kornyezet)).koinonTamogatas;
+  const jelolt = [...javaslatok].filter(([, j]) => !j.mult && koinonraKerul(j, letszam, arany));
   if (!jelolt.length) return 0;
   const kf = await ketFokAllapota(allapot);
   const egeszben = (k) => kf.vallalas.szeletek.has(k) && kf.fokok.get(k) !== 'osszegzo';
@@ -9063,23 +9071,21 @@ async function allapotKiirasa(napokMulva) {
       + (p.tartozkodok ? ' · ' + p.tartozkodok + ' tartózkodó' : '')
       + ' · részvétel ' + szazalek(p.reszveteliEzrelek) + SZIN.vege);
 
-    // ⭐⭐ A HATÁLY — csak az ÁLTALÁNOSNÁL van (D27). *A TÉNY örök (fent, a pillanatképben),
-    // a HATÁLY viszont ÉL: hányan állnak mögötte MOST.* ⚠️ Enélkül az `allast` parancs
-    // eredménye sehol nem látszana — a koino pedig **bejelent, nem hallgat** (D19).
-    if (e.hataly) {
-      const h = e.hataly;
-      kiir('      ' + SZIN.halvany + 'hatály MOST: ' + SZIN.vege
-        + SZIN.jo + '🤝 ' + h.csatlakozok.length + SZIN.vege + SZIN.halvany + ' csatlakozó · ' + SZIN.vege
-        + SZIN.nem + '✋ ' + h.tiltakozok.length + SZIN.vege + SZIN.halvany + ' tiltakozó' + SZIN.vege
-        + (h.utkozesek.length
-          ? SZIN.halvany + ' · ⚡ ' + h.utkozesek.length + ' ütközés-jelölés' + SZIN.vege
-          : ''));
-      for (const u of h.utkozesek) {
-        kiir('        ' + SZIN.halvany + '⚡ ütközik ezzel: ' + (u.masik ?? '?').slice(0, 8)
-          + (u.indoklas ? ' — ' + u.indoklas : '') + SZIN.vege);
-      }
+    // ⭐⭐ AZ ÉLŐ ÁLLÁS — csak az ÁLTALÁNOSNÁL van (D27, D134 10.). *A TÉNY örök (fent, a pillanatképben), az ÁLLÁS viszont
+    // ÉL: hányan állnak mögötte MOST.* A csatlakozás és a tiltakozás szavazat (ET-1/4); címke nincs, csak a számok (ET-1/6).
+    if (e.eloAllas) {
+      const a = e.eloAllas;
+      kiir('      ' + SZIN.halvany + 'most: ' + SZIN.vege
+        + SZIN.jo + '👍 ' + a.tamogatok + SZIN.vege + SZIN.halvany + ' támogat · ' + SZIN.vege
+        + SZIN.nem + '👎 ' + a.ellenzok + SZIN.vege + SZIN.halvany + ' ellenez · '
+        + '🤷 ' + a.tartozkodok + ' tartózkodik · 🤐 ' + a.nemak + ' néma'
+        + ' (támogatottság ' + szazalek(a.tamogatottsagEzrelek) + ', részvétel ' + szazalek(a.reszveteliEzrelek) + ')' + SZIN.vege);
       kiir('      ' + SZIN.halvany + '⚠️ Ebből semmi nem következik automatikusan (D27/6) — '
-        + 'csak látszik, hányan állnak mögötte.' + SZIN.vege);
+        + 'csak látszik, hányan állnak mögötte. A szavazatod bármikor megváltoztathatod.' + SZIN.vege);
+    } else if (e.eloAllasIsmert === false) {
+      // ⭐ D134: a döntés az ellenőrzött összegzésből jött — a mostani szavazatokat ez a készülék nem látja (nem nulla: nem ismert)
+      kiir('      ' + SZIN.halvany + 'most: — ez a készülék a hely szeletét nem tartja egészében: a mostani állást nem ismeri '
+        + '(a döntés az ellenőrzött összegzésből ismert)' + SZIN.vege);
     }
   };
 
@@ -9097,8 +9103,8 @@ async function allapotKiirasa(napokMulva) {
     kiir();
     kiir(SZIN.vastag + 'ÁLTALÁNOS EGYEZMÉNYEK' + SZIN.vege);
     for (const j of altalanosEgyezmenyek) egyezmenyKiirasa(j);
-    kiir(SZIN.halvany + '  Állást foglalni: node koino.js allast <általános egyezmény> '
-      + 'csatlakozik|tiltakozik|utkozik' + SZIN.vege);
+    kiir(SZIN.halvany + '  Csatlakozni vagy tiltakozni szavazattal: node koino.js szavaz <általános egyezmény> '
+      + 'tamogat|ellenez|tartozkodik' + SZIN.vege);
   }
 }
 
@@ -10651,9 +10657,18 @@ try {
       // ⭐⭐ D130 (③d): és a kapott tömör alakok ellenőrzése (a tartó döntése) — utána a kép már ezekből is tudja
       const felvett = await koinonOsszegzesekFelvetele();
       const { javaslatok } = await kepetKeszit();
-      const egyezmenyek = [...javaslatok].filter(([, j]) => j.fajta === 'altalanos' && j.statusz === 'elfogadva' && !j.mult);
-      kiir((db ? SZIN.jo : SZIN.halvany) + db + ' új tömör alak kiadva' + SZIN.vege + SZIN.halvany + ' · ' + egyezmenyek.length
-        + ' elfogadott általános egyezmény' + (felvett ? ' · ' + felvett + ' kapott tömör alak ellenőrizve' : '') + SZIN.vege);
+      // ⭐⭐ D134 (K5–K6): a koinonra csak a koino többsége által támogatott általános egyezmény kerül — a létszámmal
+      const letszam = koinoLetszama();
+      const arany = (await koinomSzabalyai(kornyezet)).koinonTamogatas;
+      const elfogadottak = [...javaslatok].filter(([, j]) => j.fajta === 'altalanos' && j.statusz === 'elfogadva' && !j.mult);
+      const egyezmenyek = elfogadottak.filter(([, j]) => koinonraKerul(j, letszam, arany));
+      kiir((db ? SZIN.jo : SZIN.halvany) + db + ' új tömör alak kiadva' + SZIN.vege + SZIN.halvany + ' · ' + elfogadottak.length
+        + ' elfogadott általános egyezmény, ebből a koinonon ' + egyezmenyek.length
+        + (felvett ? ' · ' + felvett + ' kapott tömör alak ellenőrizve' : '') + SZIN.vege);
+      if (letszam === null) {
+        kiir(SZIN.halvany + '  A koinonra az az általános egyezmény kerül, amelyet a koino létszámának legalább ' + arany
+          + '%-a támogat — a létszámot még semmi nem mondja ki (az ET-8 napi köre hozza), ezért ma egy sem.' + SZIN.vege);
+      }
       const alapKuszobok = await koinonEllenorzesKuszobei();   // ⭐ D118/2: a koino születéséből (mint a kiadónál és a tartónál)
       for (const [az, j] of egyezmenyek) {
         let ervenyes = 0;
@@ -11581,7 +11596,8 @@ try {
         return n;
       };
       if (ervek.length < 5) {
-        throw new Error('ertek <azonosító> <elfogadási%> <részvételi%> <min mp> <max mp>');
+        throw new Error('ertek <azonosító> <elfogadási%> <részvételi%> <min mp> <max mp> '
+          + '[<általános elfogadási%> <általános részvételi%> <szavazási idő mp>]');
       }
 
       const ertekek = {
@@ -11590,6 +11606,15 @@ try {
         minimumDontesiIdo: szam(ervek[3], 'minimum döntési idő'),
         maximumDontesiIdo: szam(ervek[4], 'maximum döntési idő')
       };
+      // ⭐⭐ D134 (11–12.): egy érték javaslat az ÁLTALÁNOS javaslat küszöbeire is mondhat értéket — a három szám együtt, a végén
+      if (ervek.length >= 8) {
+        ertekek.altalanosElfogadasiKuszob = szam(ervek[5], 'általános elfogadási küszöb');
+        ertekek.altalanosReszveteliKuszob = szam(ervek[6], 'általános részvételi küszöb');
+        ertekek.szavazasiIdo = szam(ervek[7], 'szavazási idő');
+        if (ertekek.szavazasiIdo < 1) throw new Error('A szavazási idő legalább 1 másodperc.');
+      } else if (ervek.length > 5) {
+        throw new Error('Az általános javaslat küszöbei hármasával: <általános elfogadási%> <általános részvételi%> <szavazási idő mp>');
+      }
       if (ertekek.maximumDontesiIdo < ertekek.minimumDontesiIdo) {
         throw new Error('A maximum döntési idő nem lehet kisebb a minimumnál.');
       }
@@ -11601,24 +11626,12 @@ try {
       break;
     }
 
-    // ⭐⭐ ÁLLÁSFOGLALÁS egy ÁLTALÁNOS egyezményről (D27). A tény örök, a hatály él.
+    // ⭐⭐ D134 (ET-1/4, ET-1/5): az ÁLLÁSFOGLALÁS megszűnt — a csatlakozás és a tiltakozás SZAVAZAT a meglévő általános
+    // egyezményre (az élő állásba számít), az ütközést egy gondolat mondja ki. A régi parancs megmondja, mi lett belőle.
     case 'allast': {
-      const { javaslatok } = await kepetKeszit();
-      const egyezmeny = feloldas(ervek[0] ?? '', javaslatok.keys());
-      const allas = (ervek[1] ?? '').toLowerCase();
-      if (!['csatlakozik', 'tiltakozik', 'utkozik'].includes(allas)) {
-        throw new Error('Milyen állás? csatlakozik | tiltakozik | utkozik');
-      }
-      const masik = allas === 'utkozik'
-        ? feloldas(ervek[2] ?? '', javaslatok.keys())
-        : null;
-
-      await allasfoglalas(kornyezet, egyezmeny, allas, { masik, indoklas: ervek[3] ?? null });
-      kiir('Állásfoglalás rögzítve: ' + allas + SZIN.halvany
-        + ' (bármikor megváltoztathatod, az utolsó számít)' + SZIN.vege);
-      kiir(SZIN.halvany + '⚠️ Ebből semmi nem következik automatikusan — csak LÁTSZIK, '
-        + 'hányan állnak mögötte most.' + SZIN.vege);
-      break;
+      throw new Error('Az állásfoglalás megszűnt (D134): egy általános egyezményhez csatlakozni vagy tiltakozni szavazattal '
+        + 'lehet — node koino.js szavaz <általános egyezmény> tamogat|ellenez|tartozkodik (bármikor megváltoztathatod). '
+        + 'Az ütközést egy gondolat mondja ki, az egyik egyezmény alatt.');
     }
 
     case 'felszabadit': {
@@ -11747,9 +11760,10 @@ try {
 
       kiir('Általános javaslat beadva: ' + e.azonosito.slice(0, 8));
       kiir(SZIN.halvany + 'Helye: „' + (allapot.entitasok.get(hely)?.cim ?? '?')
-        + '" — innen örökli a szavazói kört és a küszöbeit.' + SZIN.vege);
+        + '" — a tulajdonosai szavazhatnak, és az általános küszöbei döntenek (a szavazási idő végén, vagy ha a körben '
+        + 'mindenki szavazott).' + SZIN.vege);
       kiir(SZIN.halvany + '⚠️ Ha elfogadják, SEMMI nem hajtódik végre — az általános egyezmény MAGA '
-        + 'az álláspont, és ÉL: csatlakozni, tiltakozni, ütközést jelölni lehet hozzá.'
+        + 'az álláspont, és ÉL: a szavazatok utána is változhatnak, látszik, hányan állnak mögötte most (D134).'
         + SZIN.vege);
       kiir(SZIN.halvany + 'Most szavazhatsz rá: node koino.js szavaz '
         + e.azonosito.slice(0, 8) + ' tamogat' + SZIN.vege);
@@ -15726,11 +15740,10 @@ try {
       kiir('           kezikonyv [javasol <név>]   (D129: a kézikönyv — az ⓘ jelek; a pont, a javaslat és az athelyez parancs a nevet is: kezikonyv/menu/…)');
       kiir('           torol <azonosító> [indoklás] · athelyez <mit> <hova|gyoker> [indoklás]');
       kiir('           egyesit <az1>,<az2>[,...] <egyesített cím> [indoklás]');
-      kiir('           ertek <azonosító> <elfogadási%> <részvételi%> <min mp> <max mp>');
+      kiir('           ertek <azonosító> <elfogadási%> <részvételi%> <min mp> <max mp> [<ált. elfogadási%> <ált. részvételi%> <szavazási idő mp>]');
       kiir('           belep [alapítás] · meghiv|felhatalmaz|tanusit|bemutatkoz|visszavon <horgony>');
       kiir('           lattam   (az AZONOSSÁG szakasz mutatja, hol tartasz)');
-      kiir('           altalanos <álláspont> <hely> [indoklás]  (ÁLTALÁNOS javaslat — D27)');
-      kiir('           allast <általános egyezmény> csatlakozik|tiltakozik|utkozik [másik] [indoklás]');
+      kiir('           altalanos <álláspont> <hely> [indoklás]  (ÁLTALÁNOS javaslat — D27, D134)');
       kiir('           felszabadit [buli]  (a törölt gondolatokra tett pontod visszavétele)');
       kiir('           szavaz <szerkesztési vagy általános javaslat> tamogat|ellenez|tartozkodik [kulonag]');
       kiir('           kivisz <fájl> [mind|sajat|<azonosító>] · behoz <fájl>   (a KÉZI ÚT)');

@@ -49,11 +49,21 @@ export const ALAP_SZABALYOK = Object.freeze({
   // szerint ha egy készülék az idő 30%-ában elérhető, 20 tartónál 99,9% az esély, hogy egy válaszol. A mező nélküli (a ③f előtti)
   // születés így 20 — pontosan az, amivel a program a ③f előtt minden koinoban számolt.
   koinonPeldany: 20,
+  // ⭐⭐ D134 (K5, Csaba, 2026-12-07: „az adott koino létszám, legalább 51%-ra gondolok” — „inkább az 51% a támogatotságra
+  // vonatkozzon”): egy elfogadott általános egyezmény akkor kap koinon-pontot, ha a TÁMOGATÓI legalább a koino létszámának
+  // ennyi százaléka (`ketReteg.js` `koinonraKerul`) — a közös tárhelyet csak a közösség többsége nyithatja (az elárasztás ellen).
+  // A létszámot az ET-8 (a köteg-gyökér és a konszenzus) napi köre hozza; addig egy egyezmény sem kerül a koinonra (K6 (A)).
+  koinonTamogatas: 51,
   alapKuszobok: Object.freeze({
-    elfogadasiKuszob: 51,        // százalék: a támogatottság ekkora legyen a szavazók közt
+    // ----- A SZERKESZTÉSI JAVASLAT küszöbei (D4) -----
+    elfogadasiKuszob: 51,        // százalék: a támogatottság ekkora legyen az állást foglalók (igen + nem) közt (ET-2/6)
     reszveteliKuszob: 0,         // százalék: ekkora részvétel kell (0 = nincs feltétel)
     minimumDontesiIdo: 1,        // másodperc — a reakció-ablak alsó határa (D4)
-    maximumDontesiIdo: 604800    // másodperc: 7 nap
+    maximumDontesiIdo: 604800,   // másodperc: 7 nap
+    // ----- ⭐⭐ D134 (a két szavazás külön, 13.): az ÁLTALÁNOS JAVASLAT saját küszöbei (Csaba, 2026-12-07: „Igen, mind”) -----
+    altalanosElfogadasiKuszob: 51,   // százalék: az igenek az állást foglalók közt
+    altalanosReszveteliKuszob: 10,   // százalék: egy álláspont akkor „a közösségé”, ha a kör legalább tizede szavazott
+    szavazasiIdo: 604800             // másodperc: 7 nap — rögzített szavazási idő, bizonyossági mutató nélkül
   })
 });
 
@@ -92,13 +102,18 @@ const HATAROK = {
   felhatalmazasKell: [1, 1000],
   // ⭐⭐ D130 (③f): legalább 1 tartó; a felső határ csak a szemét ellen — ennyi tartónál 2 millió tag alatt egyetlen darab van (az egész
   // koinont mindenki tartja: a KO2 (B) alakja, ha egy koino ezt választja)
-  koinonPeldany: [1, 1000000]
+  koinonPeldany: [1, 1000000],
+  koinonTamogatas: [1, 100]   // ⭐⭐ D134 (K5): százalék
 };
 const KUSZOB_HATAROK = {
   elfogadasiKuszob: [0, 100],
   reszveteliKuszob: [0, 100],
   minimumDontesiIdo: [0, 315360000],   // legfeljebb 10 év
-  maximumDontesiIdo: [0, 315360000]
+  maximumDontesiIdo: [0, 315360000],
+  // ⭐⭐ D134: az általános javaslat küszöbei — a szavazási idő legalább 1 mp (0-nál a javaslat a születése pillanatában zárulna)
+  altalanosElfogadasiKuszob: [0, 100],
+  altalanosReszveteliKuszob: [0, 100],
+  szavazasiIdo: [1, 315360000]
 };
 
 const egeszKozte = (x, [also, felso]) => Number.isSafeInteger(x) && x >= also && x <= felso;

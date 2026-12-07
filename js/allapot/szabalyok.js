@@ -39,8 +39,8 @@ import { koinoSzuleteseListabol, esemenyKoinoja, lancKulcsa, PONT_TIPUSOK } from
 import { tagsagiIndex, szerzoTagsaga, azonossagAlapjai, alapokAlapja } from './tagsag.js';
 
 /** A döntés eseményei — csak az ellenőrzött tag szerzőé számít (D93/1). */
-export const TAGSAG_KELL = new Set(['TudatpontRendezes', 'Javaslat', 'Szavazat', 'ErtekJavaslat', 'Allasfoglalas',
-  'KeretAtadas', 'KeretAtvetel']);   // ⭐⭐ D128 (9.9): a keret mozgása is csak tagé
+export const TAGSAG_KELL = new Set(['TudatpontRendezes', 'Javaslat', 'Szavazat', 'ErtekJavaslat',
+  'KeretAtadas', 'KeretAtvetel']);   // ⭐⭐ D128 (9.9): a keret mozgása is csak tagé (⭐⭐ D134: az `Allasfoglalas` megszűnt)
 
 // ===================================
 // A TUDATPONT-KERET
@@ -111,9 +111,8 @@ export const JAVASLAT_MUVELETEK = ['Torles', 'Modositas', 'Egyesites', 'Athelyez
 // hajtódik VÉGRE. Az `Allaspont` sosem hajtódik végre — a harmadik fázis a `fajta` alapján
 // amúgy is átugorja az általánost (`szerkesztesiVegrehajtas.js`).
 export const ALLASPONT_MUVELET = 'Allaspont';
-
-/** A három állásfoglalás (D27) — ⭐ EZ AZ EGYETLEN FORRÁS; a `muveletek.js` innen importálja. */
-export const ALLASOK = ['csatlakozik', 'tiltakozik', 'utkozik'];
+// ⭐⭐ D134 (ET-1/4, ET-1/5): a három állásfoglalás (`ALLASOK` — csatlakozik · tiltakozik · ütközik) megszűnt — a csatlakozás
+// és a tiltakozás SZAVAZAT a meglévő egyezményre, az ütközést egy gondolat mondja ki.
 
 // ===================================
 // ⛔⛔ MELYIK MŰVELET MELYIK TÍPUSON — a prototípus tiltásai (2026-09-07)
@@ -567,26 +566,11 @@ export function lancLepese(allas, e, folytonos, alap, alapok, hozott = false) {
  *
  * @param {Array<Object>} esemenyek - elágazás-mentesített események (lásd allapotSzamitas)
  * @returns {{szamitok: Array<Object>, kivetelek: Array<Object>, nemEllenorizhetok: Array<Object>}}
- */
-/**
- * Leszármazottja-e `entitas` az `os`-nek — vagy maga az `os`?
  *
- * ⛔ Kör-őrrel: egy kör itt végtelen ciklus lenne. ⚠️ Csak a LÉTREHOZÁSKORI szülőkkel
- * dolgozik (áthelyezés utáni állapotot nem lát) — ez tudatos: a szabály-réteg a
- * **számítás előtt** fut, tehát nem tudhat a végrehajtás eredményéről.
+ * ⭐⭐ D134 (ET-1/4, ET-1/5): a régi 4. szabály (az `Allasfoglalas` hatóköre — a hely és a leszármazottai, D27/4) és a
+ * `leszarmazottE` segédje megszűnt: a csatlakozás és a tiltakozás SZAVAZAT a meglévő egyezményre, a jogát a döntés számítása
+ * nézi (a hely tulajdonosai — ET-1/3), az ütközést egy gondolat mondja ki.
  */
-function leszarmazottE(entitas, os, szulok) {
-  const latott = new Set();
-  let jaro = entitas;
-  while (typeof jaro === 'string') {
-    if (jaro === os) return true;
-    if (latott.has(jaro)) return false;
-    latott.add(jaro);
-    jaro = szulok.get(jaro) ?? null;
-  }
-  return false;
-}
-
 export function szabalyokErvenyesitese(esemenyek, beallitas = {}) {
   // ⭐⭐ D118 (⑤b): a koino képe adja — a láncok a lánc-ág szerint (a nem bekapcsolódó ős-eseménye külön ág), és a láncon ismert,
   // de a jelen rétegből kizárt sorszámok (a bekapcsolódó hozott tagsági csomagja, az ős születése, az elhagyott pontja) nem hézagok.
@@ -964,76 +948,6 @@ export function szabalyokErvenyesitese(esemenyek, beallitas = {}) {
         if (ismeretlenTipus) {
           nemEllenorizheto(e, 'az érintett entitás típusa ismeretlen (a létrehozó eseménye '
             + 'még nem érkezett meg), ezért a típus-tiltásokat nem tudtuk ellenőrizni');
-        }
-        continue;
-      }
-
-      // ===== 4. SZABÁLY: ÁLLÁSFOGLALÁS — A HELY HATÁROZZA MEG A HATÓKÖRT (D27/4) =====
-      //
-      // *„Egy egyezmény hatóköre azok köre, akik tudatpontot tettek arra az entitásra, ami
-      // alatt az egyezmény áll — vagy annak bármely leszármazottjára."*
-      //
-      // ⭐ EZ AZ, AMITŐL A POZÍCIÓNAK JELENTÉSE VAN: minél feljebb viszik az egyezményt,
-      // annál többen szólhatnak hozzá. A gyökérben **bárki** — és ez nem külön szabály,
-      // hanem ugyanennek a szabálynak a széle.
-      //
-      // ⭐⭐ ÉS ITT A HIERARCHIKUS TUDATPONT JOGOSULTSÁGGÁ VÁLIK: eddig a **fontosság**
-      // mutatója volt (mekkora egy ág súlya), most azt mondja meg, **ki szólhat hozzá**.
-      // *Nincs új mechanizmus, csak egy meglévő egy szinttel feljebb.*
-      if (e.tipus === 'Allasfoglalas') {
-        const allas = e.adat?.allas;
-        if (!ALLASOK.includes(allas)) {
-          kivetel(e, 'ismeretlen állás: ' + allas);
-          continue;
-        }
-        if (allas === 'utkozik' && typeof e.adat?.masik !== 'string') {
-          kivetel(e, 'az ütközés-jelölés nem nevezte meg a másik egyezményt');
-          continue;
-        }
-
-        const egyezmeny = e.adat?.egyezmeny;
-        if (typeof egyezmeny !== 'string') {
-          kivetel(e, 'az állásfoglalás nem nevezett meg egyezményt');
-          continue;
-        }
-
-        // ⚠️ A HELY: az egyezmény entitásának a SZÜLŐJE alatt van a hatókör. Ha még nem
-        // ismerjük az egyezmény létrehozó eseményét, nem tudunk ítélni — az hiány, nem
-        // tény (D19).
-        if (!szulok.has(egyezmeny)) {
-          nemEllenorizheto(e, 'nem ismerjük az egyezményt, ezért a hatókört sem tudtuk '
-            + 'ellenőrizni');
-          continue;
-        }
-
-        const hatokorGyokere = szulok.get(egyezmeny);
-
-        // ⭐ A GYÖKÉRBEN BÁRKI: ha az egyezmény nem lóg semmi alatt, a hatókör a teljes koino.
-        if (hatokorGyokere === null) continue;
-
-        // ⭐⭐ D130 KO10 (A) (Csaba, 2026-11-21: „rendben”): ha az egyezményt ismerjük, de a HELYÉT (a szülőjét) nem — a koinon
-        // darabjának tartója a hely ágát nem tartja (D130 ③) —, a hatókört sem tudjuk ellenőrizni: „nem ellenőrizhető” (számít, de
-        // jelölve — D19), nem kivétel. ⛔ Különben a hiányt tényként olvasnánk („nincs tudatpontod ezen az ágon”).
-        if (!szulok.has(hatokorGyokere)) {
-          nemEllenorizheto(e, 'nem ismerjük az egyezmény helyét (a szülőjét), ezért a hatókört sem tudtuk ellenőrizni');
-          continue;
-        }
-
-        // Van-e pontom a hatókör gyökerén VAGY bármely leszármazottján?
-        let jogosult = false;
-        for (const [entitas, pont] of lancAllas.pontok) {
-          if (pont <= 0) continue;
-          if (leszarmazottE(entitas, hatokorGyokere, szulok)) { jogosult = true; break; }
-        }
-        if (!jogosult) {
-          // ⭐⭐ D130 KO10 (A): a „nincs pontja” csak HÉZAGTALANUL ismert láncról állítható. A koinon darabjának tartója (és a
-          // szigorú (b) alatt bárki, aki a hely ágát nem tartja) a szerző láncát hézagosan látja — a pontja a hely szeletében van.
-          // Ilyenkor „nem ellenőrizhető” (számít, jelölve — D19), nem kivétel (ugyanaz a mérce, mint a keret-szabályé: `folytonos`).
-          if (!folytonos) {
-            nemEllenorizheto(e, 'a szerző láncát hézagosan ismerjük (nem tartjuk az ág szeletét), ezért a hatókört nem tudtuk ellenőrizni');
-          } else {
-            kivetel(e, 'nincs tudatpontod ezen az ágon, tehát nem foglalhatsz állást róla');
-          }
         }
         continue;
       }

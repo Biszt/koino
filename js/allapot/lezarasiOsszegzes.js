@@ -91,7 +91,10 @@ export async function lezarasiOsszegzesEpitese(esemenyek, javaslatEsemeny, entit
     javaslat: javaslatEsemeny.azonosito,
     entitas,
     lezaras: pk.lezarasIdeje,
-    reszLezaras: resz.allas.lezarasIdeje,
+    // ⭐⭐ D134 (9.): az ÁLTALÁNOS korábban zárul, ha a kör minden tagja szavazott — akkor a rész lezárása a tényleges (a
+    // határidőnél korábbi); az ellenőrző ezt csak teljes részvételnél fogadja el (`lezarasiSzamokEllenorzese`)
+    reszLezaras: javaslatEsemeny.adat?.fajta === 'altalanos' ? Math.min(resz.allas.lezarasIdeje, pk.lezarasIdeje)
+      : resz.allas.lezarasIdeje,
     szamok: { tamogatok: resz.allas.tamogatok, ellenzok: resz.allas.ellenzok, tartozkodok: resz.allas.tartozkodok,
       nevezo: resz.allas.nevezo },
     kuszobok: { ...resz.kuszobok },
@@ -219,8 +222,13 @@ export function lezarasiSzamokEllenorzese(o, javaslatEsemeny, alapKuszobok = ALA
     if (o.fak.ertek[nev].d === 0 && o.kuszobok[nev] !== alapKuszobok[nev]) return { rendben: false, ok: 'üres naplóhoz nem alapérték' };
   }
   const allas = allasSzamokbol(javaslatEsemeny, sz, sz.nevezo, o.kuszobok);
-  if (allas.lezarasIdeje !== o.reszLezaras) return { rendben: false, ok: 'a határidő nem a számokból jön' };
-  return { rendben: true, allas };
+  // ⭐⭐ D134 (9.): az ÁLTALÁNOS a határidő ELŐTT is zárulhat — de csak ha a számok szerint a kör (a nevező) minden tagja szavazott,
+  // és nem a javaslat születése előtt. ⚠️ Egy kihagyott nevező-tag (elhallgatás) itt sem látszik — ugyanaz a határ, mint a
+  // kihagyott szavazatnál: aki kimarad, az veszi észre (a fejléc).
+  const korai = javaslatEsemeny.adat?.fajta === 'altalanos' && allas.mindenkiSzavazott
+    && o.reszLezaras < allas.lezarasIdeje && o.reszLezaras >= javaslatEsemeny.ido;
+  if (allas.lezarasIdeje !== o.reszLezaras && !korai) return { rendben: false, ok: 'a határidő nem a számokból jön' };
+  return { rendben: true, allas: korai ? { ...allas, lezarasIdeje: o.reszLezaras } : allas };
 }
 
 /**

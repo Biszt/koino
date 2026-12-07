@@ -7212,7 +7212,26 @@ számítást” jelez); az új programmal új teszt koino (vagy koino-verzió) k
 🔍 **② Átvizsgálva (2026-12-07 — Csaba: „mennyünk tovább”):** [`altalanos_gepezet_atvizsgalas.md`](altalanos_gepezet_atvizsgalas.md) — a
 mai út (a lap általános javaslatot nem tud létrehozni, a csatlakozás és a tiltakozás csak a parancssorban van; ⭐ az elfogadott
 általános egyezmény a D130 — a koinon — teherhordó része: a koinon pontja és a tömör alak), a célalak, a határok, a lépések
-(②a–②d). ⏸️ K1–K4 Csabánál.
+(②a–②d). ✅ K1–K4 (A); ✅ K5 (Csaba: a koinonra csak az az általános egyezmény kerül, amelynek TÁMOGATÓI a koino létszámának
+legalább 51%-a — az elárasztás ellen), K6 (A) (a létszám az ET-8 napi körének számai közül — addig egy sem).
+
+✅ **②a–②b megépítve (2026-12-08 — Csaba: „igen, kezdheted”):** `koinoSzabalyok.js` (az általános három küszöbe: 51, 10, 604 800 mp;
+`koinonTamogatas` 51 — a születés szabályai, határokkal); `javaslatSzamitas.js` (`allasSzamokbol` a fajta szerint + `mindenkiSzavazott`;
+`reszekSzamitasa`: a ciklus törzse egy `feldolgoz`-ban, az általánosnál a jog a helyen tett pontból, a korai zárás, az ÉLŐ ÁLLÁS a
+lezárás után a `most`-ig; az egyezmény `hataly` mezője helyett `eloAllas` — a néma = nevező − szavazók; ha a döntés az ellenőrzött
+összegzésből jött, az élő állás NEM ISMERT — `eloAllasIsmert: false`, nem nulla; a múlt általános egyezményénél is); az `Allasfoglalas`
+kivezetve (`szabalyok.js` 4. szabálya és `ALLASOK`, `esemeny.js` `KOINON_TIPUSOK`, `muveletek.js`, a tömör alak, a `koino.js` `allast`-ja
+— most megmondja, hogy szavazni kell); `muveletek.js` `szavazas`: az általánosnál nem tesz pontot a javaslatra; `ketReteg.js`
+`koinonraKerul` (K5) + `beallitas.koinoLetszam`; új `js/allapot/koinoLetszam.js` (EGY hely: ma null — ⚠️ próbában a `KOINO_PROBA_LETSZAM`,
+mint a `KOINO_PROBANYELV`; NEM a mag része); `lezarasiOsszegzes.js` (a korai zárás csak teljes részvételnél); `koino.js` (az élő állás
+kiírása, az `ertek` a három új számmal, a `koinon` parancs kimondja, ha a létszám ismeretlen); a kézikönyv 5 bejegyzése. Próbák:
+`egyezmenyProba.js` (a régi hatály- és koinon-próbák helyett 9: az élő állás, az utolsó nyer, a kör a helyből — a leszármazott nem
+elég, a szerkesztésinek nincs élő állása, a rögzített szavazási idő és a korai zárás, a saját küszöbök, K5–K6), `koinonCsomagProba.js` (+1:
+a hamis korai zárás), `koinonDarabProba.js` (a próba-esemény a tömör alak), `parancssorProba.js` (a kézi út az élő állással; a
+koinon-próbák a próba-létszámmal, egy a létszám nélkül; a ③d: a tartó az élő állást nem ismeri — kimondja); 9 rontás, mindegyikre bukik.
+⚠️ **MAG-VÁLTOZÁS:** `OCbKOyVBCvO9-…` → `4GDS7j0ZDrm4-…`. A teljes sor mind zöld (1669 + 2 ismert, 65 perc). ⏭️ **②c a lap** (az általános
+javaslat létrehozása, a kártyán a szavazási idő és az élő állás, a küszöbök ablaka két csoporttal) és **②d** a kézikönyv többi
+bejegyzése.
 
 ### D135. A NÉZETEK: „NINCS FŐ NÉZET, CSAK ALAPÉRTELMEZETT” (2026-12-07)
 

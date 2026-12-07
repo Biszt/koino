@@ -1273,20 +1273,30 @@ proba('⛔ RADIKÁLIS IGÉNY NÉLKÜL viszont teljesen beolvad — a próba nem 
 });
 
 // ===================================
-// ⭐⭐⭐ AZ ÁLTALÁNOS EGYEZMÉNY ÉLŐ HATÁLYA (D27, 2026-09-08)
+// ⭐⭐⭐ AZ ÁLTALÁNOS JAVASLAT SAJÁT GÉPEZETE ÉS AZ EGYEZMÉNY ÉLŐ ÁLLÁSA (D27; ⭐⭐ D134 — a két szavazás külön, 2026-12-07)
 // ===================================
 //
-// *„A TÉNY örök — a HATÁLY viszont él: hányan állnak mögötte MOST."*
+// *„A TÉNY örök — az ÁLLÁS viszont él: hányan állnak mögötte MOST."* ⭐⭐ D134: a csatlakozás és a tiltakozás SZAVAZAT (ET-1/4 —
+// az `Allasfoglalas` megszűnt), a kör a hely tulajdonosai (ET-1/3 — a javaslatra nem kell pont), rögzített szavazási idő (vagy
+// korai zárás, ha a körben mindenki szavazott), saját küszöbök (alapból 51% és 10%, 7 nap).
 
-/** Egy gondolat + egy ELFOGADOTT általános javaslat alatta. */
-async function altalanosEset() {
+const NAP_MS = 24 * 3600 * 1000;
+
+/** Egy gondolat + egy általános javaslat alatta; a gazda támogatja. `tobbiek`: további aktív tulajdonosok (a körben). */
+async function altalanosEset({ tobbiek = 0, ertekek = KUSZOBOK } = {}) {
   const gazda = await ujEember();
   const esemenyek = [];
 
   const g = await gazda.tesz('GondolatLetrehozas', { cim: 'A TÉMA', meret: 10 }, KEZDET);
   esemenyek.push(g);
   esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 50 }, KEZDET));
-  esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: g.azonosito, ertekek: KUSZOBOK }, KEZDET));
+  esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: g.azonosito, ertekek }, KEZDET));
+  const kor = [];
+  for (let i = 0; i < tobbiek; i++) {
+    const t = await ujEember();
+    kor.push(t);
+    esemenyek.push(await t.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 5 }, KEZDET));
+  }
 
   const javaslat = await gazda.tesz('Javaslat', {
     fajta: 'altalanos',
@@ -1296,170 +1306,175 @@ async function altalanosEset() {
   esemenyek.push(javaslat);
   esemenyek.push(...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
 
-  return { esemenyek, gondolat: g, javaslat, gazda };
+  return { esemenyek, gondolat: g, javaslat, gazda, kor };
 }
 
-proba('⭐⭐ A CSATLAKOZÁS ÉS A TILTAKOZÁS SZÁMÍT — a hatály él', async () => {
-  const e = await altalanosEset();
-  const csatlakozo = await ujEember();
-  const tiltakozo = await ujEember();
+/** Egy NYERS szavazat (a javaslatra tett pont nélkül — a `szavaz` segéd azt is tenne). */
+const nyersSzavazat = (ki, javaslat, szavazat, ido) => ki.tesz('Szavazat', { javaslat: javaslat.azonosito, szavazat }, ido);
 
-  // ⭐ Mindkettőnek van pontja a témán → a hatókörbe tartoznak (D27/4).
-  for (const ki of [csatlakozo, tiltakozo]) {
-    e.esemenyek.push(await ki.tesz('TudatpontRendezes',
-      { entitas: e.gondolat.azonosito, pont: 5 }, KEZDET));
-  }
-  e.esemenyek.push(await csatlakozo.tesz('Allasfoglalas',
-    { egyezmeny: e.javaslat.azonosito, allas: 'csatlakozik' }, KESOBB));
-  e.esemenyek.push(await tiltakozo.tesz('Allasfoglalas',
-    { egyezmeny: e.javaslat.azonosito, allas: 'tiltakozik' }, KESOBB));
+// Rontás: (a) a lezárás utáni szavazat nem számít az élő állásba (`eloIg` nélkül) → bukik; (b) a pillanatkép az élő állásból
+// jön → bukik.
+proba('⭐⭐ D134 (10., ET-1/4): az ÉLŐ ÁLLÁS — a csatlakozás és a tiltakozás SZAVAZAT, a lezárás UTÁN is számít; a tény (a pillanatkép) nem változik',
+  async () => {
+    const e = await altalanosEset({ tobbiek: 2 });
+    const [csatlakozo, tiltakozo] = e.kor;
+    // a kör 3 (a gazda és a két tulajdonos) — a gazda egyedül szavazott, így a lezárás a 7. napon (részvétel 1/3 ≥ 10%: elfogadva)
+    e.esemenyek.push(...await csatlakozo.szavaz(e.javaslat, { szavazat: 'Tamogat' }, KESOBB));
+    e.esemenyek.push(...await tiltakozo.szavaz(e.javaslat, { szavazat: 'Ellenez' }, KESOBB));
+    const k = await kep(e.esemenyek, KESOBB + 1000);
+    const j = k.javaslatok.get(e.javaslat.azonosito);
+    const p = j.egyezmeny?.pillanatkep;
+    const a = j.egyezmeny?.eloAllas;
+    const r = {
+      elfogadva: j.statusz === 'elfogadva' && j.egyezmeny.megszuletett === e.javaslat.ido + 7 * NAP_MS,
+      teny: p?.tamogatok === 1 && p?.szavazok === 1 && p?.nevezo === 3,
+      elo: a?.tamogatok === 2 && a?.ellenzok === 1 && a?.nemak === 0 && a?.nevezo === 3 && a?.tamogatottsagEzrelek === 667,
+      nemKesoi: j.kesoiSzavazatok === 0,
+      // ⛔ …és az entitás NEM változott: az általánosból nem következik semmi (D27).
+      hely: k.allapot.entitasok.get(e.gondolat.azonosito).cim === 'A TÉMA'
+    };
+    if (!Object.values(r).every(Boolean)) process.stdout.write('    (' + JSON.stringify({ r, p, a }) + ')\n');
+    return Object.values(r).every(Boolean);
+  });
 
-  const k = await kep(e.esemenyek);
-  const h = k.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly;
-
-  return h.csatlakozok.length === 1 && h.csatlakozok[0] === csatlakozo.szerzo
-    && h.tiltakozok.length === 1 && h.tiltakozok[0] === tiltakozo.szerzo
-    // ⛔ …és az entitás NEM változott: az általánosból nem következik semmi (D27).
-    && k.allapot.entitasok.get(e.gondolat.azonosito).cim === 'A TÉMA';
+proba('⭐⭐ D134 (10.): AZ UTOLSÓ NYER az élő állásban — aki támogatott, majd ellenez, az ELLENZŐ (két szavazata nem gyűlik)', async () => {
+  const e = await altalanosEset({ tobbiek: 1 });
+  const [ember] = e.kor;
+  e.esemenyek.push(...await ember.szavaz(e.javaslat, { szavazat: 'Tamogat' }, KESOBB));
+  e.esemenyek.push(...await ember.szavaz(e.javaslat, { szavazat: 'Ellenez' }, KESOBB + 1000));
+  const a = (await kep(e.esemenyek, KESOBB + 2000)).javaslatok.get(e.javaslat.azonosito).egyezmeny?.eloAllas;
+  return a?.tamogatok === 1 && a?.ellenzok === 1 && a?.szavazok === 2;
 });
 
-proba('⭐⭐ AZ UTOLSÓ NYER: aki csatlakozott, majd tiltakozik, az TILTAKOZÓ', async () => {
-  const e = await altalanosEset();
-  const ember = await ujEember();
-  e.esemenyek.push(await ember.tesz('TudatpontRendezes',
-    { entitas: e.gondolat.azonosito, pont: 5 }, KEZDET));
-  e.esemenyek.push(await ember.tesz('Allasfoglalas',
-    { egyezmeny: e.javaslat.azonosito, allas: 'csatlakozik' }, KESOBB));
-  e.esemenyek.push(await ember.tesz('Allasfoglalas',
-    { egyezmeny: e.javaslat.azonosito, allas: 'tiltakozik' }, KESOBB + 1000));
+// Rontás: (a) az általánosnál is kell a javaslaton tett pont → a nyers szavazat nem számít → bukik; (b) a szerkesztésinél sem kell →
+// a szerkesztési nyers szavazata számít → bukik.
+proba('⭐⭐ D134 (6., ET-1/3): A KÖR A HELYBŐL — a hely tulajdonosának nyers szavazata számít (a javaslatra nem kell pont), a kívülállóé nem; a szerkesztésinél a javaslaton tett pont kell (D85/2)',
+  async () => {
+    const e = await altalanosEset({ tobbiek: 1 });
+    const [tag] = e.kor;
+    const kivulallo = await ujEember();            // ⛔ semmi pontja a helyen
+    e.esemenyek.push(await nyersSzavazat(tag, e.javaslat, 'Tamogat', KESOBB));
+    e.esemenyek.push(...await kivulallo.szavaz(e.javaslat, { szavazat: 'Ellenez' }, KESOBB));
+    const a = (await kep(e.esemenyek, KESOBB + 1000)).javaslatok.get(e.javaslat.azonosito).egyezmeny?.eloAllas;
+    // a szerkesztési párja: ugyanaz a nyers szavazat egy szerkesztési javaslatra nem számít
+    const sz = await eset();
+    const szTag = await ujEember();
+    sz.esemenyek.push(await szTag.tesz('TudatpontRendezes', { entitas: sz.gondolat.azonosito, pont: 5 }, KEZDET));
+    sz.esemenyek.push(await nyersSzavazat(szTag, sz.javaslat, 'Ellenez', KEZDET + 2500));
+    const szj = (await kep(sz.esemenyek)).javaslatok.get(sz.javaslat.azonosito);
+    const r = { altalanos: a?.tamogatok === 2 && a?.ellenzok === 0, szerkesztesi: szj.ellenzok === 0 && szj.tamogatok === 1 };
+    if (!Object.values(r).every(Boolean)) process.stdout.write('    (' + JSON.stringify({ r, a, sz: { t: szj.tamogatok, e: szj.ellenzok } }) + ')\n');
+    return Object.values(r).every(Boolean);
+  });
 
-  const k = await kep(e.esemenyek);
-  const h = k.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly;
+proba('⭐ D134 (6., ET-1/3): a LESZÁRMAZOTTON lévő pont NEM elég — a kör a hely saját tulajdonosai (a régi D27/4 hatókör lefelé terjedt)',
+  async () => {
+    const e = await altalanosEset();
+    const ember = await ujEember();
+    const gyerek = await e.gazda.tesz('GondolatLetrehozas', { cim: 'RÉSZKÉRDÉS', meret: 10, szulo: e.gondolat.azonosito }, KEZDET);
+    e.esemenyek.push(gyerek);
+    e.esemenyek.push(await ember.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 5 }, KEZDET));
+    e.esemenyek.push(await nyersSzavazat(ember, e.javaslat, 'Ellenez', KESOBB));
+    const a = (await kep(e.esemenyek, KESOBB + 1000)).javaslatok.get(e.javaslat.azonosito).egyezmeny?.eloAllas;
+    return a?.ellenzok === 0 && a?.tamogatok === 1;
+  });
 
-  // ⭐ Egy ember, egy állás — nem gyűlnek, hanem felülírják egymást.
-  return h.csatlakozok.length === 0 && h.tiltakozok.length === 1;
-});
-
-proba('⛔⛔ A HATÓKÖR A HELYBŐL: akinek nincs pontja ezen az ágon, nem foglalhat állást', async () => {
-  const e = await altalanosEset();
-  const kivulallo = await ujEember();           // ⛔ semmi pontja ezen az ágon
-  e.esemenyek.push(await kivulallo.tesz('Allasfoglalas',
-    { egyezmeny: e.javaslat.azonosito, allas: 'csatlakozik' }, KESOBB));
-
-  const k = await kep(e.esemenyek);
-  const h = k.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly;
-
-  return h.csatlakozok.length === 0
-    && k.allapot.kivetelek.some((x) => x.tipus === 'Allasfoglalas'
-         && x.ok.includes('nincs tudatpontod'));
-});
-
-// ⭐⭐ D130 KO10 (A) (Csaba, 2026-11-21: „rendben”): a koinon darabjának tartója az egyezményt ismeri (a ③d óta), a HELYÉT (a
-// gondolatot, ami alatt áll) nem — a hely ágát nem tartja. A hatókör így nem dönthető el: „nem ellenőrizhető” (számít, jelölve —
-// D19), nem kivétel. Rontás: a feltétel nélkül a hiányt tényként olvassa („nincs tudatpontod ezen az ágon”) → bukik.
-proba('⭐⭐ D130 KO10 (A): ha az egyezmény HELYÉT nem ismerjük, vagy a szerző láncát hézagosan (a koinon tartója — az ág szeletét nem tartja), az állásfoglalás „nem ellenőrizhető” (számít) — nem kivétel; hézagtalan lánccal marad a szabály', async () => {
-  const e = await altalanosEset();
-  const kivulallo = await ujEember();
-  const af = await kivulallo.tesz('Allasfoglalas', { egyezmeny: e.javaslat.azonosito, allas: 'csatlakozik' }, KESOBB);
-  // a tartó bemenete: minden, a hely születése nélkül
-  const helyNelkul = e.esemenyek.filter((x) => x.azonosito !== e.gondolat.azonosito);
-  const k = await kep([...helyNelkul, af]);
-  const r = {
-    nemEllenorizheto: k.allapot.nemEllenorizhetok.some((x) => x.azonosito === af.azonosito && /helyét/.test(x.ok)),
-    nemKivetel: !k.allapot.kivetelek.some((x) => x.azonosito === af.azonosito)
-  };
-  // ha a helyet ismerjük, a kívülálló állásfoglalása továbbra is kivétel (a szabály nem gyengült)
-  const teljes = await kep([...e.esemenyek, af]);
-  r.ismertHely = teljes.allapot.kivetelek.some((x) => x.azonosito === af.azonosito && x.ok.includes('nincs tudatpontod'));
-  // ⭐ a hely ismert, de a szerző pont-eseménye a hely szeletében maradt (a tartó nem tartja) — a lánca hézagos: „nem ellenőrizhető”,
-  // és számít; a teljes bemenettel rendesen jogosult
-  const tag = await ujEember();
-  const pontja = await tag.tesz('TudatpontRendezes', { entitas: e.gondolat.azonosito, pont: 5 }, KEZDET);
-  const tagAf = await tag.tesz('Allasfoglalas', { egyezmeny: e.javaslat.azonosito, allas: 'csatlakozik' }, KESOBB);
-  const hezagos = await kep([...e.esemenyek, tagAf]);
-  const egesz = await kep([...e.esemenyek, pontja, tagAf]);
-  r.hezagosLanc = hezagos.allapot.nemEllenorizhetok.some((x) => x.azonosito === tagAf.azonosito && /hézagosan/.test(x.ok))
-    && !hezagos.allapot.kivetelek.some((x) => x.azonosito === tagAf.azonosito)
-    && hezagos.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly.csatlakozok.includes(tag.szerzo);
-  r.teljesLanc = egesz.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly.csatlakozok.includes(tag.szerzo)
-    && !egesz.allapot.nemEllenorizhetok.some((x) => x.azonosito === tagAf.azonosito);
-  if (!Object.values(r).every(Boolean)) process.stdout.write('    (' + JSON.stringify(r) + ')\n');
-  return Object.values(r).every(Boolean);
-});
-
-proba('⭐ …ÉS A LESZÁRMAZOTTON LÉVŐ PONT IS ELÉG — a hatókör LEFELÉ terjed', async () => {
-  // ⭐ EGYETLEN különbség: a pontja nem a témán, hanem annak egy GYEREKÉN van.
-  const e = await altalanosEset();
-  const ember = await ujEember();
-
-  const gyerek = await e.gazda.tesz('GondolatLetrehozas',
-    { cim: 'RÉSZKÉRDÉS', meret: 10, szulo: e.gondolat.azonosito }, KEZDET);
-  e.esemenyek.push(gyerek);
-  e.esemenyek.push(await ember.tesz('TudatpontRendezes',
-    { entitas: gyerek.azonosito, pont: 5 }, KEZDET));
-  e.esemenyek.push(await ember.tesz('Allasfoglalas',
-    { egyezmeny: e.javaslat.azonosito, allas: 'csatlakozik' }, KESOBB));
-
-  const k = await kep(e.esemenyek);
-  return k.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly.csatlakozok.length === 1
-    && k.allapot.kivetelek.length === 0;
-});
-
-proba('⭐ AZ ÜTKÖZÉS-JELÖLÉS megnevezi a másikat — és semmit nem érvénytelenít (D19)', async () => {
-  const e = await altalanosEset();
-  const masik = await altalanosEset();
-  const esemenyek = [...e.esemenyek, ...masik.esemenyek];
-
-  esemenyek.push(await e.gazda.tesz('Allasfoglalas', {
-    egyezmeny: e.javaslat.azonosito, allas: 'utkozik',
-    masik: masik.javaslat.azonosito, indoklas: 'ez a kettő kizárja egymást'
-  }, KESOBB));
-
-  const k = await kep(esemenyek);
-  const h = k.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly;
-
-  return h.utkozesek.length === 1
-    && h.utkozesek[0].masik === masik.javaslat.azonosito
-    // ⛔ A MÁSIK egyezmény érintetlen: az ütközés csak LÁTHATÓVÁ tesz.
-    && k.javaslatok.get(masik.javaslat.azonosito).egyezmeny !== null;
-});
-
-proba('⛔ A SZERKESZTÉSI egyezménynek NINCS hatálya — az egyszeri, eldőlt, végrehajtódott', async () => {
+proba('⛔ A SZERKESZTÉSI egyezménynek NINCS élő állása — az egyszeri, eldőlt, végrehajtódott', async () => {
   const e = await eset();
   const k = await kep(e.esemenyek);
-  return k.javaslatok.get(e.javaslat.azonosito).egyezmeny.hataly === null;
+  return k.javaslatok.get(e.javaslat.azonosito).egyezmeny.eloAllas === null;
 });
 
+// Rontás: (a) az általános is a bizonyossági mutatóval zárul → a 3. napon már lezárt → bukik; (b) nincs korai zárás → az egyedüli
+// tulajdonos javaslata 7 napig folyamatban → bukik; (c) a korai zárás a nevező nélkül (minden szavazat után) → az (A) bukik.
+proba('⭐⭐ D134 (9.): RÖGZÍTETT SZAVAZÁSI IDŐ — egyöntetű támogatás mellett sem zárul korábban (bizonyossági mutató nélkül); CSAK ha a körben mindenki szavazott — akkor az utolsó szavazat idején',
+  async () => {
+    // (A) a kör 2: a gazda támogat, a másik nem szavaz → a 7. napon zárul
+    const a = await altalanosEset({ tobbiek: 1 });
+    const harmadik = (await kep(a.esemenyek, KEZDET + 3 * NAP_MS)).javaslatok.get(a.javaslat.azonosito);
+    const nyolcadik = (await kep(a.esemenyek, KEZDET + 8 * NAP_MS)).javaslatok.get(a.javaslat.azonosito);
+    // (B) a kör 1 (csak a gazda): a szavazatával mindenki szavazott → azonnal zárul
+    const b = await altalanosEset();
+    const bj = (await kep(b.esemenyek, KEZDET + 3000)).javaslatok.get(b.javaslat.azonosito);
+    // (C) a kör 2, a másik a 2. napon szavaz → akkor zárul
+    const c = await altalanosEset({ tobbiek: 1 });
+    c.esemenyek.push(...await c.kor[0].szavaz(c.javaslat, { szavazat: 'Tamogat' }, KEZDET + 2 * NAP_MS));
+    const cj = (await kep(c.esemenyek, KEZDET + 2 * NAP_MS + 1000)).javaslatok.get(c.javaslat.azonosito);
+    const r = {
+      a: harmadik.statusz === 'folyamatban' && nyolcadik.statusz === 'elfogadva'
+        && nyolcadik.lezarasIdeje === a.javaslat.ido + 7 * NAP_MS && nyolcadik.dontesiIdo === 7 * 24 * 3600,
+      b: bj.statusz === 'elfogadva' && bj.lezarasIdeje === KEZDET + 2000,
+      c: cj.statusz === 'elfogadva' && cj.lezarasIdeje === KEZDET + 2 * NAP_MS
+    };
+    if (!Object.values(r).every(Boolean)) {
+      process.stdout.write('    (' + JSON.stringify({ r, a3: harmadik.statusz, a8: [nyolcadik.statusz, nyolcadik.lezarasIdeje - a.javaslat.ido],
+        b: [bj.statusz, bj.lezarasIdeje - KEZDET], c: [cj.statusz, cj.lezarasIdeje - KEZDET] }) + ')\n');
+    }
+    return Object.values(r).every(Boolean);
+  });
+
+// Rontás: (a) az általános a szerkesztési küszöbbel dönt → (A) elvetve → bukik; (b) a részvételi küszöb a szerkesztésié (0) →
+// (B) elfogadva → bukik; (c) az érték javaslat általános mezője nem számít a mediánba → (C) elfogadva → bukik.
+proba('⭐⭐ D134 (11–13.): az általános a SAJÁT küszöbeivel dönt — a szerkesztési 90% nem hat rá; az alap 10%-os részvétel igen; az érték javaslat általános mezője is',
+  async () => {
+    const szigoru = { ...KUSZOBOK, elfogadasiKuszob: 90 };
+    // (A) 2 igen, 1 nem (67%) — a szerkesztési 90% elvetné, az általános 51% elfogad
+    const a = await altalanosEset({ tobbiek: 2, ertekek: szigoru });
+    a.esemenyek.push(...await a.kor[0].szavaz(a.javaslat, { szavazat: 'Tamogat' }, KEZDET + 3000));
+    a.esemenyek.push(...await a.kor[1].szavaz(a.javaslat, { szavazat: 'Ellenez' }, KEZDET + 3000));
+    const aj = (await kep(a.esemenyek)).javaslatok.get(a.javaslat.azonosito);
+    // (B) a kör 11, csak a gazda szavaz (1/11 = 9% < 10%) → elvetve a 7. napon
+    const b = await altalanosEset({ tobbiek: 10 });
+    const bj = (await kep(b.esemenyek)).javaslatok.get(b.javaslat.azonosito);
+    // (C) ugyanaz, mint az (A), de az érték javaslat az általános elfogadást 75%-ra teszi → 67% < 75%: elvetve
+    const c = await altalanosEset({ tobbiek: 2, ertekek: { ...KUSZOBOK, altalanosElfogadasiKuszob: 75 } });
+    c.esemenyek.push(...await c.kor[0].szavaz(c.javaslat, { szavazat: 'Tamogat' }, KEZDET + 3000));
+    c.esemenyek.push(...await c.kor[1].szavaz(c.javaslat, { szavazat: 'Ellenez' }, KEZDET + 3000));
+    const cj = (await kep(c.esemenyek)).javaslatok.get(c.javaslat.azonosito);
+    const r = {
+      a: aj.statusz === 'elfogadva' && aj.kuszobok.elfogadasiKuszob === 90 && aj.kuszobok.altalanosElfogadasiKuszob === 51,
+      b: bj.statusz === 'elvetve' && bj.reszvetelTeljesul === false && bj.kuszobok.altalanosReszveteliKuszob === 10,
+      c: cj.statusz === 'elvetve' && cj.kuszobok.altalanosElfogadasiKuszob === 75
+    };
+    if (!Object.values(r).every(Boolean)) process.stdout.write('    (' + JSON.stringify({ r, a: aj.statusz, b: bj.statusz, c: cj.statusz }) + ')\n');
+    return Object.values(r).every(Boolean);
+  });
+
 // ===================================
-// ⭐⭐ D130 (①): A KOINON PONTJA AZ ELFOGADOTT ÁLTALÁNOS EGYEZMÉNYEN
+// ⭐⭐ D130 (①) → D134 (K5–K6): A KOINON PONTJA — CSAK A KOINO TÖBBSÉGE ÁLTAL TÁMOGATOTT ÁLTALÁNOS EGYEZMÉNYEN
 // ===================================
 //
-// Csaba (2026-11-19): „az általános egyezmények, mikor megszületnek, akkor azok kapnak, 1 tudatpontot a koinon-tól is, ezáltal
-// biztosítva a létét.” — KO1 (A): csak az elfogadott általános egyezmény. A három fázis a valódi úton (`ketReteg.js` `haromFazis`).
+// Csaba (2026-11-19): „az általános egyezmények, mikor megszületnek, akkor azok kapnak, 1 tudatpontot a koinon-tól is”. ⭐⭐ D134
+// (2026-12-07): *„csak akkor rakjon rá pontot, ha … az adott koino létszám, legalább 51%”* — a TÁMOGATÓK. A létszámot az ET-8 hozza
+// (ma senki nem adja — `koinoLetszam` nélkül egy sem); a próba a három fázist a valódi úton, megadott létszámmal hívja.
 
-/** A három fázis — a koinon pontjával (a program útja). */
-async function kepKoinonnal(esemenyek, most = KESOBB) {
-  return haromFazis(await tagokkal(esemenyek), null, most);
+/** A három fázis — a koinon pontjával (a program útja), a koino létszámával (az ET-8 adja majd). */
+async function kepKoinonnal(esemenyek, most = KESOBB, koinoLetszam = null) {
+  return haromFazis(await tagokkal(esemenyek), null, most, koinoLetszam === null ? {} : { koinoLetszam });
 }
 const koinonja = (k, az) => k.allapot.entitasok.get(az)?.hozzajarulok.get(KOINON) ?? null;
 
-// Rontás: (a) minden egyezmény kapja (a szerkesztési is) → bukik; (b) az elvetett is → bukik; (c) a folyamatban lévő is (a statusz
-// nélkül) → bukik; (d) a pont aktív szereppel → bukik.
-proba('⭐⭐ D130 ①: az ELFOGADOTT általános egyezmény a lezárásától 1 passzív koinon-pontot kap (az össz-pontja eggyel nő) — a folyamatban lévő, az elvetett és a szerkesztési egyezmény nem',
+// Rontás: (a) a létszám nélkül is kap → bukik; (b) a támogatók helyett a szavazók → (a 2-es létszám) bukik; (c) minden egyezmény
+// kapja (a szerkesztési is) → bukik; (d) az elvetett is → bukik; (e) a folyamatban lévő is → bukik; (f) aktív szereppel → bukik.
+proba('⭐⭐ D134 (K5–K6): koinon-pontot az ELFOGADOTT általános egyezmény csak akkor kap, ha a támogatói ≥ a koino létszámának 51%-a — létszám nélkül (ma) egy sem; a folyamatban lévő, az elvetett és a szerkesztési sem',
   async () => {
-    const e = await eset({ fajta: 'altalanos' });
+    const e = await eset({ fajta: 'altalanos' });        // 1 támogató (a gazda)
     const elotte = (await kep(e.esemenyek)).allapot.entitasok.get(e.javaslat.azonosito).osszesPont;
-    const k = await kepKoinonnal(e.esemenyek);
-    const j = k.allapot.entitasok.get(e.javaslat.azonosito);
-    const folyamatban = await kepKoinonnal(e.esemenyek, KEZDET + 3000);
+    const k1 = await kepKoinonnal(e.esemenyek, KESOBB, 1);    // 1 ≥ 51% × 1
+    const k2 = await kepKoinonnal(e.esemenyek, KESOBB, 2);    // 1 < 51% × 2
+    const kNull = await kepKoinonnal(e.esemenyek, KESOBB);    // nincs létszám
+    const j = k1.allapot.entitasok.get(e.javaslat.azonosito);
+    const folyamatban = await kepKoinonnal(e.esemenyek, KEZDET + 1500, 1);   // a gazda szavazata előtt
     const elvetett = await eset({ fajta: 'altalanos', szavazat: 'Ellenez' });
-    const kElvetett = await kepKoinonnal(elvetett.esemenyek);
+    const kElvetett = await kepKoinonnal(elvetett.esemenyek, KESOBB, 1);
     const szerk = await eset();
-    const kSzerk = await kepKoinonnal(szerk.esemenyek);
+    const kSzerk = await kepKoinonnal(szerk.esemenyek, KESOBB, 1);
     const r = {
-      elfogadva: k.javaslatok.get(e.javaslat.azonosito).statusz === 'elfogadva'
-        && koinonja(k, e.javaslat.azonosito)?.pont === KOINON_PONT && koinonja(k, e.javaslat.azonosito)?.szerep === 'passziv'
+      elfogadva: k1.javaslatok.get(e.javaslat.azonosito).statusz === 'elfogadva'
+        && koinonja(k1, e.javaslat.azonosito)?.pont === KOINON_PONT && koinonja(k1, e.javaslat.azonosito)?.szerep === 'passziv'
         && j.osszesPont === elotte + KOINON_PONT,
+      kisebbseg: koinonja(k2, e.javaslat.azonosito) === null,
+      letszamNelkul: koinonja(kNull, e.javaslat.azonosito) === null,
       folyamatban: koinonja(folyamatban, e.javaslat.azonosito) === null,
       elvetett: kElvetett.javaslatok.get(elvetett.javaslat.azonosito).statusz === 'elvetve'
         && koinonja(kElvetett, elvetett.javaslat.azonosito) === null,
@@ -1471,29 +1486,32 @@ proba('⭐⭐ D130 ①: az ELFOGADOTT általános egyezmény a lezárásától 1
   });
 
 // Rontás: (a) az újraszámolás elmarad (csak a helyben adás) → az egyezmény elfelejtődik → bukik; (b) az újraszámolás a halmaz nélkül
-// → bukik; (c) a gyerek a felmenőjéhez kerül → bukik.
-proba('⭐⭐ D130 ①: ha mindenki leveszi róla a pontját, az elfogadott általános egyezmény MEGMARAD — a koinon pontjával, a helyén és a gyerekeivel (a D14 elfelejtené); az elvetett javaslat elfelejtődik, a gyereke feljebb kerül',
+// → bukik; (c) a gyerek a felmenőjéhez kerül → bukik; (d) létszám nélkül is megmarad → bukik.
+proba('⭐⭐ D130 ① + D134 (K6): ha mindenki leveszi róla a pontját, a koinonon lévő általános egyezmény MEGMARAD (a koinon pontjával, a helyén, a gyerekeivel) — létszám nélkül (ma) elfelejtődik, mint egy gondolat; az elvetett elfelejtődik, a gyereke feljebb kerül',
   async () => {
     const leveszi = async (e) => {
       // egy gondolat AZ EGYEZMÉNY ALÁ (pontot tartanak rajta), és a lezárás után mindenki leveszi a pontját az egyezményről
       const gyerek = await e.gazda.tesz('GondolatLetrehozas', { cim: 'Az egyezmény alatt', szulo: e.javaslat.azonosito, meret: 10 },
-        KEZDET + 5 * 24 * 3600 * 1000);
-      const pont = await e.gazda.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 10 }, KEZDET + 5 * 24 * 3600 * 1000);
-      const le = await e.gazda.tesz('TudatpontRendezes', { entitas: e.javaslat.azonosito, pont: 0 }, KEZDET + 6 * 24 * 3600 * 1000);
+        KEZDET + 5 * NAP_MS);
+      const pont = await e.gazda.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 10 }, KEZDET + 5 * NAP_MS);
+      const le = await e.gazda.tesz('TudatpontRendezes', { entitas: e.javaslat.azonosito, pont: 0 }, KEZDET + 6 * NAP_MS);
       return { gyerek, esemenyek: [...e.esemenyek, gyerek, pont, le] };
     };
     const e = await eset({ fajta: 'altalanos' });
     const { gyerek, esemenyek } = await leveszi(e);
-    const k = await kepKoinonnal(esemenyek);
+    const k = await kepKoinonnal(esemenyek, KESOBB, 1);
+    const kNull = await kepKoinonnal(esemenyek, KESOBB);
     const j = k.allapot.entitasok.get(e.javaslat.azonosito);
     const ev = await eset({ fajta: 'altalanos', szavazat: 'Ellenez' });
     const lev = await leveszi(ev);
-    const kEv = await kepKoinonnal(lev.esemenyek);
+    const kEv = await kepKoinonnal(lev.esemenyek, KESOBB, 1);
     const r = {
       megmaradt: !!j && j.osszesPont === KOINON_PONT && j.hozzajarulok.size === 1 && koinonja(k, e.javaslat.azonosito)?.pont === KOINON_PONT
         && !k.allapot.elfelejtettek.includes(e.javaslat.azonosito),
       helyen: j?.szulo === e.gondolat.azonosito && k.allapot.entitasok.get(gyerek.azonosito)?.szulo === e.javaslat.azonosito,
       dontes: k.javaslatok.get(e.javaslat.azonosito).statusz === 'elfogadva',
+      letszamNelkulElfelejtve: !kNull.allapot.entitasok.has(e.javaslat.azonosito)
+        && kNull.allapot.entitasok.get(gyerek.azonosito)?.szulo === e.gondolat.azonosito,
       elvetettElfelejtve: !kEv.allapot.entitasok.has(ev.javaslat.azonosito)
         && kEv.allapot.entitasok.get(lev.gyerek.azonosito)?.szulo === ev.gondolat.azonosito
     };

@@ -14,15 +14,18 @@
 //   · érintettenként a LEZÁRÁSI ÖSSZEGZÉS (D95/1: a végső számok, a küszöbök, a lezárás, a fák gyökerei — `lezarasiOsszegzes.js`) és
 //     a MINTÁI — a helyeiket az összegzés SAJÁT lenyomata adja (`onalloMintaHelyek`), így a később érkező tartó az építő nélkül is
 //     ellenőrizheti (a 95. mérés lelete), és az építő nem sorsolhat újra kedvezőbb helyeket;
-//   · az ÁLLÁSFOGLALÁSOK (a hatály — D27): e-emberenként az utolsó (csatlakozik / tiltakozik / ütközik), tehát a tagok számával
-//     korlátos.
+//   · ⭐⭐ D134 (ET-1/4): az állásfoglalások KIKERÜLTEK — az `Allasfoglalas` megszűnt, a csatlakozás és a tiltakozás szavazat
+//     (az élő állás a jelen szavazataiból számolódik, nem a tömör alakból).
+//
+// ⭐⭐ D134 (K5–K6, Csaba, 2026-12-07): a koinonra csak az az elfogadott általános egyezmény kerül, amelynek támogatói a koino
+// létszámának legalább `koinonTamogatas` %-a (`ketReteg.js` `koinonraKerul`) — a létszámot az ET-8 hozza; addig egy sem.
 //
 // ⛔ Az ellenőrző a minta-helyeket MAGA számolja (nem a csomagból veszi): egy rossz csomag nem mondhatja meg, hol nézzen.
 //
 // Használják: a koinon darabjai (③ — a következő lépés), a próbák. ⚠️ NEM a mag része: a döntést a darab tartója a meglévő úton
 // kapja (az ellenőrzött lezárási összegzés — D95/1, `osszegzesek`).
 
-import { esemenyEllenorzese, kesobbiAllitas, kiseroNelkul, kiseroval, KISERO_MEZO } from '../esemeny/esemeny.js';
+import { esemenyEllenorzese, kiseroNelkul, kiseroval, KISERO_MEZO } from '../esemeny/esemeny.js';
 import { javaslatEntitasai } from './szabalyok.js';
 import {
   lezarasiOsszegzesEpitese, lezarasiMintakValasza, lezarasiOsszegzesEllenorzese, onalloMintaHelyek
@@ -32,25 +35,7 @@ import {
 export const KOINON_CSOMAG = 'koinon-csomag-1';
 
 /**
- * Egy egyezmény állásfoglalásai — e-emberenként az utolsó (ugyanaz a szabály, mint a hatály számításánál — `javaslatSzamitas.js`
- * `hatalyokSzamitasa`: a saját láncban a nagyobb sorszám, két készülék között az idő), a szerzők szerint rendezve.
- * @param {Array<Object>} esemenyek
- * @param {string} egyezmeny
- * @returns {Array<Object>}
- */
-export function utolsoAllasfoglalasok(esemenyek, egyezmeny) {
-  const utolso = new Map();
-  for (const e of esemenyek) {
-    if (e?.tipus !== 'Allasfoglalas' || e.adat?.egyezmeny !== egyezmeny) continue;
-    const eddigi = utolso.get(e.szerzo);
-    if (!eddigi || kesobbiAllitas(e, eddigi)) utolso.set(e.szerzo, e);
-  }
-  return [...utolso.values()].sort((a, b) => (a.szerzo < b.szerzo ? -1 : a.szerzo > b.szerzo ? 1 : 0));
-}
-
-/**
- * ⭐ AZ ÉPÍTÉS — annál, aki a döntés teljes bemenetét tartja (a javaslat, a szavazatai, az érintettek pont- és érték-eseményei, az
- * állásfoglalások).
+ * ⭐ AZ ÉPÍTÉS — annál, aki a döntés teljes bemenetét tartja (a javaslat, a szavazatai, az érintettek pont- és érték-eseményei).
  * @param {Array<Object>} esemenyek - a számító események
  * @param {Object} javaslatEsemeny
  * @param {Function} esemenyOlvas - async (azonosító) → esemény (a minták aláírt eseményei)
@@ -66,13 +51,13 @@ export async function koinonCsomagEpitese(esemenyek, javaslatEsemeny, esemenyOlv
     const mintak = await lezarasiMintakValasza(ep.epito, onalloMintaHelyek(ep.osszegzes), esemenyOlvas);
     reszek.push({ osszegzes: ep.osszegzes, mintak });
   }
-  // ⭐⭐ D128: a csomag eseményei a készülékük tanúsítványával utaznak (a kísérő — `esemeny.js` `kiseroval`): a javaslat és az
-  // állásfoglalások is ugyanazon az olvasón át jönnek, mint a minták (a program olvasója a kísérőt adja — `kiseroAdo`).
+  // ⭐⭐ D128: a csomag eseményei a készülékük tanúsítványával utaznak (a kísérő — `esemeny.js` `kiseroval`): a javaslat is
+  // ugyanazon az olvasón át jön, mint a minták (a program olvasója a kísérőt adja — `kiseroAdo`).
   const olvasva = async (e) => (await esemenyOlvas(e.azonosito)) ?? e;
   // ⭐ EGYSZER MINDEN (a méret mérése, 2026-11-20): 52 minta közt 17–32 különböző esemény van (egy érték javaslat mind a négy
   // küszöb naplójában ott áll), és mindegyik a kísérő tanúsítványával — 13 szavazónál 83 KB, ebből 66 KB az ismétlés. ⭐ Ezért a
   // csomag minden eseményt EGYSZER tart (kísérő nélkül — `esemenyek`), a tanúsítványokat készülékenként EGYSZER (`tanusitvanyok`),
-  // a minták és a javaslat, az állásfoglalások csak az azonosítóra hivatkoznak. Az ellenőrző visszaállítja (`kiseroval`).
+  // a minták és a javaslat csak az azonosítóra hivatkoznak. Az ellenőrző visszaállítja (`kiseroval`).
   const esemenyTabla = new Map();
   const tanusitvanyTabla = new Map();
   const tabla = (e) => {
@@ -87,19 +72,17 @@ export async function koinonCsomagEpitese(esemenyek, javaslatEsemeny, esemenyOlv
       ertek: Object.fromEntries(Object.entries(r.mintak.ertek).map(([n, l]) => [n, l.map(mintaTablaba)])) };
   }
   const javaslat = tabla(await olvasva(javaslatEsemeny));
-  const allasfoglalasok = [];
-  for (const a of utolsoAllasfoglalasok(esemenyek, javaslatEsemeny.azonosito)) allasfoglalasok.push(tabla(await olvasva(a)));
   const rendezve = (m, kulcs) => [...m.values()].sort((a, b) => (a[kulcs] < b[kulcs] ? -1 : a[kulcs] > b[kulcs] ? 1 : 0));
-  const csomag = { fajta: KOINON_CSOMAG, javaslat, reszek, allasfoglalasok,
+  const csomag = { fajta: KOINON_CSOMAG, javaslat, reszek,
     esemenyek: rendezve(esemenyTabla, 'azonosito'), tanusitvanyok: rendezve(tanusitvanyTabla, 'keszulek') };
-  console.log('koinonCsomagEpitese - VÉGE', { reszek: reszek.length, allasfoglalasok: csomag.allasfoglalasok.length });
+  console.log('koinonCsomagEpitese - VÉGE', { reszek: reszek.length });
   return csomag;
 }
 
 /**
  * ⭐ AZ ELLENŐRZÉS — a darab tartójánál, a nyers szavazatok nélkül: a javaslat hiteles általános javaslat; minden érintettjéről
- * van összegzés, és az a SAJÁT lenyomatából számolt helyeken vett mintákkal igaz (`lezarasiOsszegzesEllenorzese`); az
- * állásfoglalások hitelesek, erre az egyezményre szólnak, és e-emberenként egy van. ⛔ Egyetlen hiba az egészet elveti.
+ * van összegzés, és az a SAJÁT lenyomatából számolt helyeken vett mintákkal igaz (`lezarasiOsszegzesEllenorzese`). ⛔ Egyetlen
+ * hiba az egészet elveti.
  * @param {Object} cs - a csomag
  * @param {Object} [b]
  * @param {Function} [b.tagE] - async (szerző) → true | false | null (nem ellenőrizhető)
@@ -108,11 +91,11 @@ export async function koinonCsomagEpitese(esemenyek, javaslatEsemeny, esemenyOlv
  */
 export async function koinonCsomagEllenorzese(cs, { tagE, alapKuszobok } = {}) {
   const hiba = (ok) => ({ rendben: false, ok });
-  if (!cs || typeof cs !== 'object' || cs.fajta !== KOINON_CSOMAG || !Array.isArray(cs.reszek) || !Array.isArray(cs.allasfoglalasok)
+  if (!cs || typeof cs !== 'object' || cs.fajta !== KOINON_CSOMAG || !Array.isArray(cs.reszek)
       || !Array.isArray(cs.esemenyek) || !Array.isArray(cs.tanusitvanyok)) {
     return hiba('nem tömör egyezmény-alak');
   }
-  return tomorAlakEllenorzese({ javaslatAz: cs.javaslat, reszek: cs.reszek, allasfoglalasok: cs.allasfoglalasok,
+  return tomorAlakEllenorzese({ javaslatAz: cs.javaslat, reszek: cs.reszek,
     esemenye: tablaFeloldo(cs.esemenyek, cs.tanusitvanyok), tagE, alapKuszobok });
 }
 
@@ -138,13 +121,12 @@ function tablaFeloldo(esemenyek, tanusitvanyok) {
  * @param {Object} b
  * @param {string} b.javaslatAz
  * @param {Array<Object>} b.reszek - `[{ osszegzes, mintak }]` (a mintákban az események azonosítói)
- * @param {Array<string>} b.allasfoglalasok - az állásfoglalások azonosítói
  * @param {Function} b.esemenye - async (azonosító) → az esemény (kísérővel) vagy null
  * @returns {Promise<Object>} `{ rendben, ok?, elfogadva, lezaras, ellenorzott, nemEllenorizheto, osszegzesek }`
  */
-async function tomorAlakEllenorzese({ javaslatAz, reszek, allasfoglalasok, esemenye, tagE, alapKuszobok }) {
+async function tomorAlakEllenorzese({ javaslatAz, reszek, esemenye, tagE, alapKuszobok }) {
   const hiba = (ok) => ({ rendben: false, ok });
-  if (!Array.isArray(reszek) || !Array.isArray(allasfoglalasok)) return hiba('nem tömör egyezmény-alak');
+  if (!Array.isArray(reszek)) return hiba('nem tömör egyezmény-alak');
   const mintaVissza = async (m) => (m && m.esemeny !== undefined ? { ...m, esemeny: await esemenye(m.esemeny) } : m);
   const lista = async (l) => (Array.isArray(l) ? Promise.all(l.map(mintaVissza)) : l);
   const mintakVissza = async (ms) => (!ms || typeof ms !== 'object' ? ms : {
@@ -181,14 +163,6 @@ async function tomorAlakEllenorzese({ javaslatAz, reszek, allasfoglalasok, eseme
     dontesek.push({ entitas, osszegzes: r.osszegzes, allas: v.allas });
   }
 
-  const szerzok = new Set();
-  for (const az of allasfoglalasok) {
-    const a = await esemenye(az);
-    if (a?.tipus !== 'Allasfoglalas' || a.adat?.egyezmeny !== j.azonosito) return hiba('idegen állásfoglalás');
-    if (szerzok.has(a.szerzo)) return hiba('egy e-embertől két állásfoglalás');
-    szerzok.add(a.szerzo);
-    if (!(await esemenyEllenorzese(a)).rendben) return hiba('az állásfoglalás nem hiteles');
-  }
   // `javaslat`: az ellenőrzött javaslat eseménye (a kísérőjével) — a tartó a tárába menti (③d), hogy a képe ismerje
   return { rendben: true, elfogadva, lezaras, ellenorzott, nemEllenorizheto, osszegzesek, dontesek, javaslat: j };
 }
@@ -203,7 +177,7 @@ async function tomorAlakEllenorzese({ javaslatAz, reszek, allasfoglalasok, eseme
 // táblák (a javaslat és a minták eseményei egyszer, a tanúsítványok készülékenként egyszer — mint a csomagban). ⭐ Így a darab
 // tartójának EZ AZ EGY esemény elég (a döntési és a tagsági csomag mintájára): a minták eseményei más szeletekben laknak (egy
 // tudatpont, egy érték javaslat magáról nem mondja meg, hogy egy darab része), hivatkozva a fogadó nem tudná, hogy átvegye-e őket.
-// ⛔ Az állásfoglalások NEM kerülnek bele: a hatály ÉL (D27) — azok külön események, a darab hordja őket, és mindig a legutóbbi számít.
+// ⭐⭐ D134: az élő állás (a mostani szavazatok) nem kerül bele — az ÉL (D27), a jelen szavazataiból számolódik.
 // ⭐ Az aláíró nem kap bizalmat (a tartalmát a minták igazolják); KO8 (A): bárki írhatja, aki a teljes bemenetet tartja.
 
 /** Az esemény típusa. */
@@ -213,8 +187,8 @@ export const KOINON_OSSZEGZES = 'KoinonOsszegzes';
 export const KOINON_OSSZEGZES_RESZ_KORLAT = 64;
 
 /**
- * A `KoinonOsszegzes` esemény adata a csomagból (a döntés-rész a táblákkal — az állásfoglalások nélkül, és a táblákból is
- * kimaradnak az állásfoglalások eseményei és a csak általuk használt tanúsítványok).
+ * A `KoinonOsszegzes` esemény adata a csomagból (a döntés-rész a táblákkal — a táblákból csak a hivatkozott események és a
+ * készülékeik tanúsítványai).
  * @param {Object} cs - a `koinonCsomagEpitese` csomagja
  * @returns {{javaslat: string, reszek: Array<Object>, esemenyek: Array<Object>, tanusitvanyok: Array<Object>}}
  */
@@ -234,7 +208,7 @@ export function koinonOsszegzesAdata(cs) {
 /**
  * A `KoinonOsszegzes` esemény ellenőrzése — ÖNMAGÁBÓL (a beágyazott táblákból). ⚠️ Az esemény aláírását a kapu nézi (a tárba csak
  * hiteles kerül); itt a TARTALMA: a javaslat hiteles általános javaslat, minden érintettjéről van összegzés, és az a saját
- * lenyomatából számolt helyeken vett mintákkal igaz. Az állásfoglalásokat nem nézi (azok külön élnek).
+ * lenyomatából számolt helyeken vett mintákkal igaz.
  * @param {Object} e - az esemény
  * @param {Object} [b] - `{ tagE, alapKuszobok }`
  * @returns {Promise<Object>} mint a csomagé; `osszegzesek`: az ellenőrzött lezárási összegzések (a D95/1 útjára)
@@ -247,6 +221,6 @@ export async function koinonOsszegzesEllenorzese(e, { tagE, alapKuszobok } = {})
     return { rendben: false, ok: 'nem a döntés tömör alakja' };
   }
   if (e.entitas !== a.javaslat) return { rendben: false, ok: 'nem a javaslat szeletében él' };
-  return tomorAlakEllenorzese({ javaslatAz: a.javaslat, reszek: a.reszek, allasfoglalasok: [],
+  return tomorAlakEllenorzese({ javaslatAz: a.javaslat, reszek: a.reszek,
     esemenye: tablaFeloldo(a.esemenyek, a.tanusitvanyok), tagE, alapKuszobok });
 }

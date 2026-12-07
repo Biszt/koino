@@ -11,7 +11,8 @@ import { probaGyujtemeny, ujEember, tagokkal, probaKiseroval } from './probaFutt
 import { allapotSzamitasa } from '../js/allapot/allapotSzamitas.js';
 import { koinonCsomagEpitese, koinonCsomagEllenorzese, KOINON_CSOMAG, koinonOsszegzesAdata, koinonOsszegzesEllenorzese, KOINON_OSSZEGZES }
   from '../js/allapot/koinonCsomag.js';
-import { onalloMintaHelyek, lezarasiMintaHelyek, lezarasiOsszegzesEpitese, lezarasiMintakValasza } from '../js/allapot/lezarasiOsszegzes.js';
+import { onalloMintaHelyek, lezarasiMintaHelyek, lezarasiOsszegzesEpitese, lezarasiMintakValasza, lezarasiSzamokEllenorzese }
+  from '../js/allapot/lezarasiOsszegzes.js';
 import { ALLASPONT_MUVELET } from '../js/allapot/szabalyok.js';
 import { kiseroNelkul, KISERO_MEZO, szelet, bejelentesHelyei, alakiHiba } from '../js/esemeny/esemeny.js';
 
@@ -24,9 +25,10 @@ const masolat = (x) => JSON.parse(JSON.stringify(x));
 
 /**
  * Egy döntés: a hely (egy gondolat) a gazdával és `szavazok` taggal (mind pontot tart rajta), egy javaslat, a szavazatok (az
- * első `ellenzok` ellenez), és a lezárás után állásfoglalások (a 2. tag csatlakozik, MAJD tiltakozik — az utolsó nyer).
+ * első `ellenzok` ellenez; az utolsó `hallgat` nem szavaz). ⭐⭐ D134: ha mindenki szavazott, az általános korán zárul (az utolsó
+ * szavazatkor); az állásfoglalások megszűntek (a csatlakozás és a tiltakozás szavazat — a tömör alakban nincs).
  */
-async function dontes({ szavazok = 12, ellenzok = 3, fajta = 'altalanos' } = {}) {
+async function dontes({ szavazok = 12, ellenzok = 3, fajta = 'altalanos', hallgat = 0 } = {}) {
   const gazda = await ujEember();
   const ev = [];
   const g = await gazda.tesz('GondolatLetrehozas', { cim: 'A hely', meret: 10 }, KEZDET);
@@ -42,11 +44,9 @@ async function dontes({ szavazok = 12, ellenzok = 3, fajta = 'altalanos' } = {})
     ? { fajta, erintett: g.azonosito, muvelet: ALLASPONT_MUVELET, valtozas: null, indoklas: 'Ez a közösség álláspontja.' }
     : { fajta, erintett: g.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Új cím' }, indoklas: null }, KEZDET + 1000);
   ev.push(j, ...await gazda.szavaz(j, { szavazat: 'Tamogat' }, KEZDET + 2000));
-  for (let i = 0; i < tagok.length; i++) ev.push(...await tagok[i].szavaz(j, { szavazat: i < ellenzok ? 'Ellenez' : 'Tamogat' }, KEZDET + 2100 + i));
-  ev.push(await tagok[0].tesz('Allasfoglalas', { egyezmeny: j.azonosito, allas: 'csatlakozik' }, KESOBB),
-    await tagok[1].tesz('Allasfoglalas', { egyezmeny: j.azonosito, allas: 'csatlakozik' }, KESOBB),
-    await tagok[1].tesz('Allasfoglalas', { egyezmeny: j.azonosito, allas: 'tiltakozik' }, KESOBB + 1000),
-    await tagok[2].tesz('Allasfoglalas', { egyezmeny: j.azonosito, allas: 'tiltakozik' }, KESOBB));
+  for (let i = 0; i < tagok.length - hallgat; i++) {
+    ev.push(...await tagok[i].szavaz(j, { szavazat: i < ellenzok ? 'Ellenez' : 'Tamogat' }, KEZDET + 2100 + i));
+  }
   const bemenet = await tagokkal(ev);
   const szamitok = allapotSzamitasa(bemenet).szamitok;
   const index = new Map(bemenet.map((e) => [e.azonosito, e]));
@@ -67,20 +67,20 @@ function tablaba(cs, e) {
 }
 
 // Rontás: (a) a minta-helyek valódi véletlenből (nem a lenyomatból) → az ellenőrzés bukik; (b) az ellenőrző véletlen helyeket
-// sorsol → bukik; (c) az állásfoglalások közül az első marad (nem az utolsó) → bukik; (d) az eseményeket nem egyszer tartja (a
-// minták beágyazva) → a méret-határ bukik.
-proba('⭐⭐ D130 ②: a tömör alak épül, és a nyers szavazatok és az építő NÉLKÜL ellenőrizhető — az elfogadott általános egyezmény; az állásfoglalások e-emberenként az utolsó; minden esemény és tanúsítvány egyszer, a mérete korlátos',
+// sorsol → bukik; (c) az eseményeket nem egyszer tartja (a minták beágyazva) → a méret-határ bukik.
+proba('⭐⭐ D130 ②: a tömör alak épül, és a nyers szavazatok és az építő NÉLKÜL ellenőrizhető — az elfogadott általános egyezmény (⭐⭐ D134: korán zárult — mindenki szavazott; állásfoglalások nélkül); minden esemény és tanúsítvány egyszer, a mérete korlátos',
   async () => {
     const d = await dontes();
     const v = await koinonCsomagEllenorzese(d.csomag);
     const meret = Buffer.byteLength(JSON.stringify(d.csomag));
-    const allas = new Map(d.csomag.allasfoglalasok.map((az) => tablabol(d.csomag, az)).map((a) => [a?.szerzo, a?.adat?.allas]));
     const azonositok = d.csomag.esemenyek.map((e) => e.azonosito);
+    const o = d.csomag.reszek[0]?.osszegzes;
     const r = {
       alak: d.csomag?.fajta === KOINON_CSOMAG && d.csomag.reszek.length === 1 && d.csomag.javaslat === d.j.azonosito,
       rendben: v.rendben === true && v.elfogadva === true && v.ellenorzott >= 8,
-      allasfoglalasok: d.csomag.allasfoglalasok.length === 3 && allas.get(d.tagok[1].szerzo) === 'tiltakozik'
-        && allas.get(d.tagok[0].szerzo) === 'csatlakozik',
+      // ⭐⭐ D134 (9.): a 13 tagú körben mindenki szavazott → a lezárás az utolsó szavazat ideje, a 7 napos határidő előtt
+      koraiZaras: o?.lezaras === KEZDET + 2100 + 11 && o?.reszLezaras === o?.lezaras,
+      allasfoglalasNelkul: !('allasfoglalasok' in d.csomag),
       egyszer: new Set(azonositok).size === azonositok.length && d.csomag.esemenyek.every((e) => !(KISERO_MEZO in e))
         && new Set(d.csomag.tanusitvanyok.map((t) => t.keszulek)).size === d.csomag.tanusitvanyok.length,
       meret: meret < 48 * 1024
@@ -113,10 +113,9 @@ proba('⭐⭐ D130 ②: a minta-helyek az összegzés SAJÁT lenyomatából — 
     return true;
   });
 
-// Rontás: (a) az állásfoglalás egyezményét nem nézi → átmegy → bukik; (b) a kettőzést nem nézi → átmegy; (c) a javaslat aláírását
-// nem nézi → átmegy; (d) a fajtát nem nézi → átmegy; (e) a részek számát nem nézi → átmegy; (f) a táblában nem talált esemény helyett a
-// régit adja vissza → átmegy.
-proba('⭐⭐ D130 ②: a hamisítás elbukik — egy minta eseménye kicserélve, az összegzés számai átírva, idegen vagy kettőzött állásfoglalás, átírt javaslat, szerkesztési javaslat, hiányzó rész, hiányzó esemény a táblában, átírt tanúsítvány',
+// Rontás: (a) a javaslat aláírását nem nézi → átmegy → bukik; (b) a fajtát nem nézi → átmegy; (c) a részek számát nem nézi →
+// átmegy; (d) a táblában nem talált esemény helyett a régit adja vissza → átmegy.
+proba('⭐⭐ D130 ②: a hamisítás elbukik — egy minta eseménye kicserélve, az összegzés számai átírva, átírt javaslat, szerkesztési javaslat, hiányzó rész, hiányzó esemény a táblában, átírt tanúsítvány',
   async () => {
     const d = await dontes();
     const cs = d.csomag;
@@ -124,14 +123,10 @@ proba('⭐⭐ D130 ②: a hamisítás elbukik — egy minta eseménye kicserélv
     const elsoMinta = cs.reszek[0].mintak.szavazat[0]?.esemeny;
     // (a hamisított elemek is kísérővel és a táblában — hogy CSAK a célzott ellenőrzés fogja meg őket)
     const masikSzavazat = cs.esemenyek.find((e) => e.tipus === 'Szavazat' && e.azonosito !== elsoMinta)?.azonosito;
-    const idegen = probaKiseroval(await d.tagok[3].tesz('Allasfoglalas', { egyezmeny: d.g.azonosito, allas: 'csatlakozik' }, KESOBB));
-    const ketszer = probaKiseroval(await d.tagok[0].tesz('Allasfoglalas', { egyezmeny: d.j.azonosito, allas: 'tiltakozik' }, KESOBB + 5000));
     const szerk = await dontes({ fajta: 'szerkesztesi' });
     const esetek = {
       mintaEsemeny: valtozat((m) => { m.reszek[0].mintak.szavazat[0].esemeny = masikSzavazat; }),
       szamok: valtozat((m) => { m.reszek[0].osszegzes.szamok.tamogatok += 1; }),
-      idegenAllas: valtozat((m) => { m.allasfoglalasok.push(tablaba(m, idegen)); }),
-      kettozott: valtozat((m) => { m.allasfoglalasok.push(tablaba(m, ketszer)); }),
       atirtJavaslat: valtozat((m) => { tablabol(m, m.javaslat).adat.indoklas = 'Más indoklás.'; }),
       szerkesztesi: szerk.csomag,
       hianyzoResz: valtozat((m) => { m.reszek = []; }),
@@ -159,8 +154,8 @@ proba('⭐ D130 ②: az ELVETETT általános javaslat csomagja is ellenőrizhet�
   });
 
 // Rontás: (a) az esemény nem jelentődik be az érintettnél → bukik; (b) a szelet-kulcsát nem nézi (más szeletben is elfogadja) →
-// bukik; (c) az állásfoglalások is az eseménybe kerülnek (a hatály megfagyna) → bukik; (d) a táblák nem kerülnek bele → bukik.
-proba('⭐⭐ D130 ③a: a döntés tömör alakja egy ALÁÍRT eseményben (KoinonOsszegzes, KO7 (A)) — a csomagból írva, ÖNMAGÁBÓL ellenőrizve (a beágyazott táblákból, tár nélkül); a javaslat szeletében él, az érintettnél is bejelentődik; az állásfoglalások (és csak általuk használt események) nincsenek benne; a meghamisított, a hiányos és a más szeletű elbukik',
+// bukik; (c) a táblák nem kerülnek bele → bukik.
+proba('⭐⭐ D130 ③a: a döntés tömör alakja egy ALÁÍRT eseményben (KoinonOsszegzes, KO7 (A)) — a csomagból írva, ÖNMAGÁBÓL ellenőrizve (a beágyazott táblákból, tár nélkül); a javaslat szeletében él, az érintettnél is bejelentődik; állásfoglalás nincs benne (⭐⭐ D134); a meghamisított, a hiányos és a más szeletű elbukik',
   async () => {
     const d = await dontes();
     const adat = koinonOsszegzesAdata(d.csomag);
@@ -175,12 +170,11 @@ proba('⭐⭐ D130 ③a: a döntés tömör alakja egy ALÁÍRT eseményben (Koi
     hianyosE.adat.esemenyek = hianyosE.adat.esemenyek.filter((x) => x.azonosito !== elsoMinta);
     const hianyos = await koinonOsszegzesEllenorzese(hianyosE);
     const masSzelet = { ...masolat(e), entitas: d.g.azonosito };
-    const afAzonositok = new Set(d.csomag.allasfoglalasok);
     const r = {
       rendben: v.rendben === true && v.elfogadva === true && v.osszegzesek?.length === 1 && v.osszegzesek[0].entitas === d.g.azonosito,
       szelet: szelet(e) === d.j.azonosito && bejelentesHelyei(e).includes(d.g.azonosito),
       kapu: alakiHiba(e) === null,
-      hatalyNelkul: !('allasfoglalasok' in e.adat) && !e.adat.esemenyek.some((x) => afAzonositok.has(x.azonosito)),
+      allasfoglalasNelkul: !('allasfoglalasok' in e.adat),
       tablak: Array.isArray(e.adat.esemenyek) && e.adat.esemenyek.length > 0 && Array.isArray(e.adat.tanusitvanyok),
       hamis: (await koinonOsszegzesEllenorzese(hamis)).rendben === false,
       hianyos: typeof elsoMinta === 'string' && hianyos.rendben === false,
@@ -188,6 +182,27 @@ proba('⭐⭐ D130 ③a: a döntés tömör alakja egy ALÁÍRT eseményben (Koi
     };
     if (!Object.values(r).every(Boolean)) { process.stderr.write('    (' + JSON.stringify({ r, v, hianyos }) + ')\n'); return false; }
     return true;
+  });
+
+// ⭐⭐ D134 (9.): A KORAI ZÁRÁS az összegzésben — csak teljes részvételnél. Rontás: (a) az ellenőrző a korai zárást feltétel nélkül
+// elfogadja → a hamis korai zárás átmegy → bukik; (b) az építő a korai zárást a rész lezárásába nem írja → a becsületes korai zárás
+// alakja hibás (a lezárás a rész lezárása előtt) → bukik.
+proba('⭐⭐ D134 (9.): a lezárási összegzés a KORAI zárást csak akkor fogadja el, ha a számok szerint a kör minden tagja szavazott — ha egy tag hallgat, a határidő előtti lezárás hamis',
+  async () => {
+    const becsuletes = await dontes();                          // mindenki szavazott → korai zárás
+    const ob = becsuletes.csomag.reszek[0].osszegzes;
+    const vb = lezarasiSzamokEllenorzese(ob, becsuletes.j);
+    const hallgat = await dontes({ hallgat: 1 });               // egy tag hallgat → a 7. napon zárul
+    const oh = hallgat.csomag.reszek[0].osszegzes;
+    const hamis = { ...masolat(oh), lezaras: KEZDET + 3000, reszLezaras: KEZDET + 3000 };
+    const vh = lezarasiSzamokEllenorzese(hamis, hallgat.j);
+    const r = {
+      becsuletes: vb.rendben === true && ob.lezaras < hallgat.j.ido + 7 * 24 * 3600 * 1000 && vb.allas.lezarasIdeje === ob.reszLezaras,
+      hallgatHataridon: oh.lezaras === hallgat.j.ido + 7 * 24 * 3600 * 1000 && lezarasiSzamokEllenorzese(oh, hallgat.j).rendben === true,
+      hamisKorai: vh.rendben === false && /határidő/.test(vh.ok ?? '')
+    };
+    if (!Object.values(r).every(Boolean)) process.stderr.write('    (' + JSON.stringify({ r, vb: vb.ok, vh: vh.ok, oh: [oh.lezaras, oh.reszLezaras] }) + ')\n');
+    return Object.values(r).every(Boolean);
   });
 
 export default futtatas;

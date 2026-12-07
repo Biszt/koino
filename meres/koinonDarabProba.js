@@ -2,10 +2,10 @@
 
 // Felelősség: bizonyítani, hogy a KOINON DARABJAI (D130 ③c — `cimjegyzek.js`, `esemeny.js`, `szeletEgyeztetes.js`, a vonal)
 // működnek: a darab kulcsa felismerhető (`n` jel), és nem keveredik a gyökér, a kereső-réteg és a koinon kulcsával; a mélység az
-// ismert tagokból jön (`floor(log2(tagok / r))` — KO2 (A), 95. mérés); a koinon eseményei (a döntés tömör alakja, az
-// állásfoglalások) a koinon kulcsához bejelentődnek, és a darab halmaza az egyezményük szerint szűr; a valódi cserén
+// ismert tagokból jön (`floor(log2(tagok / r))` — KO2 (A), 95. mérés); a koinon eseményei (a döntés tömör alakja — ⭐⭐ D134: az
+// állásfoglalás megszűnt) a koinon kulcsához bejelentődnek, és a darab halmaza az egyezményük szerint szűr; a valódi cserén
 // (UDP-rés, titkosítva) a KÖZÖS darab eseményei átjönnek — a szomszéd mélységű társsal a MÉLYEBB darab (KO6 (A): átfedés
-// nélkül, mindkettőnél egészében megvan), a nem közösé nem, és a második csere a nyitásnál véget ér; a saját állásfoglalásom a
+// nélkül, mindkettőnél egészében megvan), a nem közösé nem, és a második csere a nyitásnál véget ér; a saját koinon-eseményem a
 // csak küldő úton eljut a darab tartójához; a koinon kulcsa egészében sosem cserélődik; a zárt koino nem tagja nem kap belőle.
 //
 // Futtatás: node meres/mind.js koinondarab
@@ -83,14 +83,15 @@ async function kulcsPar(feltetel) {
   throw new Error('nem találtam megfelelő kulcspárt');
 }
 
-/** Egy alapító és `n` állásfoglalása, mind más egyezményen (a próba egyezmény-azonosítói — a kapu a hivatkozást nem nézi). */
-async function allasfoglalasok(n, jel = 'a') {
+/** Egy alapító és `n` koinon-eseménye (a döntés tömör alakja, tartalom nélkül — a kapu a tartalmat nem nézi), mind más egyezményen.
+ * ⭐⭐ D134: eddig állásfoglalások voltak — az `Allasfoglalas` megszűnt. */
+async function koinonEsemenyek(n, jel = 'a') {
   const f = await ujEember(KOINO);
   const letrehozas = await f.tesz('KoinoLetrehozas', { nev: 'Koinon', leiras: null, alapitok: [], zart: false });
   const a = [];
   for (let i = 0; i < n; i++) {
     const egyezmeny = egyezmenyAz(jel + i);
-    a.push(await f.tesz('Allasfoglalas', { egyezmeny, allas: 'csatlakozik', masik: null, indoklas: null }, undefined,
+    a.push(await f.tesz('KoinonOsszegzes', { javaslat: egyezmeny, reszek: [], esemenyek: [], tanusitvanyok: [] }, undefined,
       { entitas: egyezmeny }));
   }
   return { f, letrehozas, a };
@@ -163,21 +164,21 @@ proba('⭐⭐ KO2 (A), 95. mérés: a mélység az ismert tagokból — `floor(l
   return Object.values(ki).every(Boolean);
 });
 
-proba('⭐ a koinon eseményei (a döntés tömör alakja, az állásfoglalás) a koinon kulcsához is bejelentődnek — más esemény nem', async () => {
+proba('⭐ a koinon eseménye (a döntés tömör alakja) a koinon kulcsához is bejelentődik — más esemény nem (⭐⭐ D134: a régi állásfoglalás sem)', async () => {
   const f = await ujEember(KOINO);
   const x = egyezmenyAz('b');
   const af = await f.tesz('Allasfoglalas', { egyezmeny: x, allas: 'tiltakozik', masik: null, indoklas: null }, undefined, { entitas: x });
   const ko = await f.tesz('KoinonOsszegzes', { javaslat: x, reszek: [], esemenyek: [], tanusitvanyok: [] }, undefined, { entitas: x });
   const g = await f.tesz('GondolatLetrehozas', { cim: 'G', meret: 10 });
-  return bejelentesHelyei(af).includes(KOINON_KULCS) && bejelentesHelyei(ko).includes(KOINON_KULCS)
+  return !bejelentesHelyei(af).includes(KOINON_KULCS) && bejelentesHelyei(ko).includes(KOINON_KULCS)
     && !bejelentesHelyei(g).includes(KOINON_KULCS) && szelet(af) === x && szelet(ko) === x;
 });
 
 proba('⭐⭐ a darab halmaza a koinon kulcsához bejelentettek közül azok, amelyeknek az EGYEZMÉNYE a darabba esik — egy egyezmény minden eseménye ugyanott', async () => {
-  const { f, letrehozas, a } = await allasfoglalasok(40);
-  // ugyanazon az egyezményen egy második állásfoglalás (a hatály él: a későbbi számít — a darab mindkettőt hordja)
-  const masodik = await f.tesz('Allasfoglalas', { egyezmeny: a[0].adat.egyezmeny, allas: 'tiltakozik', masik: null, indoklas: null },
-    undefined, { entitas: a[0].adat.egyezmeny });
+  const { f, letrehozas, a } = await koinonEsemenyek(40);
+  // ugyanazon az egyezményen egy második tömör alak (egy másik kiadótól is jöhet — a darab mindkettőt hordja)
+  const masodik = await f.tesz('KoinonOsszegzes', { javaslat: a[0].adat.javaslat, reszek: [], esemenyek: [], tanusitvanyok: [] },
+    undefined, { entitas: a[0].adat.javaslat });
   const g = await f.tesz('GondolatLetrehozas', { cim: 'G', meret: 10 });
   const t = await tar([letrehozas, ...a, masodik, g]);
   const kulcs = koinonDarabKulcsa(2, 1);
@@ -268,8 +269,8 @@ proba('⭐⭐ KO6 (A): a KÖZÖS darab két készülék közt — egy mélysége
 // 2. A CSERE
 // ===================================
 
-proba('⭐⭐ KÖZÖS darab (a 0. mélység mindenkié): az állásfoglalások átjönnek, a második csere a nyitásnál véget ér — koinon-jel nélkül (a régi program; rontás) semmi, és a csere nem drágul', async () => {
-  const { letrehozas, a } = await allasfoglalasok(6);
+proba('⭐⭐ KÖZÖS darab (a 0. mélység mindenkié): a koinon-események átjönnek, a második csere a nyitásnál véget ér — koinon-jel nélkül (a régi program; rontás) semmi, és a csere nem drágul', async () => {
+  const { letrehozas, a } = await koinonEsemenyek(6);
   const [tA, tB] = await kulcsPar(() => true);
   const tarA = await tar([letrehozas, ...a]);
   const tarB = await tar([letrehozas]);
@@ -289,7 +290,7 @@ proba('⭐⭐ KÖZÖS darab (a 0. mélység mindenkié): az állásfoglalások �
 
 proba('⭐⭐ KO6 (A): SZOMSZÉD mélységű társak — a mélyebbik darabja jön át (a sekélyebbnek a fele), a másik fele nem; a második csere a nyitásnál véget ér', async () => {
   const m = 2;
-  const { letrehozas, a } = await allasfoglalasok(60, 'sz');
+  const { letrehozas, a } = await koinonEsemenyek(60, 'sz');
   // B darabja (m+1) az A darabjának (m) egyik fele
   const [tA, tB] = await kulcsPar((x, y) => koinonDarabKulcsai(alairoja(x), m).slice(1).includes(darabKulcsa(y, m + 1)));
   const tarA = await tar([letrehozas, ...a]);
@@ -342,7 +343,7 @@ proba('⭐⭐ D130 (③e): a KÉZIKÖNYV a cserében — a közös darabba eső 
 
 proba('⭐ NEM közös darab (egy mélységen, más darab): semmi nem jön át, és a csere az első szint nélkül véget ér', async () => {
   const m = 2;
-  const { letrehozas, a } = await allasfoglalasok(24, 'nk');
+  const { letrehozas, a } = await koinonEsemenyek(24, 'nk');
   const [tA, tB] = await kulcsPar((x, y) => darabKulcsa(x, m) !== darabKulcsa(y, m));
   const tarA = await tar([letrehozas, ...a]);
   const tarB = await tar([letrehozas]);
@@ -350,17 +351,17 @@ proba('⭐ NEM közös darab (egy mélységen, más darab): semmi nem jön át, 
   return (await megvan(tarB, a)) === 0 && r.b.egyeztetoUzenetek === 0 && r.b.elteroSzeletek === 0;
 });
 
-proba('⭐⭐ a SAJÁT állásfoglalásom a csak küldő úton eljut az egyezmény darabjának tartójához (ahol én nem vagyok tartó)', async () => {
+proba('⭐⭐ a SAJÁT koinon-eseményem (a tömör alak, amit én adtam ki) a csak küldő úton eljut az egyezmény darabjának tartójához (ahol én nem vagyok tartó)', async () => {
   const m = 2;
   const [tA, tB] = await kulcsPar((x, y) => darabKulcsa(x, m) !== darabKulcsa(y, m));
   const b = await ujEember(KOINO);
   const letrehozas = await b.tesz('KoinoLetrehozas', { nev: 'Koinon', leiras: null, alapitok: [], zart: false });
-  // B állásfoglalásai közül egy, amelyiknek az egyezménye A darabjába esik (m-en), B-ébe nem.
+  // B koinon-eseményei közül egy, amelyiknek az egyezménye A darabjába esik (m-en), B-ébe nem.
   let x = null;
   for (let i = 0; i < 400 && !x; i++) {
     const egyezmeny = egyezmenyAz('ku' + i);
     if (esik({ entitas: egyezmeny }, darabKulcsa(tA, m)) && !esik({ entitas: egyezmeny }, darabKulcsa(tB, m))) {
-      x = await b.tesz('Allasfoglalas', { egyezmeny, allas: 'csatlakozik', masik: null, indoklas: null }, undefined, { entitas: egyezmeny });
+      x = await b.tesz('KoinonOsszegzes', { javaslat: egyezmeny, reszek: [], esemenyek: [], tanusitvanyok: [] }, undefined, { entitas: egyezmeny });
     }
   }
   const tarA = await tar([letrehozas]);
@@ -376,7 +377,7 @@ proba('⭐⭐ a SAJÁT állásfoglalásom a csak küldő úton eljut az egyezmé
 });
 
 proba('⛔ a koinon kulcsa EGÉSZÉBEN sosem cserélődik — „mindent” módban is csak az egyezmények szeletei térnek el', async () => {
-  const { letrehozas, a } = await allasfoglalasok(5, 'mi');
+  const { letrehozas, a } = await koinonEsemenyek(5, 'mi');
   const [tA, tB] = await kulcsPar(() => true);
   const tarA = await tar([letrehozas, ...a]);
   const tarB = await tar([letrehozas]);
@@ -385,7 +386,7 @@ proba('⛔ a koinon kulcsa EGÉSZÉBEN sosem cserélődik — „mindent” mód
 });
 
 proba('⛔ zárt koinoban a NEM TAGNAK nem jár a koinon — a közös darab kimarad, és a csere nem csúszik el', async () => {
-  const { letrehozas, a } = await allasfoglalasok(6, 'za');
+  const { letrehozas, a } = await koinonEsemenyek(6, 'za');
   const [tA, tB] = await kulcsPar(() => true);
   const tarA = await tar([letrehozas, ...a]);
   const tarB = await tar([letrehozas]);
@@ -586,7 +587,7 @@ proba('⭐⭐ D130 (④c1): a KÖZÖS kosarak a saját és a segítő kosarakbó
 // kap. Rontás: a vonal a `knk`-t nem küldi vagy nem olvassa → az (1) és a (2) semmit nem kap → bukik.
 proba('⭐⭐ D130 (④c1): a SEGÍTŐ kosár a cserében — a nyitó jel viszi, a kosár eseményei átjönnek (a többi nem); két segítő között is; jel nélkül (a régi program) semmi', async () => {
   const m = 2;
-  const { letrehozas, a } = await allasfoglalasok(40, 'sg');
+  const { letrehozas, a } = await koinonEsemenyek(40, 'sg');
   // (1) A saját kosara K, B-é nem — B segítőként tartja
   const [tA, tB] = await kulcsPar((x, y) => darabKulcsa(x, m) !== darabKulcsa(y, m));
   const K = darabKulcsa(tA, m);

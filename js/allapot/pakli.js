@@ -68,6 +68,7 @@ import { FELDERITES_ALAP } from './felderites.js';
 import { kezikonyvesE } from '../esemeny/koinoSzabalyok.js';
 import { programAlapTartalma, kezikonyvKepbe, programJavaslatai } from '../kezikonyv/kezikonyv.js';
 import { KOINON } from '../esemeny/rendszerEntitas.js';
+import { koinoLetszama } from './koinoLetszam.js';   // ⭐⭐ D134 (K6 (A)): a koino létszáma (ma ismeretlen — az ET-8 hozza)
 
 /**
  * ⭐ D72 (2026-09-26): a javaslatok változásaiban a SZÖVEG-HIVATKOZÁS feloldása — a felület
@@ -2023,8 +2024,10 @@ async function kepetKerni(nezet, koino, horgony, most, esemenyek, csakAtmeneti =
   // mutatná — pontosan az a hiba, amit a Szakasz 5.3 első órájában mértünk. ⭐ B/2: ha a tár a két tár nézete, a D14
   // kivételéhez megmondja, mi van csak az átmenetiben.
   const osszegzesek = typeof nezet.osszegzesek === 'function' ? await nezet.osszegzesek() : new Map();
+  // ⭐⭐ D134 (K5–K6): a koino létszáma a koinonra kerüléshez — ugyanabból az egy helyből, mint a parancssoré (ma ismeretlen)
+  const koinoLetszam = koinoLetszama();
   const { allapot: kep, javaslatok } = await koinoKepe(bemenet, { koino, most, osszegzesek, csakAtmeneti,
-    ...(tartottak ? { nemTartott: (az) => !tartottak.has(az) } : {}) });
+    ...(tartottak ? { nemTartott: (az) => !tartottak.has(az) } : {}), ...(koinoLetszam !== null ? { koinoLetszam } : {}) });
   // ⭐⭐ D132 (④d — KV7): a programfrissítés-kártyákra a kódjuk (a koino-verzió alakjában — a mag nem ismeri)
   programFrissitesekRaTetele(kep, bemenet);
 

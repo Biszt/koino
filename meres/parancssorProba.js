@@ -46,6 +46,13 @@ const KEZIKONYV_AZONOSITOK = new Set(programAlapTartalma().azonositoSzerint.keys
 
 const { proba, futtatas } = probaGyujtemeny('A KÉZI ÚT — a parancssor végigjárása (4. szabály)');
 
+// ⭐⭐ D134 (K5–K6): a koinonra csak az az általános egyezmény kerül, amelyet a koino létszámának legalább 51%-a támogat — a
+// létszámot az ET-8 hozza, addig ismeretlen (egy sem kerül fel). A koinon gépezetének próbái (a tömör alak, a darabok, a kosarak)
+// ezért a PRÓBA-LÉTSZÁMMAL futnak (`js/allapot/koinoLetszam.js`): 1 — így minden elfogadott általános egyezmény (legalább egy
+// támogatóval) a koinonra kerül, ahogy a D134 előtt. A gyermek-folyamatok örökölik (`futNyers`, a felület és az őrjárat).
+// ⚠️ A létszám NÉLKÜLI utat a `D130 ③b` próba külön méri (`KOINO_PROBA_LETSZAM: ''`).
+process.env.KOINO_PROBA_LETSZAM = '1';
+
 // ⛔ A PRÓBÁK NEM HÍVJÁK A VALÓDI DHT-T (2026-10-03, D91/3): az őrjárat az első körében hirdeti a címjegyzéket —
 // belépő nélkül ez a valódi BitTorrent-DHT-ra menne, és a próba a hálózat hangulatát mérné, nem a kódot (a tábla-
 // próba elve). Alapból tehát „nincs” belépő; a DHT-t mérő próbák a sajátjukat (a hamis hálót) kifejezetten megadják.
@@ -315,8 +322,7 @@ async function egyezmenyKosarba(gazda, kosar, melyseg, kornyezet = {}, korok = 4
       if (j) jav.push(j);
     }
     for (const j of jav) await fut(gazda, 'szavaz', j, 'tamogat', kornyezet);
-    await varj(3000);                                    // a lezárás (a döntési idő 2 mp)
-    for (const j of jav) await fut(gazda, 'allast', j, 'csatlakozik', kornyezet);
+    await varj(3000);                                    // (⭐⭐ D134: a kör egyetlen tagja szavazott — a lezárás azonnali)
     await fut(gazda, 'koinon', kornyezet);
     const tar = await esemenyTarNyitasa(K, gazda);
     if ((await tar.bejelentesek(KK)).some((e) => egyezmenyKoinonDarabKulcsa(szeleteOf(e), melyseg) === kosar)) return true;
@@ -325,43 +331,49 @@ async function egyezmenyKosarba(gazda, kosar, melyseg, kornyezet = {}, korok = 4
 }
 
 // ===================================
-// ⭐⭐⭐ AZ ÁLTALÁNOS KÖR: javaslat → egyezmény → állásfoglalás
+// ⭐⭐⭐ AZ ÁLTALÁNOS KÖR: javaslat → egyezmény → élő állás (⭐⭐ D134 — az állásfoglalás megszűnt: a csatlakozás szavazat)
 // ===================================
 
-proba('⭐⭐⭐ AZ ÁLTALÁNOS JAVASLAT KÉZI ÚTJA: altalanos → szavaz → allast', async () => {
-  const hely = await ujKeszulek();
-  try {
-    await fut(hely, 'koino', 'Próba koino');
+// Rontás: (a) az élő állás nem íródik ki → bukik; (b) a lezárás utáni szavazat nem számít az élő állásba → a „👎 1” hiányzik →
+// bukik; (c) a korai zárás elmarad (7 napos határidő) → nincs egyezmény → bukik; (d) az ertek az általános számait nem veszi fel →
+// a küszöbök sora nem mutatja → bukik.
+proba('⭐⭐⭐ AZ ÁLTALÁNOS JAVASLAT KÉZI ÚTJA (D134): ertek az általános küszöbökkel → altalanos → szavaz (az egyedüli tulajdonos: azonnal zárul) → szavaz újra (az élő állás); a régi allast megmondja, mi lett belőle',
+  async () => {
+    const hely = await ujKeszulek();
+    try {
+      await fut(hely, 'koino', 'Próba koino');
 
-    const g = await fut(hely, 'gondolat', 'A TÉMA');
-    const gondolat = azonosito(g, 'Létrejött:');
-    if (!gondolat) return false;
+      const g = await fut(hely, 'gondolat', 'A TÉMA');
+      const gondolat = azonosito(g, 'Létrejött:');
+      if (!gondolat) return false;
 
-    // ⭐ RÖGZÍTETT DÖNTÉSI IDŐ: a min és a max ugyanaz, tehát a lezárás pillanata nem függ
-    // a bizonyossági mutatótól. *A próba ne a véletlenen múljon.*
-    await fut(hely, 'ertek', gondolat, '51', '0', '3', '3');
+      // ⭐ a szerkesztési négy száma, és az általános három: 60% elfogadás, 10% részvétel, 3 mp szavazási idő
+      const e = await fut(hely, 'ertek', gondolat, '51', '0', '3', '3', '60', '10', '3');
 
-    const a = await fut(hely, 'altalanos', 'FOGADJUK EL EZT AZ ELVET', gondolat, 'mert így jó');
-    const javaslat = azonosito(a, 'Általános javaslat beadva:');
-    if (!javaslat) return false;
+      const a = await fut(hely, 'altalanos', 'FOGADJUK EL EZT AZ ELVET', gondolat, 'mert így jó');
+      const javaslat = azonosito(a, 'Általános javaslat beadva:');
+      if (!javaslat) return false;
 
-    await fut(hely, 'szavaz', javaslat, 'tamogat');
+      // ⭐ a gazda a kör egyetlen tagja: a szavazatával mindenki szavazott → a javaslat azonnal zárul (D134 9.)
+      await fut(hely, 'szavaz', javaslat, 'tamogat');
+      await varj(300);
+      // a lezárás UTÁN meggondolja magát — az élő állásba számít, a tény (a születéskori szám) nem változik
+      await fut(hely, 'szavaz', javaslat, 'ellenez');
+      const kep = await fut(hely, 'allapot');
+      const regi = await fut(hely, 'allast', javaslat, 'csatlakozik');
 
-    // Megvárjuk a lezárást (döntési idő 3 mp), hogy megszülethessen az egyezmény.
-    await varj(3500);
-
-    await fut(hely, 'allast', javaslat, 'csatlakozik');
-    const kep = await fut(hely, 'allapot');
-
-    return kep.includes('ÁLTALÁNOS JAVASLATOK')
-      && kep.includes('ÁLTALÁNOS EGYEZMÉNYEK')
-      && kep.includes('FOGADJUK EL EZT AZ ELVET')
-      && /hatály MOST/.test(kep)
-      && /🤝 1/.test(kep);
-  } finally {
-    await rm(hely, { recursive: true, force: true });
-  }
-});
+      const r = {
+        ertek: /Érték javaslat beadva/.test(e),
+        egyezmeny: kep.includes('ÁLTALÁNOS EGYEZMÉNYEK') && kep.includes('FOGADJUK EL EZT AZ ELVET') && /1\/1 támogató/.test(kep),
+        elo: /most: .*👍 0.* támogat · .*👎 1/.test(kep),
+        regiParancs: /állásfoglalás megszűnt/.test(regi) && /szavaz/.test(regi)
+      };
+      if (!Object.values(r).every(Boolean)) console.log('    (' + JSON.stringify(r) + ')\n' + kep.split('\n').filter((s) => /most:|támogató|EGYEZMÉNY/.test(s)).join('\n'));
+      return Object.values(r).every(Boolean);
+    } finally {
+      await rm(hely, { recursive: true, force: true });
+    }
+  });
 
 proba('⛔ Az ÁLTALÁNOS javaslat nem kerül a SZERKESZTÉSI fejléc alá (D27 névszabály)', async () => {
   const hely = await ujKeszulek();
@@ -414,10 +426,15 @@ proba('⭐⭐ D130 ③b: az elfogadott általános egyezmény tömör alakját a
     if (!javaslat) return false;
     await fut(hely, 'szavaz', javaslat, 'tamogat');
     await varj(3000);                                    // a lezárás (a döntési idő 2 mp)
+    // ⭐⭐ D134 (K5–K6): a létszám NÉLKÜL (élesben ma így) egy egyezmény sem kerül a koinonra — a parancs kimondja, miért
+    const letszamNelkul = await fut(hely, 'koinon', { KOINO_PROBA_LETSZAM: '' });
     const elso = await fut(hely, 'koinon');
     const masodik = await fut(hely, 'koinon');
     const r = {
-      elso: /1 új tömör alak kiadva/.test(elso) && /1 elfogadott általános egyezmény/.test(elso) && /tömör alak: 1 érvényes/.test(elso),
+      letszamNelkul: /0 új tömör alak kiadva/.test(letszamNelkul) && /ebből a koinonon 0/.test(letszamNelkul)
+        && /ma egy sem/.test(letszamNelkul),
+      elso: /1 új tömör alak kiadva/.test(elso) && /1 elfogadott általános egyezmény, ebből a koinonon 1/.test(elso)
+        && /tömör alak: 1 érvényes/.test(elso),
       masodik: /0 új tömör alak kiadva/.test(masodik) && /tömör alak: 1 érvényes/.test(masodik)
     };
     if (!Object.values(r).every(Boolean)) process.stdout.write('  koinon — ami bukott: ' + JSON.stringify({ r, elso, masodik }).slice(0, 900) + '\n');
@@ -455,11 +472,12 @@ proba('⭐⭐ D130 ③b: a születés döntési idejével (érték javaslat nél
 });
 
 // ⭐⭐ D130 (③c — KO2 (A), KO6 (A)): a koinon DARABJA a valódi programban — egy SZIGORÚ (b) vendég, akinek az egyezmény szeletében
-// nincs pontja (a szeletet nem is tartja), a cserében a koinon-darabján át megkapja a döntés tömör alakját és az állásfoglalást;
+// nincs pontja (a szeletet nem is tartja), a cserében a koinon-darabján át megkapja a döntés tömör alakját (⭐⭐ D134: az
+// állásfoglalás megszűnt);
 // a `vallalas` kimondja (a mélység az ismert tagokból — kis koinoban 0: egy darab), és a tömörítés után is megvan (a darabom
 // eseményei maradnak). Rontás: (a) a csere nem kapja meg a koinon mélységét → nem jön át → bukik; (b) a tömörítés nem tartja
 // meg a darabom eseményeit → a `tomorit` után eltűnnek → bukik.
-proba('⭐⭐ D130 ③c: a koinon DARABJA a cserében — a szigorú vendég az egyezmény szelete nélkül is megkapja a tömör alakot és az állásfoglalást, a `vallalas` kimondja, és a tömörítés után is megvan', async () => {
+proba('⭐⭐ D130 ③c: a koinon DARABJA a cserében — a szigorú vendég az egyezmény szelete nélkül is megkapja a tömör alakot, a `vallalas` kimondja, és a tömörítés után is megvan', async() => {
   const a = await ujKeszulek();
   const b = await ujKeszulek();
   const alap = { KOINO_KISZOLGALAS: 'alap', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' };
@@ -473,8 +491,7 @@ proba('⭐⭐ D130 ③c: a koinon DARABJA a cserében — a szigorú vendég az 
     const javaslat = azonosito(await fut(a, 'altalanos', 'A KÖZÖS ÁLLÁSPONT', gondolat, alap), 'Általános javaslat beadva:');
     if (!javaslat) return false;
     await fut(a, 'szavaz', javaslat, 'tamogat', alap);
-    await varj(3000);                                    // a lezárás (a döntési idő 2 mp)
-    await fut(a, 'allast', javaslat, 'csatlakozik', alap);
+    await varj(3000);                                    // (⭐⭐ D134: a kör egyetlen tagja szavazott — a lezárás azonnali)
     const kiadas = await fut(a, 'koinon', alap);
     const aV = await fut(a, 'vallalas', alap);
     await csereKor(a, b, 7499, alap);
@@ -482,7 +499,8 @@ proba('⭐⭐ D130 ③c: a koinon DARABJA a cserében — a szigorú vendég az 
     const bKep = await fut(b, 'allapot', alap);
     await fut(b, 'tomorit', alap);
     const bV2 = await fut(b, 'vallalas', alap);
-    const darabSor = /a koinon darabja: 0\. mélység \(\d+ ismert tag, r = 20 — egy darab: az egész koinon\) · 1 általános egyezmény, 2 esemény/;
+    // ⭐⭐ D134: egy esemény — a tömör alak (az állásfoglalás megszűnt)
+    const darabSor = /a koinon darabja: 0\. mélység \(\d+ ismert tag, r = 20 — egy darab: az egész koinon\) · 1 általános egyezmény, 1 esemény/;
     const r = {
       kiadva: /1 új tömör alak kiadva/.test(kiadas),
       gazda: darabSor.test(aV),
@@ -504,10 +522,11 @@ proba('⭐⭐ D130 ③c: a koinon DARABJA a cserében — a szigorú vendég az 
 
 // ⭐⭐ D130 (③d — KO10 (A)): A TARTÓ DÖNTÉSE — a ③c folytatása: a szigorú vendég a `koinon` paranccsal (az őrjárat is) ellenőrzi a
 // kapott tömör alakot, a javaslatot a tárába menti, és a döntés az ellenőrzött összegzésből jön — így a képében az általános egyezmény
-// ott áll (a koinon pontjával, a helye nélkül), a hatályával: az állásfoglalás „nem ellenőrizhető” (a helyet nem ismeri), de számít.
+// ott áll (a koinon pontjával, a helye nélkül). ⭐⭐ D134: az élő állását NEM ismeri (a mostani szavazatokat nem látja) — kimondja,
+// nem nullát mutat. Rontás (D134): az élő állás az összegzésből jövő döntésnél is számolódik → „0 támogat” → bukik.
 // Rontás: (a) a döntés nem kapja meg (az `ellenorzottOsszegzesek` a koinont kihagyja) → az egyezmény nem áll ott → bukik; (b) a
 // javaslat nem kerül a tárba → bukik.
-proba('⭐⭐ D130 ③d: a TARTÓ DÖNTÉSE — a szigorú vendég a kapott tömör alakot ellenőrzi, és a képében az általános egyezmény ott áll (a helye nélkül), a hatályával (a nem ellenőrizhető állásfoglalás is számít — KO10 (A))', async () => {
+proba('⭐⭐ D130 ③d: a TARTÓ DÖNTÉSE — a szigorú vendég a kapott tömör alakot ellenőrzi, és a képében az általános egyezmény ott áll (a helye nélkül), és kimondja, hogy az élő állását nem ismeri (⭐⭐ D134)', async () => {
   const a = await ujKeszulek();
   const b = await ujKeszulek();
   const alap = { KOINO_KISZOLGALAS: 'alap', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' };
@@ -519,8 +538,7 @@ proba('⭐⭐ D130 ③d: a TARTÓ DÖNTÉSE — a szigorú vendég a kapott töm
     const javaslat = azonosito(await fut(a, 'altalanos', 'A KÖZÖS ÁLLÁSPONT', gondolat, alap), 'Általános javaslat beadva:');
     if (!javaslat) return false;
     await fut(a, 'szavaz', javaslat, 'tamogat', alap);
-    await varj(3000);                                    // a lezárás (a döntési idő 2 mp)
-    await fut(a, 'allast', javaslat, 'csatlakozik', alap);
+    await varj(3000);                                    // (⭐⭐ D134: a kör egyetlen tagja szavazott — a lezárás azonnali)
     await fut(a, 'koinon', alap);
     await csereKor(a, b, 7447, alap);
     const elotte = await fut(b, 'allapot', alap);
@@ -531,7 +549,7 @@ proba('⭐⭐ D130 ③d: a TARTÓ DÖNTÉSE — a szigorú vendég a kapott töm
       elotte: !egyezmenyek(elotte).includes('A KÖZÖS ÁLLÁSPONT'),
       ellenorizve: /1 kapott tömör alak ellenőrizve/.test(koinon) && /1 elfogadott általános egyezmény/.test(koinon),
       egyezmeny: egyezmenyek(utana).includes('A KÖZÖS ÁLLÁSPONT'),
-      hataly: /🤝 1/.test(egyezmenyek(utana))
+      eloIsmeretlen: /a mostani állást nem ismeri/.test(egyezmenyek(utana)) && !/most: .*👍/.test(egyezmenyek(utana))
     };
     if (!Object.values(r).every(Boolean)) {
       process.stdout.write('  koinon-döntés — ami bukott: ' + JSON.stringify({ r, koinon: koinon.slice(0, 300),
@@ -6348,8 +6366,7 @@ proba('⭐⭐ D130 (④c1): a SEGÍTŐ kosár a valódi programban — a `koinon
     const javaslat = azonosito(await fut(a, 'altalanos', 'A KÖZÖS ÁLLÁSPONT', gondolat, alap), 'Általános javaslat beadva:');
     if (!javaslat) return false;
     await fut(a, 'szavaz', javaslat, 'tamogat', alap);
-    await varj(3000);                                    // a lezárás (a döntési idő 2 mp)
-    await fut(a, 'allast', javaslat, 'csatlakozik', alap);
+    await varj(3000);                                    // (⭐⭐ D134: a kör egyetlen tagja szavazott — a lezárás azonnali)
     await fut(a, 'koinon', alap);
     // az egyezmény kosara az 1. mélységen (a TELJES azonosítóból — a parancs csak az elejét írja ki: A tárában a koinon kulcsához
     // bejelentett esemény szelete)
@@ -6373,13 +6390,13 @@ proba('⭐⭐ D130 (④c1): a SEGÍTŐ kosár a valódi programban — a `koinon
     const tomorites = sor(await fut(v, 'vallalas', alap));
     const leadKi = tiszta(await fut(v, 'koinon', 'lead', jel, alap));
     const ki = {
-      tarto: /1\. mélység \(\d ismert tag, r = 1 — 2\^1 darabból egy\) · 1 általános egyezmény, 2 esemény/.test(tSor),
+      tarto: /1\. mélység \(\d ismert tag, r = 1 — 2\^1 darabból egy\) · 1 általános egyezmény, 1 esemény/.test(tSor),
       nelkul: /1\. mélység \(\d ismert tag, r = 1 — 2\^1 darabból egy\) · 0 általános egyezmény, 0 esemény/.test(nelkul),
       segit: segitKi.includes('✓ a ' + jel + ' kosár segítő tartója vagyok') && /A KOSARAIM: 2/.test(segitKi)
         && segitKi.includes(jel + '  · segítő'),
-      atjott: /· 1 általános egyezmény, 2 esemény/.test(sor(vV)),
+      atjott: /· 1 általános egyezmény, 1 esemény/.test(sor(vV)),
       hirdet: new RegExp('a koinon a DHT-n: 2 kosaramat hirdetem \\(1:\\d, ' + jel + ' ').test(vV) && vV.includes(jel + ' (segítő — D130 ④c1)'),
-      tomorites: /· 1 általános egyezmény, 2 esemény/.test(tomorites),
+      tomorites: /· 1 általános egyezmény, 1 esemény/.test(tomorites),
       lead: leadKi.includes('✓ a ' + jel + ' kosár segítő szerepét leadtam') && /A KOSARAIM: 1/.test(leadKi)
     };
     if (!Object.values(ki).every(Boolean)) {

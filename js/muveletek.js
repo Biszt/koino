@@ -22,7 +22,7 @@
 // Használják: koino.js (a parancssori arc).
 
 import {
-  TUDATPONT_KERET, ALLASOK, javaslatEntitasai, erintettek, toredekAzonosito, lancLepese, ujLancAllas, keretAtvetelMerlege
+  TUDATPONT_KERET, javaslatEntitasai, erintettek, toredekAzonosito, lancLepese, ujLancAllas, keretAtvetelMerlege
 } from './allapot/szabalyok.js';
 // ⭐ D78 (az A pillér 2. lépése): a lánc-gyökér — a szerző esemény előtti naplója és kiosztása.
 import { lancUjEsemenyhez, lancAlapKerete, lancAlapjai } from './allapot/lancGyoker.js';
@@ -1301,66 +1301,12 @@ export async function tudatpontRendezese(kornyezet, entitas, pont, szerep = 'akt
 
 
 // ===================================
-// ⭐⭐⭐ ÁLLÁSFOGLALÁS — az ÁLTALÁNOS egyezmény ÉLŐ marad (D27)
+// ⭐⭐ D134 (ET-1/4, ET-1/5): AZ ÁLLÁSFOGLALÁS MEGSZŰNT
 // ===================================
 //
-// *„A TÉNY örök (ez az egyezmény akkor, ott, érvényesen megszületett), a HATÁLY viszont
-// él: hányan állnak mögötte MOST."*
-//
-// ⭐ HÁROM MŰVELET, EGY ALAK — ugyanaz az érv, mint a `meghivas`/`felhatalmazas`/`tanusitas`
-// hármasnál: közös váz, más jelentés. Ha az alak változik, egy helyen változik.
-//
-//   · **csatlakozik** — *„én is egyetértek ezzel"*, akár jóval a döntés után;
-//   · **tiltakozik** — *„én már nem"*: a támogatás visszavonása, ellenkezés;
-//   · **utkozik**    — *„ez a kettő ellentmond egymásnak"* (ilyenkor kell a `masik`).
-//
-// ⭐⭐ ÉS „AZ UTOLSÓ NYER", e-emberenként: aki csatlakozott, majd tiltakozik, annál a
-// tiltakozás számít. *Ettől lesz a hatály élő — külön visszavonás-mechanizmus nélkül*,
-// ugyanúgy, ahogy a tudatpontnál.
-//
-// ⛔ ÉS SEMMI AUTOMATIKUS NEM KÖVETKEZIK BELŐLE (D27/6): sem a tiltakozók többsége, sem az
-// ütközés nem érvénytelenít semmit. A rendszer **bejelent, nem bíráskodik** (D19) — a vita
-// helye az egyezmény alatti gyerek-gondolatokban van.
-//
-// ⚠️ A JOGOSULTSÁGOT a `szabalyok.js` őrzi: állást az foglalhat, akinek tudatpontja van
-// azon az entitáson, ami alatt az egyezmény áll — vagy annak bármely leszármazottján
-// (D27/4). *A hely határozza meg a hatókört.*
-
-// ⚠️⚠️ ITT KORÁBBAN EGY MÁSODIK DEFINÍCIÓ ÁLLT (javítva 2026-09-10). A komment azt
-// állította, hogy „a `szabalyok.js` is innen veszi" — a `szabalyok.js`-ben pedig ugyanez a
-// mondat állt fordítva. **Két lista, két komment, egyik sem igaz.** A szabályt a SZÁMÍTÁS
-// őrzi, ezért a forrás is ott van; ez a fájl onnan importálja, és tovább is adja, hogy a
-// hívóknak (`koino.js`) ne kelljen két helyről szedniük.
-export { ALLASOK };
-
-/**
- * Állást foglal egy általános egyezményről.
- *
- * @param {Object} kornyezet
- * @param {string} egyezmeny - az egyezmény (= a javaslat) azonosítója
- * @param {string} allas - 'csatlakozik' | 'tiltakozik' | 'utkozik'
- * @param {Object} [beallitas] - { masik, indoklas }
- */
-export async function allasfoglalas(kornyezet, egyezmeny, allas, beallitas = {}) {
-  if (!ALLASOK.includes(allas)) {
-    throw new Error('Érvénytelen állás: ' + allas + ' (csatlakozik | tiltakozik | utkozik)');
-  }
-  const { masik = null, indoklas = null } = beallitas;
-  if (allas === 'utkozik' && typeof masik !== 'string') {
-    throw new Error('Az ütközés-jelöléshez meg kell nevezni a MÁSIK egyezményt.');
-  }
-
-  const esemeny = await esemenyLekerese(kornyezet.tar, egyezmeny);
-  if (!esemeny) throw new Error('Nem ismerem ezt az egyezményt: ' + egyezmeny);
-
-  // ⭐ A szelet-kulcs maga az egyezmény: az állásfoglalások oda kerülnek, ahol az
-  // egyezmény és a döntés többi bemenete van.
-  return esemenytTeszek(
-    kornyezet, 'Allasfoglalas',
-    { egyezmeny, allas, masik: allas === 'utkozik' ? masik : null, indoklas },
-    { entitas: egyezmeny, horgonyozzunk: true }
-  );
-}
+// A régi `allasfoglalas` (csatlakozik · tiltakozik · ütközik — az `Allasfoglalas` esemény) helyett: a csatlakozás és a
+// tiltakozás SZAVAZAT a meglévő általános egyezményre (`szavazas` — az élő állásba számít), az ütközést egy gondolat mondja
+// ki (az egyik egyezmény gyerekeként).
 
 // ===================================
 // ÉRTÉK JAVASLAT (küszöbök)
@@ -1908,10 +1854,13 @@ export async function szavazas(kornyezet, javaslat, szavazat, kulonvalasIgeny = 
   const bizonyitekKulcsok = [];
   // ⭐⭐ D129 (②b): a kézikönyv-javaslat szavazata (és a javaslatra tett pont) a javaslat neveit viszi — a kézikönyv szeletébe
   const nevek = esemenyRendszerNevei(javaslatEsemeny);
+  // ⭐⭐ D134 (6.): az ÁLTALÁNOS javaslatra nem kell pont — a jog a helyen tett pontból (a bizonyíték csak a hely kulcsa).
+  const altalanos = javaslatEsemeny.adat?.fajta === 'altalanos';
   for (const je of javaslatEntitasai(javaslatEsemeny)) {
     if (!je.resz) continue;
     // ⭐⭐ D128 (12. pont, Csaba: (A)): a jog KÉSZÜLÉKENKÉNT — ha a pont egy másik készülékemen van, ez előbb 1 pontot tesz rá.
     if (!(await keszulekPontjaHaAzonossagome(kornyezet, je.resz.entitas, ido))) continue;   // itt nem jogosult
+    if (altalanos) { bizonyitekKulcsok.push(je.resz.entitas); continue; }
     // ⭐ T2: a jogosult részek mindkét kulcsára bizonyíték megy a szavazattal.
     bizonyitekKulcsok.push(je.resz.entitas, je.azonosito);
     if ((await sajatKiosztott(kornyezet, je.azonosito)).regi > 0) continue;      // már van pontja rajta

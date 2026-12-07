@@ -27,6 +27,7 @@ import { szerkesztesiEgyezmenyekAlkalmazasa } from './szerkesztesiVegrehajtas.js
 import { lancBekapcsolodoi, jelenbenSzamit, lancbanVan } from './koinoLanc.js';
 import { javaslatEntitasai } from './szabalyok.js';
 import { esemenyKoinoja, azonositoAlaku, koinoSzuleteseE, lancKulcsa } from '../esemeny/esemeny.js';
+import { ALAP_SZABALYOK } from '../esemeny/koinoSzabalyok.js';
 import { lenyomatSzinkron } from '../esemeny/kanonikusAlak.js';
 
 // ===================================
@@ -71,6 +72,8 @@ export function lancBemenetbol(esemenyek, koino) {
  * @param {Map} [beallitas.osszegzesek] - a jelen réteg ellenőrzött lezárási összegzései (D95/1)
  * @param {Set<string>} [beallitas.csakAtmeneti] - a D14 kivétele (B/2)
  * @param {Function} [beallitas.nemTartott] - a D14 kivétele (D97)
+ * @param {number} [beallitas.koinoLetszam] - ⭐⭐ D134 (K5–K6): a koino létszáma a koinonra kerüléshez (az ET-8 hozza; nélküle egy
+ *   általános egyezmény sem kerül a koinonra)
  * @param {Map<string, number>} [beallitas.bekapcsolodok] - a legfelső bekapcsolódás további bekapcsolódói — lánc (⭐⭐ D128: készülék) → pont (a ③ próbáinak; a ④-ig)
  * @returns {Promise<{allapot: Object, javaslatok: Map, mult: Object|null}>} a `mult`: a szülő vágáskori képe (ha van)
  */
@@ -134,18 +137,39 @@ async function multKepe(esemenyek, lanc, bekapcsolodok, i, vagas, beallitas) {
 }
 
 /**
- * ⭐⭐ D130 (①, KO1 (A)): az elfogadott ÁLTALÁNOS egyezmények entitásai (a javaslaté — több érintettnél a töredékeké). A múlt
+ * ⭐⭐ D134 (K5, Csaba, 2026-12-07): KOINONRA KERÜL-E egy döntés — csak az elfogadott ÁLTALÁNOS egyezmény, és csak ha a TÁMOGATÓI
+ * (a lezáráskor — a tény) legalább a koino létszámának `arany` %-a. *„néhány rossz akaró, el tudná árasztani, álltalános
+ * egyezményekkel, a koino-t”* — a koinon pontja nem a tudatpont-keretből jön, ezért a közös tárhelyet csak a közösség többsége
+ * nyithatja. ⛔ A LÉTSZÁM nélkül (`null`) egy sem: a koino teljes létszámát egyetlen készülék sem tudja (csak az ismert tagokat —
+ * 9. szabály), a koinon pontja pedig az ÁLLAPOT része (mindenkinek ugyanazt kell számolnia — D17). A közös számot az ET-8 (a
+ * köteg-gyökér és a konszenzus) napi köre hozza (K6 (A)) — addig a szabály kész, a bemenete hiányzik.
+ * @param {Object} j - egy döntés (`javaslatokSzamitasa`)
+ * @param {number|null} letszam - a koino létszáma a lezáráskor (az aláírt napi szám), vagy null
+ * @param {number} [arany] - a koino `koinonTamogatas` szabálya (százalék)
+ * @returns {boolean}
+ */
+export function koinonraKerul(j, letszam, arany = ALAP_SZABALYOK.koinonTamogatas) {
+  if (j?.fajta !== 'altalanos' || j.statusz !== 'elfogadva') return false;
+  if (!Number.isSafeInteger(letszam) || letszam <= 0) return false;
+  const tamogatok = j.egyezmeny?.pillanatkep?.tamogatok ?? 0;
+  return tamogatok * 100 >= arany * letszam;
+}
+
+/**
+ * ⭐⭐ D130 (①, KO1 (A)): a koinonra kerülő egyezmények entitásai (a javaslaté — több érintettnél a töredékeké). A múlt
  * rögzített döntései is (a `rogzitettek` másolatai a döntések közt állnak). Ha a javaslat eseménye nincs a számítók közt, az
- * azonosítója maga.
+ * azonosítója maga. ⭐⭐ D134 (K5–K6): csak a `koinonraKerul` szerintiek — a létszám nélkül egy sem.
  * @param {Map<string, Object>} javaslatok - a második fázis döntései
  * @param {Array<Object>} szamitok - az első fázis számító eseményei
+ * @param {number|null} [letszam] - a koino létszáma (az ET-8 hozza)
+ * @param {number} [arany] - a koino `koinonTamogatas` szabálya
  * @returns {Set<string>}
  */
-function koinonosEgyezmenyek(javaslatok, szamitok) {
+function koinonosEgyezmenyek(javaslatok, szamitok, letszam = null, arany = ALAP_SZABALYOK.koinonTamogatas) {
   const ki = new Set();
   let esemenyek = null;
   for (const [az, j] of javaslatok) {
-    if (j.fajta !== 'altalanos' || j.statusz !== 'elfogadva') continue;
+    if (!koinonraKerul(j, letszam, arany)) continue;
     esemenyek ??= new Map(szamitok.filter((e) => e.tipus === 'Javaslat').map((e) => [e.azonosito, e]));
     const e = esemenyek.get(az);
     for (const x of e ? javaslatEntitasai(e) : [{ azonosito: az }]) ki.add(x.azonosito);
@@ -178,7 +202,9 @@ export async function haromFazis(bemenet, koino, most, beallitas = {}, rogzitett
   let allapot = allapotSzamitasa(bemenet, allapotBeallitas);
   let javaslatok = javaslatokSzamitasa(allapot.szamitok, allapot, most, dontesBeallitas);
   // ----- ⭐⭐ D130 (①): A KOINON PONTJA -----
-  const koinonos = koinonosEgyezmenyek(javaslatok, allapot.szamitok);
+  // ⭐⭐ D134 (K5–K6): a létszám a beállításból (az ET-8 napi köre hozza majd — ma senki nem adja, így egy egyezmény sem)
+  const koinonos = koinonosEgyezmenyek(javaslatok, allapot.szamitok, beallitas.koinoLetszam ?? null,
+    allapot.koino?.szabalyok?.koinonTamogatas ?? ALAP_SZABALYOK.koinonTamogatas);
   if (koinonos.size) {
     const elfelejtett = new Set(allapot.elfelejtettek);
     if ([...koinonos].some((az) => elfelejtett.has(az))) {

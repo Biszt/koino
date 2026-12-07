@@ -204,8 +204,9 @@ export function szuleteseSzuloje(e) {
  *     szerző láncának átfésülése nélkül — a kontraszt-jelzés bemenete. ⚠️ A horgonyt a szerző mondja; a jelzés csak a
  *     szerző saját állításait számolja (egy idegen horgonyra mutató bejelentés nem hamisít semmit).
  *   · ⭐ D95/1: a `LezarasiOsszegzes` → az érintettjénél (`adat.entitas`).
- *   · ⭐⭐ D130 (③c): a `KoinonOsszegzes` és az `Allasfoglalas` → a KOINON kulcsánál is (`KOINON_KULCS`): a koinon darabjai
- *     innen szűrik a magukét (`szeletEgyeztetes.js`), mint a gyökér-darabok a gyökérhez bejelentett születésekből.
+ *   · ⭐⭐ D130 (③c): a `KoinonOsszegzes` → a KOINON kulcsánál is (`KOINON_KULCS`): a koinon darabjai innen szűrik a
+ *     magukét (`szeletEgyeztetes.js`), mint a gyökér-darabok a gyökérhez bejelentett születésekből. (⭐⭐ D134: az
+ *     `Allasfoglalas` megszűnt — a csatlakozás és a tiltakozás szavazat.)
  *
  * ⛔ Csak azonosító alakú kulcs (D77: amit nem lehet a vonalon kimondani, az megakasztaná a cserét), és a
  * saját szelete nem (az úgyis az övé). ⭐ Az eseményből MAGÁBÓL olvasható — a tár mutatója más esemény
@@ -226,13 +227,13 @@ export const HELYREALLITAS_FAZISOK = new Set(['kezdes', 'veglegesites', 'visszav
 
 /**
  * ⭐⭐ D130 (③c): A KOINON KULCSA — egy virtuális tár-kulcs (mint a gyökéré, a ''), ahová a koinon eseményei (a döntés tömör
- * alakja és az állásfoglalások) bejelentődnek; a darabjai ebből a halmazból szűrik a magukét. Érvényes alakú, 43 jeles
+ * alakja) bejelentődnek; a darabjai ebből a halmazból szűrik a magukét. Érvényes alakú, 43 jeles
  * szöveg, amit egyetlen esemény azonosítója sem vehet fel (az azonosító lenyomat), és NEM darab-kulcs (a darab-kulcs két
  * nullára végződik — `cimjegyzek.js`). ⛔ Egészében sosem cserélődik (a vonal kizárja), csak a darabjai.
  */
 export const KOINON_KULCS = '0'.repeat(42) + 'n';
-/** ⭐ D130 (③c): a koinon eseménytípusai — a koinon kulcsához bejelentődnek. */
-export const KOINON_TIPUSOK = new Set(['KoinonOsszegzes', 'Allasfoglalas']);
+/** ⭐ D130 (③c): a koinon eseménytípusai — a koinon kulcsához bejelentődnek. (⭐⭐ D134: az `Allasfoglalas` megszűnt.) */
+export const KOINON_TIPUSOK = new Set(['KoinonOsszegzes']);
 
 /**
  * ⭐⭐ D130 (③c, ③e): MELYIK KOINON-DARABBA esik egy esemény — EGY helyen (a darab halmaza, a tartás, a tömörítés és a csak küldő út

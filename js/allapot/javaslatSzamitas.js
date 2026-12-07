@@ -255,12 +255,18 @@ export function allasSzamokbol(javaslatEsemeny, { tamogatok, ellenzok, tartozkod
   // Ahelyett, hogy százalékot számolnánk és kerekítenénk, kereszt-szorzunk:
   //   tamogatok / allastFoglalok >= kuszob / 100   ⟺   tamogatok * 100 >= kuszob * allastFoglalok
   // Így a döntést SOHA nem befolyásolja kerekítés.
+  //
+  // ⭐⭐ D134 (a két szavazás külön): az ÁLTALÁNOS javaslat a SAJÁT küszöbeivel dönt (az érték javaslat külön készlete —
+  // alapból 51% és 10%), a szerkesztési a szerkesztésiekkel. A képlet ugyanaz.
+  const altalanos = javaslatEsemeny?.adat?.fajta === 'altalanos';
+  const elfogadasiKuszob = altalanos ? kuszobok.altalanosElfogadasiKuszob : kuszobok.elfogadasiKuszob;
+  const reszveteliKuszob = altalanos ? kuszobok.altalanosReszveteliKuszob : kuszobok.reszveteliKuszob;
   const allastFoglalok = tamogatok + ellenzok;
   const tamogatottsagTeljesul = allastFoglalok > 0
-    && tamogatok * 100 >= kuszobok.elfogadasiKuszob * allastFoglalok;
+    && tamogatok * 100 >= elfogadasiKuszob * allastFoglalok;
   // A részvételbe a tartózkodó IS beleszámít (a `szavazok` mindhármat összeadja) — ez nem változott.
   const reszvetelTeljesul = nevezo > 0
-    ? szavazok * 100 >= kuszobok.reszveteliKuszob * nevezo
+    ? szavazok * 100 >= reszveteliKuszob * nevezo
     : false;
   const kuszobTeljesul = tamogatottsagTeljesul && reszvetelTeljesul;
 
@@ -287,9 +293,13 @@ export function allasSzamokbol(javaslatEsemeny, { tamogatok, ellenzok, tartozkod
   // ----- 6. DÖNTÉSI IDŐ -----
   // Minél egyértelműbb az eredmény és minél magasabb a részvétel, annál hamarabb
   // zárul a döntés — a minimum és a maximum között (D4 bizonyossági mutatója).
+  // ⭐⭐ D134 (9.): az ÁLTALÁNOSNÁL rögzített szavazási idő, a bizonyossági mutató nélkül (itt csak kijelzés) — egy
+  // álláspontnál a gyorsaság nem fontos, a véleményeknek idő kell. A korai zárást (ha a körben mindenki szavazott) a hívó
+  // számolja (`reszekSzamitasa`): ahhoz az is kell, MIKOR lett mindenki szavazó — azt a számok nem tudják.
   const tartomany = Math.max(0, kuszobok.maximumDontesiIdo - kuszobok.minimumDontesiIdo);
-  const dontesiIdo = kuszobok.minimumDontesiIdo
-    + Math.floor((tartomany * (1000 - bizonyossagiMutato)) / 1000);
+  const dontesiIdo = altalanos
+    ? kuszobok.szavazasiIdo
+    : kuszobok.minimumDontesiIdo + Math.floor((tartomany * (1000 - bizonyossagiMutato)) / 1000);
 
   const lezarasIdeje = javaslatEsemeny.ido + dontesiIdo * 1000;
 
@@ -298,7 +308,9 @@ export function allasSzamokbol(javaslatEsemeny, { tamogatok, ellenzok, tartozkod
     tamogatottsagEzrelek, ellenzoiEzrelek, tartozkodoiEzrelek, reszveteliEzrelek,
     bizonyossagiMutato,
     tamogatottsagTeljesul, reszvetelTeljesul, kuszobTeljesul,
-    dontesiIdo, lezarasIdeje
+    dontesiIdo, lezarasIdeje,
+    // ⭐⭐ D134 (9.): a kör (a nevező) minden tagja szavazott-e — az általános korai zárásához (a nevező ⊇ a szavazók)
+    mindenkiSzavazott: nevezo > 0 && szavazok >= nevezo
   };
 }
 
@@ -395,9 +407,13 @@ function kulonvaloOldal(szavazatok, igenyek, fajta) {
 }
 
 function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJavaslatEsemenyek,
-                         javaslatPontok = [], lezarasRogzitve = null, alapKuszobok = ALAP_KUSZOBOK, kezikonyv = null) {
+                         javaslatPontok = [], lezarasRogzitve = null, alapKuszobok = ALAP_KUSZOBOK, kezikonyv = null,
+                         eloIg = null) {
   const entitasok = kik.map((r) => r.entitas);
   const sor = idorendbe([...szavazatok, ...tudatpontok, ...ertekJavaslatEsemenyek, ...javaslatPontok]);
+  // ⭐⭐ D134 (a két szavazás külön): az ÁLTALÁNOS javaslat saját úton dől el — a jog a helyen tett pontból (a javaslaton nem
+  // kell — 6.), rögzített szavazási idő vagy korai zárás, ha a körben mindenki szavazott (9.), utána ÉLŐ ÁLLÁS (10., `eloIg`).
+  const altalanos = javaslatEsemeny?.adat?.fajta === 'altalanos';
 
   // ⭐⭐ D85/2 (Csaba, 2026-10-02): A SZAVAZATI JOG A JAVASLATON IS PONTOT KÍVÁN — egy érintettnél a
   // javaslaton, többnél a rész TÖREDÉKÉN. *„így a javaslat is több helyen lesz tudatpontosan tárolva"*
@@ -474,7 +490,8 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
     }
 
     // ⭐ D118/2: a koino alapértékei (a születéséből); ⭐⭐ D129 (MA8 (B)): a kézikönyv-entitásé a kézikönyv óvatosabb alap-küszöbe
-    const eredmeny = { ...(kezikonyv?.azonositok.has(entitas) ? kezikonyv.kuszobok : alapKuszobok) };
+    // — ⭐ D134: az alappal kiegészítve (a kézikönyv állandói az általános küszöböket nem viszik; a régi születés sem)
+    const eredmeny = { ...alapKuszobok, ...(kezikonyv?.azonositok.has(entitas) ? kezikonyv.kuszobok : {}) };
     for (const nev of KUSZOB_NEVEK) {
       const szamok = ervenyesek
         .map((ertekek) => ertekek?.[nev])
@@ -526,7 +543,15 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
 
   // ⭐ D95/1: ha a közös lezárás ISMERT (egy nagy szeletű rész ellenőrzött lezárási összegzéséből), a többi rész ehhez
   // igazodik — különben a hiányzó rész hozzájárulása nélkül más határidőt számolnánk, és mást vágnánk le.
-  const lezarasa = (reszek) => (lezarasRogzitve ?? kozosLezaras(reszek));
+  // ⭐⭐ D134 (9.): az ÁLTALÁNOS korábban zárul, ha a kör (minden részben a nevező) minden tagja szavazott — annak az eseménynek
+  // az idején, amelyik után ez igaz (`ido`). Ha egy későbbi, azonos idejű esemény új aktív tulajdonost hoz, a zárás visszaáll a
+  // határidőre — az időrend teljes, tehát mindenki ugyanazt kapja.
+  const lezarasa = (reszek, ido = null) => {
+    if (lezarasRogzitve !== null && lezarasRogzitve !== undefined) return lezarasRogzitve;
+    const hatarido = kozosLezaras(reszek);
+    if (altalanos && ido !== null && reszek.every((r) => r.allas.mindenkiSzavazott)) return Math.min(hatarido, ido);
+    return hatarido;
+  };
   let reszek = allasokMost();
   let lezarasIdeje = lezarasa(reszek);
   let index = 0;
@@ -537,18 +562,19 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
   const valahaJegyez = () => { for (const r of reszek) if (r.allas.kuszobTeljesul) valaha.add(r.entitas); };
   valahaJegyez();
 
-  for (; index < sor.length; index++) {
-    const esemeny = sor[index];
-
-    // A HATÁRIDŐ UTÁN érkezett esemény nem számít — és mivel időrendben megyünk,
-    // innentől MINDEGYIK késői. Itt zárul a döntés.
-    if (esemeny.ido > lezarasIdeje) break;
-
+  /**
+   * ⭐ EGY ESEMÉNY FELDOLGOZÁSA — a döntés ciklusa és (⭐⭐ D134) az általános élő állása ugyanezzel megy: a lezárásig a döntés,
+   * utána (az `eloIg`-ig) a mostani állás. Hamisat ad, ha az esemény semmit nem változtatott (a régi ciklus `continue`-ja) —
+   * akkor a hívó nem számol újra.
+   * @param {Object} esemeny
+   * @returns {boolean}
+   */
+  const feldolgoz = (esemeny) => {
     // A saját láncban az utolsó számít: egy kisebb sorszámú esemény nem írhatja felül
     // a nagyobbat (a meggondolás joga előre él, nem visszafelé).
     if (esemeny.tipus === 'Szavazat') {
       const eddigi = szavazatUtolso.get(esemeny.szerzo);
-      if (eddigi !== undefined && !kesobbiAllitas(esemeny, eddigi)) continue;
+      if (eddigi !== undefined && !kesobbiAllitas(esemeny, eddigi)) return false;
       szavazatUtolso.set(esemeny.szerzo, esemeny);
 
       // ⭐⭐ EGY SZAVAZÁS → MINDEN JOGOSULT RÉSZRE, a többi ÁTUGORVA. Szó szerint a
@@ -563,15 +589,16 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
       // gondolat nem szavazó tartói is kiszámolják, akkor is, ha a javaslat pontjai nincsenek meg
       // náluk; és mindenki ugyanazt (a szavazat ugyanaz mindenhol). A régi (gyökér nélküli) szavazatnál
       // a pont-események döntenek, mint eddig.
+      // ⭐⭐ D134 (6.): az ÁLTALÁNOSNÁL a javaslatra NEM kell pont — a kör a hely tulajdonosai; a jog a helyen tett pontból.
       const sajat = szavazatSajatPontjai(esemeny);
       for (const entitas of entitasok) {
         if (sajat) {
           if ((sajat.get(entitas) ?? 0) <= 0) continue;
-          if ((sajat.get(javaslatEntitasa.get(entitas)) ?? 0) <= 0) continue;
+          if (!altalanos && (sajat.get(javaslatEntitasa.get(entitas)) ?? 0) <= 0) continue;
         } else {
           if ((tulajdonosok.get(entitas).get(esemeny.szerzo)?.pont ?? 0) <= 0) continue;
-          // ⭐ D85/2: és a rész javaslat-entitásán (a javaslaton / a töredékén) is pont kell.
-          if ((javaslatTulajdonosok.get(entitas).get(esemeny.szerzo)?.pont ?? 0) <= 0) continue;
+          // ⭐ D85/2: és a rész javaslat-entitásán (a javaslaton / a töredékén) is pont kell — a szerkesztésinél.
+          if (!altalanos && (javaslatTulajdonosok.get(entitas).get(esemeny.szerzo)?.pont ?? 0) <= 0) continue;
         }
         reszSzavazatok.get(entitas).set(esemeny.szerzo, esemeny.adat.szavazat);
         reszSzavazatEsemenyek.get(entitas).set(esemeny.szerzo, esemeny.azonosito);
@@ -589,17 +616,17 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
       const resz = reszJavaslata.get(esemeny.adat.entitas);
       const lancok = javaslatLancTulajdonosok.get(resz);
       const eddigi = lancok.get(lancKulcsa(esemeny));
-      if (eddigi !== undefined && esemeny.sorszam <= eddigi.sorszam) continue;
+      if (eddigi !== undefined && esemeny.sorszam <= eddigi.sorszam) return false;
       lancok.set(lancKulcsa(esemeny), { szerzo: esemeny.szerzo, pont: esemeny.adat.pont, szerep: 'aktiv', sorszam: esemeny.sorszam,
         azonosito: esemeny.azonosito });
       javaslatTulajdonosok.get(resz).set(esemeny.szerzo, { pont: azonossagPontja(lancok, esemeny.szerzo).pont });
 
     } else if (esemeny.tipus === 'TudatpontRendezes') {
       const lancok = lancTulajdonosok.get(esemeny.adat.entitas);
-      if (!lancok) continue;                       // nem a mi érintettünkről szól
+      if (!lancok) return false;                   // nem a mi érintettünkről szól
       // ⭐⭐ D128 (①b (3)): láncónként az utolsó (a sorszám egy láncon belül dönt), az azonosságé a láncai összege.
       const eddigi = lancok.get(lancKulcsa(esemeny));
-      if (eddigi !== undefined && esemeny.sorszam <= eddigi.sorszam) continue;
+      if (eddigi !== undefined && esemeny.sorszam <= eddigi.sorszam) return false;
       lancok.set(lancKulcsa(esemeny), {
         szerzo: esemeny.szerzo,
         pont: esemeny.adat.pont,
@@ -611,10 +638,10 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
 
     } else {
       const terkep = ertekJavaslatok.get(esemeny.adat.entitas);
-      if (!terkep) continue;                       // nem a mi érintettünkről szól
+      if (!terkep) return false;                   // nem a mi érintettünkről szól
       // ⭐⭐ D128 (9.5): az azonosság utolsó állítása — egy láncon a sorszám, két készülék között az idő (`kesobbiAllitas`).
       const eddigi = terkep.get(esemeny.szerzo);
-      if (eddigi !== undefined && !kesobbiAllitas(esemeny, eddigi.esemeny)) continue;
+      if (eddigi !== undefined && !kesobbiAllitas(esemeny, eddigi.esemeny)) return false;
       terkep.set(esemeny.szerzo, {
         esemeny,
         ertekek: esemeny.adat.ertekek,
@@ -622,15 +649,28 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
         azonosito: esemeny.azonosito
       });
     }
+    return true;
+  };
+
+  for (; index < sor.length; index++) {
+    const esemeny = sor[index];
+
+    // A HATÁRIDŐ UTÁN érkezett esemény nem számít — és mivel időrendben megyünk,
+    // innentől MINDEGYIK késői. Itt zárul a döntés.
+    if (esemeny.ido > lezarasIdeje) break;
+    if (!feldolgoz(esemeny)) continue;
 
     reszek = allasokMost();
-    lezarasIdeje = lezarasa(reszek);
+    lezarasIdeje = lezarasa(reszek, esemeny.ido);
     valahaJegyez();
   }
 
-  // Hány SZAVAZAT maradt a lezáráson kívül (a késői tudatpont-rendezés nem „szavazat")
-  for (let i = index; i < sor.length; i++) {
-    if (sor[i].tipus === 'Szavazat') kesoiSzavazatok++;
+  // Hány SZAVAZAT maradt a lezáráson kívül (a késői tudatpont-rendezés nem „szavazat"). ⭐⭐ D134 (10.): az általánosnál a
+  // lezárás utáni szavazat nem késői — az élő állásba számít (lent).
+  if (!altalanos) {
+    for (let i = index; i < sor.length; i++) {
+      if (sor[i].tipus === 'Szavazat') kesoiSzavazatok++;
+    }
   }
 
   // ⭐ D95/1: A LEZÁRÁSI PILLANATKÉP — érintettenként a lezáráskori bemenet, az esemény-azonosítókkal: a beszámított
@@ -656,10 +696,20 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
     pillanatkepek.set(az, { szavazatok, nevezo, ertekJavaslatok: ertekJavaslatai, szavazok: szavazok.size });
   }
 
+  // ⭐⭐ D134 (10.; K1 (A)): AZ ÁLTALÁNOS ÉLŐ ÁLLÁSA — a lezárás (és a fenti pillanatkép: a TÉNY) UTÁN a maradék események az
+  // `eloIg`-ig ugyanazzal a feldolgozással: a hely MOSTANI tulajdonosai bármikor szavazhatnak (az új tulajdonos is), és bárki
+  // megváltoztathatja a szavazatát. A döntésen (`reszek`, `lezarasIdeje`) ez már nem változtat.
+  let eloReszek = null;
+  if (altalanos && eloIg !== null) {
+    for (let i = index; i < sor.length && sor[i].ido <= eloIg; i++) feldolgoz(sor[i]);
+    eloReszek = allasokMost();
+  }
+
   return {
     reszek,
     lezarasIdeje,
     pillanatkepek,
+    eloReszek,
     dontesiIdo: Math.max(...reszek.map((r) => r.allas.dontesiIdo)),
     // ⛔⛔ ÉS ITT AZ „ÉS": a csoport csak akkor elfogadott, ha MINDEN rész teljesíti a
     // SAJÁT küszöbeit. Egyetlen elbukó rész az egész javaslatot elveti.
@@ -669,57 +719,8 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
   };
 }
 
-/**
- * ⭐⭐⭐ AZ ÁLTALÁNOS EGYEZMÉNY HATÁLYA — hányan állnak mögötte MOST (D27/2).
- *
- * *„A TÉNY örök (ez az egyezmény akkor, ott, érvényesen megszületett), a HATÁLY viszont
- * él."* A tényt a `pillanatkep` őrzi; ez itt a másik fele.
- *
- * ⭐ „AZ UTOLSÓ NYER", e-emberenként: aki csatlakozott, majd tiltakozik, annál a tiltakozás
- * számít. *Ettől lesz a hatály élő, külön visszavonás-mechanizmus nélkül* — ugyanaz a
- * minta, mint a tudatpontnál.
- *
- * ⛔ ÉS SEMMI NEM KÖVETKEZIK BELŐLE AUTOMATIKUSAN (D27/6): a tiltakozók többsége nem
- * érvénytelenít, az ütközés nem old fel. **Bejelent, nem bíráskodik** (D19).
- *
- * ⚠️ Az ÜTKÖZÉS itt IRÁNYÍTOTT állítás: „szerintem ez a kettő ellentmond egymásnak."
- * ⏸️ Hogy kölcsönösnek vegyük-e, még eldöntendő (`docs/gepezet.md` 6. ábra).
- *
- * @param {Array<Object>} esemenyek - a szabály szerint SZÁMÍTÓ események
- * @returns {Map<string, Object>} egyezmény azonosító → { csatlakozok, tiltakozok, utkozesek }
- */
-function hatalyokSzamitasa(esemenyek) {
-  // ⭐ Emberenként az utolsó: a saját láncban a nagyobb sorszám nyer — nem az óra. ⭐⭐ D128: két készülék között az idő
-  // (`kesobbiAllitas` — a sorszámaik nem összevethetők).
-  const utolso = new Map();      // "szerző|egyezmény" → esemény
-  for (const e of esemenyek) {
-    if (e.tipus !== 'Allasfoglalas') continue;
-    const kulcs = e.szerzo + '|' + e.adat.egyezmeny;
-    const eddigi = utolso.get(kulcs);
-    if (!eddigi || kesobbiAllitas(e, eddigi)) utolso.set(kulcs, e);
-  }
-
-  const hatalyok = new Map();
-  const uj = () => ({ csatlakozok: [], tiltakozok: [], utkozesek: [] });
-
-  for (const e of utolso.values()) {
-    const az = e.adat.egyezmeny;
-    if (!hatalyok.has(az)) hatalyok.set(az, uj());
-    const h = hatalyok.get(az);
-
-    if (e.adat.allas === 'csatlakozik') h.csatlakozok.push(e.szerzo);
-    else if (e.adat.allas === 'tiltakozik') h.tiltakozok.push(e.szerzo);
-    else h.utkozesek.push({ szerzo: e.szerzo, masik: e.adat.masik, indoklas: e.adat.indoklas ?? null });
-  }
-
-  // ⭐ SORBA RENDEZVE — a felsorolásoknak minden gépen ugyanúgy kell kinézniük.
-  for (const h of hatalyok.values()) {
-    h.csatlakozok.sort();
-    h.tiltakozok.sort();
-    h.utkozesek.sort((a, b) => (a.szerzo < b.szerzo ? -1 : a.szerzo > b.szerzo ? 1 : 0));
-  }
-  return hatalyok;
-}
+// ⭐⭐ D134 (ET-1/4, ET-1/5): a régi `hatalyokSzamitasa` (az `Allasfoglalas` — csatlakozik · tiltakozik · ütközik) megszűnt:
+// a csatlakozás és a tiltakozás SZAVAZAT a meglévő egyezményre (az élő állás — `eloAllasa`), az ütközést egy gondolat mondja ki.
 
 // ===================================
 // A JAVASLATOK KISZÁMÍTÁSA
@@ -736,7 +737,7 @@ function hatalyokSzamitasa(esemenyek) {
  */
 /** Egy javaslat csoport-számítása a begyűjtött bemenetből (a `javaslatokSzamitasa` és a lezárási pillanatkép közös útja). */
 function csoportSzamitasa(e, kik, { szavazatok, tudatpontok, ertekJavaslatok }, lezarasRogzitve = null,
-                          alapKuszobok = ALAP_KUSZOBOK, kezikonyv = null) {
+                          alapKuszobok = ALAP_KUSZOBOK, kezikonyv = null, eloIg = null) {
   const erintettAzonositok = kik.map((r) => r.entitas);
   return reszekSzamitasa(
     e,
@@ -744,12 +745,32 @@ function csoportSzamitasa(e, kik, { szavazatok, tudatpontok, ertekJavaslatok }, 
     szavazatok.get(e.azonosito) ?? [],
     erintettAzonositok.flatMap((az) => tudatpontok.get(az) ?? []),
     erintettAzonositok.flatMap((az) => ertekJavaslatok.get(az) ?? []),
-    // ⭐ D85/2: a javaslat-entitás(ok) pontjai — a szavazati jog második feltétele.
+    // ⭐ D85/2: a javaslat-entitás(ok) pontjai — a szavazati jog második feltétele (a szerkesztésinél).
     javaslatEntitasai(e).flatMap((je) => tudatpontok.get(je.azonosito) ?? []),
     lezarasRogzitve,
     alapKuszobok,
-    kezikonyv
+    kezikonyv,
+    eloIg
   );
+}
+
+/**
+ * ⭐⭐ D134 (10.; ET-1/2, ET-1/6): AZ ÁLTALÁNOS EGYEZMÉNY ÉLŐ ÁLLÁSA a részek mostani állásából — hányan állnak mögötte MOST.
+ * A TÉNY (a születéskori számok) a `pillanatkep`-ben marad; ez a másik fele. Címke nincs: ha a mostani a küszöb alá esik, csak
+ * a számok mutatják (`kuszobTeljesul` — „most teljesülne-e”, nem ítélet). ⛔ És semmi nem következik belőle automatikusan
+ * (D27/6, D19 — bejelent, nem bíráskodik). Az összefoglaló számok az első részé, mint a javaslatnál.
+ * @param {Array<Object>|null} eloReszek - a `reszekSzamitasa` élő részei
+ * @returns {Object|null}
+ */
+function eloAllasa(eloReszek) {
+  if (!eloReszek?.length) return null;
+  const szamok = (a) => ({
+    tamogatok: a.tamogatok, ellenzok: a.ellenzok, tartozkodok: a.tartozkodok, szavazok: a.szavazok, nevezo: a.nevezo,
+    nemak: Math.max(0, a.nevezo - a.szavazok),   // a körben vannak, de nem szavaztak
+    tamogatottsagEzrelek: a.tamogatottsagEzrelek, ellenzoiEzrelek: a.ellenzoiEzrelek, reszveteliEzrelek: a.reszveteliEzrelek,
+    kuszobTeljesul: a.kuszobTeljesul
+  });
+  return { ...szamok(eloReszek[0].allas), reszek: eloReszek.map((r) => ({ entitas: r.entitas, ...szamok(r.allas) })) };
 }
 
 /**
@@ -795,8 +816,8 @@ export function lezarasiPillanatkep(esemenyek, javaslatEsemeny,
  *   bemenet (a saját pont-eseményem, a javaslat szavazatai) nem.
  * @param {Map<string, Object>} [beallitas.rogzitettek] - ⭐⭐ D118 (③): a MÚLT lezárt döntései (javaslat → a döntés, ahogy
  *   a szülő a vágás pillanatában számolta — `ketReteg.js`). Nem számolódnak újra (D118/3: a lezárt döntés múlt — nem
- *   fordulhat meg a gyermek szabályaitól vagy szavazóitól); ⚠️ az általános egyezmény HATÁLYA viszont élő (D27/2): azt a
- *   jelen állásfoglalásai adják.
+ *   fordulhat meg a gyermek szabályaitól vagy szavazóitól); ⚠️ az általános egyezmény ÉLŐ ÁLLÁSA viszont a jelenből jön
+ *   (D27/2, D134 10.): a jelen szavazataiból.
  */
 export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beallitas = {}) {
   const osszegzesek = beallitas.osszegzesek instanceof Map ? beallitas.osszegzesek : new Map();
@@ -812,13 +833,16 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
   const szavazatok = szavazatokGyujtese(esemenyek);
   const tudatpontok = tudatpontokGyujtese(esemenyek);
   const ertekJavaslatok = ertekJavaslatokGyujtese(esemenyek);
-  // ⭐ AZ ÁLTALÁNOS EGYEZMÉNY HATÁLYA — hányan állnak mögötte MOST (D27/2).
-  const hatalyok = hatalyokSzamitasa(esemenyek);
   const javaslatok = new Map();
+  // ⭐⭐ D134 (10.): a múlt (D118 ③) általános egyezményeinek ÉLŐ ÁLLÁSA a jelenből — a javaslat eseménye, ha a bemenetben van
+  const multJavaslatai = new Map();
 
   for (const e of esemenyek) {
     if (e.tipus !== 'Javaslat') continue;
-    if (rogzitettek?.has(e.azonosito)) continue;   // ⭐ D118 (③): a múlt döntése — lent, változatlanul
+    if (rogzitettek?.has(e.azonosito)) {           // ⭐ D118 (③): a múlt döntése — lent, változatlanul
+      multJavaslatai.set(e.azonosito, e);
+      continue;
+    }
 
     // A fajta dönti el, mi történik ELFOGADÁSKOR (D27). Ha hiányzik, szerkesztésinek
     // vesszük — ez a mai koino összes javaslata.
@@ -844,7 +868,7 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
     const osszegzettek = erintettAzonositok.map(reszOsszegzese);
     const rogzitett = osszegzettek.find(Boolean)?.osszegzes.lezaras ?? null;
     const csoport0 = csoportSzamitasa(e, kik, { szavazatok, tudatpontok, ertekJavaslatok }, rogzitett, alapKuszobok,
-      kezikonyv);
+      kezikonyv, fajta === 'altalanos' ? most : null);
     if (rogzitett !== null) {
       csoport0.reszek = csoport0.reszek.map((r, i) => {
         const o = osszegzettek[i];
@@ -856,7 +880,7 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
       for (const r of csoport0.reszek) if (r.osszegzesbol && r.allas.kuszobTeljesul) csoport0.valaha.add(r.entitas);
     }
     const csoport = csoport0;
-    const { reszek, lezarasIdeje, dontesiIdo, kuszobTeljesul, kesoiSzavazatok, valaha } = csoport;
+    const { reszek, lezarasIdeje, dontesiIdo, kuszobTeljesul, kesoiSzavazatok, valaha, eloReszek } = csoport;
 
     // ⭐⭐ A DÖNTÉS ISMERETE (D85 T3, 2026-10-03): egy rész csak akkor ISMERT, ha az érintettjének legalább
     // egy pont-eseménye ott van a bemenetben (a tárból vagy egy döntési csomagból). Pont-eseményt semmi nem
@@ -905,11 +929,13 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
       valtozas: kik[0]?.valtozas ?? null,
       letrehozo: e.szerzo,
       megszuletett: lezarasIdeje,
-      // ⭐⭐ A HATÁLY — csak az ÁLTALÁNOS egyezménynél él (D27). A szerkesztésinél
-      // értelmetlen: az egyszeri, eldőlt és végrehajtódott.
-      hataly: fajta === 'altalanos'
-        ? (hatalyok.get(e.azonosito) ?? { csatlakozok: [], tiltakozok: [], utkozesek: [] })
-        : null,
+      // ⭐⭐ AZ ÉLŐ ÁLLÁS — csak az ÁLTALÁNOS egyezménynél él (D27, D134 10.: a csatlakozás és a tiltakozás SZAVAZAT — ET-1/4;
+      // az ütközést egy gondolat mondja ki — ET-1/5). A szerkesztésinél értelmetlen: az egyszeri, eldőlt és végrehajtódott.
+      // ⚠️ Ha egy rész döntése az ellenőrzött lezárási összegzésből jött (D95/1 — a szeletet csak összegezve tartjuk, vagy a koinon
+      // tartója), a mostani szavazatokat nem látjuk: az élő állás NEM ISMERT (null), nem nulla — különben hamisan azt mondaná, hogy
+      // senki nem áll mögötte (D19: a hiány nem tény).
+      eloAllas: fajta === 'altalanos' && !reszek.some((r) => r.osszegzesbol) ? eloAllasa(eloReszek) : null,
+      eloAllasIsmert: fajta === 'altalanos' ? !reszek.some((r) => r.osszegzesbol) : null,
       pillanatkep: {
         tamogatok, ellenzok, tartozkodok, szavazok, nevezo,
         tamogatottsagEzrelek, reszveteliEzrelek, bizonyossagiMutato,
@@ -974,13 +1000,17 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
     });
   }
 
-  // ----- ⭐⭐ D118 (③): A MÚLT LEZÁRT DÖNTÉSEI — változatlanul; az általános egyezmény hatálya a jelenből -----
+  // ----- ⭐⭐ D118 (③): A MÚLT LEZÁRT DÖNTÉSEI — változatlanul; az általános egyezmény ÉLŐ ÁLLÁSA a jelenből (D134 10.) -----
+  // A döntést nem számoljuk újra (a múlt — D118/3); az élő állás a jelen szavazataiból jön, ha a javaslat eseménye a bemenetben
+  // van (különben nem tudjuk a helyét — null).
   for (const [az, j] of rogzitettek ?? []) {
     if (javaslatok.has(az)) continue;
     const masolat = { ...j, mult: true };
     if (masolat.egyezmeny && masolat.fajta === 'altalanos') {
-      masolat.egyezmeny = { ...masolat.egyezmeny,
-        hataly: hatalyok.get(az) ?? { csatlakozok: [], tiltakozok: [], utkozesek: [] } };
+      const je = multJavaslatai.get(az);
+      const elo = je ? csoportSzamitasa(je, erintettek(je.adat), { szavazatok, tudatpontok, ertekJavaslatok }, null, alapKuszobok,
+        kezikonyv, most).eloReszek : null;
+      masolat.egyezmeny = { ...masolat.egyezmeny, eloAllas: eloAllasa(elo) };
     }
     javaslatok.set(az, masolat);
   }

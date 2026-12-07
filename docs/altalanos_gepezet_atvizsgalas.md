@@ -4,7 +4,7 @@
 
 > **Állapot:** 🔍 átvizsgálva · ✅ K1–K4 (A) (Csaba, 2026-12-07: *„k1-4.: elfogadom a javaslataidat.”*) · ✅ K5–K6 (Csaba
 > felvetése: a koinon pontja csak ha a szavazók a koino létszámának legalább 51%-a; a létszám az ET-8-ból — addig nincs koinon-pont —
-> 6/b.) · ⏭️ az építés a 7. szakasz lépéseiben.
+> 6/b.) · ✅ ②a–②b megépítve (2026-12-08 — a fejlesztési terv D134-e) · ⏭️ ②c a lap, ②d a kézikönyv.
 >
 > Csaba (2026-12-07), a D134 (a két szavazás külön) ① (az ET-2/6 — a tartózkodás) után: *„mennyünk tovább.”*
 
@@ -118,8 +118,9 @@ valaki pontot tart rajta. A kézikönyv koinon-pontja (D129, KO5 (B)) ettől fü
 
 ✅ **K5, K6 eldöntve** (Csaba, 2026-12-07): *„az adott koino létszám, legalább 51%-ra gondolok.”* — *„k6: (A), de magyarázd el
 bővebben.”*
-- **K5:** egy elfogadott általános egyezmény akkor kap koinon-pontot, ha a **szavazói** (igen + nem + tartózkodás — a részvétel, az
-  ET-2/6 szerint) **legalább a koino létszámának 51%-a**. Az arány a koino születési szabálya (alapból 51%, mint a `koinonPeldany`).
+- **K5:** egy elfogadott általános egyezmény akkor kap koinon-pontot, ha a **támogatói** (az igennel szavazók) **legalább a koino
+  létszámának 51%-a** — a koino többsége támogatja. *(Csaba javítása, 2026-12-07: „inkább az 51% a támogatotságra vonatkozzon” — az
+  első leírásban a szavazók álltak.)* Az arány a koino születési szabálya (alapból 51%, mint a `koinonPeldany`).
   *Kimondott következmény:* szavazni csak a hely tulajdonosai tudnak (K2), tehát ez a koino felénél több tulajdonost kíván a helyen — egy
   nagy koinoban gyakorlatilag csak a legfelső, mindenkit érintő gondolatok alatt teljesülhet. Épp ez a cél: közös tárhelyet csak az
   egész közösség részvétele nyithat.
@@ -140,6 +141,34 @@ bővebben.”*
 - **②c a lap és a parancssor:** a létrehozás, a kártya, a küszöbök ablaka; `altalanos`, az `allas` ki — böngészős próba.
 - **②d a kézikönyv (ⓘ)**, a teljes sor, a dokumentumok.
 
+### 7/b. Az építés terve, a kódhoz igazítva (2026-12-07 — Csaba: „igen, kezdheted”)
+
+**②a1 — a küszöbök és a számítás** (`koinoSzabalyok.js`, `javaslatSzamitas.js`):
+- `ALAP_SZABALYOK.alapKuszobok` += `altalanosElfogadasiKuszob: 51`, `altalanosReszveteliKuszob: 10`, `szavazasiIdo: 604800` (mp); a
+  `KUSZOB_HATAROK` a határaikkal. A `KUSZOB_NEVEK` ebből jön, így az érték javaslat, a medián (`kuszobokItt`, az állapot
+  `kuszobok`-ja) és a születés (`teljesSzabalyok`) magától viszi. A kézikönyv-entitás küszöbe az alappal egészül ki
+  (`{ ...alapKuszobok, ...kezikonyv.kuszobok }` — a kézikönyv állandói nem változnak).
+- `allasSzamokbol` a fajta szerint: az általánosnál az általános küszöbök, `dontesiIdo = szavazasiIdo`, `lezarasIdeje = ido +
+  szavazasiIdo`, és `mindenkiSzavazott` (a nevező minden tagja szavazott). A bizonyossági mutató csak kijelzés.
+- `reszekSzamitasa` az általánosnál: a jog a helyen tett pontból (a javaslaton nem kell); a korai zárás: ha minden rész
+  `mindenkiSzavazott`, a lezárás az az esemény ideje; a lezárás utáni szavazat nem „késői”; ⭐ az **élő állás**: a lezáráskori
+  pillanatkép UTÁN a maradék események a `most`-ig (`eloIg`) feldolgozva → `eloReszek` (a néma = nevező − szavazók).
+- `javaslatokSzamitasa`: az egyezmény `hataly` mezője helyett `eloAllas` (támogat · ellenez · tartózkodik · néma, a nevező, az
+  arányok, és hogy most teljesülne-e a küszöb — címke nélkül a lapon); a múlt (D118 ③) általános egyezményénél is, ha a javaslat
+  eseménye a bemenetben van.
+
+**②a2 — az `Allasfoglalas` kivezetése:** a szabály (`TAGSAG_KELL`, `ALLASOK`, az alak), a bejelentés (`esemeny.js` — a KOINON
+kulcsa csak a `KoinonOsszegzes`-é), a művelet (`muveletek.js`), a parancs (`allas`) és a hatály kiírása (→ az élő állás);
+`muveletek.js` `szavazas`: az általánosnál nem tesz pontot a javaslatra, a bizonyíték csak a hely kulcsa.
+
+**②b — a koinon és az összegzés:**
+- **K5–K6:** `ketReteg.js` `koinonosEgyezmenyek` a K5 szabályával: csak az elfogadott általános, amelynek támogatói ≥ a koino
+  létszámának `koinonTamogatas` %-a (születési szabály, alapból 51 — `HATAROK`); a létszám bemenet — **ma `null`** (az ET-8 hozza),
+  így ma egy sem. A szabály próbája a függvényt adott létszámmal hívja; a tömör alak gépezete (a `KoinonOsszegzes`, a
+  `tomorAlakEllenorzese`) megmarad, de az őrjárat csak a koinonra kerülőkre írja.
+- A lezárási összegzés az általánosnál a korai zárást is ellenőrzi (ha `lezaras` < határidő, a szavazók = a nevező); a tömör alakból
+  az állásfoglalások kikerülnek.
+
 ## Napló
 
 - **2026-12-07** — átvizsgálva (a kódból: a mai út a 2. szakaszban); ⏸️ K1–K4 Csabánál.
@@ -148,3 +177,6 @@ bővebben.”*
   koinon-pont az általános egyezményen). Csaba kérdése: miért nem tudja egy készülék a létszámot — a válasz: senki nem tartja az egész
   névsort (9. szabály: minden belépés a saját szeletében él; az alsó sáv a készülék ismert szerzőit számolja), és egy közös pillanat is
   kell (a hír lassan terjed) — ezért aláírt napi szám.
+- **2026-12-08** — ✅ ②a–②b megépítve (a számítás, az `Allasfoglalas` kivezetése, a koinon K5–K6 szabálya, a lezárási összegzés korai
+  zárása; `js/allapot/koinoLetszam.js` — ma null, próbában a `KOINO_PROBA_LETSZAM`). Az építés lelete: a döntést csak az összegzésből
+  ismerő készülék az élő állást nem látja — „nem ismert”, nem nulla (D19). A teljes sor mind zöld (1669 + 2 ismert). ⏭️ ②c, ②d.
