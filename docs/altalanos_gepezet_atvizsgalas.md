@@ -2,8 +2,9 @@
 
 *Az építő ág átvizsgálása, 2026-12-07 — kód előtt. A D-számok mellett a döntés címe áll.*
 
-> **Állapot:** 🔍 átvizsgálva · ✅ K1–K4 (A) (Csaba, 2026-12-07: *„k1-4.: elfogadom a javaslataidat.”*) · ⏸️ K5–K6 (Csaba
-> felvetése: a koinon pontja csak széles részvételnél — 6/b.) Csabánál · utána az építés a 7. szakasz lépéseiben.
+> **Állapot:** 🔍 átvizsgálva · ✅ K1–K4 (A) (Csaba, 2026-12-07: *„k1-4.: elfogadom a javaslataidat.”*) · ✅ K5–K6 (Csaba
+> felvetése: a koinon pontja csak ha a szavazók a koino létszámának legalább 51%-a; a létszám az ET-8-ból — addig nincs koinon-pont —
+> 6/b.) · ⏭️ az építés a 7. szakasz lépéseiben.
 >
 > Csaba (2026-12-07), a D134 (a két szavazás külön) ① (az ET-2/6 — a tartózkodás) után: *„mennyünk tovább.”*
 
@@ -115,12 +116,27 @@ darabolásra jó (ki mit őriz), az állapotra nem.
 *A következménye (A)-nál:* a D27 „a tény örök” mondata csak a széles részvételű általános egyezményre igaz; a kis körű addig él, amíg
 valaki pontot tart rajta. A kézikönyv koinon-pontja (D129, KO5 (B)) ettől független — az a koino születésével jön, nem szavazással.
 
+✅ **K5, K6 eldöntve** (Csaba, 2026-12-07): *„az adott koino létszám, legalább 51%-ra gondolok.”* — *„k6: (A), de magyarázd el
+bővebben.”*
+- **K5:** egy elfogadott általános egyezmény akkor kap koinon-pontot, ha a **szavazói** (igen + nem + tartózkodás — a részvétel, az
+  ET-2/6 szerint) **legalább a koino létszámának 51%-a**. Az arány a koino születési szabálya (alapból 51%, mint a `koinonPeldany`).
+  *Kimondott következmény:* szavazni csak a hely tulajdonosai tudnak (K2), tehát ez a koino felénél több tulajdonost kíván a helyen — egy
+  nagy koinoban gyakorlatilag csak a legfelső, mindenkit érintő gondolatok alatt teljesülhet. Épp ez a cél: közös tárhelyet csak az
+  egész közösség részvétele nyithat.
+- **K6 (A):** a létszám az **ET-8 (a köteg-gyökér és a konszenzus)** koino-szintű számai közé kerül: a napi véletlen kör (2. lépcsősök a
+  DHT-ról, a régiók napi változásából számolva — `terv_konszenzus.md` 5.1) a létező pénz és a 2. lépcsősök száma mellett a **tagok
+  számát** is aláírja; a döntés a lezárásakor érvényes (a legutóbb aláírt) számmal számol — így minden készülék ugyanazt kapja.
+  **Addig az elfogadott általános egyezmény nem kap koinon-pontot** (a ②-ben a mai koinon-pont kikerül), a tulajdonosai pontjain él.
+  ⏸️ Az ET-8 építésekor eldöntendő: a kis koino (ahol nincs elég 2. lépcsős a körhöz) létszáma.
+
 ## 7. A lépések (ha a kérdések eldőltek)
 
 - **②a a számítás** (mag): az általános saját útja (kör, jog, küszöbök, lezárás, élő állás), az érték javaslat új mezői és a
   születés alapértékei, az `Allasfoglalas` ki — a próbák (a döntés, a lezárás két útja, az élő állás, a régi út rontással).
-- **②b az összegzés és a koinon:** a lezárási összegzés és a tömör alak az új lezárással — a próbák (a becsületes és a hamis
-  összegzés).
+- **②b az összegzés és a koinon:** a lezárási összegzés és a tömör alak az új lezárással; ⭐ (K6) az általános egyezmény koinon-pontja
+  kikerül (`ketReteg.js` `koinonosEgyezmenyek`) — a tömör alakra a koinonnak így nincs szüksége, amíg az ET-8 a létszámot nem hozza
+  (eldöntendő az építéskor: a tömör alak marad-e a következő lépésnek) — a próbák (a becsületes és a hamis összegzés, és hogy a kis
+  körű egyezmény a pontok levétele után elfelejtődik).
 - **②c a lap és a parancssor:** a létrehozás, a kártya, a küszöbök ablaka; `altalanos`, az `allas` ki — böngészős próba.
 - **②d a kézikönyv (ⓘ)**, a teljes sor, a dokumentumok.
 
@@ -128,3 +144,7 @@ valaki pontot tart rajta. A kézikönyv koinon-pontja (D129, KO5 (B)) ettől fü
 
 - **2026-12-07** — átvizsgálva (a kódból: a mai út a 2. szakaszban); ⏸️ K1–K4 Csabánál.
 - **2026-12-07** — ✅ K1–K4 (A). Csaba felvetése: a koinon pontja csak széles részvételnél (az elárasztás ellen) — ⏸️ K5–K6 (6/b.).
+- **2026-12-07** — ✅ K5 (a szavazók ≥ a koino létszámának 51%-a), K6 (A) (a létszám az ET-8 napi körének számai közül; addig nincs
+  koinon-pont az általános egyezményen). Csaba kérdése: miért nem tudja egy készülék a létszámot — a válasz: senki nem tartja az egész
+  névsort (9. szabály: minden belépés a saját szeletében él; az alsó sáv a készülék ismert szerzőit számolja), és egy közös pillanat is
+  kell (a hír lassan terjed) — ezért aláírt napi szám.
