@@ -7209,6 +7209,11 @@ próba (a régi szabályt őrizte) helyett négy: a 8. szakasz két példája po
 mindegyikre bukik. ⚠️ **MAG-VÁLTOZÁS:** `fWFy4QcPODS-…` → `OCbKOyVBCvO9-…` — a futó teszt koinók a régi maggal maradnak (a lap „más
 számítást” jelez); az új programmal új teszt koino (vagy koino-verzió) kell.
 
+🔍 **② Átvizsgálva (2026-12-07 — Csaba: „mennyünk tovább”):** [`altalanos_gepezet_atvizsgalas.md`](altalanos_gepezet_atvizsgalas.md) — a
+mai út (a lap általános javaslatot nem tud létrehozni, a csatlakozás és a tiltakozás csak a parancssorban van; ⭐ az elfogadott
+általános egyezmény a D130 — a koinon — teherhordó része: a koinon pontja és a tömör alak), a célalak, a határok, a lépések
+(②a–②d). ⏸️ K1–K4 Csabánál.
+
 ### D135. A NÉZETEK: „NINCS FŐ NÉZET, CSAK ALAPÉRTELMEZETT” (2026-12-07)
 
 *Amiből jött:* a D134 átbeszélése, ahol a nézet-kártya kódjának szerkesztési javaslattal való változása szóba került — Csaba: *„a

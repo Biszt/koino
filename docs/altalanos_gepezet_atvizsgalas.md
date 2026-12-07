@@ -1,0 +1,97 @@
+# Az általános javaslat saját gépezete — átvizsgálás (D134 ②)
+
+*Az építő ág átvizsgálása, 2026-12-07 — kód előtt. A D-számok mellett a döntés címe áll.*
+
+> **Állapot:** 🔍 átvizsgálva · ⏸️ a 6. szakasz kérdései Csabánál · utána az építés a 7. szakasz lépéseiben.
+>
+> Csaba (2026-12-07), a D134 (a két szavazás külön) ① (az ET-2/6 — a tartózkodás) után: *„mennyünk tovább.”*
+
+## 1. Mit kell tudnia (a D134 és az ET-1 döntései)
+
+- **A kör:** a szülő gondolat (a „hely”) pont-tulajdonosai (ET-1/3); **a javaslatra nem kell pont** (D134 6.).
+- **A szavazat:** támogat · ellenez · tartózkodik, **nyílt** (a titkos a ④-ben); különválás nincs; az elfogadás az ET-2/6 szerint.
+- **A lezárás:** **rögzített szavazási idő**, bizonyossági mutató nélkül — a végén, vagy korábban, ha a körben mindenki szavazott
+  (D134 9.).
+- **Utána élő állás** (ET-1/2): a szavazatok változhatnak, a lap a mostani állást mutatja (támogat · ellenez · néma); az elfogadás
+  TÉNY marad; ha a mostani a küszöb alá esik, csak a számok látszanak, címke nélkül (ET-1/6); egy adott napra az állás
+  újraszámolható (ET-1/6).
+- **A csatlakozás és a tiltakozás = szavazat** a meglévő egyezményre (ET-1/4); **nincs külön ütközés-jelölés** — az ütközést egy
+  gondolat mondja ki (ET-1/5).
+- **A küszöbök:** gondolatonként külön készlet — elfogadás, részvétel, szavazási idő —, a tulajdonosok érték javaslatainak
+  mediánja; egy érték javaslat mindkét készletre mondhat értéket (D134 11–12.). **Az alapértékek: 51%, 10%, 7 nap** (D134 13.).
+
+## 2. A mai út a kódban (megnézve)
+
+- **A létrehozás — csak a parancssorban:** `altalanos <álláspont> <hely> [indoklás]` → egy `Javaslat` esemény `fajta: 'altalanos'`-szal,
+  egyetlen érintettel: `{ entitas: <hely>, muvelet: 'Allaspont', valtozas: { cim } }`, és a létrehozó 100 kezdő pontjával a
+  javaslaton (`koino.js` `KEZDO_PONT` — a D14 miatt: pont nélkül nincs entitás). ⚠️ **A lap általános javaslatot NEM tud
+  létrehozni** — csak megmutatja (📢, „Általános javaslat / egyezmény” — `javaslatMegnevezes.js`).
+- **A döntés — a szerkesztésivel KÖZÖS gépezet** (`javaslatSzamitas.js`): a kör és a küszöbök a helytől; a szavazathoz pont kell a
+  helyen ÉS a javaslaton (D85/2); a lezárás a bizonyossági mutató szerint; a határidő utáni szavazat nem számít
+  (`kesoiSzavazatok`). A `fajta` csak a döntés UTÁN számít: az általánosnál semmi nem hajtódik végre.
+- **A hatály — külön esemény:** `Allasfoglalas` (`csatlakozik` · `tiltakozik` · `utkozik` + a `masik` egyezmény), emberenként az
+  utolsó (`szabalyok.js` `ALLASOK`, `muveletek.js`, a `javaslatSzamitas.js` `hatalyok`-ja). ⚠️ **Csak a parancssorban** (`allas`) —
+  a lapon nincs.
+- ⭐ **A koinon (D130 — a közös tények őrzése) TEHERHORDÓ része:** a koinon pontot tesz minden elfogadott általános egyezményre (KO1
+  (A) — `ketReteg.js` `koinonosEgyezmenyek`; a D14 előtt, hogy a pontjukat levevők után se felejtődjön el), és az egyezménynek van
+  egy **tömör, ellenőrizhető alakja** (`koinonCsomag.js` `tomorAlakEllenorzese`): a részek lezárási összegzése (D95/1 — a nagy
+  szelet összegzése: a végső számok, a küszöbök, a lezárás ideje, három fa és szúrópróba) és az állásfoglalások.
+- **A múlt** (D118 ③): a lezárt döntések rögzítve; az általános egyezmény hatálya a jelenből számolódik.
+
+## 3. A célalak — mi változik
+
+1. **Az általános saját úton számolódik** (`javaslatSzamitas.js`): a kör a hely **aktív** tulajdonosai ∪ a szavazók (mint ma a
+   nevező — K2); a szavazati jog a helyen tett pontból (a javaslaton nem kell); a küszöbök az általános készletből; a lezárás:
+   `javaslat ideje + szavazási idő`, vagy amikor a kör minden tagja szavazott; az elfogadás az ET-2/6 szerint (`allasSzamokbol`
+   számai — a bizonyossági mutató itt nem dönt).
+2. **Az élő állás:** a lezárás UTÁNI szavazatok is beszámítanak a MOSTANI állásba (K1); az egyezmény pillanatképe (a tény: a
+   születéskori számok) változatlan.
+3. **Az `Allasfoglalas` megszűnik** (esemény, szabály, számítás, a parancssor `allas`-a); a csatlakozás és a tiltakozás szavazat.
+4. **Az érték javaslat** három új mezőt kap (az általános elfogadás, részvétel, szavazási idő — másodpercben, a lap napokban
+   mutatja), a koino születése az alapértékeiket (51, 10, 7 nap), a kapu a határaikat.
+5. **Az összegzés és a koinon:** a lezárási összegzés (D95/1) és a tömör alak (D130) az általánosnál az új lezárást ellenőrzi; a tömör
+   alakból az állásfoglalások kimaradnak; a koinon pontja marad (K3).
+6. **A lap:** az általános javaslat létrehozása (K4), a kártyán a szavazási idő és utána az élő állás (támogat · ellenez · néma), a
+   küszöbök ablaka két csoporttal; a szavazás a meglévő „Szavazás” fülön.
+7. **A parancssor:** az `altalanos` marad, az `allas` megszűnik, a küszöb-parancs az új mezőket is ismeri.
+
+⚠️ **MAG-VÁLTOZÁS** (a számítás, a szabály-réteg, az esemény alakja) — új teszt koino-család.
+
+## 4. Ami a ②-ben NINCS
+
+- **A titkos szavazás** (a 🔒 választás, a titkosítás, az *m* és a „naponta egyszer”) — a ③ átvizsgálás és a ④ építés. *(A mező a
+  ④-gyel kerül az eseménybe: a ④ úgyis mag-változás, egy korábbi mező semmit nem spórolna.)*
+- **A kassza kifizetési javaslata** — a pénz tervezésekor.
+
+## 5. A határok, kimondva
+
+- **Az élő állás a nagy szeletben:** aki a hely szeletét csak összegezve tartja (D95/1), az a lezáráskori összegzést látja; a
+  mostani álláshoz egy friss összegzés kellene. A ②-ben a lap a készülék ismeretéből mutatja a mostani állást, és kimondja, ha az
+  összegzésből van. *(A friss összegzés a skálázás dolga — később, ha mérés mutatja, hogy kell.)*
+- **„Mindenki szavazott”:** a kör az aktív tulajdonosokból áll — ha valaki a szavazási idő alatt új tulajdonos lesz, a kör nő, és a
+  korai zárás elmarad, amíg ő sem szavaz. A lezárt döntést egy később jövő nem nyitja újra (mint ma).
+
+## 6. A kérdések (⏸️ Csabáé)
+
+- **K1 — Ki szavazhat az elfogadás után (az élő állásban)?** (A) ⭐ a hely mostani tulajdonosai bármikor — az új tulajdonos is, és
+  bárki megváltoztathatja a szavazatát; (B) csak aki a lezárásig szavazott, az változtathat.
+- **K2 — Kik a „kör” (a részvétel nevezője és a némák)?** (A) ⭐ a hely **aktív** tulajdonosai ∪ a szavazók — mint ma a
+  szerkesztésinél: a passzív figyelő szavazhat, de nem számít a némák közé, és nem akadályozza a korai zárást; (B) minden
+  tulajdonos, a passzív is.
+- **K3 — A koinon pontja, ha az élő állás a küszöb alá esik:** (A) ⭐ marad — az elfogadás tény (ET-1/6: csak a számok látszanak);
+  (B) a koinon leveszi, ha a mostani állás tartósan a küszöb alatt van.
+- **K4 — A lap a ②-ben:** (A) ⭐ igen — „📢 Általános javaslat…” a gondolat kártyájának menüjében, a kártyán a szavazási idő és az
+  élő állás; (B) a ②-ben csak a számítás és a parancssor, a lap később.
+
+## 7. A lépések (ha a kérdések eldőltek)
+
+- **②a a számítás** (mag): az általános saját útja (kör, jog, küszöbök, lezárás, élő állás), az érték javaslat új mezői és a
+  születés alapértékei, az `Allasfoglalas` ki — a próbák (a döntés, a lezárás két útja, az élő állás, a régi út rontással).
+- **②b az összegzés és a koinon:** a lezárási összegzés és a tömör alak az új lezárással — a próbák (a becsületes és a hamis
+  összegzés).
+- **②c a lap és a parancssor:** a létrehozás, a kártya, a küszöbök ablaka; `altalanos`, az `allas` ki — böngészős próba.
+- **②d a kézikönyv (ⓘ)**, a teljes sor, a dokumentumok.
+
+## Napló
+
+- **2026-12-07** — átvizsgálva (a kódból: a mai út a 2. szakaszban); ⏸️ K1–K4 Csabánál.
