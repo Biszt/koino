@@ -2,7 +2,8 @@
 
 *Az építő ág átvizsgálása, 2026-12-07 — kód előtt. A D-számok mellett a döntés címe áll.*
 
-> **Állapot:** 🔍 átvizsgálva · ⏸️ a 6. szakasz kérdései Csabánál · utána az építés a 7. szakasz lépéseiben.
+> **Állapot:** 🔍 átvizsgálva · ✅ K1–K4 (A) (Csaba, 2026-12-07: *„k1-4.: elfogadom a javaslataidat.”*) · ⏸️ K5–K6 (Csaba
+> felvetése: a koinon pontja csak széles részvételnél — 6/b.) Csabánál · utána az építés a 7. szakasz lépéseiben.
 >
 > Csaba (2026-12-07), a D134 (a két szavazás külön) ① (az ET-2/6 — a tartózkodás) után: *„mennyünk tovább.”*
 
@@ -83,6 +84,37 @@
 - **K4 — A lap a ②-ben:** (A) ⭐ igen — „📢 Általános javaslat…” a gondolat kártyájának menüjében, a kártyán a szavazási idő és az
   élő állás; (B) a ②-ben csak a számítás és a parancssor, a lap később.
 
+✅ **K1–K4 (A)** (Csaba, 2026-12-07: *„k1-4.: elfogadom a javaslataidat.”*).
+
+## 6/b. Csaba felvetése: a koinon pontja csak széles részvételnél (K5, K6)
+
+Csaba (2026-12-07), a „a koinon pontot tesz rá, hogy akkor se vesszen el, ha mindenki leveszi róla a pontját” mondatra: *„arra
+gondóltam, hogy csak akkor rakjon rá pontot, ha a részvétel, nagyobb, mint az adott koino, teljes létszáma. mivel a teljes
+létszámot érinti, hogy ha új entitást kell közössen tárólni. ha nem így lenne, néhány rossz akaró, el tudná árasztani, álltalános
+egyezményekkel, a koino-t.”*
+
+**A veszély valódi** (a kódból): ma MINDEN elfogadott általános egyezmény koinon-pontot kap, örökre (D130 KO1 (A) — Csaba eredeti
+ötlete: *„azok kapnak, 1 tudatpontot a koinon-tól is, ezáltal biztosítva a létét”*). A koinon pontja nem a tudatpont-keretből jön —
+egy egyedül álló e-ember a saját gondolata alatt (a kör: ő maga) egyedül elfogadtathat egy általános javaslatot, és azt a koino
+`r` (= 20) készüléke örökre őrzi. A tudatpont-keret (10 000) minden más entitásnál fékez — a koinon pontja megkerüli.
+
+**A nehézség (megnézve):** a koinon pontja az ÁLLAPOT része (a D14 elfelejtése előtt kerül rá — `ketReteg.js` `haromFazis`), tehát
+minden készüléknek UGYANAZT kell számolnia (D17). A koino teljes létszámát viszont egyetlen készülék sem tudja pontosan: a program
+csak az „ismert tagokat” látja (`cimjegyzek.js` `koinonMelysege` — azt alulbecsülni lehet, és készülékenként más), ezért a
+darabolásra jó (ki mit őriz), az állapotra nem.
+
+- **K5 — Mennyi a „teljes létszámhoz” mért részvétel?** A mondat szó szerint („a részvétel nagyobb, mint a teljes létszám”) nem
+  teljesülhet — egy arányra gondolsz: a szavazók száma érje el a koino teljes létszámának *X*%-át. Mennyi az *X*? (Születési szabály
+  lenne, mint a `koinonPeldany`.)
+- **K6 — Honnan tudja a program a teljes létszámot?** (A) ⭐ az **ET-8 (a köteg-gyökér és a konszenzus)** koino-szintű számaiból —
+  ott a koino-szintű számokat (a létező pénz, a 2. lépcsősök száma) naponta egy véletlen kis kör írja alá; a létszám is egy ezek közül
+  lenne. Addig az elfogadott általános egyezmény **nem kap koinon-pontot** — úgy él, mint egy gondolat: amíg a tulajdonosai tartják
+  (a D14 szerint). Ez nem ideiglenes megoldás: a végleges szabály, aminek a számát az ET-8 hozza. (B) addig is egy abszolút szám a
+  születésben (legalább *N* szavazó) — egyszerűbb, de nem nő a koinoval, és az ET-8-cal úgyis le kellene cserélni.
+
+*A következménye (A)-nál:* a D27 „a tény örök” mondata csak a széles részvételű általános egyezményre igaz; a kis körű addig él, amíg
+valaki pontot tart rajta. A kézikönyv koinon-pontja (D129, KO5 (B)) ettől független — az a koino születésével jön, nem szavazással.
+
 ## 7. A lépések (ha a kérdések eldőltek)
 
 - **②a a számítás** (mag): az általános saját útja (kör, jog, küszöbök, lezárás, élő állás), az érték javaslat új mezői és a
@@ -95,3 +127,4 @@
 ## Napló
 
 - **2026-12-07** — átvizsgálva (a kódból: a mai út a 2. szakaszban); ⏸️ K1–K4 Csabánál.
+- **2026-12-07** — ✅ K1–K4 (A). Csaba felvetése: a koinon pontja csak széles részvételnél (az elárasztás ellen) — ⏸️ K5–K6 (6/b.).
