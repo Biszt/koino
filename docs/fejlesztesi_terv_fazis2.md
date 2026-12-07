@@ -7103,6 +7103,91 @@ Próbák: `egyezmenyProba.js` +1 (D133 (F), 5 rontás), `parancssorProba.js` +1 
 `szerkesztesiVegrehajtas.js`): `weP6L-lclVW4…` → `fWFy4QcPODS-…` — az új teszt koino ezzel születik. A teljes sor mind zöld
 (1652 + 2 ismert, 65 perc).
 
+### D134. A KÉT SZAVAZÁS KÜLÖN: „A SZERKESZTÉSI NYÍLT, AZ ÁLTALÁNOSNÁL A LÉTREHOZÓ DÖNT” (2026-12-07)
+
+*Amiből jött:* az ET-2 (a szavazás és a titkos szavazás — [`terv_szavazas.md`](terv_szavazas.md), 2026-11-08/09) átnézése az
+építés előtt. A terv a D128–D133 előtt készült; a mai kódhoz mérve két hézaga lett:
+1. **A különválás elárulja a szavazatot:** a különválás kérése a szavazat része, és a döntés eredménye név szerint sorolja, ki
+   melyik oldalon vált külön (`javaslatSzamitas.js` `kulonvaloOldal`) — titkos szavazásnál épp azt mondaná ki, hogy ő ellenezte.
+2. **A kötegek (ET-2/4 (A)) összebeszéléssel kijátszhatók:** az látszik, KI szavazott és mikor — *m* − 1 összebeszélő megvárja a
+   kiszemelt szavazatát, utána ők is szavaznak, a köteg kinyílik, és a sajátjukat levonva az övét kiolvassák (és ha az
+   újraszavazás új szavazatnak számítana, egy ember egyedül is).
+
+Közben kiderült: az **ET-2/6 (a tartózkodás) sincs még beépítve** — az `allasSzamokbol` a tartózkodót ma is a támogatottság
+nevezőjébe teszi (5 igen, 4 nem, 2 tartózkodik ma elvetés: 5/11 = 45%).
+
+Csaba (2026-12-07): *„most azon gondólkodom, hogy a szerkesztési szavazás az ne legyen titkosítva, az általános javaslatnál meg,
+létrehozáskór, dönti el a létrehozó, hogy titkos a szavazás vagy nyílt.”* — a következmények átbeszélése után (a törlés, az
+egyesítés és az áthelyezés *„szerintem ezek nem súlyossak”*; a program kódjáról *„nincsen szavazás, csak vándórlás”* — D66, D132; a
+nézetekről külön beszélünk): *„most már úgy gondolom, hogy a szerkesztési, és az általános szavazási, mechanizmust, sőt még a küszöb
+érték rendszert külön kell választani.”* Claude vázlatára és három kérdésére (mind (A)): *„Igen, mind”*.
+
+**A döntés:** a szerkesztési és az általános javaslat **két külön döntési gépezet, két külön küszöb-készlettel**. A szerkesztési
+szavazás nyílt; az általánosnál a létrehozó dönti el, hogy titkos vagy nyílt. *(Miért kettő: a szerkesztési egy cselekvés a közös
+tartalmon — egyszer dől el, végrehajtódik, kell egy lezárási pillanat, amikor minden gép ugyanazt hajtja végre (D17); az általános
+egy álláspont — nem hajtódik végre semmi, a lényege, hogy hányan állnak mögötte, és az idővel változhat.)*
+
+**A. A szerkesztési szavazás** — a mai gépezet, egy javítással:
+1. **Ki szavaz:** akinek pontja van a gondolaton ÉS a javaslaton (D85/2 — mint ma).
+2. **A szavazat:** támogat · ellenez · tartózkodik, a különválás kérésével; **nyílt**; a zárásig megváltoztatható, de nem vonható
+   vissza.
+3. **Az elfogadás az ET-2/6 szerint:** a tartózkodás a támogatottságba nem számít (`igen × 100 ≥ küszöb × (igen + nem)`), az
+   egyértelműségbe sem, a részvételbe igen — így a bizonyosságot növeli, a döntési időt rövidíti.
+4. **A lezárás:** a bizonyossági mutató szerint, a legrövidebb és a leghosszabb döntési idő között (D4); utána a végrehajtás és a
+   különválás.
+5. **A küszöbei:** a mai négy szám — elfogadás, részvétel, a legrövidebb és a leghosszabb döntési idő.
+
+**B. Az általános szavazás** — saját gépezet:
+6. **Ki szavaz:** a szülő gondolat pont-tulajdonosai (ET-1/3); ⭐ **a javaslatra nem kell pontot tenni** (Csaba: (A)) — így a
+   „néma” tisztán az, aki a körben van, de nem szavazott.
+7. **A szavazat:** támogat · ellenez · tartózkodik; különválás nincs (nincs mit szétválasztani). Az elfogadás itt is az ET-2/6
+   szerint.
+8. **Nyílt vagy titkos:** a létrehozó dönti el; a **létrehozáskor rögzül**, utána nem változhat (különben a titoknak hitt
+   szavazatok utólag kiderülnének), és a kártyán a szavazás előtt látszik (🔒 / 👁).
+9. ⭐ **A lezárás: rögzített szavazási idő** (Csaba: (A)), bizonyossági mutató nélkül — a szavazási idő végén, vagy korábban, ha a
+   körben mindenki szavazott. Titkos szavazásnál az összeg **egyszer, a lezáráskor** nyílik ki — így a 2. hézag a döntésnél nem
+   működik. *(Egy álláspontnál a gyorsaság nem fontos — a véleményeknek idő kell.)*
+10. **Utána élő állás** (ET-1/2): a szavazatok változhatnak, a lap a mostani állást mutatja (támogat · ellenez · néma). Nyíltnál
+    mindig friss; titkosnál ritkán nyílik ki — naponta egyszer, és csak ha legalább *m* változás volt; a lap kimondja, hogy ez
+    gyengébb titok (összebeszéléssel kijátszható).
+11. **A küszöbei, külön készletben:** elfogadási küszöb, részvételi küszöb, szavazási idő (napokban).
+
+*Példa:* egy 40 tulajdonosú gondolat alatt titkos általános javaslat, a szavazási idő (a medián) 14 nap. A 14. napon kinyílik az
+összeg: 18 támogat, 7 ellenez, 3 tartózkodik, 12 néma → támogatottság 18/25 = 72%, részvétel 28/40 = 70% — ha mindkettő eléri a
+küszöbét, elfogadva; utána az élő állás naponta frissül, ha volt elég változás.
+
+**C. A küszöbrendszer:**
+12. **Gondolatonként két készlet** (Csaba: (A)): a szerkesztési (4 szám) és az általános (3 szám) — mindkettő a tulajdonosok érték
+    javaslatainak mediánja (D4); egy érték javaslat mindkét készletre mondhat értéket. Az alapértékeiket a koino születése mondja ki
+    (D118).
+
+**Ami ebből változik a korábbi döntésekben:**
+- **ET-2/1** (titkos szavazás mindenhol) → a fenti felosztás. **ET-2/2, ET-2/3** (a tartalom titkos, csak az összeg nyílik, véletlen
+  összesítők a jogosultak közül) és **ET-2/5** (kis csoportban is titkos, kimondva) → a titkos általános szavazásra állnak. **ET-2/4**
+  (kötegek) → a döntésnél nincs; csak a titkos általános élő állásánál, ritkítva (10.).
+- **ET-1/2** („egy döntés a szerkesztési gépezettel”) → saját gépezet, rögzített szavazási idővel. **ET-1/4** (a csatlakozás és a
+  tiltakozás titkos szavazat) → a létrehozó választása szerint titkos vagy nyílt; az `Allasfoglalas` esemény megszűnhet.
+- A tervező ág két terve ([`terv_szavazas.md`](terv_szavazas.md), [`terv_altalanos.md`](terv_altalanos.md)) ezekben a pontokban
+  elavult — a D134 dönt.
+- ⏸️ **A kassza kifizetési javaslata** (ET-9 — [`terv_kassza.md`](terv_kassza.md): „úgy dől el, mint egy szerkesztési javaslat …
+  titkos szavazással”): melyik gépezet, és titkos-e — a pénz tervezésekor (Claude ajánlása: mindig titkos — ott ér a legtöbbet egy
+  megvett szavazat, és a létrehozó választásánál a szavazatvásárló épp a nyíltat választaná).
+- ⏸️ **A forráskód-kormányzás** ([`kormanyzas.md`](kormanyzas.md)) első lépcsője („a kód-módosítás szerkesztési javaslat”) elavult:
+  a kódról nincs szavazás, csak vándorlás (D66, D132).
+
+**Nyitva (egy átvizsgálásban):** a titkos szavazás kriptográfiája — a programban nincs saját csoport-aritmetika (a `node:crypto`
+X25519-et és Ed25519-et ad, az összeadható titkosításhoz és a bizonyítékaihoz csomag nélkül saját kell); a mérések a
+`terv_szavazas.md` 7. szakasza szerint (a sebesség a telefonon, a szavazat mérete, az összesítők száma — az elérhetőséghez a terep
+100–101. mérése ad adatot). Az alapértékek (a szavazási idő, az általános részvételi küszöb, az *m*). A lap: a 🔒/👁 választás a
+létrehozáskor, a két küszöb-készlet az érték javaslat ablakában.
+
+⚠️ **A következmény: MAG-VÁLTOZÁS** (a szavazat alakja, a `javaslatSzamitas.js`, az érték javaslat) — az első szélesebb körben
+terjesztett koino előtt; a teszt koinóknál új család.
+
+**A sorrend** (javaslat — Csabáé): ① az ET-2/6 a szerkesztési szavazásban (kicsi, a mai gépezeten) → ② az általános gépezet nyílt
+szavazással (a saját küszöbökkel, a rögzített szavazási idővel, az élő állással) → ③ az átvizsgálás a titkos szavazás
+kriptográfiájáról, mérésekkel → ④ a titkos általános szavazás.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

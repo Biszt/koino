@@ -14,6 +14,11 @@ lezárja az **N5** nyitott kérdést: hogyan hat a közösség közvetlenül a f
 > szavazás ezzel jelzés lett, a valódi döntés az, hogy ki költözik. Az alább leírt D9-es bevezetés és az alkotmány-vonal
 > (D64) **nem épül meg**; a többi (a három szint, a térkép, a fork mint normál üzemmód) érvényes. A részletek:
 > [`koltozes_atvizsgalas.md`](koltozes_atvizsgalas.md).
+>
+> ⚠️ **2026-12-07 (Csaba, a D134 — a két szavazás külön — átbeszélésekor):** *„nincsen szavazás, csak vándórlás.”* — az **1.
+> lépcső** („a kód-módosítás szerkesztési javaslatként él a fában”) is elavult: a program kódjáról nem szavazunk, aki az új kódot
+> akarja, átlép a koino-verzióba (D127 — a bekapcsolódás, D132 — a koino-verziók). A lenti táblázat és szakaszok ebben a pontban
+> a régi tervet őrzik.
 
 ## Tartalomjegyzék
 
