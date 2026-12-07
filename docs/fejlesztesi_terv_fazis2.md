@@ -7188,6 +7188,42 @@ terjesztett koino előtt; a teszt koinóknál új család.
 szavazással (a saját küszöbökkel, a rögzített szavazási idővel, az élő állással) → ③ az átvizsgálás a titkos szavazás
 kriptográfiájáról, mérésekkel → ④ a titkos általános szavazás.
 
+### D135. A NÉZETEK: „NINCS FŐ NÉZET, CSAK ALAPÉRTELMEZETT” (2026-12-07)
+
+*Amiből jött:* a D134 átbeszélése, ahol a nézet-kártya kódjának szerkesztési javaslattal való változása szóba került — Csaba: *„a
+nézeteket, majd beszéljük át, mert vannak elképzeléseim.”* A mai állapot: a beépített nézetek (a pakli — hierarchikus és lapos
+rendezés —, a síkidom) a lap részei, a síkidom a fő menü külön pontja („🔷 Síkidom nézet”); a közösség nézetei (D126 — „a kártya
+szövegében, a saját koinojában, négy réteg mögött”) a „🧩 Nézetek…” alatt, a kódjuk a kártya szövegében, szerkesztési javaslattal
+változik.
+
+Csaba (2026-12-07): *„én úgy képzeletem, hogy nem vólna fő nézet, hanem csak alap értelmezett(ami jelenleg a pakli). az összes
+nézetet egy nézetek menüpontba rakjuk, ahól azok a nézetek vannak, amik a koino születésekkor már megvóltak(sikidom, pakli,
+világtérkép(ezt még az első éles koino elött meg szeretném építeni.)), és azok amiket letőltött valamelyik, nézet kártyáról.”* —
+Claude pontosítására és három ajánlására: *„Igen, mind”*.
+
+**A döntés:**
+1. **Nincs fő nézet, csak alapértelmezett.** Minden nézet EGY „🧩 Nézetek” menüpontban, egyenrangúan: a programmal jöttek (a
+   pakli, a síkidom, a világtérkép) és a nézet-kártyáról bekapcsoltak. A lista megmondja, honnan jött (a programmal / kártyáról); a
+   síkidom külön fő menüs pontja ebbe olvad.
+2. **A beépített nézetek a programmal jönnek** (a szabad réteg — D123: a program rétegei), nem a koino születésével (nem a mag):
+   egy programfrissítés (D132 ④d — azonos maggal) új koino nélkül is hozhat új beépített nézetet — a világtérkép egy már futó
+   koinoba is bekerülhet.
+3. **Az alapértelmezett nézet a pakli**, de készülékenként választható másik (a nézet személyes — a bekapcsolás ma is a készüléké).
+4. ⭐ **A nézet kódja vándorlással változik, nem szavazással** — mint a program kódja (D134: *„nincsen szavazás, csak vándórlás”*):
+   egy új változat egy ÚJ nézet-kártya, a régire hivatkozva, és ki-ki azt kapcsolja be, amelyiket akarja. A D126 védelme marad (a
+   bekapcsolás a kód lenyomatához kötött — ha a kód mégis változna, a nézet magától kikapcsol).
+5. **A keresés és a struktúra szerszám marad** (a pakliba ugranak egy kártyára), nem kerül a Nézetek közé.
+6. ⭐ **A világtérkép** (Csaba): beépített nézet, **az első szélesebb körben terjesztett koino előtt**. Az elődje Csaba 2024-es
+   D3-as térképe (a gondolatokat koordináták szerint rakta ki, tudatponttal méretezve). ⏸️ **Külön tervezés:** honnan tudja a
+   gondolat a helyét (ma egyetlen gondolatnak sincs földrajzi helye; az ET-9 — a közös kasszák — a helyeket a fában képzelte el, egy
+   „Hely” gondolattípussal: ország → régió → település); a rajz a programban (külső térkép-szerver nélkül — az elárulná, ki mit
+   néz, és a lap CSP-je sem engedi; egy kicsi beépített országhatár-adat; saját rajzoló a D3 helyett — 0 csomag, mint a síkidomé);
+   beépített legyen, vagy a nézet-kártyák felületén írjuk (az egyben a felület próbája volna — a helyekkel bővülnie kellene).
+
+**Ami ebből változik:** a D126-ban a nézet kódja szerkesztési javaslattal változott — ezentúl új nézet-kártyával (4.). ⏸️ Az
+építéskor eldöntendő: a lap egyszerűen nem kínálja a nézet kódjának módosítását, vagy a szabály is tiltja (az a szabály-rétegben —
+⚠️ mag-változás).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
