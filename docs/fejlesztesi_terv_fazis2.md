@@ -7160,6 +7160,13 @@ küszöbét, elfogadva; utána az élő állás naponta frissül, ha volt elég 
 12. **Gondolatonként két készlet** (Csaba: (A)): a szerkesztési (4 szám) és az általános (3 szám) — mindkettő a tulajdonosok érték
     javaslatainak mediánja (D4); egy érték javaslat mindkét készletre mondhat értéket. Az alapértékeiket a koino születése mondja ki
     (D118).
+13. ✅ **Az általános küszöbök alapértékei** (Csaba, 2026-12-07: *„Igen, mind”* — Claude javaslatára): **elfogadás 51%** (az igenek
+    többen a nemeknél — a tartózkodás nem számít; mint ma); **részvétel 10%** (egy álláspont akkor „a közösségé”, ha a kör legalább
+    tizede szavazott — 0%-nál egyetlen ember igenje is általános egyezményt hozna; a medián később átállíthatja); **szavazási idő 7
+    nap** (egy teljes hét egy hétvégével; a szerkesztési leghosszabb döntési ideje is).
+14. ✅ **A titok számai a születésben rögzülnek, érték javaslattal NEM állíthatók** (Csaba: *„Igen, mind”*): az ***m* = 5** (a titkos
+    élő állás újranyitásához kellő változások száma) és a **„naponta egyszer”**. *(Miért: ezek a titkot védik — ha a többség
+    érték javaslattal 1-re vehetné az *m*-et, minden napi nyitás egy-egy ember változását mutatná meg.)*
 
 **Ami ebből változik a korábbi döntésekben:**
 - **ET-2/1** (titkos szavazás mindenhol) → a fenti felosztás. **ET-2/2, ET-2/3** (a tartalom titkos, csak az összeg nyílik, véletlen
@@ -7178,8 +7185,8 @@ küszöbét, elfogadva; utána az élő állás naponta frissül, ha volt elég 
 **Nyitva (egy átvizsgálásban):** a titkos szavazás kriptográfiája — a programban nincs saját csoport-aritmetika (a `node:crypto`
 X25519-et és Ed25519-et ad, az összeadható titkosításhoz és a bizonyítékaihoz csomag nélkül saját kell); a mérések a
 `terv_szavazas.md` 7. szakasza szerint (a sebesség a telefonon, a szavazat mérete, az összesítők száma — az elérhetőséghez a terep
-100–101. mérése ad adatot). Az alapértékek (a szavazási idő, az általános részvételi küszöb, az *m*). A lap: a 🔒/👁 választás a
-létrehozáskor, a két küszöb-készlet az érték javaslat ablakában.
+100–101. mérése ad adatot). A lap: a 🔒/👁 választás a létrehozáskor, a két küszöb-készlet az érték javaslat ablakában. *(Az
+alapértékek: ✅ 13–14.)*
 
 ⚠️ **A következmény: MAG-VÁLTOZÁS** (a szavazat alakja, a `javaslatSzamitas.js`, az érték javaslat) — az első szélesebb körben
 terjesztett koino előtt; a teszt koinóknál új család.
