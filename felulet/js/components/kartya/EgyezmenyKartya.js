@@ -15,6 +15,7 @@ import { besorolasSorElem } from '../../kartyaBesorolas.js';   // ⭐⭐ D133: a
 // =============================================
 import SzovegMezoMegjelenito from '../szoveg/SzovegMezoMegjelenito.js';
 import KartyaFulsav from './KartyaFulsav.js';
+import SzavazasFul from './SzavazasFul.js';   // ⭐⭐ D134 (10.): az általános egyezményre a lezárás után is lehet szavazni
 
 // --- EGYEZMÉNY KÁRTYA OSZTÁLY ---
 // Felelőssége:
@@ -103,6 +104,23 @@ class EgyezmenyKartya extends Kartya {
 
     fejlecTartalom.appendChild(mutatokSor);
 
+    // --- ⭐⭐ D134 (10., ET-1/2): AZ ÉLŐ ÁLLÁS — csak az általános egyezménynél. A fenti mutatók a TÉNY (a döntés pillanata); ez a
+    // MOST: hányan állnak mögötte (a lezárás után is lehet szavazni). Címke nincs (ET-1/6) — csak a számok. Ha a készülék a döntést
+    // csak az ellenőrzött összegzésből ismeri, a mostani állást nem látja: kimondja (nem nullát mutat — D19).
+    if (adatok.fajta === 'altalanos' && adatok.egyezmeny) {
+      const a = adatok.egyezmeny.eloAllas;
+      const eloSor = document.createElement('div');
+      eloSor.className = 'egyezmeny-kartya__elo-allas';
+      if (a) {
+        eloSor.textContent = `most: 👍 ${a.tamogatok} · 👎 ${a.ellenzok} · 🤷 ${a.tartozkodok} · 🤐 ${a.nemak}`;
+        eloSor.title = 'A mostani állás: támogat · ellenez · tartózkodik · néma (a körben van, de nem szavazott)';
+      } else if (adatok.egyezmeny.eloAllasIsmert === false) {
+        eloSor.textContent = 'most: —';
+        eloSor.title = 'Ez a készülék a gondolat szeletét nem tartja egészében: a mostani állást nem ismeri';
+      }
+      if (eloSor.textContent) fejlecTartalom.appendChild(eloSor);
+    }
+
     console.log('EgyezmenyKartya._fejlecFeltoltese - VÉGE', {
       entitasId:     this.entitas?.entitasId,
       javaslatTipus: adatok.javaslatTipus
@@ -176,6 +194,22 @@ class EgyezmenyKartya extends Kartya {
         onEntitasKivalasztas: this._entitasHivatkozasKezelo()
       }));
       fulek.push({ id: 'indoklas', felirat: 'Indoklás', tartalomElem: indoklasElem });
+    }
+
+    // --- ⭐⭐ D134 (10., K1 (A)): SZAVAZÁS — az általános egyezménynél a lezárás után is (csatlakozás, tiltakozás) ---
+    // A gondolat mostani tulajdonosai bármikor szavazhatnak, és bárki megváltoztathatja a szavazatát — az élő állásba számít.
+    // Különválás nincs.
+    if (adatok.fajta === 'altalanos') {
+      const szavazasElem = document.createElement('div');
+      this.szavazasFul = new SzavazasFul(szavazasElem, {
+        javaslatId:  this.entitas.entitasId,
+        token:       this.token,
+        szavazhat:   adatok.szavazhat === true,
+        tiltvaIndok: 'Ehhez a gondolaton kell tudatpont, ami alatt az általános egyezmény áll.',
+        kulonvalas:  false
+      });
+      this.szavazasFul.betoltes();
+      fulek.push({ id: 'szavazas', felirat: 'Szavazás', tartalomElem: szavazasElem });
     }
 
     // --- A külső fülsáv felépítése (egyetlen fülnél nem rajzol sávot) ---

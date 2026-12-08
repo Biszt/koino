@@ -7641,6 +7641,61 @@ proba('⛔⛔ D101: a lapról jött küszöb a gondolat létrehozásakor és az 
   }
 });
 
+// ⭐⭐ D134 (②c, K4 (A)): A LAPRÓL — az általános javaslat (`/api/altalanos`), a küszöb-ablak általános három száma
+// (`/api/ertekJavaslat` — mind a három együtt, a félig megadott 400), és az egyezmény kártyája (a pakli) az élő állást viszi.
+// Rontás: (a) a végpont nincs → 404 → bukik; (b) a fordító a hármat nem veszi fel → a saját javaslatom nem mondja → bukik; (c) a
+// félig megadott hármas is esemény → bukik; (d) a pakli nem viszi az élő állást → bukik.
+proba('⭐⭐ D134 (②c): a lapról az ÁLTALÁNOS javaslat és a küszöb-ablak általános három száma — a hármas együtt (a félig megadott 400); az egyezmény kártyája az élő állást mutatja',
+  async () => {
+    const hely = await ujKeszulek();
+    let kiszolgalo = null;
+    try {
+      await fut(hely, 'koino', 'Általános a lapról');
+      kiszolgalo = await feluletet(hely, 7731);
+      const { hiv } = kiszolgalo;
+      const g = await hiv('/api/gondolat', { method: 'POST', body: JSON.stringify({ cim: 'A TÉMA', kezdoTudatpont: 10 }) });
+      const id = g.adat?.data?._id;
+      // a küszöb-ablak rakománya: a szerkesztési négy és az általános három
+      const hetes = { javaslatElfogadasiKuszob: 60, reszveteliAranyKuszob: 0, minimumDontesiIdo: 60, maximumDontesiIdo: 600,
+        altalanosElfogadasiKuszob: 66, altalanosReszveteliKuszob: 20, szavazasiIdo: 3 };
+      const ej = await hiv('/api/ertekJavaslat', { method: 'POST', body: JSON.stringify({ entitasId: id, entitasTipus: 'Gondolat', ...hetes }) });
+      const { altalanosReszveteliKuszob: _r, szavazasiIdo: _s, ...felig } = hetes;
+      const feligE = await hiv('/api/ertekJavaslat', { method: 'POST', body: JSON.stringify({ entitasId: id, ...felig }) });
+      const aktualis = await hiv('/api/ertekJavaslat/aktualis/Gondolat/' + id);
+      // az általános javaslat a lapról — üres állásponttal 400
+      const ures = await hiv('/api/altalanos', { method: 'POST', body: JSON.stringify({ helyId: id, allaspont: '   ' }) });
+      const a = await hiv('/api/altalanos', { method: 'POST',
+        body: JSON.stringify({ helyId: id, allaspont: 'A LAPRÓL JÖTT ÁLLÁSPONT', indoklas: 'mert így jó', kezdoTudatpont: 5 }) });
+      const jav = a.adat?.javaslat?._id;
+      // a gazda a kör egyetlen tagja: a szavazatával azonnal zárul; utána meggondolja magát (az élő állásba számít)
+      await hiv('/api/javaslat/szavazat', { method: 'POST', body: JSON.stringify({ javaslatId: jav, szavazatTipus: 'Tamogat' }) });
+      await varj(400);
+      await hiv('/api/javaslat/szavazat', { method: 'POST', body: JSON.stringify({ javaslatId: jav, szavazatTipus: 'Ellenez' }) });
+      const pakli = await hiv('/api/pakli/hierarchikus?entitas=' + jav);
+      const k = (pakli.adat?.pakli ?? []).find((x) => x.azonosito === jav);
+      const sajat = aktualis.adat?.eemberJavaslat;
+      const ki = {
+        ertek: ej.allapot === 200 && sajat?.altalanosElfogadasiKuszob === 66 && sajat?.altalanosReszveteliKuszob === 20
+          && sajat?.szavazasiIdo === 3 && aktualis.adat?.aktualisErtekek?.altalanosElfogadasiKuszob === 66,
+        felig: feligE.allapot === 400,
+        ures: ures.allapot === 400,
+        letrejott: a.allapot === 200 && typeof jav === 'string' && a.adat?.cim === 'A LAPRÓL JÖTT ÁLLÁSPONT',
+        kartya: k?.javaslat?.fajta === 'altalanos' && k?.javaslat?.statusz === 'elfogadva'
+          && k?.javaslat?.egyezmeny?.eloAllas?.ellenzok === 1 && k?.javaslat?.egyezmeny?.eloAllas?.tamogatok === 0
+          && k?.javaslat?.tamogatok === 1
+      };
+      if (!Object.values(ki).every(Boolean)) {
+        process.stdout.write('  általános a lapról — ami bukott: ' + Object.keys(ki).filter((x) => !ki[x]).join(', ') + ' · '
+          + JSON.stringify({ ej: ej.allapot, feligE: feligE.allapot, sajat, ures: ures.allapot, a: a.adat,
+            k: k && { fajta: k.javaslat?.fajta, statusz: k.javaslat?.statusz, eg: k.javaslat?.egyezmeny, t: k.javaslat?.tamogatok } }).slice(0, 900) + '\n');
+      }
+      return Object.values(ki).every(Boolean);
+    } finally {
+      if (kiszolgalo) { kiszolgalo.folyamat.kill(); await varj(500); }
+      await rm(hely, { recursive: true, force: true });
+    }
+  });
+
 // ⭐⭐ D129 MA9 (B) (Csaba, 2026-11-20: „legyen a (B)”): az új gondolat / kategória ablaka a KOINO alap-küszöbeit kapja
 // (`/api/koino/alapkuszobok` — a prototípus nevein, ahogy a modál kitölti), és ha a létrehozó nem változtat rajtuk, NINCS
 // érték javaslat (a gondolat a koino alapját követi — a mediánba csak az számít, aki mondott valamit); ha változtat, van.
@@ -7656,7 +7711,11 @@ proba('⭐⭐ D129 MA9 (B): az új gondolat és kategória ablaka a koino alap-k
       const alap = (await hiv('/api/koino/alapkuszobok')).adat;
       const vart = { javaslatElfogadasiKuszob: ALAP_SZABALYOK.alapKuszobok.elfogadasiKuszob,
         reszveteliAranyKuszob: ALAP_SZABALYOK.alapKuszobok.reszveteliKuszob,
-        minimumDontesiIdo: ALAP_SZABALYOK.alapKuszobok.minimumDontesiIdo, maximumDontesiIdo: ALAP_SZABALYOK.alapKuszobok.maximumDontesiIdo };
+        minimumDontesiIdo: ALAP_SZABALYOK.alapKuszobok.minimumDontesiIdo, maximumDontesiIdo: ALAP_SZABALYOK.alapKuszobok.maximumDontesiIdo,
+        // ⭐⭐ D134 (②c): az általános javaslat három küszöbe is (a küszöb-ablak általános csoportja ezekkel töltődik)
+        altalanosElfogadasiKuszob: ALAP_SZABALYOK.alapKuszobok.altalanosElfogadasiKuszob,
+        altalanosReszveteliKuszob: ALAP_SZABALYOK.alapKuszobok.altalanosReszveteliKuszob,
+        szavazasiIdo: ALAP_SZABALYOK.alapKuszobok.szavazasiIdo };
       const g1 = await hiv('/api/gondolat', { method: 'POST', body: JSON.stringify({ cim: 'Az alapon', kezdoTudatpont: 10, ...alap }) });
       const g2 = await hiv('/api/gondolat', { method: 'POST', body: JSON.stringify({ cim: 'Mással', kezdoTudatpont: 10, ...alap,
         maximumDontesiIdo: alap.maximumDontesiIdo + 3600 }) });

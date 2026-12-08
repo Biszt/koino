@@ -7229,9 +7229,23 @@ kiírása, az `ertek` a három új számmal, a `koinon` parancs kimondja, ha a l
 elég, a szerkesztésinek nincs élő állása, a rögzített szavazási idő és a korai zárás, a saját küszöbök, K5–K6), `koinonCsomagProba.js` (+1:
 a hamis korai zárás), `koinonDarabProba.js` (a próba-esemény a tömör alak), `parancssorProba.js` (a kézi út az élő állással; a
 koinon-próbák a próba-létszámmal, egy a létszám nélkül; a ③d: a tartó az élő állást nem ismeri — kimondja); 9 rontás, mindegyikre bukik.
-⚠️ **MAG-VÁLTOZÁS:** `OCbKOyVBCvO9-…` → `4GDS7j0ZDrm4-…`. A teljes sor mind zöld (1669 + 2 ismert, 65 perc). ⏭️ **②c a lap** (az általános
-javaslat létrehozása, a kártyán a szavazási idő és az élő állás, a küszöbök ablaka két csoporttal) és **②d** a kézikönyv többi
-bejegyzése.
+⚠️ **MAG-VÁLTOZÁS:** `OCbKOyVBCvO9-…` → `4GDS7j0ZDrm4-…`. A teljes sor mind zöld (1669 + 2 ismert, 65 perc).
+
+✅ **②c–②d megépítve (2026-12-08 — Csaba: „Igen, a lap”):** a gondolat kártyájának menüje „📢 Általános javaslat létrehozása” (tudatponthoz
+kötve) → saját ablak (`felulet/js/koinoAltalanos.js` + `koinoAltalanos.css`: az álláspont, az indoklás, a kezdő tudatpont, megerősítés)
+→ `POST /api/altalanos` (`koino.js` — ugyanaz, mint az `altalanos` parancs); az egyezmény kártyáján a mostani állás („most: 👍 · 👎 · 🤷 ·
+🤐”, ha nem ismert: „most: —”) és az általánosnál „Szavazás” fül (csatlakozás, tiltakozás az elfogadás után is); a szavazás fül az
+általánosnál nem kérdezi a különválást (`SzavazasFul` `kulonvalas: false`); a küszöbök ablaka két csoporttal (`kuszobErtekMezok.js`: a
+szerkesztési négy és az általános három — támogatottság, részvétel, szavazási idő), a fordító (`pakli.js` `kuszobokBefele`) az általános
+hármat „mind vagy egyik sem” alapon veszi (a régi négyes rakomány marad érvényes). ⓘ: 8 új bejegyzés (a menüpont és az ablak mezői, az
+általános küszöb-csoport és a három mezője), 7 átírva. Az építés leletei: ⛔ a gondolat mediánja (`allapotSzamitas.js`) egy KÜLÖN
+négyes listából számolt — a lap a három új mediánt nem kapta meg (a próba mérte); most a koino alap-küszöbeinek kulcsaiból, EGY forrás,
+és ahol senki nem mondott számot, a mező kimarad (a lap a koino alapjával egészít ki — `entitasKuszobei`); ⛔ a kártya adatai
+(`pakli.js` `kartya`) egy későbbi sorban felülírták az egyezmény mezőjét — az élő állás nem ért el a kártyáig. Próbák:
+`parancssorProba.js` „D134 (②c)” (a végpont, a hármas és a félig megadott 400, a kártya élő állása — 5 rontás, mindegyikre bukik), a
+D129 MA9 (B) próba elvárása a hét alapszámmal. ⚠️ **MAG-VÁLTOZÁS** (`allapotSzamitas.js`): `4GDS7j0ZDrm4-…` → `Y6w6HqDJVSpR-…`. A teljes sor
+1671 + 2 ismert + 1 bukó (a MA9 elvárása — javítva, magában zöld; 65 perc). ⏸️ Az új ablakot böngészős próba nem nyitja meg — a lapon
+Csaba nézi meg.
 
 ### D135. A NÉZETEK: „NINCS FŐ NÉZET, CSAK ALAPÉRTELMEZETT” (2026-12-07)
 

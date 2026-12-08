@@ -546,7 +546,9 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
   // ----- KÜSZÖBÖK: A TULAJDONOSOK MEDIÁNJA (D4) -----
   // Csak azoknak az érték javaslata számít, akiknek VAN tudatpontja az entitáson —
   // a küszöböt azok szabják meg, akik felelnek érte.
-  const kuszobNevek = ['elfogadasiKuszob', 'reszveteliKuszob', 'minimumDontesiIdo', 'maximumDontesiIdo'];
+  // ⭐⭐ D134 (11–13.): az ÁLTALÁNOS javaslat három küszöbe is (EGY forrásból — a koino szabályainak alap-küszöbei; eddig itt egy
+  // külön, négyes lista állt, és a lap a három új mediánt nem kapta meg — a ②c próbája mérte)
+  const kuszobNevek = Object.keys(koinoSzabalyai(null).alapKuszobok);
 
   for (const [kulcs, bejegyzes] of ertekJavaslatok.ertekek) {
     const [szerzo, entitasAzonosito] = kulcs.split('|');
@@ -561,9 +563,9 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
     if (entitas._ertekek && entitas._ertekek.length) {
       entitas.kuszobok = {};
       for (const nev of kuszobNevek) {
-        entitas.kuszobok[nev] = median(
-          entitas._ertekek.map((ertek) => ertek[nev]).filter((sz) => typeof sz === 'number')
-        );
+        const szamok = entitas._ertekek.map((ertek) => ertek[nev]).filter((sz) => typeof sz === 'number');
+        // ⭐ D134: ha senki nem mondott rá számot (a régi, négyes érték javaslatok), a mező kimarad — a lap a koino alapjával egészít ki
+        if (szamok.length) entitas.kuszobok[nev] = median(szamok);
       }
       entitas.kuszobErtekelokSzama = entitas._ertekek.length;
     }

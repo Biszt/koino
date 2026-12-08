@@ -75,6 +75,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   kartyaMenuPont('Világtérkép', 'vilagterkep'), kartyaMenuPont('Rendezés', 'rendezes'),
   kartyaMenuPont('Új gondolat létrehozása ebből', 'uj-gondolat'), kartyaMenuPont('Új alkategória létrehozása', 'uj-alkategoria'),
   kartyaMenuPont('Szerkesztési javaslat létrehozása', 'javaslat'), kartyaMenuPont('Tudatpont módosítás', 'tudatpont-modositas'),
+  kartyaMenuPont('Általános javaslat létrehozása', 'altalanos-javaslat'),   // ⭐⭐ D134 (②c)
   kartyaMenuPont('Részletes adatok', 'reszletes-adatok'), kartyaMenuPont('Küszöb érték javaslat', 'kuszob-ertek-javaslat'),
   kartyaMenuPont('Értesítési beállítások', 'ertesitesi-beallitasok'), kartyaMenuPont('Felderítés…', 'felderites'),
   // ----- ⭐ D129 (④c) az ablakok: az ablak CÍME mellett egy ⓘ. Ahol a menüpont ⓘ-je már elmondja az ablakot, az ablaké UGYANARRA a
@@ -88,6 +89,12 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-cim', felirat: '🧩 A koino nézetei', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧩 Nézet bekapcsolása', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧩 Új nézet', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
+  // ⭐⭐ D134 (②c): az általános javaslat ablaka — a címnél a menüpont bejegyzése, a mezőknél a sajátjuk, a kezdő pontnál a közös
+  { hely: '.modal-cim', felirat: '📢 Általános javaslat', nev: 'kezikonyv/kartya/menu/altalanos-javaslat', mod: 'vegere' },
+  { hely: '.koino-altalanos label.koino-altalanos__mezo:has([data-mezo="allaspont"])', nev: 'kezikonyv/kartya/menu/altalanos-javaslat/allaspont', mod: 'szovegutan' },
+  { hely: '.koino-altalanos label.koino-altalanos__mezo:has([data-mezo="indoklas"])', nev: 'kezikonyv/kartya/menu/altalanos-javaslat/indoklas', mod: 'szovegutan' },
+  { hely: '.koino-altalanos label.koino-altalanos__mezo:has([data-mezo="pont"])', nev: 'kezikonyv/ablak/kezdo-tudatpont', mod: 'szovegutan' },
+  { hely: '.koino-altalanos button[data-muvelet="megerosites"]', nev: 'kezikonyv/kartya/menu/altalanos-javaslat/bekuldom', mod: 'utana' },
   // ----- ⭐ D129 (④c 2a) a létrehozó ablakok: a címnél a menüpont bejegyzése — CSAK létrehozáskor (a küszöb-szakasz látszik; a
   // gondolat ablakának módosító módja is van) —, és a közös részek: a szerkesztő, a küszöbök, a kezdő tudatpont -----
   { hely: '.modal-panel:has(#gondolat-modal-form #kuszob-mezok-szakasz:not([hidden])) .modal-cim', nev: 'kezikonyv/menu/uj-gondolat', mod: 'vegere' },
@@ -273,6 +280,11 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: 'label.kuszob-mezo__cimke[for$="-reszvetel"]', nev: 'kezikonyv/ablak/kuszobok/reszvetel', mod: 'vegere' },
   { hely: 'label.kuszob-mezo__cimke[for$="-min-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/min-ido', mod: 'vegere' },
   { hely: 'label.kuszob-mezo__cimke[for$="-max-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/max-ido', mod: 'vegere' },
+  // ⭐⭐ D134 (②c): az általános javaslat küszöbei — a csoport címe és a három mező
+  { hely: '.kuszob-mezok__csoport-cim--altalanos', nev: 'kezikonyv/ablak/kuszobok/altalanos', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-alt-elfogadas"]', nev: 'kezikonyv/ablak/kuszobok/altalanos/tamogatottsag', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-alt-reszveteli-kuszob"]', nev: 'kezikonyv/ablak/kuszobok/altalanos/reszvetel', mod: 'vegere' },
+  { hely: 'label.kuszob-mezo__cimke[for$="-szavazasi-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/altalanos/szavazasi-ido', mod: 'vegere' },
   // ----- C3 — a döntés ablakai: a küszöb érték javaslat (a jelenlegi medián — üresen is —, a mentés), a tudatpont módosítás (a
   // felmenők a szakasz címénél: a gomb letiltódhat, és a szövegét átírja), a részvételi szerep (a két szerep mindkét ablakban — az
   // első pontnál felugró választóban is), a részletes adatok (a „részletek” gombok al-ablakai — a sor felirata mellett; a küszöb-sorok

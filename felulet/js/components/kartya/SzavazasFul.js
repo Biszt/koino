@@ -53,6 +53,8 @@ class SzavazasFul {
     this.token       = beallitasok.token ?? null;
     this.szavazhat   = beallitasok.szavazhat === true;
     this.tiltvaIndok = beallitasok.tiltvaIndok ?? 'Ehhez az érintett gondolaton kell tudatpont.';
+    // ⭐⭐ D134: kérdezhető-e a különválás — az általános javaslatnál (és egyezménynél) nem
+    this.kulonvalasLehet = beallitasok.kulonvalas !== false;
 
     // A szerveren tárolt saját szavazat ('Tamogat' | 'Ellenez' | 'Tartozkodik' | null)
     this.jelenlegiSzavazat = null;
@@ -337,7 +339,8 @@ class SzavazasFul {
 
     // A különválási kérdés CSAK állásfoglalásnál értelmes: Támogatom vagy Ellenzem.
     // Tartózkodásnál és szavazat nélkül elrejtjük (a tartózkodó a főágon marad).
-    const kerdesLathato = this.szavazhat &&
+    // ⭐⭐ D134: az ÁLTALÁNOS javaslatnál nincs különválás (nincs mit szétválasztani) — ott a kérdés soha nem látszik.
+    const kerdesLathato = this.szavazhat && this.kulonvalasLehet &&
       (this.jelenlegiSzavazat === 'Tamogat' || this.jelenlegiSzavazat === 'Ellenez');
 
     if (this.kulonvalasBlokk)  this.kulonvalasBlokk.hidden = !kerdesLathato;

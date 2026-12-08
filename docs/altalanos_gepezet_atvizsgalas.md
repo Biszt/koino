@@ -4,7 +4,7 @@
 
 > **Állapot:** 🔍 átvizsgálva · ✅ K1–K4 (A) (Csaba, 2026-12-07: *„k1-4.: elfogadom a javaslataidat.”*) · ✅ K5–K6 (Csaba
 > felvetése: a koinon pontja csak ha a szavazók a koino létszámának legalább 51%-a; a létszám az ET-8-ból — addig nincs koinon-pont —
-> 6/b.) · ✅ ②a–②b megépítve (2026-12-08 — a fejlesztési terv D134-e) · ⏭️ ②c a lap, ②d a kézikönyv.
+> 6/b.) · ✅ ②a–②d megépítve (2026-12-08 — a fejlesztési terv D134-e) · ⏸️ a lapot Csaba nézi meg.
 >
 > Csaba (2026-12-07), a D134 (a két szavazás külön) ① (az ET-2/6 — a tartózkodás) után: *„mennyünk tovább.”*
 
@@ -180,3 +180,6 @@ kulcsa csak a `KoinonOsszegzes`-é), a művelet (`muveletek.js`), a parancs (`al
 - **2026-12-08** — ✅ ②a–②b megépítve (a számítás, az `Allasfoglalas` kivezetése, a koinon K5–K6 szabálya, a lezárási összegzés korai
   zárása; `js/allapot/koinoLetszam.js` — ma null, próbában a `KOINO_PROBA_LETSZAM`). Az építés lelete: a döntést csak az összegzésből
   ismerő készülék az élő állást nem látja — „nem ismert”, nem nulla (D19). A teljes sor mind zöld (1669 + 2 ismert). ⏭️ ②c, ②d.
+- **2026-12-08** — ✅ ②c–②d megépítve (a lap: a menüpont és az ablak, a kártya élő állása és szavazás füle, a küszöb-ablak két
+  csoporttal; a kézikönyv). Leletek: a gondolat mediánja egy külön négyes listából számolt (most egy forrásból), és a kártya adatai
+  felülírták az egyezmény mezőjét. MAG `Y6w6HqDJVSpR-…`.

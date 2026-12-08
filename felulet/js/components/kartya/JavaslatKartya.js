@@ -215,7 +215,9 @@ class JavaslatKartya extends Kartya {
         javaslatId:  this.entitas.entitasId,
         token:       this.token,
         szavazhat:   adatok.szavazhat === true,
-        tiltvaIndok: 'Ehhez az érintett gondolaton kell tudatpont (a szerkesztési vagy általános javaslaton magán nem szükséges).'
+        tiltvaIndok: 'Ehhez az érintett gondolaton kell tudatpont (a szerkesztési vagy általános javaslaton magán nem szükséges).',
+        // ⭐⭐ D134: az általános javaslatnál nincs különválás
+        kulonvalas:  adatok.fajta !== 'altalanos'
       });
       // A saját szavazat lekérése + kiemelés (async, nem blokkoló)
       this.szavazasFul.betoltes();

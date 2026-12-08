@@ -73,6 +73,7 @@
 @import './components/koinoKeszulekek.css';   /* ⭐⭐ D128 (④b): a „📱 Készülékeim” */
 @import './components/koinoMagyarazat.css';   /* ⭐⭐ D129 (③): az ⓘ jelek és a magyarázat buboréka */
 @import './components/koinoNezet.css';
+@import './components/koinoAltalanos.css';   /* ⭐⭐ D134 (②c): az általános javaslat ablaka */
 @import './components/koinoTorzs.css';
 @import './components/koinoCsatlakozas.css';
 @import './components/koinoMeghivas.css';

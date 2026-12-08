@@ -8,6 +8,7 @@ import TudatpontModal from '../modals/TudatpontModal.js';
 import ReszletekModal from '../modals/ReszletekModal.js';
 import ErtekJavaslatModal from '../modals/ErtekJavaslatModal.js';
 import ErtesitesiBeallitasModal from '../modals/ErtesitesiBeallitasModal.js';
+import { altalanosJavaslatMegnyitasa } from '../../koinoAltalanos.js';   // ⭐⭐ D134 (②c): az általános javaslat ablaka
 import SzovegMezoMegjelenito from '../szoveg/SzovegMezoMegjelenito.js';
 // Külső fül-réteg + entitás-hivatkozás a testvér-ághoz (különválás, 7. lépés)
 import KartyaFulsav from './KartyaFulsav.js';
@@ -429,6 +430,15 @@ class GondolatKartya extends Kartya {
         akcio:          () => this._javaslatLetrehozasa(entitas)
       },
       {
+        // ⭐⭐ D134 (②c, K4 (A)): az általános javaslat — a közösség álláspontja e gondolat alatt (nem változtat rajta semmit).
+        // Ugyanúgy csak az teheti, akinek tudatpontja van rajta (a kör a gondolat tulajdonosai).
+        ikon:           '📢',
+        felirat:        'Általános javaslat létrehozása',
+        tudatpontFuggo: true,
+        tiltvaIndok:    'Ehhez tudatpont kell ezen az entitáson. Előbb rendelj hozzá tudatpontot.',
+        akcio:          () => this._altalanosJavaslatLetrehozasa(entitas)
+      },
+      {
         ikon:      '🌟',
         felirat:   'Tudatpont módosítás',
         elvalaszto: true,
@@ -495,6 +505,17 @@ class GondolatKartya extends Kartya {
     console.log('GondolatKartya._ujGondolatLetrehozasa - VÉGE', {
       entitasId: entitas?.entitasId
     });
+  }
+
+  // ----- ⭐⭐ D134 (②c): ÁLTALÁNOS JAVASLAT LÉTREHOZÁSA — a koino saját ablaka (`koinoAltalanos.js`) -----
+  async _altalanosJavaslatLetrehozasa(entitas) {
+    console.log('GondolatKartya._altalanosJavaslatLetrehozasa - KEZDÉS', { entitasId: entitas?.entitasId });
+    await altalanosJavaslatMegnyitasa({
+      helyId: entitas.entitasId,
+      helyCim: entitas.adatok?.cim ?? null,
+      onSiker: () => { if (typeof this.onUjratoltes === 'function') this.onUjratoltes(); }
+    });
+    console.log('GondolatKartya._altalanosJavaslatLetrehozasa - VÉGE', { entitasId: entitas?.entitasId });
   }
 
   // ----- JAVASLAT LÉTREHOZÁSA -----

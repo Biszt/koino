@@ -14677,7 +14677,8 @@ try {
 
             // A KÜSZÖBÖK — a FormData szövegként hozta őket; a kanonikus alak csak egész számot tűr.
             const egeszek = { ...test };
-            for (const n of ['javaslatElfogadasiKuszob', 'reszveteliAranyKuszob', 'minimumDontesiIdo', 'maximumDontesiIdo']) {
+            for (const n of ['javaslatElfogadasiKuszob', 'reszveteliAranyKuszob', 'minimumDontesiIdo', 'maximumDontesiIdo',
+              'altalanosElfogadasiKuszob', 'altalanosReszveteliKuszob', 'szavazasiIdo']) {   // ⭐⭐ D134: az általános három is
               if (typeof egeszek[n] === 'string' && /^\d+$/.test(egeszek[n].trim())) egeszek[n] = parseInt(egeszek[n], 10);
             }
             const ertekek = kuszobokBefele(egeszek);
@@ -14700,6 +14701,35 @@ try {
           // ⚠️ A RAKOMÁNY A PROTOTÍPUS ALAKJA (`erintettEntitasok`, `modositasAdatok`), mert
           // az örökölt modal így küldi — a fordítás ITT történik, egy helyen. *A hívó a
           // régi; a válasz alkalmazkodik hozzá, nem fordítva.*
+          // ⭐⭐ D134 (②c, K4 (A) — Csaba, 2026-12-07): AZ ÁLTALÁNOS JAVASLAT A LAPRÓL — a gondolat kártyájának menüjéből („📢 Általános
+          // javaslat létrehozása”). Ugyanaz, mint az `altalanos` parancs: a hely a gondolat, a művelet az álláspont, a kezdő pont a
+          // javaslaton (D14 — pont nélkül a koino elfelejtené). A kör (a hely tulajdonosai), az általános küszöbök és a szavazási idő a
+          // helytől jönnek — a számítás dolga (D134).
+          if (utvonal === '/api/altalanos') {
+            const { helyId, allaspont, indoklas, kezdoTudatpont } = test ?? {};
+            if (typeof helyId !== 'string' || !azonositoAlaku(helyId)) {
+              return { allapot: 400, adat: { hiba: 'hol álljon az általános javaslat? (a gondolat azonosítója hiányzik)' } };
+            }
+            const cim = typeof allaspont === 'string' ? allaspont.trim() : '';
+            if (!cim) return { allapot: 400, adat: { hiba: 'mi az álláspont? (üres)' } };
+            if (cim.length > 200) return { allapot: 400, adat: { hiba: 'az álláspont legfeljebb 200 jel' } };
+            const { allapot: most } = await kepetKeszit(0, tar, KOINO);
+            if (!most.entitasok.has(helyId)) return { allapot: 400, adat: { hiba: 'ezt a gondolatot a készülék nem ismeri' } };
+            let e;
+            try {
+              e = await javaslatLetrehozasa(kornyezet, {
+                fajta: 'altalanos',
+                erintettek: [{ entitas: helyId, muvelet: ALLASPONT_MUVELET, valtozas: { cim } }],
+                indoklas: typeof indoklas === 'string' && indoklas.trim() ? indoklas.trim() : null,
+                pont: Number.isInteger(kezdoTudatpont) && kezdoTudatpont > 0 ? kezdoTudatpont : KEZDO_PONT
+              });
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+            pakliNezet.horgony = null;
+            return { adat: { javaslat: { _id: e.azonosito }, cim } };
+          }
+
           if (utvonal === '/api/javaslat') {
             const { erintettEntitasok, indoklas, kezdoTudatpont } = test ?? {};
             if (!Array.isArray(erintettEntitasok) || !erintettEntitasok.length) {

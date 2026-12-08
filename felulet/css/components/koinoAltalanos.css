@@ -1,0 +1,85 @@
+/* felulet/css/components/koinoAltalanos.css */
+
+/* Felelősség: ⭐⭐ D134 (②c) — az általános javaslat ablaka (a gondolat kártyájának menüjéből): a hely, az álláspont, az indoklás, a
+   kezdő tudatpont, a megerősítés és a siker. Használja: `felulet/js/koinoAltalanos.js`. A színek a lap többi koinos ablakáéi. */
+
+.koino-altalanos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.koino-altalanos__hely,
+.koino-altalanos__siker {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.koino-altalanos__siker {
+  color: #2e7d32;
+}
+
+.koino-altalanos__mezo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.koino-altalanos__figyelem {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid #b35c00;
+  background: rgba(179, 92, 0, 0.08);
+  line-height: 1.45;
+}
+
+.koino-altalanos__gombok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.koino-altalanos__gomb {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.koino-altalanos__gomb--fo {
+  background: #00796b;
+  border-color: #00796b;
+  color: #fff;
+}
+
+.koino-altalanos__gomb:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ===== ⭐⭐ D134 (10.): az általános egyezmény kártyáján a MOSTANI állás (az élő állás) — a mutatók sora alatt, jobbra ===== */
+.egyezmeny-kartya__elo-allas {
+  flex-basis: 100%;
+  margin-left: auto;
+  text-align: right;
+  font-size: var(--text-xs, 0.75rem);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* ===== ⭐⭐ D134 (11–13.): a küszöb-mezők két csoportja (a szerkesztési és az általános javaslaté) — a csoport címe ===== */
+.kuszob-mezok__csoport-cim {
+  margin: 0.4rem 0 0.1rem;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+
+.kuszob-mezok__csoport-cim--altalanos {
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}

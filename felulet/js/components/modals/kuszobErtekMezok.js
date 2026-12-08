@@ -24,7 +24,12 @@ export const KUSZOB_ALAPERTEKEK = {
   javaslatElfogadasiKuszob: 51,          // egyszerű többség (51 %)
   reszveteliAranyKuszob:    51,          // részvételi arány (51 %)
   minimumDontesiIdo:        0,           // 0 mp – azonnali végrehajtás lehet
-  maximumDontesiIdo:        31536000     // 1 év
+  maximumDontesiIdo:        31536000,    // 1 év
+  // ⭐⭐ D134 (a két szavazás külön, 11–13.): az ÁLTALÁNOS javaslat saját küszöbei (a koino alapjai: 51 %, 10 %, 7 nap —
+  // az ablak megnyitása után a koinoé kerül a mezőkbe, `koinoModalok.js`)
+  altalanosElfogadasiKuszob: 51,
+  altalanosReszveteliKuszob: 10,
+  szavazasiIdo:              604800      // 7 nap
 };
 
 // ===== SEGÉD: IDŐ-EGYSÉG OPCIÓK HTML =====
@@ -49,6 +54,9 @@ export function kuszobMezokHtml(prefix) {
   // Alap idő-egységek a max mezőhöz (1 év) és a min mezőhöz (mp)
   return `
     <div class="kuszob-mezok" data-prefix="${prefix}">
+
+      <!-- ⭐⭐ D134: két készlet — a szerkesztési javaslaté (a négy régi mező) és az általános javaslaté (lent) -->
+      <p class="kuszob-mezok__csoport-cim kuszob-mezok__csoport-cim--szerkesztesi">Szerkesztési javaslat</p>
 
       <!-- ── TÁMOGATOTTSÁGI KÜSZÖB (%) ── -->
       <div class="kuszob-mezo">
@@ -120,6 +128,55 @@ export function kuszobMezokHtml(prefix) {
         </div>
       </div>
 
+      <!-- ⭐⭐ D134 (11–13.): AZ ÁLTALÁNOS JAVASLAT KÜSZÖBEI — saját készlet; rögzített szavazási idő (bizonyossági mutató nélkül) -->
+      <p class="kuszob-mezok__csoport-cim kuszob-mezok__csoport-cim--altalanos">Általános javaslat</p>
+
+      <div class="kuszob-mezo">
+        <label class="kuszob-mezo__cimke" for="${prefix}-alt-elfogadas">
+          Támogatottsági küszöb (%)
+        </label>
+        <input
+          type="number"
+          id="${prefix}-alt-elfogadas"
+          class="kuszob-mezo__input"
+          min="51" max="100" step="1"
+          aria-label="Az általános javaslat támogatottsági küszöbe százalékban (51–100)"
+        />
+      </div>
+
+      <div class="kuszob-mezo">
+        <label class="kuszob-mezo__cimke" for="${prefix}-alt-reszveteli-kuszob">
+          Részvételi arány küszöb (%)
+        </label>
+        <input
+          type="number"
+          id="${prefix}-alt-reszveteli-kuszob"
+          class="kuszob-mezo__input"
+          min="0" max="100" step="1"
+          aria-label="Az általános javaslat részvételi küszöbe százalékban (0–100)"
+        />
+      </div>
+
+      <div class="kuszob-mezo">
+        <label class="kuszob-mezo__cimke" for="${prefix}-szavazasi-ido-ertek">
+          Szavazási idő
+        </label>
+        <div class="kuszob-mezo__ido">
+          <input
+            type="number"
+            id="${prefix}-szavazasi-ido-ertek"
+            class="kuszob-mezo__input kuszob-mezo__input--ido"
+            min="1" step="1"
+            aria-label="Az általános javaslat szavazási idejének értéke"
+          />
+          <select
+            id="${prefix}-szavazasi-ido-egyseg"
+            class="kuszob-mezo__select"
+            aria-label="Az általános javaslat szavazási idejének egysége"
+          >${_idoEgysegOpciok('nap')}</select>
+        </div>
+      </div>
+
     </div>
   `;
 }
@@ -156,6 +213,17 @@ export function kuszobMezokKitoltese(prefix, ertekek = {}) {
   if (maxErtekInput)   maxErtekInput.value  = maxBontas.ertek;
   if (maxEgysegSelect) maxEgysegSelect.value = maxBontas.egyseg;
 
+  // ⭐⭐ D134: az általános javaslat három mezője
+  const altElfogadas = document.getElementById(`${prefix}-alt-elfogadas`);
+  if (altElfogadas) altElfogadas.value = teljes.altalanosElfogadasiKuszob;
+  const altReszvetel = document.getElementById(`${prefix}-alt-reszveteli-kuszob`);
+  if (altReszvetel) altReszvetel.value = teljes.altalanosReszveteliKuszob;
+  const szavBontas = legjobbIdoEgyseg(teljes.szavazasiIdo);
+  const szavErtek  = document.getElementById(`${prefix}-szavazasi-ido-ertek`);
+  const szavEgyseg = document.getElementById(`${prefix}-szavazasi-ido-egyseg`);
+  if (szavErtek)  szavErtek.value  = szavBontas.ertek;
+  if (szavEgyseg) szavEgyseg.value = szavBontas.egyseg;
+
   console.log('kuszobErtekMezok.kuszobMezokKitoltese - VÉGE');
 }
 
@@ -188,6 +256,15 @@ export function kuszobMezokOsszegyujtese(prefix) {
     maximumDontesiIdo
   };
 
+  // ⭐⭐ D134: az általános javaslat három mezője — ha az ablakban vannak (mindhárom együtt)
+  const altElfogadas = document.getElementById(`${prefix}-alt-elfogadas`);
+  if (altElfogadas) {
+    eredmeny.altalanosElfogadasiKuszob = parseInt(altElfogadas.value, 10);
+    eredmeny.altalanosReszveteliKuszob = parseInt(document.getElementById(`${prefix}-alt-reszveteli-kuszob`)?.value, 10);
+    eredmeny.szavazasiIdo = atvaltMasodpercre(document.getElementById(`${prefix}-szavazasi-ido-ertek`)?.value,
+      document.getElementById(`${prefix}-szavazasi-ido-egyseg`)?.value);
+  }
+
   console.log('kuszobErtekMezok.kuszobMezokOsszegyujtese - VÉGE', eredmeny);
   return eredmeny;
 }
@@ -216,6 +293,13 @@ export function kuszobMezokValidalasa(ertekek) {
   }
   if (minimumDontesiIdo > maximumDontesiIdo) {
     return 'A minimum döntési idő nem lehet nagyobb a maximumnál.';
+  }
+  // ⭐⭐ D134: az általános javaslat küszöbei (ha az ablakban vannak)
+  if ('altalanosElfogadasiKuszob' in ertekek) {
+    const { altalanosElfogadasiKuszob: ae, altalanosReszveteliKuszob: ar, szavazasiIdo: sz } = ertekek;
+    if (!Number.isInteger(ae) || ae < 51 || ae > 100) return 'Az általános javaslat támogatottsági küszöbe 51 és 100 között kell legyen.';
+    if (!Number.isInteger(ar) || ar < 0 || ar > 100) return 'Az általános javaslat részvételi küszöbe 0 és 100 között kell legyen.';
+    if (!Number.isInteger(sz) || sz < 1 || sz > 315360000) return 'A szavazási idő legalább 1 másodperc és legfeljebb 10 év lehet.';
   }
 
   console.log('kuszobErtekMezok.kuszobMezokValidalasa - VÉGE (rendben)');

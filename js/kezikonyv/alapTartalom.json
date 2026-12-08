@@ -669,7 +669,7 @@
     {
       "nev": "kezikonyv/ablak/kuszobok",
       "cim": "⚖️ A küszöbértékek",
-      "szoveg": "Négy szám dönti el, mikor fogadja el a közösség egy szerkesztési vagy általános javaslatot ezen a gondolaton:\n\nTámogatottsági küszöb (%) — az igennel vagy nemmel szavazók hány százaléka támogassa (legalább 51; a tartózkodó ebbe nem számít bele, a részvételbe igen).\nRészvételi arány küszöb (%) — a döntésben aktívan részt vevők hány százaléka szavazzon (0: nincs ilyen feltétel).\nMinimum döntési idő — ennél hamarabb egy szerkesztési vagy általános javaslat nem zárul (hogy legyen idő észrevenni).\nMaximum döntési idő — ennél tovább nem tart.\nA kettő között a döntési idő a bizonyosságtól függ: minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb zárul.\n\nAmit itt beírsz, az a TE érték javaslatod. A gondolat tényleges küszöbe a rajta tudatpontot tartók érték javaslatainak középértéke (mediánja); ha senki nem mondott semmit, a koino alapja. Az ablak a koino alapértékeit tölti be: ha nem változtatsz rajtuk, nem adsz be érték javaslatot, és a gondolat a koino alapját követi. Később a kártya menüjében („⚖️ Küszöb érték javaslat”) bármikor megadhatod vagy megváltoztathatod."
+      "szoveg": "Két csoport dönti el, mikor fogad el a közösség egy javaslatot ezen a gondolaton: a szerkesztési javaslat négy száma és az általános javaslat három száma (a csoportoknál külön ⓘ). A szerkesztési javaslaté:\n\nTámogatottsági küszöb (%) — az igennel vagy nemmel szavazók hány százaléka támogassa (legalább 51; a tartózkodó ebbe nem számít bele, a részvételbe igen).\nRészvételi arány küszöb (%) — a döntésben aktívan részt vevők hány százaléka szavazzon (0: nincs ilyen feltétel).\nMinimum döntési idő — ennél hamarabb egy szerkesztési javaslat nem zárul (hogy legyen idő észrevenni).\nMaximum döntési idő — ennél tovább nem tart.\nA kettő között a döntési idő a bizonyosságtól függ: minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb zárul.\n\nAmit itt beírsz, az a TE érték javaslatod. A gondolat tényleges küszöbe a rajta tudatpontot tartók érték javaslatainak középértéke (mediánja); ha senki nem mondott semmit, a koino alapja. Az ablak a koino alapértékeit tölti be: ha nem változtatsz rajtuk, nem adsz be érték javaslatot, és a gondolat a koino alapját követi. Később a kártya menüjében („⚖️ Küszöb érték javaslat”) bármikor megadhatod vagy megváltoztathatod."
     },
     {
       "nev": "kezikonyv/ablak/kuszobok/tamogatottsag",
@@ -684,12 +684,32 @@
     {
       "nev": "kezikonyv/ablak/kuszobok/min-ido",
       "cim": "Minimum döntési idő",
-      "szoveg": "Egy szerkesztési vagy általános javaslat ennél hamarabb nem zárul, akármilyen egyértelmű — hogy legyen idő észrevenni. A szám mellett az egységet választod (mp, perc, óra, nap, év); nem lehet negatív, és nem lehet több a maximumnál."
+      "szoveg": "Egy szerkesztési javaslat ennél hamarabb nem zárul, akármilyen egyértelmű — hogy legyen idő észrevenni. A szám mellett az egységet választod (mp, perc, óra, nap, év); nem lehet negatív, és nem lehet több a maximumnál."
     },
     {
       "nev": "kezikonyv/ablak/kuszobok/max-ido",
       "cim": "Maximum döntési idő",
-      "szoveg": "Egy szerkesztési vagy általános javaslat ennél tovább nem tart: ekkorra biztosan lezárul (legfeljebb 10 év). A minimum és a maximum között a bizonyosság dönt — minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb."
+      "szoveg": "Egy szerkesztési javaslat ennél tovább nem tart: ekkorra biztosan lezárul (legfeljebb 10 év). A minimum és a maximum között a bizonyosság dönt — minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/altalanos",
+      "cim": "Az általános javaslat küszöbei",
+      "szoveg": "Az általános javaslatnak (a közösség egy álláspontjának) saját küszöbei vannak, külön a szerkesztésiétől: mekkora támogatottság és részvétel kell az elfogadásához, és meddig lehet rá szavazni. Bizonyossági mutató itt nincs: a szavazás a szavazási idő végén zárul — vagy korábban, ha a gondolaton mindenki szavazott —, mert egy álláspontnál a gyorsaság nem fontos.\n\nEz is a TE érték javaslatod: a tényleges küszöb a tudatpontot tartók érték javaslatainak középértéke (mediánja); ha senki nem mondott semmit, a koino alapja (51%, 10%, 7 nap)."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/altalanos/tamogatottsag",
+      "cim": "Az általános javaslat támogatottsági küszöbe",
+      "szoveg": "Az igennel vagy nemmel szavazók legalább ennyi százaléka támogassa az általános javaslatot — 51 és 100 között. A tartózkodó ebbe nem számít bele, a részvételbe igen."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/altalanos/reszvetel",
+      "cim": "Az általános javaslat részvételi küszöbe",
+      "szoveg": "A gondolat aktív tudatpontot tartóinak legalább ennyi százaléka szavazzon (a tartózkodás is szavazat) — 0 és 100 között. Egy álláspont akkor a közösségé, ha elég sokan mondtak róla valamit; alapból 10%."
+    },
+    {
+      "nev": "kezikonyv/ablak/kuszobok/altalanos/szavazasi-ido",
+      "cim": "A szavazási idő",
+      "szoveg": "Ennyi ideig lehet szavazni egy általános javaslatra (alapból 7 nap, legalább 1 másodperc, legfeljebb 10 év). A végén zárul — vagy korábban, ha a gondolat minden aktív tudatpontot tartója szavazott. Az elfogadás után is lehet rá szavazni: a kártya a mostani állást is mutatja, de a döntés (a tény) a szavazási idő végén született."
     },
     {
       "nev": "kezikonyv/ablak/kezdo-tudatpont",
@@ -1104,12 +1124,12 @@
     {
       "nev": "kezikonyv/kartya/tipus-sor",
       "cim": "A második sor: a típus és a mutatók",
-      "szoveg": "A számok alatti második sor a kártya fajtájától függ.\n\nGondolatnál: 🧩 után a gondolat típusa, 🏷️ után a kategóriái (ha vannak).\nKategóriánál és gondolattípusnál: 📄 — hány gondolat használja, mellette egy dátum (a részleteit a „Részletes adatok” mondja meg).\nSzerkesztési és általános javaslatnál és egyezménynél a döntés mutatói, százalékban: 👥 a részvétel, ✔️ a támogatók, ❌ az ellenzők, ➖ a tartózkodók aránya. A ✔️ és a ❌ az igennel vagy nemmel szavazók között számol (a kettő együtt 100%), a ➖ az összes szavazó között.\n\nA szerkesztési és az általános javaslatnál ⏱ a döntési idő. A szerkesztésinél minél egyértelműbb az eredmény és minél többen vesznek részt, annál rövidebb — a küszöbökben megadott legrövidebb és leghosszabb idő között; az általánosnál a szavazási idő (rögzített — korábban csak akkor zárul, ha a gondolaton mindenki szavazott). A szerkesztési vagy általános javaslat a születése után ennyi idővel zárul. A szerkesztési és az általános egyezménynél a döntés dátuma áll."
+      "szoveg": "A számok alatti második sor a kártya fajtájától függ.\n\nGondolatnál: 🧩 után a gondolat típusa, 🏷️ után a kategóriái (ha vannak).\nKategóriánál és gondolattípusnál: 📄 — hány gondolat használja, mellette egy dátum (a részleteit a „Részletes adatok” mondja meg).\nSzerkesztési és általános javaslatnál és egyezménynél a döntés mutatói, százalékban: 👥 a részvétel, ✔️ a támogatók, ❌ az ellenzők, ➖ a tartózkodók aránya. A ✔️ és a ❌ az igennel vagy nemmel szavazók között számol (a kettő együtt 100%), a ➖ az összes szavazó között.\n\nA szerkesztési és az általános javaslatnál ⏱ a döntési idő. A szerkesztésinél minél egyértelműbb az eredmény és minél többen vesznek részt, annál rövidebb — a küszöbökben megadott legrövidebb és leghosszabb idő között; az általánosnál a szavazási idő (rögzített — korábban csak akkor zárul, ha a gondolaton mindenki szavazott). A szerkesztési vagy általános javaslat a születése után ennyi idővel zárul. A szerkesztési és az általános egyezménynél a döntés dátuma áll. Az általános egyezménynél alatta a mostani állás is: „most: 👍 · 👎 · 🤷 · 🤐” — hányan támogatják, ellenzik, tartózkodnak, és hányan nem szavaztak (néma) a gondolat tulajdonosai közül most; „most: —”, ha ez a készülék a mostani állást nem ismeri."
     },
     {
       "nev": "kezikonyv/kartya/fulek",
       "cim": "A kártya fülei",
-      "szoveg": "Ha egy kártyának több része van, a szövege fölött fülek állnak; egy fülre koppintva az a rész látszik. Ha csak egy része van, nincs fülsáv.\n\nGondolatnál: „Gondolat” — maga a szöveg; „Másik ág” — ha a gondolat egy döntésnél kettévált, itt látod, mikor és hogyan, és a másik ágra koppintva a pakli oda ugrik (több különválásnál a fülek számozottak).\nSzerkesztési és általános javaslatnál: „Indoklás” — miért javasolja a szerzője; „Módosított gondolat” — módosításnál az új változat (ha a típus vagy a kategóriák is változnak, a javasolt besorolással); „Szavazás” — itt szavazol.\nSzerkesztési egyezménynél: „Lecserélt gondolat” — a módosítás előtti változat (ha a besorolás is változott, a régi típussal és kategóriákkal); „Indoklás”."
+      "szoveg": "Ha egy kártyának több része van, a szövege fölött fülek állnak; egy fülre koppintva az a rész látszik. Ha csak egy része van, nincs fülsáv.\n\nGondolatnál: „Gondolat” — maga a szöveg; „Másik ág” — ha a gondolat egy döntésnél kettévált, itt látod, mikor és hogyan, és a másik ágra koppintva a pakli oda ugrik (több különválásnál a fülek számozottak).\nSzerkesztési és általános javaslatnál: „Indoklás” — miért javasolja a szerzője; „Módosított gondolat” — módosításnál az új változat (ha a típus vagy a kategóriák is változnak, a javasolt besorolással); „Szavazás” — itt szavazol.\nÁltalános egyezménynél: „Indoklás”; „Szavazás” — itt csatlakozhatsz vagy tiltakozhatsz (az elfogadás után is).\nSzerkesztési egyezménynél: „Lecserélt gondolat” — a módosítás előtti változat (ha a besorolás is változott, a régi típussal és kategóriákkal); „Indoklás”."
     },
     {
       "nev": "kezikonyv/kartya/szavazas",
@@ -1200,6 +1220,26 @@
       "nev": "kezikonyv/kartya/menu/javaslat",
       "cim": "🌿 Szerkesztési javaslat létrehozása",
       "szoveg": "Szerkesztési javaslatot teszel erre a kártyára: módosítás (a cím vagy a szöveg), áthelyezés (más szülő alá), törlés, vagy egyesítés egy másikkal — több ilyen egy csomagban is mehet. Ehhez tudatpont kell ezen a kártyán.\n\nRóla azok döntenek szavazással, akiknek tudatpontjuk van a kártyán. A kézikönyv bejegyzéseinél csak módosítás és áthelyezés lehet."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/altalanos-javaslat",
+      "cim": "📢 Általános javaslat létrehozása",
+      "szoveg": "Általános javaslatot teszel e gondolat alá: a közösség egy álláspontját — például „A koino ne használjon reklámot”. A gondolaton nem változtat semmit; ha elfogadják, általános egyezmény lesz belőle, a közösség rögzített álláspontja. Ehhez tudatpont kell ezen a kártyán.\n\nRóla e gondolat tudatpontot tartói szavaznak (a javaslatra nem kell pontot tenniük). Az általános javaslatnak saját küszöbei vannak (alapból 51% támogatottság és 10% részvétel), és rögzített szavazási ideje (alapból 7 nap) — a végén zárul, vagy korábban, ha a gondolaton mindenki szavazott. Az elfogadás után is lehet rá szavazni (csatlakozni vagy tiltakozni): a kártya a mostani állást is mutatja — ebből semmi nem következik automatikusan, csak látszik, hányan állnak mögötte."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/altalanos-javaslat/allaspont",
+      "cim": "Az álláspont",
+      "szoveg": "Egy mondatban, mit mond ki a közösség — ez lesz a kártya címe (legfeljebb 200 jel). Fogalmazz úgy, hogy egy igennel vagy nemmel egyértelműen lehessen rá felelni."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/altalanos-javaslat/indoklas",
+      "cim": "Indoklás",
+      "szoveg": "Miért javaslod — a kártya „Indoklás” fülén olvasható. Nem kötelező, de segít a többieknek dönteni."
+    },
+    {
+      "nev": "kezikonyv/kartya/menu/altalanos-javaslat/bekuldom",
+      "cim": "Beküldöm…",
+      "szoveg": "Előbb még egyszer rákérdez: a javaslat aláírt esemény, nem vonható vissza. Utána a kártyája e gondolat alatt jelenik meg, és a gondolat tudatpontot tartói szavazhatnak rá — te is, a „Szavazás” fülön."
     },
     {
       "nev": "kezikonyv/kartya/menu/tudatpont-modositas",
@@ -1319,7 +1359,7 @@
     {
       "nev": "kezikonyv/fogalom/kuszob",
       "cim": "küszöb",
-      "szoveg": "Gondolatonként négy szám: a támogatottsági és a részvételi küszöb, a legrövidebb és a leghosszabb döntési idő. Ezek döntik el, mikor fogadnak el egy szerkesztési vagy általános javaslatot. Ha senki nem adott be érték javaslatot, a koino alap-küszöbe érvényes."
+      "szoveg": "Gondolatonként két csoport: a szerkesztési javaslaté (a támogatottsági és a részvételi küszöb, a legrövidebb és a leghosszabb döntési idő) és az általános javaslaté (a támogatottsági és a részvételi küszöb, a szavazási idő). Ezek döntik el, mikor fogadnak el egy javaslatot. Ha senki nem adott be érték javaslatot, a koino alap-küszöbe érvényes."
     },
     {
       "nev": "kezikonyv/fogalom/bizonyossagi-mutato",

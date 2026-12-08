@@ -295,7 +295,11 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null) {
         szavazhatok: en ? (entitasok.get(r.entitas)?.hozzajarulok.get(en)?.pont ?? 0) > 0 : false
       })),
 
-      egyezmeny: dontes.egyezmeny ? { megszuletett: dontes.egyezmeny.megszuletett } : null
+      // ⭐⭐ D134 (10.): az ÁLTALÁNOS egyezmény élő állása is (a lezárás utáni szavazatokkal) — a kártya „most:” sora; ha a döntés
+      // csak az ellenőrzött összegzésből ismert, a mostani állás nem ismert (`eloAllasIsmert: false`)
+      egyezmeny: dontes.egyezmeny ? { megszuletett: dontes.egyezmeny.megszuletett,
+        ...(dontes.fajta === 'altalanos' ? { eloAllas: dontes.egyezmeny.eloAllas ?? null,
+          eloAllasIsmert: dontes.egyezmeny.eloAllasIsmert ?? null } : {}) } : null
     } : null,
 
     // ⚠️ Nincs `szoveg` — lásd fent.
@@ -1070,7 +1074,11 @@ const KUSZOB_NEVEK_KINT = {
   elfogadasiKuszob:  { median: 'javaslatElfogadasiKuszob', javaslat: 'javaslatElfogadasiKuszob' },
   reszveteliKuszob:  { median: 'reszveteliAranyKuszob',    javaslat: 'reszveteliAranyKuszob' },
   minimumDontesiIdo: { median: 'aktualMinimumDontesiIdo',  javaslat: 'minimumDontesiIdo' },
-  maximumDontesiIdo: { median: 'aktualMaximumDontesiIdo',  javaslat: 'maximumDontesiIdo' }
+  maximumDontesiIdo: { median: 'aktualMaximumDontesiIdo',  javaslat: 'maximumDontesiIdo' },
+  // ⭐⭐ D134 (11–13.): az ÁLTALÁNOS javaslat küszöbei — a lap is a koino neveit használja (a prototípusban nem voltak)
+  altalanosElfogadasiKuszob: { median: 'altalanosElfogadasiKuszob', javaslat: 'altalanosElfogadasiKuszob', valaszthato: true },
+  altalanosReszveteliKuszob: { median: 'altalanosReszveteliKuszob', javaslat: 'altalanosReszveteliKuszob', valaszthato: true },
+  szavazasiIdo:              { median: 'szavazasiIdo',              javaslat: 'szavazasiIdo',              valaszthato: true }
 };
 
 /**
@@ -1097,13 +1105,25 @@ export function kuszobokKifele(kuszobok, alak = 'median') {
  */
 export function kuszobokBefele(kulso) {
   const be = {};
+  let valaszthatok = 0;
+  let valaszthatoMegadva = 0;
   for (const [belso, nevek] of Object.entries(KUSZOB_NEVEK_KINT)) {
     const ertek = kulso?.[nevek.javaslat];
+    // ⭐⭐ D134: az általános három küszöbe VÁLASZTHATÓ — mind a három, vagy egyik sem (a régi ablak csak a négyet küldi)
+    if (nevek.valaszthato) {
+      valaszthatok++;
+      if (ertek === undefined || ertek === null) continue;
+      if (!Number.isInteger(ertek)) return null;
+      be[belso] = ertek;
+      valaszthatoMegadva++;
+      continue;
+    }
     // ⚠️ CSAK EGÉSZ SZÁM. A kanonikus alak nem tűr törtet (`kanonikusAlak.js`), és egy
     // fél százalék úgysem jelent semmit — ha bármelyik hiányzik, nem adunk be javaslatot.
     if (!Number.isInteger(ertek)) return null;
     be[belso] = ertek;
   }
+  if (valaszthatoMegadva && valaszthatoMegadva !== valaszthatok) return null;   // félig megadott általános készlet
   return be;
 }
 
@@ -1988,7 +2008,9 @@ export async function entitasKuszobei(tar, koino, azonosito, beallitas = {}) {
 
   console.log('pakli.entitasKuszobei - VÉGE', { vanSajat: sajat !== null });
   return {
-    aktualisErtekek: kuszobokKifele(e.kuszobok ?? kep.koino?.szabalyok?.alapKuszobok ?? ALAP_KUSZOBOK),   // ⭐ D118/2
+    // ⭐ D118/2 — ⭐⭐ D134: a koino alapjával kiegészítve (ahol senki nem mondott számot — a régi, négyes érték javaslatoknál az
+    // általános három — a koino alapja érvényes, ahogy a döntésben is: `javaslatSzamitas.js` `kuszobokItt`)
+    aktualisErtekek: kuszobokKifele({ ...(kep.koino?.szabalyok?.alapKuszobok ?? ALAP_KUSZOBOK), ...(e.kuszobok ?? {}) }),
     // ⭐ D101: a saját javaslat a JAVASLAT alakjában (az `ErtekJavaslatModal` ezekkel a nevekkel tölti ki a mezőit).
     eemberJavaslat: sajat ? kuszobokKifele(sajat, 'javaslat') : null
   };
