@@ -7331,9 +7331,12 @@ is használhatja a node.js-t.” ⏳ Döntés, kód még nincs.*
    előbb megmutatja, mi törlődik (mappák, méretek) és mi NEM: amit a koinoba írtál, a többiek készülékein megmarad (P2P-ben nem
    hívható vissza), és a tagság attól nem szűnik meg, hogy ez a készülék eltűnik.
 2. **TE2 (A) — a csere-kulcs nyugtázása kötelező**, ha a törléssel az azonosság az utolsó helyéről tűnne el: a törlés előtt az ablak
-   felajánlja a mentését, és csak a nyugtázás után töröl. A szöveg a MAI állapotot mondja: ha ez az egyetlen készülék és a csere-kulcs
-   sincs meg, az e-ember ma még elvész (D128 — ET-3/6 (A): egyelőre új regisztráció); ⏳ a **D15** több-tanús helyreállítása (a bizalmi
-   háló tanúi — akik ismernek — igazolják, hogy az új kulcs is te vagy) tervben van — ha megépül, a szöveg vele változik (a kézikönyv is).
+   felajánlja a mentését, és csak a nyugtázás után töröl. A szöveg azt mondja, ami a programban van: az azonosság akkor sem vész el,
+   ha minden elveszett — a **D128 17. pontja** (a helyreállítás a segítőkkel, ✅ megépítve: `helyreallitas`, `segit`) szerint azok
+   állítják helyre, akik ismernek (a meghívód vagy egy tanúsítód, és két élő tanúsító; ha ők nincsenek meg, legalább 10
+   bemutatkozó), 7 (illetve 30) nap várakozással. De ez emberek és napok kérdése, és az 1. lépcsőn a papír (a csere-kulcs) is út — ezért
+   a mentés. ⛔ *Javítva (2026-12-10, még a kód előtt): az első szöveg „ma még elvész (ET-3/6 (A))”-t mondott — tévesen; a 17. pont
+   ezt felülírta (Csaba kérdésére derült ki: „beszéltünk már erről, ugye?”).*
 3. **TE3 (módosítva) — a Node.js-t (és a Termux-csomagokat) SOHA nem törli magától:** a törléskor mindig megkérdezi, mert más program is
    használhatja. Ha tudja, a kérdés megmondja, hogy a koino tette-e fel (az új telepítések ezt feljegyzik); alapból marad. Windowson a
    törléséhez a Windows maga is engedélyt kér. A Termux appot a koino nem távolíthatja el — megmondja, hol teheted meg.
