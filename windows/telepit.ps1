@@ -153,7 +153,7 @@ if (-not $node) {
 }
 $NODE = $node.Source
 
-# ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE (`koino-adat\telepites.json`) — a Node.js-t a koino tette-e fel: a törlés ebből mondja meg a
+# ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE (`koino-adat\telepitesi-feljegyzes.json`) — a Node.js-t a koino tette-e fel: a törlés ebből mondja meg a
 # kérdésében (a Node.js-t sosem törli magától — más program is használhatja). Az adat-mappa ugyanaz, mint az indítóé. Még az
 # Ed25519-próba előtt: ha az elbukik, a winget-telepítés akkor is feljegyezve marad. A hibája a telepítést nem állítja meg.
 if (-not $env:KOINO_ADAT) { $env:KOINO_ADAT = Join-Path $HOME 'koino-adat' }

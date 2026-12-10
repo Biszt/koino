@@ -29,6 +29,9 @@ export KOINO_ADAT
 # ⭐ A program ebből tudja, hogy a `koino` parancs indította — a lap a `koino …` alakú parancsot javasolja.
 KOINO_INDITO=koino
 export KOINO_INDITO
+# ⭐⭐ D136 (②): a Termux-ablak (a terminál) — a lapról indított törlés ide írja ki, mi történt (a lap addigra leáll).
+KOINO_TTY=$(tty 2>/dev/null) || KOINO_TTY=""
+export KOINO_TTY
 BECENEV="${KOINO_AZONOSITO:-sajat}"
 ORJARAT_PORT="${KOINO_ORJARAT_PORT:-7373}"
 FELULET_PORT="${KOINO_FELULET_PORT:-7499}"

@@ -1,0 +1,91 @@
+/* felulet/css/components/koinoEltavolitas.css */
+
+/* Felelősség: ⭐⭐ D136 (②) — a „🗑 A koino törlése erről a készülékről” ablak (`felulet/js/koinoEltavolitas.js`): a kör választása
+   (az egész program vagy egy koino), a terv (mi törlődik, mi marad), a csomagok jelölői, a csere-kulcs nyugtázása és a
+   megerősítés. A színek a lap változói. */
+
+.koino-eltavolitas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.koino-eltavolitas h4 {
+  margin: 0.6rem 0 0;
+}
+
+.koino-eltavolitas__kor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.koino-eltavolitas__lista {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.45;
+}
+
+.koino-eltavolitas__meret,
+.koino-eltavolitas__megjegyzes {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.koino-eltavolitas__megjegyzes,
+.koino-eltavolitas__siker,
+.koino-eltavolitas__figyelem {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.koino-eltavolitas__siker {
+  color: var(--szin-siker, #1f7a3a);
+}
+
+.koino-eltavolitas__figyelem {
+  font-weight: 600;
+  color: var(--szin-hiba, #b3261e);
+}
+
+.koino-eltavolitas__csere {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--szin-hiba, #b3261e);
+  border-radius: 6px;
+}
+
+.koino-eltavolitas__csere p {
+  margin: 0 0 0.35rem;
+  line-height: 1.45;
+}
+
+.koino-eltavolitas__nyugta {
+  display: block;
+  font-weight: 600;
+}
+
+.koino-eltavolitas__gombok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.koino-eltavolitas__gomb {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--szin-keret, #d0d0d0);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.koino-eltavolitas__gomb--veszely {
+  border-color: var(--szin-hiba, #b3261e);
+  color: var(--szin-hiba, #b3261e);
+  font-weight: 600;
+}
+
+.koino-eltavolitas__gomb:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

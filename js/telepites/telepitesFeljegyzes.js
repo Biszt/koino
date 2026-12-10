@@ -3,8 +3,8 @@
  * ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE — mit tett fel a koino a készülékre.
  *
  * Felelősség: a telepítők (`windows/telepit.ps1`, `termux/telepit.sh`) minden futáskor feljegyzik az adat-mappába
- * (`telepites.json`), mit tettek a gépre: melyik rendszeren, mikor először és utoljára, hova (a program, az adat, az asztali ikon),
- * és ⭐ hogy a Node.js-t (Termuxon a `nodejs`, `git`, `procps` csomagot) a koino tette-e fel. A törlés (D136 ②) ebből tudja, mit
+ * (`telepitesi-feljegyzes.json` — ⛔ NEM a `telepites.json`: az a D125 cseréjének eredménye, a csere felülírná), mit tettek a
+ * gépre: melyik rendszeren, mikor először és utoljára, hova (a program, az adat, az asztali ikon), és ⭐ hogy a Node.js-t (Termuxon a `nodejs`, `git`, `procps` csomagot) a koino tette-e fel. A törlés (D136 ②) ebből tudja, mit
  * vegyen le, és mit mondjon a Node.js-ről — a Node.js-t SOHA nem törli magától, mindig megkérdezi (Csaba, 2026-12-10: „mivel más
  * program is használhatja a node.js-t”); a feljegyzés csak azt mondja meg a kérdésben, hogy a koino tette-e fel.
  *
@@ -28,7 +28,7 @@ import { join } from 'node:path';
 // ===== ÁLLANDÓK =====
 
 /** A feljegyzés fájlja az adat-mappában (a program mappáján KÍVÜL — a frissítés nem viszi el). */
-export const FELJEGYZES_FAJL = 'telepites.json';
+export const FELJEGYZES_FAJL = 'telepitesi-feljegyzes.json';
 
 /** A koino Termux-csomagjai — a meghívó egysoros parancsa ezt a hármat telepíti (`js/csere/meghivo.js` `TELEPITO_SOR`). */
 export const KOINO_CSOMAGOK = Object.freeze(['nodejs', 'git', 'procps']);

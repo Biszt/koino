@@ -597,6 +597,96 @@ if (parancs === 'telepites') {
 }
 
 // ===================================
+// ⭐⭐ D136 (②): A TÖRLÉS — a kulcs-biztosítás ELŐTT (egy törléshez nem szülünk azonosságot)
+// ===================================
+//
+// `eltavolitas [koino <becenév | a koino neve>] [igen] [nyugtazom] [csomag=<név> …]` — a `koino` nélkül az EGÉSZ program (minden
+// koinoval, az adattal). Az `igen` nélkül csak megmutatja, mi törlődik és mi marad; terminálban rákérdez: a csomagokra egyenként
+// (alapból maradnak — TE3), a csere-kulcsra, ha ez a kezelő (TE2), és a végén magára a törlésre. A lap ugyanezt kéri
+// (`/api/eltavolitas`). A törlést egy szkript végzi a program mappáján kívülről (`js/telepites/eltavolitas.js`).
+
+/** A rendszer a törléshez: `termux`, `windows` — vagy más (ott nincs megépítve). */
+function eltavolitasRendszere() {
+  return /com\.termux/.test(process.env.PREFIX ?? '') ? 'termux' : process.platform === 'win32' ? 'windows' : process.platform;
+}
+
+/** Windows: az asztal mappája (az ikon helye, ha a telepítés feljegyzése nem mondja — a feljegyzés előtti telepítéseken). */
+async function windowsAsztala() {
+  if (process.platform !== 'win32') return null;
+  const { execFileSync } = await import('node:child_process');
+  try {
+    return execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Environment]::GetFolderPath('Desktop')"],
+      { encoding: 'utf8', windowsHide: true, timeout: 15000 }).trim() || null;
+  } catch { return null; }
+}
+
+/** ⭐ D136 (②): a törlés terve — az egész programé, vagy egy koinoé (a parancs és a lap ugyanígy kéri). */
+async function eltavolitasTerve(koino = null) {
+  const m = await import('./js/telepites/eltavolitas.js');
+  const b = { program: dirname(fileURLToPath(import.meta.url)), adat: alapHely(), rendszer: eltavolitasRendszere(), otthon: homedir() };
+  if (koino) return m.koinoTerve({ ...b, koino });
+  return m.egeszTerve({ ...b, prefix: process.env.PREFIX ?? null, asztal: await windowsAsztala(), nodeUt: process.execPath });
+}
+
+if (parancs === 'eltavolitas') {
+  try {
+    const m = await import('./js/telepites/eltavolitas.js');
+    const koinoE = ervek[0] === 'koino';
+    if (koinoE && !ervek[1]) throw new Error('Melyik koinot? node koino.js eltavolitas koino <becenév | a koino neve>');
+    const koinoNev = koinoE ? await koinoBecenevFeloldasa(ervek[1]) : null;
+    if (koinoE && !azonositoAlaku(koinoNev)) {
+      throw new Error('Nincs ilyen becenevű koino ezen a készüléken: ' + ervek[1] + ' (a becenév, vagy a koino 43 jeles neve)');
+    }
+    const terv = await eltavolitasTerve(koinoNev);
+    for (const sor of m.tervSorai(terv)) kiir(sor);
+    if (!terv.lehet) process.exit(1);
+    const szavak = ervek.slice(koinoE ? 2 : 0);
+    let igen = szavak.includes('igen');
+    let nyugta = szavak.includes('nyugtazom');
+    let csomagok = szavak.filter((x) => x.startsWith('csomag=')).map((x) => x.slice(7));
+    if (!igen && process.stdin.isTTY) {
+      // ⭐ terminálban rákérdez — minden kérdésre az alap a NEM (a csomag marad, a törlés elmarad)
+      const rl = (await import('node:readline/promises')).createInterface({ input: process.stdin, output: process.stdout });
+      const kerdes = async (k) => /^i/i.test((await rl.question(k)).trim());
+      try {
+        kiir();
+        csomagok = [];
+        for (const c of terv.csomagok) {
+          if (await kerdes('Ezt is töröljem: ' + c.felirat + '? (' + c.eredetSzoveg + '; más program is használhatja) (i/N) ')) {
+            csomagok.push(c.nev);
+          }
+        }
+        if (terv.nyugtaKell) {
+          nyugta = await kerdes('Nyugtázod, hogy a csere-kulcsod el van mentve (vagy hogy a segítőid állítanak helyre)? (i/N) ');
+        }
+        if (!terv.nyugtaKell || nyugta) igen = await kerdes('Törlöm? (i/N) ');
+      } finally {
+        rl.close();
+      }
+      if (!igen) {
+        kiir('Rendben — semmit nem töröltem.');
+        process.exit(0);
+      }
+    }
+    if (!igen) {
+      kiir();
+      kiir('A törlés így indul: node koino.js eltavolitas ' + (koinoE ? 'koino ' + ervek[1] + ' ' : '') + 'igen'
+        + (terv.nyugtaKell ? ' nyugtazom' : '')
+        + (terv.csomagok.length ? '   (ha a csomag is: ' + terv.csomagok.map((c) => 'csomag=' + c.nev).join(' ') + ')' : ''));
+      process.exit(0);
+    }
+    const r = await m.eltavolitasInditasa(terv, { nyugta, csomagok }, { tmp: tmpdir(), eloter: terv.rendszer === 'termux',
+      kivetel: process.pid, rejtett: process.env.KOINO_ELTAVOLITAS_REJTETT === 'igen' });
+    if (r.mondat) kiir(r.mondat);
+    process.exit(r.kilepes ?? 0);
+  } catch (hiba) {
+    kiir(SZIN.nem + 'Nem sikerült: ' + hiba.message + SZIN.vege);
+    if (process.env.KOINO_NAPLO) naplo(hiba);
+    process.exit(1);
+  }
+}
+
+// ===================================
 // ⭐⭐ D128 (②f — 17. pont, 9.13): A HELYREÁLLÍTÁS AZ ÚJ KÉSZÜLÉKEN — a kulcs-biztosítás ELŐTT (mint a visszatöltés)
 // ===================================
 //
@@ -14308,6 +14398,23 @@ try {
             }
           }
 
+          // ⭐⭐ D136 (②): A TÖRLÉS INDÍTÁSA — a terv itt készül újra (a lapé csak kérés), a válasz (a csere-kulcs nyugtázása, a
+          // csomagok) ellenőrizve. A szkript a felületet is leállítja: a lap ezután nem kap választ (ezt előre kimondja).
+          if (utvonal === '/api/eltavolitas') {
+            try {
+              const koino = typeof test?.koino === 'string' && test.koino ? test.koino : null;
+              if (koino && !azonositoAlaku(koino)) return { allapot: 400, adat: { hiba: 'A koino neve egy lenyomat (43 jel).' } };
+              const terv = await eltavolitasTerve(koino);
+              const { eltavolitasInditasa } = await import('./js/telepites/eltavolitas.js');
+              const r = await eltavolitasInditasa(terv, { nyugta: test?.nyugta === true,
+                csomagok: Array.isArray(test?.csomagok) ? test.csomagok.filter((x) => typeof x === 'string') : [] },
+              { tmp: tmpdir(), kimenet: process.env.KOINO_TTY || null, rejtett: process.env.KOINO_ELTAVOLITAS_REJTETT === 'igen' });
+              return { adat: { success: true, mondat: r.mondat, kor: terv.kor, rendszer: terv.rendszer } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
+
           // ⭐⭐ D125 (TK1, TK4): A TELEPÍTÉS A KÁRTYÁRÓL — a kiírás (csak a teljes, ellenőrzött kóddal) és a csere indítása (a
           // futó program — ez is — leáll, az új indul; a lap kulcsa indításonként új: az új program a saját lapját nyitja meg).
           if (utvonal === '/api/telepites') {
@@ -15251,6 +15358,19 @@ try {
             sajat, egyezik: sajat.lenyomat === kod.lenyomat,
             mag: { kartyae: kartyaMag?.hivatkozas ?? null, sajat: sajatMagja, utak: kartyaMag?.utak ?? null,
               egyezik: kartyaMag ? kartyaMag.hivatkozas.lenyomat === sajatMagja.lenyomat : null } } };
+        }
+
+        // ⭐⭐ D136 (②): A TÖRLÉS TERVE — mi törlődik, mi marad, a csomagok kérdése, a csere-kulcs (egy koinoé: `koino=`)
+        if (utvonal === '/api/eltavolitas') {
+          try {
+            const koino = kereses.get('koino') || null;
+            if (koino && !azonositoAlaku(koino)) return { allapot: 400, adat: { hiba: 'A koino neve egy lenyomat (43 jel).' } };
+            const terv = await eltavolitasTerve(koino);
+            const { csereKulcsSorai } = await import('./js/telepites/eltavolitas.js');
+            return { adat: { ...terv, csereKulcsSorai: terv.nyugtaKell ? csereKulcsSorai(terv.azonossag) : [] } };
+          } catch (hiba) {
+            return { allapot: 400, adat: { hiba: hiba.message } };
+          }
         }
 
         // ⭐⭐ D125: A TELEPÍTÉS — kártyával az ELŐNÉZET (TK2–TK4; semmit nem ír), kártya nélkül a program ezen a készüléken (a

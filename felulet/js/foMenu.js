@@ -51,6 +51,8 @@ import { nezetekMegnyitasa, ujNezetMegnyitasa } from './koinoNezet.js';
 import { meghivoimMegnyitasa, profilUrlapMegnyitasa } from './koinoMeghivas.js';
 // ⭐⭐ D128 (④b): a „📱 Készülékeim” — a készülékek, az új készülék felvétele, a kizárás, a határ, a papír
 import { keszulekeimMegnyitasa } from './koinoKeszulekek.js';
+// ⭐⭐ D136 (②): a koino törlése erről a készülékről
+import { eltavolitasMegnyitasa } from './koinoEltavolitas.js';
 
 const MODAL_KONTENER = 'modal-kontener';
 
@@ -128,6 +130,8 @@ export class FoMenu {
         terMegnyitasa: this.terMegnyitasa ? () => this._terMegnyitasa() : null }) },
       // ⭐⭐ D125 (TK5): a program ezen a készüléken — a kódja, az utolsó telepítés, a visszaút az előzőre
       { ikon: '🧬', felirat: 'A program ezen a készüléken…', akcio: () => telepitesMegnyitasa() },
+      // ⭐⭐ D136 (②): a koino törlése erről a készülékről — az egész program, vagy egy koino (a csomagok csak kérésre)
+      { ikon: '🗑', felirat: 'A koino törlése erről a készülékről…', akcio: () => eltavolitasMegnyitasa() },
       // ⭐ D112 ⑤ (F5): a felderítések (pillanatképek) — az állás, újra, törlés; és az egész koino felderítése
       { ikon: '📷', felirat: 'Felderítések', akcio: () => felderitesekMegnyitasa() },
       { ikon: '📷', felirat: 'Az egész koino felderítése…', akcio: () => felderitesInditasa({ ag: 'gyoker' }) },

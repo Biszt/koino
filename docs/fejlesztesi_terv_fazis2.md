@@ -7360,7 +7360,7 @@ két kör, a csere-kulcs, a Node-kérdés, a törlő szkript — Windows és Ter
 ⑤ a kézikönyv (ⓘ) és a próbák. A meghívók telepítő sora nem változik: a letöltött program telepítője dönt.
 
 ✅ **① KÉSZ (2026-12-10): a telepítés feljegyzése** — `js/telepites/telepitesFeljegyzes.js`, a `telepites` parancs (a kulcs születése
-ELŐTT fut: egy friss gépen nem szül azonosságot), `koino-adat/telepites.json`. Csomagonként (`nodejs`; Termuxon `git`, `procps` is):
+ELŐTT fut: egy friss gépen nem szül azonosságot), `koino-adat/telepitesi-feljegyzes.json` (⛔ javítva a ② elején: az első név, a `telepites.json`, a D125 cseréjének eredmény-fájlja — a csere felülírta volna). Csomagonként (`nodejs`; Termuxon `git`, `procps` is):
 true (a koino tette fel), false (már a gépen volt), null (nem tudni). Windowson a `winget`-ág tudja; az „elotte” csak a legelső
 telepítéskor tény (nincs feljegyzés, se `kulcs.json`) — egy régi telepítésen „nem tudni”. Termuxon a csomagkezelő naplója
 (`$PREFIX/var/log/apt/history.log`): a csomag legutóbbi telepítését a koino hármasát (`nodejs git procps`) telepítő parancs hozta-e.
@@ -7369,6 +7369,34 @@ meg; egy rontás mellett is zöld maradt, és kiderült, hogy a szabály volt ro
 az az igaz.* A telepítők (`telepit.ps1`: a winget után és az ikon után; `telepit.sh`: az Ed25519-próba után) hívják; a hibája a
 telepítést nem állítja meg. A `termux.properties` sorát a saját megjegyzése, az indítót a tartalma azonosítja (nem kell feljegyezni).
 Próba: `meres/telepitesFeljegyzesProba.js` (9) + 7 rontás. ⚠️ Élőben (valódi Windows-telepítésen, Termuxon) még nem próbálva.
+
+✅ **② KÉSZ (2026-12-10): a törlés** — `js/telepites/eltavolitas.js` (a terv és az indítás), az `eltavolitas` parancs (a kulcs születése
+ELŐTT fut, mint a `telepites`), a lap „🗑 A koino törlése erről a készülékről…” menüpontja (`felulet/js/koinoEltavolitas.js`,
+`/api/eltavolitas`), és a két törlő szkript (`windows/eltavolitas.ps1`, `termux/eltavolitas.sh`).
+- **A két kör (TE1 (B)):** az egész program — a program mappája és a testvérei (`-regi`, `-uj`, `-probalt`, `-hibas`, `-csere`,
+  `-fejlesztes` — ⚠ a fejlesztési másolatban a saját változtatásaid is), a `koino.zip`, az adat-mappa, az asztali ikon (csak ha a
+  koino indítóját hívja — a `.lnk` tartalmából), Termuxon a `$PREFIX/bin/koino` (csak ha a koino mappájára mutat) és a
+  `termux.properties` koino-sora (a saját megjegyzéséről; a beállítás és az előtte álló üres sor vele); egy koino — a mappája, az
+  őrjárata naplói, és a helyi jegyzékekből (becenevek, tér, nézetek, a lap utolsó koinoja) csak ő. Egy koino után a program
+  újraindul (a felület és az őrjárat a tárát nyitva tartja — a leállítás és az újraindítás a tiszta út).
+- **A csomagok (TE3):** a terv csak azt kínálja, ami nem „már a gépen volt” (a feljegyzés szerint), és a szkript tervébe csak a KÉRT
+  kerül — a lapon jelölő (alapból üres), a parancsban `csomag=<név>` (terminálban kérdés, alapja a nem). Windowson a `winget` egy
+  rendszergazdai PowerShellben (egy engedély-kérés), és vele ⭐ **a tűzfal Node.js-engedélyei**: az építéskor megnéztük — a Windows az
+  első figyelő indításkor két bejövő szabályt tesz („Node.js JavaScript Runtime”, a `node.exe`-é, nyilvános hálózaton). Ezek a
+  Node.js-éi (más Node-program is használja), ezért a Node.js-szel együtt mennek, nélküle maradnak.
+- **A csere-kulcs (TE2 (A)):** ha ezen a készüléken van az azonosság kulcsa (a kezelő — `kulcs.json` titkos kulccsal), az egész program
+  törlése nyugtázás nélkül nem indul (a lapon jelölő, a parancsban `nyugtazom`); a szöveg megmondja, hogy a csere-kulcs még a gépen
+  van-e (`papir`), és a D128 17. pont segítőit. Egy felvett készüléken (kezelő nélkül) és egy koino törlésénél nem kell.
+- **⛔ Amit soha:** Windowson egy git-tárat (egy fejlesztő munkakönyvtára — mint a D125 cseréje), az otthon mappát, egy gyökeret.
+- **A szkript:** az átmeneti mappába másolva (a program és az adat mappáján kívül), a terve soronként `<mi>`TAB`<érték>`; leállítja a
+  program mappájából futó koinot, töröl (Windowson a foglaltat újrapróbálja, ami így sem megy, kimondja), a kért csomagokat, egy koino
+  után újraindít, kimondja, mi történt, és magát is törli. Windowson saját ablakban fut (ott látod az eredményt); Termuxon a
+  parancsból az előtérben, a lapról a háttérben — a kimenete a Termux-ablakba, ahol a koino futott (az indító `KOINO_TTY`-ja).
+- **A lap:** a kör (az egész / egy koino a tér kártyáiból), a terv (mappánként a fájlok és a méret), a csomagok jelölői, a csere-kulcs
+  nyugtázása, és a kétszeri kattintás (a második indít); a lap előre kimondja, hogy utána nem kap választ.
+Próba: `meres/eltavolitasProba.js` (7 — köztük élesben, Windowson: a lapról indított törlés a futó felülettel, és egy koino törlése az
+újraindulással; a Termux szkriptje Git Bash-sel) + 13 rontás. ⚠️ Termuxon élőben és a lap ablaka böngészőben még nem próbálva; a
+Node.js törlését (a `winget` és a tűzfal) a próba nem futtatja (a gép Node.js-ét törölné).
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
