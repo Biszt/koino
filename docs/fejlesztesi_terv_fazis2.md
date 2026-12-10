@@ -7307,6 +7307,55 @@ Claude pontosítására és három ajánlására: *„Igen, mind”*.
 építéskor eldöntendő: a lap egyszerűen nem kínálja a nézet kódjának módosítását, vagy a szabály is tiltja (az a szabály-rétegben —
 ⚠️ mag-változás).
 
+### D136. A KOINO A KÉSZÜLÉKEN: „CSAK ENGEDÉLLYEL FEL, ÉS FELHASZNÁLÓBARÁT MÓDON LE” (2026-12-10)
+
+*Csaba (2026-12-10): „szeretném ha felhasználó barát módon törőlhető is lenne a koino egy készüléken. tehát legyen olyan menüpont,
+ahól törőlni lehet a koino-t teljessen az eszközről, úgy hogy mindent letöről amit fel rakott, még a node.js-t is, ha ő telepítette.
+ezen fellűl, a meghívó bemásolása, és a telepítés közé, is szeretném ha egy ablakban megmutatná a teljes programot(mappák fájlok) és
+elmondja hogy telepítés után hogyan és mennyire fogja használni az eszközt, és csak engedéllyel telepűlne.” A TE1–TE6 ajánlásaira:
+**„Igen, mind”** — és a TE3 módosítva: „a node.js-t, még se törőljük autómatikussan, hanem kérdezzen rá tőrléskór. mivel más program
+is használhatja a node.js-t.” ⏳ Döntés, kód még nincs.*
+
+**Amit a program ma a készülékre tesz** (a telepítők szerint, 2026-12-10):
+- **Windows** (`windows/telepit.ps1`): a program `%USERPROFILE%\koino` (425 fájl, ~9,5 MB; frissítéskor átmenetileg `koino-uj`,
+  `koino-regi`, `koino.zip`); az adat `%USERPROFILE%\koino-adat` (az azonosság kulcsai, a koinok eseményei és fájljai, a csere-kulcs,
+  ha még ott van); az asztali `koino.lnk`; a **Node.js** a `winget`-tel (OpenJS.NodeJS.LTS, az egész gépre), ha nem volt.
+- **Termux** (`termux/telepit.sh`): `pkg upgrade` (a Termux összes csomagja — nem visszafordítandó), a `nodejs`, `git`, `procps`
+  csomag; `~/koino`, `~/koino-adat`, a `$PREFIX/bin/koino` indító, egy sor a `~/.termux/termux.properties`-ben.
+- Magától nem indul a géppel. ⚠️ **Hézag:** a telepítő nem jegyzi fel, hogy a Node.js-t (a csomagokat) ő tette-e fel — a mostani
+  telepítéseken ez utólag nem tudható.
+
+**A döntés:**
+1. **TE1 (B) — a törlés két köre:** az egész program (minden koinoval, az adattal, az ikonnal, a Termux indítóval és beállítás-sorával),
+   és koinonként is („ezt a koinot erről a készülékről”). Menüpont a lapon („🗑 …törlése erről a készülékről…”) és parancs. Az ablak
+   előbb megmutatja, mi törlődik (mappák, méretek) és mi NEM: amit a koinoba írtál, a többiek készülékein megmarad (P2P-ben nem
+   hívható vissza), és a tagság attól nem szűnik meg, hogy ez a készülék eltűnik.
+2. **TE2 (A) — a csere-kulcs nyugtázása kötelező**, ha a törléssel az azonosság az utolsó helyéről tűnne el: a törlés előtt az ablak
+   felajánlja a mentését, és csak a nyugtázás után töröl. A szöveg a MAI állapotot mondja: ha ez az egyetlen készülék és a csere-kulcs
+   sincs meg, az e-ember ma még elvész (D128 — ET-3/6 (A): egyelőre új regisztráció); ⏳ a **D15** több-tanús helyreállítása (a bizalmi
+   háló tanúi — akik ismernek — igazolják, hogy az új kulcs is te vagy) tervben van — ha megépül, a szöveg vele változik (a kézikönyv is).
+3. **TE3 (módosítva) — a Node.js-t (és a Termux-csomagokat) SOHA nem törli magától:** a törléskor mindig megkérdezi, mert más program is
+   használhatja. Ha tudja, a kérdés megmondja, hogy a koino tette-e fel (az új telepítések ezt feljegyzik); alapból marad. Windowson a
+   törléséhez a Windows maga is engedélyt kér. A Termux appot a koino nem távolíthatja el — megmondja, hol teheted meg.
+4. **A törlés módja:** a futó program a saját fájljait nem törölheti (Windowson a használt fájl zárolt) — egy törlő szkriptet tesz a
+   mappán kívülre, kilép; a szkript megvárja a leállást, töröl, kiírja, mi történt, és magát is törli. Az építéskor megnézni: tesz-e a
+   Windows tűzfal-engedélyt a Node-nak — ha igen, azt is.
+5. **Az engedély-ablak a telepítés előtt:** a telepítő sor előbb csak egy ÁTMENETI mappába tölt le — semmi nem települ, nem indul. Az
+   ablak megmutatja: a mappákat és fájlokat (mappánként a számuk és méretük; kérésre a teljes lista), a verziót, mit tesz a gépre, és
+   hogyan használja a készüléket — helyet (a program ~9,5 MB, a Node.js ha kell; az adat a koinokkal nő; a koinonnak alapból legfeljebb
+   256 MB — a 97–98. mérés terhe 7–42 MB), hálózatot (másoknak óránként legfeljebb 20 MB és 600 kérés — `KERET_ALAP`; 5 percenként
+   egy őrjárat-kör), mikor fut (csak ha elindítod; a hálózat felé a 7373-as kapu, a lap — 7499 — csak a készüléken belül), és amit még
+   nem mértünk (a telefon akkumulátora). „Telepítsem?” — csak igennel megy tovább; nemmel a letöltött mappa törlődik, nem marad semmi.
+   A lapon bemásolt meghívónál nincs ilyen ablak (ott a program már fent van). A szöveg EGY forrásból jön mindkét telepítőnek.
+6. **TE4 (A) — Windowson valódi ablak** (a fájl-fa és két gomb); Termuxon a terminálban (ott nincs ablak).
+7. **TE5 (B) — frissítéskor** (ugyanaz a telepítő sor újra) csak a változás (mi új, mi lett nagyobb) és egy „igen”.
+8. **TE6 (A) — a Windows „Alkalmazások” listájában is** megjelenik (onnan is törölhető, mint bármely program) — a törlő ugyanaz.
+
+**⏳ Az építés sorrendje (javaslat):** ① a telepítés feljegyzése (mit tett fel — a Node.js-t is), hogy a törlés tudja; ② a törlés (a
+két kör, a csere-kulcs, a Node-kérdés, a törlő szkript — Windows és Termux) a lappal és a paranccsal; ③ az „Alkalmazások” bejegyzés;
+④ az engedély-ablak (az átmeneti letöltés, a közös szöveg-forrás, a Windows-ablak, a Termux-kérdés, a frissítés változás-nézete);
+⑤ a kézikönyv (ⓘ) és a próbák. A meghívók telepítő sora nem változik: a letöltött program telepítője dönt.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
