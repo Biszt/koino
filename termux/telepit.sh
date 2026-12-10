@@ -34,6 +34,11 @@ if ! node -e "crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify'])
 fi
 echo "✓ A Node tud Ed25519-et ($(node -v))"
 
+# ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE (`koino-adat/telepites.json`) — a nodejs, git, procps csomagot a koino tette-e fel: a
+# meghívó egysoros parancsa telepíti őket, e telepítő ELŐTT, ezért a csomagkezelő naplója mondja meg. A törlés ebből mondja meg a
+# kérdésében (a csomagokat sosem törli magától — más is használhatja). A hibája a telepítést nem állítja meg.
+KOINO_ADAT="${KOINO_ADAT:-$HOME/koino-adat}" node "$KONYVTAR/koino.js" telepites feljegyez rendszer=termux || true
+
 # ===== ⭐ D123 (PR7): A FUTÓ KOINO LEÁLLÍTÁSA =====
 #
 # Ha egy másik Termux-ablakban még fut a koino (ebből a mappából), az a régi kódot futtatja, és a felület portját is fogja — ezért

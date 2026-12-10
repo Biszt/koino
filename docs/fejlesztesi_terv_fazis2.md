@@ -7359,6 +7359,17 @@ két kör, a csere-kulcs, a Node-kérdés, a törlő szkript — Windows és Ter
 ④ az engedély-ablak (az átmeneti letöltés, a közös szöveg-forrás, a Windows-ablak, a Termux-kérdés, a frissítés változás-nézete);
 ⑤ a kézikönyv (ⓘ) és a próbák. A meghívók telepítő sora nem változik: a letöltött program telepítője dönt.
 
+✅ **① KÉSZ (2026-12-10): a telepítés feljegyzése** — `js/telepites/telepitesFeljegyzes.js`, a `telepites` parancs (a kulcs születése
+ELŐTT fut: egy friss gépen nem szül azonosságot), `koino-adat/telepites.json`. Csomagonként (`nodejs`; Termuxon `git`, `procps` is):
+true (a koino tette fel), false (már a gépen volt), null (nem tudni). Windowson a `winget`-ág tudja; az „elotte” csak a legelső
+telepítéskor tény (nincs feljegyzés, se `kulcs.json`) — egy régi telepítésen „nem tudni”. Termuxon a csomagkezelő naplója
+(`$PREFIX/var/log/apt/history.log`): a csomag legutóbbi telepítését a koino hármasát (`nodejs git procps`) telepítő parancs hozta-e.
+⭐ Az új tény felülírja a régit, a „nem tudni” soha (a frissítés „elotte”-je nem tény) — ⛔ *az első változat a régi tényt tartotta
+meg; egy rontás mellett is zöld maradt, és kiderült, hogy a szabály volt rossz: ha a Node.js-t azóta törölték és a koino tette fel újra,
+az az igaz.* A telepítők (`telepit.ps1`: a winget után és az ikon után; `telepit.sh`: az Ed25519-próba után) hívják; a hibája a
+telepítést nem állítja meg. A `termux.properties` sorát a saját megjegyzése, az indítót a tartalma azonosítja (nem kell feljegyezni).
+Próba: `meres/telepitesFeljegyzesProba.js` (9) + 7 rontás. ⚠️ Élőben (valódi Windows-telepítésen, Termuxon) még nem próbálva.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

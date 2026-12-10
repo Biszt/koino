@@ -137,11 +137,13 @@ function NodeKeresese {
 
 # ===== A NODE — ha nincs, a winget hozza =====
 $node = Get-Command node -ErrorAction SilentlyContinue
+$nodeKoino = $false   # ⭐⭐ D136 (①): a Node.js-t most a koino teszi-e fel (a winget ága)
 if (-not $node) {
   if (Get-Command winget -ErrorAction SilentlyContinue) {
     Write-Host '· A Node.js nincs a gépen — telepítem (winget). A Windows engedélyt kér rá: válaszolj igennel.'
     winget install -e --id OpenJS.NodeJS.LTS --source winget
     $node = NodeKeresese
+    if ($node) { $nodeKoino = $true }
   }
   if (-not $node) {
     Write-Host '⚠ A Node.js nincs a gépen, és most nem sikerült telepíteni. Telepítsd a https://nodejs.org oldalról (az LTS-t),'
@@ -150,6 +152,13 @@ if (-not $node) {
   }
 }
 $NODE = $node.Source
+
+# ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE (`koino-adat\telepites.json`) — a Node.js-t a koino tette-e fel: a törlés ebből mondja meg a
+# kérdésében (a Node.js-t sosem törli magától — más program is használhatja). Az adat-mappa ugyanaz, mint az indítóé. Még az
+# Ed25519-próba előtt: ha az elbukik, a winget-telepítés akkor is feljegyezve marad. A hibája a telepítést nem állítja meg.
+if (-not $env:KOINO_ADAT) { $env:KOINO_ADAT = Join-Path $HOME 'koino-adat' }
+$KOINO_JS = Join-Path $GYOKER 'koino.js'
+& $NODE $KOINO_JS telepites feljegyez rendszer=windows ('node=' + $(if ($nodeKoino) { 'koino' } else { 'elotte' }))
 
 # ===== A VIZSGA: tud-e a Node Ed25519-et? =====
 & $NODE -e 'crypto.subtle.generateKey({name:''Ed25519''},true,[''sign'',''verify'']).then(()=>process.exit(0),()=>process.exit(1))'
@@ -179,6 +188,7 @@ try {
   $ikonFajl = Join-Path $PSScriptRoot 'koino.ico'
   if (Test-Path -LiteralPath $ikonFajl) { $ikon.IconLocation = $ikonFajl + ',0' }
   $ikon.Save()
+  & $NODE $KOINO_JS telepites feljegyez rendszer=windows ('ikon=' + $ikon.FullName) | Out-Null   # ⭐ D136 (①): az ikon helye
   Write-Host '✓ Telepítve. A következő indításhoz elég az asztalon a „koino” ikon.'
 } catch {
   Write-Host ('✓ Telepítve. (Az asztali ikon nem készült el: ' + $_.Exception.Message + ')')

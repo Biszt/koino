@@ -183,6 +183,8 @@ import { kizarasMostaniE, tarKizarasai, tanusitvanyKorszaka } from './js/allapot
 // ⭐⭐ D128 (②f): a helyreállítás kérelme (az új készüléken) és a segítő oldala
 import { ujKerelem, kerelemSzovege, kerelemSzovegbol, kerelemEllenorzoKodja, ellenorzoKodTisztitasa } from './js/kulcs/helyreallitasKerelem.js';
 import { csereKodja, csereKodbol, csereKodQrja, kodTisztitasa, KOD_HOSSZ } from './js/kulcs/papir.js';   // ⭐⭐ D128 (②c)
+// ⭐⭐ D136 (①): a telepítés feljegyzése (mit tett fel a koino a készülékre — a törlés ebből tudja)
+import { telepitesFeljegyzese, telepitesFeljegyzesOlvasasa, csomagEredete, FELJEGYZES_FAJL } from './js/telepites/telepitesFeljegyzes.js';
 import { qrTerminalra, qrKeszitese } from './js/kulcs/qr.js';   // ⭐⭐ D128 (②c): a csere-kód QR-je a terminálba
 import { existsSync } from 'node:fs';
 import { kiseroAdo, osszesHelyreallitasFelvetele } from './js/tar/esemenyTar.js';
@@ -540,6 +542,52 @@ if (parancs === 'visszatolt') {
     }
     kiir(SZIN.halvany + 'Az események a te lépéseiddel folytatódnak; amit ezzel a kulccsal'
       + ' írtál alá, az újra a tiéd.' + SZIN.vege);
+    process.exit(0);
+  } catch (hiba) {
+    kiir(SZIN.nem + 'Nem sikerült: ' + hiba.message + SZIN.vege);
+    if (process.env.KOINO_NAPLO) naplo(hiba);
+    process.exit(1);
+  }
+}
+
+// ===================================
+// ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE — a kulcs-biztosítás ELŐTT (mint a visszatöltés)
+// ===================================
+//
+// A telepítők hívják (`telepites feljegyez rendszer=windows|termux [node=koino|elotte] [ikon=<út>]`), még az indítás előtt: egy friss
+// gépen itt még nincs azonosság, és nem is születhet — különben a párosítás (`keszulek csatlakoz`) egy meglévő azonosságot találna.
+// Argumentum nélkül kiírja a feljegyzést. A feljegyzés hibája a telepítést nem állítja meg (a telepítő nem várja a sikerét).
+if (parancs === 'telepites') {
+  try {
+    const adatHely = alapHely();
+    if (ervek[0] === 'feljegyez') {
+      const kv = {};
+      for (const x of ervek.slice(1)) {
+        const i = x.indexOf('=');
+        if (i > 0) kv[x.slice(0, i)] = x.slice(i + 1);
+      }
+      if (!['windows', 'termux'].includes(kv.rendszer)) throw new Error('A rendszer: rendszer=windows vagy rendszer=termux');
+      const f = await telepitesFeljegyzese(adatHely, {
+        rendszer: kv.rendszer,
+        ...(kv.node === 'koino' || kv.node === 'elotte' ? { node: kv.node } : {}),
+        ...(kv.ikon ? { ikon: kv.ikon } : {}),
+        program: dirname(fileURLToPath(import.meta.url)),
+        adat: adatHely
+      }, { aptNaplo: kv.rendszer === 'termux' && process.env.PREFIX ? join(process.env.PREFIX, 'var', 'log', 'apt', 'history.log') : null });
+      kiir(SZIN.halvany + '· Feljegyezve (' + join(adatHely, FELJEGYZES_FAJL) + '): a Node.js — ' + csomagEredete(f.csomagok.nodejs)
+        + '.' + SZIN.vege);
+    } else {
+      const f = await telepitesFeljegyzesOlvasasa(adatHely);
+      if (!f) {
+        kiir('Ezen a készüléken nincs telepítési feljegyzés (' + join(adatHely, FELJEGYZES_FAJL) + ') — a telepítő sor következő futása '
+          + 'megírja.');
+      } else {
+        kiir(SZIN.vastag + 'A TELEPÍTÉS ezen a készüléken' + SZIN.vege + ' (' + f.rendszer + ')');
+        kiir('  először: ' + new Date(f.elso).toLocaleString('hu-HU') + ' · utoljára: ' + new Date(f.utolso).toLocaleString('hu-HU'));
+        kiir('  a program: ' + (f.program ?? '?') + ' · az adat: ' + (f.adat ?? '?') + (f.ikon ? ' · az ikon: ' + f.ikon : ''));
+        for (const [c, v] of Object.entries(f.csomagok ?? {})) kiir('  ' + (c === 'nodejs' ? 'a Node.js' : c) + ': ' + csomagEredete(v));
+      }
+    }
     process.exit(0);
   } catch (hiba) {
     kiir(SZIN.nem + 'Nem sikerült: ' + hiba.message + SZIN.vege);
