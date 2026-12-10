@@ -610,14 +610,23 @@ function eltavolitasRendszere() {
   return /com\.termux/.test(process.env.PREFIX ?? '') ? 'termux' : process.platform === 'win32' ? 'windows' : process.platform;
 }
 
-/** Windows: az asztal mappája (az ikon helye, ha a telepítés feljegyzése nem mondja — a feljegyzés előtti telepítéseken). */
-async function windowsAsztala() {
-  if (process.platform !== 'win32') return null;
+/**
+ * Windows: az asztal mappája (az ikon helye, ha a telepítés feljegyzése nem mondja — a feljegyzés előtti telepítéseken), és ⭐ D136
+ * (③) az „Alkalmazások” bejegyzés: a kulcsa és a program helye, amit mond (egy PowerShell-hívással). A kulcs a próbáknak
+ * `KOINO_ALKALMAZAS_KULCS`-csal más.
+ * @returns {Promise<{asztal: string|null, alkalmazas: {kulcs: string, helye: string|null}|null}>}
+ */
+async function windowsKornyezete() {
+  if (process.platform !== 'win32') return { asztal: null, alkalmazas: null };
+  const kulcs = process.env.KOINO_ALKALMAZAS_KULCS || 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\koino';
   const { execFileSync } = await import('node:child_process');
   try {
-    return execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Environment]::GetFolderPath('Desktop')"],
-      { encoding: 'utf8', windowsHide: true, timeout: 15000 }).trim() || null;
-  } catch { return null; }
+    const ki = JSON.parse(execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', "[Console]::OutputEncoding = "
+      + "[Text.Encoding]::UTF8; @{ asztal = [Environment]::GetFolderPath('Desktop'); helye = (Get-ItemProperty -LiteralPath '"
+      + kulcs.replace(/'/g, "''") + "' -ErrorAction SilentlyContinue).InstallLocation } | ConvertTo-Json -Compress"],
+    { encoding: 'utf8', windowsHide: true, timeout: 20000 }));
+    return { asztal: ki.asztal || null, alkalmazas: { kulcs, helye: ki.helye || null } };
+  } catch { return { asztal: null, alkalmazas: null }; }
 }
 
 /** ⭐ D136 (②): a törlés terve — az egész programé, vagy egy koinoé (a parancs és a lap ugyanígy kéri). */
@@ -625,7 +634,8 @@ async function eltavolitasTerve(koino = null) {
   const m = await import('./js/telepites/eltavolitas.js');
   const b = { program: dirname(fileURLToPath(import.meta.url)), adat: alapHely(), rendszer: eltavolitasRendszere(), otthon: homedir() };
   if (koino) return m.koinoTerve({ ...b, koino });
-  return m.egeszTerve({ ...b, prefix: process.env.PREFIX ?? null, asztal: await windowsAsztala(), nodeUt: process.execPath });
+  const w = await windowsKornyezete();
+  return m.egeszTerve({ ...b, prefix: process.env.PREFIX ?? null, asztal: w.asztal, alkalmazas: w.alkalmazas, nodeUt: process.execPath });
 }
 
 if (parancs === 'eltavolitas') {
@@ -675,8 +685,10 @@ if (parancs === 'eltavolitas') {
         + (terv.csomagok.length ? '   (ha a csomag is: ' + terv.csomagok.map((c) => 'csomag=' + c.nev).join(' ') + ')' : ''));
       process.exit(0);
     }
+    // ⭐ D136 (③): az „Alkalmazások” Eltávolítás gombjának indítója (`windows/eltavolito.ps1`) maga futtatja a szkriptet — átadjuk
     const r = await m.eltavolitasInditasa(terv, { nyugta, csomagok }, { tmp: tmpdir(), eloter: terv.rendszer === 'termux',
-      kivetel: process.pid, rejtett: process.env.KOINO_ELTAVOLITAS_REJTETT === 'igen' });
+      kivetel: process.pid, rejtett: process.env.KOINO_ELTAVOLITAS_REJTETT === 'igen',
+      atadas: process.env.KOINO_ELTAVOLITAS_ATADAS || null });
     if (r.mondat) kiir(r.mondat);
     process.exit(r.kilepes ?? 0);
   } catch (hiba) {

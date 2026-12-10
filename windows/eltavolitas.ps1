@@ -8,6 +8,7 @@
 #   1. vár egy kicsit (a hívó felület még válaszol a lapnak), és leállítja a program mappájából futó koinot (a node és az indító —
 #      mint a `telepit.ps1` és a `csere.ps1`);
 #   2. TÖRÖL: a terv mappáit és fájljait (ha egy még foglalt, néhányszor újrapróbálja; ami így sem megy, azt kimondja);
+#   2b. ⭐ D136 (③): a Windows „Alkalmazások” bejegyzését — csak ha minden törlődött (különben onnan újra próbálhatod);
 #   3. ⭐ a Node.js-t CSAK ha a tervben van (TE3 — a kérdésre igent mondtál): a `winget`-tel, egy rendszergazdai PowerShellben (a
 #      Windows engedélyt kér), és vele a tűzfal Node.js-engedélyeit (a Windows az első figyelő indításkor kérdezte meg — a node.exe-é);
 #   4. egy koino törlése után ÚJRAINDÍTJA a programot (az indítójával, egy új ablakban — mint az asztali ikon);
@@ -72,6 +73,15 @@ foreach ($s in $sorok) {
   } else {
     Write-Host ('✓ Törölve: ' + $ut)
   }
+}
+
+# ===== ⭐ D136 (③): az „Alkalmazások” bejegyzés — csak ha minden törlődött (különben onnan újra próbálhatod) =====
+foreach ($s in $sorok) {
+  if ($s[0] -ne 'bejegyzes') { continue }
+  if ($hibak) { Write-Host '· A bejegyzés a Windows „Alkalmazások” listájában marad — onnan újra próbálhatod a törlést.'; continue }
+  Remove-Item -LiteralPath $s[1] -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $s[1]) { $hibak++; Write-Host ('⚠ Az „Alkalmazások” bejegyzés megmaradt: ' + $s[1]) }
+  else { Write-Host '✓ Kivéve a Windows „Alkalmazások” listájából.' }
 }
 
 # ===== 3. a Node.js — csak ha kérted (TE3) =====

@@ -36,6 +36,7 @@ function tervHtml(t, valasz) {
       + (x.mi === 'mappa' ? ' <span class="koino-eltavolitas__meret">(' + x.fajl + ' fájl, ' + meretSzovege(x.bajt) + ')</span>' : '')
       + '</li>').join('');
   if (t.termuxSor) h += '<li>' + html(t.termuxSor.leiras) + ': <code>' + html(t.termuxSor.ut) + '</code></li>';
+  if (t.bejegyzes) h += '<li>' + html(t.bejegyzes.leiras) + '</li>';   // ⭐ D136 (③)
   if (t.kor === 'koino' && t.becenevek?.length) h += '<li>a becenevei ezen a készüléken: ' + html(t.becenevek.join(', ')) + '</li>';
   h += '</ul>';
   if (t.csomagok.length) {

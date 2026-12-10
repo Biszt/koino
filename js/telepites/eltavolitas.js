@@ -132,12 +132,15 @@ export function biztonsagosUt(ut, otthon) {
  * @param {string} [b.prefix] - Termux: a `$PREFIX`
  * @param {string} [b.asztal] - Windows: az asztal mappája (az ikon, ha a feljegyzés nem mondja)
  * @param {string} [b.nodeUt] - Windows: a Node.js futtatható fájlja (a tűzfal engedélyeihez)
- * @returns {Promise<Object>} { kor, lehet, ok, torlendo, termuxSor, csomagok, megmarad, azonossag, nyugtaKell, osszes }
+ * @param {{kulcs: string, helye: string|null}} [b.alkalmazas] - Windows: az „Alkalmazások” bejegyzés (D136 ③) — a kulcsa és a
+ *   program helye, amit mond (`InstallLocation`); csak ha EZT a programot mondja, kerül a tervbe
+ * @returns {Promise<Object>} { kor, lehet, ok, torlendo, termuxSor, bejegyzes, csomagok, megmarad, azonossag, nyugtaKell, osszes }
  */
-export async function egeszTerve({ program, adat, rendszer, otthon, prefix = null, asztal = null, nodeUt = null }) {
+export async function egeszTerve({ program, adat, rendszer, otthon, prefix = null, asztal = null, nodeUt = null, alkalmazas = null }) {
   const p = resolve(program);
   const a = resolve(adat);
-  const ki = { kor: 'egesz', rendszer, program: p, adat: a, lehet: true, ok: null, torlendo: [], termuxSor: null, csomagok: [], megmarad: [] };
+  const ki = { kor: 'egesz', rendszer, program: p, adat: a, lehet: true, ok: null, torlendo: [], termuxSor: null, bejegyzes: null,
+    csomagok: [], megmarad: [] };
   if (rendszer !== 'windows' && rendszer !== 'termux') {
     return { ...ki, lehet: false, ok: 'ezen a rendszeren (' + rendszer + ') a törlés nincs megépítve — a program mappája: ' + p
       + ', az adat: ' + a + ' (kézzel törölhetők)' };
@@ -169,6 +172,10 @@ export async function egeszTerve({ program, adat, rendszer, otthon, prefix = nul
   if (rendszer === 'windows') {
     const ikon = feljegyzes?.ikon ?? (asztal ? join(asztal, 'koino.lnk') : null);
     if (ikon && (await ikonAKoinoE(ikon, p))) await fajl(ikon, 'az asztali „koino” ikon');
+    // ⭐ D136 (③): az „Alkalmazások” bejegyzés — csak ha EZT a programot mondja (egy másik telepítését nem vesszük ki)
+    if (alkalmazas?.kulcs && alkalmazas.helye && resolve(alkalmazas.helye).toLowerCase() === p.toLowerCase()) {
+      ki.bejegyzes = { ut: alkalmazas.kulcs, leiras: 'a koino a Windows „Alkalmazások” listájában' };
+    }
     ki.csomagok.push({ nev: WINDOWS_NODE, felirat: 'Node.js', eredet: feljegyzes?.csomagok?.nodejs ?? null, ut: nodeUt });
   } else {
     const indito = join(prefix ?? '', 'bin', 'koino');
@@ -277,6 +284,7 @@ export function tervSzovege(terv, { csomagok = [], kivetel = null, inditas = ter
   if (kivetel) sorok.push(['kivetel', String(kivetel)]);
   for (const x of terv.torlendo) sorok.push([x.mi, x.ut]);
   if (terv.termuxSor) sorok.push(['termux-sor', terv.termuxSor.ut + '\t' + TERMUX_SOR_JEL]);   // a szkript a jelről ismeri fel
+  if (terv.bejegyzes) sorok.push(['bejegyzes', terv.bejegyzes.ut]);   // ⭐ D136 (③): a szkript csak hibátlan törlés után veszi ki
   for (const c of terv.csomagok.filter((x) => csomagok.includes(x.nev))) {
     sorok.push(['csomag', c.nev + (c.ut ? '\t' + c.ut : '')]);
   }
@@ -357,6 +365,7 @@ export function tervSorai(terv) {
     s.push('  · ' + x.leiras + ': ' + x.ut + (x.mi === 'mappa' ? ' (' + x.fajl + ' fájl, ' + meretSzovege(x.bajt) + ')' : ''));
   }
   if (terv.termuxSor) s.push('  · ' + terv.termuxSor.leiras + ': ' + terv.termuxSor.ut);
+  if (terv.bejegyzes) s.push('  · ' + terv.bejegyzes.leiras);
   if (terv.kor === 'koino' && terv.becenevek.length) s.push('  · a becenevei ezen a készüléken: ' + terv.becenevek.join(', '));
   if (terv.csomagok.length) {
     s.push('Csak ha kéred (alapból marad — más program is használhatja):');
@@ -394,16 +403,24 @@ export function csereKulcsSorai(az) {
  *     fájlba az átmeneti mappában.
  * @param {Object} terv - az `egeszTerve` / `koinoTerve` eredménye
  * @param {{nyugta?: boolean, csomagok?: Array<string>}} valasz
- * @param {{tmp: string, eloter?: boolean, kivetel?: number|null, kimenet?: string|null, rejtett?: boolean}} b
+ * ⭐ D136 (③): Windowson az `atadas` (egy fájl útja — az „Alkalmazások” Eltávolítás gombjának indítója, `windows/eltavolito.ps1`
+ * adja): a szkriptet NEM indítja, csak a helyét és a tervét írja oda (`<szkript>`TAB`<terv>`) — az indító a program kilépése után
+ * UGYANABBAN az ablakban futtatja (egy ablak, és a program nem fogja a mappáját).
+ * @param {{tmp: string, eloter?: boolean, kivetel?: number|null, kimenet?: string|null, rejtett?: boolean, atadas?: string|null}} b
  * @returns {Promise<{mondat: string, kilepes?: number}>}
  */
-export async function eltavolitasInditasa(terv, valasz, { tmp, eloter = false, kivetel = null, kimenet = null, rejtett = false }) {
+export async function eltavolitasInditasa(terv, valasz, { tmp, eloter = false, kivetel = null, kimenet = null, rejtett = false,
+  atadas = null }) {
   const { csomagok } = valaszEllenorzese(terv, valasz);
   if (terv.kor === 'koino') await koinoJegyzekeibolKi(terv.adat, terv.koino);
   const tervSzoveg = tervSzovege(terv, { csomagok, kivetel: eloter ? kivetel : null });
   const { szkript, terv: tervFajl } = await szkriptKiirasa({ tmp, program: terv.program, rendszer: terv.rendszer, tervSzoveg });
   const { spawn } = await import('node:child_process');
 
+  if (terv.rendszer === 'windows' && atadas) {
+    await writeFile(atadas, szkript + '\t' + tervFajl + '\n', 'utf8');
+    return { mondat: '' };
+  }
   if (terv.rendszer === 'windows') {
     // ⛔ (a D125 mérése): a leválasztott PowerShell konzol nélkül azonnal kilép — egy rövid PowerShell a `Start-Process`-szel indítja
     // a szkriptet a saját ablakában, a hívótól függetlenül (túléli, hogy a szkript a hívót leállítja).

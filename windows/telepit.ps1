@@ -4,7 +4,8 @@
 # parancssorában az első szónál megállt; elágazás 232). A meghívó windowsos sora (`js/csere/meghivo.js` `WINDOWS_TELEPITO_SOR`) a
 # letöltés után ezt hívja: ha nincs Node, a `winget`-tel telepíti (a Windows engedélyt kér rá), ellenőrzi, hogy a Node tud-e
 # Ed25519-et (a koino minden műveletet aláír — ha ez nincs meg, semmi más nem számít), az asztalra tesz egy „koino” ikont (a további
-# indításhoz), és elindítja (`indit.ps1`, a meghívóval).
+# indításhoz), beírja a koinot a Windows „Alkalmazások” listájába (⭐ D136 ③ — onnan is törölhető), és elindítja (`indit.ps1`, a
+# meghívóval).
 #
 # A windowsos sor (a „Meghívóim” ablak 💻 gombja és a `meghivo` parancs adja — a végén a meghívó):
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "cd ~; Remove-Item … koino-uj, koino.zip …; curl.exe … main.zip;
@@ -194,6 +195,12 @@ try {
   Write-Host ('✓ Telepítve. (Az asztali ikon nem készült el: ' + $_.Exception.Message + ')')
   Write-Host ('  A következő indítás: ' + (Join-Path $PSScriptRoot 'koino.cmd'))
 }
+
+# ===== ⭐⭐ D136 (③ — TE6 (A)): A WINDOWS „ALKALMAZÁSOK” LISTÁJA — onnan is törölhető, mint bármely program =====
+# (`alkalmazas.ps1` — a felhasználó bejegyzése, rendszergazda nélkül; az „Eltávolítás” gombja a `windows/eltavolito.ps1`). A hibája a
+# telepítést nem állítja meg.
+$alkalmazas = Join-Path $PSScriptRoot 'alkalmazas.ps1'
+if (Test-Path -LiteralPath $alkalmazas) { & $alkalmazas -Program $GYOKER }
 Write-Host ''
 
 # ⭐ Csaba (2026-12-06): „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha rákattintanak a linkre” —

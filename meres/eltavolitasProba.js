@@ -11,6 +11,9 @@
 //   · ⛔ a csere-kulcs (TE2 (A)): ha ezen a készüléken van az azonosság kulcsa, nyugtázás nélkül nem indul (a parancs és a lap sem);
 //   · ⛔ amit soha: egy git-tár (Windowson — egy fejlesztő munkakönyvtára), az otthon mappa, egy meghajtó gyökere;
 //   · a parancs a kulcs születése ELŐTT fut: egy friss adat-mappában nem születik azonosság;
+//   · ⭐ D136 (③): a Windows „Alkalmazások” bejegyzése — a telepítő írja (a név, a hely, az Eltávolítás parancsa), a törlés csak
+//     akkor veszi ki, ha EZT a programot mondja, és csak hibátlan törlés után (különben onnan újra próbálható); az Eltávolítás gombja
+//     ugyanazt a törlést futtatja, ugyanabban az ablakban;
 //   · ÉLESBEN (Windowson): a lapról indított törlés leállítja a futó felületet, mindent töröl, és a szkript magát is; egy koino törlése
 //     után a program újraindul, a koino nélkül; a Termux szkriptje (ahol van `sh`) töröl, és a beállítás-fájlból csak a koino sorát
 //     veszi ki.
@@ -423,6 +426,153 @@ proba('⭐⭐ a telefon szkriptje (`termux/eltavolitas.sh`): töröl, a `termux.
     return ok;
   } finally {
     await rm(otthon, { recursive: true, force: true });
+  }
+});
+
+// ===== ⭐⭐ D136 (③): A WINDOWS „ALKALMAZÁSOK” BEJEGYZÉSE =====
+
+/** Egy próba-kulcs a felhasználó ágán (a valódi `Uninstall\koino`-hoz nem nyúlunk). */
+const probaKulcs = () => 'HKCU:\\Software\\koino-proba\\eltavolitas-' + process.pid + '-' + Math.random().toString(36).slice(2, 8);
+
+/** PowerShell-parancs — a kimenete (UTF-8). */
+function ps(parancs, env = {}) {
+  return execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; '
+    + parancs], { encoding: 'utf8', windowsHide: true, timeout: 120000, env: { ...process.env, ...env } }).trim();
+}
+
+/** A próba-kulcs törlése — és a szülője, ha már üres (a próbák után ne maradjon `koino-proba` ág). */
+const kulcsTorlese = (k) => {
+  try {
+    ps("Remove-Item -LiteralPath '" + k + "' -Recurse -Force -ErrorAction SilentlyContinue; $sz = 'HKCU:\\Software\\koino-proba'; "
+      + 'if ((Test-Path $sz) -and -not (Get-ChildItem $sz)) { Remove-Item $sz }');
+  } catch { /* — */ }
+};
+
+// Rontás: a bejegyzés helyét nem nézi → egy MÁSIK telepítés bejegyzése is kikerülne → bukik; a tervbe nem kerül → marad → bukik.
+proba('⭐ D136 (③): az „Alkalmazások” bejegyzés a tervben — csak ha EZT a programot mondja; a szkript tervében is', async () => {
+  const otthon = await ujMappa('koino-elt-a-');
+  try {
+    const program = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    await fajl(join(program, 'koino.js'));
+    const kulcs = 'HKCU:\\Software\\x\\koino';
+    const ez = await egeszTerve({ program, adat, rendszer: 'windows', otthon, alkalmazas: { kulcs, helye: program.toUpperCase() } });
+    const mas = await egeszTerve({ program, adat, rendszer: 'windows', otthon, alkalmazas: { kulcs, helye: join(otthon, 'masik') } });
+    const nincs = await egeszTerve({ program, adat, rendszer: 'windows', otthon, alkalmazas: { kulcs, helye: null } });
+    const jo = {
+      ez: ez.bejegyzes?.ut === kulcs && tervSzovege(ez).includes('bejegyzes\t' + kulcs),
+      masNem: mas.bejegyzes === null && !tervSzovege(mas).includes('bejegyzes'),
+      nincsNem: nincs.bejegyzes === null
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify(jo) + ')\n');
+    return ok;
+  } finally {
+    await rm(otthon, { recursive: true, force: true });
+  }
+});
+
+// Rontás: a BOM kimarad (a PowerShell 5.1 ANSI-ként olvasná a magyar betűket) → bukik; egy szintaktikai hiba → bukik.
+proba('⭐ D136 (②–③): a három új PowerShell-szkript (a törlő, a bejegyzés írója, az Eltávolítás indítója) UTF-8 BOM-mal, és a PowerShell hibátlanul értelmezi őket', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const fajlok = ['eltavolitas.ps1', 'alkalmazas.ps1', 'eltavolito.ps1'].map((f) => join(GYOKER, 'windows', f));
+  const bom = await Promise.all(fajlok.map(async (f) => (await readFile(f)).subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf]))));
+  const hibak = fajlok.map((f) => Number(ps("$h = $null; [void][System.Management.Automation.Language.Parser]::ParseFile('" + f + "', [ref]$null, [ref]$h); $h.Count")));
+  const ok = bom.every(Boolean) && hibak.every((h) => h === 0);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ bom, hibak }) + ')\n');
+  return ok;
+});
+
+// Rontás: a bejegyzés írója rossz helyet ír → a törlés nem ismeri fel → bukik; az indító nem adja át a szkriptet (vagy a paramétereket)
+// → semmi nem törlődik → bukik; a szkript a bejegyzést nem veszi ki → bukik.
+proba('⭐⭐ D136 (③) ÉLESBEN (Windows): a telepítő bejegyzése (a név, a hely, az Eltávolítás parancsa, a méret), és az Eltávolítás gombjának útja — ugyanabban az ablakban töröl, a bejegyzéssel együtt', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-elt-al-');
+  const program = join(otthon, 'koino');
+  const adat = join(otthon, 'koino-adat');
+  const tmp = join(otthon, 'tmp');
+  const kulcs = probaKulcs();
+  try {
+    await programMasolata(program);
+    await mkdir(tmp, { recursive: true });
+    await kezeloAzonossag(adat);
+    ps("& '" + join(program, 'windows', 'alkalmazas.ps1') + "' -Program '" + program + "' -Kulcs '" + kulcs + "' | Out-Null");
+    const b = JSON.parse(ps("Get-ItemProperty -LiteralPath '" + kulcs + "' | Select-Object DisplayName, InstallLocation, UninstallString,"
+      + ' EstimatedSize, NoModify, DisplayIcon | ConvertTo-Json -Compress'));
+    const env = { KOINO_ADAT: adat, TEMP: tmp, TMP: tmp, KOINO_ALKALMAZAS_KULCS: kulcs, KOINO_ELTAVOLITAS_VARAKOZAS: '1', KOINO_NAPLO: '',
+      KOINO_ELTAVOLITAS_REJTETT: 'igen',   // ha egy hiba miatt mégis külön ablakba menne, az se ugorjon fel
+      KOINO_DHT_BELEPOK: 'nincs' };
+    // a gomb: paraméter nélkül (a terminál nélkül csak a terv) — majd a válaszokkal
+    const csakTerv = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(program, 'windows', 'eltavolito.ps1')],
+      { encoding: 'utf8', windowsHide: true, timeout: 120000, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const megvan = existsSync(join(program, 'koino.js'));
+    let ki = '';
+    try {
+      ki = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(program, 'windows', 'eltavolito.ps1'), 'igen',
+        'nyugtazom'], { encoding: 'utf8', windowsHide: true, timeout: 180000, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (h) { ki = String(h.stdout ?? '') + String(h.stderr ?? ''); }
+    const kulcsMaradt = ps("Test-Path -LiteralPath '" + kulcs + "'") === 'True';
+    const jo = {
+      nev: b.DisplayName === 'koino',
+      hely: b.InstallLocation === program,
+      parancs: String(b.UninstallString).includes(join(program, 'windows', 'eltavolito.ps1')),
+      meret: b.EstimatedSize > 1000 && b.NoModify === 1,
+      ikon: String(b.DisplayIcon).endsWith('koino.ico'),
+      tervben: csakTerv.includes('Alkalmazások') && csakTerv.includes('eltavolitas igen nyugtazom'),
+      megvan,
+      egyAblakban: ki.includes('A KOINO TÖRLÉSE ERRŐL A KÉSZÜLÉKRŐL') && ki.includes('✓ Kivéve a Windows'),
+      eltunt: !existsSync(program) && !existsSync(adat),
+      kulcsEltunt: !kulcsMaradt,
+      tiszta: !(await readdir(tmp)).some((f) => f.startsWith('koino-'))
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ ...jo, b, ki: ki.slice(-500) }) + ')\n');
+    return ok;
+  } finally {
+    kulcsTorlese(kulcs);
+    programFolyamataiLe(program);
+    await rm(otthon, { recursive: true, force: true }).catch(() => {});
+  }
+});
+
+// Rontás: a bejegyzést a hiba mellett is kiveszi → a félig törölt program eltűnik a listából (onnan nem próbálható újra) → bukik.
+proba('⛔ D136 (③): ha valami nem törlődött (egy foglalt fájl), az „Alkalmazások” bejegyzés MARAD — onnan újra próbálható', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-elt-f-');
+  const kulcs = probaKulcs();
+  let fogo = null;
+  try {
+    const mappa = join(otthon, 'koino');
+    const foglalt = join(mappa, 'foglalt.txt');
+    await fajl(foglalt, 'x');
+    ps("New-Item -Path '" + kulcs + "' -Force | Out-Null");
+    // egy másik folyamat kizárólagosan fogja a fájlt (a törlés 5 mp-ig próbálkozik)
+    fogo = spawn('powershell', ['-NoProfile', '-Command', "$f = [IO.File]::Open('" + foglalt + "', 'Open', 'Read', 'None'); 'fogom'; Start-Sleep 60"],
+      { windowsHide: true });
+    await new Promise((kesz) => fogo.stdout.once('data', kesz));
+    const szkript = join(otthon, 'koino-eltavolitas-x.ps1');
+    const tervFajl = join(otthon, 'koino-eltavolitas-x.txt');
+    await fajl(szkript, await readFile(join(GYOKER, 'windows', 'eltavolitas.ps1')));
+    await fajl(tervFajl, ['kor\tegesz', 'mappa\t' + mappa, 'bejegyzes\t' + kulcs].join('\n') + '\n');
+    let ki = '';
+    let kod = 0;
+    try {
+      ki = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', szkript, '-Terv', tervFajl, '-Rejtett'],
+        { encoding: 'utf8', windowsHide: true, timeout: 120000, env: { ...process.env, KOINO_ELTAVOLITAS_VARAKOZAS: '0' } });
+    } catch (h) { ki = String(h.stdout ?? ''); kod = h.status ?? 1; }
+    const jo = {
+      kod: kod === 1,
+      kimondja: ki.includes('Nem sikerült törölni') && ki.includes('marad'),
+      kulcsMarad: ps("Test-Path -LiteralPath '" + kulcs + "'") === 'True'
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ ...jo, ki: ki.slice(-400) }) + ')\n');
+    return ok;
+  } finally {
+    try { fogo?.kill(); } catch { /* — */ }
+    kulcsTorlese(kulcs);
+    await varj(500);
+    await rm(otthon, { recursive: true, force: true }).catch(() => {});
   }
 });
 

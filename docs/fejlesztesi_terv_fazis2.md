@@ -7398,6 +7398,21 @@ Próba: `meres/eltavolitasProba.js` (7 — köztük élesben, Windowson: a lapr�
 újraindulással; a Termux szkriptje Git Bash-sel) + 13 rontás. ⚠️ Termuxon élőben és a lap ablaka böngészőben még nem próbálva; a
 Node.js törlését (a `winget` és a tűzfal) a próba nem futtatja (a gép Node.js-ét törölné).
 
+✅ **③ KÉSZ (2026-12-10): a Windows „Alkalmazások” bejegyzése (TE6 (A))** — a telepítő (`telepit.ps1`, az ikon után) minden futáskor
+a `windows/alkalmazas.ps1`-et hívja: a FELHASZNÁLÓ bejegyzése (`HKCU\…\Uninstall\koino` — rendszergazda nélkül, csak neki látszik): a
+név („koino”), a kiadó („a koino közössége”), a program helye (`InstallLocation`), az ikon, a telepítés napja, a program mérete (az
+adat nélkül — az a koinokkal nő), és az eltávolítás parancsa; módosítás és javítás gomb nincs.
+- **Az „Eltávolítás” gombja** a `windows/eltavolito.ps1`-et indítja: ugyanaz a törlés, mint a lapé és a parancsé (a terv, a kérdések —
+  a Node.js, a csere-kulcs, a törlés —, a terminálban). ⭐ Egy ablakban marad: a program a szkriptet nem indítja külön ablakban, csak
+  átadja (`KOINO_ELTAVOLITAS_ATADAS` — a helye és a terve), és az indító a program kilépése után ugyanott futtatja (a program így nem
+  fogja a mappáját). Az adat-mappa ugyanaz, mint az indítóé (a Windows nem a koino mappájából indít — a munkakönyvtár `koino-adat`-ja
+  rossz hely volna). Ha a Node.js már nincs a gépen, a törlő nem fut — az ablak megmondja, mit törölj kézzel.
+- **A törlés a bejegyzést** csak akkor veszi ki, ha EZT a programot mondja (a hely egyezik — egy másik telepítését nem), és csak
+  hibátlan törlés után: ha valami foglalt maradt, a bejegyzés marad, onnan újra próbálható.
+Próba: +4 az `eltavolitasProba.js`-ben (a terv; a három új PowerShell-szkript BOM-ja és értelmezése; élesben a bejegyzés írása és az
+Eltávolítás útja egy próba-kulccsal — a valódi `Uninstall\koino`-hoz a próba nem nyúl; a foglalt fájl mellett a bejegyzés marad) + 7
+rontás. ⚠️ A valódi Gépház „Alkalmazások” listájában még nem néztük meg (a telepítő sor következő futása írja be).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
