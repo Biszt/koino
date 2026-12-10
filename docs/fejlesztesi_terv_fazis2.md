@@ -6244,6 +6244,18 @@ belépő sávja és a `tagsag` kimondja: „Ezt a meghívót már más felhaszn�
 lecseréli a fájlt; az azonosság és a belépés marad (`belepesHaNincs`). A hamis bizonyíték semmit nem kap (a D122 kulcs-próbája
 méri: C, D, E).*
 
+*Második kiegészítés (2026-12-10 — Csaba: „nem szeretném, ha a háttérben dolgozzon feleslegessen egy koino, de azt sem
+szeretném, hogy ha ugyan azt az eszközt használná, több e-ember is, akkor azzok szabotálják egymást”). **A kopogtatás leáll:** ha
+a meghívó gépe azt mondja, hogy a meghívó elfogyott, a belépő jelentkezése lezárul (`kerelmek.json`: „a meghívó elfogyott”), és a
+meghívó rekeszébe sem ír többet. Egy új meghívó újra felveszi. **Egy készülék, egy e-ember egy koinoban:** egy adatmappa (Windowson
+felhasználói fiókonként egy) egy azonosság. Ha egy MÁSIK meghívót másolnak be, mint amivel a készülék e-embere ebben a koinoban
+jött (`keszulekEembere`): ha már tag, a program nem használja fel, és kimondja (a meghívó másnak szólhat — neki saját készülék vagy
+külön Windows-fiók kell; a kiállító visszavonhatja); ha még vár, előbb megkérdezi: „Te voltál?” (a parancs a terminálban
+`i/n`-nel, terminál nélkül `en-voltam`; a lap két gombbal). Amíg nincs igen, semmi nem íródik — különben egy másik ember
+meghívója az első e-embert léptetné be. Ugyanaz a meghívó újra (a telepítő sor ismét, a frissítés) a régi úton megy. A
+kérdés nem a névre kérdez rá (a profil-űrlap a meghívóból tölti elő, így egy rossz meghívóval belépett e-ember profiljában más
+neve állhat), hanem arra, hogy ki lépett be. ⏳ Több, váltható e-ember egy készüléken: külön döntés.*
+
 ### D123. A PROGRAM RÉTEGEI: „A SZÁMÍTÁS KÖT, A TÖBBI SZABAD” (2026-11-06)
 
 *Csaba (2026-11-05): „beszéljük át, hogy hogyan lehetne program rétegek szerint, program verziókat létrehozni. pl. a megjelenítési

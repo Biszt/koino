@@ -3606,6 +3606,7 @@ async function belepesJelentkezesFeljegyzese(bejelentesek, rekesz = null) {
 async function belepoRekeszKiirasa(kliens, { kulso = null, kapuPort = null } = {}) {
   const m = await meghivomOlvasasa();
   if (!m || typeof m.s !== 'string' || Date.now() > (m.lejar ?? 0)) return null;
+  if (m.elfogyott) return null;   // ⭐ (2026-12-10): a meghívó gépe szerint elfogyott — nincs kinek jelentkezni
   const b = (await csereAllapota().olvas()).belepes;
   if (b?.tag) return null;
   if (!b) {
@@ -3674,6 +3675,17 @@ async function meghivoElfogyottFeljegyzese() {
   await writeFile(meghivomFajl(), JSON.stringify({ ...m, elfogyott: most }), 'utf8');
   try { await csereAllapota().modosit((x) => (x.belepes ? { ...x, belepes: { ...x.belepes, elfogyott: most } } : x)); }
   catch (hiba) { console.warn('meghivoElfogyottFeljegyzese - a belépés útja nem frissült', { ok: hiba.message }); }
+  // ⭐ (Csaba, 2026-12-10: „nem szeretném, ha a háttérben dolgozzon feleslegessen egy koino”): a jelentkezés (a meghívó gépén
+  // kopogtat, a meghívó lejártáig élne) most lezárul — ahogy a tagsággal is (`belepesKovetese`); a meghívó rekeszébe sem írunk
+  // többet (`belepoRekeszKiirasa`). Egy új meghívó bemásolása újra felveszi.
+  try {
+    let ny = await kerelmekOlvasasa();
+    for (const x of ny.fuggo.filter((y) => y.fajta === 'szelet' && y.kulcs === KOINO
+      && (y.kopogtatok ?? []).some((k) => k.fajta === 'keszulek' && k.kulcs === m.alairo))) {
+      ny = kerelemLezarasa(ny, x.az, 'a meghívó elfogyott', most);
+    }
+    await kerelmekIrasa(ny);
+  } catch (hiba) { console.warn('meghivoElfogyottFeljegyzese - a jelentkezés lezárása nem ment', { ok: hiba.message }); }
   kiir(SZIN.nem + '  ⚠ ' + ora() + ' a meghívómat már más felhasználta (vagy visszavonták) — kérj SAJÁT meghívót attól, aki '
     + 'meghívott, és azt másold be (a belépésem és az azonosságom megmarad)' + SZIN.vege);
 }
@@ -9525,6 +9537,37 @@ async function tarsLevetele(hoszt, port) {
 }
 
 /**
+ * ⭐ (2026-12-10): VAN-E MÁR E-EMBER EZEN A KÉSZÜLÉKEN a meghívó koinojában (belépéssel) — és nem ugyanazzal a meghívóval jött-e.
+ * null, ha nincs (vagy ugyanaz a meghívó jött újra); különben { tag, nev (a profilja szerint), regiMeghivottNev (akinek a régi
+ * meghívója szólt) }. A koinot nem nyitja meg, ha a készülék nem ismeri (a mappája nincs meg).
+ * @param {{koino: string, azonosito: string}} m - az olvasott meghívó
+ */
+async function keszulekEembere(m) {
+  if (!azonositoAlaku(m?.koino) || !existsSync(join(alapHely(), m.koino))) return null;
+  const p = await koinoPeldanyEgyszer(m.koino);
+  const a = await p.profilomAllapota();
+  if (!a.belepve) return null;
+  const regi = await p.meghivomOlvasasa();
+  if (regi?.i === m.azonosito) return null;
+  return { tag: !!a.tag, nev: a.mezok?.nev ?? null, regiMeghivottNev: regi?.nev ?? null };
+}
+
+/** ⭐ (2026-12-10): a kimondás, ha a készülék e-embere már tag — a meghívót nem használtuk fel (a parancs és a lap is ezt mondja). */
+function marTagSzovege(e) {
+  return 'Ezen a készüléken ebben a koinoban már van egy tag e-ember' + (e.nev ? ' („' + e.nev + '”)' : '') + ' — ezt a meghívót („'
+    + (e.meghivottNev ?? '?') + '”) NEM használtam fel. Ha másnak szól, neki saját készülék (vagy külön Windows-fiók) kell — ott '
+    + 'futtassa a telepítő sort; ha nem kell, aki kiállította, visszavonhatja (✉️ Meghívóim).';
+}
+
+/** ⭐ (2026-12-10): a kérdés szövege, ha a készüléken ebben a koinoban már belépett valaki (még nem tag) — egy másik meghívóval. */
+function ugyanazKerdesSzovege(e) {
+  return 'Ezen a készüléken ebben a koinoban már belépett valaki' + (e.regiMeghivottNev ? ' — „' + e.regiMeghivottNev + '” meghívójával'
+    : '') + (e.nev && e.nev !== e.regiMeghivottNev ? ' (a profilja szerint: „' + e.nev + '”)' : '') + '. Te voltál? Ha igen, az új '
+    + 'meghívód ezt a belépést viszi tovább (a neved a profilodban javíthatod). Ha nem: egy másik e-emberhez saját készülék (vagy '
+    + 'külön Windows-fiók) kell — itt semmit nem írok felül.';
+}
+
+/**
  * ⭐⭐ D121 (②): A MEGHÍVÓ ELFOGADÁSA — a belépő oldala (MH4 (A): a beillesztés után minden magától): a csatlakozás (a megadott
  * becenévvel — a lapon a felületé, ha szabad), a meghívó készülékének címei társnak (a megnevezésével), és a belépés a koinoba.
  * A `csatlakoz <meghívó>` parancs és a lap („🔗 Csatlakozás”) ugyanezt hívja. Az ellenőrző kódot adja vissza (MH3): ezt mondja
@@ -9548,10 +9591,23 @@ async function meghivoBekapcsolodasa(m) {
   return { szulo: m.szulo, szuloNev: (await Pp.koinoSzuletese())?.adat?.nev ?? null };
 }
 
-async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peldany = foPeldany, bekapcsolodas = null } = {}) {
+async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peldany = foPeldany, bekapcsolodas = null,
+  ugyanaz = null } = {}) {
   const r = meghivoOlvasasa(szoveg);
   if (!r.meghivo) throw new Error('A meghívó nem olvasható: ' + r.hiba + '.');
   const m = r.meghivo;
+  // ⭐ (2026-12-10 — Csaba: „azt sem szeretném, hogy ha ugyan azt az eszközt használná, több e-ember is, akkor azzok szabotálják
+  // egymást”): EZEN A KÉSZÜLÉKEN EBBEN A KOINOBAN MÁR VAN E-EMBER — egy adatmappa egy azonosság, egy e-ember. Ha egy MÁSIK meghívót
+  // másolnak be, mint amivel ő jött: ha már tag, nem használjuk fel (kimondva — a meghívó másnak szólhat); ha még vár, előbb a
+  // kérdés: „te léptél be itt korábban?” (amíg nincs igen, semmi nem íródik — különben egy másik ember meghívója az első e-embert
+  // léptetné be). Ugyanaz a meghívó újra (a telepítő sor ismét — a frissítés) a régi úton megy.
+  const elozo = await keszulekEembere(m);
+  if (elozo?.tag) {
+    return { marTag: true, koino: m.koino, nev: elozo.nev, meghivottNev: m.meghivottNev };
+  }
+  if (elozo && ugyanaz !== true) {
+    return { kerdes: 'ugyanaz', koino: m.koino, nev: elozo.nev, regiMeghivottNev: elozo.regiMeghivottNev, meghivottNev: m.meghivottNev };
+  }
   // ⭐⭐ D132 (①c (A)): a szülő tagja — előbb a kérdés (a lap kimondja és megkérdezi; a parancs `bekapcsolodas: true`-val hív),
   // és amíg nincs igen, semmi nem íródik (a csatlakozás sem)
   const bk = await meghivoBekapcsolodasa(m);
@@ -11174,7 +11230,27 @@ try {
       if (meghivoE(cel)) {
         const becenevM = ervek.find((x) => typeof x === 'string' && x.startsWith('becenev='))?.slice(8) || KOINO_BECENEV;
         // ⭐⭐ D132 (①c (A)): ha a szülő tagja vagyok, a parancs a bekapcsolódást választja (kimondja; a lap előbb megkérdezi)
-        const e = await meghivoElfogadasa(cel, { becenev: becenevM, felulir: ervek.includes('felulir'), bekapcsolodas: true });
+        let e = await meghivoElfogadasa(cel, { becenev: becenevM, felulir: ervek.includes('felulir'), bekapcsolodas: true,
+          ugyanaz: ervek.includes('en-voltam') });
+        // ⭐ (2026-12-10): ezen a készüléken ebben a koinoban már van e-ember — tag: nem használtuk fel; még vár: a kérdés (a
+        // terminálban megkérdezzük — a telepítő sor ablaka ilyen —, különben kimondjuk, hogyan válaszolhat)
+        if (e.marTag) { kiir(SZIN.nem + '⚠ ' + marTagSzovege(e) + SZIN.vege); break; }
+        if (e.kerdes === 'ugyanaz') {
+          kiir(SZIN.vastag + '⚠ ' + ugyanazKerdesSzovege(e) + SZIN.vege);
+          let igen = false;
+          if (process.stdin.isTTY) {
+            const rl = (await import('node:readline/promises')).createInterface({ input: process.stdin, output: process.stdout });
+            try { igen = ['i', 'igen'].includes((await rl.question('  Te voltál? (i/n) ')).trim().toLowerCase()); }
+            finally { rl.close(); }
+          }
+          if (!igen) {
+            kiir(SZIN.halvany + (process.stdin.isTTY ? 'Rendben — semmit nem írtam felül.'
+              : 'Semmit nem írtam felül. Ha te voltál: csatlakoz <a meghívó> en-voltam — vagy a lapon („🔗 Csatlakozás egy koinohoz…”).')
+              + SZIN.vege);
+            break;
+          }
+          e = await meghivoElfogadasa(cel, { becenev: becenevM, felulir: ervek.includes('felulir'), bekapcsolodas: true, ugyanaz: true });
+        }
         kiir('Csatlakoztál — a meghívó neked szól: „' + e.meghivottNev + '” (a koino: ' + rovidAzonosito(e.koino)
           + ', a becenév: „' + becenevM + '”)');
         if (e.bekapcsolodas) {
@@ -14534,10 +14610,14 @@ try {
               try {
                 const regi = await koinoBecenevFeloldasa(KOINO_BECENEV);
                 const e = await meghivoElfogadasa(meghivoSz, { becenev: becenev ?? KOINO_BECENEV, peldany: foPeldany,
-                  bekapcsolodas: test?.bekapcsolodas === true });
-                // ⭐⭐ D132 (①c (A)): a szülő tagja — a lap előbb megkérdezi (semmi nem íródott); az igennel újra hívja
+                  bekapcsolodas: test?.bekapcsolodas === true, ugyanaz: test?.ugyanaz === true });
+                // ⭐ (2026-12-10): a készülék e-embere ebben a koinoban már tag — a meghívót nem használtuk fel (kimondva)
+                if (e.marTag) return { allapot: 400, adat: { hiba: marTagSzovege(e) } };
+                // ⭐⭐ D132 (①c (A)): a szülő tagja — a lap előbb megkérdezi (semmi nem íródott); az igennel újra hívja.
+                // ⭐ (2026-12-10): ugyanígy, ha a készüléken ebben a koinoban már belépett valaki („te voltál?” — `ugyanaz`)
                 if (e.kerdes) {
-                  return { adat: { kerdes: e.kerdes, koino: e.koino, szulo: e.szulo, szuloNev: e.szuloNev, meghivottNev: e.meghivottNev } };
+                  return { adat: { kerdes: e.kerdes, koino: e.koino, szulo: e.szulo, szuloNev: e.szuloNev, meghivottNev: e.meghivottNev,
+                    ...(e.kerdes === 'ugyanaz' ? { szoveg: ugyanazKerdesSzovege(e) } : {}) } };
                 }
                 // ⭐ MH4 (A): a lap magától az új koinoba lép (a belépő ott várja a meghívást — a kódjával).
                 aktivKoino = e.koino;

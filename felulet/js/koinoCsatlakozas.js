@@ -106,6 +106,22 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
   let kerdes = null;           // ⭐⭐ D132 (①c (A)): a szülő tagja — a bekapcsolódás kérdése (a meghívóval, a becenévvel)
 
   const rajzol = () => {
+    // ⭐ (2026-12-10 — Csaba: „azt sem szeretném, hogy ha ugyan azt az eszközt használná, több e-ember is, akkor azzok szabotálják
+    // egymást”): ezen a készüléken ebben a koinoban már belépett valaki egy MÁSIK meghívóval — „te voltál?” (a szöveget a program adja)
+    if (kerdes?.kerdes === 'ugyanaz') {
+      tartalom.innerHTML = kerdes.elutasitva
+        ? '<p class="koino-csatlakozas__leiras">Rendben — semmit nem írtam felül. Egy másik e-emberhez saját készülék (vagy külön '
+          + 'Windows-fiók) kell: ott futtasd a meghívód telepítő sorát.</p>'
+          + '<div class="koino-csatlakozas__gombok"><button type="button" class="koino-csatlakozas__gomb" data-muvelet="kerdes-vissza">'
+          + 'Vissza</button></div>'
+        : '<p class="koino-csatlakozas__leiras">⚠ ' + html(kerdes.szoveg ?? '') + '</p>'
+          + '<div class="koino-csatlakozas__gombok">'
+          + '<button type="button" class="koino-csatlakozas__gomb" data-muvelet="ugyanaz-nem"' + (folyamatban ? ' disabled' : '')
+          + '>Nem, nem én voltam</button>'
+          + '<button type="button" class="koino-csatlakozas__gomb koino-csatlakozas__gomb--fo" data-muvelet="ugyanaz-igen"'
+          + (folyamatban ? ' disabled' : '') + '>' + (folyamatban ? 'Csatlakozom…' : 'Igen, én voltam') + '</button></div>';
+      return;
+    }
     if (kerdes) {
       // ⭐⭐ D132 (①c (A) — Csaba: „bekapcsolódjon”): a meghívó egy olyan koino gyermekéé, aminek tagja vagyok — belépés helyett
       // bekapcsolódás; előbb kimondva és megkérdezve (aláírt esemény, nem vonható vissza)
@@ -189,13 +205,21 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
       await tarsakMegnyitasa({ utana });
       return;
     }
-    if (gomb.dataset.muvelet === 'bekapcsolodas-megse') {
+    if (gomb.dataset.muvelet === 'bekapcsolodas-megse' || gomb.dataset.muvelet === 'kerdes-vissza') {
       kerdes = null;
       rajzol();
       return;
     }
-    const igen = gomb.dataset.muvelet === 'bekapcsolodas-igen';
+    if (gomb.dataset.muvelet === 'ugyanaz-nem') {
+      kerdes = { ...kerdes, elutasitva: true };
+      rajzol();
+      return;
+    }
+    // ⭐ a válaszok gyűlnek (a „te voltál?” után jöhet a bekapcsolódás kérdése is — a második hívás mindkettőt viszi)
+    const valasz = gomb.dataset.muvelet === 'bekapcsolodas-igen' ? 'bekapcsolodas' : gomb.dataset.muvelet === 'ugyanaz-igen' ? 'ugyanaz' : null;
+    const igen = valasz !== null;
     if (gomb.dataset.muvelet !== 'csatlakozom' && !igen) return;
+    const valaszok = igen ? { ...(kerdes.valaszok ?? {}), [valasz]: true } : {};
     const k = igen ? kerdes.meghivo : (tartalom.querySelector('input[name="koino"]')?.value.trim() ?? '');
     const becenev = igen ? kerdes.becenev : (tartalom.querySelector('input[name="becenev"]')?.value.trim() || null);
     // ⭐⭐ D121 (MH4), D122: a meghívó — a program csatlakozik, társat vesz fel, belép; a lap utána vár (a meghívó gépe magától meghív)
@@ -203,7 +227,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
       folyamatban = true;
       rajzol();
       try {
-        siker = await apiPost('csatlakozas', { meghivo: k, becenev, ...(igen ? { bekapcsolodas: true } : {}) });
+        siker = await apiPost('csatlakozas', { meghivo: k, becenev, ...valaszok });
       } catch (hiba) {
         folyamatban = false;
         rajzol();
@@ -212,8 +236,8 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
       }
       folyamatban = false;
       // ⭐⭐ D132 (①c (A)): a szülő tagja — a kérdés (még semmi nem íródott); az igennel ugyanez a meghívó megy újra
-      if (siker?.kerdes === 'bekapcsolodas') {
-        kerdes = { ...siker, meghivo: k, becenev };
+      if (siker?.kerdes === 'bekapcsolodas' || siker?.kerdes === 'ugyanaz') {
+        kerdes = { ...siker, meghivo: k, becenev, valaszok };
         siker = null;
         rajzol();
         return;

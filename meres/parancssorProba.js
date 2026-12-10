@@ -1938,6 +1938,7 @@ proba('⭐⭐ D122: a meghívó kulcs — nyílt koinoban is, egyszer használha
     const tagE = async (hely) => /✔ tag/.test(await fut(hely, 'tagsag', helyben));
     try {
       await fut(a, 'koino', 'Zárt meghívó-próba', helyben);
+      const K = await koinoNeve(a);
       inditas(a, PA);
       await varj(3000);
       const m1 = ((await fut(a, 'meghivo', 'Béla', 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
@@ -1971,6 +1972,9 @@ proba('⭐⭐ D122: a meghívó kulcs — nyílt koinoban is, egyszer használha
       await varj(3000);
       const lista = await fut(a, 'meghivok', helyben);
       const eKi = await fut(tobbi.e, 'tagsag', helyben);
+      // ⭐ (Csaba, 2026-12-10: „nem szeretném, ha a háttérben dolgozzon feleslegessen egy koino”): C jelentkezése lezárult
+      let cKer = null;
+      try { cKer = JSON.parse(await readFile(join(tobbi.c, K ?? '', 'kerelmek.json'), 'utf8')); } catch { /* nincs */ }
       const jo = {
         b: bTag,
         visszavonva: /visszavontad/.test(visszavon),
@@ -1981,11 +1985,13 @@ proba('⭐⭐ D122: a meghívó kulcs — nyílt koinoban is, egyszer használha
         cElfogyott: ELFOGYOTT.test(cKi),
         dElfogyott: ELFOGYOTT.test(dKi),
         eNem: !ELFOGYOTT.test(eKi),
+        cLezarva: (cKer?.kesz ?? []).some((x) => x.eredmeny === 'a meghívó elfogyott')
+          && !(cKer?.fuggo ?? []).some((x) => x.fajta === 'szelet' && (x.kopogtatok ?? []).length > 0),
         masik: /Béla · felhasznált[^\n]* · ⚠ 1 másik belépő is ezzel próbálkozott/.test(lista)
           && !/(Dóra|Edit) ·[^\n]*másik belépő/.test(lista)
       };
       const ok = Object.values(jo).every(Boolean);
-      if (!ok) process.stderr.write('    (D122 kulcs: ' + JSON.stringify({ ...jo, lista: lista.slice(0, 300) }) + ')\n');
+      if (!ok) process.stderr.write('    (D122 kulcs: ' + JSON.stringify({ ...jo, lista: undefined, listaSzoveg: lista.slice(0, 300) }) + ')\n');
       return ok;
     } finally {
       for (const f of futok) f.kill();
@@ -2149,6 +2155,49 @@ proba('⭐⭐ D122: a meghívó bizonyítéka a kérelem útján is — egy kér
       for (const x of [a, f, g, h, jj]) await rm(x, { recursive: true, force: true });
     }
   });
+
+// ⭐ (2026-12-10 — Csaba: „azt sem szeretném, hogy ha ugyan azt az eszközt használná, több e-ember is, akkor azzok szabotálják
+// egymást”): EGY KÉSZÜLÉK, EGY E-EMBER EGY KOINOBAN. A alapít, két meghívót állít ki (Béla, Dóra). X Béla meghívójával csatlakozik
+// (belép, vár); utána Dóráéval: a program kérdez, és terminál nélkül nem ír felül (X meghívója Béláé marad); az `en-voltam`-mal
+// Dóráéra cserél. Ugyanaz a meghívó újra (a telepítő sor ismét): nincs kérdés. A (az alapító, tag) bemásolja Béla meghívóját: nem
+// használja fel (kimondva — A-nál nem íródik meghívó-fájl). Viselkedést mérünk (a kimenet és X meghívó-fájlja). Rontás: a kérdés
+// kimarad → X meghívója kérdés nélkül cserélődik; a tag-védelem kimarad → A-nál meghívó-fájl íródik; az „ugyanaz a meghívó” kivétel
+// kimarad → az újra bemásolt meghívó is kérdez.
+proba('⭐ Egy készülék, egy e-ember egy koinoban — más meghívó csak kérdés után, tagnál nem használódik fel', async () => {
+  const a = await ujKeszulek();
+  const x = await ujKeszulek();
+  const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' };
+  const meghivom = async (h, k) => { try { return JSON.parse(await readFile(join(h, k, 'meghivom.json'), 'utf8')); } catch { return null; } };
+  try {
+    await fut(a, 'koino', 'Egy készülék próba', helyben);
+    const K = await koinoNeve(a);
+    const kiad = async (nev) => ((await fut(a, 'meghivo', nev, 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
+    const mb = await kiad('Béla');
+    const md = await kiad('Dóra');
+    const elso = await fut(x, 'csatlakoz', mb, helyben);
+    const masodik = await fut(x, 'csatlakoz', md, helyben);
+    const masodikUtan = await meghivom(x, K);
+    const harmadik = await fut(x, 'csatlakoz', md, 'en-voltam', helyben);
+    const harmadikUtan = await meghivom(x, K);
+    const ujra = await fut(x, 'csatlakoz', md, helyben);
+    const aKi = await fut(a, 'csatlakoz', mb, helyben);
+    const jo = {
+      nev: !!K,
+      elso: /Csatlakoztál/.test(elso),
+      kerdez: /Te voltál\?/.test(masodik) && /Béla” meghívójával/.test(masodik) && !/Csatlakoztál/.test(masodik),
+      nemIrtFelul: masodikUtan?.nev === 'Béla',
+      enVoltam: harmadikUtan?.nev === 'Dóra' && /Csatlakoztál/.test(harmadik),
+      ujraNemKerdez: /Csatlakoztál/.test(ujra) && !/Te voltál/.test(ujra),
+      tagNem: /NEM használtam fel/.test(aKi) && (await meghivom(a, K)) === null
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (egy készülék: ' + JSON.stringify({ ...jo, masodik: masodik.slice(0, 300), harmadik: harmadik.slice(0, 200),
+      ujra: ujra.slice(0, 200), aKi: aKi.slice(0, 200) }) + ')\n');
+    return ok;
+  } finally {
+    for (const h of [a, x]) await rm(h, { recursive: true, force: true });
+  }
+});
 
 // ⭐⭐ M5 (a belépő megtalálása — a 2026-11-04-i terep lelete): AZ ÜTKÖZÉS ÚTJÁN JÖTT BIZONYÍTÉK. A terepen a meghívó és a belépő
 // egy munkában egymástól kért; a meghívó engedett és kiszolgált (`kerelemAtvetele` — a ⑦ ütközés-javítása), a belépő ezen az úton
@@ -2791,7 +2840,8 @@ proba('⭐⭐ D132 (KV8 (A), ①c1): a profilt kérő gyermekben a bekapcsolód�
       inditas(a, 7809);
       await varj(3000);
       const m = ((await fut(a, 'meghivo', 'Béla Bekapcsoló', 'kijelentem', G)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
-      await fut(b, 'csatlakoz', m, G);
+      // ⭐ (2026-12-10): B-nek itt már van e-embere (a bekapcsolódás) — a program megkérdezi, ő-e (terminál nélkül: `en-voltam`)
+      await fut(b, 'csatlakoz', m, 'en-voltam', G);
       inditas(b, 7811);
       let tag = '';
       for (let i = 0; i < 60 && !/✔ tag/.test(tag); i++) { await varj(1000); tag = tiszta(await fut(b, 'tagsag', G)); }
