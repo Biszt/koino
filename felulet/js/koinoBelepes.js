@@ -58,6 +58,12 @@ export function belepesSavHtml(b, { orjaratFut = true } = {}) {
     return '<p class="koino-belepes__cim">⌛ A meghívód lejárt (' + html(nap(b.lejar)) + '), mielőtt a meghívód készüléke befogadott'
       + ' volna — kérj tőle újat.</p>';
   }
+  // ⭐ (2026-12-10 — Csaba: Éva Lea meghívóját kapta): a meghívó gépe szerint ezt a meghívót már más felhasználta — eddig a sáv
+  // csak várt, és soha nem jött semmi
+  if (b.elfogyott) {
+    return '<p class="koino-belepes__cim">⚠ Ezt a meghívót már más felhasználta (vagy visszavonták) — kérj SAJÁT meghívót attól, aki'
+      + ' meghívott, és azt másold be. A belépésed és az azonosságod megmarad.</p>';
+  }
   const sorok = [];
   sorok.push('<li class="koino-belepes__kesz">✔ A meghívót elfogadtad (' + html(ora(b.elfogadva)) + ').</li>');
   const j = b.jelentkezes;

@@ -1958,15 +1958,31 @@ proba('⭐⭐ D122: a meghívó kulcs — nyílt koinoban is, egyszer használha
       await fut(tobbi.d, 'csatlakoz', m2, helyben);
       await fut(tobbi.e, 'csatlakoz', hamis, helyben);
       for (const k of ['c', 'd', 'e']) inditas(tobbi[k], PORT[k]);
-      await varj(15000);
+      // ⭐ (2026-12-10 — Éva Lea meghívóját kapta): az elfogyott meghívó KIMONDVA, mindkét oldalon — C (a felhasznált M1) és D (a
+      // visszavont M2) `tagsag`-a megmondja, hogy kérjen sajátot; A listáján Béla meghívója mellett: egy MÁSIK belépő is próbálkozott
+      // (C — B nem számít, az övé; D a visszavont meghívó saját meghívottja lehet: nem idegen). E (a hamis bizonyíték) semmit nem kap.
+      const ELFOGYOTT = /már más felhasználta/;
+      let cKi = '', dKi = '';
+      for (let i = 0; i < 40 && !(ELFOGYOTT.test(cKi) && ELFOGYOTT.test(dKi)); i++) {
+        await varj(1000);
+        cKi = await fut(tobbi.c, 'tagsag', helyben);
+        dKi = await fut(tobbi.d, 'tagsag', helyben);
+      }
+      await varj(3000);
       const lista = await fut(a, 'meghivok', helyben);
+      const eKi = await fut(tobbi.e, 'tagsag', helyben);
       const jo = {
         b: bTag,
         visszavonva: /visszavontad/.test(visszavon),
-        c: !(await tagE(tobbi.c)),
-        d: !(await tagE(tobbi.d)),
-        e: !(await tagE(tobbi.e)),
-        lista: /Béla · felhasznált/.test(lista) && /Dóra · visszavont/.test(lista) && /Edit · aktív/.test(lista)
+        c: !/✔ tag/.test(cKi),
+        d: !/✔ tag/.test(dKi),
+        e: !/✔ tag/.test(eKi),
+        lista: /Béla · felhasznált/.test(lista) && /Dóra · visszavont/.test(lista) && /Edit · aktív/.test(lista),
+        cElfogyott: ELFOGYOTT.test(cKi),
+        dElfogyott: ELFOGYOTT.test(dKi),
+        eNem: !ELFOGYOTT.test(eKi),
+        masik: /Béla · felhasznált[^\n]* · ⚠ 1 másik belépő is ezzel próbálkozott/.test(lista)
+          && !/(Dóra|Edit) ·[^\n]*másik belépő/.test(lista)
       };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) process.stderr.write('    (D122 kulcs: ' + JSON.stringify({ ...jo, lista: lista.slice(0, 300) }) + ')\n');
@@ -2054,11 +2070,18 @@ proba('⭐⭐ (Windowson) az indit.ps1 a meghívóval csatlakozik, elindítja a 
 // mégis aláíródik. Rontás: a `KELL`-re adott válasz nem viszi a bizonyítékot, a kiszolgáló kérelem-ága nem adja a kapunak, a
 // szelet-kérelem nem kapja meg → a meghívó aktív marad; a kiszolgált szelet-kérelem, illetve az elutasított kérelem után nincs
 // aláírás → igazolt marad (A háztartása 5 perces körrel csak az indulásakor írna alá).
+// ⭐ (2026-12-10 — Éva Lea meghívóját kapta): AZ ELFOGYOTT MEGHÍVÓ A KÉRELEM ÚTJÁN. Utána H Gizella (már felhasznált) meghívójával
+// kér: A elutasítja, és a `KESZ` megmondja neki, hogy a meghívó elfogyott (H `tagsag`-a kimondja), A listáján pedig Gizella sora
+// mellett: „1 másik belépő”. J a SAJÁT meghívójával kétszer kér, a belépése nélkül (A-nál „igazolt” marad): a második kérése nem
+// idegen próbálkozás — J nem kap „elfogyott”-at, és a listán nem jegyződik. Rontás: a `KESZ` nem viszi a jelet → H nem tudja meg;
+// a saját meghívott nincs kivéve → J-t idegennek veszi.
 proba('⭐⭐ D122: a meghívó bizonyítéka a kérelem útján is — egy kérelem (a jelentkezés) után a meghívás aláírva, csere nélkül',
   async () => {
     const a = await ujKeszulek();
     const f = await ujKeszulek();
     const g = await ujKeszulek();
+    const h = await ujKeszulek();
+    const jj = await ujKeszulek();
     const PA = 7953, PF = 7955;
     const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KISZOLGALAS: 'alap' };
     const futok = [];
@@ -2075,6 +2098,7 @@ proba('⭐⭐ D122: a meghívó bizonyítéka a kérelem útján is — egy kér
       await varj(3000);
       const m = ((await fut(a, 'meghivo', 'Ferenc', 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
       const mg = ((await fut(a, 'meghivo', 'Gizella', 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
+      const mj = ((await fut(a, 'meghivo', 'Jenő', 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
       for (const [hely, mh] of [[f, m], [g, mg]]) {
         await fut(hely, 'csatlakoz', mh, helyben);
         await fut(hely, 'kivisz', join(hely, 'belepes.jsonl'), 'sajat', helyben);
@@ -2089,6 +2113,18 @@ proba('⭐⭐ D122: a meghívó bizonyítéka a kérelem útján is — egy kér
       const gKer = await fut(g, 'kerelem', 'fejlecek', 'gyoker', '127.0.0.1', String(PA), helyben);
       await varj(1500);
       const utana = await fut(a, 'meghivok', helyben);
+      // ⭐ H Gizella felhasznált meghívójával; J a sajátjával kétszer (a belépése nélkül — „igazolt” marad)
+      await fut(h, 'csatlakoz', mg, helyben);
+      await fut(jj, 'csatlakoz', mj, helyben);
+      const hKer = await fut(h, 'kerelem', 'fejlecek', 'gyoker', '127.0.0.1', String(PA), helyben).catch((x) => String(x?.message ?? x));
+      for (let i = 0; i < 2; i++) {
+        await fut(jj, 'kerelem', 'fejlecek', 'gyoker', '127.0.0.1', String(PA), helyben).catch(() => '');
+        await varj(500);
+      }
+      await varj(1000);
+      const elfogyas = await fut(a, 'meghivok', helyben);
+      const hKi = await fut(h, 'tagsag', helyben);
+      const jKi = await fut(jj, 'tagsag', helyben);
       inditas(f, PF);
       let fTag = false;
       for (let i = 0; i < 40 && !fTag; i++) { await varj(1000); fTag = /✔ tag/.test(await fut(f, 'tagsag', helyben)); }
@@ -2097,16 +2133,20 @@ proba('⭐⭐ D122: a meghívó bizonyítéka a kérelem útján is — egy kér
         elotte: /Ferenc · aktív/.test(elotte) && /Gizella · aktív/.test(elotte),
         felhasznalt: /Ferenc · felhasznált/.test(kozben) && /Gizella · aktív/.test(kozben),
         elutasitottUtan: /Gizella · felhasznált/.test(utana),
-        tag: fTag
+        tag: fTag,
+        hElfogyott: /már más felhasználta/.test(hKi),
+        jNem: !/már más felhasználta/.test(jKi),
+        lista: /Gizella · felhasznált[^\n]* · ⚠ 1 másik belépő is ezzel próbálkozott/.test(elfogyas)
+          && /Jenő · igazolt/.test(elfogyas) && !/Jenő[^\n]*másik belépő/.test(elfogyas)
       };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) process.stderr.write('    (D122 kérelem-út: ' + JSON.stringify({ ...jo, kozben: kozben.slice(0, 300), utana: utana.slice(0, 300), hozd: hozd.slice(0, 200),
-        gKer: gKer.slice(0, 200) }) + ')\n');
+        gKer: gKer.slice(0, 200), elfogyas: elfogyas.slice(0, 400), hKer: hKer.slice(0, 200), hKi: hKi.slice(0, 200) }) + ')\n');
       return ok;
     } finally {
       for (const o of futok) o.kill();
       await varj(1000);
-      for (const h of [a, f, g]) await rm(h, { recursive: true, force: true });
+      for (const x of [a, f, g, h, jj]) await rm(x, { recursive: true, force: true });
     }
   });
 

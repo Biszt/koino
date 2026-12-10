@@ -228,6 +228,8 @@ export function belepesKepe(b, most) {
     kopogas: { szam: b.kopogas, utolso: b.utolsoKopogas },
     kapcsolat: b.kapcsolat,
     tag: b.tag,
+    // ⭐ (2026-12-10): a meghívó gépe szerint ezt a meghívót már más felhasználta (vagy visszavonták) — a lap kimondja, mit tegyél
+    ...(!b.tag && b.elfogyott ? { elfogyott: b.elfogyott } : {}),
     segitseg: !b.tag && !lejart && !b.kapcsolat && most - b.elfogadva >= BELEPES_SEGITSEG
   };
 }

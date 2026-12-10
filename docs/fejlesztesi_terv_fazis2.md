@@ -6232,6 +6232,18 @@ prototipusban van.”*) — a D121 MH2-t és MH3-at váltja:
 (`KELL` → `TAGSAG`) is utazik és számít — két hálózat között a belépő első munkája a jelentkezés (MH6), egy kérelem, és a belépő
 lapjának függő kérelmei is kérelem-munkákat hoznak; ha a bizonyíték csak a cserében utazna, ezek a rések kárba mennének.*
 
+*Kiegészítés (2026-12-10 — a terep lelete): Csaba véletlenül Lea meghívóját Évának is elküldte. Csaba: „a programnak kéne
+kezelnie, az ilyen eseteket is”. Eddig a második belépő bizonyítékát a meghívó gépe némán eldobta, a belépő pedig a lejáratig várt.
+Most mindkét oldal kimondja. **A meghívó gépe:** ha egy már nem élő meghívót (felhasznált, igazolt, visszavont, lejárt) érvényes
+bizonyítékkal valaki más mutat be, mint akié lett, a kapu elutasítása megmondja neki: `KESZ` / `CIMEK` + `meghivo: 'elfogyott'`
+(D124: ismeretlen mező, nem törés). Ha a meghívót már felhasználták, a próbálkozót fel is jegyzi (`meghivok.json`
+`masokProbaltak` — személyenként egyszer, legfeljebb 10), és kimondja: őrjárat-sor, `meghivok`, „✉️ Meghívóim” („⚠ 1 másik
+belépő is ezzel próbálkozott — küldj neki SAJÁT meghívót”). A visszavont vagy lejárt meghívóval valószínűleg a saját meghívottja
+jön, őt nem jegyzi fel idegenként. **A belépő:** a jelet a `meghivom.json` és a belépés útja (`belepes.elfogyott`) őrzi; a
+belépő sávja és a `tagsag` kimondja: „Ezt a meghívót már más felhasználta — kérj SAJÁT meghívót”. Az új meghívó bemásolása
+lecseréli a fájlt; az azonosság és a belépés marad (`belepesHaNincs`). A hamis bizonyíték semmit nem kap (a D122 kulcs-próbája
+méri: C, D, E).*
+
 ### D123. A PROGRAM RÉTEGEI: „A SZÁMÍTÁS KÖT, A TÖBBI SZABAD” (2026-11-06)
 
 *Csaba (2026-11-05): „beszéljük át, hogy hogyan lehetne program rétegek szerint, program verziókat létrehozni. pl. a megjelenítési

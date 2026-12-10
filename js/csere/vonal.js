@@ -734,7 +734,9 @@ export async function parbeszed(kapcsolat, tar, koino, beallitas = {}) {
       if (zartKapu && !kapuV.szabad) {
         const megengedett = k?.fajta === 'szelet' && Array.isArray(kapuV.szeletek) && kapuV.szeletek.includes(k.kulcs);
         if (!megengedett) {
-          kuld({ uzenet: 'KESZ', tiltva: 'zart' });
+          // ⭐ (2026-12-10): ha a társ egy már elfogyott (más által felhasznált) meghívómmal jött, megmondjuk neki — a régi program a
+          // mezőt átlépi (D124: az ismeretlen MEZŐ nem törés)
+          kuld({ uzenet: 'KESZ', tiltva: 'zart', ...(kapuV.meghivoElfogyott ? { meghivo: 'elfogyott' } : {}) });
           return { k, kiszolgalva: null, tiltva: true };
         }
         tarsKorlatozva = true;
@@ -1153,6 +1155,7 @@ export async function parbeszed(kapcsolat, tar, koino, beallitas = {}) {
       if (kapu.szabad) await sajatListak();
       if (kozosMod) sajatKz = await kzSzoveg();
       kuld({ uzenet: 'CIMEK', udp: kapu.szabad ? idegenUdpKuldheto : [],
+        ...(kapu.meghivoElfogyott ? { meghivo: 'elfogyott' } : {}),   // ⭐ (2026-12-10): a meghívóm már elfogyott — a belépő tudja meg
         ...(sajatKz ? { kz: sajatKz } : {}),
         ...(kapu.szabad && dhtKuldheto.length ? { dht: dhtKuldheto } : {}),
         ...(sajatOsz.length ? { osz: sajatOsz } : {}),
@@ -1162,6 +1165,7 @@ export async function parbeszed(kapcsolat, tar, koino, beallitas = {}) {
     }
     if (oKerte) {
       const potlas = await varj('CIMEK');
+      if (potlas.meghivo === 'elfogyott') await meghivoElfogyottJelzes(beallitas.meghivoElfogyott);
       cimekBeolvasasa(potlas);
       if (Array.isArray(potlas.kl)) oveKoinoLista = potlas;   // ⭐⭐ D128 (③d)
       if (Array.isArray(potlas.osz)) oveOsz = lista(potlas.osz, OSZ_KORLAT);
@@ -2076,6 +2080,7 @@ export async function szeletKapcsolaton(tar, koino, kapcsolat, entitas, tovabb =
     }
     if (uzenet.uzenet === 'KESZ') {
       tiltva = uzenet.tiltva === 'zart';
+      if (uzenet.meghivo === 'elfogyott') await meghivoElfogyottJelzes(azonossag.meghivoElfogyott);
       kesobb = Number.isInteger(uzenet.kesobb) && uzenet.kesobb > 0 ? uzenet.kesobb : null;
       break;
     }
@@ -2182,6 +2187,7 @@ export async function kerelemKapcsolaton(kapcsolat, koino, kerelem, beallitas = 
   if (u.uzenet === 'KESZ') {
     // ⭐ D109 (KK6): a tartó kerete most nem enged — a kérő ennyi ideig máshoz forduljon.
     const kesobb = Number.isInteger(u.kesobb) && u.kesobb > 0 ? u.kesobb : null;
+    if (u.meghivo === 'elfogyott') await meghivoElfogyottJelzes(beallitas.meghivoElfogyott);
     return { kiszolgalta: false, ...(u.tiltva === 'zart' ? { tiltva: true } : {}), ...(kesobb ? { kesobb } : {}), ...bajt() };
   }
 
@@ -2329,6 +2335,16 @@ async function tagsagValasz(azonossag) {
 }
 
 /** ⭐⭐ D122: a meghívó bizonyítékának ALAKJA (`{ i, b }`, egyenként ≤ 64 jel) — a tartalmát a hívó ellenőrzi; különben null. */
+/**
+ * ⭐ (2026-12-10 — Csaba: Éva Lea meghívóját kapta): a kiszolgáló azt mondta, a meghívóm már ELFOGYOTT (más felhasználta, vagy
+ * visszavonták, lejárt) — a hívó feljegyzi (a lap és a `tagsag` kimondja). A vonal semmit nem tud a meghívókról: csak továbbad.
+ * @param {Function|undefined} fv - a hívó visszahívása
+ */
+async function meghivoElfogyottJelzes(fv) {
+  if (typeof fv !== 'function') return;
+  try { await fv(); } catch (hiba) { console.warn('vonal - a meghívó elfogyásának feljegyzése nem ment', { ok: hiba.message }); }
+}
+
 function meghivoBizonyitekAlakja(m) {
   return m && typeof m === 'object' && typeof m.i === 'string' && m.i.length <= 64 && typeof m.b === 'string' && m.b.length <= 64
     ? { i: m.i, b: m.b } : null;

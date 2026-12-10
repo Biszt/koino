@@ -129,6 +129,11 @@ koruleIr('_elemHtml', function (h, meghivo) {
 /** ⭐ M8 / B5 (a): a meghívó sorának koinos többlete — a belépés állása (null, ha nincs mit mondani). */
 function belepesAllasa(b) {
   if (!b) return null;
+  // ⭐ (2026-12-10 — Csaba: Éva Lea meghívóját kapta): egy MÁSIK belépő is ezzel a (már nem élő) meghívóval próbálkozott — eddig néma volt
+  if (b.masokProbaltak) {
+    return '<span class="koino-meghivo-allas koino-meghivo-allas--var">⚠ ' + Number(b.masokProbaltak) + ' másik belépő is ezzel a '
+      + 'meghívóval próbálkozott — küldj neki SAJÁT meghívót</span>';
+  }
   if (b.allapot === 'igazolt') {
     return '<span class="koino-meghivo-allas">✔ igazolta a meghívót — befogadom (a belépése még úton van)</span>';
   }

@@ -3304,7 +3304,9 @@ async function kiadottMeghivok() {
         windowsSzoveg: meghivo ? windowsTelepitoSorMeghivoval(meghivo) : null } : {}),
       ...(felhasznalta ? { felhasznalta } : {}),
       // ⭐ M8 / B5 (a): a belépő jelentkezett-e a rekeszben (mikor, hány próbálkozás azóta)
-      ...(x.rekesz ? { rekesz: { talalt: x.rekesz.talalt, utolso: x.rekesz.utolso, kopogas: x.rekesz.kopogas ?? 0 } } : {}) });
+      ...(x.rekesz ? { rekesz: { talalt: x.rekesz.talalt, utolso: x.rekesz.utolso, kopogas: x.rekesz.kopogas ?? 0 } } : {}),
+      // ⭐ (2026-12-10): hány MÁSIK belépő próbálkozott ezzel a (már nem élő) meghívóval — a lap és a `meghivok` kimondja
+      ...(Array.isArray(x.masokProbaltak) && x.masokProbaltak.length ? { masokProbaltak: x.masokProbaltak.length } : {}) });
   }
   return ki;
 }
@@ -3430,14 +3432,36 @@ async function meghivoVisszavonasa(azonosito) {
  */
 async function meghivoIgazolasa(m, ki) {
   if (!m || typeof m.i !== 'string' || typeof m.b !== 'string' || !azonositoAlaku(ki?.sz) || !azonositoAlaku(ki?.h)) return false;
-  let igazolt = false;
+  let eredmeny = false;
+  let masik = null;
   await kiadottMeghivokModositasa((lista) => lista.map((x) => {
-    if (x.i !== m.i || meghivoAllapota(x) !== 'aktiv') return x;
+    if (x.i !== m.i) return x;
     if (!bizonyitekEllenorzese(x.s, m.b, { koino: KOINO, szemely: ki.sz, horgony: ki.h })) return x;
-    igazolt = true;
-    return { ...x, allapot: 'igazolt', igazolta: { horgony: ki.h, szemely: ki.sz, ido: Date.now() } };
+    if (meghivoAllapota(x) === 'aktiv') {
+      eredmeny = true;
+      return { ...x, allapot: 'igazolt', igazolta: { horgony: ki.h, szemely: ki.sz, ido: Date.now() } };
+    }
+    // ⭐⭐ (Csaba, 2026-12-10 — Éva Lea meghívóját kapta: „a programnak kéne kezelnie, az ilyen eseteket is”): a meghívó már NEM
+    // élő (felhasználta, igazolta vagy visszavont, lejárt), és egy MÁSIK ember mutatja be — eddig ez néma volt: se a meghívó, se a
+    // belépő nem tudta meg. Most feljegyezzük (a „📮 Meghívóim” és a `meghivok` kimondja), és a kapu a belépőnek is megmondja
+    // (`meghivoElfogyott` — a vonal a `KESZ`-ben továbbadja). Személyenként egyszer, legfeljebb 10.
+    const sajatja = x.igazolta?.szemely === ki.sz || x.felhasznalta?.horgony === ki.h;
+    if (sajatja) return x;
+    eredmeny = 'elfogyott';
+    // ⚠️ „MÁSIK belépő” csak akkor, ha a meghívót valaki MÁR felhasználta (igazolta) — a visszavont vagy lejárt meghívóval
+    // valószínűleg maga a meghívott jön: neki megmondjuk (elfogyott), de nem jegyezzük fel idegenként
+    if (!['felhasznalt', 'igazolt'].includes(meghivoAllapota(x))) return x;
+    const korabbi = Array.isArray(x.masokProbaltak) ? x.masokProbaltak : [];
+    if (korabbi.some((p) => p.szemely === ki.sz) || korabbi.length >= 10) return x;
+    masik = { nev: x.nev, allapot: meghivoAllapota(x) };
+    return { ...x, masokProbaltak: [...korabbi, { szemely: ki.sz, horgony: ki.h, ido: Date.now() }] };
   }));
-  return igazolt;
+  if (masik) {
+    kiir(SZIN.nem + '  ⚠ ' + ora() + ' egy MÁSIK belépő is „' + masik.nev + '” meghívójával próbálkozott (az már '
+      + (masik.allapot === 'felhasznalt' ? 'felhasznált' : masik.allapot === 'visszavont' ? 'visszavont' : masik.allapot === 'lejart'
+        ? 'lejárt' : 'másé') + ') — küldj neki SAJÁT meghívót (📮 Meghívóim)' + SZIN.vege);
+  }
+  return eredmeny;
 }
 
 /**
@@ -3635,6 +3659,23 @@ async function halasztottBekapcsolodas(jel = '') {
       + ' ablakban (vagy a bekapcsolodas paranccsal) intézd el' + SZIN.vege);
     return false;
   }
+}
+
+/**
+ * ⭐ (2026-12-10 — Csaba: Éva Lea meghívóját kapta, „a programnak kéne kezelnie, az ilyen eseteket is”): A MEGHÍVÓM ELFOGYOTT — a
+ * meghívó gépe azt mondta a kapuban, hogy ezt a meghívót már más felhasználta (vagy visszavonták, lejárt). Feljegyzem (a meghívóm
+ * fájljában és a belépés útjában — a lap kimondja), és egyszer kiírom. Ha egy új meghívót másolnak be, a fájl lecserélődik (a jel
+ * elmúlik), a belépés és az azonosság marad (`meghivoElfogadasa` — `belepesHaNincs`).
+ */
+async function meghivoElfogyottFeljegyzese() {
+  const m = await meghivomOlvasasa();
+  if (!m || m.elfogyott) return;
+  const most = Date.now();
+  await writeFile(meghivomFajl(), JSON.stringify({ ...m, elfogyott: most }), 'utf8');
+  try { await csereAllapota().modosit((x) => (x.belepes ? { ...x, belepes: { ...x.belepes, elfogyott: most } } : x)); }
+  catch (hiba) { console.warn('meghivoElfogyottFeljegyzese - a belépés útja nem frissült', { ok: hiba.message }); }
+  kiir(SZIN.nem + '  ⚠ ' + ora() + ' a meghívómat már más felhasználta (vagy visszavonták) — kérj SAJÁT meghívót attól, aki '
+    + 'meghívott, és azt másold be (a belépésem és az azonosságom megmarad)' + SZIN.vege);
 }
 
 async function belepesKovetese(jel = '') {
@@ -7715,10 +7756,18 @@ async function koinoSzuletesLanca() {
  */
 async function tarsKapuja({ tabla = null, ki = null, csomag = null, meghivo = null } = {}) {
   // ⭐⭐ D122: a társ a személy-körben egy meghívóm bizonyítékát mutatta be — ha stimmel, „igazolt” (a meghívást az őrjárat írja alá).
+  // ⭐ (2026-12-10): ha a meghívó már nem élő, és egy MÁSIK ember mutatja be („elfogyott”), az elutasítás ezt meg is mondja neki
+  let elfogyott = false;
   if (meghivo && ki) {
-    try { await meghivoIgazolasa(meghivo, ki); }
+    try { elfogyott = (await meghivoIgazolasa(meghivo, ki)) === 'elfogyott'; }
     catch (hiba) { console.warn('tarsKapuja - a meghívó igazolása nem sikerült', { ok: hiba.message }); }
   }
+  const v = await tarsKapujaItelete({ tabla, ki, csomag });
+  return elfogyott && !v.szabad ? { ...v, meghivoElfogyott: true } : v;
+}
+
+/** A kapu ítélete a meghívó igazolása UTÁN (a `tarsKapuja` törzse). */
+async function tarsKapujaItelete({ tabla = null, ki = null, csomag = null } = {}) {
   const szuletes = await koinoSzuletese();
   // ⚠️ Ha a koino születését nem ismerjük, nincs mit betartatnunk: egy tag mindig ismeri (a tagsági lánca végén van), tehát
   // ilyenkor a készülék vagy még nem tag (a saját belépésén kívül nincs mit adnia), vagy egy születés nélküli, régi koinot tart —
@@ -7819,7 +7868,9 @@ async function azonossagBeallitasa() {
     meghivoBizonyitek: meghivoBizonyitekom,
     zartKapu: tarsKapuja,
     // ⭐⭐ D128 (③d): a koino-lista — csak a saját készülékemnek, és csak tőle
-    sajatKeszulekE: sajatKeszulekKotese, koinoLista: sajatKoinoListam, koinoListaFogadasa: tarsKoinoListaja
+    sajatKeszulekE: sajatKeszulekKotese, koinoLista: sajatKoinoListam, koinoListaFogadasa: tarsKoinoListaja,
+    // ⭐ (2026-12-10): a meghívó gépe szerint a meghívóm már elfogyott — feljegyzem (a lap és a `tagsag` kimondja)
+    meghivoElfogyott: meghivoElfogyottFeljegyzese
   };
 }
 
@@ -11220,7 +11271,9 @@ try {
           + (x.allapot === 'aktiv' ? ' · lejár: ' + new Date(x.lejar).toLocaleDateString('hu-HU') : '')
           // ⭐ M8 / B5 (a): a belépő jelentkezett a rekeszben
           + (x.allapot === 'aktiv' && x.rekesz ? ' · jelentkezett (' + new Date(x.rekesz.talalt).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' })
-            + ') — kopogok rá: ' + x.rekesz.kopogas + ' próbálkozás' : ''));
+            + ') — kopogok rá: ' + x.rekesz.kopogas + ' próbálkozás' : '')
+          // ⭐ (2026-12-10): egy MÁSIK belépő is ezzel a (már nem élő) meghívóval próbálkozott — küldj neki sajátot
+          + (x.masokProbaltak ? ' · ⚠ ' + x.masokProbaltak + ' másik belépő is ezzel próbálkozott — küldj neki SAJÁT meghívót' : ''));
       }
       break;
     }
@@ -12491,6 +12544,12 @@ try {
       const r = await tagE(tar, KOINO, h);
       kiir((r.igen ? SZIN.jo + '✔ tag' : (r.ellenorizheto ? SZIN.nem + '✘ nem tag' : SZIN.halvany + '? nem ellenőrizhető'))
         + SZIN.vege + SZIN.halvany + '  ' + r.ok + SZIN.vege);
+      // ⭐ (2026-12-10): a meghívóm már elfogyott (a meghívó gépe mondta) — mit tegyek
+      const mf = r.igen ? null : await meghivomOlvasasa();
+      if (mf?.elfogyott) {
+        kiir(SZIN.nem + '  ⚠ A meghívódat már más felhasználta (vagy visszavonták) — kérj SAJÁT meghívót attól, aki meghívott, '
+          + 'és azt másold be: a mostani belépésed és az azonosságod megmarad' + SZIN.vege);
+      }
       if (r.igen) {
         const c = await tagsagiCsomagKiadasa(kornyezet);
         kiir(SZIN.halvany + '  tagsági csomag: ' + c.ok + (c.kiadva ? ' — a saját azonosság-szeletedben; aki elkéri, az ősök'
@@ -15111,7 +15170,8 @@ try {
             windowsSzoveg: x.windowsSzoveg ?? '', meghivottNev: x.nev,
             statusz: STATUSZ[x.allapot] ?? x.allapot, letrehozva: x.letrehozva, lejar: x.lejar,
             // ⭐ M8 / B5 (a): a belépés állása (a lap a prototípus sora mellé írja — `koinoMeghivas.js`)
-            koinoBelepes: { allapot: x.allapot, jelentkezett: x.rekesz?.talalt ?? null, kopogas: x.rekesz?.kopogas ?? 0 },
+            koinoBelepes: { allapot: x.allapot, jelentkezett: x.rekesz?.talalt ?? null, kopogas: x.rekesz?.kopogas ?? 0,
+              ...(x.masokProbaltak ? { masokProbaltak: x.masokProbaltak } : {}) },   // ⭐ (2026-12-10): egy másik belépő is ezzel
             ...(x.felhasznalta ? { felhasznaloEemberId: { eemberNev: x.felhasznalta.nev ?? x.nev } } : {}) })) } };
         }
         // ⭐ A koinoban a tagsághoz mindig meghívás kell (D56) — a prototípus tájékoztató sávja ebből szól.

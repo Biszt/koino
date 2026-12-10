@@ -574,7 +574,7 @@
     {
       "nev": "kezikonyv/menu/meghivoim/allas",
       "cim": "A meghívó állása",
-      "szoveg": "Aktív: még felhasználható (és visszavonható) — mellette, hogy a meghívott jelentkezett-e már, és hányszor kopogtatott rá a készüléked. Felhasznált: a meghívott igazolta magát vele; a meghívását a készüléked írja alá, amint a belépése megérkezik. Visszavont, Lejárt: már nem használható."
+      "szoveg": "Aktív: még felhasználható (és visszavonható) — mellette, hogy a meghívott jelentkezett-e már, és hányszor kopogtatott rá a készüléked. Felhasznált: a meghívott igazolta magát vele; a meghívását a készüléked írja alá, amint a belépése megérkezik. Visszavont, Lejárt: már nem használható. ⚠ Ha egy már felhasznált meghívóddal egy MÁSIK ember is jelentkezik (például ugyanazt a meghívót két embernek küldted el), a sor kimondja: „másik belépő is ezzel próbálkozott” — küldj neki saját meghívót. Az ő készüléke is megtudja, hogy ez a meghívó már elfogyott."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/masolas",
@@ -1104,7 +1104,7 @@
     {
       "nev": "kezikonyv/fejlec/belepes",
       "cim": "A belépő sávja",
-      "szoveg": "Amíg még nem vagy tag, ez a sáv mutatja, hol tart az első kapcsolat a meghívóddal: ✔ a meghívót elfogadtad · 📡 a készüléked bejelentkezett a hálózaton · 🚪 kopog a meghívód készülékén · 🤝 megvan a kapcsolat · ✅ bent vagy.\n\nA meghívód készülékének is futnia kell, hogy befogadjon: ha ugyanazon a wifin vagytok, azonnal megy, két hálózat között néhány percbe telhet. Ha a te készülékeden nem fut az őrjárat, a sáv kimondja — enélkül nincs keresés; az alsó sáv mutatja, hogyan indíthatod el. Ha fél óráig nincs kapcsolat, a sáv a meghívód lejáratát is mutatja. Ha a kapcsolat megvan, de sokáig nem lépsz be, a meghívód nézze meg a „✉️ Meghívóim” ablakát — lehet, hogy a meghívót visszavonta, vagy valaki más már felhasználta."
+      "szoveg": "Amíg még nem vagy tag, ez a sáv mutatja, hol tart az első kapcsolat a meghívóddal: ✔ a meghívót elfogadtad · 📡 a készüléked bejelentkezett a hálózaton · 🚪 kopog a meghívód készülékén · 🤝 megvan a kapcsolat · ✅ bent vagy.\n\nA meghívód készülékének is futnia kell, hogy befogadjon: ha ugyanazon a wifin vagytok, azonnal megy, két hálózat között néhány percbe telhet. Ha a te készülékeden nem fut az őrjárat, a sáv kimondja — enélkül nincs keresés; az alsó sáv mutatja, hogyan indíthatod el. Ha fél óráig nincs kapcsolat, a sáv a meghívód lejáratát is mutatja. Ha a kapcsolat megvan, de sokáig nem lépsz be, a meghívód nézze meg a „✉️ Meghívóim” ablakát — lehet, hogy a meghívót visszavonta, vagy valaki más már felhasználta. Ha a meghívód készüléke ezt megmondja, a sáv is kimondja: „Ezt a meghívót már más felhasználta” — ilyenkor kérj saját meghívót, és azt másold be (a telepítő sorral vagy a „🔗 Csatlakozás egy koinohoz…” ablakban). A belépésed és az azonosságod megmarad, a program nem törlődik: csak a meghívó cserélődik."
     },
     {
       "nev": "kezikonyv/fejlec/allapot",
