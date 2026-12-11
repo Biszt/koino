@@ -2151,7 +2151,7 @@ proba('⭐ a TELEFON (sh): `koino lap` a FUTÓ felület címét adja (egy újrai
   const prefix = join(otthon, 'prefix');
   await mkdir(join(prefix, 'bin'), { recursive: true });
   const telepito = join(GYOKER, 'termux', 'telepit.sh').replace(/\\/g, '/');
-  const tenv = { PREFIX: prefix.replace(/\\/g, '/'), HOME: ut('otthon'), KOINO_INDITAS: 'nem' };
+  const tenv = { PREFIX: prefix.replace(/\\/g, '/'), HOME: ut('otthon'), KOINO_INDITAS: 'nem', KOINO_ENGEDELY: 'megadva' };
   await mkdir(join(otthon, 'otthon'), { recursive: true });
   const t1 = await sh([telepito], tenv);
   const t2 = await sh([telepito], tenv);
@@ -2245,7 +2245,7 @@ proba('⭐ a TELEFON (sh): a telepítő sor után a lap CSAK koppintásra nyíli
   await writeFile(join(otthon, 'prog', 'termux', 'indit.sh'), 'echo "BONGESZO=[$KOINO_BONGESZO]"\n');
   await mkdir(join(otthon, 'prefix', 'bin'), { recursive: true });
   await mkdir(join(otthon, 'thaz'), { recursive: true });
-  const t = await futtat('sh', [ut('prog', 'termux', 'telepit.sh')], { env: { ...alap, PREFIX: ut('prefix'), HOME: ut('thaz') }, windowsHide: true })
+  const t = await futtat('sh', [ut('prog', 'termux', 'telepit.sh')], { env: { ...alap, PREFIX: ut('prefix'), HOME: ut('thaz'), KOINO_ENGEDELY: 'megadva' }, windowsHide: true })
     .then((r) => r.stdout + r.stderr, (h) => String(h.stdout ?? '') + String(h.stderr ?? h.message));
   const TIPP = 'Megnyitás: koppints a címre.';
   const CIM = /^http:\/\/127\.0\.0\.1:\d+\/\?kulcs=[A-Za-z0-9_-]+$/;

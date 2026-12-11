@@ -7314,7 +7314,7 @@ ahól törőlni lehet a koino-t teljessen az eszközről, úgy hogy mindent let�
 ezen fellűl, a meghívó bemásolása, és a telepítés közé, is szeretném ha egy ablakban megmutatná a teljes programot(mappák fájlok) és
 elmondja hogy telepítés után hogyan és mennyire fogja használni az eszközt, és csak engedéllyel telepűlne.” A TE1–TE6 ajánlásaira:
 **„Igen, mind”** — és a TE3 módosítva: „a node.js-t, még se törőljük autómatikussan, hanem kérdezzen rá tőrléskór. mivel más program
-is használhatja a node.js-t.” ⏳ Döntés, kód még nincs.*
+is használhatja a node.js-t.” 🚧 ①–④ megépítve (2026-12-10 – 12-11, lent); hátra: ⑤ a kézikönyv (ⓘ).*
 
 **Amit a program ma a készülékre tesz** (a telepítők szerint, 2026-12-10):
 - **Windows** (`windows/telepit.ps1`): a program `%USERPROFILE%\koino` (425 fájl, ~9,5 MB; frissítéskor átmenetileg `koino-uj`,
@@ -7412,6 +7412,36 @@ adat nélkül — az a koinokkal nő), és az eltávolítás parancsa; módosít
 Próba: +4 az `eltavolitasProba.js`-ben (a terv; a három új PowerShell-szkript BOM-ja és értelmezése; élesben a bejegyzés írása és az
 Eltávolítás útja egy próba-kulccsal — a valódi `Uninstall\koino`-hoz a próba nem nyúl; a foglalt fájl mellett a bejegyzés marad) + 7
 rontás. ⚠️ A valódi Gépház „Alkalmazások” listájában még nem néztük meg (a telepítő sor következő futása írja be).
+
+✅ **④ KÉSZ (2026-12-11): az engedély a telepítés előtt** — a szöveg EGY forrásból: `js/telepites/engedelySzoveg.json`. A Windows-ablak
+a PowerShellben olvassa (a kérdés idején a gépen még nincs Node.js), a Termux-kérdés a programmal (`js/telepites/engedely.js`); a
+számait (a keret, a kapuk, az őrjárat, a tár-keret) és a lap menüpontját a próba a program állandóihoz köti.
+- **Windows (TE4 (A)):** a sor a programot a `koino-uj` mappába tölti — ez az átmeneti mappa (a sor nem változott). Az ott lévő ÚJ
+  telepítő a csere, a leállítás, a Node.js és minden más ELŐTT a `windows/engedely.ps1` ablakát mutatja: felül a szöveg (mi kerül a
+  gépre: a program, az adat, az ikon és az „Alkalmazások” bejegyzés, a Node.js — megvan-e, vagy a winget teszi fel —, a tűzfal
+  kérdése; és hogyan használja a gépet: hely, hálózat, mikor fut, amit még nem mértünk, a törlés útja), alul a fájl-fa (mappánként
+  a fájlok száma és mérete, kibontva a teljes lista), és két gomb. ⭐ Az Enter és az Esc a „Mégse”: csak a kimondott igen telepít. A
+  szöveg a konzolba is kiíródik (ott marad, mire mondtál igent). Nemmel a letöltés törlődik: az első telepítésnél nem marad semmi,
+  frissítéskor a mostani változat indul (a meghívóval). Egy kézzel letöltött program első futása (se feljegyzés, se azonosság) is
+  kérdez — ott a „nem” semmit nem töröl. Ha ablak nem nyitható, a konzolban kérdez; ha ott sem, a válasz: nem.
+- **Frissítéskor (TE5 (B))** csak a változás: új, nagyobb lett, kisebb lett vagy más (a tartalom szerint), törlődik — Windowson a két
+  mappából; ha semmi nem változott, nem kérdez.
+- **Termux (TE4 (A)):** a terminálban (`termux/telepit.sh` → `koino.js telepites engedely`, a kulcs születése ELŐTT): a teljes kép
+  (`l` — a teljes lista), vagy a változás a legutóbb engedélyezett változathoz képest (a feljegyzés új mezője, az `engedelyezett` — a
+  git HEAD; egy régi telepítésen az `ORIG_HEAD`, a sor `git reset`-je előtti), vagy semmi, ha ugyanaz. Nemmel: egy friss letöltés
+  törlődik (csak a sor helyén, a `~/koino`-ban — máshol semmi), és a csomagokra, amiket a koino sora tett fel (a csomagkezelő
+  naplójából), rákérdez (TE3 — alapból maradnak); egy frissítésnél a mostani változat áll vissza (`git reset --hard`), és annak a
+  telepítője folytat (a meghívóval).
+- ⛔ **Javítva a tervhez képest (az 5. pont):** „semmi nem települ” a kérdés előtt — Termuxon ez nem igaz. A sor (nem változott — a
+  régi meghívókban is ez van) a `pkg upgrade`-et, a három csomagot és a programot a kérdés ELŐTT teszi fel (a kérdéshez a Node.js
+  kell), és a szöveg ezt ki is mondja. Ha Termuxon is a kérdés elé kerülne minden, a sornak kellene változnia (a letöltés a csomagok
+  nélkül, és a szöveg Node.js nélkül) — ehhez mérni kell, mi van egy friss Termuxban; telefon nélkül nem mértük.
+- `KOINO_ENGEDELY`: `igen`/`nem` — kérdés nélküli válasz (a próbáknak, egy szkriptnek; a szöveg akkor is kiíródik); `megadva` — ebben
+  a futásban már igent mondtál (a helyére tett telepítő így nem kérdez újra).
+Próba: `meres/engedelyProba.js` (5 — köztük a PowerShell és a JS szövege betűre ugyanaz; a Windows-telepítő öt esete élesben, egy
+próba-otthonban; a Termux-telepítő Git Bash-sel, egy próba-git-tárban) + 17 rontás; a meghívó- és a telepítés-próba a kérdésen
+`KOINO_ENGEDELY`-vel megy át. ⚠️ Élőben (egy valódi letöltéssel; az ablakra kattintva; a Termuxban) még nem próbálva — az ablak a
+próbában csak felépül, nem látszik.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 

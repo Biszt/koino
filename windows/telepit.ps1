@@ -5,7 +5,9 @@
 # letöltés után ezt hívja: ha nincs Node, a `winget`-tel telepíti (a Windows engedélyt kér rá), ellenőrzi, hogy a Node tud-e
 # Ed25519-et (a koino minden műveletet aláír — ha ez nincs meg, semmi más nem számít), az asztalra tesz egy „koino” ikont (a további
 # indításhoz), beírja a koinot a Windows „Alkalmazások” listájába (⭐ D136 ③ — onnan is törölhető), és elindítja (`indit.ps1`, a
-# meghívóval).
+# meghívóval). ⭐⭐ D136 (④): mindez CSAK ENGEDÉLLYEL — a letöltött program telepítője a csere előtt egy ablakban megmutatja a
+# programot (mappák, fájlok), hogy mit tesz a gépre és hogyan használja a gépet (frissítéskor csak a változást), és csak igennel megy
+# tovább (`windows/engedely.ps1` — lent, „AZ ENGEDÉLY”).
 #
 # A windowsos sor (a „Meghívóim” ablak 💻 gombja és a `meghivo` parancs adja — a végén a meghívó):
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "cd ~; Remove-Item … koino-uj, koino.zip …; curl.exe … main.zip;
@@ -52,7 +54,37 @@ $UJBOL = ((Split-Path -Leaf $GYOKER) -eq $ZIP_NEV) -and ((Split-Path -Leaf (Spli
 
 # A csomag teljes-e: ezek nélkül a program nem indulhat. (A zip a `windows` mappát a program többi része UTÁN hozza — ha a
 # telepítő megvan, a többi is; ez a vizsga a biztonság kedvéért.)
-$LENYEGES = @('koino.js', 'js\esemeny\esemeny.js', 'felulet\index.html', 'windows\indit.ps1', 'windows\telepit.ps1')
+$LENYEGES = @('koino.js', 'js\esemeny\esemeny.js', 'felulet\index.html', 'windows\indit.ps1', 'windows\telepit.ps1',
+  'windows\engedely.ps1', 'js\telepites\engedelySzoveg.json')
+
+# ===== ⭐⭐ D136 (④): AZ ENGEDÉLY — a telepítés előtt =====
+#
+# Csaba (2026-12-10): „a meghívó bemásolása, és a telepítés közé, is szeretném ha egy ablakban megmutatná a teljes programot(mappák
+# fájlok) és elmondja hogy telepítés után hogyan és mennyire fogja használni az eszközt, és csak engedéllyel telepűlne.” A sor a
+# programot a `koino-uj` mappába tölti (az átmeneti mappa — semmi nem települt, nem indult); az ott lévő (új) telepítő a csere, a
+# leállítás, a Node.js és minden más ELŐTT kérdez: az első telepítésnél a teljes kép, frissítéskor csak a változás (TE5 (B)); ha
+# semmi nem változott, nem kérdez. Nemmel: a letöltés törlődik — az első telepítésnél nem marad semmi, frissítéskor a mostani
+# változat indul. Egy kézzel letöltött program (nem a sor helyén) első futása is kérdez — ott a „nem” semmit nem töröl.
+# `KOINO_ENGEDELY=megadva`: ebben a futásban már igent mondtál (a helyére tett telepítő így folytat) — nincs újabb kérdés.
+function EngedelyKerese([string]$program, [string]$regi, [string]$cel, [switch]$helyben) {
+  if ($env:KOINO_ENGEDELY -eq 'megadva') { return $true }
+  $adat = $(if ($env:KOINO_ADAT) { $env:KOINO_ADAT } else { Join-Path $HOME 'koino-adat' })
+  $global:LASTEXITCODE = 1
+  try {
+    & (Join-Path $program 'windows\engedely.ps1') -Program $program -Regi $regi -Cel $cel -Adat $adat -Helyben:$helyben
+  } catch {
+    Write-Host ('⚠ Az engedély-kérdés elakadt: ' + $_.Exception.Message)
+    return $false
+  }
+  if ($LASTEXITCODE -eq 0) { $env:KOINO_ENGEDELY = 'megadva'; return $true }
+  return $false
+}
+
+# A közös szöveg (a „nem” üzenetéhez is — egy forrás); ha nem olvasható, null.
+function EngedelySzovege([string]$program) {
+  try { return (Get-Content -LiteralPath (Join-Path $program 'js\telepites\engedelySzoveg.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json) }
+  catch { return $null }
+}
 
 # Egy program-mappából futó koino leállítása: a node (`…\koino.js`) és az indító (`…\windows\indit.ps1`) — ezt a folyamatot
 # kivéve. Visszaadja, hány folyamatot állított le.
@@ -81,10 +113,14 @@ if ($UJBOL) {
   $regi = Join-Path $otthon 'koino-regi'
   $hiany = @($LENYEGES | Where-Object { -not (Test-Path -LiteralPath (Join-Path $GYOKER $_)) })
   $baj = $null
+  $elutasitva = $false
   if ($hiany.Count) {
     $baj = 'a letöltött csomag nem teljes (hiányzik: ' + ($hiany -join ', ') + ')'
   } elseif (Test-Path -LiteralPath (Join-Path $helye '.git')) {
     $baj = 'a ' + $helye + ' egy git-tár — azt nem cserélem le; frissítsd git-tel (git pull)'
+  } elseif (-not (EngedelyKerese $GYOKER $(if (Test-Path -LiteralPath $helye) { $helye } else { '' }) $helye)) {
+    $elutasitva = $true   # ⭐ D136 (④): nem kérted — semmihez nem nyúlunk (a letöltés lent törlődik)
+    $sz = EngedelySzovege $GYOKER   # (az üzenet a letöltésből — még a törlése előtt)
   } else {
     $leallitva = FutoKoinokLeallitasa $helye
     if ($leallitva) { Write-Host ('· A futó koinot leállítottam (' + $leallitva + ' folyamat) — az új programmal indul újra.') }
@@ -103,6 +139,17 @@ if ($UJBOL) {
   }
   Remove-Item -LiteralPath $ujMappa -Recurse -Force -ErrorAction SilentlyContinue
   $telepito = Join-Path $helye 'windows\telepit.ps1'
+  if ($elutasitva) {
+    if (-not (Test-Path -LiteralPath $telepito)) {
+      Write-Host ('· ' + $(if ($sz) { $sz.telepites.elutasitva } else { 'Nem telepítettem semmit — a letöltött programot töröltem.' }))
+      exit 0
+    }
+    Write-Host ('· ' + $(if ($sz) { $sz.frissites.elutasitva } else { 'Nem frissítettem — a mostani változat indul.' }) + ' (A letöltött újat töröltem.)')
+    $env:KOINO_ENGEDELY = 'megadva'
+    $global:LASTEXITCODE = 0   # (a kérdés kódja — 3 — ne a régi telepítőé legyen)
+    & $telepito @args
+    exit $LASTEXITCODE
+  }
   if ($baj) {
     Write-Host ('⚠ A program most nem frissült: ' + $baj)
     if (-not (Test-Path -LiteralPath $telepito)) { exit 1 }
@@ -114,6 +161,17 @@ if ($UJBOL) {
   # a helyén lévő telepítő (frissítés után már az új) folytatja — a meghívóval
   & $telepito @args
   exit $LASTEXITCODE
+}
+
+# ⭐⭐ D136 (④): egy kézzel letöltött program első futása (nem a sor hozta — még nincs telepítve: se feljegyzés, se azonosság) is
+# kérdez; a „nem” itt semmit nem töröl (nem mi töltöttük le).
+$adatHelye = $(if ($env:KOINO_ADAT) { $env:KOINO_ADAT } else { Join-Path $HOME 'koino-adat' })
+if (-not (Test-Path -LiteralPath (Join-Path $adatHelye 'telepitesi-feljegyzes.json')) -and -not (Test-Path -LiteralPath (Join-Path $adatHelye 'kulcs.json'))) {
+  if (-not (EngedelyKerese $GYOKER '' $GYOKER -helyben)) {
+    $sz = EngedelySzovege $GYOKER
+    Write-Host ('· ' + $(if ($sz) { $sz.telepites.elutasitvaHelyben.Replace('{program}', $GYOKER) } else { 'Nem telepítettem semmit.' }))
+    exit 0
+  }
 }
 
 # Egy korábbi, félbemaradt letöltés maradéka (a sor a következő bemásoláskor amúgy is eltávolítja).

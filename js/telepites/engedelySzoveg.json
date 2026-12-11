@@ -1,0 +1,78 @@
+{
+  "_fajl": "js/telepites/engedelySzoveg.json",
+  "_felelosseg": "⭐⭐ D136 (④): az engedély-ablak SZÖVEGE — EGY forrás mindkét telepítőnek (a Windows-ablak: windows/engedely.ps1 — ott még nincs Node.js, a PowerShell olvassa; a Termux-kérdés: js/telepites/engedely.js, a telepit.sh hívja). Egy sor vagy szöveg mindkét rendszeré, vagy {\"windows\": …, \"termux\": …} (a null kimarad). A {kapcsos} helyekre a telepítő teszi a mért értéket. ⚠️ A számok (a keret, a kapuk, az őrjárat) a program állandói — a meres/engedelyProba.js őrzi, hogy egyezzenek.",
+  "telepites": {
+    "cim": "A koino telepítése — mielőtt bármi a gépre kerülne",
+    "bevezetes": {
+      "windows": "A program letöltődött egy átmeneti mappába ({hely}) — még semmi nem települt, és semmi nem indult. Itt látod, mi kerül a gépre, és hogyan használja a koino a gépet. Csak az engedélyeddel megy tovább; ha nem, a letöltött mappa törlődik, és nem marad semmi.",
+      "termux": "A telepítő sor a programot letöltötte ({hely}) — de a koino még nincs beállítva, és nem indult. Itt látod, mi kerül a telefonra, és hogyan használja a koino. Csak az engedélyeddel megy tovább; ha nem, a letöltött program törlődik."
+    },
+    "bevezetesHelyben": "A program itt van: {hely} — még nincs beállítva, és nem indult (nem a telepítő sor töltötte le). Itt látod, mi kerül a készülékre, és hogyan használja a koino. Csak az engedélyeddel megy tovább.",
+    "mitCim": "Mi kerül a gépre",
+    "mit": [
+      {
+        "windows": "A program: {program} — {fajlok} fájl, {meret} (mappánként lent, a fában; kibontva a teljes lista).",
+        "termux": "A program: {program} — {fajlok} fájl, {meret} (mappánként lent; a teljes lista: l)."
+      },
+      "Az adat: {adat} — az azonosságod kulcsai és a koinok, amelyekben részt veszel; a koinokkal nő.",
+      {
+        "windows": "Az asztalon egy „koino” ikon (a további indításhoz), és egy bejegyzés a Windows „Alkalmazások” listájában (onnan is törölhető).",
+        "termux": "A koino parancs ({prefix}/bin/koino) a további indításhoz, és egy sor a Termux beállításaiban (~/.termux/termux.properties): a kiírt címek koppintásra nyílnak."
+      },
+      {
+        "windows": "A Node.js (amin a koino fut): {node}",
+        "termux": "A Termux csomagjai: nodejs, git, procps — ezeket a telepítő sor már a kérdés előtt feltette (és a pkg upgrade a többit frissítette)."
+      },
+      {
+        "windows": "Az első induláskor a Windows tűzfala megkérdezheti, hogy a Node.js fogadhat-e kapcsolatot — a koino ezen át beszél a többiekkel (a 7373-as kapun).",
+        "termux": null
+      }
+    ],
+    "node": {
+      "van": "már a gépen van ({verzio}) — marad, ahogy van.",
+      "winget": "nincs a gépen — a telepítés a winget-tel teszi fel (az egész gépre, ~100 MB); a Windows külön engedélyt kér rá.",
+      "nincs": "nincs a gépen, és a winget sincs — a telepítés megáll, és megmondja, honnan töltheted le."
+    },
+    "hasznalatCim": "Hogyan használja a készüléket",
+    "hasznalat": [
+      "Hely: a program {meret}; az adat a koinokkal nő — egy koinonak alapból legfeljebb 256 MB-ot ad (a mérésekben egy koino terhe 7–42 MB volt).",
+      "Hálózat: a többieknek óránként legfeljebb 20 MB-ot és 600 kérést szolgál ki; 5 percenként egy őrjárat-kör (a koinok újdonságainak cseréje).",
+      {
+        "windows": "Mikor fut: csak ha elindítod — a géppel nem indul. Amíg fut, a hálózat felé a 7373-as kapun beszél; a lap (7499) csak ezen a gépen látszik.",
+        "termux": "Mikor fut: csak ha elindítod — a telefonnal nem indul. Amíg fut, a hálózat felé a 7373-as kapun beszél; a lap (7499) csak ezen a telefonon látszik."
+      },
+      {
+        "windows": "Amit még nem mértünk: egy laptop akkumulátorára gyakorolt hatását.",
+        "termux": "Amit még nem mértünk: a telefon akkumulátorára gyakorolt hatását."
+      },
+      {
+        "windows": "Törlés: a lap menüjéből („🗑 A koino törlése erről a készülékről…”) vagy a Windows „Alkalmazások” listájából — mindent letöröl, amit feltett; a Node.js-re rákérdez.",
+        "termux": "Törlés: a lap menüjéből („🗑 A koino törlése erről a készülékről…”) vagy a koino eltavolitas paranccsal — mindent letöröl, amit feltett; a csomagokra rákérdez."
+      }
+    ],
+    "mappakCim": "A program mappái (a fájlok száma és mérete)",
+    "gyoker": "(a program gyökerében)",
+    "kerdes": "Telepítsem?",
+    "igen": "Telepítés",
+    "nem": "Mégse",
+    "elutasitva": "Nem telepítettem semmit — a letöltött programot töröltem.",
+    "elutasitvaHelyben": "Nem telepítettem semmit. (A program mappáját — {program} — nem a telepítő sor töltötte le: nem törlöm.)"
+  },
+  "frissites": {
+    "cim": "A koino frissítése — mi változik",
+    "bevezetes": {
+      "windows": "Az új változat letöltődött a mostani mellé ({hely}) — a mostani még nem változott, és nem indult újra.",
+      "termux": "Az új változat letöltődött ({hely}) — még nincs beállítva, és nem indult; ha nem kéred, a mostani változat áll vissza."
+    },
+    "osszegzes": "{uj} új fájl, {nagyobb} nagyobb lett, {mas} kisebb lett vagy más, {torolt} törlődik — a program {regiMeret} → {ujMeret}.",
+    "ujCim": "Új",
+    "nagyobbCim": "Nagyobb lett",
+    "masCim": "Kisebb lett vagy más",
+    "toroltCim": "Törlődik",
+    "kerdes": "Frissítsem? (Ha nem, a mostani változat indul.)",
+    "igen": "Frissítés",
+    "nem": "Nem frissítem",
+    "elutasitva": "Nem frissítettem — a mostani változat indul.",
+    "valtozatlan": "A letöltött változat ugyanaz, mint a mostani — nincs mit kérdeznem."
+  }
+}

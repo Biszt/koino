@@ -34,6 +34,69 @@ if ! node -e "crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify'])
 fi
 echo "✓ A Node tud Ed25519-et ($(node -v))"
 
+# ===== ⭐⭐ D136 (④): AZ ENGEDÉLY — a telepítő minden további lépése előtt =====
+#
+# Csaba (2026-12-10): „a meghívó bemásolása, és a telepítés közé, is szeretném ha … megmutatná a teljes programot(mappák fájlok) és
+# elmondja hogy telepítés után hogyan és mennyire fogja használni az eszközt, és csak engedéllyel telepűlne.” Termuxon a terminálban
+# (TE4 (A) — nincs ablak): a program kiírja a képet (a szöveg EGY forrásból: `js/telepites/engedelySzoveg.json` — a Windows-ablaké
+# is), és a kódjával mondja, kell-e kérdezni: 10 — a teljes kép (egy friss letöltés), 11 — csak a változás (TE5 (B): frissítéskor,
+# a legutóbb engedélyezett változathoz képest), 0 — nincs mit kérdezni (ugyanaz a változat, amit már engedélyeztél).
+# ⚠️ A telepítő sor a csomagokat (nodejs, git, procps) és a programot a kérdés ELŐTT teszi fel (a sor nem változik — a régi
+# meghívókban is ez van). Nemmel: egy friss letöltésnél a program törlődik (csak a sor helyén, a `~/koino`-ban), és a csomagokra,
+# amiket a koino sora tett fel, rákérdez (TE3 — alapból maradnak); egy frissítésnél a mostani változat áll vissza, és az indul.
+# `KOINO_ENGEDELY`: `igen`/`nem` — a képet kiírja, és kérdés nélkül így válaszol (a próbáknak, egy szkriptnek); `megadva` — már
+# megkérdeztük (a visszaállított változat telepítője így folytat).
+# ⛔ Egy függvényben (a végén `exec`/`exit`): a sh a szkriptet menet közben olvassa — a visszaállítás után a fájl már a régi
+# változaté, de a függvény teste addigra be van olvasva.
+engedely_kerdese() {
+  [ "$KOINO_ENGEDELY" = "megadva" ] && return 0
+  KOINO_ADAT="${KOINO_ADAT:-$HOME/koino-adat}" node "$KONYVTAR/koino.js" telepites engedely
+  kor=$?
+  [ "$kor" = 0 ] && return 0
+  if [ "$kor" != 10 ] && [ "$kor" != 11 ]; then
+    echo "⚠ Az engedély-kérdés nem jelent meg (kód: $kor) — nem telepítek. Másold be újra a sort."
+    exit 1
+  fi
+  valasz=""
+  case "$KOINO_ENGEDELY" in igen|nem) valasz="$KOINO_ENGEDELY"; echo "(KOINO_ENGEDELY=$valasz)" ;; esac
+  while [ -z "$valasz" ]; do
+    if [ "$kor" = 10 ]; then printf '(i = igen, n = nem, l = a teljes lista) '; else printf '(i = igen, n = nem) '; fi
+    v=""
+    read -r v </dev/tty 2>/dev/null || echo
+    case "$v" in
+      i|I|igen|Igen) valasz=igen ;;
+      l|L) if [ "$kor" = 10 ]; then KOINO_ADAT="${KOINO_ADAT:-$HOME/koino-adat}" node "$KONYVTAR/koino.js" telepites engedely lista; else valasz=nem; fi ;;
+      *) valasz=nem ;;
+    esac
+  done
+  if [ "$valasz" = "igen" ]; then
+    KOINO_ENGEDELY=megadva
+    export KOINO_ENGEDELY
+    return 0
+  fi
+  # ----- a „nem” -----
+  csomagok=""
+  [ "$kor" = 10 ] && csomagok=$(node "$KONYVTAR/koino.js" telepites csomagok 2>/dev/null)
+  KOINO_ADAT="${KOINO_ADAT:-$HOME/koino-adat}" node "$KONYVTAR/koino.js" telepites elutasitas
+  if [ $? = 20 ]; then
+    # a mostani változat állt vissza — annak a telepítője folytat (a meghívóval)
+    KOINO_ENGEDELY=megadva
+    export KOINO_ENGEDELY
+    exec sh "$KONYVTAR/termux/telepit.sh" "$@"
+  fi
+  torlendo=""
+  for cs in $csomagok; do
+    printf 'A(z) %s csomagot a koino telepítő sora tette fel — más program is használhatja. Törlöm? (i/N) ' "$cs"
+    v=""
+    read -r v </dev/tty 2>/dev/null || echo
+    case "$v" in i|I|igen|Igen) torlendo="$torlendo $cs" ;; esac
+  done
+  # shellcheck disable=SC2086
+  [ -n "$torlendo" ] && pkg uninstall -y $torlendo
+  exit 0
+}
+engedely_kerdese "$@"
+
 # ⭐⭐ D136 (①): A TELEPÍTÉS FELJEGYZÉSE (`koino-adat/telepitesi-feljegyzes.json`) — a nodejs, git, procps csomagot a koino tette-e fel: a
 # meghívó egysoros parancsa telepíti őket, e telepítő ELŐTT, ezért a csomagkezelő naplója mondja meg. A törlés ebből mondja meg a
 # kérdésében (a csomagokat sosem törli magától — más is használhatja). A hibája a telepítést nem állítja meg.

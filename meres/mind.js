@@ -54,6 +54,7 @@ import parancssor from './parancssorProba.js';
 import telepites from './telepitesProba.js';
 import telepitesFeljegyzes from './telepitesFeljegyzesProba.js';   // ⭐⭐ D136 (①): a telepítés feljegyzése
 import eltavolitas from './eltavolitasProba.js';   // ⭐⭐ D136 (②): a koino törlése a készülékről
+import engedely from './engedelyProba.js';   // ⭐⭐ D136 (④): az engedély a telepítés előtt
 // ⭐⭐ D126 (PR4): a közösség feltöltött nézetei — a kártya, a bekapcsolás, a lap útjai, és a böngészős elszigetelés (Chrome-mal).
 import nezet from './nezetProba.js';
 import vizsga from './vizsgaProba.js';
@@ -159,6 +160,7 @@ const PROBAK = [
   { nev: 'telepites', futtat: telepites },
   { nev: 'telepitesfeljegyzes', futtat: telepitesFeljegyzes },
   { nev: 'eltavolitas', futtat: eltavolitas },
+  { nev: 'engedely', futtat: engedely },
   { nev: 'nezet', futtat: nezet },
   { nev: 'parancssor', futtat: parancssor },
   { nev: 'vizsga', futtat: vizsga },
@@ -235,7 +237,7 @@ const CSOPORTOK = {
   // az A pillér: az összegző Merkle-fa és ami rá épül
   fa: ['osszegzofa', 'lancgyoker', 'ellentmondas', 'eszlelo', 'lancellenorzes'],
   // a kézi út a parancssorból, külön folyamatokban (viselkedést mér, nem feliratot)
-  parancssor: ['telepites', 'telepitesfeljegyzes', 'eltavolitas', 'nezet', 'parancssor']
+  parancssor: ['telepites', 'telepitesfeljegyzes', 'eltavolitas', 'engedely', 'nezet', 'parancssor']
 };
 
 // ⭐⭐ D132 (④b — Csaba, 2026-12-01: a próba-válogatás egy „gyors” csoport): a MAG és a LÁNC próbái, hálózat nélkül — a fejlesztési

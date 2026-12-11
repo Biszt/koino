@@ -184,7 +184,8 @@ import { kizarasMostaniE, tarKizarasai, tanusitvanyKorszaka } from './js/allapot
 import { ujKerelem, kerelemSzovege, kerelemSzovegbol, kerelemEllenorzoKodja, ellenorzoKodTisztitasa } from './js/kulcs/helyreallitasKerelem.js';
 import { csereKodja, csereKodbol, csereKodQrja, kodTisztitasa, KOD_HOSSZ } from './js/kulcs/papir.js';   // ⭐⭐ D128 (②c)
 // ⭐⭐ D136 (①): a telepítés feljegyzése (mit tett fel a koino a készülékre — a törlés ebből tudja)
-import { telepitesFeljegyzese, telepitesFeljegyzesOlvasasa, csomagEredete, FELJEGYZES_FAJL } from './js/telepites/telepitesFeljegyzes.js';
+import { telepitesFeljegyzese, telepitesFeljegyzesOlvasasa, csomagEredete, aptNaplobolCsomagok, FELJEGYZES_FAJL }
+  from './js/telepites/telepitesFeljegyzes.js';
 import { qrTerminalra, qrKeszitese } from './js/kulcs/qr.js';   // ⭐⭐ D128 (②c): a csere-kód QR-je a terminálba
 import { existsSync } from 'node:fs';
 import { kiseroAdo, osszesHelyreallitasFelvetele } from './js/tar/esemenyTar.js';
@@ -567,15 +568,65 @@ if (parancs === 'telepites') {
         if (i > 0) kv[x.slice(0, i)] = x.slice(i + 1);
       }
       if (!['windows', 'termux'].includes(kv.rendszer)) throw new Error('A rendszer: rendszer=windows vagy rendszer=termux');
+      // ⭐ D136 (④): Termuxon a most engedélyezett változat (a git HEAD) — a következő futás ehhez méri a változást
+      const engedelyezett = kv.rendszer === 'termux'
+        ? (await import('./js/telepites/engedely.js')).gitValtozata(dirname(fileURLToPath(import.meta.url))) : null;
       const f = await telepitesFeljegyzese(adatHely, {
         rendszer: kv.rendszer,
         ...(kv.node === 'koino' || kv.node === 'elotte' ? { node: kv.node } : {}),
         ...(kv.ikon ? { ikon: kv.ikon } : {}),
+        ...(engedelyezett ? { engedelyezett } : {}),
         program: dirname(fileURLToPath(import.meta.url)),
         adat: adatHely
       }, { aptNaplo: kv.rendszer === 'termux' && process.env.PREFIX ? join(process.env.PREFIX, 'var', 'log', 'apt', 'history.log') : null });
       kiir(SZIN.halvany + '· Feljegyezve (' + join(adatHely, FELJEGYZES_FAJL) + '): a Node.js — ' + csomagEredete(f.csomagok.nodejs)
         + '.' + SZIN.vege);
+    } else if (ervek[0] === 'engedely' || ervek[0] === 'elutasitas') {
+      // ⭐⭐ D136 (④): A TERMUX ENGEDÉLY-KÉRDÉSE (a `termux/telepit.sh` hívja — a kérdést maga teszi fel, a terminálból). Az
+      // `engedely` kiírja a szöveget (a teljes képet vagy a változást), és a kilépési kódja mondja, kell-e kérdezni: 0 nem, 10 a
+      // teljes kép, 11 a változás; a `lista` szóval a teljes fájl-listát írja. Az `elutasitas` a „nem”: a friss letöltést törli,
+      // a frissítést visszaállítja (ekkor 20-szal lép ki — a telepítő a mostani változattal folytat).
+      const m = await import('./js/telepites/engedely.js');
+      const program = dirname(fileURLToPath(import.meta.url));
+      const dontes = await m.termuxDontese({ program, prefix: process.env.PREFIX ?? null,
+        engedelyezett: (await telepitesFeljegyzesOlvasasa(adatHely))?.engedelyezett ?? null });
+      const sz = await m.engedelySzovegBetoltese();
+      const rovid = (u) => (u.startsWith(homedir()) ? '~' + u.slice(homedir().length).replace(/\\/g, '/') : u);
+      if (ervek[0] === 'elutasitas') {
+        const { tett } = await m.termuxElutasitas({ program, otthon: homedir(), dontes });
+        kiir(tett === 'visszaallitva' ? sz.frissites.elutasitva
+          : tett === 'torolve' ? sz.telepites.elutasitva : m.kitoltes(sz.telepites.elutasitvaHelyben, { program: rovid(program) }));
+        process.exit(tett === 'visszaallitva' ? 20 : 0);
+      }
+      const ertekek = { hely: rovid(program), program: rovid(program), adat: rovid(adatHely), prefix: process.env.PREFIX ?? '$PREFIX' };
+      if (ervek[1] === 'lista') {
+        for (const s of m.teljesLista(await m.programFajljai(program))) kiir(s);
+        process.exit(0);
+      }
+      if (dontes.kor === 'nincs') process.exit(0);
+      if (dontes.kor === 'frissites') {
+        const regi = m.gitFajljai(program, dontes.alap);
+        const uj = m.gitFajljai(program, dontes.fej);
+        const v = m.valtozas(regi, uj);
+        if (!m.vanValtozas(v)) { kiir(SZIN.halvany + '· ' + sz.frissites.valtozatlan + SZIN.vege); process.exit(0); }
+        const osszeg = (l) => l.reduce((a, f) => a + f.meret, 0);
+        for (const s of m.frissitesSzovege(sz, 'termux', ertekek, v, { regi: osszeg(regi), uj: osszeg(uj) })) kiir(s);
+        kiir('');
+        kiir(SZIN.vastag + sz.frissites.kerdes + SZIN.vege);
+        process.exit(11);
+      }
+      const helyben = resolve(program) !== resolve(join(homedir(), 'koino'));
+      for (const s of m.telepitesSzovege(sz, 'termux', ertekek, m.mappakOsszesitese(await m.programFajljai(program)), { helyben })) kiir(s);
+      kiir('');
+      kiir(SZIN.vastag + sz.telepites.kerdes + SZIN.vege);
+      process.exit(10);
+    } else if (ervek[0] === 'csomagok') {
+      // ⭐ D136 (④): a csomagok, amelyeket a koino telepítő parancsa tett fel (a csomagkezelő naplójából) — a „nem” után a telepítő
+      // ezekre kérdez rá (TE3: soha nem magától)
+      let szoveg = null;
+      try { szoveg = await readFile(join(process.env.PREFIX ?? '', 'var', 'log', 'apt', 'history.log'), 'utf8'); } catch { szoveg = null; }
+      const cs = aptNaplobolCsomagok(szoveg);
+      kiir(Object.keys(cs).filter((c) => cs[c] === true).join(' '));
     } else {
       const f = await telepitesFeljegyzesOlvasasa(adatHely);
       if (!f) {

@@ -68,7 +68,7 @@ export function aptNaplobolCsomagok(szoveg, csomagok = KOINO_CSOMAGOK) {
  * A régi feljegyzés és a mostani telepítés adatai → az új feljegyzés (tiszta függvény).
  * @param {Object|null} regi - a meglévő feljegyzés (null, ha nincs)
  * @param {{rendszer?: string, node?: 'koino'|'elotte', csomagok?: Object<string, boolean|null>, program?: string,
- *          adat?: string, ikon?: string}} adatok - a telepítő mostani mondása
+ *          adat?: string, ikon?: string, engedelyezett?: string}} adatok - a telepítő mostani mondása
  * @param {{most: number, friss: boolean}} k - `friss`: a legelső telepítés (nincs feljegyzés, és azonosság sincs még)
  * @returns {Object} az új feljegyzés
  */
@@ -92,6 +92,7 @@ export function feljegyzesOsszefesulese(regi, adatok, { most, friss }) {
   }
 
   const szoveg = (x) => (typeof x === 'string' && x.length > 0 && x.length < 1024 ? x : null);
+  const git = (x) => (typeof x === 'string' && /^[0-9a-f]{7,64}$/.test(x) ? x : null);
   return {
     valtozat: 1,
     rendszer,
@@ -100,6 +101,8 @@ export function feljegyzesOsszefesulese(regi, adatok, { most, friss }) {
     program: szoveg(a.program) ?? szoveg(r?.program),
     adat: szoveg(a.adat) ?? szoveg(r?.adat),
     ikon: szoveg(a.ikon) ?? szoveg(r?.ikon),
+    // ⭐ D136 (④): Termuxon a legutóbb engedélyezett változat (a git HEAD) — a következő telepítő sor ehhez méri a változást
+    engedelyezett: git(a.engedelyezett) ?? git(r?.engedelyezett),
     csomagok
   };
 }

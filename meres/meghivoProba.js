@@ -296,7 +296,8 @@ proba('⭐⭐ (Windowson) PR7: a sor a cmd-ben ÉS a PowerShellben — friss gé
 // ----- a valódi windowsos telepítő cseréje (KOINO_INDITAS=nem: csak frissít és leállít) -----
 
 const VALODI_WINDOWS_TELEPITO = join(KOINO_MAPPA, 'windows', 'telepit.ps1');
-const FUTO_PROGRAM = 'setInterval(() => {}, 1000);\n';
+// (érvvel hívva — a telepítő `telepites …` hívásai — azonnal kilép: különben a telepítő rá várna)
+const FUTO_PROGRAM = 'if (process.argv.length > 2) process.exit(0);\nsetInterval(() => {}, 1000);\n';
 // A régi „koino” a saját mappájában áll (mint egy folyamat, ami a mappát fogja — mérve: amíg ott áll, a mappa nem nevezhető át):
 // ha a telepítő a csere ELŐTT nem állítja le, a csere nem sikerül. (A csere utáni második kör a régi folyamatot amúgy is
 // leállítaná — e nélkül a próba nem mérné a sorrendet; a rontás mutatta meg.)
@@ -326,14 +327,20 @@ async function frissitesOtthona(otthon, { git = false } = {}) {
   }
   await writeFile(join(uj, 'koino.js'), FUTO_PROGRAM);
   await writeFile(join(uj, 'windows', 'telepit.ps1'), readFileSync(VALODI_WINDOWS_TELEPITO));
+  // ⭐ D136 (④): az engedély-ablak és a szövege (a csomag része — nélkülük a telepítő nem teljesnek látja)
+  await writeFile(join(uj, 'windows', 'engedely.ps1'), readFileSync(join(KOINO_MAPPA, 'windows', 'engedely.ps1')));
+  await mkdir(join(uj, 'js', 'telepites'), { recursive: true });
+  await writeFile(join(uj, 'js', 'telepites', 'engedelySzoveg.json'), readFileSync(join(KOINO_MAPPA, 'js', 'telepites', 'engedelySzoveg.json')));
   await writeFile(join(uj, 'uj.txt'), 'új');
   await mkdir(join(otthon, 'mas', 'koino'), { recursive: true });
   await writeFile(join(otthon, 'mas', 'koino', 'koino.js'), FUTO_PROGRAM);
   return join(uj, 'windows', 'telepit.ps1');
 }
 
+// (⭐ D136 (④): az engedély-kérdésre kérdés nélkül igen — a kérdést magát az `engedelyProba.js` méri)
 const ujTelepitoFuttatasa = (otthon, telepito, sz) => futtat('powershell.exe',
-  ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', telepito, sz], { env: { ...process.env, KOINO_INDITAS: 'nem' }, cwd: otthon });
+  ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', telepito, sz],
+  { env: { ...process.env, KOINO_INDITAS: 'nem', KOINO_ENGEDELY: 'igen' }, cwd: otthon });
 
 // ⭐⭐ A csere: a futó régi koino leáll (és a régi tár helyéről futó is — a bekapcsolódás; a másik mappáé nem), a régi a `koino-regi`-be, az új a helyére, a letöltés mappája
 // eltűnik, és a régi telepítő NEM fut. ⭐ A régi tár sorának hívási láncával (a bekapcsolódás): a letöltött új telepítőt egy, a régi
@@ -515,7 +522,7 @@ proba('⭐ (Termuxon) PR7: a telepit.sh leállítja az ebből a mappából futó
     folyamatok.push(a, b, r1);
     await vart(500);
     const r = await futtat('sh', [join(konyvtar, 'termux', 'telepit.sh')],
-      { env: { ...process.env, PREFIX: join(otthon, 'prefix'), HOME: otthon, KOINO_INDITAS: 'nem' } });
+      { env: { ...process.env, PREFIX: join(otthon, 'prefix'), HOME: otthon, KOINO_INDITAS: 'nem', KOINO_ENGEDELY: 'megadva' } });
     await vart(300);
     const jo = { kod: r.kod === 0, aLeallt: leallt(a), regiTarLeallt: leallt(r1), bFut: !leallt(b),
       parancs: existsSync(join(otthon, 'prefix', 'bin', 'koino')), kimondja: /leállítottam/.test(r.ki) };
