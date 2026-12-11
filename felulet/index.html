@@ -207,7 +207,8 @@ let alsoSav = null;
 // ⭐ D101 (M6): A FŐ MENÜ — a prototípus menüje, a lap paklijával; a tér a menüből nyílik (2026-10-15).
 const foMenu = new FoMenu('hamburger-menu-kontener', pakli, { terMegnyitasa: () => mutat('ter') });
 await foMenu.init();
-// ⭐⭐ D135: a programmal jött nézetek megnyitói (a „🧩 Nézetek” ablaknak és az alapértelmezett nézetnek) — a síkidom a menü ablaka
+// ⭐⭐ D135: a programmal jött nézetek megnyitói (a „🧩 Nézetek” ablaknak és az alapértelmezett nézetnek) — a síkidom a menüé, és
+// (③b óta) a pakli helyén áll, mint a feltöltött nézetek (`koinoNezetKeret.js`)
 beepitettNezetekBeallitasa({ sikidom: () => foMenu._sikidomMegnyitasa() });
 
 // ===================================
@@ -232,6 +233,7 @@ const elemek = {
 
 async function mutat(melyik, { ujKoino = false } = {}) {
   // ⭐⭐ D126: egy futó feltöltött nézet a pakli helyén áll — a tér vagy egy másik koino előtt bezárul (NZ2: a saját koinojában fut).
+  // ⭐⭐ D135 ③b: a síkidom is (ugyanaz a hely).
   nezetBezarasa({ frissit: false });
   for (const [nev, doboz] of Object.entries(elemek)) {
     for (const e of doboz) e.hidden = (nev !== melyik);
@@ -289,8 +291,8 @@ alsoSav.init();
 alsoSav.kezdoAllapotRogzitese();
 // ⭐⭐ D122: „Meghívtak? illeszd be ide” — vagy, ha már beléptél, az adataid (egyszer, kihagyható)
 await elsoMegnyitas({ csatlakozas: (b) => csatlakozasMegnyitasa({ ...b, utana: async () => { await terNezet.betoltes(); } }) });
-// ⭐⭐ D135 (3.): az alapértelmezett nézet (ha nem a pakli) — az első megnyitás kérdése UTÁN, és csak ha az nincs nyitva: a lap ablakai
-// egy dobozba rajzolnak (egy új ablak az előzőt kicseréli — a próba lelete), a síkidom pedig ma még ablak (D135 ③b: a pakli helyére)
+// ⭐⭐ D135 (3.): az alapértelmezett nézet (ha nem a pakli). ⭐ ③b óta a pakli helyén nyílik — az első megnyitás kérdése (ha nyitva
+// van) fölötte marad (a síkidom ablak korában a kettő egy dobozba rajzolt, és a későbbi kicserélte a korábbit — a próba lelete).
 await alapNezetMegnyitasa();
 </script>
 

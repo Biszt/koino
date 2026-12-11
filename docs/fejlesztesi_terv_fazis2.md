@@ -7322,6 +7322,12 @@ a pakli nyílna meg egy ablakkal fölötte; a lap helyén élő nézet mellett a
 kártyáról jött nézeteknél): a doboza a kártyás nézetek kerete lesz (a rajzoló marad), a vászon a fejléc és az alsó sáv közötti hely,
 a vissza/előre, a kártya menüjének síkidomja és az adatlap „Pakli nézet” gombja, a böngészős próbák; ⚠️ a telefonos érintés a
 kisebb dobozban — telefonon próbálandó.
+⚠️ **Helyesbítés (2026-12-12, a ③b felmérésekor):** a megbeszélésben TÉVESEN mondtam (Claude), hogy az ablak a ☰ menüt és az alsó sávot
+is eltakarja — a teljes képernyős ablak alá a `strukturaModal.css` húzza be az alsó sávot (`body.teljes-nezet-nyitva`: a sáv a panel
+fölé emelve, a panel a sáv tetejéig ér), tehát a menü és az alsó sáv használható volt; csak a fejlécet takarta. A kód helyett a
+döntés szövegére építettem. A valódi különbség: egy a menüből nyíló ablak (pl. a Keresés) a síkidomot KICSERÉLTE (a lap ablakai egy
+dobozba rajzolnak), a takarítása nélkül; a ✕ mindig a paklira vitt; „alapértelmezettként” a pakli nyílt meg egy ablakkal fölötte.
+Csaba a helyesbítés után: *„Igen, maradjon”*.
 ④ ⏸️ **a nézet kódja vándorlással (4.)** — Csaba döntése: csak a lap nem kínálja a módosítást, vagy a szabály is tiltja (mag-változás;
 a 2026-12-16-i teljes újrakezdés miatt most olcsó). ⑤ ⏸️ a világtérkép — külön tervezés.
 
@@ -7339,6 +7345,27 @@ tárgytalanná teszi (a síkidom nem lesz ablak). A kézikönyv (a (b) úton): a
 átírva. Próba: `nezetProba.js` +2 (a jegyzék; a lap útjai és a parancs), `telepitesProba.js` +1 (a valódi lapon: a menü, az ablak és
 az ⓘ-k, az alapértelmezett újratöltéssel — mindkét irányban), a síkidom böngészős próbája a Nézetek ablakon át nyit; a
 `magyarazatProba.js` forrás-vizsgája a programmal jött nézetek listáját is olvassa (a `data-nezet` értéke onnan jön) + 8 rontás.
+
+✅ **③b KÉSZ (2026-12-12): a síkidom a pakli helyén** — a pakli helye KÖZÖS (`felulet/js/koinoNezetKeret.js`): ott egyszerre egy
+nézet áll — egy feltöltött (D126) vagy egy beépített. A beépített kerete a `LapNezetKeret`, a `Modal` felületével (`init`,
+`megnyitas`, `bezaras`) — az örökölt `SikidomModal.js` így csak a keretét cseréli (a kapu-próba `SZANDEKOSAN_MAS` listáján, az
+okkal); a menüből, a kártya menüjéből és a vissza/előréből nyitott síkidom magától lapon van. Fejléce nincs (Csaba, 2026-08-17: a
+síkidom fejléce csak helyet vett el): a ✕ lebeg, jobbra fent, és a paklira visz. A doboz a helyétől az alsó sáv tetejéig ér — mérve,
+és újra, ha az ablak, az alsó sáv (a feliratai tördelődnek) vagy a belépő sávja változik; a vászon is újramér. Egy új nézet az
+előzőt BEZÁRJA, a takarításával (a figyelői, az időzítői). Egy kártyára lépve (dupla koppintás, a menü — Keresés, Struktúra) a pakli
+kerül elő: a síkidom bezárul (a vissza/előre hozza vissza), egy feltöltött nézet félreáll (gombbal vissza — NZ6); a vissza/előre egy
+pakli-állapotra (kártya, rendezés, Struktúra) lépve ugyanígy. A belépő tér fölött nyitva a tér félreáll (a menü ott is ott van). Az
+alapértelmezett nézet induláskor az „Az adataid” kérdés ALATT nyílik — a kérdés a helyén marad. A betöltése alatt bezárt síkidom nem
+éled újra. Ami változott: az Esc a síkidomot már nem zárja be (lap, nem ablak — mint a feltöltött nézetek; a ✕ és a Vissza igen). Az
+adatlap „Pakli nézet” gombja nem kellett: az adatlap ma nem nyílik meg (a dupla koppintás ugrik). A kézikönyv (a (b) úton):
+`kezikonyv/menu/nezetek/megnyitas` átírva (az „(egyelőre) egész képernyős ablak” kikerült). Próba: `telepitesProba.js` +1 (a valódi
+lapon: induláskor a kérdés alatt; a doboz és a vászon az alsó sávig; a Keresés fölötte, ugyanaz a síkidom alatta; a találatra a pakli,
+a takarítással; a Vissza; a ✕; a rendezés-állapot; a második síkidom az elsőt váltja; a tér) + 8 rontás (mind a várt helyen bukik);
+a D135 próbája a síkidom ✕-ével zár. ⛔ **Két lelet:** (1) a próba egyszer egy bezárt, REJTETT „🧩 Nézetek” ablak gombját nyomta meg —
+egy bezárt ablak a közös dobozban marad, amíg a következő ki nem cseréli, és az új nyitva maradt; a próba azóta csak a látható
+ablakban keres (ember a rejtettet nem nyomhatja meg), és azt is nézi, hogy a síkidom mellett nem marad nyitva ablak; (2) a keret
+modul-szintű figyelői (`window`) a síkidom importja óta a Node-ban futó pakli-próbákban is betöltődtek („window is not defined”) —
+azóta őrrel (`BONGESZO`). ⚠️ Nem próbált: telefonon az érintés a dobozban (a terepen).
 
 ### D136. A KOINO A KÉSZÜLÉKEN: „CSAK ENGEDÉLLYEL FEL, ÉS FELHASZNÁLÓBARÁT MÓDON LE” (2026-12-10)
 

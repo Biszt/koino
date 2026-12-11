@@ -511,7 +511,9 @@ const SZANDEKOSAN_MAS = [
   // ⭐⭐ D133 (8. — Csaba, 2026-12-05: „Csak gondolat”): a kategóriát nem lehet egyesíteni (nincs rá gomb)
   'utils/javaslatSzabalyok.js',
   // ⭐⭐ D129 13. (Csaba, 2026-12-06: csak az ⓘ magyaráz): a küszöb-mezők alatti súgó kikerült
-  'components/modals/kuszobErtekMezok.js'
+  'components/modals/kuszobErtekMezok.js',
+  // ⭐⭐ D135 ③b (Csaba, 2026-12-11: „A pakli helyére, sorban”): a síkidom nem ablak, hanem a pakli helyén áll (a lap közös keretében)
+  'components/modals/SikidomModal.js'
 ];
 // ⭐ HÁROM FÁJL — és a `FeltoltesKezelo` 2026-09-12-óta MÁR NEM köztük van: a fájl-réteg
 // megépültével bájtra visszakerült a prototípus változata, és csak az `apiHelper` két

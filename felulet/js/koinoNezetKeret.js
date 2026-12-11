@@ -12,8 +12,13 @@
 //     lap (NZ6 (A): a kártya a pakliban nyílik meg — a cselekvés a lap saját ablakában marad, a te kezeddel —, és egy gomb visz
 //     vissza a nézethez). Ha egy csere újat hozott, a lap szól (`valtozas`).
 //   · ⛔ Egyszerre legfeljebb néhány kérdés lehet úton — egy elszabadult nézet ne terhelje a programot.
+//   · ⭐⭐ D135 ③b (Csaba, 2026-12-11: „A pakli helyére, sorban”): a pakli helye KÖZÖS — egy BEÉPÍTETT nézet (ma a síkidom) is itt
+//     áll, nem ablakként (`LapNezetKeret`). Egyszerre egy nézet: ha egy másik nyílik, az előző bezárul (a takarításával). Az ablakok
+//     (Keresés, Struktúra…) így a nézet FÖLÖTT nyílnak, nem cserélik ki (a lap ablakai egy dobozba rajzolnak — az előző a helyén
+//     elveszett, a takarítása nélkül). A doboz a pakli helyétől az alsó sávig ér, és követi a méretüket.
 //
-// Használja: `koinoNezet.js` (a „🧩 Nézetek…” ablak és a kártya gombja).
+// Használja: `koinoNezet.js` (a „🧩 Nézetek…” ablak és a kártya gombja), a `SikidomModal.js` (a keret), az `alsoSav.js` (a vissza/előre
+// a paklira lép), az `index.html` (a tér és a koino-váltás előtt bezár).
 
 import { apiGet, apiPost } from './utils/apiHelper.js';
 import { aktivEntitasMentese } from './utils/authHelper.js';
@@ -26,7 +31,10 @@ const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
 
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** A futó nézet (egyszerre egy): `{ kartya, cim, doboz, keret, uton, rejtve }`. */
+/**
+ * A pakli helyén futó nézet (egyszerre egy): egy feltöltött — `{ tipus: 'kartya', kartya, cim, doboz, keret, uton, rejtve }` — vagy
+ * egy beépített — `{ tipus: 'beepitett', nezet, cim, doboz, bezaraskor, rejtve }`.
+ */
 let futo = null;
 let visszaGomb = null;
 
@@ -66,25 +74,150 @@ export async function nezetFuttatasa({ kartya }) {
   if (pakli?.parentNode) pakli.parentNode.insertBefore(doboz, pakli.nextSibling);
   else document.body.appendChild(doboz);
   lapElrejtese(true);
-  futo = { kartya: k.kartya, cim: k.cim, doboz, keret, uton: 0, rejtve: false };
+  futo = { tipus: 'kartya', kartya: k.kartya, cim: k.cim, doboz, keret, uton: 0, rejtve: false };
+  meretezes();
   console.log('nezetFuttatasa - VÉGE', { kartya: k.kartya, bajt: k.kod?.bajt ?? null });
   return futo;
 }
 
-/** A nézet bezárása (a pakli visszajön, és frissül — a nézet alatt a csere hozhatott újat). */
+/**
+ * A nézet bezárása (a pakli visszajön, és frissül — a nézet alatt a csere hozhatott újat). Egy beépített nézet takarítása (a figyelői,
+ * az időzítői) is itt fut. ⚠️ `frissit: false`, ha utána úgyis egy ugrás jön (két egyidejű pakli-betöltés közül a lassabb nyerne).
+ */
 export function nezetBezarasa({ frissit = true } = {}) {
   if (!futo) return;
-  console.log('nezetBezarasa', { kartya: futo.kartya });
-  futo.doboz.remove();
+  const f = futo;
   futo = null;
+  console.log('nezetBezarasa', { tipus: f.tipus, nezet: f.nezet ?? f.kartya, frissit });
+  f.doboz.remove();
   visszaGombEltavolitasa();
   lapElrejtese(false);
+  try {
+    f.bezaraskor?.();
+  } catch (hiba) {
+    console.error('nezetBezarasa - a takarítás hibája', hiba);
+  }
   if (frissit) window.aktivPakli?.frissites?.();
 }
 
 /** Fut-e most egy nézet (és melyik). */
 export function futoNezet() {
-  return futo ? { kartya: futo.kartya, cim: futo.cim, rejtve: futo.rejtve } : null;
+  return futo ? { tipus: futo.tipus, kartya: futo.kartya ?? null, nezet: futo.nezet ?? null, cim: futo.cim, rejtve: futo.rejtve } : null;
+}
+
+/**
+ * ⭐⭐ D135 ③b: a pakli kerül elő (egy kártyára lépnek — a menüből, a vissza/előre gombbal). Egy feltöltött nézet félreáll (a gombbal
+ * vissza — NZ6), egy beépített bezárul (a síkidom a vissza/előre történetben él: a Vissza oda hoz vissza, ahonnan elléptél).
+ */
+export function lapraValtas() {
+  if (!futo || futo.rejtve) return;
+  if (futo.tipus === 'kartya') nezetElrejtese();
+  else nezetBezarasa({ frissit: false });
+}
+
+// ===================================
+// ⭐⭐ D135 ③b: EGY BEÉPÍTETT NÉZET KERETE — a pakli helyén, nem ablakként
+// ===================================
+
+/**
+ * A beépített nézet (ma a síkidom) kerete — a `Modal` helyett, ugyanazzal a felülettel (`init`, `megnyitas`, `bezaras`), hogy az
+ * örökölt nézet-osztály alig változzon. A fejléce nincs (Csaba, 2026-08-17: a síkidom fejléce csak helyet vett el a vászontól): a ✕
+ * a nézet fölött lebeg, jobbra fent, és a paklira visz vissza.
+ */
+export class LapNezetKeret {
+  /**
+   * @param {{nezet: string, cim: string, tartalom: string|Node, onBezaras?: Function, onMeretValtozas?: Function}} b
+   */
+  constructor({ nezet, cim, tartalom, onBezaras = null, onMeretValtozas = null }) {
+    this.nezet = nezet;
+    this.cim = cim;
+    this.tartalom = tartalom;
+    this.onBezaras = onBezaras;
+    this.onMeretValtozas = onMeretValtozas;
+    this.doboz = null;
+    this.figyelo = null;
+  }
+
+  /** A doboz a pakli után (még rejtve) — az előző nézet ELŐBB bezárul: az elemeik azonosítói (pl. `#sikidom-vaszon`) kétszer lennének a lapon. */
+  async init() {
+    console.log('LapNezetKeret.init - KEZDÉS', { nezet: this.nezet });
+    nezetBezarasa({ frissit: false });
+    const doboz = document.createElement('section');
+    doboz.className = 'koino-nezet-futas koino-nezet-futas--beepitett';
+    doboz.dataset.nezet = this.nezet;
+    doboz.setAttribute('aria-label', this.cim ?? this.nezet);
+    doboz.hidden = true;
+    const bezar = document.createElement('button');
+    bezar.type = 'button';
+    bezar.className = 'koino-nezet-futas__bezar koino-nezet-futas__bezar--lebego';
+    bezar.dataset.muvelet = 'bezar';
+    bezar.textContent = '✕';
+    bezar.title = 'Bezárás — vissza a paklihoz';
+    bezar.setAttribute('aria-label', 'Bezárás — vissza a paklihoz');
+    bezar.addEventListener('click', () => { if (futo?.doboz === doboz) nezetBezarasa(); });
+    const belso = document.createElement('div');
+    belso.className = 'koino-nezet-futas__tartalom';
+    if (typeof this.tartalom === 'string') belso.innerHTML = this.tartalom;
+    else if (this.tartalom) belso.appendChild(this.tartalom);
+    doboz.append(belso, bezar);
+    const pakli = document.getElementById('pakli');
+    if (pakli?.parentNode) pakli.parentNode.insertBefore(doboz, pakli.nextSibling);
+    else document.body.appendChild(doboz);
+    this.doboz = doboz;
+    // A tartalom mérete (az ablak, az alsó sáv, a belépő sávja változik) — a vászonnak újra kell mérnie magát.
+    if (typeof ResizeObserver === 'function' && this.onMeretValtozas) {
+      this.figyelo = new ResizeObserver(() => { if (futo?.doboz === doboz) this.onMeretValtozas(); });
+      this.figyelo.observe(belso);
+    }
+    console.log('LapNezetKeret.init - VÉGE');
+  }
+
+  /** Megjelenik a pakli helyén (a pakli rejtve), és ő lesz a futó nézet. */
+  megnyitas() {
+    if (!this.doboz?.isConnected) return;
+    if (futo && futo.doboz !== this.doboz) nezetBezarasa({ frissit: false });
+    console.log('LapNezetKeret.megnyitas', { nezet: this.nezet });
+    this.doboz.hidden = false;
+    lapElrejtese(true);
+    futo = { tipus: 'beepitett', nezet: this.nezet, cim: this.cim, doboz: this.doboz, rejtve: false,
+      bezaraskor: () => { this.figyelo?.disconnect(); this.figyelo = null; this.onBezaras?.(); } };
+    window.scrollTo(0, 0);
+    meretezes();
+  }
+
+  /** A nézet saját bezárása (pl. a dupla koppintás — utána úgyis egy ugrás jön: a pakli nem töltődik újra). */
+  bezaras() {
+    if (futo?.doboz === this.doboz) nezetBezarasa({ frissit: false });
+    else this.doboz?.remove();
+  }
+}
+
+// ===================================
+// A MÉRET — a pakli helyétől az alsó sávig
+// ===================================
+
+/** A futó nézet doboza a helyétől az alsó sáv tetejéig ér (az alsó sáv lebeg, a lap tetején a belépő sávja állhat). */
+function meretezes() {
+  const d = futo?.doboz;
+  if (!d || d.hidden) return;
+  const alsoSav = document.querySelector('.also-sav');
+  const alja = alsoSav ? alsoSav.getBoundingClientRect().top : window.innerHeight;
+  const teteje = d.getBoundingClientRect().top;
+  const ures = futo.tipus === 'kartya' ? 8 : 0;
+  d.style.height = Math.max(200, Math.floor(alja - teteje - ures)) + 'px';
+}
+
+// ⚠️ A lap-szintű figyelők csak böngészőben: a próbák Node-ban is betöltik a síkidom moduljait (a `SikidomModal.js` ezt a fájlt importálja).
+const BONGESZO = typeof window !== 'undefined' && typeof document !== 'undefined' && typeof window.addEventListener === 'function';
+if (BONGESZO) window.addEventListener('resize', meretezes);
+if (BONGESZO && typeof ResizeObserver === 'function') {
+  // az alsó sáv (a feliratai tördelődnek) és a belépő sávja (eltűnik, amikor taggá válsz) magassága a lap élete alatt változik
+  const figyelo = new ResizeObserver(() => meretezes());
+  const figyeles = () => {
+    for (const e of [document.querySelector('.also-sav'), document.getElementById('belepes-sav')]) if (e) figyelo.observe(e);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', figyeles);
+  else figyeles();
 }
 
 /** A pakli (és a hozzá tartozó lap-elemek) elrejtése a nézet idejére — vagy vissza. */
@@ -93,6 +226,14 @@ function lapElrejtese(rejt) {
   if (pakli) pakli.hidden = rejt;
   const tovabb = document.getElementById('tovabb');
   if (tovabb && rejt) tovabb.hidden = true;
+  // ⭐⭐ D135 ③b: a fő menü a belépő térben is ott van — ha onnan nyílik egy nézet, a koino helyére lép (a tér listája alatt
+  // jelenne meg; a síkidom ablak korában elfedte): a tér félreáll, és a nézet bezárása után a pakli jön elő.
+  const ter = document.getElementById('ter');
+  if (rejt && ter && !ter.hidden) {
+    ter.hidden = true;
+    const terSav = document.getElementById('ter-sav');
+    if (terSav) terSav.hidden = true;
+  }
   // ⚠️ A testvér-jelző kacsacsőrei a lap aljára (`body`) kerülnek, és a pakli újrakérdezése vissza is teszi őket — a nézet fölött
   // ne lebegjenek: amíg a nézet látszik, a lap jele (`koino-nezet-fut`) rejti őket (és a pakli állapot-sorát).
   document.body.classList.toggle('koino-nezet-fut', rejt);
@@ -113,7 +254,7 @@ async function kartyaMegnyitasa(azonosito) {
 
 /** A nézet félre (a keret él tovább), a pakli elő, és egy gomb vissza a nézethez. */
 function nezetElrejtese() {
-  if (!futo || futo.rejtve) return;
+  if (!futo || futo.rejtve || futo.tipus !== 'kartya') return;
   futo.rejtve = true;
   futo.doboz.hidden = true;
   lapElrejtese(false);
@@ -128,6 +269,7 @@ function nezetElrejtese() {
     futo.doboz.hidden = false;
     lapElrejtese(true);
     visszaGombEltavolitasa();
+    meretezes();
   });
   document.body.appendChild(visszaGomb);
 }
@@ -145,10 +287,10 @@ function kuld(keret, uzenet, atad = []) {
   try { keret.contentWindow?.postMessage({ koinoNezet: NEZET_FELULET, ...uzenet }, '*', atad); } catch { /* a keret közben bezárult */ }
 }
 
-window.addEventListener('message', async (e) => {
+if (BONGESZO) window.addEventListener('message', async (e) => {
   const f = futo;
   // ⛔ Csak a saját keretünk üzenete (az eredete „null” — a sandbox), és csak a nézet-felület alakja.
-  if (!f || e.source !== f.keret.contentWindow) return;
+  if (!f || f.tipus !== 'kartya' || e.source !== f.keret.contentWindow) return;
   const u = e.data;
   if (!u || typeof u !== 'object' || u.koinoNezet !== NEZET_FELULET || !Number.isSafeInteger(u.id) || typeof u.kerdes !== 'string') return;
   if (f.uton >= UTON_KORLAT) {
@@ -181,10 +323,11 @@ window.addEventListener('message', async (e) => {
   }
 });
 
-// ⭐ Ha a menüből (Keresés, Struktúra…) egy kártyára lépnek, a nézet félreáll (a gombbal vissza).
-document.addEventListener('koino:aktivEntitasValtozas', () => nezetElrejtese());
+// ⭐ Ha a menüből (Keresés, Struktúra…) egy kártyára lépnek, a pakli kerül elő: egy feltöltött nézet félreáll (a gombbal vissza), egy
+// beépített bezárul (D135 ③b).
+if (BONGESZO) document.addEventListener('koino:aktivEntitasValtozas', () => lapraValtas());
 
 // ⭐ Ha egy csere újat hozott (az alsó sáv jelzése), a nézet is megtudja.
-document.addEventListener('koino:csereUjat', () => {
-  if (futo) kuld(futo.keret, { esemeny: 'valtozas', adat: { ido: Date.now() } });
+if (BONGESZO) document.addEventListener('koino:csereUjat', () => {
+  if (futo?.tipus === 'kartya') kuld(futo.keret, { esemeny: 'valtozas', adat: { ido: Date.now() } });
 });

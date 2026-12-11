@@ -1,7 +1,8 @@
 ﻿// frontend/js/components/modals/SikidomModal.js
 
 // ===== IMPORTOK =====
-import Modal from './Modal.js';
+// ⭐⭐ D135 ③b (koino): a síkidom a pakli helyén áll, nem ablakként — a `Modal` helyett a lap közös nézet-kerete
+import { LapNezetKeret } from '../../koinoNezetKeret.js';
 import { apiGet } from '../../utils/apiHelper.js';
 import { tokenLekerese } from '../../utils/authHelper.js';
 import { debugFogantyu } from '../../utils/debugFogantyu.js'; // Dev-only konzol-fogantyú
@@ -446,6 +447,12 @@ const DUPLA_KOPPINTAS_TAVOLSAG = 30;
 // Rajzolás: egyetlen Canvas. Elemenkénti DOM-mal több ezer síkidomnál akadozna a
 // folyamatos nagyítás; a koppintás-találatot ezért számítással keressük.
 // Használja: a fő menü „Síkidom nézet" pontja (foOldal.js).
+//
+// ⭐⭐ D135 ③b (koino — Csaba, 2026-12-11: „A pakli helyére, sorban”): a koinoban a síkidom NEM ablak, hanem a pakli helyén áll —
+// mint a közösség feltöltött nézetei (a keret a `koinoNezetKeret.js` `LapNezetKeret`-je, a `Modal` felületével). Így egy ablak (a
+// Keresés, a Struktúra…) a síkidom FÖLÖTT nyílik, nem cseréli ki (a lap ablakai egy dobozba rajzolnak — a síkidom eltűnt, a
+// takarítása nélkül). Használja: a „🧩 Nézetek” ablak és az alapértelmezett nézet (`foMenu.js`), a kártya menüje (`Kartya.js`), a
+// vissza/előre (`alsoSav.js` → `foMenu.js`). A név (`…Modal`) a prototípusé maradt.
 class SikidomModal {
 
   // @param {string} kontenerAzonosito - a modal konténer div ID-ja
@@ -636,23 +643,22 @@ class SikidomModal {
     const tartalomHtml = await this._templateBetoltese();
     if (!tartalomHtml) return;
 
-    this.modal = new Modal(this.kontenerAzonosito, {
+    // ⭐⭐ D135 ③b (koino): a pakli helyén — a keret az előző nézetet (egy másik síkidomot is) előbb bezárja, a takarításával
+    this.modal = new LapNezetKeret({
+      nezet:    'sikidom',
       cim:      this.cimFelirat,
       tartalom: tartalomHtml,
-      meret:    'teljes',
-      gombok:   [],
-      onBezaras: () => this._takaritasBezaraskor()
+      onBezaras: () => this._takaritasBezaraskor(),
+      // a doboz mérete nem csak az ablakkal változik (az alsó sáv tördelődik, a belépő sávja eltűnik) — a vászon újra mér
+      onMeretValtozas: () => this._ablakMeretezoBound?.()
     });
 
     await this.modal.init();
 
     // ===== A FEJLÉC ELREJTÉSE, A ✕ MEGTARTÁSA (Csaba, 2026-08-17) =====
     // A teljes képernyős fejléc (cím + elválasztó) függőleges teret vett el a
-    // vászontól, a címe pedig nem hordoz fontos információt. A `sikidom-panel`
-    // osztály a CSS-ben a fejlécet a vászon fölé emeli (abszolút, átlátszó), a
-    // címet elrejti — így csak a ✕ marad, jobbra fent, és a vászon teljes magas.
-    document.querySelector(`#${this.kontenerAzonosito} .modal-panel`)
-      ?.classList.add('sikidom-panel');
+    // vászontól, a címe pedig nem hordoz fontos információt. ⭐ A koinoban a
+    // keretnek nincs fejléce: csak a ✕ lebeg, jobbra fent, és a vászon teljes magas.
 
     this.vaszon = document.getElementById('sikidom-vaszon');
     this.kontextus = this.vaszon?.getContext('2d') ?? null;
@@ -752,6 +758,13 @@ class SikidomModal {
       // Az első adag: még nincs képernyő-méret, ezért küszöb nélkül (a darab-plafonig)
       await this._gyerekekBetoltese(VILAG, 0);
       kezdoCsomopont = this._tar.get(VILAG);
+    }
+
+    // ⭐⭐ D135 ③b (koino): a betöltés alatt a nézet bezárulhatott (✕, egy másik nézet, egy ugrás) — a takarítása már lefutott, ne
+    // éledjen újra (különben az ablak-figyelője bent maradna)
+    if (!this.vaszon?.isConnected) {
+      console.log('SikidomModal.megnyitas - VÉGE (a betöltés alatt bezárult)');
+      return;
     }
 
     // „Nincs adat" csak a VILÁG-nézetnél értelmes — ág-indításnál a horgony maga a
@@ -992,14 +1005,13 @@ class SikidomModal {
   // alsó sávja — így az e-ember a menüből át tud váltani pakli nézetre. A
   // vonatkozó CSS-szabályok a strukturaModal.css-ben élnek, és minden
   // .modal-panel--teljes nézetre érvényesek.
+  // ⭐⭐ D135 ③b (koino): a síkidom a pakli helyén áll, nem ablak — az alsó sáv magától látszik, a `teljes-nezet-nyitva` jel (ami a
+  // teljes képernyős ABLAKOK alá húzza a sávot) nem kell; egy fölötte nyíló Struktúra a sajátját teszi fel és veszi le.
   _teljesNezetBekapcsolasa() {
-    document.body.classList.add('teljes-nezet-nyitva');
     this._alsoSavMagassagFrissitese();
   }
 
-  _teljesNezetKikapcsolasa() {
-    document.body.classList.remove('teljes-nezet-nyitva');
-  }
+  _teljesNezetKikapcsolasa() {}
 
   _alsoSavMagassagFrissitese() {
     const alsoSav = document.querySelector('.also-sav');

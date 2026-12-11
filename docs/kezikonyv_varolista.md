@@ -72,6 +72,10 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `…/nezetek/vilagterkep` — „készül”); két ÚJ: `…/nezetek/pakli`, `…/nezetek/alapertelmezett`; átírva: `kezikonyv/menu/nezetek` (minden
   nézet egy helyen, két csoportban), `…/megnyitas`, `kezikonyv/kartya/menu/sikidom` és `…/vilagterkep` (a fő menü helyett a „🧩
   Nézetek” ablak). Az (a) javaslat nem kell: a 2026-12-16-i teljes újrakezdés az új programmal indul.
+- ⭐⭐ **D135 ③b (a síkidom a pakli helyén) — 2026-12-12, a (b) úton, a programban:** átírva a `kezikonyv/menu/nezetek/megnyitas`
+  (minden nézet a pakli helyén, egyszerre egy; a menü és az alsó sáv közben is használható, egy ablak a nézet fölött nyílik; a
+  kártyára lépés után a síkidomhoz a Vissza, egy kártyáról jött nézethez egy gomb hoz vissza) — az „(egyelőre) egész képernyős
+  ablak” kikerült.
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

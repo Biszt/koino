@@ -179,6 +179,36 @@
   background: #fff;
 }
 
+/* ⭐⭐ D135 ③b: egy BEÉPÍTETT nézet (a síkidom) a pakli helyén — teljes szélességben, felirat-sáv nélkül (Csaba, 2026-08-17: a
+   síkidom fejléce csak helyet vett el); a magasságát a `koinoNezetKeret.js` méri (a helyétől az alsó sávig). A ✕ a nézet fölött
+   lebeg, jobbra fent (mint az ablak idejében). */
+.koino-nezet-futas--beepitett {
+  position: relative;
+  margin: 0;
+  min-height: 12rem;
+}
+
+.koino-nezet-futas__tartalom {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.koino-nezet-futas__bezar--lebego {
+  position: absolute;
+  top: var(--space-3, 0.75rem);
+  right: var(--space-3, 0.75rem);
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border, #ccc);
+  border-radius: var(--radius-full, 50%);
+  background: var(--color-surface-offset, #fff);
+  color: var(--color-text-muted, #555);
+  font-size: var(--text-base, 1rem);
+}
+
 /* amíg a nézet látszik, a pakli lebegő jelei és állapot-sora rejtve (a pakli újrakérdezése visszatenné őket) */
 body.koino-nezet-fut .testver-jelzo,
 body.koino-nezet-fut .koino-testver-hiany,

@@ -22,6 +22,8 @@
 
 import FoOldalTortenetKezelo from './components/FoOldalTortenetKezelo.js';
 import Modal from './components/modals/Modal.js';
+// ⭐⭐ D135 ③b: a pakli helyén álló nézet (a síkidom, egy feltöltött) — egy pakli-állapot visszajátszásakor a pakli kerül elő
+import { lapraValtas } from './koinoNezetKeret.js';
 import { apiGet } from './utils/apiHelper.js';
 import { aktivEntitasMentese } from './utils/authHelper.js';
 
@@ -218,6 +220,9 @@ export class AlsoSav {
     this._navigalasVisszajatszas = true;
     try {
       if (Modal.vanNyitottModal()) Modal.legfelsoModalBezarasa();
+      // ⭐⭐ D135 ③b: a kártya, a rendezés és a Struktúra (ablak) a pakli állapota — a pakli helyén álló nézet félreáll (a síkidom
+      // bezárul: a történetben él; ha egy síkidom-állapotra lépünk, az új a régit úgyis kicseréli)
+      if (!(allapot.tipus === 'nezet' && allapot.nezet === 'sikidom')) lapraValtas();
       if (allapot.tipus === 'nezet') {
         await this.foMenu?._nezetModalNyitasa(allapot);
       } else if (allapot.tipus === 'rendezes') {

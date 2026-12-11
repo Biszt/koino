@@ -104,7 +104,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
       "cim": "▶ Megnyitás",
-      "szoveg": "A nézetet megnyitja. A pakli a lap maga; a síkidom (egyelőre) egy egész képernyős ablakban nyílik meg — a ✕ visszavisz a paklira; egy bekapcsolt, kártyáról jött nézet a pakli helyén rajzolja a koino közös képét — elszigetelten: olvas, nem ír, és kifelé nem szólhat. Ha nem nyitható meg, a lap megmondja, miért."
+      "szoveg": "A nézetet megnyitja, a pakli helyén — ott egyszerre egy nézet áll. A ☰ menü és az alsó sáv közben is használható, és ami a menüből nyílik (például a Keresés), az a nézet fölött jelenik meg. A ✕ visszavisz a paklira. Ha egy kártyára lépsz (a síkidomban dupla koppintással, vagy a menüből), a pakli kerül elő: a síkidomhoz az alsó sáv Vissza (↩) gombja hoz vissza, egy kártyáról jött nézethez egy gomb.\n\nEgy kártyáról jött nézet elszigetelten rajzolja a koino közös képét: olvas, nem ír, és kifelé nem szólhat. Ha egy nézet nem nyitható meg, a lap megmondja, miért."
     },
     {
       "nev": "kezikonyv/menu/nezetek/bekapcsolas",

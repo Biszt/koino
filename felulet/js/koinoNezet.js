@@ -157,10 +157,10 @@ function kodFulFigyelese(elem, kartya) {
   });
 }
 
-/** Egy bekapcsolt nézet megnyitása — ha nem megy, kimondjuk (a modál-konténerben). */
-async function nezetMegnyitasa(kartya) {
+/** Egy bekapcsolt nézet megnyitása — ha nem megy, kimondjuk (a modál-konténerben). `ablakokat: false`: a nyitott ablak marad (a nézet alatta nyílik). */
+async function nezetMegnyitasa(kartya, { ablakokat = true } = {}) {
   try {
-    ablakokBezarasa();
+    if (ablakokat) ablakokBezarasa();
     await nezetFuttatasa({ kartya });
   } catch (hiba) {
     const p = document.createElement('p');
@@ -253,7 +253,7 @@ export async function nezetBekapcsolasMegnyitasa({ kartya, utana = null }) {
 // `BEEPITETT_NEZETEK`; ami még készül, látszik, de nem nyitható) és a KÁRTYÁRÓL bekapcsolhatók (D126). Mindegyik megnyitható, és
 // bármelyik lehet az ALAPÉRTELMEZETT (koinonként ezen a készüléken — a lap induláskor és koino-váltáskor azt nyitja meg).
 
-// A beépített nézetek megnyitói — a lap adja (`index.html`: a síkidom a fő menü ablaka; a pakli a lap maga).
+// A beépített nézetek megnyitói — a lap adja (`index.html`: a síkidom a fő menüé — D135 ③b óta a pakli helyén; a pakli a lap maga).
 let beepitettNyitok = {};
 
 /** ⭐ D135: a beépített nézetek megnyitói (a lap egyszer beállítja — pl. `{ sikidom: () => … }`). */
@@ -269,38 +269,39 @@ function ablakokBezarasa() {
 }
 
 /**
- * ⭐ D135: egy nézet megnyitása a nevéről — a pakli (a futó feltöltött nézet és az ablakok bezárulnak), egy beépített (a megnyitója),
- * vagy egy bekapcsolt nézet-kártya (a pakli helyén — NZ5).
+ * ⭐ D135: egy nézet megnyitása a nevéről — a pakli (a futó nézet bezárul), egy beépített (a megnyitója), vagy egy bekapcsolt
+ * nézet-kártya. ⭐ D135 ③b: mind a pakli helyén áll (egyszerre egy) — az ablakok ezért nem ütköznek vele; `ablakokat: false`: a nyitott
+ * ablak (pl. az első megnyitás kérdése) a helyén marad, és a nézet alatta nyílik.
  * @param {string} nezet
+ * @param {{ablakokat?: boolean}} [b]
  */
-export async function nezetMegnyitasaNevrol(nezet) {
-  console.log('nezetMegnyitasaNevrol - KEZDÉS', { nezet });
+export async function nezetMegnyitasaNevrol(nezet, { ablakokat = true } = {}) {
+  console.log('nezetMegnyitasaNevrol - KEZDÉS', { nezet, ablakokat });
   if (nezet === 'pakli') {
     nezetBezarasa();
-    ablakokBezarasa();
+    if (ablakokat) ablakokBezarasa();
   } else if (beepitettNyitok[nezet]) {
-    nezetBezarasa({ frissit: false });
-    ablakokBezarasa();
+    if (ablakokat) ablakokBezarasa();
     await beepitettNyitok[nezet]();
   } else {
-    await nezetMegnyitasa(nezet);
+    await nezetMegnyitasa(nezet, { ablakokat });
   }
   console.log('nezetMegnyitasaNevrol - VÉGE');
 }
 
 /**
- * ⭐⭐ D135 (3.): AZ ALAPÉRTELMEZETT NÉZET megnyitása — a lap induláskor és koino-váltáskor hívja. A pakli az alap (ott nincs teendő);
- * ha egy ablak már nyitva van (pl. az első megnyitás kérdése), nem tolakszik elé. Egy kártya csak bekapcsolva nyílik (ha a kódja
- * azóta változott, a pakli marad — a „🧩 Nézetek” ablak mondja meg, miért).
+ * ⭐⭐ D135 (3.): AZ ALAPÉRTELMEZETT NÉZET megnyitása — a lap induláskor és koino-váltáskor hívja. A pakli az alap (ott nincs teendő).
+ * ⭐ D135 ③b: a nézet a pakli helyén nyílik, egy nyitott ablak (pl. az első megnyitás kérdése) fölötte marad — nem zárjuk be. Egy
+ * kártya csak bekapcsolva nyílik (ha a kódja azóta változott, a pakli marad — a „🧩 Nézetek” ablak mondja meg, miért).
  */
 export async function alapNezetMegnyitasa() {
   let v;
   try { v = await apiGet('nezetek'); } catch { return null; }
   const alap = v?.alap ?? 'pakli';
   console.log('alapNezetMegnyitasa', { alap });
-  if (alap === 'pakli' || Modal.vanNyitottModal()) return alap;
+  if (alap === 'pakli') return alap;
   if (!(v.beepitett ?? []).some((n) => n.azonosito === alap) && (v.kartyak ?? []).find((k) => k.azonosito === alap)?.allas !== 'be') return 'pakli';
-  await nezetMegnyitasaNevrol(alap);
+  await nezetMegnyitasaNevrol(alap, { ablakokat: false });
   return alap;
 }
 

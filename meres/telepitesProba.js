@@ -1572,8 +1572,8 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
       const sikAlap = await varVmire('/alapértelmezett/.test(document.querySelector(' + JSON.stringify(SOR('sikidom')) + ')?.textContent ?? "")'
         + ' && !!document.querySelector(' + JSON.stringify(SOR('pakli') + ' button[data-muvelet="alap"]') + ')');
       await nezd([[SOR('pakli') + ' button[data-muvelet="alap"]', N + '/alapertelmezett']]);
-      // (4) a lap újratöltve: a síkidom nyílik meg magától. (Az „Az adataid” első-megnyitás kérdését — ami addig a pakli fölött áll,
-      // és az alapértelmezett csak utána nyílik — egy visszatérő e-ember már kihagyta: a böngésző jegyzi meg, ugyanabban a lapban.)
+      // (4) a lap újratöltve: a síkidom nyílik meg magától. (Az „Az adataid” első-megnyitás kérdését egy visszatérő e-ember már kihagyta:
+      // a böngésző jegyzi meg, ugyanabban a lapban. Ha nem hagyta ki, a kérdés a síkidom fölött áll — a D135 ③b próbája.)
       await lap.ertekel("(async () => { const k = new URLSearchParams(location.search).get('kulcs');"
         + " const en = await (await fetch('/api/en', { headers: { 'X-Koino-Kulcs': k } })).json();"
         + " localStorage.setItem('koino-profil-kihagyva:' + en.koino, '1'); location.reload(); return 'ok'; })()").catch(() => null);
@@ -1583,8 +1583,8 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
         + " const v = await (await fetch('/api/nezetek', { headers: { 'X-Koino-Kulcs': k } })).json();"
         + " return { alap: v.alap, ablakok: [...document.querySelectorAll('.modal-panel.latható .modal-cim')].map((x) => x.textContent),"
         + " vaszon: !!document.querySelector('#sikidom-vaszon'), nezet: document.querySelector('#sikidom-nezet')?.hidden ?? 'nincs' }; })()");
-      // (5) vissza a paklira (a síkidom ablakának ✕-e), és az alapértelmezett újra a pakli → az újratöltés a paklival
-      await lap.ertekel("(async () => { const { default: Modal } = await import('./js/components/modals/Modal.js'); for (let i = 0; i < 6 && Modal.vanNyitottModal(); i++) { Modal.legfelsoModalBezarasa(); await new Promise((r) => setTimeout(r, 300)); } return 'ok'; })()");
+      // (5) vissza a paklira (a síkidom ✕-e — D135 ③b óta a pakli helyén áll), és az alapértelmezett újra a pakli → az újratöltés a paklival
+      await lap.ertekel("(document.querySelector('.koino-nezet-futas--beepitett .koino-nezet-futas__bezar')?.click(), 'ok')");
       await lap.ertekel("fetch('/api/nezet/alap', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Koino-Kulcs': new URLSearchParams(location.search).get('kulcs') }, body: JSON.stringify({ nezet: 'pakli' }) }).then((v) => v.status)");
       await lap.ertekel('(location.reload(), "ok")').catch(() => null);
       await varj(1500);
@@ -1597,6 +1597,168 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
         sikAlap, indulas, pakliIndulas };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) process.stderr.write('    (D135: ' + JSON.stringify({ jo, menu, sorok, hianyzik, fedetlen, diag }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
+// ===== ⭐⭐ D135 ③b: A SÍKIDOM A PAKLI HELYÉN — a valódi lapon =====
+//
+// Csaba (2026-12-11): „A pakli helyére, sorban”. A síkidom nem ablak: a pakli helyén áll (a lap közös nézet-keretében —
+// `koinoNezetKeret.js`), az alsó sávig ér, és egy menüből nyíló ablak (a Keresés) FÖLÖTTE nyílik — nem cseréli ki (az ablak korában
+// kicserélte, a takarítása nélkül; a próba lelete induláskor az „Az adataid” kérdéssel). Induláskor az alapértelmezett síkidom a kérdés
+// ALATT nyílik. Ha egy kártyára lépnek, a pakli kerül elő (a síkidom takarítása lefut), és a Vissza (↩) visszahozza; a ✕ a paklira
+// visz (a takarítással); egy rendezés-állapotra visszalépve is a pakli jön elő. Egy második síkidom (a kártya menüjéé) az elsőt váltja
+// (egy vászon marad, az első takarítása lefut). A tér fölött nyitva a tér félreáll, a bezárás után a pakli jön elő.
+// Rontás: (a) a síkidom újra ablak → bukik (indulas, lapon); (b) az alapértelmezett nyitott ablak mellett nem nyílik → bukik (indulas);
+// (c) egy kártyára lépve a síkidom marad → bukik (ugras); (d) a doboz nem ér az alsó sávig → bukik (lapon); (e) a második síkidom előtt
+// az első nem zárul → bukik (csere); (f) a bezáráskor a takarítás nem fut → bukik (ugras, bezar); (g) a vissza/előre rendezés-állapota
+// a síkidomot fent hagyja → bukik (rendezes); (h) a tér nem áll félre → bukik (ter).
+proba('⭐⭐ D135 ③b a valódi lapon: a síkidom a pakli helyén (nem ablak), az alsó sávig — induláskor az „Az adataid” fölötte, a Keresés is fölötte nyílik; egy kártyára lépve a pakli jön elő (a takarítással), a Vissza visszahozza, a ✕ és a rendezés-állapot a paklit hozza; a második síkidom az elsőt váltja; a tér félreáll',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-sikidom-lap-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Síkidom-próba']);
+    await parancs(GYOKER, adat, ['gondolat', 'Alma gondolat', 'az alma szövege']);
+    await parancs(GYOKER, adat, ['gondolat', 'Körte gondolat', 'a körte szövege']);
+    const PORT = 8098;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      const CIM = 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs;
+      lap = await fejNelkuliLap(chrome, CIM);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const menubol = (felirat) => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " const keres = () => [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont')]"
+        + ".find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === " + JSON.stringify(felirat) + ");"
+        + " if (!keres()) { document.querySelector('#hamburger-menu-kontener .hamburger-gomb')?.click(); await varj(600); }"
+        + " const p = keres(); p?.click(); return !!p; })()");
+      const azonositok = await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const p = window.aktivPakli;"
+        + " for (let i = 0; i < 60 && !(p?.megjelenitettKulcs && (p.kartyaPeldanyok ?? []).length); i++) await varj(250);"
+        + " const { apiGet } = await import('./js/utils/apiHelper.js'); const l = await apiGet('pakli?rendezes=ido&irany=csokkeno&darab=50');"
+        + " const az = (c) => (l?.kartyak ?? []).find((k) => k.cim === c)?.azonosito ?? null; return { alma: az('Alma gondolat'), korte: az('Körte gondolat') }; })()");
+      if (!azonositok?.alma || !azonositok?.korte) throw new Error('a próba gondolatai nincsenek meg: ' + JSON.stringify(azonositok));
+      const DOBOZ = '.koino-nezet-futas--beepitett[data-nezet="sikidom"]';
+      const KESZ = "!!document.querySelector('" + DOBOZ + " #sikidom-nezet:not([hidden])')";
+      const URES = "!document.querySelector('.koino-nezet-futas') && !document.getElementById('pakli').hidden";
+      const ALLAS = "(() => { const d = document.querySelector('" + DOBOZ + "');"
+        + " return { doboz: !!d && !d.hidden, dobozok: document.querySelectorAll('.koino-nezet-futas').length,"
+        + " vasznak: document.querySelectorAll('#sikidom-vaszon').length, ablakban: !!document.querySelector('.modal-panel #sikidom-vaszon'),"
+        + " pakli: !document.getElementById('pakli').hidden, ablak: document.querySelector('.modal-panel.latható .modal-cim')?.textContent ?? null }; })()";
+      // a síkidom takarítása lefutott (az ablak-figyelője le, a csomópont-tára üres) — a fejlesztői fogantyún át (127.0.0.1)
+      const takaritva = (nev) => "(() => { const s = window." + nev + "; return !!s && s._ablakMeretezoBound === null && s._tar.size === 0; })()";
+      const BEZAR = "(document.querySelector('" + DOBOZ + " .koino-nezet-futas__bezar')?.click(), 'ok')";
+      // ⚠️ csak a LÁTHATÓ ablakban: egy bezárt ablak rejtve a közös dobozban marad, amíg a következő ki nem cseréli — a próba különben az
+      // előző (rejtett) „🧩 Nézetek” gombját nyomná meg, mialatt az új még töltődik (és az új nyitva maradna)
+      const GOMB = '.modal-panel.latható .koino-nezet-ablak .koino-nezet__elem[data-nezet="sikidom"] button[data-muvelet="megnyit"]';
+      const nyitasok = [];
+      const nezetekbol = async () => {
+        const menupont = await menubol('Nézetek…');
+        const gomb = await varVmire('!!document.querySelector(' + JSON.stringify(GOMB) + ')');
+        const ablak = gomb ? null : await lap.ertekel("[...document.querySelectorAll('.modal-panel.latható .modal-cim')].map((c) => c.textContent).join('|')"
+          + " + ' / menü: ' + !!document.querySelector('#hamburger-menu-kontener .hamburger-menu-pont')");
+        await lap.ertekel('(document.querySelector(' + JSON.stringify(GOMB) + ')?.click(), "ok")');
+        const kesz = await varVmire(KESZ, 120);
+        nyitasok.push({ menupont, gomb, ablak, kesz });
+        return kesz;
+      };
+
+      // (1) a síkidom az alapértelmezett, a lap újratöltve — az „Az adataid” kérdés (a próba nem hagyta ki) FÖLÖTTE, a síkidom alatta
+      await lap.ertekel("fetch('/api/nezet/alap', { method: 'POST', headers: { 'Content-Type': 'application/json',"
+        + " 'X-Koino-Kulcs': new URLSearchParams(location.search).get('kulcs') }, body: JSON.stringify({ nezet: 'sikidom' }) }).then((v) => v.status)");
+      await lap.ertekel('(location.reload(), "ok")').catch(() => null);
+      await varj(1500);
+      await varVmire(KESZ, 120);
+      await varVmire("/Az adataid/.test(document.querySelector('.modal-panel.latható .modal-cim')?.textContent ?? '')", 20);
+      const indulas = await lap.ertekel(ALLAS);
+
+      // (2) a kérdés bezárva: a síkidom a pakli helyén marad, és a doboza (a vászna) az alsó sáv tetejéig ér
+      await adataidBezarasa(lap);
+      const lapon = await lap.ertekel("(() => { const d = document.querySelector('" + DOBOZ + "'); const n = document.getElementById('sikidom-nezet');"
+        + " const v = document.getElementById('sikidom-vaszon'); const a = document.querySelector('.also-sav').getBoundingClientRect();"
+        + " if (!d || !n || !v) return null; const dr = d.getBoundingClientRect(); const nr = n.getBoundingClientRect();"
+        + " return { alja: Math.round(dr.bottom - a.top), nezetAlja: Math.round(nr.bottom - a.top), magas: Math.round(nr.height),"
+        + " vaszon: v.width > 0 && v.height > 0, maradt: !!document.querySelector('" + DOBOZ + " #sikidom-vaszon') }; })()");
+
+      // (3) a Keresés a síkidom FÖLÖTT nyílik (ugyanaz a síkidom marad alatta); a találatra lépve a pakli jön elő, a síkidom takarításával
+      await lap.ertekel("(window.__elso = window._debug_sikidom, 'ok')");
+      const megnyitva = await lap.ertekel("typeof window.__elso?._ablakMeretezoBound === 'function'");
+      await menubol('Keresés');
+      await varVmire("!!document.querySelector('.modal-panel.latható #kereses-mezo')");
+      const keresesFolott = await lap.ertekel(ALLAS);
+      const ugyanaz = await lap.ertekel("window._debug_sikidom === window.__elso && document.getElementById('sikidom-vaszon')?.isConnected === true");
+      await lap.ertekel("(() => { const m = document.querySelector('.modal-panel.latható #kereses-mezo'); m.value = 'Körte'; m.dispatchEvent(new Event('input')); return 'ok'; })()");
+      await varVmire("[...document.querySelectorAll('.modal-panel.latható #kereses-lista .kereses-modal__cim')].some((c) => c.textContent === 'Körte gondolat')");
+      await lap.ertekel("([...document.querySelectorAll('.modal-panel.latható #kereses-lista .kereses-modal__cim')].find((c) => c.textContent === 'Körte gondolat')?.click(), 'ok')");
+      await varVmire("window.aktivPakli?.allapot?.kivalasztottEntitasId === " + JSON.stringify(azonositok.korte) + " && " + URES);
+      await varj(500);
+      const ugras = await lap.ertekel(ALLAS);
+      const ugrasTakaritva = await lap.ertekel(takaritva('__elso'));
+
+      // (4) a Vissza (↩) a síkidomot hozza vissza
+      await lap.ertekel("(document.getElementById('tortenet-vissza-gomb').click(), 'ok')");
+      const vissza = await varVmire(KESZ, 120);
+
+      // (5) a ✕ a paklira visz (a takarítással)
+      await lap.ertekel("(window.__masodik = window._debug_sikidom, 'ok')");
+      await lap.ertekel(BEZAR);
+      await varVmire(URES);
+      const bezar = { allas: await lap.ertekel(ALLAS), takaritva: await lap.ertekel(takaritva('__masodik')) };
+
+      // (6) egy rendezés-állapot (idő szerint), utána a síkidom — és a Vissza a rendezés-állapotra: a pakli jön elő
+      await lap.ertekel("window.aktivPakli.rendezesBeallitasa('ido', 'csokkeno', null).then(() => 'ok')");
+      await varj(800);
+      await nezetekbol();
+      await lap.ertekel("(document.getElementById('tortenet-vissza-gomb').click(), 'ok')");
+      await varVmire(URES, 40);
+      await varj(500);
+      const rendezes = { allas: await lap.ertekel(ALLAS), mod: await lap.ertekel('window.aktivPakli.rendezesMod') };
+
+      // (7) a második síkidom (a kártya menüjének síkidomja — ugyanaz a hívás, mint a menüponté) az elsőt váltja
+      await nezetekbol();
+      await lap.ertekel("(window.__harmadik = window._debug_sikidom, 'ok')");
+      await lap.ertekel("window.aktivPakli.kartyaPeldanyok[0]._agSikidomMegnyitasa().then(() => 'ok')");
+      await varVmire('window._debug_sikidom !== window.__harmadik && ' + KESZ, 120);
+      const csere = { allas: await lap.ertekel(ALLAS), takaritva: await lap.ertekel(takaritva('__harmadik')),
+        horgony: await lap.ertekel('window._debug_sikidom?.horgonyEntitasId ?? null') };
+
+      // (8) a tér fölött nyitva a tér félreáll; a bezárás után a pakli jön elő
+      await lap.ertekel(BEZAR);
+      await varVmire(URES);
+      await menubol('A tér — a koinoim');
+      await varVmire("!document.getElementById('ter').hidden");
+      await nezetekbol();
+      const terFolott = await lap.ertekel("(() => ({ ter: document.getElementById('ter').hidden, terSav: document.getElementById('ter-sav').hidden,"
+        + " doboz: !!document.querySelector('" + DOBOZ + "') }))()");
+      await lap.ertekel(BEZAR);
+      await varVmire(URES);
+      const terUtan = await lap.ertekel("(() => ({ pakli: !document.getElementById('pakli').hidden, ter: document.getElementById('ter').hidden }))()");
+
+      const jo = {
+        indulas: indulas?.doboz === true && indulas.ablakban === false && /Az adataid/.test(indulas.ablak ?? '') && indulas.pakli === false,
+        lapon: Math.abs(lapon?.alja) <= 2 && Math.abs(lapon?.nezetAlja) <= 2 && lapon.magas > 150 && lapon.vaszon === true && lapon.maradt === true,
+        folotte: megnyitva === true && keresesFolott?.doboz === true && keresesFolott.vasznak === 1 && keresesFolott.ablak !== null && ugyanaz === true,
+        ugras: ugras?.dobozok === 0 && ugras.vasznak === 0 && ugras.pakli === true && ugras.ablak === null && ugrasTakaritva === true,
+        vissza,
+        bezar: bezar.allas?.dobozok === 0 && bezar.allas.pakli === true && bezar.takaritva === true,
+        rendezes: rendezes.allas?.dobozok === 0 && rendezes.allas.pakli === true && rendezes.mod === 'ido',
+        csere: csere.allas?.dobozok === 1 && csere.allas.vasznak === 1 && csere.allas.ablak === null && csere.takaritva === true && !!csere.horgony,
+        ter: terFolott?.ter === true && terFolott.terSav === true && terFolott.doboz === true && terUtan?.pakli === true && terUtan.ter === true
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (D135 ③b: ' + JSON.stringify({ jo, indulas, lapon, keresesFolott, ugras, bezar, rendezes, csere, terFolott, terUtan, nyitasok }) + ')\n');
       return ok;
     } finally {
       if (lap) lap.zar();
