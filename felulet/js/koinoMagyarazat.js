@@ -46,8 +46,8 @@ const kartyaMenuPont = (felirat, nev) => ({ hely: '.pakli-kartya__hamburger-kont
 export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- a menü: a panel tetején a menü egésze, és minden pontja (a gomb végén — a kattintása a menüpontot nem indítja) -----
   { hely: '#hamburger-menu-kontener .hamburger-menu-panel', nev: 'kezikonyv/menu', mod: 'elejere' },
-  menuPont('Keresés', 'kereses'), menuPont('Struktúra nézet', 'struktura'), menuPont('Világtérkép', 'vilagterkep'),
-  menuPont('Síkidom nézet', 'sikidom'), menuPont('Rendezés', 'rendezes'), menuPont('Nézetek…', 'nezetek'),
+  // (⭐⭐ D135: a „Síkidom nézet” és a „Világtérkép” a „🧩 Nézetek” ablakba költözött — a bejegyzésük a nézeteké alá)
+  menuPont('Keresés', 'kereses'), menuPont('Struktúra nézet', 'struktura'), menuPont('Rendezés', 'rendezes'), menuPont('Nézetek…', 'nezetek'),
   menuPont('A tér — a koinoim', 'ter'), menuPont('Bekapcsolódás…', 'bekapcsolodas'),
   menuPont('Új koino-verzió (gyermek)…', 'koino-verzio'), menuPont('A program ezen a készüléken…', 'program'),
   menuPont('A koino törlése erről a készülékről…', 'eltavolitas'),   // ⭐⭐ D136 (②)
@@ -85,9 +85,9 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-panel:has(.kereses-modal) .modal-cim', nev: 'kezikonyv/menu/kereses', mod: 'vegere' },
   { hely: '.modal-panel:has(.struktura-modal) .modal-cim', nev: 'kezikonyv/menu/struktura', mod: 'vegere' },
   // ⚠️ a Síkidom ablaka a címét elrejti (teljes képernyő) — az ⓘ a súgó-sor elején áll (a böngészős kipróbálás lelete)
-  { hely: '.sikidom-modal__sugo', nev: 'kezikonyv/menu/sikidom', mod: 'elejere' },
+  { hely: '.sikidom-modal__sugo', nev: 'kezikonyv/menu/nezetek/sikidom', mod: 'elejere' },
   { hely: '.modal-panel:has(.rendezes-modal) .modal-cim', nev: 'kezikonyv/menu/rendezes', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🧩 A koino nézetei', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🧩 Nézetek', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧩 Nézet bekapcsolása', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧩 Új nézet', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
   // ⭐⭐ D134 (②c): az általános javaslat ablaka — a címnél a menüpont bejegyzése, a mezőknél a sajátjuk, a kezdő pontnál a közös
@@ -194,7 +194,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-kod__lista li:first-child .koino-kod__fajl', nev: 'kezikonyv/kartya/kod/fajl', mod: 'vegere' },
   { hely: '.koino-kod__telepites button[data-muvelet="telepites"]', nev: 'kezikonyv/kartya/kod/telepites', mod: 'vegere' },
   { hely: '.koino-kod__keres .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'utana' },
-  // ----- A9 — a nézetek: a kártya „🧩 Kód” füle, a „🧩 A koino nézetei” lista (⚠️ itt MINDEN sor gombjai — a gombok soronként
+  // ----- A9 — a nézetek: a kártya „🧩 Kód” füle, a „🧩 Nézetek” lista (⚠️ itt MINDEN sor gombjai — a gombok soronként
   // mások, az állásuk szerint), a bekapcsolás „▶ Megnyitás most”-ja, az új nézet ablaka -----
   { hely: '.koino-nezet button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
   { hely: '.koino-nezet-ablak button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
@@ -206,6 +206,11 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-nezet button[data-muvelet="ker"]', nev: 'kezikonyv/menu/nezetek/kod-keres', mod: 'vegere' },
   { hely: '.koino-nezet__kod summary', nev: 'kezikonyv/menu/nezetek/kod', mod: 'vegere' },
   { hely: '.koino-nezet-ablak button[data-muvelet="kartya"]', nev: 'kezikonyv/menu/nezetek/kartya', mod: 'vegere' },
+  // ⭐⭐ D135: a „🧩 Nézetek” ablak programmal jött nézetei (a sor címénél) és az „☆ Alapértelmezett” gomb (minden soron)
+  { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="pakli"] strong', nev: 'kezikonyv/menu/nezetek/pakli', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="sikidom"] strong', nev: 'kezikonyv/menu/nezetek/sikidom', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="vilagterkep"] strong', nev: 'kezikonyv/menu/nezetek/vilagterkep', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="alap"]', nev: 'kezikonyv/menu/nezetek/alapertelmezett', mod: 'vegere' },
   { hely: '.koino-nezet-ablak button[data-muvelet="uj"]', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
   { hely: '.koino-nezet-ablak label.koino-nezet__mezo:has([data-mezo="fajl"])', nev: 'kezikonyv/menu/uj-nezet/fajl', mod: 'szovegutan' },
   { hely: '.koino-nezet-ablak label.koino-nezet__mezo:has([data-mezo="cim"])', nev: 'kezikonyv/menu/uj-nezet/nev', mod: 'szovegutan' },
@@ -343,9 +348,9 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '#struktura-zoom-be-gomb', nev: 'kezikonyv/menu/struktura/nagyitas', mod: 'vegere' },
   { hely: '#struktura-zoom-ki-gomb', nev: 'kezikonyv/menu/struktura/kicsinyites', mod: 'vegere' },
   { hely: '#struktura-illesztes-gomb', nev: 'kezikonyv/menu/struktura/egesz', mod: 'vegere' },
-  { hely: '#sikidom-zoom-be-gomb', nev: 'kezikonyv/menu/sikidom/nagyitas', mod: 'vegere' },
-  { hely: '#sikidom-zoom-ki-gomb', nev: 'kezikonyv/menu/sikidom/kicsinyites', mod: 'vegere' },
-  { hely: '#sikidom-illesztes-gomb', nev: 'kezikonyv/menu/sikidom/egesz', mod: 'vegere' },
+  { hely: '#sikidom-zoom-be-gomb', nev: 'kezikonyv/menu/nezetek/sikidom/nagyitas', mod: 'vegere' },
+  { hely: '#sikidom-zoom-ki-gomb', nev: 'kezikonyv/menu/nezetek/sikidom/kicsinyites', mod: 'vegere' },
+  { hely: '#sikidom-illesztes-gomb', nev: 'kezikonyv/menu/nezetek/sikidom/egesz', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
   { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },

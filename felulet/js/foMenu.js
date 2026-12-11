@@ -24,7 +24,6 @@
 // Használja: `index.html`.
 
 import HamburgerMenu from './components/HamburgerMenu.js';
-import fejlesztesreVarMegjelenitese from './components/FejlesztesreVar.js';
 import GondolatModal from './components/modals/GondolatModal.js';
 import KategoriaModal from './components/modals/KategoriaModal.js';
 import GondolatTipusModal from './components/modals/GondolatTipusModal.js';
@@ -114,11 +113,10 @@ export class FoMenu {
       // — 1) Nézetek / navigáció —
       { ikon: '🔍', felirat: 'Keresés', akcio: () => this._keresesMegnyitasa() },
       { ikon: '🗺️', felirat: 'Struktúra nézet', akcio: () => this._strukturaMegnyitasa() },
-      // ÚJ, még fejlesztésre vár (a régi koino világtérkép újraépítése) — a prototípusban is
-      { ikon: '🚧', felirat: 'Világtérkép', akcio: () => fejlesztesreVarMegjelenitese('Világtérkép', MODAL_KONTENER) },
-      { ikon: '🔷', felirat: 'Síkidom nézet', akcio: () => this._sikidomMegnyitasa() },
       { ikon: '↕️', felirat: 'Rendezés', akcio: () => this._rendezesMegnyitasa() },
-      // ⭐⭐ D126 (NZ5): a közösség feltöltött nézetei — a bekapcsoltak a pakli helyén nyílnak meg
+      // ⭐⭐ D135 (Csaba, 2026-12-07: „nem vólna fő nézet, hanem csak alap értelmezett”): MINDEN nézet itt, egyenrangúan — a
+      // programmal jöttek (a pakli, a síkidom, a világtérkép — a „Síkidom nézet” és a „Világtérkép” külön pontja ide olvadt) és a
+      // kártyáról bekapcsoltak (D126 — a pakli helyén nyílnak meg); bármelyik lehet az alapértelmezett.
       { ikon: '🧩', felirat: 'Nézetek…', akcio: () => nezetekMegnyitasa() },
       // ⭐ A koinos többlet (5.6): a belépő tér — a koinok, amiket ismerek (a prototípusban a „koino” mint fogalom nem volt)
       ...(this.terMegnyitasa ? [{ ikon: '🌐', felirat: 'A tér — a koinoim', akcio: () => this._terMegnyitasa() }] : []),

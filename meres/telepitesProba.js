@@ -1465,12 +1465,19 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
       await zar();
 
       // (5) A STRUKTÚRA és (6) A SÍKIDOM — a három vezérlő gomb, az ⓘ a gomb sarkában (a gomb mérete marad), és az ⓘ nem nagyít
+      // ⭐⭐ D135: a síkidom a „🧩 Nézetek” ablakból nyílik (a fő menü külön pontja ide olvadt) — a sora „▶ Megnyitás” gombjával
+      const sikidomNezetekbol = async () => {
+        await menubol('Nézetek…');
+        const GOMB = '.koino-nezet-ablak .koino-nezet__elem[data-nezet="sikidom"] button[data-muvelet="megnyit"]';
+        if (!(await varVmire('!!document.querySelector(' + JSON.stringify(GOMB) + ')'))) hibak.push('a Nézetek ablakában nincs a síkidom megnyitása');
+        await lap.ertekel('(document.querySelector(' + JSON.stringify(GOMB) + ').click(), "ok")');
+      };
       for (const [felirat, modul, elotag, nev] of [['Struktúra nézet', 'StrukturaModal', 'struktura', 'kezikonyv/menu/struktura/'],
-        ['Síkidom nézet', 'SikidomModal', 'sikidom', 'kezikonyv/menu/sikidom/']]) {
+        ['Síkidom', 'SikidomModal', 'sikidom', 'kezikonyv/menu/nezetek/sikidom/']]) {
         await lap.ertekel("import('./js/components/modals/" + modul + ".js').then(({ default: M }) => { if (!M.prototype.__szamolt) { const e = M.prototype._zoomKozeppontra;"
           + " M.prototype._zoomKozeppontra = function (...a) { window.__zoomDb = (window.__zoomDb ?? 0) + 1; return e.apply(this, a); }; M.prototype.__szamolt = true; }"
           + " window.__zoomDb = 0; return 'ok'; })");
-        await menubol(felirat);
+        if (elotag === 'sikidom') await sikidomNezetekbol(); else await menubol(felirat);
         if (!(await varVmire("!!document.querySelector('#" + elotag + "-nezet:not([hidden]) #" + elotag + "-zoom-be-gomb')", 120))) hibak.push(felirat + ': nem nyílt meg');
         await nezd([['#' + elotag + '-zoom-be-gomb', nev + 'nagyitas'], ['#' + elotag + '-zoom-ki-gomb', nev + 'kicsinyites'], ['#' + elotag + '-illesztes-gomb', nev + 'egesz']]);
         const sarok = await lap.ertekel("(() => { const g = document.querySelector('#" + elotag + "-zoom-be-gomb'); const j = g?.querySelector('.koino-magyarazat__jel');"
@@ -1507,6 +1514,98 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
 // kártyán épp a futó program van; a létrehozó már tagja a gyermeknek; a kód megvan; 100-nál kevesebb tudatpont), a próba a program
 // VALÓDI válaszát módosítja a lapon (`fetch`) — a rajzolás és az ⓘ-k a lapé. És a lefedettség: minden ablakban minden választás
 // mellett ⓘ (a kivételekkel).
+// ===== ⭐⭐ D135: A NÉZETEK EGY HELYEN — a valódi lapon =====
+//
+// Csaba (2026-12-07): „nem vólna fő nézet, hanem csak alap értelmezett”. A fő menüben nincs külön „Síkidom nézet” és „Világtérkép”; a
+// „🧩 Nézetek” ablak a programmal jötteket is mutatja (a készülő világtérképet gomb nélkül), minden sor és gomb mellett a saját ⓘ-je; a
+// síkidom innen nyílik; az „☆ Alapértelmezett” után a lap ÚJRATÖLTVE a síkidommal nyílik meg (koinonként — a programnál a jegyzékben),
+// a pakli visszaállítása után a paklival. Rontás: (a) a fő menü régi pontjai maradnak → bukik (menu); (b) az induláskori megnyitás
+// elmarad → bukik (indulas); (c) az alapértelmezett gombjának ⓘ-je kimarad → bukik (lefedes); (d) a készülő nézetnek gombja van → bukik (keszul).
+proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jöttekkel (a készülő gomb nélkül, minden választás mellett ⓘ), a fő menüben nincs külön síkidom és világtérkép; az „☆ Alapértelmezett” síkidommal a lap újratöltve azzal nyílik, a paklival újra a paklival',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-nezetek-lap-');
+    const A = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    await programMasolata(A);
+    await parancs(A, adat, ['koino', 'Nézetek-próba']);
+    await parancs(A, adat, ['gondolat', 'Egy gondolat', 'a szövege']);
+    const PORT = 8099;
+    const f = spawn(process.execPath, [join(A, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      const CIM = 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs;
+      lap = await fejNelkuliLap(chrome, CIM);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const jelVan = (hely, nev) => varVmire('!!document.querySelector(' + JSON.stringify(hely) + ')?.querySelector('
+        + JSON.stringify('.koino-magyarazat__jel[data-nev="' + nev + '"]') + ')', 20);
+      const N = 'kezikonyv/menu/nezetek';
+      const hianyzik = [];
+      const fedetlenGyujto = new Set();
+      const nezd = async (lista) => { for (const [hely, nev] of lista) if (!(await jelVan(hely, nev))) hianyzik.push(nev);
+        await lefedesFeljegyzese(lap, fedetlenGyujto); };
+      // (1) a fő menü: a „Nézetek…” van, a „Síkidom nézet” és a „Világtérkép” nincs
+      const menu = await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " document.querySelector('#hamburger-menu-kontener .hamburger-gomb')?.click(); await varj(600);"
+        + " const f = [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont__felirat')].map((x) => x.textContent.trim());"
+        + " const p = [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont')].find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === 'Nézetek…');"
+        + " p?.click(); return { nezetek: f.includes('Nézetek…'), sikidom: f.includes('Síkidom nézet'), vilag: f.includes('Világtérkép') }; })()");
+      // (2) a „🧩 Nézetek” ablak: a programmal jöttek sorai, a gombok, az ⓘ-k
+      const SOR = (n) => '.koino-nezet-ablak .koino-nezet__elem[data-nezet="' + n + '"]';
+      await varVmire('!!document.querySelector(' + JSON.stringify(SOR('sikidom') + ' button[data-muvelet="alap"]') + ')');
+      await nezd([['.modal-panel.latható .modal-cim', N], [SOR('pakli') + ' strong', N + '/pakli'], [SOR('sikidom') + ' strong', N + '/sikidom'],
+        [SOR('vilagterkep') + ' strong', N + '/vilagterkep'], [SOR('pakli') + ' button[data-muvelet="megnyit"]', N + '/megnyitas'],
+        [SOR('sikidom') + ' button[data-muvelet="alap"]', N + '/alapertelmezett']]);
+      const sorok = await lap.ertekel("(() => { const s = (n) => document.querySelector('.koino-nezet-ablak .koino-nezet__elem[data-nezet=\"' + n + '\"]');"
+        + " return { pakliAlap: /alapértelmezett/.test(s('pakli')?.textContent ?? '') && !s('pakli')?.querySelector('button[data-muvelet=\"alap\"]'),"
+        + " vilagGomb: s('vilagterkep')?.querySelectorAll('button').length ?? -1, vilagKeszul: /készül/.test(s('vilagterkep')?.textContent ?? '') }; })()");
+      // (3) a síkidom legyen az alapértelmezett — a sor jelet kap
+      await lap.ertekel('(document.querySelector(' + JSON.stringify(SOR('sikidom') + ' button[data-muvelet="alap"]') + ').click(), "ok")');
+      const sikAlap = await varVmire('/alapértelmezett/.test(document.querySelector(' + JSON.stringify(SOR('sikidom')) + ')?.textContent ?? "")'
+        + ' && !!document.querySelector(' + JSON.stringify(SOR('pakli') + ' button[data-muvelet="alap"]') + ')');
+      await nezd([[SOR('pakli') + ' button[data-muvelet="alap"]', N + '/alapertelmezett']]);
+      // (4) a lap újratöltve: a síkidom nyílik meg magától. (Az „Az adataid” első-megnyitás kérdését — ami addig a pakli fölött áll,
+      // és az alapértelmezett csak utána nyílik — egy visszatérő e-ember már kihagyta: a böngésző jegyzi meg, ugyanabban a lapban.)
+      await lap.ertekel("(async () => { const k = new URLSearchParams(location.search).get('kulcs');"
+        + " const en = await (await fetch('/api/en', { headers: { 'X-Koino-Kulcs': k } })).json();"
+        + " localStorage.setItem('koino-profil-kihagyva:' + en.koino, '1'); location.reload(); return 'ok'; })()").catch(() => null);
+      await varj(1500);
+      const indulas = await varVmire("!!document.querySelector('#sikidom-nezet:not([hidden]) #sikidom-zoom-be-gomb')", 120);
+      const diag = indulas ? null : await lap.ertekel("(async () => { const k = new URLSearchParams(location.search).get('kulcs');"
+        + " const v = await (await fetch('/api/nezetek', { headers: { 'X-Koino-Kulcs': k } })).json();"
+        + " return { alap: v.alap, ablakok: [...document.querySelectorAll('.modal-panel.latható .modal-cim')].map((x) => x.textContent),"
+        + " vaszon: !!document.querySelector('#sikidom-vaszon'), nezet: document.querySelector('#sikidom-nezet')?.hidden ?? 'nincs' }; })()");
+      // (5) vissza a paklira (a síkidom ablakának ✕-e), és az alapértelmezett újra a pakli → az újratöltés a paklival
+      await lap.ertekel("(async () => { const { default: Modal } = await import('./js/components/modals/Modal.js'); for (let i = 0; i < 6 && Modal.vanNyitottModal(); i++) { Modal.legfelsoModalBezarasa(); await new Promise((r) => setTimeout(r, 300)); } return 'ok'; })()");
+      await lap.ertekel("fetch('/api/nezet/alap', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Koino-Kulcs': new URLSearchParams(location.search).get('kulcs') }, body: JSON.stringify({ nezet: 'pakli' }) }).then((v) => v.status)");
+      await lap.ertekel('(location.reload(), "ok")').catch(() => null);
+      await varj(1500);
+      await varVmire("!!document.querySelector('#pakli .pakli-kartya')", 120);
+      await varj(1500);
+      const pakliIndulas = await lap.ertekel("!document.querySelector('#sikidom-vaszon') && !document.querySelector('.modal-panel.latható')");
+      const fedetlen = lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK);
+      const jo = { menu: menu?.nezetek === true && menu.sikidom === false && menu.vilag === false, mindHelyen: hianyzik.length === 0,
+        lefedes: fedetlen.length === 0, pakliAlap: sorok?.pakliAlap === true, keszul: sorok?.vilagGomb === 0 && sorok?.vilagKeszul === true,
+        sikAlap, indulas, pakliIndulas };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (D135: ' + JSON.stringify({ jo, menu, sorok, hianyzik, fedetlen, diag }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 // ===== ⭐⭐ D136 (⑤): A TÖRLÉS ABLAKA A VALÓDI LAPON — a menüpont és minden választás mellett a saját ⓘ-je =====
 //
 // A fő menü „🗑 A koino törlése erről a készülékről…” pontja és az ablaka (D136 ② — a nagy ⓘ-bővítés után épült, ezért itt): a két

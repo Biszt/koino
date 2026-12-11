@@ -67,6 +67,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   a négy átírtat pedig — ha a közösség nem módosította őket — a frissített program magától mutatja (MA5 (A)). ⚠️ A Windows
   engedély-ablaka és a Termux-kérdés (D136 ④) nem a lap része (a telepítés előtt fut, amikor még nincs lap): a szövegük a saját
   forrásukban van (`js/telepites/engedelySzoveg.json`), nem a kézikönyvben.
+- ⭐⭐ **D135 (a nézetek egy helyen) — 2026-12-11, a (b) úton, a programban:** a síkidom és a világtérkép bejegyzése a nézetek alá
+  költözött (`kezikonyv/menu/sikidom` és gyermekei → `kezikonyv/menu/nezetek/sikidom…`; `kezikonyv/menu/vilagterkep` →
+  `…/nezetek/vilagterkep` — „készül”); két ÚJ: `…/nezetek/pakli`, `…/nezetek/alapertelmezett`; átírva: `kezikonyv/menu/nezetek` (minden
+  nézet egy helyen, két csoportban), `…/megnyitas`, `kezikonyv/kartya/menu/sikidom` és `…/vilagterkep` (a fő menü helyett a „🧩
+  Nézetek” ablak). Az (a) javaslat nem kell: a 2026-12-16-i teljes újrakezdés az új programmal indul.
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

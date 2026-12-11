@@ -553,7 +553,7 @@ const REGI_MAGYARAZATOK = [
   ['js/koinoCsatlakozas.js', 'ZART_GYERMEK']
 ];
 const ATVITT_MONDATOK = [
-  ['kezikonyv/menu/sikidom', 'húzással mozgatod'],
+  ['kezikonyv/menu/nezetek/sikidom', 'húzással mozgatod'],
   ['kezikonyv/menu/struktura', 'két ujjal görgetve'],
   ['kezikonyv/fejlec/ter-sav/csatlakozas/meghivo', 'a családod őrjárata veszi fel'],
   ['kezikonyv/fejlec/ter-sav/tarsak', 'csak az első találkozáshoz kell cím'],

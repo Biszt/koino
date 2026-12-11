@@ -62,31 +62,6 @@
       "szoveg": "Visszaállítja a kezdő nézetet: az egész fa a képernyőn, középen. Ha egy kártya menüjéből nyitottad (egy ágra), az ág egésze. Egy kis fánál sem nagyít a közepesnél jobban — így marad hova közelíteni."
     },
     {
-      "nev": "kezikonyv/menu/vilagterkep",
-      "cim": "🚧 Világtérkép",
-      "szoveg": "Ez a nézet még fejlesztésre vár: a koino gondolatait egy világtérképen mutatná meg. A koino elődje egy ilyen térképpel kezdődött; az újraépítése később jön."
-    },
-    {
-      "nev": "kezikonyv/menu/sikidom",
-      "cim": "🔷 Síkidom nézet",
-      "szoveg": "A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne: húzással mozgatod, görgetéssel (telefonon két ujjal csippentve) nagyítod. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
-    },
-    {
-      "nev": "kezikonyv/menu/sikidom/nagyitas",
-      "cim": "＋ Nagyítás",
-      "szoveg": "Közelebb hozza a síkidomokat (egy lépés 1,2-szeres), a képernyő közepe felé. Amíg van mélyebb szint, a nagyításnak nincs határa: egy alakzat belsejébe mehetsz, és ott a gyerekei bukkannak elő (amelyiket a készüléked még nem ismeri, azt a program elkéri). Ahol nincs több gyerek, ott a nagyítás egy ponton megáll — ha közben megérkeznek, újra mehetsz tovább.\n\nUgyanez görgetéssel vagy két ujj széthúzásával is megy — azok ott nagyítanak, ahol az ujjad vagy az egered áll."
-    },
-    {
-      "nev": "kezikonyv/menu/sikidom/kicsinyites",
-      "cim": "－ Kicsinyítés",
-      "szoveg": "Távolabbra viszi a síkidomokat (egy lépés 1,2-szeres), a képernyő közepe felé — így a környezetük is látszik. Az egész koino nézeténél jóval kisebbre (a negyedénél tovább) nem kicsinyít, mert onnan már minden elveszne."
-    },
-    {
-      "nev": "kezikonyv/menu/sikidom/egesz",
-      "cim": "⤢ Teljes nézet",
-      "szoveg": "Az egész koino a képernyőn — akkor is, ha a nézetet egy kártya menüjéből, egy ágtól nyitottad (ilyenkor kilépsz az ágból az egészre)."
-    },
-    {
       "nev": "kezikonyv/menu/rendezes",
       "cim": "↕️ Rendezés",
       "szoveg": "Itt választod ki, milyen sorrendben mutassa a pakli a kártyákat.\n\n„Hierarchikus (kapcsolatok szerint)” — az alapnézet: egy kártya a felmenőivel, mellette a testvérei (tudatpont szerint). A lapos nézetek egy listát adnak: „idő” (mikor született), „saját pont” (mennyi tudatpont van rajta), „ágazati pont” (az egész ága mennyit kapott). Az irány csökkenő vagy növekvő, és a listát egy ágra is szűkítheted."
@@ -124,12 +99,12 @@
     {
       "nev": "kezikonyv/menu/nezetek",
       "cim": "🧩 Nézetek…",
-      "szoveg": "A közösség által feltöltött nézetek: egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg. A lista pont szerint rendezett, a bekapcsoltak elöl.\n\nEgy nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé, és a kód lenyomatához kötött — ha egy szerkesztési egyezmény új kódot hoz, a nézet kikapcsol, és a lap szól."
+      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; a KÁRTYÁRÓL bekapcsolhatók a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható, és bármelyik lehet az alapértelmezett (☆).\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé, és a kód lenyomatához kötött — ha egy szerkesztési egyezmény új kódot hoz, a nézet kikapcsol, és a lap szól."
     },
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
       "cim": "▶ Megnyitás",
-      "szoveg": "A bekapcsolt nézetet megnyitja: a pakli helyén rajzolja a koino közös képét. A nézet elszigetelten fut — olvas, nem ír, és kifelé nem szólhat. Ha nem nyitható meg, a lap megmondja, miért."
+      "szoveg": "A nézetet megnyitja. A pakli a lap maga; a síkidom (egyelőre) egy egész képernyős ablakban nyílik meg — a ✕ visszavisz a paklira; egy bekapcsolt, kártyáról jött nézet a pakli helyén rajzolja a koino közös képét — elszigetelten: olvas, nem ír, és kifelé nem szólhat. Ha nem nyitható meg, a lap megmondja, miért."
     },
     {
       "nev": "kezikonyv/menu/nezetek/bekapcsolas",
@@ -155,6 +130,41 @@
       "nev": "kezikonyv/menu/nezetek/kartya",
       "cim": "A kártya",
       "szoveg": "A pakliban a nézet kártyájához ugrik: ott a leírása, a pontjai, és a „🧩 Kód” füle."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/pakli",
+      "cim": "📇 Pakli",
+      "szoveg": "A koino gondolatai kártyákon, egymás alatt — ez a lap alapnézete, ha nem választasz mást. Egy kártya a gondolat minden részét mutatja (a füleit, a pontjait, a szavazását); a sorrendet a fő menü „↕️ Rendezés” pontja állítja. A pakli is csak egy a nézetek közül: nincs fő nézet, csak alapértelmezett."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/vilagterkep",
+      "cim": "🌍 Világtérkép",
+      "szoveg": "Ez a programmal jött nézet még készül: a koino gondolatait egy világtérképen fogja mutatni (a koino elődje egy ilyen térképpel kezdődött). Amíg készül, a listában látszik, de nem nyitható meg, és nem lehet alapértelmezett."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sikidom",
+      "cim": "🔷 Síkidom",
+      "szoveg": "A programmal jött nézetek egyike (a „🧩 Nézetek” ablakból nyílik, és lehet az alapértelmezett). A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne: húzással mozgatod, görgetéssel (telefonon két ujjal csippentve) nagyítod. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sikidom/nagyitas",
+      "cim": "＋ Nagyítás",
+      "szoveg": "Közelebb hozza a síkidomokat (egy lépés 1,2-szeres), a képernyő közepe felé. Amíg van mélyebb szint, a nagyításnak nincs határa: egy alakzat belsejébe mehetsz, és ott a gyerekei bukkannak elő (amelyiket a készüléked még nem ismeri, azt a program elkéri). Ahol nincs több gyerek, ott a nagyítás egy ponton megáll — ha közben megérkeznek, újra mehetsz tovább.\n\nUgyanez görgetéssel vagy két ujj széthúzásával is megy — azok ott nagyítanak, ahol az ujjad vagy az egered áll."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sikidom/kicsinyites",
+      "cim": "－ Kicsinyítés",
+      "szoveg": "Távolabbra viszi a síkidomokat (egy lépés 1,2-szeres), a képernyő közepe felé — így a környezetük is látszik. Az egész koino nézeténél jóval kisebbre (a negyedénél tovább) nem kicsinyít, mert onnan már minden elveszne."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sikidom/egesz",
+      "cim": "⤢ Teljes nézet",
+      "szoveg": "Az egész koino a képernyőn — akkor is, ha a nézetet egy kártya menüjéből, egy ágtól nyitottad (ilyenkor kilépsz az ágból az egészre)."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/alapertelmezett",
+      "cim": "☆ Alapértelmezett",
+      "szoveg": "Ez a nézet nyílik meg, amikor a lap indul, vagy amikor ebbe a koinoba lépsz. Koinonként választható, és csak a te készülékedé: a többiek nem látják, és a koinoban semmit nem változtat. Alapból a pakli.\n\nEgy kártyáról jött nézet csak bekapcsolva lehet alapértelmezett; ha kikapcsolod, újra a pakli az. Ha a kódja azóta megváltozott, a lap a paklival nyílik, amíg újra be nem kapcsolod. Parancsból: node koino.js nezet alap <név>."
     },
     {
       "nev": "kezikonyv/menu/ter",
@@ -1224,12 +1234,12 @@
     {
       "nev": "kezikonyv/kartya/menu/sikidom",
       "cim": "🔵 Síkidom nézet (innen)",
-      "szoveg": "A síkidom nézet ebből a kártyából indítva: a kártya gyerekei a területén belül, és a felmenői is látszanak — így a környezete is. A koppintás ugyanaz, mint a fő menüből nyitva: egy koppintás rá fókuszál, a dupla a paklit oda viszi."
+      "szoveg": "A síkidom nézet ebből a kártyából indítva: a kártya gyerekei a területén belül, és a felmenői is látszanak — így a környezete is. A koppintás ugyanaz, mint a „🧩 Nézetek” ablakból nyitva: egy koppintás rá fókuszál, a dupla a paklit oda viszi."
     },
     {
       "nev": "kezikonyv/kartya/menu/vilagterkep",
       "cim": "🚧 Világtérkép",
-      "szoveg": "Ez a nézet még fejlesztésre vár (a lap bal alsó menüjében is): a koino gondolatait egy világtérképen mutatná meg."
+      "szoveg": "Ez a nézet még fejlesztésre vár (a „🧩 Nézetek” ablakban is): a koino gondolatait egy világtérképen mutatná meg."
     },
     {
       "nev": "kezikonyv/kartya/menu/rendezes",

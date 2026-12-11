@@ -179,7 +179,7 @@ import './js/koinoFelderites.js';
 // ⭐⭐ D119 (①b): a koino-verzió kártya „Kód” füle (a gondolat-kártya köré, a betöltéskor) és az űrlapja (a fő menüből).
 import './js/koinoVerzio.js';
 // ⭐⭐ D126: a közösség feltöltött nézetei — a nézet-kártya „🧩 Kód” füle (a gondolat-kártya köré, a betöltéskor), és a futtatás.
-import './js/koinoNezet.js';
+import { beepitettNezetekBeallitasa, alapNezetMegnyitasa } from './js/koinoNezet.js';
 import { nezetBezarasa } from './js/koinoNezetKeret.js';
 // ⭐⭐ D120: a törzs-határ — a nagy kép helyén a kérés gombja (a betöltéskor figyel), a méret a kártyán.
 import './js/koinoTorzs.js';
@@ -207,6 +207,8 @@ let alsoSav = null;
 // ⭐ D101 (M6): A FŐ MENÜ — a prototípus menüje, a lap paklijával; a tér a menüből nyílik (2026-10-15).
 const foMenu = new FoMenu('hamburger-menu-kontener', pakli, { terMegnyitasa: () => mutat('ter') });
 await foMenu.init();
+// ⭐⭐ D135: a programmal jött nézetek megnyitói (a „🧩 Nézetek” ablaknak és az alapértelmezett nézetnek) — a síkidom a menü ablaka
+beepitettNezetekBeallitasa({ sikidom: () => foMenu._sikidomMegnyitasa() });
 
 // ===================================
 // ⭐ A BELÉPŐ TÉR (5.6) — és a váltás a pakli és a tér között
@@ -245,6 +247,8 @@ async function mutat(melyik, { ujKoino = false } = {}) {
     await pakli.ujKoino();
     // A másik koino számai (az alsó sáv a lap koinojáról beszél).
     alsoSav?.adatokBetoltese();
+    // ⭐⭐ D135 (3.): a másik koino alapértelmezett nézete (koinonként más lehet)
+    await alapNezetMegnyitasa();
   } else await pakli.frissites();
 }
 
@@ -284,7 +288,10 @@ alsoSav = new AlsoSav(pakli, foMenu, { pakliLathato: () => !document.getElementB
 alsoSav.init();
 alsoSav.kezdoAllapotRogzitese();
 // ⭐⭐ D122: „Meghívtak? illeszd be ide” — vagy, ha már beléptél, az adataid (egyszer, kihagyható)
-elsoMegnyitas({ csatlakozas: (b) => csatlakozasMegnyitasa({ ...b, utana: async () => { await terNezet.betoltes(); } }) });
+await elsoMegnyitas({ csatlakozas: (b) => csatlakozasMegnyitasa({ ...b, utana: async () => { await terNezet.betoltes(); } }) });
+// ⭐⭐ D135 (3.): az alapértelmezett nézet (ha nem a pakli) — az első megnyitás kérdése UTÁN, és csak ha az nincs nyitva: a lap ablakai
+// egy dobozba rajzolnak (egy új ablak az előzőt kicseréli — a próba lelete), a síkidom pedig ma még ablak (D135 ③b: a pakli helyére)
+await alapNezetMegnyitasa();
 </script>
 
 </body>

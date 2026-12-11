@@ -313,7 +313,7 @@ import {
 // ⭐⭐ D126 (PR4): a közösség feltöltött nézetei — a kártya szabályai, a bekapcsolás (a lenyomathoz kötve, koinonként), és a
 // nézet-felület (a keret tartalma, a kérdés-készlet, a válaszok alakja)
 import { NEZET_TIPUS, NEZET_LISTA_KORLAT, nezetKodja, kodSzovege, kodNeve, nezetJegyzekAlakja, nezetBekapcsolasa,
-  nezetKikapcsolasa, nezetAllasa } from './js/allapot/nezetKartya.js';
+  nezetKikapcsolasa, nezetAllasa, BEEPITETT_NEZETEK, ALAP_NEZET, alapNezet, alapNezetBeallitasa } from './js/allapot/nezetKartya.js';
 import { NEZET_FELULET, NEZET_KIMONDAS, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja } from './js/felulet/nezetFelulet.js';
 import { tagE, tanusithatE, lepcso2E, ujIdentitasNezet, tagsagiEsemenyekGyujtese } from './js/allapot/identitas.js';
 // ⭐ D93/3: a zárt koino kapuja — a tagság tiszta számítása és a tagsági csomag ellenőrzése.
@@ -2260,11 +2260,27 @@ async function nezetBekapcsolasaKeszuleken(kartyaAz, lenyomat = null) {
   return { ...n, allas: 'be', bekapcsolva: { lenyomat: n.kod.lenyomat, ido: Date.now() } };
 }
 
-/** ⭐⭐ D126: a kikapcsolás — akkor is, ha a kártya már nincs a képben. */
+/** ⭐⭐ D126: a kikapcsolás — akkor is, ha a kártya már nincs a képben. (⭐ D135: ha ő volt az alapértelmezett, a pakli lesz az.) */
 async function nezetKikapcsolasaKeszuleken(kartyaAz) {
   if (typeof kartyaAz !== 'string' || !kartyaAz) throw new Error('Melyik nézetet kapcsoljam ki?');
   await nezetJegyzek().modosit((j) => nezetKikapcsolasa(j, { koino: KOINO, kartya: kartyaAz }));
   return { kartya: kartyaAz, allas: 'ki' };
+}
+
+/**
+ * ⭐⭐ D135 (3.): az ALAPÉRTELMEZETT NÉZET ebben a koinoban ezen a készüléken — a lap induláskor (és koino-váltáskor) ezt nyitja meg.
+ * Egy beépített neve (`pakli`, `sikidom`), vagy egy bekapcsolt nézet-kártya. A parancs (`nezet alap`) és a lap ugyanezt hívja.
+ * Helyi feljegyzés, nem esemény.
+ * @param {string} nezet
+ */
+async function alapNezetBeallitasaKeszuleken(nezet) {
+  await nezetJegyzek().modosit((j) => alapNezetBeallitasa(j, { koino: KOINO, nezet }));
+  return { alap: alapNezet(await nezetJegyzek().olvas(), KOINO) };
+}
+
+/** ⭐⭐ D135: a nézetek képe a lapnak — a programmal jöttek, az alapértelmezett, és a koino nézet-kártyái. */
+async function nezetekKepe() {
+  return { beepitett: BEEPITETT_NEZETEK, alap: alapNezet(await nezetJegyzek().olvas(), KOINO), kartyak: await nezetKartyai() };
 }
 
 /**
@@ -9402,6 +9418,8 @@ return {
   telepitesElonezete,
   // ⭐⭐ D126: a közösség feltöltött nézetei
   nezetFeltoltese, nezetKartyai, nezetKartyaja, nezetKodSzovege, nezetBekapcsolasaKeszuleken, nezetKikapcsolasaKeszuleken, nezetKerete,
+  // ⭐⭐ D135: az alapértelmezett nézet és a nézetek képe (a programmal jöttekkel)
+  alapNezetBeallitasaKeszuleken, nezetekKepe,
   tovabbitasok,
   tovabbitasokTakaritasa, tukorBeallitas, ujKoinoSzuletese,
   // ⭐ D119 (③): a családi munkának (a parancsok nem használják)
@@ -9446,6 +9464,8 @@ const {
   telepitesElonezete,
   // ⭐⭐ D126: a közösség feltöltött nézetei
   nezetFeltoltese, nezetKartyai, nezetKartyaja, nezetKodSzovege, nezetBekapcsolasaKeszuleken, nezetKikapcsolasaKeszuleken, nezetKerete,
+  // ⭐⭐ D135: az alapértelmezett nézet és a nézetek képe (a programmal jöttekkel)
+  alapNezetBeallitasaKeszuleken, nezetekKepe,
   tovabbitasok,
   tovabbitasokTakaritasa, tukorBeallitas, ujKoinoSzuletese
 } = foPeldany;
@@ -11226,6 +11246,7 @@ try {
     //   nezet kod <kártya>                            — a nézet kódja (a HTML), ahogy a kártya szövegében csatolva van
     //   nezet be <kártya> [igen]                      — mit lát a nézet és mit nem; `igen`-nel bekapcsolja ezen a készüléken
     //   nezet ki <kártya>                             — kikapcsolja
+    //   nezet alap [pakli|sikidom|<kártya>]           — ⭐ D135: az alapértelmezett nézet ebben a koinoban (a lap ezzel nyílik)
     //   ⚠️ A rajzot a parancssor nem tudja: a nézet egy rajzoló (7. szabály — a böngésző a rajzolója); a parancssor a feltöltést, a
     //   kódot és a be/kikapcsolást tudja.
     case 'nezet': {
@@ -11287,13 +11308,37 @@ try {
         }
         break;
       }
-      if (mit) throw new Error('Ismeretlen: nezet ' + mit + ' — nezet · nezet uj <fájl> "<cím>" [pont=N] · nezet kod|be|ki <kártya>');
-      const lista = await nezetKartyai();
-      kiir(SZIN.vastag + 'A KOINO NÉZETEI' + SZIN.vege + SZIN.halvany + '  (a közösség feltöltött nézetei — olvasnak, nem írnak)' + SZIN.vege);
+      if (mit === 'alap') {
+        // ⭐⭐ D135 (3.): az alapértelmezett nézet — egy beépített neve, vagy egy bekapcsolt nézet-kártya (a rövid nevével is)
+        if (ervek[1]) {
+          let nezet = ervek[1];
+          if (!BEEPITETT_NEZETEK.some((n) => n.azonosito === nezet)) nezet = await kartyaNeve(nezet);
+          const { alap } = await alapNezetBeallitasaKeszuleken(nezet);
+          kiir(SZIN.jo + '✓ Az alapértelmezett nézet ebben a koinoban ezen a készüléken: ' + alap + SZIN.vege
+            + SZIN.halvany + ' — a lap ezzel nyílik meg (induláskor és ha ebbe a koinoba lépsz).' + SZIN.vege);
+          break;
+        }
+        const { alap } = await nezetekKepe();
+        kiir('Az alapértelmezett nézet ebben a koinoban ezen a készüléken: ' + SZIN.vastag + alap + SZIN.vege);
+        kiir(SZIN.halvany + '  Más: nezet alap <' + BEEPITETT_NEZETEK.filter((n) => n.kesz).map((n) => n.azonosito).join('|')
+          + '|egy bekapcsolt nézet-kártya>' + SZIN.vege);
+        break;
+      }
+      if (mit) throw new Error('Ismeretlen: nezet ' + mit + ' — nezet · nezet uj <fájl> "<cím>" [pont=N] · nezet kod|be|ki <kártya> · nezet alap [név]');
+      const { alap, kartyak: lista } = await nezetekKepe();
+      // ⭐⭐ D135 (1.): a programmal jöttek is — egyenrangúan, honnan jött kimondva
+      kiir(SZIN.vastag + 'A NÉZETEK' + SZIN.vege + SZIN.halvany + '  (az alapértelmezett ebben a koinoban: ' + alap + ' — nezet alap <név>)' + SZIN.vege);
+      kiir(SZIN.halvany + '  a programmal jöttek:' + SZIN.vege);
+      for (const n of BEEPITETT_NEZETEK) {
+        kiir('  ' + n.ikon + ' ' + n.azonosito + '  „' + n.cim + '”' + (n.kesz ? '' : SZIN.halvany + ' — készül' + SZIN.vege)
+          + (n.azonosito === alap ? SZIN.jo + ' · alapértelmezett' + SZIN.vege : ''));
+      }
+      kiir(SZIN.halvany + '  kártyáról (a közösség feltöltött nézetei — olvasnak, nem írnak):' + SZIN.vege);
       if (!lista.length) kiir(SZIN.halvany + '  (még nincs — feltölteni: nezet uj <fájl.html> "<cím>" [pont=N])' + SZIN.vege);
       for (const n of lista) {
         kiir('  🧩 ' + n.azonosito.slice(0, 8) + '  „' + n.cim + '” · ' + n.pont + ' pont · ' + (n.kod ? n.kod.nev
-          + (n.megvan ? '' : ' (a kód még nincs meg)') : 'nincs kódja') + ' · ' + ALLAS_SZOVEG[n.allas]);
+          + (n.megvan ? '' : ' (a kód még nincs meg)') : 'nincs kódja') + ' · ' + ALLAS_SZOVEG[n.allas]
+          + (n.azonosito === alap ? SZIN.jo + ' · alapértelmezett' + SZIN.vege : ''));
       }
       if (lista.length) kiir(SZIN.halvany + '  A kód: nezet kod <kártya> · bekapcsolás: nezet be <kártya> · a lapon: „🧩 Nézetek…”' + SZIN.vege);
       break;
@@ -14326,6 +14371,8 @@ try {
           telepitesElonezete, kartyaKodjanakKiirasa,
           // ⭐⭐ D126: a közösség feltöltött nézetei (a belépett koinoé — NZ2)
           nezetFeltoltese, nezetKartyai, nezetKartyaja, nezetBekapcsolasaKeszuleken, nezetKikapcsolasaKeszuleken, nezetKerete, koinoSzuletese,
+          // ⭐⭐ D135: az alapértelmezett nézet és a nézetek képe
+          alapNezetBeallitasaKeszuleken, nezetekKepe,
           // ⭐⭐ D129 MA9 (B)
           letrehozoKuszobJavaslata,
           // ⭐⭐ D130 (③e, KO9 (A)): a kézikönyv-bejegyzés koinon-darabja (a nem tartott bejegyzés közösségi módosításának kéréséhez)
@@ -14580,6 +14627,14 @@ try {
           if (utvonal === '/api/nezet/ki') {
             try {
               return { adat: { success: true, ...(await nezetKikapcsolasaKeszuleken(test?.kartya)) } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
+          // ⭐⭐ D135 (3.): az alapértelmezett nézet ebben a koinoban ezen a készüléken
+          if (utvonal === '/api/nezet/alap') {
+            try {
+              return { adat: { success: true, ...(await alapNezetBeallitasaKeszuleken(test?.nezet)) } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }
@@ -15383,7 +15438,7 @@ try {
         // és a kódja ugyanaz). Semmit nem ír.
         if (utvonal === '/api/nezetek') {
           try {
-            return { adat: { kartyak: await nezetKartyai(), felulet: NEZET_FELULET } };
+            return { adat: { ...(await nezetekKepe()), felulet: NEZET_FELULET } };
           } catch (hiba) {
             return { allapot: 400, adat: { hiba: hiba.message } };
           }

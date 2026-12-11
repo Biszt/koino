@@ -7307,6 +7307,39 @@ Claude pontosítására és három ajánlására: *„Igen, mind”*.
 építéskor eldöntendő: a lap egyszerűen nem kínálja a nézet kódjának módosítását, vagy a szabály is tiltja (az a szabály-rétegben —
 ⚠️ mag-változás).
 
+**⏳ Az építés sorrendje (2026-12-11 — Csaba: „Igen, kezdd”):**
+① **a program:** a beépített nézetek listája (`BEEPITETT_NEZETEK` a `js/allapot/nezetKartya.js`-ben — ⭐ NEM a magban: egy
+programfrissítés azonos maggal is bővítheti, 2.): a pakli, a síkidom, és a világtérkép „készül” jellel (6.); az alapértelmezett nézet
+koinonként a készüléken (✅ Csaba, 2026-12-11: *„koino-ként legyen”* — a `nezetek.json` `alap` mezője; a nézet ott is koinonként
+él: egy kártya csak a saját koinojában fut); ha
+az alapértelmezett egy kártya, amit kikapcsolsz, a pakli lesz az; a `/api/nezetek` a beépítetteket és az alapot is adja, a
+`/api/nezet/alap` és a `nezet alap <név>` parancs állítja. ② **a lap:** egy „🧩 Nézetek” ablak — a programmal jöttek és a kártyáról
+bekapcsoltak, honnan jött, megnyitás, „alapértelmezett”; a fő menüből a „Síkidom nézet” és a „Világtérkép” kiolvad; induláskor és
+koino-váltáskor az alapértelmezett nyílik meg — a síkidom egyelőre a mai, egész képernyős ablakában. ③ **a kézikönyv** (a síkidom és a
+világtérkép bejegyzése a nézetek alá) és a próbák. ③b ⭐ **a síkidom a pakli helyére** (Csaba, 2026-12-11: *„A pakli helyére,
+sorban”* — a különbség megbeszélése után: az ablak a menü és az alsó sáv FÖLÖTT van, a ✕ mindig a paklira visz, és „alapértelmezettként”
+a pakli nyílna meg egy ablakkal fölötte; a lap helyén élő nézet mellett a fejléc, a ☰ és az alsó sáv használható marad, ahogy a
+kártyáról jött nézeteknél): a doboza a kártyás nézetek kerete lesz (a rajzoló marad), a vászon a fejléc és az alsó sáv közötti hely,
+a vissza/előre, a kártya menüjének síkidomja és az adatlap „Pakli nézet” gombja, a böngészős próbák; ⚠️ a telefonos érintés a
+kisebb dobozban — telefonon próbálandó.
+④ ⏸️ **a nézet kódja vándorlással (4.)** — Csaba döntése: csak a lap nem kínálja a módosítást, vagy a szabály is tiltja (mag-változás;
+a 2026-12-16-i teljes újrakezdés miatt most olcsó). ⑤ ⏸️ a világtérkép — külön tervezés.
+
+✅ **①–③ KÉSZ (2026-12-11): a nézetek egy helyen** — a program: `BEEPITETT_NEZETEK` (`js/allapot/nezetKartya.js` — a mag nem
+változott), az alapértelmezett a `nezetek.json` `alap` mezőjében (koinonként; a pakli: nincs bejegyzés; egy kártya csak bekapcsolva —
+a kikapcsolása után a pakli; a készülő nem lehet), `/api/nezetek` (`beepitett`, `alap`), `/api/nezet/alap`, `nezet alap [név]` (a
+kártya rövid nevével is), és a `nezet` lista a programmal jöttekkel. A lap: a „🧩 Nézetek” ablak két csoporttal („A programmal
+jöttek” — a világtérkép „készül” jellel, gomb nélkül —, „Kártyáról”), „▶ Megnyitás” és „☆ Alapértelmezett” minden nyitható soron; a fő
+menüből a „Síkidom nézet” és a „🚧 Világtérkép” kikerült (a kártya menüjében az ágra szűkített síkidom és a világtérkép jele marad);
+induláskor és koino-váltáskor az alapértelmezett nyílik meg. ⛔ **A próba lelete:** a lap ablakai EGY dobozba rajzolnak — egy új ablak
+az előzőt kicseréli (`Modal._templateBetoltese`: `innerHTML`); induláskor a síkidom kinyílt, és az első megnyitás kérdése („Az
+adataid”) a helyére került. Ezért az alapértelmezett az első megnyitás kérdése UTÁN nyílik, és csak ha az nincs nyitva — a ③b ezt
+tárgytalanná teszi (a síkidom nem lesz ablak). A kézikönyv (a (b) úton): a síkidom és a világtérkép bejegyzése a nézetek alá
+(`kezikonyv/menu/nezetek/sikidom`, `…/vilagterkep`), két új (`…/pakli`, `…/alapertelmezett`), a nézetek és a megnyitás szövege
+átírva. Próba: `nezetProba.js` +2 (a jegyzék; a lap útjai és a parancs), `telepitesProba.js` +1 (a valódi lapon: a menü, az ablak és
+az ⓘ-k, az alapértelmezett újratöltéssel — mindkét irányban), a síkidom böngészős próbája a Nézetek ablakon át nyit; a
+`magyarazatProba.js` forrás-vizsgája a programmal jött nézetek listáját is olvassa (a `data-nezet` értéke onnan jön) + 8 rontás.
+
 ### D136. A KOINO A KÉSZÜLÉKEN: „CSAK ENGEDÉLLYEL FEL, ÉS FELHASZNÁLÓBARÁT MÓDON LE” (2026-12-10)
 
 *Csaba (2026-12-10): „szeretném ha felhasználó barát módon törőlhető is lenne a koino egy készüléken. tehát legyen olyan menüpont,

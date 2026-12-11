@@ -6,7 +6,10 @@
 //   · a KÓD: a szöveg ELSŐ fájl-blokkja (a lenyomata, a neve) — ha egy szerkesztési egyezmény a szöveget módosítja, a kód is
 //     változhat; a bekapcsolás ezért a LENYOMATHOZ kötött (NZ1);
 //   · a BEKAPCSOLÁS: koinonként (NZ2 (A) — a nézet csak a saját koinojában fut) és a kód lenyomatához kötve — a helyi jegyzék
-//     (`<adat>/nezetek.json`) alakja, és hogy egy kártya most be van-e kapcsolva, ki, vagy a kódja azóta változott.
+//     (`<adat>/nezetek.json`) alakja, és hogy egy kártya most be van-e kapcsolva, ki, vagy a kódja azóta változott;
+//   · ⭐⭐ D135 (Csaba, 2026-12-07: „nem vólna fő nézet, hanem csak alap értelmezett”): a PROGRAMMAL JÖTT nézetek (`BEEPITETT_NEZETEK`
+//     — a pakli, a síkidom, a világtérkép) és az ALAPÉRTELMEZETT nézet koinonként ezen a készüléken (a jegyzék `alap` mezője —
+//     alapból a pakli). ⭐ Ez a fájl NINCS a számítás magjában: egy programfrissítés azonos maggal is hozhat új beépített nézetet (2.).
 //
 // ⭐ Helyi viselkedés (R3), nem számítás: a koino képe ettől semmiben nem más (a kártya egy legfelső szintű entitás, mint a
 // koino-verzió kártya — D119). A bekapcsolás nem esemény, nem terjed: a te készülékedé (D123 PR4 (B): „te kapcsolod be a saját
@@ -29,6 +32,27 @@ export const NEZET_BEKAPCSOLT_KORLAT = 64;
 export const NEZET_KOINO_KORLAT = 256;
 
 const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
+
+// ===================================
+// ⭐⭐ D135: A PROGRAMMAL JÖTT NÉZETEK ÉS AZ ALAPÉRTELMEZETT
+// ===================================
+
+/**
+ * A programmal jött nézetek (D135 1.–2.: egyenrangúak a kártyáról bekapcsoltakkal; a programmal jönnek, nem a koino születésével).
+ * `kesz: false` — a lista megmutatja, de még nem nyitható és nem lehet alapértelmezett (a világtérkép: az első szélesebb körben
+ * terjesztett koino előtt — 6.).
+ */
+export const BEEPITETT_NEZETEK = Object.freeze([
+  Object.freeze({ azonosito: 'pakli', ikon: '📇', cim: 'Pakli', kesz: true }),
+  Object.freeze({ azonosito: 'sikidom', ikon: '🔷', cim: 'Síkidom', kesz: true }),
+  Object.freeze({ azonosito: 'vilagterkep', ikon: '🌍', cim: 'Világtérkép', kesz: false })
+]);
+
+/** Az alapértelmezett nézet, ha nem választottál mást (D135 3.). */
+export const ALAP_NEZET = 'pakli';
+
+/** Egy KÉSZ beépített nézet neve-e. */
+export const keszBeepitett = (az) => BEEPITETT_NEZETEK.some((n) => n.azonosito === az && n.kesz);
 
 // ===================================
 // A KÁRTYA SZÖVEGE ÉS A KÓDJA
@@ -117,8 +141,12 @@ export function nezetJegyzekAlakja(nyers) {
       .filter(([az, n]) => LENYOMAT.test(az) && LENYOMAT.test(n?.lenyomat ?? '') && Number.isFinite(n?.ido))
       .sort((a, b) => b[1].ido - a[1].ido).slice(0, NEZET_BEKAPCSOLT_KORLAT)
       .map(([az, n]) => [az, { lenyomat: n.lenyomat, ido: n.ido, cim: typeof n.cim === 'string' ? n.cim.slice(0, 200) : null }]);
-    if (!nezetek.length) continue;
-    jok.push([k, { ido: Number.isFinite(v.ido) ? v.ido : Math.max(...nezetek.map(([, n]) => n.ido)), nezetek: Object.fromEntries(nezetek) }]);
+    // ⭐ D135: az alapértelmezett — egy kész beépített, vagy egy itt BEKAPCSOLT kártya (a kikapcsolt kártyáé elmarad: a pakli lesz)
+    const alap = typeof v.alap === 'string' && v.alap !== ALAP_NEZET
+      && (keszBeepitett(v.alap) || nezetek.some(([az]) => az === v.alap)) ? v.alap : null;
+    if (!nezetek.length && !alap) continue;
+    const ido = Number.isFinite(v.ido) ? v.ido : (nezetek.length ? Math.max(...nezetek.map(([, n]) => n.ido)) : 0);
+    jok.push([k, { ido, nezetek: Object.fromEntries(nezetek), ...(alap ? { alap } : {}) }]);
   }
   jok.sort((a, b) => b[1].ido - a[1].ido);
   ki.koinok = Object.fromEntries(jok.slice(0, NEZET_KOINO_KORLAT));
@@ -148,9 +176,40 @@ export function nezetKikapcsolasa(j, { koino, kartya }) {
   if (!regi?.[kartya]) return j;
   const a = nezetJegyzekAlakja(j);
   const { [kartya]: _el, ...marad } = a.koinok[koino].nezetek;
-  if (Object.keys(marad).length) a.koinok[koino] = { ...a.koinok[koino], nezetek: marad };
-  else delete a.koinok[koino];
-  return a;
+  // (ha ő volt az alapértelmezett, az alak elhagyja — a pakli lesz; egy beépített alapértelmezett a kártyák nélkül is marad)
+  a.koinok[koino] = { ...a.koinok[koino], nezetek: marad };
+  return nezetJegyzekAlakja(a);
+}
+
+/**
+ * ⭐⭐ D135 (3.): az alapértelmezett nézet egy koinoban ezen a készüléken — egy kész beépített neve, vagy egy BEKAPCSOLT nézet-kártya
+ * azonosítója; ha nincs (vagy a kártyát kikapcsoltad), a pakli.
+ * @param {Object} j - a jegyzék
+ * @param {string} koino
+ * @returns {string}
+ */
+export function alapNezet(j, koino) {
+  return nezetJegyzekAlakja(j).koinok[koino]?.alap ?? ALAP_NEZET;
+}
+
+/**
+ * ⭐⭐ D135 (3.): az alapértelmezett beállítása (az új jegyzék). A pakli: a bejegyzés elmarad (az az alap); egy beépített: csak ha kész;
+ * egy kártya: csak ha ebben a koinoban be van kapcsolva ezen a készüléken.
+ * @param {Object} j
+ * @param {{koino: string, nezet: string, most?: number}} b
+ */
+export function alapNezetBeallitasa(j, { koino, nezet, most = Date.now() }) {
+  if (!koino) throw new Error('Melyik koinoban?');
+  const a = nezetJegyzekAlakja(j);
+  const regi = a.koinok[koino] ?? { ido: most, nezetek: {} };
+  if (nezet !== ALAP_NEZET && !keszBeepitett(nezet)) {
+    if (BEEPITETT_NEZETEK.some((n) => n.azonosito === nezet)) throw new Error('Ez a nézet még készül — még nem lehet alapértelmezett.');
+    if (!LENYOMAT.test(nezet ?? '')) throw new Error('Ismeretlen nézet: ' + String(nezet).slice(0, 60));
+    if (!regi.nezetek[nezet]) throw new Error('Ez a nézet nincs bekapcsolva ezen a készüléken — előbb kapcsold be.');
+  }
+  const { alap: _el, ...marad } = regi;
+  a.koinok[koino] = { ...marad, ido: most, ...(nezet === ALAP_NEZET ? {} : { alap: nezet }) };
+  return nezetJegyzekAlakja(a);
 }
 
 /**

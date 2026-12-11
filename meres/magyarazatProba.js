@@ -61,11 +61,16 @@ export function helyekDarabjai(forras) {
   return { valasztok, feliratok, darabok: [...darabok] };
 }
 
-/** A felület programja (JS és HTML — a `koinoMagyarazat.js` és a stíluslapok nélkül: azokban minden név „megvan”). */
+/**
+ * A felület programja (JS és HTML — a `koinoMagyarazat.js` és a stíluslapok nélkül: azokban minden név „megvan”). ⭐⭐ D135: és a
+ * program listája, amit a lap egy az egyben kirak — a programmal jött nézetek neve (`BEEPITETT_NEZETEK`) a „🧩 Nézetek” ablak sorainak
+ * `data-nezet`-je: ha ott átneveznek egyet, az ⓘ-je ugyanúgy némán tűnne el.
+ */
 async function feluletForrasa() {
   const fajlok = (await readdir(FELULET, { recursive: true })).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => /\.(js|html)$/.test(f) && !f.endsWith('koinoMagyarazat.js'));
-  return (await Promise.all(fajlok.map((f) => readFile(join(FELULET, f), 'utf8')))).join('\n');
+  const lap = await Promise.all(fajlok.map((f) => readFile(join(FELULET, f), 'utf8')));
+  return [...lap, await readFile(join(GYOKER, 'js', 'allapot', 'nezetKartya.js'), 'utf8')].join('\n');
 }
 
 // Rontás: (a) egy hely osztálynevét elírjuk (az elem nincs) → bukik; (b) egy ablak-címet elírunk (a felirat nincs) → bukik; (c) a
