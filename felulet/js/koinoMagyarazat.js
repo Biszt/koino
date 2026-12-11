@@ -50,6 +50,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   menuPont('Síkidom nézet', 'sikidom'), menuPont('Rendezés', 'rendezes'), menuPont('Nézetek…', 'nezetek'),
   menuPont('A tér — a koinoim', 'ter'), menuPont('Bekapcsolódás…', 'bekapcsolodas'),
   menuPont('Új koino-verzió (gyermek)…', 'koino-verzio'), menuPont('A program ezen a készüléken…', 'program'),
+  menuPont('A koino törlése erről a készülékről…', 'eltavolitas'),   // ⭐⭐ D136 (②)
   menuPont('Felderítések', 'felderitesek'), menuPont('Az egész koino felderítése…', 'felderites-egesz'),
   menuPont('Értesítések', 'ertesitesek'), menuPont('Értesítési beállítások', 'ertesitesi-beallitasok'),
   menuPont('Új gondolat létrehozása', 'uj-gondolat'), menuPont('Új kategória létrehozása', 'uj-kategoria'),
@@ -357,6 +358,15 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-cim', felirat: '⬇ Telepítés a kártyáról', nev: 'kezikonyv/ablak/telepites', mod: 'vegere' },
   { hely: '.modal-cim', felirat: 'Felderítés', nev: 'kezikonyv/ablak/felderites', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '📷 Felderítések', nev: 'kezikonyv/menu/felderitesek', mod: 'vegere' },
+  // ----- ⭐⭐ D136 (②, ⑤): a „🗑 A koino törlése erről a készülékről” ablak — a címe, a két kör, a csomagok, a csere-kulcs
+  // nyugtázása és a törlés gombja (a megerősítő „🗑 Igen, törlöm” is: a felirata nem „Igen”-nel kezdődik) -----
+  { hely: '.modal-cim', felirat: '🗑 A koino törlése erről a készülékről', nev: 'kezikonyv/menu/eltavolitas', mod: 'vegere' },
+  { hely: '.koino-eltavolitas__kor label:has(input[value="egesz"])', nev: 'kezikonyv/menu/eltavolitas/egesz', mod: 'vegere' },
+  { hely: '.koino-eltavolitas__kor label:has(input[value="koino"])', nev: 'kezikonyv/menu/eltavolitas/koino', mod: 'vegere' },
+  { hely: '.koino-eltavolitas__csomagok label', nev: 'kezikonyv/menu/eltavolitas/csomag', mod: 'vegere' },
+  { hely: 'label.koino-eltavolitas__nyugta', nev: 'kezikonyv/menu/eltavolitas/nyugta', mod: 'vegere' },
+  { hely: '.koino-eltavolitas button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/eltavolitas/torles', mod: 'vegere' },
+  { hely: '.koino-eltavolitas button[data-muvelet="torles"]', nev: 'kezikonyv/menu/eltavolitas/torles', mod: 'vegere' },
   // ----- a „📱 Készülékeim” ablak -----
   { hely: '.koino-keszulekek__leiras', nev: 'kezikonyv/ablak/keszulekeim', mod: 'vegere' },
   { hely: '.koino-keszulekek__keszulek .koino-keszulekek__fej', nev: 'kezikonyv/ablak/keszulekeim/keszulek', mod: 'vegere' },

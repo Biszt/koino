@@ -1507,6 +1507,98 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
 // kártyán épp a futó program van; a létrehozó már tagja a gyermeknek; a kód megvan; 100-nál kevesebb tudatpont), a próba a program
 // VALÓDI válaszát módosítja a lapon (`fetch`) — a rajzolás és az ⓘ-k a lapé. És a lefedettség: minden ablakban minden választás
 // mellett ⓘ (a kivételekkel).
+// ===== ⭐⭐ D136 (⑤): A TÖRLÉS ABLAKA A VALÓDI LAPON — a menüpont és minden választás mellett a saját ⓘ-je =====
+//
+// A fő menü „🗑 A koino törlése erről a készülékről…” pontja és az ablaka (D136 ② — a nagy ⓘ-bővítés után épült, ezért itt): a két
+// kör, a csomag (a Node.js), a csere-kulcs nyugtázása (a próba-koino ezen a készüléken született: ez a kezelő), a „🗑 Törlés…” és a
+// megerősítő „🗑 Igen, törlöm” (a felirata nem „Igen”-nel kezdődik — nem általános gomb). ⛔ A törlést a próba NEM indítja: csak a
+// megerősítésig megy, és az ⓘ-t nyomja meg, nem a gombot. Csak Windowson (Linuxon a törlés nincs megépítve — az ablak csak kimondja).
+// Rontás: (a) egy hely kimarad (pl. a nyugtázásé) → bukik (hianyzik, lefedes); (b) a megerősítő gomb ⓘ-je kimarad → bukik (lefedes);
+// (c) a menüpont ⓘ-je kimarad → bukik (menu); (d) az ⓘ a gombot is megnyomja → bukik (hibak).
+proba('⭐⭐ D136 a valódi lapon: a „🗑 A koino törlése erről a készülékről…” menüpontja és ablaka — a két kör, a csomag, a csere-kulcs nyugtázása és a törlés két gombja mellett a saját ⓘ-jük; az ⓘ a gombot nem nyomja meg',
+  async () => {
+    if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-torles-lap-');
+    const A = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    await programMasolata(A);
+    await parancs(A, adat, ['koino', 'Törlés-próba']);
+    const PORT = 8081;
+    const f = spawn(process.execPath, [join(A, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const jelVan = (hely, nev) => varVmire('!!document.querySelector(' + JSON.stringify(hely) + ')?.querySelector('
+        + JSON.stringify('.koino-magyarazat__jel[data-nev="' + nev + '"]') + ')', 20);
+      const E = 'kezikonyv/menu/eltavolitas';
+      const hianyzik = [];
+      const hibak = [];
+      const fedetlenGyujto = new Set();
+      const nezd = async (lista) => { for (const [hely, nev] of lista) if (!(await jelVan(hely, nev))) hianyzik.push(nev);
+        await lefedesFeljegyzese(lap, fedetlenGyujto); };
+      // (1) a menüpont — a valódi úton nyitva (a menü gombja, a pont)
+      const nyitva = await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " const keres = () => [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont')]"
+        + ".find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === 'A koino törlése erről a készülékről…');"
+        + " if (!keres()) { document.querySelector('#hamburger-menu-kontener .hamburger-gomb')?.click(); await varj(600); }"
+        + " const p = keres(); const jel = !!p?.querySelector('.koino-magyarazat__jel[data-nev=\"" + E + "\"]'); p?.click(); return { p: !!p, jel }; })()");
+      // (2) az egész program köre: a terv, a csomag, a nyugtázás, a „🗑 Törlés…”
+      await varVmire("!!document.querySelector('.koino-eltavolitas label.koino-eltavolitas__nyugta')", 120);
+      await nezd([['.modal-panel.latható .modal-cim', E], ['.koino-eltavolitas__kor label:has(input[value="egesz"])', E + '/egesz'],
+        ['.koino-eltavolitas__kor label:has(input[value="koino"])', E + '/koino'], ['.koino-eltavolitas__csomagok label', E + '/csomag'],
+        ['label.koino-eltavolitas__nyugta', E + '/nyugta'], ['.koino-eltavolitas button[data-muvelet="megerosites"]', E + '/torles']]);
+      // (3) az ⓘ a „🗑 Törlés…”-ben: a saját buborékja, és a megerősítés NEM jön elő
+      const buborekCime = async () => {
+        let c = null;
+        for (let i = 0; i < 20 && !c; i++) { c = await lap.ertekel("document.querySelector('.koino-magyarazat__buborek .koino-magyarazat__cim')?.textContent ?? null"); if (!c) await varj(200); }
+        await lap.ertekel("(document.querySelector('.koino-magyarazat__bezar')?.click(), 'ok')");
+        await varj(300);
+        return c;
+      };
+      await lap.ertekel("(document.querySelector('label.koino-eltavolitas__nyugta input').click(), 'ok')");
+      await varVmire("!document.querySelector('.koino-eltavolitas button[data-muvelet=\"megerosites\"]')?.disabled");
+      // (a jelölő után az ablak újrarajzolódik — az ⓘ a figyelő után kerül vissza: kivárjuk)
+      await jelVan('.koino-eltavolitas button[data-muvelet="megerosites"]', E + '/torles');
+      await lap.ertekel("(document.querySelector('.koino-eltavolitas button[data-muvelet=\"megerosites\"] .koino-magyarazat__jel')?.click(), 'ok')");
+      const c1 = await buborekCime();
+      if (c1 !== '🗑 Törlés…') hibak.push('a „Törlés…” ⓘ-jének buboréka: ' + JSON.stringify(c1));
+      if (await lap.ertekel("!!document.querySelector('.koino-eltavolitas button[data-muvelet=\"torles\"]')")) hibak.push('az ⓘ megnyomta a „Törlés…”-t');
+      // (4) a gomb maga: a megerősítés — a „🗑 Igen, törlöm” ⓘ-je (a gombot a próba nem nyomja meg)
+      await lap.ertekel("(document.querySelector('.koino-eltavolitas button[data-muvelet=\"megerosites\"]').click(), 'ok')");
+      await varVmire("!!document.querySelector('.koino-eltavolitas button[data-muvelet=\"torles\"]')");
+      await nezd([['.koino-eltavolitas button[data-muvelet="torles"]', E + '/torles']]);
+      await lap.ertekel("(document.querySelector('.koino-eltavolitas button[data-muvelet=\"torles\"] .koino-magyarazat__jel')?.click(), 'ok')");
+      const c2 = await buborekCime();
+      if (c2 !== '🗑 Törlés…') hibak.push('az „Igen, törlöm” ⓘ-jének buboréka: ' + JSON.stringify(c2));
+      if (await lap.ertekel("!!document.querySelector('.koino-eltavolitas__siker')")) hibak.push('az ⓘ elindította a törlést');
+      // (5) egy koino köre: a választó is fedett
+      await lap.ertekel("(document.querySelector('.koino-eltavolitas__kor input[value=\"koino\"]').click(), 'ok')");
+      await varVmire("!!document.querySelector('.koino-eltavolitas select[data-koino]:not([disabled])')");
+      await nezd([['.koino-eltavolitas__kor label:has(input[value="koino"])', E + '/koino']]);
+      const fedetlen = lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK);
+      const jo = { menu: nyitva?.p === true && nyitva?.jel === true, mindHelyen: hianyzik.length === 0, lefedes: fedetlen.length === 0,
+        hibak: hibak.length === 0, megvan: existsSync(join(A, 'koino.js')) && existsSync(adat) };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (D136 ⑤: ' + JSON.stringify({ jo, nyitva, hianyzik, fedetlen, hibak }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 // ===== ⭐⭐ D133 (Csaba, 2026-12-05: „lehessen, módosítani, és csináljuk most”): A BESOROLÁS A VALÓDI LAPON =====
 //
 // A szerkesztési javaslat ablaka (az örökölt `JavaslatModal`) a mostani típust és kategóriákat a KÁRTYA adatából tölti elő, és MINDIG

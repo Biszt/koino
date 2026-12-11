@@ -58,6 +58,15 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   programban. Az új teszt koino (2026-12-05 este, az `1f9de8d` programmal született) a RÉGI szöveget mutatja, amíg a tagjai a
   régi programot futtatják — és a régi program így is viselkedik (csak a gomb után szól). Az (a) javaslat ezért NEM kell: a
   bejegyzést a közösség nem módosította, így a programfrissítéssel magától az újat mutatja (MA5 (A)).
+- ⭐⭐ **D136 (a koino a készüléken) — 2026-12-11, a (b) úton, a programban:** hat ÚJ bejegyzés a törlés ablakához (D136 ②) —
+  `kezikonyv/menu/eltavolitas` (a menüpont és az ablak címe), és a gyermekei: `…/egesz` (az egész program köre), `…/koino` (egy koino
+  köre), `…/csomag` (a Node.js — a Termuxban a csomagok — csak bejelölve), `…/nyugta` (a csere-kulcs nyugtázása), `…/torles` (a
+  „🗑 Törlés…” és a megerősítő „🗑 Igen, törlöm”); az ⓘ helyük a programmal megy (`koinoMagyarazat.js`). És négy átírt mondat a telepítő
+  sorokról (D136 ④ — a sor előbb megmutatja, mi kerül a készülékre, és csak igennel telepít): `kezikonyv/menu/meghivoim`,
+  `…/masolas`, `…/windows`, `kezikonyv/ablak/keszulekeim/felvetel`. Az (a) javaslat nem kell: az új bejegyzések a programmal jönnek,
+  a négy átírtat pedig — ha a közösség nem módosította őket — a frissített program magától mutatja (MA5 (A)). ⚠️ A Windows
+  engedély-ablaka és a Termux-kérdés (D136 ④) nem a lap része (a telepítés előtt fut, amikor még nincs lap): a szövegük a saját
+  forrásukban van (`js/telepites/engedelySzoveg.json`), nem a kézikönyvben.
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

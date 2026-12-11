@@ -322,6 +322,36 @@
       "szoveg": "Megerősítés után cserél: a futó program leáll, a változatod a helyén indul, az eredeti egy „-regi” mappába kerül, és megmarad. Ha a változat 30 másodperc alatt nem felel, az eredeti fut újra. Visszatérni a „↩ Vissza az eredeti programra” gombbal lehet.\n\n⚠️ A kód a kulcsaiddal fut — csak olyat próbálj ki, amiben megbízol. Ha a számítás magja más, a mostani koinoidban más számítással futnál."
     },
     {
+      "nev": "kezikonyv/menu/eltavolitas",
+      "cim": "🗑 A koino törlése erről a készülékről…",
+      "szoveg": "Itt törölheted a koinot erről a készülékről: az egész programot, vagy csak egy koinot. Mielőtt bármi törlődne, az ablak megmutatja, mi törlődik (mappánként a fájlok számával és méretével), mi csak akkor, ha bejelölöd, és mi marad meg.\n\nAmi NEM vész el: amit a koinoidba írtál, a többiek készülékein megvan (a P2P-ben nem hívható vissza), és a tagságod sem szűnik meg attól, hogy ez a készülék eltűnik. Ha egy másik készülékeden is fut a koino, ott minden tovább megy.\n\nA törlést egy szkript végzi a program mappáján kívülről: a koino leáll, a szkript töröl, kiírja, mi történt, és magát is törli. Windowson ez egy saját ablakban látszik, a Termuxban abban az ablakban, ahol a koino futott. Ugyanez a törlés indul a parancssorból (node koino.js eltavolitas — a Termuxban: koino eltavolitas), és Windowson a Gépház „Alkalmazások” listájában a koino „Eltávolítás” gombjával is."
+    },
+    {
+      "nev": "kezikonyv/menu/eltavolitas/egesz",
+      "cim": "Az egész program (minden koinoval)",
+      "szoveg": "Minden törlődik, amit a koino erre a készülékre tett: a program mappája (és a mellé tett másolatai — az előző program, egy félbemaradt letöltés, a kipróbált változat, a fejlesztési másolat: abban a saját változtatásaid is), az adat-mappa (az azonosságod kulcsai és az összes koinod), Windowson az asztali „koino” ikon és az „Alkalmazások” bejegyzés (csak ha EZT a programot indítják), a Termuxban a koino parancs és a Termux beállításainak koino-sora.\n\nA Node.js-t (a Termuxban a nodejs, git és procps csomagot) magától nem törli — csak ha lent bejelölöd. Ha ezen a készüléken van az azonosságod kulcsa, a törlés előtt a csere-kulcsot nyugtáznod kell."
+    },
+    {
+      "nev": "kezikonyv/menu/eltavolitas/koino",
+      "cim": "Egy koino",
+      "szoveg": "Csak a kiválasztott koino törlődik erről a készülékről: a mappája az adat-mappában (az eseményei és a fájljai), az őrjárata naplói, és a neve a készülék helyi jegyzékeiből (a becenevek, a tér, a nézetek). Az azonosságod és a többi koinod marad; amit ebbe a koinoba írtál, a többiek készülékein megvan.\n\nA törlés után a program újraindul — a lapja egy új fülön nyílik meg."
+    },
+    {
+      "nev": "kezikonyv/menu/eltavolitas/csomag",
+      "cim": "A Node.js (a Termuxban a csomagok) törlése",
+      "szoveg": "A Node.js-t — amin a koino fut — a koino magától SOHA nem törli: más program is használhatja. Csak akkor törlődik, ha itt bejelölöd; alapból marad. A sor megmondja, hogy a koino tette-e fel (a telepítő feljegyzi); amit a telepítéskor már a gépen talált, azt fel sem kínálja.\n\nWindowson a törléséhez a Windows engedélyt kér (rendszergazdaként fut), és vele mennek a tűzfal Node.js-engedélyei is. A Termuxban ugyanígy a nodejs, git és procps csomag; a Termux appot a telefon beállításaiban (Alkalmazások) távolíthatod el."
+    },
+    {
+      "nev": "kezikonyv/menu/eltavolitas/nyugta",
+      "cim": "A csere-kulcs nyugtázása",
+      "szoveg": "Akkor látszik, ha ezen a készüléken van az azonosságod kulcsa (ez a kezelő készüléked), és az egész programot törlöd: a kulcs vele együtt innen végleg eltűnik. A nyugtázás nélkül a törlés nem indul.\n\nHa a csere-kulcsod még a gépen van (nincs papíron), előbb írd le (node koino.js papir): ha minden elveszett, ezzel szerezheted vissza az azonosságodat. Akkor sem vész el, ha papírod sincs: a segítőid állíthatják helyre — a meghívód vagy egy tanúsítód és két élő tanúsító, vagy legalább 10 bemutatkozó —, 7 (illetve 30) nap várakozással. De ez emberek és napok kérdése; a papír a gyorsabb út."
+    },
+    {
+      "nev": "kezikonyv/menu/eltavolitas/torles",
+      "cim": "🗑 Törlés…",
+      "szoveg": "Két lépésben indul: az első kattintás után az ablak még egyszer megkérdezi („Biztos?”), és csak az „🗑 Igen, törlöm” indítja. Utána a koino leáll — ez a lap nem kap több választ, bezárható. Az eredményt Windowson a törlő saját ablaka mutatja, a Termuxban a koino ablaka; egy koino törlése után a program újraindul.\n\nA törlés nem vonható vissza. Ha valamit nem sikerült törölni (például egy másik program fogja), a törlő megmondja, mit — Windowson ilyenkor az „Alkalmazások” bejegyzés megmarad, onnan újra próbálhatod."
+    },
+    {
       "nev": "kezikonyv/menu/felderitesek",
       "cim": "📷 Felderítések",
       "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. A felderítést az őrjárat végzi: ha nem fut, a felderítés nem halad. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
@@ -554,7 +584,7 @@
     {
       "nev": "kezikonyv/menu/meghivoim",
       "cim": "✉️ Meghívóim",
-      "szoveg": "Itt hívhatsz meg valakit a koinoba. Megadod a nevét, és elfogadod a nyilatkozatot; a program két telepítő sort ad a meghívóval: a 📱-t a meghívott a telefonján a Termuxba, a 💻-t a Windowsos gépén a PowerShellbe vagy a parancssorba másolja — mindkettő telepíti a programot, és a koinoba lép. Ha nála már fut a koino, a meghívót a lapon is beillesztheti.\n\nA meghívó egy hónapig él, egyszer használható, és amíg fel nem használták, visszavonhatod (🗑️). Amikor a meghívott készüléke először cserél a tiéddel, a te készüléked magától aláírja a meghívást — utána tag. A listában látod a meghívóid állását."
+      "szoveg": "Itt hívhatsz meg valakit a koinoba. Megadod a nevét, és elfogadod a nyilatkozatot; a program két telepítő sort ad a meghívóval: a 📱-t a meghívott a telefonján a Termuxba, a 💻-t a Windowsos gépén a PowerShellbe vagy a parancssorba másolja — mindkettő letölti a programot, megmutatja, mi kerül a készülékre és hogyan használja (frissítéskor csak a változást), és csak a meghívott igenje után telepít és lép a koinoba. Ha nála már fut a koino, a meghívót a lapon is beillesztheti.\n\nA meghívó egy hónapig él, egyszer használható, és amíg fel nem használták, visszavonhatod (🗑️). Amikor a meghívott készüléke először cserél a tiéddel, a te készüléked magától aláírja a meghívást — utána tag. A listában látod a meghívóid állását."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/nev",
@@ -579,12 +609,12 @@
     {
       "nev": "kezikonyv/menu/meghivoim/masolas",
       "cim": "📱 Másolás telefonra",
-      "szoveg": "A meghívottnak küldendő EGY sort másolja a vágólapra: a telepítő sort, benne a meghívóval. A meghívott a telefonján a Termuxba illeszti — a sor telepíti a programot, és belép a koinoba. Ha nála már fut a koino, a sort a lapon is beillesztheti (🔗 Csatlakozás)."
+      "szoveg": "A meghívottnak küldendő EGY sort másolja a vágólapra: a telepítő sort, benne a meghívóval. A meghívott a telefonján a Termuxba illeszti — a sor letölti a programot, megmutatja, mi kerül a telefonra és hogyan használja, és csak a meghívott igenje után állítja be és lép a koinoba (a Termux csomagjait — nodejs, git, procps — a sor már a kérdés előtt felteszi; egy első telepítésnél nemmel a program törlődik). Ha nála már fut a koino, a sort a lapon is beillesztheti (🔗 Csatlakozás)."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/windows",
       "cim": "💻 Másolás Windowsra",
-      "szoveg": "Ugyanez a meghívó, Windowsra: a meghívott a gépén a PowerShellbe vagy a parancssorba illeszti — a sor telepít, és belép a koinoba."
+      "szoveg": "Ugyanez a meghívó, Windowsra: a meghívott a gépén a PowerShellbe vagy a parancssorba illeszti — a sor a programot előbb egy átmeneti mappába tölti, és egy ablakban megmutatja (a mappáit és fájljait, mit tesz a gépre, hogyan használja a gépet) — csak a meghívott igenje után telepít és lép a koinoba; egy első telepítésnél nemmel nem marad semmi."
     },
     {
       "nev": "kezikonyv/menu/meghivoim/visszavonas",
@@ -914,7 +944,7 @@
     {
       "nev": "kezikonyv/ablak/keszulekeim/felvetel",
       "cim": "Új készülék felvétele",
-      "szoveg": "Itt kapcsolsz egy új készüléket (például a telefonodat) az azonosságodhoz. A kezelő készülékeden indítod — előtte megadod, mennyi tudatpontot adjon neki magától ez a készülék (a határ; előre kitöltve az alappal, a keret 20%-ával): a lap egyetlen sort ad (és a QR-kódját) — ezt kell az új készüléken bemásolni: telefonon a 📱 sort a Termuxba, Windowson a 💻 sort a parancssorba. A sor telepíti vagy frissíti a programot, és a hálózaton megkeresi a kezelőt.\n\nAmikor az új készülék felkerült, mindkét gép kiír egy ELLENŐRZŐ KÓDOT (pl. VF4-KB9). Nézd meg, hogy a kettő egyezik-e: ha igen, biztosan a te készüléked került fel, nem egy idegené.\n\nA felvett készüléken nincs rajta az azonosságod kulcsa (az a kezelőn marad) — így ha a telefonodat ellopják, a tolvaj nem vehet fel újabb készüléket a nevedben. A felvett készülék a következő cserék után megkapja a koinoidat és a tudatpontjai részét (lásd: a határ).\n\nA felvétel csak ideig vár; a Mégse gombbal leállíthatod, és újat kezdhetsz."
+      "szoveg": "Itt kapcsolsz egy új készüléket (például a telefonodat) az azonosságodhoz. A kezelő készülékeden indítod — előtte megadod, mennyi tudatpontot adjon neki magától ez a készülék (a határ; előre kitöltve az alappal, a keret 20%-ával): a lap egyetlen sort ad (és a QR-kódját) — ezt kell az új készüléken bemásolni: telefonon a 📱 sort a Termuxba, Windowson a 💻 sort a parancssorba. A sor telepíti vagy frissíti a programot — előtte megmutatja, mi kerül a készülékre (frissítéskor: mi változik), és csak igennel megy tovább —, és a hálózaton megkeresi a kezelőt.\n\nAmikor az új készülék felkerült, mindkét gép kiír egy ELLENŐRZŐ KÓDOT (pl. VF4-KB9). Nézd meg, hogy a kettő egyezik-e: ha igen, biztosan a te készüléked került fel, nem egy idegené.\n\nA felvett készüléken nincs rajta az azonosságod kulcsa (az a kezelőn marad) — így ha a telefonodat ellopják, a tolvaj nem vehet fel újabb készüléket a nevedben. A felvett készülék a következő cserék után megkapja a koinoidat és a tudatpontjai részét (lásd: a határ).\n\nA felvétel csak ideig vár; a Mégse gombbal leállíthatod, és újat kezdhetsz."
     },
     {
       "nev": "kezikonyv/ablak/keszulekeim/papir",

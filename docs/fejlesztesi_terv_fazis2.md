@@ -7314,7 +7314,7 @@ ahól törőlni lehet a koino-t teljessen az eszközről, úgy hogy mindent let�
 ezen fellűl, a meghívó bemásolása, és a telepítés közé, is szeretném ha egy ablakban megmutatná a teljes programot(mappák fájlok) és
 elmondja hogy telepítés után hogyan és mennyire fogja használni az eszközt, és csak engedéllyel telepűlne.” A TE1–TE6 ajánlásaira:
 **„Igen, mind”** — és a TE3 módosítva: „a node.js-t, még se törőljük autómatikussan, hanem kérdezzen rá tőrléskór. mivel más program
-is használhatja a node.js-t.” 🚧 ①–④ megépítve (2026-12-10 – 12-11, lent); hátra: ⑤ a kézikönyv (ⓘ).*
+is használhatja a node.js-t.” ✅ ①–⑤ megépítve (2026-12-10 – 12-11, lent).*
 
 **Amit a program ma a készülékre tesz** (a telepítők szerint, 2026-12-10):
 - **Windows** (`windows/telepit.ps1`): a program `%USERPROFILE%\koino` (425 fájl, ~9,5 MB; frissítéskor átmenetileg `koino-uj`,
@@ -7442,6 +7442,15 @@ Próba: `meres/engedelyProba.js` (5 — köztük a PowerShell és a JS szövege 
 próba-otthonban; a Termux-telepítő Git Bash-sel, egy próba-git-tárban) + 17 rontás; a meghívó- és a telepítés-próba a kérdésen
 `KOINO_ENGEDELY`-vel megy át. ⚠️ Élőben (egy valódi letöltéssel; az ablakra kattintva; a Termuxban) még nem próbálva — az ablak a
 próbában csak felépül, nem látszik.
+
+✅ **⑤ KÉSZ (2026-12-11): a kézikönyv (ⓘ)** — a (b) úton, a programmal (`js/kezikonyv/alapTartalom.json`; a sor a
+[`kezikonyv_varolista.md`](kezikonyv_varolista.md)-ben): hat ÚJ bejegyzés a törlés ablakához — a menüpont és a cím
+(`kezikonyv/menu/eltavolitas`), az egész program és az egy koino köre, a csomag (a Node.js), a csere-kulcs nyugtázása, a törlés két
+gombja (a megerősítő „🗑 Igen, törlöm” is — a felirata nem „Igen”-nel kezdődik, nem általános gomb) — és az ⓘ helyük
+(`felulet/js/koinoMagyarazat.js`); négy átírt mondat a telepítő sorokról (a meghívók és a készülék felvétele: a sor előbb megmutatja,
+mi kerül a készülékre, és csak igennel telepít). Az engedély-ablak és a Termux-kérdés nem a lap része — a szövegük a saját
+forrásukban (`engedelySzoveg.json`). Próba: a nagy ⓘ-bővítés lefedettsége a törlés ablakára is (`telepitesProba.js` — a valódi
+lapon, a menüponttól a megerősítésig; a törlést nem indítja) + 5 rontás.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
