@@ -7292,11 +7292,14 @@ Claude pontosítására és három ajánlására: *„Igen, mind”*.
    egy programfrissítés (D132 ④d — azonos maggal) új koino nélkül is hozhat új beépített nézetet — a világtérkép egy már futó
    koinoba is bekerülhet.
 3. **Az alapértelmezett nézet a pakli**, de készülékenként választható másik (a nézet személyes — a bekapcsolás ma is a készüléké).
+   ⭐ **D137 5. (2026-12-12) szűkíti:** alapértelmezett csak a programmal jött nézet lehet (Csaba: *„Igen, csak azok”*).
 4. ⭐ **A nézet kódja vándorlással változik, nem szavazással** — mint a program kódja (D134: *„nincsen szavazás, csak vándórlás”*):
    egy új változat egy ÚJ nézet-kártya, a régire hivatkozva, és ki-ki azt kapcsolja be, amelyiket akarja. A D126 védelme marad (a
-   bekapcsolás a kód lenyomatához kötött — ha a kód mégis változna, a nézet magától kikapcsol).
+   bekapcsolás a kód lenyomatához kötött — ha a kód mégis változna, a nézet magától kikapcsol). ⭐ **D137 (2026-12-12):** a nézet
+   MODUL a készülék könyvtárában — a kártyáról bekapcsolt kód másolata él ott, a nézetről nincs szavazás; a kártya polc.
 5. **A keresés és a struktúra szerszám marad** (a pakliba ugranak egy kártyára), nem kerül a Nézetek közé.
-6. ⭐ **A világtérkép** (Csaba): beépített nézet, **az első szélesebb körben terjesztett koino előtt**. Az elődje Csaba 2024-es
+6. ⭐ **A világtérkép** (Csaba): beépített nézet, **az első szélesebb körben terjesztett koino előtt** (⭐ D137 6.: beépített —
+   eldőlt; a kérése és a felderítése terület szerint — D137 7.). Az elődje Csaba 2024-es
    D3-as térképe (a gondolatokat koordináták szerint rakta ki, tudatponttal méretezve). ⏸️ **Külön tervezés:** honnan tudja a
    gondolat a helyét (ma egyetlen gondolatnak sincs földrajzi helye; az ET-9 — a közös kasszák — a helyeket a fában képzelte el, egy
    „Hely” gondolattípussal: ország → régió → település); a rajz a programban (külső térkép-szerver nélkül — az elárulná, ki mit
@@ -7329,7 +7332,9 @@ döntés szövegére építettem. A valódi különbség: egy a menüből nyíl�
 dobozba rajzolnak), a takarítása nélkül; a ✕ mindig a paklira vitt; „alapértelmezettként” a pakli nyílt meg egy ablakkal fölötte.
 Csaba a helyesbítés után: *„Igen, maradjon”*.
 ④ ⏸️ **a nézet kódja vándorlással (4.)** — Csaba döntése: csak a lap nem kínálja a módosítást, vagy a szabály is tiltja (mag-változás;
-a 2026-12-16-i teljes újrakezdés miatt most olcsó). ⑤ ⏸️ a világtérkép — külön tervezés.
+a 2026-12-16-i teljes újrakezdés miatt most olcsó). ⭐ **A D137 (2026-12-12) után:** a kérdés összezsugorodott (a könyvtár miatt a
+kártya kódjának cseréje senkinél nem kapcsol ki semmit — csak a „Feltette” felirat becsülete a tét); a D137 építésekor dől el.
+⑤ ⏸️ a világtérkép — külön tervezés (beépített — D137 6.).
 
 ✅ **①–③ KÉSZ (2026-12-11): a nézetek egy helyen** — a program: `BEEPITETT_NEZETEK` (`js/allapot/nezetKartya.js` — a mag nem
 változott), az alapértelmezett a `nezetek.json` `alap` mezőjében (koinonként; a pakli: nincs bejegyzés; egy kártya csak bekapcsolva —
@@ -7511,6 +7516,75 @@ gombja (a megerősítő „🗑 Igen, törlöm” is — a felirata nem „Igen�
 mi kerül a készülékre, és csak igennel telepít). Az engedély-ablak és a Termux-kérdés nem a lap része — a szövegük a saját
 forrásukban (`engedelySzoveg.json`). Próba: a nagy ⓘ-bővítés lefedettsége a törlés ablakára is (`telepitesProba.js` — a valódi
 lapon, a menüponttól a megerősítésig; a törlést nem indítja) + 5 rontás.
+
+### D137. A NÉZET MINT MODUL: „A NÉZETEK KÖNYVTÁRA A KÉSZÜLÉKEN” (2026-12-12)
+
+*Amiből jött:* a D135 ④ (a nézet kódja vándorlással — a kód cseréjét csak a lap ne kínálja, vagy a szabály is tiltsa) átbeszélése.
+Csaba (2026-12-12): *„nem igazán látom az értelmét a szavazásnak, mivel ígyis úgy is, mindenki olyan egyedi nézetet használ, amilyet
+akar. ezt nem is tudnánk korlátozni/ellenőrizni, meg nem is lenne értelme. jól gondolom? én most már a nézetekre egyfajta modul
+szerüen gondolok, amit szabadon szerezhet be bárki, akár a koino-n keresztűl, vagy máshogy. akár saját magának, ai-vak szerkesztett
+egyedi nézetet.”* — Claude mérlegelésére és a könyvtár javaslatára: *„igen, így képzeltem el.”* — és: *„a világ térkép beépített
+legyen. viszont a világtérkép nézet-nek más szempontok szerint kell majd begyűjtenie, az entitásokat a többiektől. erről az jutott
+eszembe, hogy nem biztos, hogy elég egy új nézetnek csak html, fájl, hiszen, a külömböző nézetek, más más szempontok szerint állítják
+ki a kéréseket.”* — a hamis rajz veszélyéről: *„akkor maradjon még is a pakli az alapnak, amin bármit el lehet végezni […] viszont
+azt fontosnak tartom, hogy a felderítések/kérelmek, az adott nézet igényeihez legyen kalibrálva.”* — és az alapértelmezettről: *„Igen,
+csak azok”*.
+
+*A mai állapot (a kódban megnézve):* egy feltöltött nézet csak egy nézet-kártyáról kapcsolható be, csak a kártya koinojában fut
+(D126 NZ2 (A)), a kódja a kártya SZÖVEGÉBEN van — egy szerkesztési javaslat kicserélheti (a bekapcsolás a lenyomathoz kötött: akkor
+magától kikapcsol). A program kódja ezzel szemben a koino-verzió SZÜLETÉSÉBEN van (D119) — a módosítás csak a címet és a szöveget írja
+át. A nézet-felület (`js/felulet/nezetFelulet.js`, `NEZET_FELULET = 1`) négy kérdést válaszol — `koino`, `en`, `entitasok`, `szoveg`
+— és a lap kettőt (`fajl`, `megnyit`); az `entitasok` a készüléken ismert közös képet adja oldalanként, a pakli négy sorrendjének
+egyikében — szűrő (ág, típus, pontküszöb, hely) nincs. A modul nem mondja meg, melyik felület-változatra íródott (a program mindig a
+sajátját adja mellé).
+
+**A döntés:**
+1. ✅ **A nézetről nincs szavazás.** A nézet a készüléken fut, csak olvas, a koino képét nem változtatja, a bekapcsolása nem esemény
+   (nem terjed) — azt, hogy ki melyik nézetet használja, nem lehet és nem is kell ellenőrizni; a felület (a lap) is a tiéd. A koino
+   biztosítéka a számításban van, nem abban, ki mit lát.
+2. ✅ **A nézetek könyvtára a készüléken** — a nézet MODUL, három forrásból kerülhet ide: **a programmal jöttek** (a pakli, a
+   síkidom, a világtérkép); **egy nézet-kártyáról** — a bekapcsoláskor a kód MÁSOLATA kerül a könyvtárba, a lenyomatával (a kártya
+   kódjának későbbi cseréje nálad semmit nem változtat: azt futtatod, amit átnéztél — a lap jelezheti, hogy van újabb); **egy
+   fájlból** — a saját, akár AI-val írt nézet, kártya nélkül (a bekapcsolás ablaka kimondja: senki nem nézte át). A modul koinonként
+   kapcsolható be, BÁRMELYIK koinoban (a D126 NZ2 (A) „a saját koinojában” helyett).
+3. ✅ **A nézet-kártya: polc.** A megosztás helye; a pont rajta az ajánlás jele (a lista e szerint rendez), nem szavazás. Új változat =
+   új kártya (D135 4.), a régire hivatkozva. A D135 ④ kérdése (a kártya kódjának cseréje: csak a lap ne kínálja, vagy a szabály is
+   tiltsa) ezzel összezsugorodik — a könyvtár miatt senkinél nem kapcsol ki semmit, csak a „Feltette: X” felirat becsülete a tét. ⏸️
+   Az építéskor eldöntendő.
+4. ✅ **A pakli az alap — cselekedni csak a pakli valódi kártyáin lehet** (NZ6): egy modul csak mutat; a „nyisd meg” kérése a valódi
+   kártyát nyitja meg a pakliban, a tudatpontot és a szavazatot ott, a lap saját gombjaival adod. Minden más nézet ✕-szel bezárul, és
+   a pakli jön vissza. ⚠️ A hamis rajz veszélye a nézet SZERZŐJÉTŐL függ, nem a helyétől — a programmal jöttek a program részei; a
+   veszély az átnézetlen modul. Ezért a síkidom a pakli helyén marad (D135 ③b): ablakban egy hazug rajz ugyanolyan meggyőző, és a
+   védelem ugyanaz (a valódi kártya) — az ablak csak az ütközést hozná vissza (Claude ajánlása; Csaba az alapértelmezettről döntött).
+5. ✅ ⭐ **Alapértelmezett csak a programmal jött nézet lehet** (Csaba: *„Igen, csak azok”*) — egy modul csak akkor nyílik, ha te
+   nyitod meg, mindig a felirattal (*„olvas, nem ír — a rajza nem bizonyíték”*). Így minden induláskor megbízható kép fogad. A D135 3.
+   pontja ezzel szűkül; a jegyzékben egy kártyás alapértelmezett a pakli lesz.
+6. ✅ **A világtérkép beépített** (Csaba) — a D135 6. pontjának kérdése („beépített legyen, vagy a nézet-kártyák felületén írjuk”)
+   eldőlt.
+7. ✅ ⭐ **A kérelmek és a felderítés a nézet igényeihez igazodnak** (Csaba: *„fontosnak tartom”*). A beépítetteknél ma is így: a
+   pakli a mutatott kártya láncát és testvéreit kéri el a társaktól, a síkidom a mutatott ág gyerekeit a pontküszöb fölött, korlátos
+   adagban (a hiányzót pontosan — `lapHianyzoinakElkerese`). A világtérkép a gondolatokat egy TERÜLETEN kéri el; egy modulnál a
+   kérdései döntik el, mit kér el a program (a modul nem éri el a hálózatot — csak a program kérhet). A felderítés (D112 — a
+   felderítés: egy ág előre letöltése, a legerősebbek elöl) is a nézet szempontja szerint: a síkidomhoz ág szerint (ma), a
+   világtérképhez terület szerint. Mindig korlátos (9. szabály).
+8. ⏸️ **Javaslat (Claude) — a kérdések a beépített nézetekből nőnek:** amikor egy beépített nézet új adatgyűjtést kap, az a
+   nézet-felületre is felkerül (a síkidomé: „egy ág gyerekei, pontküszöbbel”; a világtérképé: „gondolatok egy területen”; szűrők a
+   gondolatok listájához — típus, kategória, ág) — egy modul így ugyanazokkal a szempontokkal gyűjthet, mint a beépítettek. A
+   nézet-felület ettől NYILVÁNOS SZERZŐDÉS: új kérdés szabadon jöhet, egy meglévő nem változik — ha mégis, új szám, és a régi változat
+   él tovább (mint a D124).
+9. ⏸️ **Javaslat (Claude) — egy nyilatkozat a fájl elején:** a modul egyetlen HTML-fájl marad, de a tetején kimondja a nevét, a
+   felület-változatot, amire íródott, és a kérdéseit — a bekapcsolás ablaka pontosan megmondja, mit fog kérdezni, és a program a
+   megfelelő változatot adja mellé (a régi modul így tovább működik). Mellé: a nézet-felület leírása és egy minta nézet — egy AI-nak
+   bemásolható („írj nekem erre egy naptár nézetet”).
+10. **A határ marad: a modul soha nem kap hálózatot** (kifelé nem szól — D126 négy rétege): különben elárulhatná, ki mit néz (pl. egy
+    külső térkép-szerver a vidéket és a címet). A védelem a zárt keret, nem a forrás — ezért mindegy, honnan jön a modul.
+
+**⏳ Az építés sorrendje (javaslat — Csaba jóváhagyására):** ① az alapértelmezett szűkítése (5. — kicsi, a 2026-12-16-i újrakezdés
+előtt is: a jegyzék alakja, a `nezet alap`, a lap „☆ Alapértelmezett” gombja csak a programmal jötteknél, a kézikönyv, a próbák);
+② a könyvtár (2. — a kártyáról másolat, a fájlból betöltés, koinonként bárhol; a bekapcsolás ablaka a forrás szerint); ③ a
+nyilatkozat és a felület változatai (9.); ④ a kérdések bővítése (8. — a síkidomé és a szűrők); ⑤ a világtérkép (6., 7. — külön
+tervezés: a gondolat helye, a terület szerinti kérés és felderítés). Egyik sem mag-változás (a könyvtár helyi viselkedés — R3); a 3.
+pont szabály-változata az volna.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
