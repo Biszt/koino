@@ -29,7 +29,7 @@ import { createSocket } from 'node:dgram';
 
 import {
   nezetSzovegBlokkjai, nezetKodja, kodSzovege, nezetJegyzekAlakja, nezetBekapcsolasa, nezetKikapcsolasa, nezetAllasa,
-  NEZET_BEKAPCSOLT_KORLAT, BEEPITETT_NEZETEK, ALAP_NEZET, alapNezet, alapNezetBeallitasa
+  NEZET_BEKAPCSOLT_KORLAT, BEEPITETT_NEZETEK, ALAP_NEZET, alapNezet, alapNezetBeallitasa, KARTYA_NEM_ALAP
 } from '../js/allapot/nezetKartya.js';
 import { NEZET_CSP, NEZET_OR, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, NEZET_LAP_DARAB } from '../js/felulet/nezetFelulet.js';
 import { szovegDarabbol } from '../js/esemeny/szovegDarab.js';
@@ -615,19 +615,21 @@ proba('⭐⭐ az ELSZIGETELÉS a valódi lapon (fej nélküli Chrome, kontrollal
 
 // ===== ⭐⭐ D135: A PROGRAMMAL JÖTT NÉZETEK ÉS AZ ALAPÉRTELMEZETT =====
 
-// A jegyzék szabályai: az alapértelmezett koinonként (Csaba, 2026-12-11: „koino-ként legyen”), egy kész beépített vagy egy
-// BEKAPCSOLT kártya; a pakli az alap (nincs bejegyzés); a készülő (világtérkép) nem lehet; a kikapcsolt kártya alapértelmezettje
-// elmarad; egy beépített alapértelmezett kártyák nélkül is megmarad. Rontás: (a) az alak az `alap`-ot eldobja → bukik (sikidom); (b) a
-// kikapcsolás után a kártya marad az alap → bukik (kiUtan); (c) a készülő is beállítható → bukik (keszul); (d) egy koino alapja a
-// másikét is állítja → bukik (koinonkent).
-proba('⭐⭐ D135 a jegyzék: a programmal jöttek (a pakli, a síkidom, a készülő világtérkép), az alapértelmezett koinonként — beépített vagy bekapcsolt kártya; a kikapcsolt kártyáé a paklira esik vissza', () => {
+// A jegyzék szabályai: az alapértelmezett koinonként (Csaba, 2026-12-11: „koino-ként legyen”), egy kész beépített; a pakli az alap
+// (nincs bejegyzés); a készülő (világtérkép) nem lehet; egy beépített alapértelmezett kártyák nélkül is megmarad. ⭐⭐ D137 5. (Csaba,
+// 2026-12-12: „Igen, csak azok”): egy kártyáról jött nézet — bekapcsolva sem — nem lehet alapértelmezett (megnevezve), és egy régi
+// jegyzék kártyás alapértelmezettje a pakli lesz (a kártya bekapcsolva marad). Rontás: (a) az alak az `alap`-ot eldobja → bukik
+// (sikidom); (b) a beállítás egy bekapcsolt kártyát elfogad → bukik (kartyaNem); (c) az alak a régi kártyás alapot megtartja → bukik
+// (regiKartya); (d) a készülő is beállítható → bukik (keszul); (e) egy koino alapja a másikét is állítja → bukik (koinonkent); (f) egy
+// kártya bekapcsolása az alapértelmezettet a paklira állítja (a D137 ① lelete — eddig így volt) → bukik (bekapcsolasUtan).
+proba('⭐⭐ D135 a jegyzék: a programmal jöttek (a pakli, a síkidom, a készülő világtérkép), az alapértelmezett koinonként — ⭐ D137 5.: csak beépített; egy kártya (bekapcsolva sem) megnevezve elutasítva, egy régi jegyzék kártyás alapja a pakli', () => {
   const ures = { koinok: {} };
   const sik = alapNezetBeallitasa(ures, { koino: 'A', nezet: 'sikidom', most: 1 });
   const hiba = (f) => { try { f(); return null; } catch (h) { return h.message; } };
   const be = nezetBekapcsolasa(ures, { koino: 'A', kartya: L('K'), lenyomat: L('L'), most: 2 });
-  const kartyaAlap = alapNezetBeallitasa(be, { koino: 'A', nezet: L('K'), most: 3 });
-  const kiUtan = nezetKikapcsolasa(kartyaAlap, { koino: 'A', kartya: L('K') });
+  const regi = { koinok: { A: { ido: 3, nezetek: { [L('K')]: { lenyomat: L('L'), ido: 3, cim: 'K' } }, alap: L('K') } } };
   const vissza = alapNezetBeallitasa(sik, { koino: 'A', nezet: 'pakli', most: 4 });
+  const sikUtanBe = nezetBekapcsolasa(sik, { koino: 'A', kartya: L('K'), lenyomat: L('L'), most: 6 });
   const sikEsKartya = nezetKikapcsolasa(alapNezetBeallitasa(be, { koino: 'A', nezet: 'sikidom', most: 5 }), { koino: 'A', kartya: L('K') });
   const jo = {
     lista: BEEPITETT_NEZETEK.map((n) => n.azonosito + ':' + n.kesz).join() === 'pakli:true,sikidom:true,vilagterkep:false' && ALAP_NEZET === 'pakli',
@@ -636,29 +638,34 @@ proba('⭐⭐ D135 a jegyzék: a programmal jöttek (a pakli, a síkidom, a kés
     koinonkent: alapNezet(sik, 'B') === 'pakli',
     keszul: /készül/.test(hiba(() => alapNezetBeallitasa(ures, { koino: 'A', nezet: 'vilagterkep' })) ?? '')
       && alapNezet({ koinok: { A: { ido: 1, nezetek: {}, alap: 'vilagterkep' } } }, 'A') === 'pakli',
-    nemBekapcsolt: /bekapcsol/.test(hiba(() => alapNezetBeallitasa(ures, { koino: 'A', nezet: L('K') })) ?? '')
+    kartyaNem: hiba(() => alapNezetBeallitasa(be, { koino: 'A', nezet: L('K') })) === KARTYA_NEM_ALAP
+      && hiba(() => alapNezetBeallitasa(ures, { koino: 'A', nezet: L('K') })) === KARTYA_NEM_ALAP
+      && /programmal jött/.test(KARTYA_NEM_ALAP) && /a pakli, a síkidom/.test(KARTYA_NEM_ALAP)
       && /Ismeretlen/.test(hiba(() => alapNezetBeallitasa(ures, { koino: 'A', nezet: 'semmi' })) ?? ''),
-    kartya: alapNezet(kartyaAlap, 'A') === L('K'),
-    kiUtan: alapNezet(kiUtan, 'A') === 'pakli' && !kiUtan.koinok.A,
+    bekapcsolasUtan: alapNezet(sikUtanBe, 'A') === 'sikidom' && !!sikUtanBe.koinok.A.nezetek[L('K')],
+    regiKartya: alapNezet(regi, 'A') === 'pakli' && !nezetJegyzekAlakja(regi).koinok.A.alap
+      && !!nezetJegyzekAlakja(regi).koinok.A.nezetek[L('K')],
     vissza: alapNezet(vissza, 'A') === 'pakli' && !vissza.koinok.A,
     beepitettMarad: alapNezet(sikEsKartya, 'A') === 'sikidom' && Object.keys(sikEsKartya.koinok.A.nezetek).length === 0
   };
   const ok = Object.values(jo).every(Boolean);
-  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, sik, kiUtan }) + ')\n');
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, sik, regi: nezetJegyzekAlakja(regi) }) + ')\n');
   return ok;
 });
 
-// A lap útjai és a parancs: a `/api/nezetek` a programmal jötteket és az alapot is adja, a `/api/nezet/alap` állítja (a készülő és a
-// be nem kapcsolt kártya megnevezve); a kikapcsolás után a pakli; a `nezet alap` parancs és a lista. Rontás: (a) a `/api/nezetek`
-// nem adja a beépítetteket → bukik (lista); (b) a `/api/nezet/alap` nem ír → bukik (beallit); (c) a parancs nem oldja fel a kártya
-// rövid nevét → bukik (parancsKartya).
-proba('⭐⭐ D135 a lap útjai és a parancs: a nézetek listája a programmal jöttekkel és az alappal; az alapértelmezett beállítása (a síkidom, egy bekapcsolt kártya — a készülő és a ki nem kapcsolt megnevezve); a `nezet alap`', async () => {
+// A lap útjai és a parancs: a `/api/nezetek` a programmal jötteket és az alapot is adja, a `/api/nezet/alap` állítja (a készülő
+// megnevezve); ⭐⭐ D137 5.: egy kártya — bekapcsolva sem — nem lehet alapértelmezett (megnevezve, a síkidom marad); a `nezet alap`
+// parancs a kártya rövid nevére is a D137 mondatát adja, és a lista a kártyát nem jelöli alapértelmezettnek. Rontás: (a) a
+// `/api/nezetek` nem adja a beépítetteket → bukik (lista); (b) a `/api/nezet/alap` nem ír → bukik (beallit); (c) egy bekapcsolt kártya
+// alapértelmezett lehet → bukik (kartya, parancsKartya).
+proba('⭐⭐ D135 a lap útjai és a parancs: a nézetek listája a programmal jöttekkel és az alappal; az alapértelmezett beállítása (a síkidom; a készülő megnevezve) — ⭐ D137 5.: egy bekapcsolt kártya sem lehet az (a lapon és a `nezet alap`-ban megnevezve)', async () => {
   const otthon = await ujMappa('koino-nezet-alap-');
   const adat = join(otthon, 'adat');
   await parancs(adat, ['koino', 'Alap-nézet-próba']);
   const f = await felulete(adat, 8092);
   const jo = {};
   let kartya = null;
+  let reszlet = null;
   try {
     const elso = await f.hiv('/api/nezetek');
     const post = (nezet) => f.hiv('/api/nezet/alap', { method: 'POST', body: JSON.stringify({ nezet }) });
@@ -677,8 +684,10 @@ proba('⭐⭐ D135 a lap útjai és a parancs: a nézetek listája a programmal 
     jo.lista = elso.allapot === 200 && elso.adat?.alap === 'pakli' && (elso.adat?.beepitett ?? []).map((n) => n.azonosito).join() === 'pakli,sikidom,vilagterkep'
       && Array.isArray(elso.adat?.kartyak);
     jo.beallit = sik.allapot === 200 && sik.adat?.alap === 'sikidom' && sikLista.adat?.alap === 'sikidom';
-    jo.megnevezve = keszul.allapot === 400 && /készül/.test(keszul.adat?.hiba ?? '') && nemBe.allapot === 400 && /bekapcsol/.test(nemBe.adat?.hiba ?? '');
-    jo.kartya = kartyaAlap.allapot === 200 && kartyaLista.adat?.alap === kartya && kiUtan.adat?.alap === 'pakli';
+    jo.megnevezve = keszul.allapot === 400 && /készül/.test(keszul.adat?.hiba ?? '') && nemBe.allapot === 400 && nemBe.adat?.hiba === KARTYA_NEM_ALAP;
+    reszlet = { kartyaAlap: kartyaAlap.adat?.hiba ?? kartyaAlap.allapot, kartyaLista: kartyaLista.adat?.alap, kiUtan: kiUtan.adat?.alap };
+    jo.kartya = kartyaAlap.allapot === 400 && kartyaAlap.adat?.hiba === KARTYA_NEM_ALAP && kartyaLista.adat?.alap === 'sikidom'
+      && kiUtan.adat?.alap === 'sikidom';
   } finally {
     f.folyamat.kill();
     await varj(500);
@@ -690,12 +699,13 @@ proba('⭐⭐ D135 a lap útjai és a parancs: a nézetek listája a programmal 
   const lista = await parancs(adat, ['nezet']);
   const p3 = await parancs(adat, ['nezet', 'alap', 'pakli']);
   const j = JSON.parse(await readFile(join(adat, 'nezetek.json'), 'utf8'));
-  jo.parancsKartya = /✓ Az alapértelmezett nézet/.test(p1) && p1.includes(kartya) && p2.includes(kartya);
+  jo.parancsKartya = !/✓ Az alapértelmezett nézet/.test(p1) && p1.includes(KARTYA_NEM_ALAP) && /nézet ebben a koinoban ezen a készüléken: sikidom/.test(p2)
+    && /csak a programmal jöttek közül/.test(p2);
   jo.parancsLista = /a programmal jöttek/.test(lista) && /📇 pakli/.test(lista) && /🌍 vilagterkep {2}„Világtérkép” — készül/.test(lista)
-    && /Alap-próba.*· alapértelmezett/.test(lista);
+    && /🔷 sikidom {2}„Síkidom” · alapértelmezett/.test(lista) && !/Alap-próba.*· alapértelmezett/.test(lista);
   jo.parancsPakli = /✓ Az alapértelmezett nézet.*: pakli/.test(p3) && !Object.values(j.koinok).some((k) => k.alap);
   const ok = Object.values(jo).every(Boolean);
-  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, p1, p2, lista: lista.slice(0, 600), p3 }) + ')\n');
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, reszlet, p1, p2, lista: lista.slice(0, 600), p3 }) + ')\n');
   return ok;
 });
 

@@ -7586,6 +7586,17 @@ nyilatkozat és a felület változatai (9.); ④ a kérdések bővítése (8. �
 tervezés: a gondolat helye, a terület szerinti kérés és felderítés). Egyik sem mag-változás (a könyvtár helyi viselkedés — R3); a 3.
 pont szabály-változata az volna.
 
+✅ **① KÉSZ (2026-12-13 — Csaba: „Igen, kezdd”): alapértelmezett csak a programmal jött nézet** — `js/allapot/nezetKartya.js`: a
+jegyzék alakja csak egy KÉSZ beépített alapot tart meg (egy régi jegyzék kártyás alapja a pakli lesz, a kártya bekapcsolva marad); a
+beállítás egy kártyát — bekapcsolva sem — nem fogad el, megnevezve (`KARTYA_NEM_ALAP` — a programmal jöttek nevét a listából veszi,
+így a világtérkép elkészültekor magától bővül). A lap „🧩 Nézetek” ablakában a kártya-sorokon nincs „☆ Alapértelmezett”; induláskor
+csak egy kész beépített nyílik magától; a `nezet alap` parancs a kártya rövid nevére a D137 mondatát adja, a lista a kártyát nem
+jelöli. ⛔ **Lelet (a D135 ① óta):** egy nézet-kártya BEKAPCSOLÁSA a koino alapértelmezett nézetét a paklira állította (a
+`nezetBekapcsolasa` a koino bejegyzését az `alap` nélkül írta újra) — javítva, a próba azóta nézi. A kézikönyv (a (b) úton):
+`kezikonyv/menu/nezetek` és `…/alapertelmezett` átírva. Próba: a `nezetProba.js` két D135 próbája átírva (+ a bekapcsolás utáni alap,
+a régi jegyzék kártyás alapja), a `telepitesProba.js` D135 próbája egy feltöltött és bekapcsolt kártya sorát is nézi + 4 rontás (mind
+a várt helyen bukik). A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

@@ -250,8 +250,9 @@ export async function nezetBekapcsolasMegnyitasa({ kartya, utana = null }) {
 // Csaba (2026-12-07): „nem vólna fő nézet, hanem csak alap értelmezett(ami jelenleg a pakli). az összes nézetet egy nézetek
 // menüpontba rakjuk, ahól azok a nézetek vannak, amik a koino születésekkor már megvóltak(sikidom, pakli, világtérkép …), és azok
 // amiket letőltött valamelyik, nézet kártyáról.” Az ablak két csoportja: a PROGRAMMAL JÖTTEK (a program adja a listát —
-// `BEEPITETT_NEZETEK`; ami még készül, látszik, de nem nyitható) és a KÁRTYÁRÓL bekapcsolhatók (D126). Mindegyik megnyitható, és
-// bármelyik lehet az ALAPÉRTELMEZETT (koinonként ezen a készüléken — a lap induláskor és koino-váltáskor azt nyitja meg).
+// `BEEPITETT_NEZETEK`; ami még készül, látszik, de nem nyitható) és a KÁRTYÁRÓL bekapcsolhatók (D126). Mindegyik megnyitható; az
+// ALAPÉRTELMEZETT (koinonként ezen a készüléken — a lap induláskor és koino-váltáskor azt nyitja meg) ⭐ D137 5. (Csaba, 2026-12-12:
+// „Igen, csak azok”) óta csak a programmal jöttek közül való — egy kártyáról jött nézet csak akkor nyílik meg, ha az e-ember megnyitja.
 
 // A beépített nézetek megnyitói — a lap adja (`index.html`: a síkidom a fő menüé — D135 ③b óta a pakli helyén; a pakli a lap maga).
 let beepitettNyitok = {};
@@ -291,8 +292,8 @@ export async function nezetMegnyitasaNevrol(nezet, { ablakokat = true } = {}) {
 
 /**
  * ⭐⭐ D135 (3.): AZ ALAPÉRTELMEZETT NÉZET megnyitása — a lap induláskor és koino-váltáskor hívja. A pakli az alap (ott nincs teendő).
- * ⭐ D135 ③b: a nézet a pakli helyén nyílik, egy nyitott ablak (pl. az első megnyitás kérdése) fölötte marad — nem zárjuk be. Egy
- * kártya csak bekapcsolva nyílik (ha a kódja azóta változott, a pakli marad — a „🧩 Nézetek” ablak mondja meg, miért).
+ * ⭐ D135 ③b: a nézet a pakli helyén nyílik, egy nyitott ablak (pl. az első megnyitás kérdése) fölötte marad — nem zárjuk be.
+ * ⭐ D137 5.: csak egy KÉSZ beépített nyílik magától (a program sem ad mást — ha mégis, a pakli marad).
  */
 export async function alapNezetMegnyitasa() {
   let v;
@@ -300,7 +301,7 @@ export async function alapNezetMegnyitasa() {
   const alap = v?.alap ?? 'pakli';
   console.log('alapNezetMegnyitasa', { alap });
   if (alap === 'pakli') return alap;
-  if (!(v.beepitett ?? []).some((n) => n.azonosito === alap) && (v.kartyak ?? []).find((k) => k.azonosito === alap)?.allas !== 'be') return 'pakli';
+  if (!(v.beepitett ?? []).some((n) => n.azonosito === alap && n.kesz)) return 'pakli';
   await nezetMegnyitasaNevrol(alap, { ablakokat: false });
   return alap;
 }
@@ -347,10 +348,10 @@ export async function nezetekMegnyitasa() {
     h += '<h4 class="koino-nezet__alcim">Kártyáról</h4>' + (lista.length ? '<ul class="koino-nezet__lista">' + lista.map((n) => '<li class="koino-nezet__elem"><div><strong>🧩 '
         + html(n.cim) + '</strong> · ' + n.pont + ' pont' + (n.kod ? ' · ' + html(n.kod.nev) : ' · nincs kódja')
         + (n.kod && !n.megvan ? ' · <em>a kód még nincs meg</em>' : '') + '<br>' + (ALLAS[n.allas] ?? '')
-        + (n.azonosito === alap ? ' ' + ALAP_JEL : '') + '</div>'
+        + '</div>'
         + '<div class="koino-nezet__gombok">'
         + (n.allas === 'be' ? '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-kartya="'
-          + html(n.azonosito) + '">▶ Megnyitás</button>' + alapGomb(n.azonosito, alap) : '')
+          + html(n.azonosito) + '">▶ Megnyitás</button>' : '')
         + (n.allas !== 'be' && n.kod ? '<button type="button" class="koino-nezet__gomb" data-muvelet="be" data-kartya="' + html(n.azonosito)
           + '">Bekapcsolás…</button>' : '')
         + (n.allas !== 'ki' ? '<button type="button" class="koino-nezet__gomb" data-muvelet="ki" data-kartya="' + html(n.azonosito)

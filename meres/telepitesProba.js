@@ -1520,7 +1520,8 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
 // „🧩 Nézetek” ablak a programmal jötteket is mutatja (a készülő világtérképet gomb nélkül), minden sor és gomb mellett a saját ⓘ-je; a
 // síkidom innen nyílik; az „☆ Alapértelmezett” után a lap ÚJRATÖLTVE a síkidommal nyílik meg (koinonként — a programnál a jegyzékben),
 // a pakli visszaállítása után a paklival. Rontás: (a) a fő menü régi pontjai maradnak → bukik (menu); (b) az induláskori megnyitás
-// elmarad → bukik (indulas); (c) az alapértelmezett gombjának ⓘ-je kimarad → bukik (lefedes); (d) a készülő nézetnek gombja van → bukik (keszul).
+// elmarad → bukik (indulas); (c) az alapértelmezett gombjának ⓘ-je kimarad → bukik (lefedes); (d) a készülő nézetnek gombja van → bukik (keszul);
+// ⭐⭐ D137 5. (Csaba, 2026-12-12: „Igen, csak azok”): (e) egy bekapcsolt nézet-kártya sorában „☆ Alapértelmezett” is van → bukik (kartyaNemAlap).
 proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jöttekkel (a készülő gomb nélkül, minden választás mellett ⓘ), a fő menüben nincs külön síkidom és világtérkép; az „☆ Alapértelmezett” síkidommal a lap újratöltve azzal nyílik, a paklival újra a paklival',
   async () => {
     const chrome = chromeHelye();
@@ -1552,6 +1553,13 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
       const fedetlenGyujto = new Set();
       const nezd = async (lista) => { for (const [hely, nev] of lista) if (!(await jelVan(hely, nev))) hianyzik.push(nev);
         await lefedesFeljegyzese(lap, fedetlenGyujto); };
+      // (0) ⭐⭐ D137 5.: egy feltöltött és BEKAPCSOLT nézet-kártya — a sorában megnyitás van, alapértelmezett nincs (lent, a (2)-ben)
+      const kartyas = await lap.ertekel("(async () => { const k = new URLSearchParams(location.search).get('kulcs');"
+        + " const h = { 'Content-Type': 'application/json', 'X-Koino-Kulcs': k };"
+        + " const f = await (await fetch('/api/nezet', { method: 'POST', headers: h, body: JSON.stringify({ cim: 'Kártyás nézet', leiras: 'x', pont: 5,"
+        + " nev: 'k.html', adat: btoa('<!doctype html><p>k</p>') }) })).json();"
+        + " const b = await fetch('/api/nezet/be', { method: 'POST', headers: h, body: JSON.stringify({ kartya: f.kartya, lenyomat: f.kod?.lenyomat }) });"
+        + " return { kartya: f.kartya ?? null, be: b.status }; })()");
       // (1) a fő menü: a „Nézetek…” van, a „Síkidom nézet” és a „Világtérkép” nincs
       const menu = await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
         + " document.querySelector('#hamburger-menu-kontener .hamburger-gomb')?.click(); await varj(600);"
@@ -1566,7 +1574,10 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
         [SOR('sikidom') + ' button[data-muvelet="alap"]', N + '/alapertelmezett']]);
       const sorok = await lap.ertekel("(() => { const s = (n) => document.querySelector('.koino-nezet-ablak .koino-nezet__elem[data-nezet=\"' + n + '\"]');"
         + " return { pakliAlap: /alapértelmezett/.test(s('pakli')?.textContent ?? '') && !s('pakli')?.querySelector('button[data-muvelet=\"alap\"]'),"
-        + " vilagGomb: s('vilagterkep')?.querySelectorAll('button').length ?? -1, vilagKeszul: /készül/.test(s('vilagterkep')?.textContent ?? '') }; })()");
+        + " vilagGomb: s('vilagterkep')?.querySelectorAll('button').length ?? -1, vilagKeszul: /készül/.test(s('vilagterkep')?.textContent ?? ''),"
+        + " kartyaSor: (() => { const r = [...document.querySelectorAll('.koino-nezet-ablak .koino-nezet__elem:not([data-nezet])')]"
+        + ".find((x) => /Kártyás nézet/.test(x.textContent)); return r ? { megnyit: !!r.querySelector('button[data-muvelet=\"megnyit\"]'),"
+        + " alap: !!r.querySelector('button[data-muvelet=\"alap\"]') } : null; })() }; })()");
       // (3) a síkidom legyen az alapértelmezett — a sor jelet kap
       await lap.ertekel('(document.querySelector(' + JSON.stringify(SOR('sikidom') + ' button[data-muvelet="alap"]') + ').click(), "ok")');
       const sikAlap = await varVmire('/alapértelmezett/.test(document.querySelector(' + JSON.stringify(SOR('sikidom')) + ')?.textContent ?? "")'
@@ -1594,9 +1605,10 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
       const fedetlen = lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK);
       const jo = { menu: menu?.nezetek === true && menu.sikidom === false && menu.vilag === false, mindHelyen: hianyzik.length === 0,
         lefedes: fedetlen.length === 0, pakliAlap: sorok?.pakliAlap === true, keszul: sorok?.vilagGomb === 0 && sorok?.vilagKeszul === true,
+        kartyaNemAlap: kartyas?.be === 200 && sorok?.kartyaSor?.megnyit === true && sorok.kartyaSor.alap === false,
         sikAlap, indulas, pakliIndulas };
       const ok = Object.values(jo).every(Boolean);
-      if (!ok) process.stderr.write('    (D135: ' + JSON.stringify({ jo, menu, sorok, hianyzik, fedetlen, diag }) + ')\n');
+      if (!ok) process.stderr.write('    (D135: ' + JSON.stringify({ jo, menu, sorok, kartyas, hianyzik, fedetlen, diag }) + ')\n');
       return ok;
     } finally {
       if (lap) lap.zar();

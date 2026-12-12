@@ -99,7 +99,7 @@
     {
       "nev": "kezikonyv/menu/nezetek",
       "cim": "🧩 Nézetek…",
-      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; a KÁRTYÁRÓL bekapcsolhatók a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható, és bármelyik lehet az alapértelmezett (☆).\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé, és a kód lenyomatához kötött — ha egy szerkesztési egyezmény új kódot hoz, a nézet kikapcsol, és a lap szól."
+      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; a KÁRTYÁRÓL bekapcsolhatók a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé, és a kód lenyomatához kötött — ha egy szerkesztési egyezmény új kódot hoz, a nézet kikapcsol, és a lap szól."
     },
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
@@ -164,7 +164,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/alapertelmezett",
       "cim": "☆ Alapértelmezett",
-      "szoveg": "Ez a nézet nyílik meg, amikor a lap indul, vagy amikor ebbe a koinoba lépsz. Koinonként választható, és csak a te készülékedé: a többiek nem látják, és a koinoban semmit nem változtat. Alapból a pakli.\n\nEgy kártyáról jött nézet csak bekapcsolva lehet alapértelmezett; ha kikapcsolod, újra a pakli az. Ha a kódja azóta megváltozott, a lap a paklival nyílik, amíg újra be nem kapcsolod. Parancsból: node koino.js nezet alap <név>."
+      "szoveg": "Ez a nézet nyílik meg, amikor a lap indul, vagy amikor ebbe a koinoba lépsz. Koinonként választható, és csak a te készülékedé: a többiek nem látják, és a koinoban semmit nem változtat. Alapból a pakli.\n\nAlapértelmezett csak a programmal jött nézet lehet (a pakli, a síkidom). Egy kártyáról jött nézetet senki nem nézett át a programmal együtt — a rajza nem bizonyíték —, ezért csak akkor nyílik meg, ha te nyitod meg; így minden induláskor megbízható kép fogad. Parancsból: node koino.js nezet alap <név>."
     },
     {
       "nev": "kezikonyv/menu/ter",

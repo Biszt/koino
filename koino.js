@@ -2260,7 +2260,7 @@ async function nezetBekapcsolasaKeszuleken(kartyaAz, lenyomat = null) {
   return { ...n, allas: 'be', bekapcsolva: { lenyomat: n.kod.lenyomat, ido: Date.now() } };
 }
 
-/** ⭐⭐ D126: a kikapcsolás — akkor is, ha a kártya már nincs a képben. (⭐ D135: ha ő volt az alapértelmezett, a pakli lesz az.) */
+/** ⭐⭐ D126: a kikapcsolás — akkor is, ha a kártya már nincs a képben. */
 async function nezetKikapcsolasaKeszuleken(kartyaAz) {
   if (typeof kartyaAz !== 'string' || !kartyaAz) throw new Error('Melyik nézetet kapcsoljam ki?');
   await nezetJegyzek().modosit((j) => nezetKikapcsolasa(j, { koino: KOINO, kartya: kartyaAz }));
@@ -2269,7 +2269,8 @@ async function nezetKikapcsolasaKeszuleken(kartyaAz) {
 
 /**
  * ⭐⭐ D135 (3.): az ALAPÉRTELMEZETT NÉZET ebben a koinoban ezen a készüléken — a lap induláskor (és koino-váltáskor) ezt nyitja meg.
- * Egy beépített neve (`pakli`, `sikidom`), vagy egy bekapcsolt nézet-kártya. A parancs (`nezet alap`) és a lap ugyanezt hívja.
+ * Egy kész beépített neve (`pakli`, `sikidom`) — ⭐ D137 5.: egy kártyáról jött nézet nem (megnevezve). A parancs (`nezet alap`) és a lap
+ * ugyanezt hívja.
  * Helyi feljegyzés, nem esemény.
  * @param {string} nezet
  */
@@ -11246,7 +11247,7 @@ try {
     //   nezet kod <kártya>                            — a nézet kódja (a HTML), ahogy a kártya szövegében csatolva van
     //   nezet be <kártya> [igen]                      — mit lát a nézet és mit nem; `igen`-nel bekapcsolja ezen a készüléken
     //   nezet ki <kártya>                             — kikapcsolja
-    //   nezet alap [pakli|sikidom|<kártya>]           — ⭐ D135: az alapértelmezett nézet ebben a koinoban (a lap ezzel nyílik)
+    //   nezet alap [pakli|sikidom]                    — ⭐ D135: az alapértelmezett nézet ebben a koinoban (a lap ezzel nyílik; D137 5.: csak beépített)
     //   ⚠️ A rajzot a parancssor nem tudja: a nézet egy rajzoló (7. szabály — a böngésző a rajzolója); a parancssor a feltöltést, a
     //   kódot és a be/kikapcsolást tudja.
     case 'nezet': {
@@ -11309,7 +11310,7 @@ try {
         break;
       }
       if (mit === 'alap') {
-        // ⭐⭐ D135 (3.): az alapértelmezett nézet — egy beépített neve, vagy egy bekapcsolt nézet-kártya (a rövid nevével is)
+        // ⭐⭐ D135 (3.): az alapértelmezett nézet — egy beépített neve. ⭐ D137 5.: egy kártya (a rövid nevével is) megnevezve elutasítva.
         if (ervek[1]) {
           let nezet = ervek[1];
           if (!BEEPITETT_NEZETEK.some((n) => n.azonosito === nezet)) nezet = await kartyaNeve(nezet);
@@ -11321,7 +11322,7 @@ try {
         const { alap } = await nezetekKepe();
         kiir('Az alapértelmezett nézet ebben a koinoban ezen a készüléken: ' + SZIN.vastag + alap + SZIN.vege);
         kiir(SZIN.halvany + '  Más: nezet alap <' + BEEPITETT_NEZETEK.filter((n) => n.kesz).map((n) => n.azonosito).join('|')
-          + '|egy bekapcsolt nézet-kártya>' + SZIN.vege);
+          + '> (csak a programmal jöttek közül — egy kártyáról jött nézet nem lehet alapértelmezett)' + SZIN.vege);
         break;
       }
       if (mit) throw new Error('Ismeretlen: nezet ' + mit + ' — nezet · nezet uj <fájl> "<cím>" [pont=N] · nezet kod|be|ki <kártya> · nezet alap [név]');
@@ -11337,8 +11338,7 @@ try {
       if (!lista.length) kiir(SZIN.halvany + '  (még nincs — feltölteni: nezet uj <fájl.html> "<cím>" [pont=N])' + SZIN.vege);
       for (const n of lista) {
         kiir('  🧩 ' + n.azonosito.slice(0, 8) + '  „' + n.cim + '” · ' + n.pont + ' pont · ' + (n.kod ? n.kod.nev
-          + (n.megvan ? '' : ' (a kód még nincs meg)') : 'nincs kódja') + ' · ' + ALLAS_SZOVEG[n.allas]
-          + (n.azonosito === alap ? SZIN.jo + ' · alapértelmezett' + SZIN.vege : ''));
+          + (n.megvan ? '' : ' (a kód még nincs meg)') : 'nincs kódja') + ' · ' + ALLAS_SZOVEG[n.allas]);
       }
       if (lista.length) kiir(SZIN.halvany + '  A kód: nezet kod <kártya> · bekapcsolás: nezet be <kártya> · a lapon: „🧩 Nézetek…”' + SZIN.vege);
       break;
