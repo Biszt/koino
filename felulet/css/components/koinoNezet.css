@@ -78,6 +78,26 @@
   white-space: pre-wrap;
 }
 
+/* ⭐⭐ D137 ③: a nézet nyilatkozata — mit kérdez (a bekapcsolás és a felvétel ablakában), és ha hibás */
+.koino-nezet__kerdesek {
+  line-height: 1.45;
+}
+
+.koino-nezet__kerdesek code {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.koino-nezet__nyilatkozat-hiba {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ⭐⭐ D137 ③: a nézet-felület leírása — hosszú szöveg, görgethető */
+.koino-nezet__leiras-szoveg {
+  max-height: 60vh;
+}
+
 .koino-nezet__mezo {
   display: flex;
   flex-direction: column;

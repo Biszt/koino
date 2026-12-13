@@ -1,0 +1,104 @@
+<!-- koino-nezet
+{
+  "nev": "Minta: a legerősebb ágak",
+  "felulet": 1,
+  "kerdesek": ["koino", "entitasok", "megnyit"]
+}
+-->
+<!-- js/felulet/mintaNezet.html — ⭐⭐ D137 ③ (D137 9.): a MINTA NÉZET. A fenti nyilatkozat a fájl LEGELEJÉN kell álljon (a program
+     csak így veszi fel), ezért az elérési út ebben a második megjegyzésben van. A nézet-felület leírása (`nezetFeluletLeirasa.md`) a
+     végén ezt a fájlt adja: egy AI ebből látja, hogyan kérdez egy nézet, hogyan lapoz, és hogyan kéri a lapot egy kártya megnyitására.
+
+     Mit csinál: kiírja a koino nevét, és a kártyákat az ágazati pontjuk (a sajátjuk és az alattuk lévőké együtt) szerint, egy-egy
+     sávval — a leghosszabb sáv a legtöbb pont. Egy sorra kattintva a lap a kártyát a pakliban nyitja meg (ott cselekszel, nem a
+     nézet). Ha a csere újat hoz, magától frissül. -->
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Minta: a legerősebb ágak</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; color: #1d2433; background: #f7f8fb; }
+  h1 { font-size: 1.2rem; margin: 0 0 4px; }
+  .allapot { color: #5b6475; font-size: .9rem; margin: 0 0 12px; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: minmax(8rem, 22rem) 1fr 4rem; gap: 8px; align-items: center; padding: 4px 6px;
+       border-radius: 6px; cursor: pointer; }
+  li:hover, li:focus { background: #e6ebf5; outline: none; }
+  .cim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sav { height: 12px; border-radius: 6px; background: #3d6fd6; min-width: 2px; }
+  .pont { text-align: right; font-variant-numeric: tabular-nums; color: #5b6475; }
+  button { margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1 id="koino">A koino</h1>
+<p class="allapot" id="allapot">Kérdezem a programot…</p>
+<ol id="lista"></ol>
+<button type="button" id="tobb" hidden>Még 30</button>
+<script>
+  // ===== A NÉZET ÁLLAPOTA =====
+  // A `koinoNezet` objektumot a program teszi a nézet elé (kerdez, figyel, valtozat).
+  const DARAB = 30;                 // egyszerre ennyit kérünk (a felület legfeljebb 100-at ad)
+  let kartyak = [];                 // amit eddig megkaptunk
+  let kovetkezo = null;             // a következő oldal kurzora (null: nincs több)
+
+  const allapot = (szoveg) => { document.getElementById('allapot').textContent = szoveg; };
+
+  // ===== A KOINO NEVE =====
+  async function koinoNeve() {
+    const k = await koinoNezet.kerdez('koino');
+    document.getElementById('koino').textContent = k.nev || 'A koino';
+  }
+
+  // ===== A KÁRTYÁK — lapozva, a legerősebb ágak elöl =====
+  async function oldal(kurzor) {
+    const v = await koinoNezet.kerdez('entitasok', { rendezes: 'agazatiPont', irany: 'csokkeno', darab: DARAB, kurzor });
+    kartyak = kurzor ? kartyak.concat(v.entitasok) : v.entitasok;
+    kovetkezo = v.kovetkezo;
+    rajzol(v.osszes);
+  }
+
+  // ===== A RAJZ — egy sor kártyánként; a sáv hossza az ágazati pont =====
+  function rajzol(osszes) {
+    const lista = document.getElementById('lista');
+    const legtobb = Math.max(1, ...kartyak.map((k) => k.agazatiPont));
+    lista.replaceChildren(...kartyak.map((k) => {
+      const li = document.createElement('li');
+      li.tabIndex = 0;
+      li.title = (k.tipus || '') + ' — ' + k.osszesPont + ' pont rajta, ' + k.agazatiPont + ' az ágában';
+      const cim = document.createElement('span');
+      cim.className = 'cim';
+      cim.textContent = k.cim || '(cím nélkül)';
+      const sav = document.createElement('span');
+      sav.className = 'sav';
+      sav.style.width = Math.round(100 * k.agazatiPont / legtobb) + '%';
+      const pont = document.createElement('span');
+      pont.className = 'pont';
+      pont.textContent = k.agazatiPont;
+      li.append(cim, sav, pont);
+      // ⭐ A nézet nem ír: a kártyát a lap nyitja meg a pakliban, ott cselekszik az e-ember.
+      const nyit = () => koinoNezet.kerdez('megnyit', { azonosito: k.azonosito }).catch((h) => allapot(h.message));
+      li.addEventListener('click', nyit);
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') nyit(); });
+      return li;
+    }));
+    allapot(kartyak.length + (osszes != null ? ' / ' + osszes : '') + ' kártya — egy sorra kattintva a pakliban nyílik meg.');
+    document.getElementById('tobb').hidden = !kovetkezo;
+  }
+
+  // ===== INDULÁS — és frissítés, ha a csere újat hozott =====
+  async function indul() {
+    try {
+      await koinoNeve();
+      await oldal(null);
+    } catch (h) {
+      allapot('A program most nem válaszol: ' + h.message);
+    }
+  }
+  document.getElementById('tobb').addEventListener('click', () => oldal(kovetkezo).catch((h) => allapot(h.message)));
+  koinoNezet.figyel('valtozas', () => indul());
+  indul();
+</script>
+</body>
+</html>

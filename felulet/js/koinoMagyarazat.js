@@ -92,6 +92,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-cim', felirat: '🧩 Új nézet', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
   // ⭐⭐ D137 ②: a saját nézet ablaka
   { hely: '.modal-cim', felirat: '🧩 Saját nézet', nev: 'kezikonyv/menu/nezetek/sajat', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '📄 Hogyan írj nézetet?', nev: 'kezikonyv/menu/nezetek/leiras', mod: 'vegere' },
   // ⭐⭐ D134 (②c): az általános javaslat ablaka — a címnél a menüpont bejegyzése, a mezőknél a sajátjuk, a kezdő pontnál a közös
   { hely: '.modal-cim', felirat: '📢 Általános javaslat', nev: 'kezikonyv/kartya/menu/altalanos-javaslat', mod: 'vegere' },
   { hely: '.koino-altalanos label.koino-altalanos__mezo:has([data-mezo="allaspont"])', nev: 'kezikonyv/kartya/menu/altalanos-javaslat/allaspont', mod: 'szovegutan' },
@@ -229,6 +230,13 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-nezet-sajat label.koino-nezet__mezo:has([data-mezo="sajat-fajl"])', nev: 'kezikonyv/menu/nezetek/sajat/fajl', mod: 'szovegutan' },
   { hely: '.koino-nezet-sajat label.koino-nezet__mezo:has([data-mezo="sajat-cim"])', nev: 'kezikonyv/menu/nezetek/sajat/nev', mod: 'szovegutan' },
   { hely: '.koino-nezet-sajat button[data-muvelet="felvesz"]', nev: 'kezikonyv/menu/nezetek/sajat/felvesz', mod: 'utana' },
+  // ⭐⭐ D137 ③: a nyilatkozat (a „Mit kérdez” a kártya „🧩 Kód” fülén és az ablakokban; a hibája is), a leírás gombja (a Nézetek és a
+  // két fájl-ablak gombsorában) és a leírás ablakának két gombja
+  { hely: '.koino-nezet__kerdesek > strong', nev: 'kezikonyv/menu/nezetek/nyilatkozat', mod: 'vegere' },
+  { hely: '.koino-nezet__nyilatkozat-hiba', nev: 'kezikonyv/menu/nezetek/nyilatkozat', mod: 'vegere' },
+  { hely: '.koino-nezet-ablak button[data-muvelet="leiras"]', nev: 'kezikonyv/menu/nezetek/leiras', mod: 'vegere' },
+  { hely: '.koino-nezet-leiras button[data-muvelet="masol"]', nev: 'kezikonyv/menu/nezetek/leiras/masolas', mod: 'vegere' },
+  { hely: '.koino-nezet-leiras button[data-muvelet="minta"]', nev: 'kezikonyv/menu/nezetek/leiras/minta', mod: 'vegere' },
   // ----- A10 — a felderítés beállítása (a négy mező és az indítás a láblécben) és a felderítések (a lista első során) -----
   { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-k)', nev: 'kezikonyv/ablak/felderites/k', mod: 'szovegutan' },
   { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-melyseg)', nev: 'kezikonyv/ablak/felderites/melyseg', mod: 'szovegutan' },

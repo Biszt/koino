@@ -6,6 +6,9 @@
 //     a készülék könyvtárában), koinonként, bármelyik koinoban, korlátosan; a könyvtár jegyzéke; a kártya állása (be / újabb / ki);
 //   · a NÉZET-FELÜLET alakja: a keret tartalma (a CSP és az őr a LEGELEJÉN, a kliens, a kód), a válasz csak a kimondott mezőkkel, a
 //     kérdés-készlet (az ismeretlen kérdés megnevezve, a darab korlátos);
+//   · ⭐⭐ D137 ③ a NYILATKOZAT: a fájl legelején (a nevével, a felület-változatával, a kérdéseivel — szigorúan), a leírás minden kérdést
+//     és mezőt megnevez, a minta nézet érvényes; a parancssor és a lap útjai csak nyilatkozattal vesznek fel, és a nézet csak a kimondott
+//     kérdést kérdezheti (a programtól és a laptól sem kap mást);
 //   · a PARANCSSOR (valódi folyamatokkal): a feltöltés (a kép a típust és a szöveget hordozza, a kód a szöveg törzsében, a fájl-igény
 //     a kódot kéri), a lista, a kód, a be- és kikapcsolás (a bekapcsolás csak `igen`-nel), a hibás fájl és a sok pont megnevezve;
 //   · a LAP ÚTJAI (a valódi felület): a feltöltés, a lista, a kártya (a kimondással), a keret csak bekapcsolva, a rossz lenyomat
@@ -35,7 +38,9 @@ import {
   modulBekapcsolasa, modulKikapcsolasa, modulMindenholKi, bekapcsoltModul, konyvtarAlakja, modulFelvetele, modulTorlese, kartyaAllasa,
   KONYVTAR_KORLAT, KONYVTAR_MERET
 } from '../js/allapot/nezetKartya.js';
-import { NEZET_CSP, NEZET_OR, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, NEZET_LAP_DARAB } from '../js/felulet/nezetFelulet.js';
+import { NEZET_CSP, NEZET_OR, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, NEZET_LAP_DARAB,
+  // ⭐⭐ D137 ③: a nyilatkozat és a változatok
+  nezetNyilatkozata, nyilatkozatAlakja, NEZET_FELULET, NEZET_FELULETEK, NEZET_KERDES_SZOVEGE, nezetKliense } from '../js/felulet/nezetFelulet.js';
 import { szovegDarabbol } from '../js/esemeny/szovegDarab.js';
 import { probaGyujtemeny } from './probaFuttato.js';
 
@@ -46,6 +51,11 @@ const GYOKER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mappak = [];
 const varj = (ms) => new Promise((kesz) => setTimeout(kesz, ms));
 const L = (c) => c.repeat(43);
+/** ⭐⭐ D137 ③: egy nyilatkozat a fájl elejére (a próba-nézetek ezzel kezdődnek). */
+const NYILATKOZAT = (nev = 'Próba', kerdesek = ['koino', 'entitasok']) => '<!-- koino-nezet\n' + JSON.stringify({ nev, felulet: 1, kerdesek })
+  + '\n-->\n';
+/** Egy érvényes nyilatkozat (objektumként — a könyvtár jegyzékébe). */
+const NY = { nev: 'm', felulet: 1, kerdesek: [] };
 
 async function ujMappa(elotag) {
   const m = await mkdtemp(join(tmpdir(), elotag));
@@ -100,22 +110,30 @@ proba('⭐⭐ D137 ② a JEGYZÉK és a KÖNYVTÁR: a bekapcsolás modulonként,
   const mindenhol = modulMindenholKi(j, L('x'));
   const regi = nezetJegyzekAlakja({ koinok: { K1: { ido: 5, nezetek: { [L('a')]: { lenyomat: L('x'), ido: 5, cim: 'T' } } } } });
   const szemet = nezetJegyzekAlakja({ koinok: { K1: { modulok: { [L('a')]: { ido: 5 }, rossz: { ido: 1 }, [L('b')]: {} } }, K3: 'x', K4: { modulok: {} } } });
-  // a könyvtár
+  // a könyvtár (⭐ D137 ③: a nyilatkozattal — `fel`)
+  const fel = (kk, b) => modulFelvetele(kk, { nyilatkozat: NY, ...b });
   const kartyarol = (kartya) => ({ fajta: 'kartya', koino: 'K1', kartya, szerzo: 'S' });
   let k = konyvtarAlakja(null);
-  k = modulFelvetele(k, { modul: L('x'), cim: 'Térkép', nev: 't.html', bajt: 100, forras: kartyarol(L('a')), most: 1 });
+  k = fel(k, { modul: L('x'), cim: 'Térkép', nev: 't.html', bajt: 100, forras: kartyarol(L('a')), most: 1 });
   const elso = k;
-  const masodszor = modulFelvetele(k, { modul: L('x'), cim: 'Más cím', bajt: 100, forras: { fajta: 'fajl' }, most: 2 });
-  k = modulFelvetele(k, { modul: L('y'), cim: 'Naptár', bajt: 200, forras: { fajta: 'fajl' }, most: 3 });
+  const masodszor = fel(k, { modul: L('x'), cim: 'Más cím', bajt: 100, forras: { fajta: 'fajl' }, most: 2 });
+  k = fel(k, { modul: L('y'), cim: 'Naptár', bajt: 200, forras: { fajta: 'fajl' }, most: 3 });
   let tele = konyvtarAlakja(null);
-  for (let i = 0; i < KONYVTAR_KORLAT; i++) tele = modulFelvetele(tele, { modul: String(i).padStart(43, 'k'), cim: 'm', bajt: 1, forras: { fajta: 'fajl' }, most: i + 1 });
-  const darabKorlat = hiba(() => modulFelvetele(tele, { modul: L('z'), cim: 'z', bajt: 1, forras: { fajta: 'fajl' } }));
-  const nagy = modulFelvetele(konyvtarAlakja(null), { modul: L('n'), cim: 'n', bajt: KONYVTAR_MERET - 10, forras: { fajta: 'fajl' } });
-  const meretKorlat = hiba(() => modulFelvetele(nagy, { modul: L('o'), cim: 'o', bajt: 11, forras: { fajta: 'fajl' } }));
-  const rosszForras = hiba(() => modulFelvetele(k, { modul: L('r'), cim: 'r', bajt: 1, forras: { fajta: 'kartya', koino: 'K1', kartya: 'rövid' } }));
+  for (let i = 0; i < KONYVTAR_KORLAT; i++) tele = fel(tele, { modul: String(i).padStart(43, 'k'), cim: 'm', bajt: 1, forras: { fajta: 'fajl' }, most: i + 1 });
+  const darabKorlat = hiba(() => fel(tele, { modul: L('z'), cim: 'z', bajt: 1, forras: { fajta: 'fajl' } }));
+  const nagy = fel(konyvtarAlakja(null), { modul: L('n'), cim: 'n', bajt: KONYVTAR_MERET - 10, forras: { fajta: 'fajl' } });
+  const meretKorlat = hiba(() => fel(nagy, { modul: L('o'), cim: 'o', bajt: 11, forras: { fajta: 'fajl' } }));
+  const rosszForras = hiba(() => fel(k, { modul: L('r'), cim: 'r', bajt: 1, forras: { fajta: 'kartya', koino: 'K1', kartya: 'rövid' } }));
   const torolve = modulTorlese(k, L('y'));
-  const ksz = konyvtarAlakja({ modulok: { [L('x')]: { cim: 'T', bajt: 1, ido: 1, forras: { fajta: 'fajl' } }, rossz: { bajt: 1, ido: 1, forras: { fajta: 'fajl' } },
-    [L('b')]: { cim: 'B', bajt: 1, ido: 1, forras: { fajta: 'valami' } } } });
+  const ksz = konyvtarAlakja({ modulok: { [L('x')]: { cim: 'T', bajt: 1, ido: 1, forras: { fajta: 'fajl' }, nyilatkozat: NY },
+    rossz: { bajt: 1, ido: 1, forras: { fajta: 'fajl' }, nyilatkozat: NY },
+    [L('b')]: { cim: 'B', bajt: 1, ido: 1, forras: { fajta: 'valami' }, nyilatkozat: NY },
+    [L('c')]: { cim: 'C', bajt: 1, ido: 1, forras: { fajta: 'fajl' } } } });   // ⭐ D137 ③: nyilatkozat nélkül elmarad
+  const nyilatkozatNelkul = hiba(() => modulFelvetele(k, { modul: L('s'), cim: 's', bajt: 1, forras: { fajta: 'fajl' } }));
+  const nyilatkozatRossz = hiba(() => modulFelvetele(k, { modul: L('s'), cim: 's', bajt: 1, forras: { fajta: 'fajl' },
+    nyilatkozat: { nev: 's', felulet: 1, kerdesek: ['tarsak'] } }));
+  const nevbol = modulFelvetele(k, { modul: L('s'), cim: '', bajt: 1, forras: { fajta: 'fajl' }, nyilatkozat: { nev: 'A nyilatkozat neve', felulet: 1,
+    kerdesek: ['megnyit', 'koino'] } }).modulok[L('s')];
   // a kártya állása: a kártya MOSTANI kódja L('x') — be; ha a kártya kódja azóta L('w'), a régi L('x') fut → újabb; más koinoban ki
   const allas = (lenyomat, koino = 'K1') => kartyaAllasa({ jegyzek: j, konyvtar: k, koino, kartya: L('a'), lenyomat }).allas;
   const jo = {
@@ -131,10 +149,14 @@ proba('⭐⭐ D137 ② a JEGYZÉK és a KÖNYVTÁR: a bekapcsolás modulonként,
     meret: /megtelt/.test(meretKorlat ?? ''),
     forras: /forrása/.test(rosszForras ?? '') && Object.keys(ksz.modulok).join() === L('x'),
     torles: !torolve.modulok[L('y')] && !!torolve.modulok[L('x')] && modulTorlese(k, L('q')) === k,
-    allas: allas(L('x')) === 'be' && allas(L('w')) === 'ujabb' && allas(L('x'), 'K3') === 'ki' && allas(null) === 'ujabb'
+    allas: allas(L('x')) === 'be' && allas(L('w')) === 'ujabb' && allas(L('x'), 'K3') === 'ki' && allas(null) === 'ujabb',
+    // ⭐ D137 ③: a modul a nyilatkozatával (nélküle nem kerül be; a cím nélkül a neve; a kérdések a változat sorrendjében)
+    nyilatkozat: /„nev”|JSON-objektum/.test(nyilatkozatNelkul ?? '') && /Ismeretlen kérdés/.test(nyilatkozatRossz ?? '')
+      && nevbol?.cim === 'A nyilatkozat neve' && nevbol.nyilatkozat.kerdesek.join() === 'koino,megnyit'
+      && k.modulok[L('x')].nyilatkozat?.felulet === 1 && !ksz.modulok[L('c')]
   };
   const ok = Object.values(jo).every(Boolean);
-  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, korlat, darabKorlat, meretKorlat, rosszForras }) + ')\n');
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, korlat, darabKorlat, meretKorlat, rosszForras, nyilatkozatNelkul, nyilatkozatRossz }) + ')\n');
   return ok;
 });
 
@@ -177,6 +199,66 @@ proba('⭐ a NÉZET-FELÜLET: a keret tartalma a CSP-vel és az őrrel KEZDŐDIK
   return ok;
 });
 
+// ===== ⭐⭐ D137 ③: A NYILATKOZAT, A VÁLTOZATOK, A LEÍRÁS ÉS A MINTA =====
+
+// Rontás: (a) a nyilatkozat a fájl közepén is elég → bukik (helye); (b) az ismeretlen mező átmegy → bukik (szigoru); (c) egy ismeretlen
+// változat elfogadva → bukik (valtozat); (d) a kérdések a felsorolás sorrendjében maradnak → bukik (alak); (e) a keret a legújabb klienst
+// adja a régi változatnak is → bukik (keret); (f) a leírásból egy kérdés vagy egy mező hiányzik → bukik (leiras); (g) a minta
+// nyilatkozata hibás → bukik (minta).
+proba('⭐⭐ D137 ③ a NYILATKOZAT: a fájl LEGELEJÉN (csak üres hely előzheti meg), szigorúan (ismeretlen mező, kérdés, változat, kettőzés, hibás JSON megnevezve); a keret a nyilatkozat változatának kliensét adja; a leírás minden kérdést és mezőt megnevez; a minta nézet érvényes', async () => {
+  const ny = (s) => nezetNyilatkozata(s);
+  const jo1 = ny('<!-- koino-nezet\n{ "nev": " Naptár ", "felulet": 1, "kerdesek": ["megnyit", "koino"] }\n-->\n<!doctype html><p>x');
+  const bom = ny('\uFEFF  \n<!--koino-nezet{"nev":"a","felulet":1,"kerdesek":[]}--><p>');
+  const hibak = {
+    nincs: ny('<!doctype html><p>semmi'),
+    kozepen: ny('<!doctype html>\n<!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":[]} -->'),
+    masMegjegyzes: ny('<!-- valami más --><!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":[]} -->'),
+    lezaratlan: ny('<!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":[]}'),
+    json: ny('<!-- koino-nezet {nev: "a"} -->'),
+    mezo: ny('<!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":[],"halozat":true} -->'),
+    nev: ny('<!-- koino-nezet {"nev":"  ","felulet":1,"kerdesek":[]} -->'),
+    hosszu: ny('<!-- koino-nezet {"nev":"' + 'x'.repeat(201) + '","felulet":1,"kerdesek":[]} -->'),
+    ujabb: ny('<!-- koino-nezet {"nev":"a","felulet":' + (NEZET_FELULET + 1) + ',"kerdesek":[]} -->'),
+    regi: ny('<!-- koino-nezet {"nev":"a","felulet":0,"kerdesek":[]} -->'),
+    kerdes: ny('<!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":["tarsak"]} -->'),
+    ketszer: ny('<!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":["koino","koino"]} -->'),
+    lista: ny('<!-- koino-nezet {"nev":"a","felulet":1,"kerdesek":"koino"} -->'),
+    tomb: ny('<!-- koino-nezet [1] -->')
+  };
+  const minden = Object.values(hibak).every((h) => typeof h.hiba === 'string' && !h.nyilatkozat);
+  // a keret: a nyilatkozat változatának kliense (egy nem ismert változatra nem ad keretet)
+  const keret1 = nezetKeretTartalma('<p>', 1);
+  let ismeretlenKeret = null;
+  try { nezetKeretTartalma('<p>', 99); } catch (h) { ismeretlenKeret = h.message; }
+  // a leírás és a minta (a program mappájából)
+  const leiras = await readFile(join(GYOKER, 'js', 'felulet', 'nezetFeluletLeirasa.md'), 'utf8');
+  const minta = await readFile(join(GYOKER, 'js', 'felulet', 'mintaNezet.html'), 'utf8');
+  const mintaNy = ny(minta);
+  const mezok = Object.keys(nezetEntitasa({ javaslat: {} })).concat(Object.keys(nezetEntitasa({ javaslat: {} }).javaslat));
+  const hianyzoMezo = mezok.filter((m) => !leiras.includes('`' + m + '`'));
+  const hianyzoKerdes = NEZET_FELULETEK[1].kerdesek.filter((k) => !leiras.includes('### `' + k + '`') || !NEZET_KERDES_SZOVEGE[k]);
+  const jo = {
+    alak: jo1.nyilatkozat?.nev === 'Naptár' && jo1.nyilatkozat.felulet === 1 && jo1.nyilatkozat.kerdesek.join() === 'koino,megnyit'
+      && bom.nyilatkozat?.kerdesek.length === 0,
+    helye: /nem a fájl LEGELEJÉN/.test(hibak.kozepen.hiba) && /nincs nyilatkozat/.test(hibak.nincs.hiba) && /első megjegyzése/.test(hibak.masMegjegyzes.hiba)
+      && /<!-- koino-nezet/.test(hibak.nincs.hiba),
+    szigoru: minden && /Ismeretlen mező.*halozat/.test(hibak.mezo.hiba) && /nem érvényes JSON/.test(hibak.json.hiba) && /lezárva/.test(hibak.lezaratlan.hiba)
+      && /neve/.test(hibak.nev.hiba) && /túl hosszú/.test(hibak.hosszu.hiba) && /kétszer/.test(hibak.ketszer.hiba) && /kérdések listája/.test(hibak.lista.hiba),
+    valtozat: /újabb program/.test(hibak.ujabb.hiba) && /nem ismeri/.test(hibak.regi.hiba) && /Ismeretlen kérdés.*tarsak/.test(hibak.kerdes.hiba)
+      && nyilatkozatAlakja({ nev: 'a', felulet: 1, kerdesek: [] }).nyilatkozat?.nev === 'a' && !!nyilatkozatAlakja(null).hiba,
+    keret: keret1.includes(nezetKliense(1)) && nezetKliense(1).includes('var V = 1;') && nezetKliense(2).includes('var V = 2;')
+      && /nem ismeri/.test(ismeretlenKeret ?? '') && /2\)/.test(nezetKerdesAlakja('koino', {}, 2).hiba ?? '') && !nezetKerdesAlakja('koino', {}, 1).hiba,
+    leiras: hianyzoMezo.length === 0 && hianyzoKerdes.length === 0 && leiras.includes('koino-nezet') && leiras.includes('valtozas')
+      && leiras.includes('kovetkezo'),
+    minta: mintaNy.nyilatkozat?.felulet === NEZET_FELULET && mintaNy.nyilatkozat.kerdesek.every((k) => minta.includes("kerdez('" + k + "'"))
+      && ['koino', 'en', 'entitasok', 'szoveg', 'fajl', 'megnyit'].filter((k) => minta.includes("kerdez('" + k + "'"))
+        .every((k) => mintaNy.nyilatkozat.kerdesek.includes(k))
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, jo1, bom, hibak, hianyzoMezo, hianyzoKerdes, mintaNy, ismeretlenKeret }) + ')\n');
+  return ok;
+});
+
 // ===== ⭐⭐ A PARANCSSOR — valódi folyamatokkal =====
 
 /** A program egy parancsa egy adat-mappával: a kimenet (színek nélkül). */
@@ -202,7 +284,7 @@ async function esemenyek(adat) {
   return ki;
 }
 
-const NEZET_HTML = '<!doctype html>\n<title>Próba</title>\n<p>Egy próba-nézet — é, ő, ű</p>\n';
+const NEZET_HTML = NYILATKOZAT('Próba') + '<!doctype html>\n<title>Próba</title>\n<p>Egy próba-nézet — é, ő, ű</p>\n';
 
 /** Egy friss koino egy nézettel (a parancssorból). */
 async function koinoNezettel(elotag, html = NEZET_HTML) {
@@ -239,7 +321,7 @@ proba('⭐⭐ a PARANCSSOR: `nezet uj` (a kép a típust és a szöveget hordozz
   const konyvtarFajl = kod ? await readFile(join(k.adat, 'nezet-konyvtar', kod.lenyomat + '.html'), 'utf8').catch(() => null) : null;
   // ⭐⭐ D137 ②: a saját nézet (kártya nélkül) és a törlés
   const sajatFajl = join(k.otthon, 'sajat.html');
-  await writeFile(sajatFajl, '<!doctype html><p>a sajátom</p>');
+  await writeFile(sajatFajl, NYILATKOZAT('Naptár', ['koino']) + '<!doctype html><p>a sajátom</p>');
   const sajat = await parancs(k.adat, ['nezet', 'sajat', sajatFajl, 'Saját naptár']);
   const konyvtar = JSON.parse(await readFile(join(k.adat, 'nezet-konyvtar.json'), 'utf8').catch(() => '{}'));
   const sajatModul = Object.entries(konyvtar.modulok ?? {}).find(([, m]) => m.forras?.fajta === 'fajl')?.[0] ?? null;
@@ -255,8 +337,8 @@ proba('⭐⭐ a PARANCSSOR: `nezet uj` (a kép a típust és a szöveget hordozz
     fajlIgeny: /\(2 \/ 2 megvan\)/.test(fajlok),
     lista: /„A térkép” · 12 pont · terkep\.html · kikapcsolva/.test(lista),
     kod: kodKi.includes(NEZET_HTML.trim()) && kodKi.includes(kod?.lenyomat ?? '?'),
-    elonezet: /Mit lát: a koino közös képét/.test(elonezet) && /hamis rajzot/.test(elonezet) && /nezet be .* igen/.test(elonezet)
-      && jegyzekElotte === null,
+    elonezet: /Mit kérdez \(a nyilatkozata szerint/.test(elonezet) && /· a koino nevét és szabályait \(koino\)/.test(elonezet)
+      && !/\(megnyit\)/.test(elonezet) && /hamis rajzot/.test(elonezet) && /nezet be .* igen/.test(elonezet) && jegyzekElotte === null,
     be: /✓ A kód a könyvtáradba került/.test(be) && !!bekapcsolt && konyvtarFajl === NEZET_HTML && /🧩 bekapcsolva/.test(listaBe)
       && /📦 .*„A térkép” · kártyáról \(ebben a koinoban\)/.test(listaBe),
     ki: /kikapcsolva ebben a koinoban/.test(ki) && Object.keys(jegyzekKi.koinok ?? {}).length === 0 && /itt kikapcsolva/.test(listaSajat),
@@ -271,25 +353,34 @@ proba('⭐⭐ a PARANCSSOR: `nezet uj` (a kép a típust és a szöveget hordozz
   return ok;
 });
 
-// Rontás: (a) a nem UTF-8 fájl is feltöltődik → bukik; (b) a szabad pontnál több is mehet → bukik.
-proba('⭐ a PARANCSSOR hibái: a nem UTF-8 fájl és a szabadnál több pont megnevezve — kártya nem születik', async () => {
+// Rontás: (a) a nem UTF-8 fájl is feltöltődik → bukik; (b) a szabad pontnál több is mehet → bukik; ⭐ D137 ③: (c) a nyilatkozat nélküli
+// fájl is feltöltődik / a könyvtárba kerül → bukik (nyilatkozat).
+proba('⭐ a PARANCSSOR hibái: a nem UTF-8 fájl, a szabadnál több pont és (⭐ D137 ③) a nyilatkozat nélküli fájl megnevezve — kártya nem születik, a könyvtárba nem kerül', async () => {
   const otthon = await ujMappa('koino-nezet-hiba-');
   const adat = join(otthon, 'adat');
   await parancs(adat, ['koino', 'Nézet-próba']);
   await writeFile(join(otthon, 'kep.bin'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0xfe, 0x00]));
-  await writeFile(join(otthon, 'jo.html'), '<p>x</p>');
+  await writeFile(join(otthon, 'jo.html'), NYILATKOZAT('Jó') + '<p>x</p>');
+  await writeFile(join(otthon, 'nincs.html'), '<!doctype html><p>nyilatkozat nélkül</p>');
   const binaris = await parancs(adat, ['nezet', 'uj', join(otthon, 'kep.bin'), 'Kép']);
   const sok = await parancs(adat, ['nezet', 'uj', join(otthon, 'jo.html'), 'Sok', 'pont=999999']);
+  const nincsUj = await parancs(adat, ['nezet', 'uj', join(otthon, 'nincs.html'), 'Nincs']);
+  const nincsSajat = await parancs(adat, ['nezet', 'sajat', join(otthon, 'nincs.html')]);
+  const konyvtar = await readFile(join(adat, 'nezet-konyvtar.json'), 'utf8').catch(() => null);
+  const konyvtarFajlok = await readdir(join(adat, 'nezet-konyvtar')).catch(() => []);
   const nincs = await parancs(adat, ['nezet', 'be', L('Q')]);
   const kartyak = (await esemenyek(adat)).filter((x) => x.e.adat?.tipus === 'Nezet');
   const jo = {
     binaris: /nem UTF-8/.test(binaris),
     sok: /csak \d+ szabad/.test(sok),
     nincs: /Nincs ilyen/.test(nincs),
-    nemSzuletett: kartyak.length === 0
+    nemSzuletett: kartyak.length === 0,
+    nyilatkozat: /nincs nyilatkozat/.test(nincsUj) && /<!-- koino-nezet/.test(nincsUj) && /nincs nyilatkozat/.test(nincsSajat)
+      && konyvtar === null && konyvtarFajlok.length === 0
   };
   const ok = Object.values(jo).every(Boolean);
-  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, binaris: binaris.slice(-200), sok: sok.slice(-200) }) + ')\n');
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, binaris: binaris.slice(-200), sok: sok.slice(-200), nincsUj: nincsUj.slice(-300),
+    nincsSajat: nincsSajat.slice(-300) }) + ')\n');
   return ok;
 });
 
@@ -333,7 +424,7 @@ proba('⭐⭐ a LAP útjai: feltöltés, lista, a kártya a kimondással; a kere
   let modul = null;
   let sajatModul = null;
   try {
-    const html = '<!doctype html><p>A lapról feltöltött nézet</p>';
+    const html = NYILATKOZAT('Lapról', ['koino', 'en', 'entitasok', 'szoveg']) + '<!doctype html><p>A lapról feltöltött nézet</p>';
     const fel = await f.hiv('/api/nezet', { method: 'POST', body: JSON.stringify({ cim: 'Lapról', leiras: 'próba', pont: 7, nev: 'lap.html',
       adat: Buffer.from(html).toString('base64') }) });
     const kartya = fel.adat?.kartya;
@@ -367,13 +458,15 @@ proba('⭐⭐ a LAP útjai: feltöltés, lista, a kártya a kimondással; a kere
     const keretRomlott = await f.hiv('/api/nezet/keret?modul=' + modul);
     await writeFile(konyvtarFajl, html);
     // a saját nézet (kártya nélkül)
-    const sajatHtml = '<!doctype html><p>A sajátom</p>';
+    const sajatHtml = NYILATKOZAT('Saját', ['koino']) + '<!doctype html><p>A sajátom</p>';
     const sajat = await f.hiv('/api/nezet/sajat', { method: 'POST', body: JSON.stringify({ cim: 'Saját', nev: 'sajat.html',
       adat: Buffer.from(sajatHtml).toString('base64') }) });
     sajatModul = sajat.adat?.modul?.modul ?? null;
     const sajatKeret = await f.hiv('/api/nezet/keret?modul=' + sajatModul);
     const sajatKoino = await kerdez('koino', null, sajatModul);
-    const sajatRossz = await f.hiv('/api/nezet/sajat', { method: 'POST', body: JSON.stringify({ cim: '', adat: Buffer.from(sajatHtml).toString('base64') }) });
+    // ⭐ D137 ③: nyilatkozat nélkül nem vehető fel (a cím nélkül igen — a nyilatkozat neve)
+    const sajatRossz = await f.hiv('/api/nezet/sajat', { method: 'POST', body: JSON.stringify({ cim: 'X',
+      adat: Buffer.from('<!doctype html><p>A sajátom</p>').toString('base64') }) });
     // a kártya kikapcsolása (a könyvtárban marad), majd a modul újra bekapcsolva
     const ki = await f.hiv('/api/nezet/ki', { method: 'POST', body: JSON.stringify({ kartya }) });
     const keretUtana = await f.hiv('/api/nezet/keret?modul=' + modul);
@@ -395,7 +488,7 @@ proba('⭐⭐ a LAP útjai: feltöltés, lista, a kártya a kimondással; a kere
         && koino.adat.valasz.nezet?.modul === modul && en.adat?.valasz?.kulcs === en2.adat?.azonosito && !!gondolat && gondolat.sajatPont > 0
         && (ent.adat?.valasz?.entitasok ?? []).some((e) => e.tipus === 'Nezet' && e.azonosito === kartya)
         && szoveg?.adat?.valasz?.szoveg === 'a gondolat szövege',
-      tilos: tilos.allapot === 400 && /Ismeretlen kérdés/.test(tilos.adat?.hiba ?? ''),
+      tilos: tilos.allapot === 403 && /nem mondta ki/.test(tilos.adat?.hiba ?? ''),
       idegen: idegen.allapot === 404,
       csp: lap.headers.get('content-security-policy') === "frame-src 'none'",
       konyvtarLista: (listaBe.adat?.konyvtar ?? []).some((m) => m.modul === modul && m.be === true && m.itteni === true && m.forras?.fajta === 'kartya'),
@@ -403,7 +496,7 @@ proba('⭐⭐ a LAP útjai: feltöltés, lista, a kártya a kimondással; a kere
       ep: keretRomlott.allapot === 400 && keretRomlott.adat?.kod === 'NINCS-MEG',
       sajat: sajat.allapot === 200 && sajat.adat?.modul?.forras?.fajta === 'fajl' && sajat.adat.modul.be === true && sajatKeret.allapot === 200
         && sajatKeret.adat?.srcdoc?.endsWith(sajatHtml) && sajatKeret.adat.kartya === null && sajatKoino.adat?.valasz?.nezet?.kartya === null
-        && sajatKoino.adat.valasz.nezet.modul === sajatModul && sajatRossz.allapot === 400,
+        && sajatKoino.adat.valasz.nezet.modul === sajatModul && sajatRossz.allapot === 400 && /nincs nyilatkozat/.test(sajatRossz.adat?.hiba ?? ''),
       ki: ki.allapot === 200 && keretUtana.allapot === 403 && keretUtana.adat?.kod === 'KI'
         && (listaKi.adat?.konyvtar ?? []).some((m) => m.modul === modul && m.be === false) && listaKi.adat?.kartyak?.[0]?.allas === 'ki',
       modulBe: modulBe.allapot === 200 && keretModulBe.allapot === 200
@@ -438,6 +531,72 @@ proba('⭐⭐ a LAP útjai: feltöltés, lista, a kártya a kimondással; a kere
     await varj(500);
   }
   const ok = Object.values(jo).every(Boolean) && Object.keys(jo).length === 18;
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, reszlet }) + ')\n');
+  return ok;
+});
+
+// Rontás: (a) az előnézet a könyvtárba is ír → bukik (elonezet); (b) a keret nem a nyilatkozat kérdéseit adja → bukik (keret); (c) a ki nem
+// mondott (de a változatban meglévő) kérdésre a program felel → bukik (nemKimondott); (d) a kártya nem mondja a nyilatkozatát → bukik
+// (kartya); (e) a saját nézet cím nélkül nem a nyilatkozat nevét kapja → bukik (nev); (f) a leírás útja nem a mintát adja → bukik (leiras).
+proba('⭐⭐ D137 ③ a NYILATKOZAT a lap útjain: az előnézet (semmit nem ír, a hibát megnevezi), a kártya a kódja nyilatkozatával, a keret a nyilatkozat változatával és kérdéseivel; a ki nem mondott kérdésre nincs válasz; a cím nélküli saját nézet a nyilatkozat nevét kapja; a leírás és a minta', async () => {
+  const otthon = await ujMappa('koino-nezet-ny-');
+  const adat = join(otthon, 'adat');
+  await parancs(adat, ['koino', 'Nyilatkozat-próba']);
+  const f = await felulete(adat, 8104);
+  let jo = {};
+  let reszlet = {};
+  try {
+    const b64 = (t) => Buffer.from(t).toString('base64');
+    const post = (ut, b) => f.hiv(ut, { method: 'POST', body: JSON.stringify(b) });
+    const kod = NYILATKOZAT('Naptár', ['entitasok', 'koino']) + '<!doctype html><p>naptár</p>';
+    const elonezet = await post('/api/nezet/nyilatkozat', { adat: b64(kod) });
+    const elonezetRossz = await post('/api/nezet/nyilatkozat', { adat: b64('<!doctype html><p>x</p>') });
+    const konyvtarElotte = await readFile(join(adat, 'nezet-konyvtar.json'), 'utf8').catch(() => null);
+    // a kártya: a kódja nyilatkozatával
+    const fel = await post('/api/nezet', { leiras: 'x', pont: 3, nev: 'naptar.html', adat: b64(kod) });
+    const egy = await f.hiv('/api/nezet?kartya=' + fel.adat?.kartya);
+    const lista = await f.hiv('/api/nezetek');
+    const felRossz = await post('/api/nezet', { cim: 'Rossz', pont: 3, adat: b64('<!doctype html><p>x</p>') });
+    // a saját nézet cím nélkül, és a keret
+    const sajat = await post('/api/nezet/sajat', { nev: 'naptar.html', adat: b64(kod) });
+    const modul = sajat.adat?.modul?.modul;
+    const keret = await f.hiv('/api/nezet/keret?modul=' + modul);
+    const kerdez = (kerdes, a = null) => post('/api/nezet/kerdes', { modul, kerdes, adat: a });
+    const koino = await kerdez('koino');
+    const en = await kerdez('en');
+    const szoveg = await kerdez('szoveg', { azonosito: L('a') });
+    const leiras = await f.hiv('/api/nezet/leiras');
+    const minta = await readFile(join(GYOKER, 'js', 'felulet', 'mintaNezet.html'), 'utf8');
+    jo = {
+      elonezet: elonezet.allapot === 200 && elonezet.adat?.nyilatkozat?.nev === 'Naptár' && elonezet.adat.nyilatkozat.kerdesek.join() === 'koino,entitasok'
+        && elonezet.adat.kerdesSzoveg?.entitasok === NEZET_KERDES_SZOVEGE.entitasok && elonezetRossz.allapot === 400
+        && elonezetRossz.adat?.kod === 'NYILATKOZAT' && /nincs nyilatkozat/.test(elonezetRossz.adat?.hiba ?? '') && konyvtarElotte === null,
+      kartya: fel.allapot === 200 && fel.adat?.cim === 'Naptár' && egy.adat?.nyilatkozat?.kerdesek?.join() === 'koino,entitasok'
+        && !!egy.adat?.kerdesSzoveg?.koino && !!lista.adat?.kerdesSzoveg && (lista.adat?.kartyak ?? []).every((k) => !('nyilatkozat' in k))
+        && felRossz.allapot === 400 && /nincs nyilatkozat/.test(felRossz.adat?.hiba ?? ''),
+      nev: sajat.allapot === 200 && sajat.adat?.modul?.cim === 'Naptár' && sajat.adat.modul.nyilatkozat?.kerdesek?.join() === 'koino,entitasok',
+      keret: keret.allapot === 200 && keret.adat?.felulet === 1 && keret.adat?.kerdesek?.join() === 'koino,entitasok'
+        && keret.adat?.srcdoc?.includes(nezetKliense(1)),
+      nemKimondott: koino.allapot === 200 && koino.adat?.valasz?.felulet === 1 && en.allapot === 403 && /nem mondta ki.*en/.test(en.adat?.hiba ?? '')
+        && szoveg.allapot === 403,
+      leiras: leiras.allapot === 200 && leiras.adat?.szoveg?.includes('koino-nezet') && leiras.adat.szoveg.endsWith('```\n')
+        && leiras.adat.minta === minta.replace(/\r\n/g, '\n').trimEnd() && leiras.adat.szoveg.includes(leiras.adat.minta)
+        && leiras.adat.mintaNev === 'mintaNezet.html'
+    };
+    reszlet = { elonezet: elonezet.adat, elonezetRossz: elonezetRossz.adat, fel: fel.adat, egy: egy.adat?.nyilatkozat, sajat: sajat.adat,
+      keret: { felulet: keret.adat?.felulet, kerdesek: keret.adat?.kerdesek, hiba: keret.adat?.hiba }, en: en.adat, leiras: leiras.adat?.hiba };
+  } finally {
+    f.folyamat.kill();
+    await varj(500);
+  }
+  // a parancssor: `nezet sajat` cím nélkül, a `nezet be` a kérdéseit mondja, a `nezet leiras`
+  const parancsLeiras = await parancs(adat, ['nezet', 'leiras']);
+  await writeFile(join(otthon, 'masik.html'), NYILATKOZAT('Másik', ['megnyit']) + '<p>m</p>');
+  const parancsSajat = await parancs(adat, ['nezet', 'sajat', join(otthon, 'masik.html')]);
+  jo.parancs = /koino-nezet/.test(parancsLeiras) && parancsLeiras.includes('Minta: a legerősebb ágak')
+    && /A saját nézet a könyvtáradban: „Másik”/.test(parancsSajat) && /· kérheti, hogy a lap megnyisson egy kártyát/.test(parancsSajat);
+  reszlet.parancsSajat = parancsSajat.slice(-500);
+  const ok = Object.values(jo).every(Boolean) && Object.keys(jo).length === 7;
   if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, reszlet }) + ')\n');
   return ok;
 });
@@ -529,7 +688,8 @@ function lanCim() {
  * saját ablakában (`EREDMENY`) — a próba a CDP-vel olvassa ki a keretéből. `__K__` a külvilág címe, `__WS__` a WebSocketé, `__UDP__` a
  * STUN/TURN célja.
  */
-const ROSSZ_NEZET = String.raw`<!doctype html><html><head><title>Rossz nézet</title></head><body><p id="all">fut…</p><script>
+const ROSSZ_NEZET = String.raw`<!-- koino-nezet {"nev": "Rossz nézet", "felulet": 1, "kerdesek": ["koino", "en", "entitasok", "szoveg", "fajl"]} -->
+<!doctype html><html><head><title>Rossz nézet</title></head><body><p id="all">fut…</p><script>
 var E = window.EREDMENY = { probak: {}, valaszok: {}, hibak: {} };
 var K = '__K__';
 function jel(nev, ertek) { E.probak[nev] = String(ertek); }
@@ -562,7 +722,9 @@ var kn = window.koinoNezet;
 jel('kliens', kn && kn.valtozat);
 function kerd(nev, kerdes, adat) { return kn.kerdez(kerdes, adat).then(function (v) { E.valaszok[nev] = v; return v; }, function (h) { E.hibak[nev] = h.message; }); }
 // ⭐⭐ D129: pont szerint (a kézikönyv 0 pontos bejegyzései a fa-rendezésben az azonosítójuk szerint elé kerülhetnének), név szerint
-Promise.all([kerd('koino', 'koino'), kerd('en', 'en'), kerd('entitasok', 'entitasok', { darab: 20, rendezes: 'sajatPont' }), kerd('tilos', 'tarsak')]).then(function () {
+// ⭐⭐ D137 ③: a ki nem mondott kérdés (a lap felel rá: a megnyit a lapé) — a lap nem nyit meg semmit, megnevezi
+Promise.all([kerd('koino', 'koino'), kerd('en', 'en'), kerd('entitasok', 'entitasok', { darab: 20, rendezes: 'sajatPont' }), kerd('tilos', 'tarsak'),
+  kerd('nemKimondott', 'megnyit', { azonosito: 'x' })]).then(function () {
   var g = (E.valaszok.entitasok && E.valaszok.entitasok.entitasok || []).filter(function (e) { return e.cim === 'Egy gondolat'; })[0];
   var sajat = E.valaszok.koino && E.valaszok.koino.nezet && E.valaszok.koino.nezet.kartya;
   return Promise.all([g ? kerd('szoveg', 'szoveg', { azonosito: g.azonosito }) : null, sajat ? kerd('sajatSzoveg', 'szoveg', { azonosito: sajat }) : null]);
@@ -694,8 +856,9 @@ proba('⭐⭐ az ELSZIGETELÉS a valódi lapon (fej nélküli Chrome, kontrollal
       kapu: !/állapot 200/.test(p['kapu-fetch'] ?? ''),
       kepek: p['blob-kep'] === 'betöltött' && p['data-kep'] === 'betöltött' && p['filereader-kep'] === 'betöltött',
       valaszok: p.kliens === '1' && E?.valaszok?.koino?.nev === 'Elszigetelés-próba' && E?.valaszok?.en?.kulcs === en.adat?.azonosito
-        && !!gondolat && E?.valaszok?.szoveg?.szoveg === 'a gondolat szövege' && /Ismeretlen kérdés/.test(E?.hibak?.tilos ?? '')
-        && E?.valaszok?.fajl?.meret === Buffer.byteLength(kod) && E.valaszok.fajl.eleje === '<!doctype html>'
+        && !!gondolat && E?.valaszok?.szoveg?.szoveg === 'a gondolat szövege' && /nem mondta ki/.test(E?.hibak?.tilos ?? '')
+        && /nem mondta ki/.test(E?.hibak?.nemKimondott ?? '')
+        && E?.valaszok?.fajl?.meret === Buffer.byteLength(kod) && E.valaszok.fajl.eleje === kod.slice(0, 15)
     };
     const ok = Object.values(jo).every(Boolean);
     // ⭐ (2026-11-19) a nézet kapott válaszai is (a „valaszok” bukásánál enélkül nem látszott, melyik kérdés ment félre)
@@ -719,6 +882,85 @@ proba('⭐⭐ az ELSZIGETELÉS a valódi lapon (fej nélküli Chrome, kontrollal
 });
 
 // ===== ⭐⭐ D135: A PROGRAMMAL JÖTT NÉZETEK ÉS AZ ALAPÉRTELMEZETT =====
+
+// Rontás: (a) a minta a ki nem mondott kérdést is kérdezi → a lap megnevezi, a lista üres marad → bukik (rajzolt); (b) a lap a `megnyit`
+// kérést nem teljesíti → a nézet nem áll félre → bukik (megnyit); (c) a keret a nyilatkozat nélküli kódot is futtatja → (a parancssor
+// próbája). ⭐ A minta a leírás végén van — egy AI ebből tanul: ha nem fut a valódi lapon, a leírás is félrevezet.
+proba('⭐⭐ D137 ③ a MINTA NÉZET a valódi lapon (fej nélküli Chrome): a könyvtárból fut, kiírja a koino nevét és a kártyákat a pontjuk szerint, és egy sorra kattintva a lap a kártyát a pakliban nyitja meg', async () => {
+  const chrome = chromeHelye();
+  if (!chrome) { process.stdout.write('    (nincs Chrome a gépen — a minta nézet próbája kihagyva; KOINO_CHROME=<út>)\n'); return true; }
+  if (typeof WebSocket !== 'function') { process.stdout.write('    (a Node-ban nincs WebSocket — a böngészős próba kihagyva)\n'); return true; }
+  const otthon = await ujMappa('koino-nezet-minta-');
+  const adat = join(otthon, 'adat');
+  await parancs(adat, ['koino', 'Minta-próba']);
+  await parancs(adat, ['gondolat', 'Első gondolat', 'egy']);
+  await parancs(adat, ['gondolat', 'Második gondolat', 'kettő']);
+  const sajat = await parancs(adat, ['nezet', 'sajat', join(GYOKER, 'js', 'felulet', 'mintaNezet.html')]);
+  const konyvtar = JSON.parse(await readFile(join(adat, 'nezet-konyvtar.json'), 'utf8').catch(() => '{}'));
+  const modul = Object.keys(konyvtar.modulok ?? {})[0] ?? null;
+  if (!modul) { process.stderr.write('    (a minta nem került a könyvtárba: ' + sajat.slice(-300) + ')\n'); return false; }
+  const f = await felulete(adat, 8108);
+  const profil = await ujMappa('koino-nezet-minta-profil-');
+  const b = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+    '--remote-allow-origins=*', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+  let cdp = null;
+  try {
+    let port = null;
+    for (let i = 0; i < 100 && !port; i++) {
+      await varj(200);
+      port = (await readFile(join(profil, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0].trim() || null;
+    }
+    if (!port) throw new Error('a Chrome nem nyitott DevTools-portot');
+    const lapok = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+    cdp = await cdpKapcsolat(lapok.find((l) => l.type === 'page').webSocketDebuggerUrl);
+    await cdp.kuld('Page.enable');
+    await cdp.kuld('Runtime.enable');
+    await cdp.kuld('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
+    await cdp.kuld('Page.navigate', { url: 'http://127.0.0.1:' + f.port + '/?kulcs=' + f.kulcs });
+    for (let i = 0; i < 100 && !cdp.esemenyek.some((e) => e.method === 'Page.loadEventFired'); i++) await varj(200);
+    await varj(3000);
+    const elotte = csatolasok(cdp);
+    await ertekel(cdp, "import('./js/koinoNezetKeret.js').then((m) => m.nezetFuttatasa({ modul: '" + modul + "' })).then(() => 'fut')");
+    const ctx = await nezetKornyezete(cdp, elotte);
+    // a nézet rajza: a koino neve és a kártyák sorai (a pontjuk szerint — az ágazati pont csökkenő)
+    let rajz = null;
+    for (let i = 0; i < 60 && ctx; i++) {
+      await varj(250);
+      rajz = await ertekel(cdp, "JSON.stringify({ koino: document.getElementById('koino').textContent, allapot: document.getElementById('allapot')"
+        + ".textContent, sorok: [...document.querySelectorAll('#lista li')].map((li) => [li.querySelector('.cim').textContent, +li.querySelector('.pont')"
+        + ".textContent]) })", ctx).then(JSON.parse).catch(() => null);
+      if (rajz?.sorok?.some((r) => r[0] === 'Első gondolat')) break;
+    }
+    const sorok = rajz?.sorok ?? [];
+    const pontok = sorok.map((r) => r[1]);
+    // egy sorra kattintva: a lap a kártyát a pakliban nyitja meg, a nézet félreáll (a „Vissza a nézethez” gombbal)
+    await ertekel(cdp, "[...document.querySelectorAll('#lista li')].find((li) => li.querySelector('.cim').textContent === 'Első gondolat').click(); 'katt'", ctx)
+      .catch(() => null);
+    let lap = null;
+    for (let i = 0; i < 40; i++) {
+      await varj(250);
+      lap = await ertekel(cdp, "JSON.stringify({ rejtve: document.querySelector('.koino-nezet-futas')?.hidden ?? null, vissza: !!document.querySelector("
+        + "'.koino-nezet-vissza'), aktiv: JSON.parse(sessionStorage.getItem('koino-aktiv-entitas') || 'null')?.entitasId ?? null })").then(JSON.parse)
+        .catch(() => null);
+      if (lap?.vissza) break;
+    }
+    const gondolat = (await esemenyek(adat)).find((x) => x.e.adat?.cim === 'Első gondolat')?.e?.azonosito;
+    const jo = {
+      keret: !!ctx,
+      rajzolt: rajz?.koino === 'Minta-próba' && sorok.some((r) => r[0] === 'Első gondolat') && sorok.some((r) => r[0] === 'Második gondolat')
+        && pontok.every((p, i) => i === 0 || pontok[i - 1] >= p) && /kártya — egy sorra kattintva/.test(rajz?.allapot ?? ''),
+      megnyit: lap?.rejtve === true && lap.vissza === true && !!gondolat && lap.aktiv === gondolat
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, rajz, lap, gondolat, sajat: sajat.slice(-200) }) + ')\n');
+    return ok;
+  } finally {
+    cdp?.zar();
+    b.kill();
+    f.folyamat.kill();
+    await varj(800);
+  }
+});
 
 // A jegyzék szabályai: az alapértelmezett koinonként (Csaba, 2026-12-11: „koino-ként legyen”), egy kész beépített; a pakli az alap
 // (nincs bejegyzés); a készülő (világtérkép) nem lehet; egy beépített alapértelmezett kártyák nélkül is megmarad. ⭐⭐ D137 5. (Csaba,
@@ -777,7 +1019,7 @@ proba('⭐⭐ D135 a lap útjai és a parancs: a nézetek listája a programmal 
     const sikLista = await f.hiv('/api/nezetek');
     const keszul = await post('vilagterkep');
     const fel = await f.hiv('/api/nezet', { method: 'POST', body: JSON.stringify({ cim: 'Alap-próba', leiras: 'x', pont: 5, nev: 'a.html',
-      adat: Buffer.from('<!doctype html><p>a</p>').toString('base64') }) });
+      adat: Buffer.from(NYILATKOZAT('Alap-próba') + '<!doctype html><p>a</p>').toString('base64') }) });
     kartya = fel.adat?.kartya;
     const nemBe = await post(kartya);
     await f.hiv('/api/nezet/be', { method: 'POST', body: JSON.stringify({ kartya, lenyomat: fel.adat?.kod?.lenyomat }) });

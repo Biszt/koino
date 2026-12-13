@@ -99,7 +99,7 @@
     {
       "nev": "kezikonyv/menu/nezetek",
       "cim": "🧩 Nézetek…",
-      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Három csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — egy kártyáról bekapcsolt kód másolata, vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók; a KÁRTYÁRÓL a koino polca: a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül — ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a lap szól, hogy van újabb."
+      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Három csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — egy kártyáról bekapcsolt kód másolata, vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók; a KÁRTYÁRÓL a koino polca: a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit kérdez a nézet (a fájl elején álló nyilatkozata szerint — mást nem kérdezhet) és mit nem lát. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül — ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a lap szól, hogy van újabb.\n\nSaját nézetet is írhatsz (akár egy AI segítségével): a „📄 Hogyan írj nézetet?” megmutatja, mi kell hozzá."
     },
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
@@ -109,7 +109,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/bekapcsolas",
       "cim": "🧩 Bekapcsolás…",
-      "szoveg": "Megnyitja a bekapcsolás ablakát: ki tette fel a nézetet, hány pont van rajta, mit lát és mit nem — és hogy a rajza nem bizonyíték. „Igen, bekapcsolom” után a kód másolata a könyvtáradba kerül, és a nézet a TE készülékeden, ebben a koinoban fut. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább; a lap jelzi, hogy van újabb, és az újat külön kapcsolhatod be („Az új kód…”)."
+      "szoveg": "Megnyitja a bekapcsolás ablakát: ki tette fel a nézetet, hány pont van rajta, mit kérdez (a nyilatkozata szerint) és mit nem lát — és hogy a rajza nem bizonyíték. „Igen, bekapcsolom” után a kód másolata a könyvtáradba kerül, és a nézet a TE készülékeden, ebben a koinoban fut. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább; a lap jelzi, hogy van újabb, és az újat külön kapcsolhatod be („Az új kód…”)."
     },
     {
       "nev": "kezikonyv/menu/nezetek/kikapcsolas",
@@ -149,22 +149,42 @@
     {
       "nev": "kezikonyv/menu/nezetek/sajat",
       "cim": "＋ Saját nézet fájlból…",
-      "szoveg": "Egy saját HTML-fájl a könyvtáradba — kártya nélkül, a koinoba semmi nem kerül. Például egy nézet, amit magadnak írtál (akár egy AI segítségével). Senki nem nézte át, ezért előtte az ablak elmondja, mit lát egy nézet és mit nem. A felvétel után ebben a koinoban bekapcsol; más koinoban a könyvtárból kapcsolhatod be. Ha jónak tartod, a „＋ Új nézet…” ponttal kártyán is megoszthatod a közösséggel."
+      "szoveg": "Egy saját HTML-fájl a könyvtáradba — kártya nélkül, a koinoba semmi nem kerül. Például egy nézet, amit magadnak írtál (akár egy AI segítségével). Senki nem nézte át, ezért a fájl kiválasztása után az ablak elmondja, mit fog kérdezni (a fájl elején álló nyilatkozata szerint), és mit nem lát egy nézet. Nyilatkozat nélkül a fájl nem nézet — a „📄 Hogyan írj nézetet?” megmutatja, hogyan kell. A felvétel után ebben a koinoban bekapcsol; más koinoban a könyvtárból kapcsolhatod be. Ha jónak tartod, a „＋ Új nézet…” ponttal kártyán is megoszthatod a közösséggel."
     },
     {
       "nev": "kezikonyv/menu/nezetek/sajat/fajl",
       "cim": "A HTML-fájl",
-      "szoveg": "A nézet egyetlen HTML-fájl (a szkript és a stílus benne), legfeljebb 2 MB. Elszigetelten fut: a koino közös képét olvassa, nem ír, és kifelé nem szólhat — az internetet sem éri el."
+      "szoveg": "A nézet egyetlen HTML-fájl (a szkript és a stílus benne), legfeljebb 2 MB, a legelején a nyilatkozatával (a neve, és hogy mit fog kérdezni). Elszigetelten fut: a koino közös képét olvassa, nem ír, és kifelé nem szólhat — az internetet sem éri el."
     },
     {
       "nev": "kezikonyv/menu/nezetek/sajat/nev",
       "cim": "A nézet neve",
-      "szoveg": "Ezen a néven látod a könyvtáradban és a „🧩 Nézetek” ablakban. Csak a te készülékedé."
+      "szoveg": "Ezen a néven látod a könyvtáradban és a „🧩 Nézetek” ablakban. Alapból a nyilatkozatában kimondott név — átírhatod. Csak a te készülékedé."
     },
     {
       "nev": "kezikonyv/menu/nezetek/sajat/felvesz",
       "cim": "Felveszem és bekapcsolom",
       "szoveg": "A fájl a könyvtáradba kerül (a lenyomata a neve — ha a fájl később megváltozna, nem fut), és ebben a koinoban bekapcsol. A koinoban semmi nem változik, a többiek nem látják."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/nyilatkozat",
+      "cim": "Mit kérdez — a nyilatkozat",
+      "szoveg": "Minden nézet a fájlja legelején kimondja a nevét, és hogy mit fog kérdezni a programtól (a koino nevét, a kártyákat, egy kártya szövegét, a csatolt fájlokat, ki vagy, vagy hogy megnyisson egy kártyát a pakliban). Ez a nyilatkozat. A bekapcsolás előtt ebből látod, pontosan mit kér a nézet: a program és a lap csak ezekre a kérdésekre felel — amit nem mondott ki, azt nem kapja meg.\n\nA nyilatkozat azt is megmondja, a nézet-felület melyik változatára íródott: a program azt adja mellé, így egy régebbi nézet egy újabb programmal is működik. Ha a nyilatkozat hiányzik vagy hibás, a fájl nem nézet — az ablak megmondja, mi a baj."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/leiras",
+      "cim": "📄 Hogyan írj nézetet?",
+      "szoveg": "A nézet-felület leírása: mi egy nézet (egyetlen HTML-fájl), mi áll a legelején (a nyilatkozat), mit nem tehet (kifelé nem szólhat, a koinoba nem ír), és hogy milyen kérdéseket tehet fel a programnak, milyen válaszokkal. A végén egy minta nézet teljes kódja.\n\nA szöveget egy AI-nak is bemásolhatod, például: „Írj nekem erre a felületre egy naptár nézetet.” Az elkészült fájlt a „＋ Saját nézet fájlból…” veszi fel a könyvtáradba. Parancsból: node koino.js nezet leiras."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/leiras/masolas",
+      "cim": "📋 Másolás",
+      "szoveg": "A teljes leírást (a minta nézettel együtt) a vágólapra másolja — így egyben beillesztheted egy AI-nak, vagy egy jegyzetbe."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/leiras/minta",
+      "cim": "💾 A minta mentése",
+      "szoveg": "A minta nézetet fájlként menti a készülékedre (mintaNezet.html). Kipróbálhatod: a „＋ Saját nézet fájlból…” ablakban válaszd ki — a koino kártyáit a pontjuk szerint mutatja, és egy sorra kattintva a kártya a pakliban nyílik meg. Kiindulásnak is jó a saját nézetedhez."
     },
     {
       "nev": "kezikonyv/menu/nezetek/pakli",
@@ -604,12 +624,12 @@
     {
       "nev": "kezikonyv/menu/uj-nezet/fajl",
       "cim": "A HTML-fájl",
-      "szoveg": "A nézet egyetlen HTML-fájl (a szkript és a stílus benne), legfeljebb 2 MB. A koino közös képét rajzolja; futáskor elszigetelten — olvas, nem ír, és kifelé nem szólhat."
+      "szoveg": "A nézet egyetlen HTML-fájl (a szkript és a stílus benne), legfeljebb 2 MB, a legelején a nyilatkozatával (a neve, és hogy mit fog kérdezni — a „📄 Hogyan írj nézetet?” megmutatja). Nyilatkozat nélkül nem tölthető fel. A koino közös képét rajzolja; futáskor elszigetelten — olvas, nem ír, és kifelé nem szólhat."
     },
     {
       "nev": "kezikonyv/menu/uj-nezet/nev",
       "cim": "A nézet neve (a kártya címe)",
-      "szoveg": "A nézet kártyájának címe — erről ismerik fel a pakliban és a „🧩 Nézetek…” listájában. Kötelező."
+      "szoveg": "A nézet kártyájának címe — erről ismerik fel a pakliban és a „🧩 Nézetek…” listájában. Alapból a nyilatkozatában kimondott név — átírhatod."
     },
     {
       "nev": "kezikonyv/menu/uj-nezet/leiras",

@@ -84,6 +84,12 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/menu/nezetek` (három csoport), `…/megnyitas`, `…/bekapcsolas` (a kód másolata a könyvtárba; a kártya újabb kódja nálad
   nem kapcsol ki semmit), `…/kikapcsolas` (a könyvtárban marad), `kezikonyv/menu/uj-nezet` és `…/feltoltom` (aki bekapcsolja, annál a
   másolat fut — új változathoz új kártya).
+- ⭐⭐ **D137 ③ (a nyilatkozat a fájl elején, a leírás és a minta) — 2026-12-13, a (b) úton, a programban:** négy ÚJ bejegyzés —
+  `kezikonyv/menu/nezetek/nyilatkozat` (mit kérdez — a nyilatkozat; mást nem kérdezhet, a változat), `…/leiras` („📄 Hogyan írj
+  nézetet?” — egy AI-nak bemásolható), `…/leiras/masolas`, `…/leiras/minta`; átírva: `kezikonyv/menu/nezetek` (a bekapcsolás ablaka a
+  kérdéseket mondja; a saját nézet útja), `…/bekapcsolas` (mit kérdez), `…/sajat` (a fájl nyilatkozata; nélküle nem nézet), `…/sajat/fajl`
+  (a legelején a nyilatkozat), `…/sajat/nev` és `kezikonyv/menu/uj-nezet/nev` (alapból a nyilatkozat neve), `kezikonyv/menu/uj-nezet/fajl`
+  (nyilatkozat nélkül nem tölthető fel).
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

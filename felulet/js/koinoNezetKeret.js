@@ -14,6 +14,8 @@
 //   · ⛔ Egyszerre legfeljebb néhány kérdés lehet úton — egy elszabadult nézet ne terhelje a programot.
 //   · ⭐⭐ D137 ② (Csaba, 2026-12-12: „igen, így képzeltem el”): a nézet MODUL — a kód lenyomata, a készülék könyvtárában (egy kártyáról
 //     bekapcsolt kód másolata, vagy egy saját fájl): a keret a modult kéri, a kérdései a modul nevén mennek.
+//   · ⭐⭐ D137 ③ (D137 9.): a modul NYILATKOZATA szerint — a lap a nyilatkozat változatát beszéli vele (ha ismeri — `LAP_FELULETEI`), és
+//     csak a kimondott kérdéseire felel (a programé is csak azokra: `/api/nezet/kerdes`).
 //   · ⭐⭐ D135 ③b (Csaba, 2026-12-11: „A pakli helyére, sorban”): a pakli helye KÖZÖS — egy BEÉPÍTETT nézet (ma a síkidom) is itt
 //     áll, nem ablakként (`LapNezetKeret`). Egyszerre egy nézet: ha egy másik nyílik, az előző bezárul (a takarításával). Az ablakok
 //     (Keresés, Struktúra…) így a nézet FÖLÖTT nyílnak, nem cserélik ki (a lap ablakai egy dobozba rajzolnak — az előző a helyén
@@ -25,8 +27,10 @@
 import { apiGet, apiPost } from './utils/apiHelper.js';
 import { aktivEntitasMentese } from './utils/authHelper.js';
 
-/** A nézet-felület változata, amit ez a lap beszél (a program is ezt mondja — `/api/nezet/keret` `felulet`). */
+/** A nézet-felület legújabb változata, amit ez a lap beszél (a program is ezt mondja — `/api/nezet/keret` `felulet`). */
 export const NEZET_FELULET = 1;
+/** ⭐⭐ D137 ③: a változatok, amiket ez a lap beszél (egy régi modul a régit kapja — a program a nyilatkozata szerint adja). */
+export const LAP_FELULETEI = Object.freeze([1]);
 const UTON_KORLAT = 4;                       // egyszerre ennyi kérdés lehet úton
 const FAJL_KORLAT = 4 * 1024 * 1024;         // egy `fajl` válasz legfeljebb ennyi bájt
 const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
@@ -34,8 +38,9 @@ const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * A pakli helyén futó nézet (egyszerre egy): egy modul a könyvtárból — `{ tipus: 'modul', modul, kartya, cim, doboz, keret, uton, rejtve }`
- * (a `kartya` null, ha saját fájl) — vagy egy beépített — `{ tipus: 'beepitett', nezet, cim, doboz, bezaraskor, rejtve }`.
+ * A pakli helyén futó nézet (egyszerre egy): egy modul a könyvtárból — `{ tipus: 'modul', modul, kartya, cim, felulet, kerdesek, doboz,
+ * keret, uton, rejtve }` (a `kartya` null, ha saját fájl) — vagy egy beépített — `{ tipus: 'beepitett', nezet, cim, doboz, bezaraskor,
+ * rejtve }`.
  */
 let futo = null;
 let visszaGomb = null;
@@ -52,8 +57,9 @@ let visszaGomb = null;
 export async function nezetFuttatasa({ modul }) {
   console.log('nezetFuttatasa - KEZDÉS', { modul });
   const k = await apiGet('nezet/keret?modul=' + encodeURIComponent(modul));
-  if (k.felulet !== NEZET_FELULET) {
-    throw new Error('Ezt a nézetet a program a(z) ' + k.felulet + '. nézet-felülettel adja, a lap a(z) ' + NEZET_FELULET + '.-et beszéli.');
+  if (!LAP_FELULETEI.includes(k.felulet)) {
+    throw new Error('Ezt a nézetet a program a(z) ' + k.felulet + '. nézet-felülettel adja, a lap a(z) ' + LAP_FELULETEI.join(', ')
+      + '.-et beszéli.');
   }
   nezetBezarasa({ frissit: false });
   const pakli = document.getElementById('pakli');
@@ -78,7 +84,9 @@ export async function nezetFuttatasa({ modul }) {
   if (pakli?.parentNode) pakli.parentNode.insertBefore(doboz, pakli.nextSibling);
   else document.body.appendChild(doboz);
   lapElrejtese(true);
-  futo = { tipus: 'modul', modul: k.modul, kartya: k.kartya ?? null, cim: k.cim, doboz, keret, uton: 0, rejtve: false };
+  // ⭐ D137 ③: a nyilatkozat változata és kérdései (a lap csak ezekre felel)
+  futo = { tipus: 'modul', modul: k.modul, kartya: k.kartya ?? null, cim: k.cim, felulet: k.felulet,
+    kerdesek: Array.isArray(k.kerdesek) ? k.kerdesek : [], doboz, keret, uton: 0, rejtve: false };
   meretezes();
   console.log('nezetFuttatasa - VÉGE', { modul: k.modul, bajt: k.kod?.bajt ?? null });
   return futo;
@@ -285,11 +293,11 @@ function visszaGombEltavolitasa() {
 }
 
 // ===================================
-// ⭐ A BESZÉD — a nézet-felület 1 (postMessage)
+// ⭐ A BESZÉD — a nézet-felület (postMessage), ⭐ D137 ③ a modul nyilatkozatának változatán
 // ===================================
 
-function kuld(keret, uzenet, atad = []) {
-  try { keret.contentWindow?.postMessage({ koinoNezet: NEZET_FELULET, ...uzenet }, '*', atad); } catch { /* a keret közben bezárult */ }
+function kuld(f, uzenet, atad = []) {
+  try { f.keret.contentWindow?.postMessage({ koinoNezet: f.felulet, ...uzenet }, '*', atad); } catch { /* a keret közben bezárult */ }
 }
 
 if (BONGESZO) window.addEventListener('message', async (e) => {
@@ -297,9 +305,15 @@ if (BONGESZO) window.addEventListener('message', async (e) => {
   // ⛔ Csak a saját keretünk üzenete (az eredete „null” — a sandbox), és csak a nézet-felület alakja.
   if (!f || f.tipus !== 'modul' || e.source !== f.keret.contentWindow) return;
   const u = e.data;
-  if (!u || typeof u !== 'object' || u.koinoNezet !== NEZET_FELULET || !Number.isSafeInteger(u.id) || typeof u.kerdes !== 'string') return;
+  if (!u || typeof u !== 'object' || u.koinoNezet !== f.felulet || !Number.isSafeInteger(u.id) || typeof u.kerdes !== 'string') return;
+  // ⭐⭐ D137 ③: csak a nyilatkozatban kimondott kérdésre (a bekapcsolás ablaka ezt mondta el)
+  if (!f.kerdesek.includes(u.kerdes)) {
+    kuld(f, { id: u.id, hiba: 'Ezt a kérdést a nézet nem mondta ki a nyilatkozatában: ' + u.kerdes.slice(0, 40) + ' (a kimondottak: '
+      + (f.kerdesek.join(', ') || 'egy sem') + ').' });
+    return;
+  }
   if (f.uton >= UTON_KORLAT) {
-    kuld(f.keret, { id: u.id, hiba: 'Túl sok kérdés egyszerre (legfeljebb ' + UTON_KORLAT + ') — várd meg a válaszokat.' });
+    kuld(f, { id: u.id, hiba: 'Túl sok kérdés egyszerre (legfeljebb ' + UTON_KORLAT + ') — várd meg a válaszokat.' });
     return;
   }
   f.uton++;
@@ -311,18 +325,18 @@ if (BONGESZO) window.addEventListener('message', async (e) => {
       if (!v.ok) throw new Error(v.status === 404 ? 'Ez a fájl még nincs meg ezen a készüléken.' : 'A fájl most nem olvasható (' + v.status + ').');
       const bajtok = await v.arrayBuffer();
       if (bajtok.byteLength > FAJL_KORLAT) throw new Error('A fájl túl nagy egy nézetnek (' + bajtok.byteLength + ' bájt).');
-      kuld(f.keret, { id: u.id, valasz: { lenyomat: l, meret: bajtok.byteLength, bajtok } }, [bajtok]);
+      kuld(f, { id: u.id, valasz: { lenyomat: l, meret: bajtok.byteLength, bajtok } }, [bajtok]);
     } else if (u.kerdes === 'megnyit') {
       const az = u.adat?.azonosito;
       if (typeof az !== 'string' || !LENYOMAT.test(az)) throw new Error('A `megnyit` kérdéshez egy entitás azonosítója kell.');
-      kuld(f.keret, { id: u.id, valasz: { megnyitva: true } });
+      kuld(f, { id: u.id, valasz: { megnyitva: true } });
       await kartyaMegnyitasa(az);
     } else {
       const v = await apiPost('nezet/kerdes', { modul: f.modul, kerdes: u.kerdes, adat: u.adat ?? null });
-      kuld(f.keret, { id: u.id, valasz: v.valasz ?? null });
+      kuld(f, { id: u.id, valasz: v.valasz ?? null });
     }
   } catch (hiba) {
-    kuld(f.keret, { id: u.id, hiba: hiba.message ?? String(hiba) });
+    kuld(f, { id: u.id, hiba: hiba.message ?? String(hiba) });
   } finally {
     f.uton--;
   }
@@ -334,5 +348,5 @@ if (BONGESZO) document.addEventListener('koino:aktivEntitasValtozas', () => lapr
 
 // ⭐ Ha egy csere újat hozott (az alsó sáv jelzése), a nézet is megtudja.
 if (BONGESZO) document.addEventListener('koino:csereUjat', () => {
-  if (futo?.tipus === 'modul') kuld(futo.keret, { esemeny: 'valtozas', adat: { ido: Date.now() } });
+  if (futo?.tipus === 'modul') kuld(futo, { esemeny: 'valtozas', adat: { ido: Date.now() } });
 });

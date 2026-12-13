@@ -13,21 +13,27 @@
 //     kulcsom, a pontjaimmal (NZ3 (A)); meghívót, társat, értesítést, telepítést, kulcsot nem — írni nem tud (NZ6 (A): olvas, és
 //     kérheti, hogy a lap megnyisson egy kártyát).
 //
+//   · ⭐⭐ D137 ③ (D137 9.) A NYILATKOZAT: a modul egyetlen HTML-fájl marad, de a LEGELEJÉN kimondja a nevét, a felület-változatot,
+//     amire íródott, és a kérdéseit (`nezetNyilatkozata`). A bekapcsolás ablaka ebből mondja meg pontosan, mit fog kérdezni — és a
+//     program csak azt válaszolja (mást a nézet nem kérdezhet); a keretbe a program a nyilatkozat VÁLTOZATÁT adja (`NEZET_FELULETEK`),
+//     így egy régi modul egy újabb program alatt is a régi felületet kapja. Nyilatkozat nélkül egy fájl nem lesz nézet (sem kártyán,
+//     sem a könyvtárban) — a hiba megmondja, hogyan kell (és a leírás: `nezetFeluletLeirasa.md`, a minta: `mintaNezet.html`). A
+//     szabályok és a változatok a `js/allapot/nezetNyilatkozat.js`-ben (a könyvtár is onnan ellenőriz); ez a fájl továbbadja őket.
+//
 // ⚠️ A lap a nézet kérdéseit EGY úton adja tovább (`/api/nezet/kerdes`), a választ ez a fájl formálja (`nezetEntitasa` — csak a
 // kimondott mezők mennek ki, egy új pakli-mező magától nem). A `fajl` kérdést és a `megnyit`-ot a lap maga válaszolja (a fájl a
 // lenyomatával jön — a lenyomat a jogosultság, mint egy `<img>`-nél —, a megnyitás a lap dolga).
 //
-// Használják: koino.js (a lap útjai), meres/nezetProba.js.
+// Használják: koino.js (a lap útjai, a könyvtár, a `nezet` parancs), meres/nezetProba.js.
 
 import { RENDEZESEK } from '../allapot/pakli.js';
-
-/** ⭐ A nézet-felület változata (NZ4): ha egyszer törik, egy új szám — és a lap a régit egy kimondott dátumig tartja (mint a D124). */
-export const NEZET_FELULET = 1;
-
-/** A kérdések, amiket a program válaszol (a lap a `fajl`-t és a `megnyit`-ot maga — `NEZET_LAP_KERDESEI`). */
-export const NEZET_KERDESEK = Object.freeze(['koino', 'en', 'entitasok', 'szoveg']);
-/** A kérdések, amiket a lap maga válaszol. */
-export const NEZET_LAP_KERDESEI = Object.freeze(['fajl', 'megnyit']);
+// ⭐⭐ D137 ③: a változatok, a kérdések és a nyilatkozat — a program rétegében (`js/allapot/nezetNyilatkozat.js`: a könyvtár is ezt
+// ellenőrzi, és a program a felületet nem importálhatja — felulet_terv 3. pont, 1. szabály); innen továbbadva, egy forrásból.
+import { NEZET_FELULET, NEZET_KERDESEK, NEZET_FELULETEK } from '../allapot/nezetNyilatkozat.js';
+export {
+  NEZET_FELULET, NEZET_KERDESEK, NEZET_LAP_KERDESEI, NEZET_FELULETEK, NEZET_KERDES_SZOVEGE, NYILATKOZAT_JEL, NYILATKOZAT_KORLAT,
+  NYILATKOZAT_NEV_KORLAT, NYILATKOZAT_MINTA, nyilatkozatAlakja, nezetNyilatkozata
+} from '../allapot/nezetNyilatkozat.js';
 
 /** Egy `entitasok` kérdés legfeljebb ennyit ad egyszerre (a többit a `kovetkezo` kurzorral — 9. szabály). */
 export const NEZET_LAP_DARAB = 100;
@@ -67,10 +73,13 @@ export const NEZET_OR = '(function () { ["RTCPeerConnection", "webkitRTCPeerConn
 
 /**
  * ⭐ A KLIENS — a `koinoNezet` objektum a nézetben: `kerdez(kerdes, adat)` → ígéret a válaszra; `figyel(esemeny, fv)` (ma a
- * `valtozas`: a csere újat hozott). A lapnak `postMessage`-en szól (`{ koinoNezet: 1, id, kerdes, adat }`), és csak a szülője
- * üzenetére figyel. Nem írható felül (a nézet kódja ez után fut).
+ * `valtozas`: a csere újat hozott); `valtozat` (a felület változata). A lapnak `postMessage`-en szól (`{ koinoNezet: <változat>, id,
+ * kerdes, adat }`), és csak a szülője üzenetére figyel. Nem írható felül (a nézet kódja ez után fut). ⭐ D137 ③: a nyilatkozat
+ * változatával.
+ * @param {number} [v] - a felület változata
  */
-export const NEZET_KLIENS = '(function () { "use strict"; var V = ' + NEZET_FELULET + '; var varok = {}; var szam = 0; var figyelok = {};'
+export function nezetKliense(v = NEZET_FELULET) {
+  return '(function () { "use strict"; var V = ' + Number(v) + '; var varok = {}; var szam = 0; var figyelok = {};'
   + ' window.addEventListener("message", function (e) { if (e.source !== window.parent) return; var u = e.data;'
   + ' if (!u || typeof u !== "object" || u.koinoNezet !== V) return;'
   + ' if (u.id != null && varok[u.id]) { var v = varok[u.id]; delete varok[u.id]; if (u.hiba != null) v[1](new Error(String(u.hiba))); else v[0](u.valasz); return; }'
@@ -80,16 +89,22 @@ export const NEZET_KLIENS = '(function () { "use strict"; var V = ' + NEZET_FELU
   + ' window.parent.postMessage({ koinoNezet: V, id: id, kerdes: String(kerdes), adat: adat === undefined ? null : adat }, "*"); }); },'
   + ' figyel: function (esemeny, fv) { if (typeof fv === "function") (figyelok[esemeny] = figyelok[esemeny] || []).push(fv); } };'
   + ' try { Object.defineProperty(window, "koinoNezet", { value: Object.freeze(k), writable: false, configurable: false }); } catch (e) {} })();';
+}
+
+/** A legújabb változat kliense (a régi név). */
+export const NEZET_KLIENS = nezetKliense(NEZET_FELULET);
 
 /**
  * ⭐ A keret teljes tartalma (`srcdoc`): a CSP és az őr a LEGELEJÉN (a böngésző a fejbe teszi őket, mielőtt a nézet bármit futtatna),
- * a kliens, és a nézet kódja változatlanul.
+ * a kliens (⭐ D137 ③: a nyilatkozat változatáé), és a nézet kódja változatlanul.
  * @param {string} kod - a nézet HTML-je
+ * @param {number} [felulet] - a nyilatkozat változata
  * @returns {string}
  */
-export function nezetKeretTartalma(kod) {
+export function nezetKeretTartalma(kod, felulet = NEZET_FELULET) {
+  if (!NEZET_FELULETEK[felulet]) throw new Error('A nézet-felület ' + felulet + '. változatát ez a program nem ismeri.');
   return '<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="' + NEZET_CSP + '">'
-    + '<script>' + NEZET_OR + '<\/script><script>' + NEZET_KLIENS + '<\/script>\n' + String(kod ?? '');
+    + '<script>' + NEZET_OR + '<\/script><script>' + nezetKliense(felulet) + '<\/script>\n' + String(kod ?? '');
 }
 
 // ===================================
@@ -139,14 +154,16 @@ export function nezetEntitasa(k) {
 }
 
 /**
- * Egy kérdés alakja (a lapról jön, a nézet szava): melyik kérdés, és az adata — a hibásat megnevezve elutasítjuk.
+ * Egy kérdés alakja (a lapról jön, a nézet szava): melyik kérdés, és az adata — a hibásat megnevezve elutasítjuk. ⭐ D137 ③: a nézet
+ * változata szerint (a program a `NEZET_KERDESEK`-et válaszolja abból, ami a változatban van).
  * @param {*} kerdes
  * @param {*} adat
+ * @param {number} [felulet] - a nézet nyilatkozatának változata
  * @returns {{kerdes: string, adat: Object}|{hiba: string}}
  */
-export function nezetKerdesAlakja(kerdes, adat) {
-  if (!NEZET_KERDESEK.includes(kerdes)) {
-    return { hiba: 'Ismeretlen kérdés a nézet-felületen (' + NEZET_FELULET + '): ' + String(kerdes).slice(0, 40) };
+export function nezetKerdesAlakja(kerdes, adat, felulet = NEZET_FELULET) {
+  if (!NEZET_KERDESEK.includes(kerdes) || !NEZET_FELULETEK[felulet]?.kerdesek.includes(kerdes)) {
+    return { hiba: 'Ismeretlen kérdés a nézet-felületen (' + felulet + '): ' + String(kerdes).slice(0, 40) };
   }
   const a = adat && typeof adat === 'object' && !Array.isArray(adat) ? adat : {};
   if (kerdes === 'szoveg' && (typeof a.azonosito !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(a.azonosito))) {

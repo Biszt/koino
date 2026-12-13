@@ -7572,7 +7572,7 @@ sajátját adja mellé).
    gondolatok listájához — típus, kategória, ág) — egy modul így ugyanazokkal a szempontokkal gyűjthet, mint a beépítettek. A
    nézet-felület ettől NYILVÁNOS SZERZŐDÉS: új kérdés szabadon jöhet, egy meglévő nem változik — ha mégis, új szám, és a régi változat
    él tovább (mint a D124).
-9. ⏸️ **Javaslat (Claude) — egy nyilatkozat a fájl elején:** a modul egyetlen HTML-fájl marad, de a tetején kimondja a nevét, a
+9. ✅ **Javaslat (Claude) — egy nyilatkozat a fájl elején** (③ — Csaba: *„Igen, jöhet”*, megépítve 2026-12-13): a modul egyetlen HTML-fájl marad, de a tetején kimondja a nevét, a
    felület-változatot, amire íródott, és a kérdéseit — a bekapcsolás ablaka pontosan megmondja, mit fog kérdezni, és a program a
    megfelelő változatot adja mellé (a régi modul így tovább működik). Mellé: a nézet-felület leírása és egy minta nézet — egy AI-nak
    bemásolható („írj nekem erre egy naptár nézetet”).
@@ -7617,6 +7617,39 @@ jegyzék és a könyvtár szabályai (új), a parancssor (+ a saját nézet, a t
 is, a megváltozott fájl nem, a saját nézet, egy MÁSIK koinoban, a törlés), az elszigetelés a modullal; `telepitesProba.js` +1 (a valódi
 lapon: a saját nézet ablaka, a megnyitás, a könyvtár sora, a kikapcsolás a futót is bezárja, a visszakapcsolás, a törlés két lépésben),
 a lefedettség-próba a könyvtár gombjaira és a saját nézet ablakára is; 8 rontás (mind a várt helyen bukik). A mag nem változott.
+
+✅ **③ KÉSZ (2026-12-13 — Csaba: „Igen, jöhet”): a nyilatkozat a fájl elején, a felület változatai, a leírás és a minta** (D137 9. —
+a javaslat ezzel elfogadva). A modul egyetlen HTML-fájl marad; a LEGELEJÉN (csak üres hely előzheti meg, a `<!doctype` is utána jön)
+egy `<!-- koino-nezet { "nev": …, "felulet": 1, "kerdesek": [ … ] } -->` megjegyzés áll — pontosan ez a három mező, szigorúan (egy
+ismeretlen mező, kérdés vagy változat, egy kettőzés, egy hibás JSON megnevezett hiba, a mintával). **Az építéskor eldöntve (Claude):**
+nyilatkozat nélkül egy fájl NEM nézet — sem kártyára nem tölthető fel, sem a könyvtárba nem kerül (a 2026-12-16-i újrakezdés miatt
+nincs régi modul, amit ez eltörne; a ② előtti könyvtár-bejegyzések elmaradnak); és a nyilatkozat KÖTELEZŐ ÉRVÉNYŰ: a program
+(`/api/nezet/kerdes`) és a lap (a `fajl`, a `megnyit`) csak a kimondott kérdésre felel — így a bekapcsolás ablaka pontosan azt mondja,
+amit a nézet kaphat. A program: `js/allapot/nezetNyilatkozat.js` (új) — `nezetNyilatkozata`, `nyilatkozatAlakja`, a változatok
+táblája (`NEZET_FELULETEK` — ma az 1-es; egy meglévő változat nem változik, D137 8.), a kérdések szövege (`NEZET_KERDES_SZOVEGE`) — a
+program rétegében, mert a könyvtár is ezzel ellenőriz, és a program a felületet nem importálhatja (⛔ a kapu próbája elsőre megfogta: a
+`nezetKartya.js` a `js/felulet/`-ből importált — javítva); a `js/felulet/nezetFelulet.js` továbbadja, a kliens a változat szerint
+(`nezetKliense`), a keret a nyilatkozat változatával; a könyvtár a nyilatkozatot is tárolja (`nezetKartya.js`); a
+feltöltés és a saját nézet a cím nélkül a nyilatkozat nevét kapja. Új utak: `/api/nezet/nyilatkozat` (egy fájl előnézete — semmit nem
+ír), `/api/nezet/leiras`; a parancs: `nezet leiras`, a `nezet uj`/`sajat` cím nélkül is, a `nezet be`/`sajat`/`uj` a kérdéseket mondja.
+**A leírás és a minta:** `js/felulet/nezetFeluletLeirasa.md` (mi egy nézet, a nyilatkozat, a keret korlátai, a `koinoNezet` objektum, a
+hat kérdés a válaszok minden mezőjével, tanácsok) és `js/felulet/mintaNezet.html` („Minta: a legerősebb ágak” — a koino neve és a
+kártyák az ágazati pontjuk szerint, sávokkal; egy sorra kattintva a kártya a pakliban nyílik meg; a csere újdonságára frissül) — a
+leírás végén a minta teljes kódja: egy AI-nak bemásolható szöveg. A lap: a „🧩 Nézetek” ablakban (és a két fájl-ablakban) a
+„📄 Hogyan írj nézetet?” — a leírás, „📋 Másolás” (az egész) és „💾 A minta mentése” (mintaNezet.html); a „＋ Saját nézet fájlból…” és
+az „＋ Új nézet…” ablaka a fájl kiválasztása után a program előnézetéből mondja, mit kérdez a nézet (a nevet onnan ajánlja), a
+hibásnál megnevezi a hibát, és nem enged tovább; a kártya „🧩 Kód” füle és a bekapcsolás ablaka a kód nyilatkozatát mutatja (a
+„Mit lát” helyett a „Mit kérdez” — mást nem kérdezhet; egy hibás nyilatkozatú kód nem kapcsolható be). A kézikönyv (a (b) úton):
+négy ÚJ bejegyzés (a nyilatkozat, a leírás és két gombja) és hét átírt (a nézetek, a bekapcsolás, a saját nézet és két mezője, az
+új nézet fájlja és neve) — és a helyük (`felulet/js/koinoMagyarazat.js`). ⚠️ **Korlát, kimondva:** ma egyetlen felület-változat van,
+ezért a „régi modul a régi felületet kapja” útját próba nem fedi (egy rontás, ami mindig a legújabbat adná, zöld maradna) — a változat
+táblája és a kliens a próbán át él, a második változat az első igazi próbája. Próba: `nezetProba.js` +3 (a nyilatkozat szabályai, a
+leírás és a minta; a lap útjai — az előnézet, a kártya nyilatkozata, a keret változata és kérdései, a ki nem mondott kérdés, a név, a
+leírás, a parancs; ⭐ a minta nézet a VALÓDI lapon fej nélküli Chrome-mal — kirajzol, és a kattintásra a lap a kártyát a pakliban
+nyitja meg), a meglévők a nyilatkozattal (a parancssor és a lap hibái: nyilatkozat nélkül nem; az elszigetelésben a ki nem mondott
+`megnyit`-ot a lap megnevezi); `telepitesProba.js` +1 (a valódi lapon: a leírás, a másolás, a minta mentése, a saját nézet ablakának
+előnézete — a hibás és a jó fájl), a lefedettség-próba a nyilatkozat, a leírás gombja és ablaka ⓘ-jeire is; 11 rontás (mind a
+várt helyen bukik). A mag nem változott.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 

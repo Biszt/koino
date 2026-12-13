@@ -8,7 +8,8 @@
 //   · a BEKAPCSOLÁS: ⭐⭐ D137 ② óta MODULONKÉNT (a modul a kód lenyomata, a készülék KÖNYVTÁRÁBAN — lent), koinonként, bármelyik
 //     koinoban — a helyi jegyzék (`<adat>/nezetek.json`) alakja; és egy kártya állása (be / újabb kód van rajta / ki);
 //   · ⭐⭐ D137 ② A KÖNYVTÁR (Csaba, 2026-12-12: „én most már a nézetekre egyfajta modul szerüen gondolok”): a modulok jegyzéke
-//     (`<adat>/nezet-konyvtar.json` — cím, név, méret, forrás: egy kártya vagy egy fájl), korlátosan;
+//     (`<adat>/nezet-konyvtar.json` — cím, név, méret, forrás: egy kártya vagy egy fájl), korlátosan; ⭐ D137 ③: és a modul
+//     NYILATKOZATA (a neve, a felület-változata, a kérdései — `nezetNyilatkozat.js`): nyilatkozat nélkül egy fájl nem kerül be;
 //   · ⭐⭐ D135 (Csaba, 2026-12-07: „nem vólna fő nézet, hanem csak alap értelmezett”): a PROGRAMMAL JÖTT nézetek (`BEEPITETT_NEZETEK`
 //     — a pakli, a síkidom, a világtérkép) és az ALAPÉRTELMEZETT nézet koinonként ezen a készüléken (a jegyzék `alap` mezője —
 //     alapból a pakli). ⭐ Ez a fájl NINCS a számítás magjában: egy programfrissítés azonos maggal is hozhat új beépített nézetet (2.).
@@ -22,6 +23,7 @@
 // Használják: koino.js (a `nezet` parancs, a lap útjai), meres/nezetProba.js.
 
 import { lenyomatUrlbol } from './fajlIgeny.js';
+import { nyilatkozatAlakja } from './nezetNyilatkozat.js';   // ⭐ D137 ③: a modul nyilatkozata
 
 /** A nézet-kártya típusa (a létrehozó esemény `adat.tipus`-a — a koino képe ezt megőrzi). */
 export const NEZET_TIPUS = 'Nezet';
@@ -286,26 +288,30 @@ function forrasAlakja(f) {
 export function konyvtarAlakja(nyers) {
   const ki = uresKonyvtar();
   const m = nyers && typeof nyers === 'object' && nyers.modulok && typeof nyers.modulok === 'object' ? nyers.modulok : {};
+  // ⭐ D137 ③: nyilatkozat nélkül nincs modul (egy ② előtti bejegyzés is elmarad — a 2026-12-16-i újrakezdés úgyis tiszta lappal indul)
   const jok = Object.entries(m)
-    .map(([az, b]) => [az, b, forrasAlakja(b?.forras)])
-    .filter(([az, b, f]) => LENYOMAT.test(az) && f && Number.isFinite(b?.ido) && Number.isSafeInteger(b?.bajt) && b.bajt >= 0)
+    .map(([az, b]) => [az, b, forrasAlakja(b?.forras), nyilatkozatAlakja(b?.nyilatkozat).nyilatkozat])
+    .filter(([az, b, f, ny]) => LENYOMAT.test(az) && f && ny && Number.isFinite(b?.ido) && Number.isSafeInteger(b?.bajt) && b.bajt >= 0)
     .sort((a, b) => b[1].ido - a[1].ido).slice(0, KONYVTAR_KORLAT)
-    .map(([az, b, f]) => [az, { cim: typeof b.cim === 'string' && b.cim.trim() ? b.cim.slice(0, 200) : 'Névtelen nézet', nev: kodNeve(b.nev),
-      bajt: b.bajt, ido: b.ido, forras: f }]);
+    .map(([az, b, f, ny]) => [az, { cim: typeof b.cim === 'string' && b.cim.trim() ? b.cim.slice(0, 200) : 'Névtelen nézet', nev: kodNeve(b.nev),
+      bajt: b.bajt, ido: b.ido, forras: f, nyilatkozat: ny }]);
   ki.modulok = Object.fromEntries(jok);
   return ki;
 }
 
 /**
  * ⭐⭐ D137 ②: egy modul felvétele a könyvtárba (az új jegyzék). Ha a kód már bent van (ugyanaz a lenyomat), ugyanazt adja vissza — az
- * első forrás és cím marad. A korlátok (a darab és az együttes méret) megnevezve.
+ * első forrás és cím marad. A korlátok (a darab és az együttes méret) megnevezve. ⭐ D137 ③: a nyilatkozatával (a kódból olvasva —
+ * `nezetNyilatkozata`); nélküle megnevezett hiba.
  * @param {Object} k - a mostani könyvtár-jegyzék
- * @param {{modul: string, cim: string, nev?: string|null, bajt: number, forras: Object, most?: number}} b
+ * @param {{modul: string, cim: string, nev?: string|null, bajt: number, forras: Object, nyilatkozat: Object, most?: number}} b
  */
-export function modulFelvetele(k, { modul, cim, nev = null, bajt, forras, most = Date.now() }) {
+export function modulFelvetele(k, { modul, cim, nev = null, bajt, forras, nyilatkozat, most = Date.now() }) {
   if (!LENYOMAT.test(modul ?? '')) throw new Error('A modul (a kód lenyomata) kell.');
   const f = forrasAlakja(forras);
   if (!f) throw new Error('A modul forrása hibás.');
+  const ny = nyilatkozatAlakja(nyilatkozat);
+  if (ny.hiba) throw new Error(ny.hiba);
   const a = konyvtarAlakja(k);
   if (a.modulok[modul]) return k;
   const modulok = Object.values(a.modulok);
@@ -315,8 +321,8 @@ export function modulFelvetele(k, { modul, cim, nev = null, bajt, forras, most =
     throw new Error('A könyvtárad megtelt (' + Math.round(egyutt / 1024 / 1024) + ' MB a ' + Math.round(KONYVTAR_MERET / 1024 / 1024)
       + ' MB-ból) — előbb törölj egy nézetet.');
   }
-  a.modulok[modul] = { cim: typeof cim === 'string' && cim.trim() ? cim.trim().slice(0, 200) : 'Névtelen nézet', nev: kodNeve(nev), bajt, ido: most,
-    forras: f };
+  a.modulok[modul] = { cim: typeof cim === 'string' && cim.trim() ? cim.trim().slice(0, 200) : ny.nyilatkozat.nev, nev: kodNeve(nev), bajt, ido: most,
+    forras: f, nyilatkozat: ny.nyilatkozat };
   return konyvtarAlakja(a);
 }
 
