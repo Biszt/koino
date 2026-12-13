@@ -7567,7 +7567,7 @@ sajátját adja mellé).
    kérdései döntik el, mit kér el a program (a modul nem éri el a hálózatot — csak a program kérhet). A felderítés (D112 — a
    felderítés: egy ág előre letöltése, a legerősebbek elöl) is a nézet szempontja szerint: a síkidomhoz ág szerint (ma), a
    világtérképhez terület szerint. Mindig korlátos (9. szabály).
-8. ⏸️ **Javaslat (Claude) — a kérdések a beépített nézetekből nőnek:** amikor egy beépített nézet új adatgyűjtést kap, az a
+8. ✅ **Javaslat (Claude) — a kérdések a beépített nézetekből nőnek** (④ — Csaba: *„Igen, jöhet”*, megépítve 2026-12-13 — a síkidomé és a szűrők; a világtérképé az ⑤-tel): amikor egy beépített nézet új adatgyűjtést kap, az a
    nézet-felületre is felkerül (a síkidomé: „egy ág gyerekei, pontküszöbbel”; a világtérképé: „gondolatok egy területen”; szűrők a
    gondolatok listájához — típus, kategória, ág) — egy modul így ugyanazokkal a szempontokkal gyűjthet, mint a beépítettek. A
    nézet-felület ettől NYILVÁNOS SZERZŐDÉS: új kérdés szabadon jöhet, egy meglévő nem változik — ha mégis, új szám, és a régi változat
@@ -7650,6 +7650,26 @@ nyitja meg), a meglévők a nyilatkozattal (a parancssor és a lap hibái: nyila
 `megnyit`-ot a lap megnevezi); `telepitesProba.js` +1 (a valódi lapon: a leírás, a másolás, a minta mentése, a saját nézet ablakának
 előnézete — a hibás és a jó fájl), a lefedettség-próba a nyilatkozat, a leírás gombja és ablaka ⓘ-jeire is; 11 rontás (mind a
 várt helyen bukik). A mag nem változott.
+
+✅ **④ KÉSZ (2026-12-13 — Csaba: „Igen, jöhet”): a kérdések a beépített nézetekből nőnek** (D137 8. — a javaslat ezzel elfogadva;
+D137 7.: a kérelmek a nézet igényeihez). A nézet-felület 1-es változata két kérdéssel bővült, és a kérdés-adat szigorú lett:
+**`gyerekek`** — a SÍKIDOM kérdése, ugyanazzal a gyűjtéssel (`sikidomGyerekek`): egy szülő (vagy a legfelső szint) gyerekei az ágazati
+pontjuk szerint, egy pontküszöb fölött, lapozva (átlátszatlan kurzor — `gyerekKurzor`), a válasz a nézet alakjában (a pakli kártyáiból —
+`kartyaval`); ha a készülék nem ismeri mind, a program elkéri őket (a síkidom kérése — `lapHianyzoinakElkerese`), és a válasz
+`betoltes`-sel szól. **Az `entitasok` szűrői** — a PAKLI útján (`pakliOldal` `agazat` + az új `szuro`): `ag` (egy ág — maga és a
+leszármazottai), `tipus`, `gondolatTipus`, `kategoria` (listák, legfeljebb 32 elem), `minPont` (az ágazati pont küszöbe) — mind
+együtt, egy listán belül VAGY; ami hiányzik (az ág-szűréshez egy felmenő, a pont szerinti sorhoz a bejáró kérése), azt a program
+ugyanúgy elkéri, mint a paklinál (eddig a nézet `entitasok` kérdése semmit nem kért el), a válasz `betoltes`-sel. **Szigorú adat**
+(`NEZET_KERDES_MEZOI`): egy ismeretlen mező megnevezett hiba — egy újabb nézet egy régebbi programon így nem kap csendben mást (pl.
+szűretlen listát egy szűrő helyett). ⚠️ **Az 1-es változat a 2026-12-16-i újrakezdéssel lesz először nyilvános** — addig bővült (a ③
+programja sehol nem fut); utána új kérdés jöhet, egy meglévő kérdés (a mezői is) nem változik. ⏸️ A felderítés (D112) a nézet
+szempontja szerint egy modulnak még nem kérhető (a síkidomé ág szerint megy, a lapról) — az ⑤ (a világtérkép, terület szerint) hozza
+elő. A leírás (`nezetFeluletLeirasa.md`): „A hiányzó adat” szakasz, az `entitasok` szűrői, a `gyerekek` kérdés; a kézikönyv (a (b)
+úton): `kezikonyv/menu/nezetek/nyilatkozat` átírva (a gyerekek kérdése; a hiányzót a program kéri el, ugyanazt, amit egy beépített
+nézet). Próba: `nezetProba.js` +2 (a kérdések alakja — a szigorú adat, a szűrők, a gyerekek és a kurzor; a lap útjain — egy valódi
+koinoban ággal, kategóriával, gondolattípussal: a szűrők, a gyerekek a pont szerint, a küszöb, a lapozás, a gyökér szintje, egy
+ismeretlen szülő elkérése), a leírás-próba a kérdések minden mezőjére is; 8 rontás (mind a várt helyen bukik). A mag nem változott
+(a `pakli.js` nincs benne).
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 

@@ -319,8 +319,8 @@ import { NEZET_TIPUS, NEZET_LISTA_KORLAT, nezetKodja, kodSzovege, kodNeve, nezet
   // ⭐⭐ D137 ②: a nézetek könyvtára a készüléken — a bekapcsolás modulonként, bármelyik koinoban; a kártya állása
   modulBekapcsolasa, modulKikapcsolasa, modulMindenholKi, bekapcsoltModul, konyvtarAlakja, modulFelvetele, modulTorlese, kartyaAllasa
 } from './js/allapot/nezetKartya.js';
-import { NEZET_FELULET, NEZET_KIMONDAS, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, nezetNyilatkozata, NEZET_KERDES_SZOVEGE }
-  from './js/felulet/nezetFelulet.js';
+import { NEZET_FELULET, NEZET_KIMONDAS, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, nezetNyilatkozata, NEZET_KERDES_SZOVEGE,
+  gyerekKurzor } from './js/felulet/nezetFelulet.js';
 import { tagE, tanusithatE, lepcso2E, ujIdentitasNezet, tagsagiEsemenyekGyujtese } from './js/allapot/identitas.js';
 // ⭐ D93/3: a zárt koino kapuja — a tagság tiszta számítása és a tagsági csomag ellenőrzése.
 import { tagsagiIndex, szerzoTagsaga, tagsagiCsomagEllenorzese, TAGSAGI_CSOMAG, LANC_TIPUSOK } from './js/allapot/tagsag.js';
@@ -14932,12 +14932,28 @@ try {
                 if (!t) return { allapot: 404, adat: { hiba: 'Nincs ilyen entitás ezen a készüléken.' } };
                 return { adat: { valasz: { azonosito: t.azonosito, szoveg: t.szoveg ?? null, hianyzik: t.szovegHianyzik === true } } };
               }
-              // entitasok — egy oldal a közös képből (a pakli lapos útja, a nézet alakjában)
+              // ⭐⭐ D137 ④ (D137 7.): a síkidom kérdése — UGYANAZ a gyűjtés: a szülő gyerekei a küszöb fölött, és ha nem ismerem mind,
+              // a program elkéri őket (a síkidom útja); a válasz a nézet alakjában (a pakli kártyáiból)
+              if (k.kerdes === 'gyerekek') {
+                const r = await sikidomGyerekek(olvasoTar, KOINO, { szerzo, nezet: pakliNezet, bemondasok: await bemondasok(),
+                  fejlecTudas: await fejlecTudas(), szulo: k.adat.szulo, minPont: k.adat.minPont, kurzor: k.adat.kurzor, darab: k.adat.darab,
+                  kartyaval: true });
+                const keres = r.hianyzik.length ? await lapHianyzoinakElkerese(r.hianyzik) : { fuggo: 0 };
+                return { adat: { valasz: { szulo: k.adat.szulo, gyerekek: (r.kartyak ?? []).map(nezetEntitasa),
+                  osszesGyerekPont: Number.isFinite(r.osszesGyerekPont) ? r.osszesGyerekPont : null,
+                  kovetkezo: r.vanTovabb ? gyerekKurzor(r.kurzor) : null, teljes: r.teljes === true, ismert: r.ismert ?? 0,
+                  betoltes: keres.fuggo > 0 } } };
+              }
+              // entitasok — egy oldal a közös képből (a pakli lapos útja, a nézet alakjában). ⭐⭐ D137 ④: a szűrőkkel (az ág, a típus, a
+              // gondolattípus, a kategória, a pontküszöb), és ami hiányzik (az ág-szűréshez egy felmenő, a pont szerinti sorhoz a bejáró
+              // kérése), azt a program elkéri — mint a paklinál (`/api/pakli`)
               const oldal = await pakliOldal(olvasoTar, KOINO, { rendezes: k.adat.rendezes, irany: k.adat.irany,
                 kurzor: k.adat.kurzor ?? undefined, darab: k.adat.darab, szerzo, nezet: pakliNezet, darabOlvas,
+                agazat: k.adat.ag ?? undefined, szuro: k.adat.szuro,
                 bemondasok: await bemondasok(), fejlecTudas: await fejlecTudas() });
+              const keres = oldal.hianyzik?.length ? await lapHianyzoinakElkerese(oldal.hianyzik) : { fuggo: 0 };
               return { adat: { valasz: { entitasok: (oldal.kartyak ?? []).map(nezetEntitasa), kovetkezo: oldal.kovetkezoKurzor ?? null,
-                osszes: Number.isSafeInteger(oldal.osszes) ? oldal.osszes : null } } };
+                osszes: Number.isSafeInteger(oldal.osszes) ? oldal.osszes : null, betoltes: keres.fuggo > 0 } } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }

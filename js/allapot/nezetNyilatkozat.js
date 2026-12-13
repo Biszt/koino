@@ -5,6 +5,9 @@
 //     változatot kapja; egy meglévő változat nem változik (D137 8.: nyilvános szerződés);
 //   · a NYILATKOZAT a nézet kódjának LEGELEJÉN (`nezetNyilatkozata`) és az ellenőrzött alakja (`nyilatkozatAlakja` — a könyvtár
 //     jegyzéke is ezzel ellenőriz).
+//   · ⭐⭐ D137 ④ (D137 8., Csaba: „Igen, jöhet”): a kérdések a BEÉPÍTETT nézetekből nőnek — a síkidomé (`gyerekek`: egy ág gyerekei,
+//     pontküszöbbel) és a pakli szűrői (`entitasok`: ág, típus, gondolattípus, kategória, pontküszöb). ⚠️ Az 1-es változat a 2026-12-16-i
+//     újrakezdéssel lesz először nyilvános — addig bővült; utána új kérdés jöhet, egy meglévő kérdés (a mezői is) nem változik.
 //
 // ⚠️ Miért itt, és nem a `js/felulet/nezetFelulet.js`-ben? A könyvtár (`nezetKartya.js`) a modul nyilatkozatát tárolja és ellenőrzi, a
 // program pedig a felületet nem importálhatja (felulet_terv 3. pont, 1. szabály — a kapu próbája nézi). A `nezetFelulet.js` innen
@@ -17,7 +20,7 @@
 export const NEZET_FELULET = 1;
 
 /** A kérdések, amiket a program válaszol (a lap a `fajl`-t és a `megnyit`-ot maga — `NEZET_LAP_KERDESEI`). */
-export const NEZET_KERDESEK = Object.freeze(['koino', 'en', 'entitasok', 'szoveg']);
+export const NEZET_KERDESEK = Object.freeze(['koino', 'en', 'entitasok', 'gyerekek', 'szoveg']);
 /** A kérdések, amiket a lap maga válaszol. */
 export const NEZET_LAP_KERDESEI = Object.freeze(['fajl', 'megnyit']);
 
@@ -36,7 +39,11 @@ export const NEZET_FELULETEK = Object.freeze({
 export const NEZET_KERDES_SZOVEGE = Object.freeze({
   koino: 'a koino nevét és szabályait',
   en: 'melyik a te kulcsod',
-  entitasok: 'a koino kártyáit lapozva — a címüket, a helyüket a fában, a pontjaikat (a tiédet is) és a javaslatok állását',
+  entitasok: 'a koino kártyáit lapozva (szűrve is: ág, típus, kategória, pontküszöb) — a címüket, a helyüket a fában, a pontjaikat '
+    + '(a tiédet is) és a javaslatok állását; ami hiányzik, azt a program elkéri, mint a paklinál',
+  // ⭐⭐ D137 ④ (D137 7.–8.): a síkidom kérdése — ugyanazzal az adatgyűjtéssel
+  gyerekek: 'egy kártya gyerekeit (vagy a legfelső szintet) a pontjuk szerint, egy pontküszöb fölött; ha a készüléked nem ismeri mind, '
+    + 'a program elkéri őket, mint a síkidomnál',
   szoveg: 'egy kártya szövegét',
   fajl: 'a kártyákhoz csatolt fájlokat (pl. a képeket)',
   megnyit: 'kérheti, hogy a lap megnyisson egy kártyát a pakliban (ott te cselekszel, nem a nézet)'

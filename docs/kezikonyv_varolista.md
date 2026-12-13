@@ -90,6 +90,9 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   kérdéseket mondja; a saját nézet útja), `…/bekapcsolas` (mit kérdez), `…/sajat` (a fájl nyilatkozata; nélküle nem nézet), `…/sajat/fajl`
   (a legelején a nyilatkozat), `…/sajat/nev` és `kezikonyv/menu/uj-nezet/nev` (alapból a nyilatkozat neve), `kezikonyv/menu/uj-nezet/fajl`
   (nyilatkozat nélkül nem tölthető fel).
+- ⭐⭐ **D137 ④ (a kérdések a beépített nézetekből) — 2026-12-13, a (b) úton, a programban:** átírva
+  `kezikonyv/menu/nezetek/nyilatkozat` (a kérdések között a kártyák szűrve és egy kártya gyerekei; ha egy kérdéséhez valami hiányzik, a
+  program kéri el — ugyanazt, amit egy beépített nézet).
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

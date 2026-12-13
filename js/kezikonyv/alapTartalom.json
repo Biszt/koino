@@ -169,7 +169,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/nyilatkozat",
       "cim": "Mit kérdez — a nyilatkozat",
-      "szoveg": "Minden nézet a fájlja legelején kimondja a nevét, és hogy mit fog kérdezni a programtól (a koino nevét, a kártyákat, egy kártya szövegét, a csatolt fájlokat, ki vagy, vagy hogy megnyisson egy kártyát a pakliban). Ez a nyilatkozat. A bekapcsolás előtt ebből látod, pontosan mit kér a nézet: a program és a lap csak ezekre a kérdésekre felel — amit nem mondott ki, azt nem kapja meg.\n\nA nyilatkozat azt is megmondja, a nézet-felület melyik változatára íródott: a program azt adja mellé, így egy régebbi nézet egy újabb programmal is működik. Ha a nyilatkozat hiányzik vagy hibás, a fájl nem nézet — az ablak megmondja, mi a baj."
+      "szoveg": "Minden nézet a fájlja legelején kimondja a nevét, és hogy mit fog kérdezni a programtól (a koino nevét, a kártyákat — szűrve is —, egy kártya gyerekeit, egy kártya szövegét, a csatolt fájlokat, ki vagy, vagy hogy megnyisson egy kártyát a pakliban). Ez a nyilatkozat. A bekapcsolás előtt ebből látod, pontosan mit kér a nézet: a program és a lap csak ezekre a kérdésekre felel — amit nem mondott ki, azt nem kapja meg. Ha egy kérdéséhez valami hiányzik a készülékedről, a program elkéri a társaktól — ugyanazt, amit egy beépített nézet (a pakli, a síkidom) kérne ugyanerre; a nézet maga a hálózatot nem éri el.\n\nA nyilatkozat azt is megmondja, a nézet-felület melyik változatára íródott: a program azt adja mellé, így egy régebbi nézet egy újabb programmal is működik. Ha a nyilatkozat hiányzik vagy hibás, a fájl nem nézet — az ablak megmondja, mi a baj."
     },
     {
       "nev": "kezikonyv/menu/nezetek/leiras",

@@ -6,6 +6,8 @@
 //     a készülék könyvtárában), koinonként, bármelyik koinoban, korlátosan; a könyvtár jegyzéke; a kártya állása (be / újabb / ki);
 //   · a NÉZET-FELÜLET alakja: a keret tartalma (a CSP és az őr a LEGELEJÉN, a kliens, a kód), a válasz csak a kimondott mezőkkel, a
 //     kérdés-készlet (az ismeretlen kérdés megnevezve, a darab korlátos);
+//   · ⭐⭐ D137 ④ a KÉRDÉSEK a beépített nézetekből: a síkidomé (`gyerekek` — ugyanazzal a gyűjtéssel) és a pakli szűrői (`entitasok`: ág,
+//     típus, gondolattípus, kategória, pontküszöb); a kérdés adata szigorú (ismeretlen mező hiba); a hiányzót a program elkéri;
 //   · ⭐⭐ D137 ③ a NYILATKOZAT: a fájl legelején (a nevével, a felület-változatával, a kérdéseivel — szigorúan), a leírás minden kérdést
 //     és mezőt megnevez, a minta nézet érvényes; a parancssor és a lap útjai csak nyilatkozattal vesznek fel, és a nézet csak a kimondott
 //     kérdést kérdezheti (a programtól és a laptól sem kap mást);
@@ -40,7 +42,9 @@ import {
 } from '../js/allapot/nezetKartya.js';
 import { NEZET_CSP, NEZET_OR, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, NEZET_LAP_DARAB,
   // ⭐⭐ D137 ③: a nyilatkozat és a változatok
-  nezetNyilatkozata, nyilatkozatAlakja, NEZET_FELULET, NEZET_FELULETEK, NEZET_KERDES_SZOVEGE, nezetKliense } from '../js/felulet/nezetFelulet.js';
+  nezetNyilatkozata, nyilatkozatAlakja, NEZET_FELULET, NEZET_FELULETEK, NEZET_KERDES_SZOVEGE, nezetKliense,
+  // ⭐⭐ D137 ④: a kérdések mezői, a szűrők, a gyerekek kurzora
+  NEZET_KERDES_MEZOI, NEZET_SZURO_KORLAT, gyerekKurzor } from '../js/felulet/nezetFelulet.js';
 import { szovegDarabbol } from '../js/esemeny/szovegDarab.js';
 import { probaGyujtemeny } from './probaFuttato.js';
 
@@ -237,6 +241,9 @@ proba('⭐⭐ D137 ③ a NYILATKOZAT: a fájl LEGELEJÉN (csak üres hely előzh
   const mezok = Object.keys(nezetEntitasa({ javaslat: {} })).concat(Object.keys(nezetEntitasa({ javaslat: {} }).javaslat));
   const hianyzoMezo = mezok.filter((m) => !leiras.includes('`' + m + '`'));
   const hianyzoKerdes = NEZET_FELULETEK[1].kerdesek.filter((k) => !leiras.includes('### `' + k + '`') || !NEZET_KERDES_SZOVEGE[k]);
+  // ⭐ D137 ④: a kérdések adat-mezői is (a szűrők, a gyerekek mezői) és a válaszok új mezői
+  const hianyzoKerdesMezo = [...new Set(Object.values(NEZET_KERDES_MEZOI).flat()), 'betoltes', 'osszesGyerekPont', 'teljes', 'ismert']
+    .filter((m) => !leiras.includes('`' + m + '`'));
   const jo = {
     alak: jo1.nyilatkozat?.nev === 'Naptár' && jo1.nyilatkozat.felulet === 1 && jo1.nyilatkozat.kerdesek.join() === 'koino,megnyit'
       && bom.nyilatkozat?.kerdesek.length === 0,
@@ -248,14 +255,49 @@ proba('⭐⭐ D137 ③ a NYILATKOZAT: a fájl LEGELEJÉN (csak üres hely előzh
       && nyilatkozatAlakja({ nev: 'a', felulet: 1, kerdesek: [] }).nyilatkozat?.nev === 'a' && !!nyilatkozatAlakja(null).hiba,
     keret: keret1.includes(nezetKliense(1)) && nezetKliense(1).includes('var V = 1;') && nezetKliense(2).includes('var V = 2;')
       && /nem ismeri/.test(ismeretlenKeret ?? '') && /2\)/.test(nezetKerdesAlakja('koino', {}, 2).hiba ?? '') && !nezetKerdesAlakja('koino', {}, 1).hiba,
-    leiras: hianyzoMezo.length === 0 && hianyzoKerdes.length === 0 && leiras.includes('koino-nezet') && leiras.includes('valtozas')
+    leiras: hianyzoMezo.length === 0 && hianyzoKerdes.length === 0 && hianyzoKerdesMezo.length === 0 && leiras.includes('koino-nezet') && leiras.includes('valtozas')
       && leiras.includes('kovetkezo'),
     minta: mintaNy.nyilatkozat?.felulet === NEZET_FELULET && mintaNy.nyilatkozat.kerdesek.every((k) => minta.includes("kerdez('" + k + "'"))
       && ['koino', 'en', 'entitasok', 'szoveg', 'fajl', 'megnyit'].filter((k) => minta.includes("kerdez('" + k + "'"))
         .every((k) => mintaNy.nyilatkozat.kerdesek.includes(k))
   };
   const ok = Object.values(jo).every(Boolean);
-  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, jo1, bom, hibak, hianyzoMezo, hianyzoKerdes, mintaNy, ismeretlenKeret }) + ')\n');
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, jo1, bom, hibak, hianyzoMezo, hianyzoKerdes, hianyzoKerdesMezo, mintaNy, ismeretlenKeret }) + ')\n');
+  return ok;
+});
+
+// Rontás: (a) az ismeretlen mező átmegy → bukik (szigoru); (b) egy üres szűrő-lista elfogadva → bukik (szurok); (c) a gyerekek kurzora nem
+// tér vissza → bukik (kurzor); (d) a gyerekek kérdése nincs a változatban → bukik (valtozat).
+proba('⭐⭐ D137 ④ a KÉRDÉSEK alakja: az adat szigorú (ismeretlen mező, nem objektum megnevezve); az `entitasok` szűrői (ág, típus, gondolattípus, kategória, pontküszöb — a hibásak megnevezve); a `gyerekek` (a síkidom kérdése: szülő, küszöb, darab, átlátszatlan kurzor)', () => {
+  const k = (kerdes, adat) => nezetKerdesAlakja(kerdes, adat);
+  const jo1 = k('entitasok', { ag: L('a'), tipus: ['Gondolat', 'Gondolat', 'Egyezmeny'], gondolatTipus: [L('t')], kategoria: [L('k')], minPont: 5,
+    rendezes: 'agazatiPont' });
+  const ures = k('entitasok', null);
+  const kurzor = gyerekKurzor({ pont: 7.5, id: L('c') });
+  const gy = k('gyerekek', { szulo: L('b'), minPont: 2, darab: 500, kurzor });
+  const gyGyoker = k('gyerekek', {});
+  const hibak = {
+    mezo: k('entitasok', { szuro: { tipus: ['Gondolat'] } }), koinoMezo: k('koino', { x: 1 }), nemObjektum: k('en', 'szöveg'),
+    tomb: k('entitasok', ['x']), ag: k('entitasok', { ag: '../x' }), uresLista: k('entitasok', { tipus: [] }),
+    sokLista: k('entitasok', { kategoria: Array.from({ length: NEZET_SZURO_KORLAT + 1 }, (_, i) => String(i).padStart(43, 'k')) }),
+    rosszTipus: k('entitasok', { tipus: ['<b>'] }), rosszKategoria: k('entitasok', { kategoria: ['rövid'] }),
+    minPont: k('entitasok', { minPont: -1 }), gyMinPont: k('gyerekek', { minPont: 'sok' }), gyKurzor: k('gyerekek', { kurzor: 'rossz' }),
+    gySzulo: k('gyerekek', { szulo: 'x' }), gyMezo: k('gyerekek', { ag: L('a') })
+  };
+  const jo = {
+    szoveg: Object.values(hibak).every((h) => typeof h.hiba === 'string' && !h.kerdes) && /Ismeretlen mező.*szuro/.test(hibak.mezo.hiba)
+      && /nincs mezője/.test(hibak.koinoMezo.hiba) && /objektum/.test(hibak.nemObjektum.hiba),
+    szurok: jo1.adat?.ag === L('a') && jo1.adat.szuro.tipusok.join() === 'Gondolat,Egyezmeny' && jo1.adat.szuro.gondolatTipusok[0] === L('t')
+      && jo1.adat.szuro.kategoriak[0] === L('k') && jo1.adat.szuro.minPont === 5 && jo1.adat.irany === 'csokkeno'
+      && ures.adat?.ag === null && ures.adat.szuro.tipusok === null && ures.adat.szuro.minPont === 0 && /32/.test(hibak.sokLista.hiba),
+    gyerekek: gy.adat?.szulo === L('b') && gy.adat.minPont === 2 && gy.adat.darab === NEZET_LAP_DARAB && gyGyoker.adat?.szulo === null
+      && gyGyoker.adat.kurzor === null && gyGyoker.adat.darab === NEZET_LAP_DARAB,
+    kurzor: typeof kurzor === 'string' && gy.adat?.kurzor?.pont === 7.5 && gy.adat.kurzor.id === L('c') && gyerekKurzor(null) === null,
+    valtozat: NEZET_FELULETEK[1].kerdesek.includes('gyerekek') && !!NEZET_KERDES_SZOVEGE.gyerekek
+      && Object.keys(NEZET_KERDES_MEZOI).every((q) => NEZET_FELULETEK[1].kerdesek.includes(q))
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, jo1, gy, hibak }) + ')\n');
   return ok;
 });
 
@@ -597,6 +639,72 @@ proba('⭐⭐ D137 ③ a NYILATKOZAT a lap útjain: az előnézet (semmit nem í
     && /A saját nézet a könyvtáradban: „Másik”/.test(parancsSajat) && /· kérheti, hogy a lap megnyisson egy kártyát/.test(parancsSajat);
   reszlet.parancsSajat = parancsSajat.slice(-500);
   const ok = Object.values(jo).every(Boolean) && Object.keys(jo).length === 7;
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, reszlet }) + ')\n');
+  return ok;
+});
+
+// Rontás: (a) az `ag` szűrő nem megy a paklinak → bukik (ag); (b) a típus-szűrő elmarad → bukik (tipus); (c) a pontküszöb elmarad → bukik
+// (minPont); (d) a gyerekek nem a pont szerint → bukik (gyerekek); (e) a hiányzó szülőt a program nem kéri el → bukik (betoltes); (f) a
+// lapozás kurzora rossz → bukik (lapozas).
+proba('⭐⭐ D137 ④ a KÉRDÉSEK a lap útjain: az `entitasok` szűrői (ág, típus, kategória, gondolattípus, pontküszöb) a pakli útján; a `gyerekek` a síkidom útján (a pont szerint, a küszöbbel, lapozva; a gyökér szintje); a hiányzó szülőt a program elkéri (`betoltes`); az ismeretlen mező megnevezve', async () => {
+  const otthon = await ujMappa('koino-nezet-kerdes-');
+  const adat = join(otthon, 'adat');
+  await parancs(adat, ['koino', 'Kérdés-próba']);
+  await parancs(adat, ['kategoria', 'Próba-kategória']);
+  await parancs(adat, ['gondolattipus', 'Próba-típus']);
+  const azonositoja = async (cim) => (await esemenyek(adat)).find((x) => x.e.adat?.cim === cim)?.e?.azonosito ?? null;
+  const kat = await azonositoja('Próba-kategória');
+  const tip = await azonositoja('Próba-típus');
+  await parancs(adat, ['gondolat', 'A gondolat', 'a', tip.slice(0, 10), kat.slice(0, 10)]);
+  await parancs(adat, ['gondolat', 'B gondolat', 'b']);
+  const A = await azonositoja('A gondolat');
+  const B = await azonositoja('B gondolat');
+  const f = await felulete(adat, 8110);
+  let jo = {};
+  let reszlet = {};
+  try {
+    const post = (ut, b) => f.hiv(ut, { method: 'POST', body: JSON.stringify(b) });
+    const A1 = (await post('/api/gondolat', { cim: 'A1 gyerek', szuloId: A, kezdoTudatpont: 30 })).adat?.data?._id;
+    const A2 = (await post('/api/gondolat', { cim: 'A2 gyerek', szuloId: A, kezdoTudatpont: 5 })).adat?.data?._id;
+    const sajat = await post('/api/nezet/sajat', { adat: Buffer.from(NYILATKOZAT('Kérdező', ['entitasok', 'gyerekek']) + '<p>k</p>').toString('base64') });
+    const modul = sajat.adat?.modul?.modul;
+    const kerdez = async (kerdes, a) => (await post('/api/nezet/kerdes', { modul, kerdes, adat: a }));
+    const azok = (v) => (v.adat?.valasz?.entitasok ?? v.adat?.valasz?.gyerekek ?? []).map((e) => e.azonosito);
+    const halmaz = (l) => [...l].sort().join();
+    const ag = await kerdez('entitasok', { ag: A });
+    const tipus = await kerdez('entitasok', { tipus: ['Kategoria'] });
+    const kategoria = await kerdez('entitasok', { kategoria: [kat] });
+    const gondolatTipus = await kerdez('entitasok', { gondolatTipus: [tip] });
+    const minPont = await kerdez('entitasok', { ag: A, minPont: 20, rendezes: 'agazatiPont' });
+    const idegen = await kerdez('entitasok', { szuro: 1 });
+    const gyA = await kerdez('gyerekek', { szulo: A });
+    const lap1 = await kerdez('gyerekek', { szulo: A, darab: 1 });
+    const lap2 = await kerdez('gyerekek', { szulo: A, darab: 1, kurzor: lap1.adat?.valasz?.kovetkezo });
+    const kuszob = await kerdez('gyerekek', { szulo: A, minPont: 10 });
+    const gyoker = await kerdez('gyerekek', {});
+    const ismeretlen = await kerdez('gyerekek', { szulo: L('Q') });
+    const v = gyA.adat?.valasz ?? {};
+    jo = {
+      ag: ag.allapot === 200 && halmaz(azok(ag)) === halmaz([A, A1, A2]) && ag.adat.valasz.osszes === 3 && ag.adat.valasz.betoltes === false,
+      tipus: halmaz(azok(tipus)) === halmaz([kat]) && halmaz(azok(kategoria)) === halmaz([A]) && halmaz(azok(gondolatTipus)) === halmaz([A]),
+      minPont: azok(minPont).join() === [A, A1].join(),
+      idegen: idegen.allapot === 400 && /Ismeretlen mező/.test(idegen.adat?.hiba ?? ''),
+      gyerekek: gyA.allapot === 200 && azok(gyA).join() === [A1, A2].join() && v.teljes === true && v.ismert === 2 && v.osszesGyerekPont === 35
+        && v.kovetkezo === null && v.szulo === A && v.betoltes === false
+        && Object.keys(v.gyerekek?.[0] ?? {}).sort().join() === Object.keys(nezetEntitasa({})).sort().join() && v.gyerekek[0].agazatiPont === 30,
+      lapozas: azok(lap1).join() === A1 && typeof lap1.adat?.valasz?.kovetkezo === 'string' && azok(lap2).join() === A2
+        && lap2.adat.valasz.kovetkezo === null && azok(kuszob).join() === A1,
+      gyoker: azok(gyoker).includes(A) && azok(gyoker).includes(B) && !azok(gyoker).includes(A1),
+      betoltes: ismeretlen.allapot === 200 && (ismeretlen.adat?.valasz?.gyerekek ?? []).length === 0 && ismeretlen.adat.valasz.teljes === false
+        && ismeretlen.adat.valasz.betoltes === true
+    };
+    reszlet = { ag: azok(ag), minPont: azok(minPont), gyA: { ...v, gyerekek: azok(gyA) }, lap1: lap1.adat, ismeretlen: ismeretlen.adat, idegen: idegen.adat,
+      A, A1, A2, kat, tip };
+  } finally {
+    f.folyamat.kill();
+    await varj(500);
+  }
+  const ok = Object.values(jo).every(Boolean) && Object.keys(jo).length === 8;
   if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, reszlet }) + ')\n');
   return ok;
 });

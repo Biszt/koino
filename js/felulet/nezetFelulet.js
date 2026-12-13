@@ -154,8 +154,63 @@ export function nezetEntitasa(k) {
 }
 
 /**
+ * ⭐⭐ D137 ④: egy kérdés adatának mezői — SZIGORÚAN: egy ismeretlen mező megnevezett hiba (egy újabb nézet egy régebbi programon ne
+ * kapjon csendben mást, mint amit kért — pl. szűretlen listát egy szűrő helyett). A lap kérdései (`fajl`, `megnyit`) a lapé.
+ */
+export const NEZET_KERDES_MEZOI = Object.freeze({
+  koino: Object.freeze([]),
+  en: Object.freeze([]),
+  entitasok: Object.freeze(['kurzor', 'darab', 'rendezes', 'irany', 'ag', 'tipus', 'gondolatTipus', 'kategoria', 'minPont']),
+  gyerekek: Object.freeze(['szulo', 'minPont', 'kurzor', 'darab']),
+  szoveg: Object.freeze(['azonosito'])
+});
+
+/** Egy szűrő-lista legfeljebb ennyi elem (9. szabály). */
+export const NEZET_SZURO_KORLAT = 32;
+
+const AZONOSITO = /^[A-Za-z0-9_-]{43}$/;
+const TIPUS_NEV = /^[A-Za-z]{1,40}$/;
+
+/**
+ * ⭐⭐ D137 ④: a `gyerekek` kérdés kurzora — a síkidomé (`{ pont, id }`), a nézetnek egy átlátszatlan szövegként (amit a válasz
+ * `kovetkezo`-ja ad, azt adja vissza).
+ * @param {{pont: number, id: string}|null} k
+ * @returns {string|null}
+ */
+export function gyerekKurzor(k) {
+  if (!k || !Number.isFinite(k.pont) || typeof k.id !== 'string') return null;
+  return Buffer.from(JSON.stringify({ p: k.pont, i: k.id }), 'utf8').toString('base64url');
+}
+
+function gyerekKurzorbol(sz) {
+  try {
+    const o = JSON.parse(Buffer.from(String(sz), 'base64url').toString('utf8'));
+    return Number.isFinite(o?.p) && typeof o?.i === 'string' && AZONOSITO.test(o.i) ? { pont: o.p, id: o.i } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Egy szűrő-lista (null: nincs szűrő) — vagy a hiba szövege. */
+function szuroLista(nev, x, jo) {
+  if (x === undefined || x === null) return { lista: null };
+  if (!Array.isArray(x) || !x.length || x.length > NEZET_SZURO_KORLAT || !x.every((y) => typeof y === 'string' && jo.test(y))) {
+    return { hiba: 'A `' + nev + '` szűrő egy nem üres lista (legfeljebb ' + NEZET_SZURO_KORLAT + ' elem)'
+      + (jo === AZONOSITO ? ', azonosítókkal.' : ', típus-nevekkel (pl. "Gondolat").') };
+  }
+  return { lista: [...new Set(x)] };
+}
+
+/** Egy pontküszöb (0: nincs) — vagy a hiba szövege. */
+function pontKuszob(x) {
+  if (x === undefined || x === null) return { pont: 0 };
+  return Number.isFinite(x) && x >= 0 ? { pont: x } : { hiba: 'A `minPont` egy nem negatív szám.' };
+}
+
+/**
  * Egy kérdés alakja (a lapról jön, a nézet szava): melyik kérdés, és az adata — a hibásat megnevezve elutasítjuk. ⭐ D137 ③: a nézet
- * változata szerint (a program a `NEZET_KERDESEK`-et válaszolja abból, ami a változatban van).
+ * változata szerint (a program a `NEZET_KERDESEK`-et válaszolja abból, ami a változatban van). ⭐⭐ D137 ④: az adat mezői szigorúan
+ * (`NEZET_KERDES_MEZOI`); az `entitasok` szűrői és a `gyerekek` (a síkidom kérdése).
  * @param {*} kerdes
  * @param {*} adat
  * @param {number} [felulet] - a nézet nyilatkozatának változata
@@ -165,17 +220,48 @@ export function nezetKerdesAlakja(kerdes, adat, felulet = NEZET_FELULET) {
   if (!NEZET_KERDESEK.includes(kerdes) || !NEZET_FELULETEK[felulet]?.kerdesek.includes(kerdes)) {
     return { hiba: 'Ismeretlen kérdés a nézet-felületen (' + felulet + '): ' + String(kerdes).slice(0, 40) };
   }
-  const a = adat && typeof adat === 'object' && !Array.isArray(adat) ? adat : {};
-  if (kerdes === 'szoveg' && (typeof a.azonosito !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(a.azonosito))) {
+  if (adat !== undefined && adat !== null && (typeof adat !== 'object' || Array.isArray(adat))) {
+    return { hiba: 'A `' + kerdes + '` kérdés adata egy objektum (vagy semmi).' };
+  }
+  const a = adat ?? {};
+  const mezok = NEZET_KERDES_MEZOI[kerdes];
+  const idegen = Object.keys(a).filter((k) => !mezok.includes(k));
+  if (idegen.length) {
+    return { hiba: 'Ismeretlen mező a(z) `' + kerdes + '` kérdésben: ' + idegen.slice(0, 3).map((k) => String(k).slice(0, 40)).join(', ')
+      + (mezok.length ? ' — a mezői: ' + mezok.join(', ') + '.' : ' — ennek a kérdésnek nincs mezője.') };
+  }
+  if (kerdes === 'szoveg' && (typeof a.azonosito !== 'string' || !AZONOSITO.test(a.azonosito))) {
     return { hiba: 'A `szoveg` kérdéshez egy entitás azonosítója kell.' };
   }
+  const darabja = (x) => (Number.isSafeInteger(x) ? Math.min(Math.max(x, 1), NEZET_LAP_DARAB) : NEZET_LAP_DARAB);
   if (kerdes === 'entitasok') {
-    const darab = Number.isSafeInteger(a.darab) ? Math.min(Math.max(a.darab, 1), NEZET_LAP_DARAB) : NEZET_LAP_DARAB;
     // a sorrend a pakli négy rendezése közül (alapból a fa sorrendje: a szülő a gyermekei előtt)
     const rendezes = a.rendezes === undefined || a.rendezes === null ? 'hierarchikus' : a.rendezes;
     if (!RENDEZESEK.includes(rendezes)) return { hiba: 'Ismeretlen rendezés: ' + String(rendezes).slice(0, 40) + ' — választható: ' + RENDEZESEK.join(', ') };
     const irany = a.irany === 'csokkeno' || (a.irany == null && rendezes !== 'hierarchikus') ? 'csokkeno' : 'novekvo';
-    return { kerdes, adat: { kurzor: typeof a.kurzor === 'string' ? a.kurzor.slice(0, 1024) : null, darab, rendezes, irany } };
+    // ⭐⭐ D137 ④: a szűrők (mind ÉS-sel; egy listán belül VAGY) — a pakli útján, ugyanazzal a kérelemmel
+    if (a.ag !== undefined && a.ag !== null && (typeof a.ag !== 'string' || !AZONOSITO.test(a.ag))) {
+      return { hiba: 'Az `ag` egy entitás azonosítója (az ág gyökere — maga is benne van).' };
+    }
+    const tipus = szuroLista('tipus', a.tipus, TIPUS_NEV);
+    const gondolatTipus = szuroLista('gondolatTipus', a.gondolatTipus, AZONOSITO);
+    const kategoria = szuroLista('kategoria', a.kategoria, AZONOSITO);
+    const min = pontKuszob(a.minPont);
+    const hiba = tipus.hiba ?? gondolatTipus.hiba ?? kategoria.hiba ?? min.hiba;
+    if (hiba) return { hiba };
+    return { kerdes, adat: { kurzor: typeof a.kurzor === 'string' ? a.kurzor.slice(0, 1024) : null, darab: darabja(a.darab), rendezes, irany,
+      ag: a.ag ?? null, szuro: { tipusok: tipus.lista, gondolatTipusok: gondolatTipus.lista, kategoriak: kategoria.lista, minPont: min.pont } } };
+  }
+  if (kerdes === 'gyerekek') {
+    // ⭐⭐ D137 ④: a síkidom kérdése — egy szülő (null: a legfelső szint) gyerekei a pontjuk szerint, a küszöb fölött
+    if (a.szulo !== undefined && a.szulo !== null && (typeof a.szulo !== 'string' || !AZONOSITO.test(a.szulo))) {
+      return { hiba: 'A `szulo` egy entitás azonosítója (vagy null: a legfelső szint).' };
+    }
+    const min = pontKuszob(a.minPont);
+    if (min.hiba) return { hiba: min.hiba };
+    const kurzor = a.kurzor === undefined || a.kurzor === null ? null : gyerekKurzorbol(a.kurzor);
+    if (a.kurzor !== undefined && a.kurzor !== null && !kurzor) return { hiba: 'Értelmezhetetlen kurzor — az előző válasz `kovetkezo`-ját add vissza.' };
+    return { kerdes, adat: { szulo: a.szulo ?? null, minPont: min.pont, kurzor, darab: darabja(a.darab) } };
   }
   return { kerdes, adat: kerdes === 'szoveg' ? { azonosito: a.azonosito } : {} };
 }

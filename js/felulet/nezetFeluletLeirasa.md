@@ -62,6 +62,17 @@ A program a nézet kódja **elé** egy kis klienst tesz. A nézet ezt a `window.
   bukik, a szövege megmondja, mi a baj.
 - `koinoNezet.figyel('valtozas', fv)`: a lap szól, ha a csere újat hozott (`{ ido }`). Ilyenkor érdemes újra kérdezni.
 - Egyszerre legfeljebb **4 kérdés** lehet úton. Az ötödiket a lap elutasítja, ezért a nézet várja meg a válaszokat.
+- Egy kérdés adata is **szigorú**: egy ismeretlen mező hiba. Így egy újabb nézet egy régebbi programon nem kap csendben mást, mint
+  amit kért.
+
+## A hiányzó adat
+
+A készülék nem mindig ismeri a koino egészét. Ha egy kérdéshez valami hiányzik, a **program** elkéri a társaktól. Ugyanazt kéri,
+amit egy beépített nézet kérne ugyanerre: a `gyerekek` a síkidom útján, az `entitasok` a pakli útján. A nézet maga soha nem éri el
+a hálózatot.
+
+- A válasz `betoltes` mezője igaz, ha a program most elkért valamit.
+- Ha megjött, a lap a `valtozas` eseménnyel szól. Ilyenkor a nézet kérdezzen újra.
 
 ## A kérdések (1. változat)
 
@@ -81,15 +92,26 @@ A program a nézet kódja **elé** egy kis klienst tesz. A nézet ezt a `window.
 - Adat: nincs.
 - Válasz: `{ kulcs }`, az e-ember nyilvános kulcsa. A kártyák `szerzo` mezője ugyanilyen kulcs. Így látszik, melyiket írta ő.
 
-### `entitasok` — a koino kártyái, lapozva
+### `entitasok` — a koino kártyái, lapozva és szűrve
 
 - Adat (minden mező elhagyható):
   - `darab`: hányat kér egyszerre (1–100, alapból 100).
   - `rendezes`: a sorrend: `hierarchikus` (a fa sorrendje, a szülő a gyermekei előtt; ez az alap), `ido`, `sajatPont` vagy
     `agazatiPont`.
   - `irany`: `novekvo` vagy `csokkeno`. A `hierarchikus` alapból növekvő, a többi csökkenő.
-  - `kurzor`: a következő oldal, az előző válasz `kovetkezo` mezőjéből.
-- Válasz: `{ entitasok: [ … ], kovetkezo, osszes }`. Ha a `kovetkezo` `null`, nincs több oldal; az `osszes` a kártyák száma (ha ismert).
+  - `kurzor`: a következő oldal, az előző válasz `kovetkezo` mezőjéből. A szűrők a lapozás alatt maradjanak ugyanazok.
+  - A szűrők (mind együtt teljesüljenek; egy listán belül elég az egyik):
+    - `ag`: egy kártya azonosítója. Csak ennek az ágnak a kártyái: maga és minden leszármazottja.
+    - `tipus`: típus-nevek listája, pl. `["Gondolat", "Egyezmeny"]`.
+    - `gondolatTipus`: gondolattípus-azonosítók listája.
+    - `kategoria`: kategória-azonosítók listája. Elég, ha a kártya az egyikben benne van.
+    - `minPont`: csak azok, amelyek ágazati pontja legalább ennyi.
+  - Egy lista legfeljebb 32 elem.
+- Válasz: `{ entitasok: [ … ], kovetkezo, osszes, betoltes }`.
+  - Ha a `kovetkezo` `null`, nincs több oldal.
+  - Az `osszes` a szűrőn átmenő ismert kártyák száma.
+  - A `betoltes` igaz, ha a program most elkért valamit (lent: a hiányzó adat). Ilyen például egy felmenő, ami nélkül az `ag` szűrő nem
+    dönthető el.
 - Egy entitás mezői:
   - `azonosito`: a kártya azonosítója (43 jel).
   - `tipus`: pl. `Gondolat`, `Javaslat`, `Egyezmeny`, `Nezet`.
@@ -113,6 +135,24 @@ A program a nézet kódja **elé** egy kis klienst tesz. A nézet ezt a `window.
     - `tamogatottsagEzrelek`, `ellenzoiEzrelek`, `tartozkodoiEzrelek`, `reszveteliEzrelek`: ezrelékben (egész szám — 1000 = 100%);
     - `egyezmeny`: igaz, ha elfogadták.
 - ⚠️ A közös kép nagy lehet. A nézet csak annyit lapozzon, amennyit mutat; ne kérje el egyszerre az egészet.
+
+### `gyerekek` — egy kártya gyerekei, a pontjuk szerint
+
+Ez a síkidom kérdése: ugyanígy, ugyanazzal az adatgyűjtéssel kérdezi a koinot.
+
+- Adat (minden mező elhagyható):
+  - `szulo`: a kártya azonosítója. Ha `null` vagy hiányzik, a legfelső szint.
+  - `minPont`: csak azok a gyerekek, amelyek ágazati pontja legalább ennyi.
+  - `darab`: hányat kér egyszerre (1–100, alapból 100).
+  - `kurzor`: a folytatás, az előző válasz `kovetkezo` mezőjéből.
+- Válasz: `{ szulo, gyerekek: [ … ], osszesGyerekPont, kovetkezo, teljes, ismert, betoltes }`.
+  - A `gyerekek` elemei ugyanolyanok, mint az `entitasok` elemei, az ágazati pontjuk szerint csökkenő sorrendben.
+  - Az `osszesGyerekPont` az összes gyerek ágazati pontja együtt. A még nem ismert gyerekeké is benne van, ha a program tudja.
+  - Ha a `kovetkezo` `null`, nincs több gyerek a küszöb fölött.
+  - A `teljes` igaz, ha a készülék a szülő minden gyerekét ismeri.
+  - Az `ismert` a már ismert gyerekek száma.
+  - A `betoltes` igaz, ha a program most kérte el a hiányzókat.
+- Egy fa vagy egy térkép-szerű nézet így lefelé haladhat: a legfelső szint, aztán egy kártya gyerekei, és így tovább.
 
 ### `szoveg` — egy kártya szövege
 

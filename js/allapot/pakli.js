@@ -426,6 +426,8 @@ function kurzorDekodolas(kurzor) {
  * @param {Object} [beallitas.nezet] - `ujPakliNezet()`, a kép megtartásához
  * @param {string} [beallitas.agazat] - ⭐ D101: csak ennek az ágnak az entitásai (a kártya menüjének Rendezése)
  * @param {Map} [beallitas.fejlecTudas] - ⭐ D102: a fejléc-tudás (a gyerekszám és a levágás határa — `koino.js`)
+ * @param {Object} [beallitas.szuro] - ⭐⭐ D137 ④: a nézet-felület szűrői — `{ tipusok, gondolatTipusok, kategoriak }` (listák vagy null)
+ *   és `minPont` (az ágazati pont küszöbe); mind ÉS-sel, egy listán belül VAGY
  * @returns {Promise<Object>} { kartyak, kovetkezoKurzor, horgony, ujdonsag, osszes, agazat, nemEldontheto, hianyzik, biztos }
  */
 export async function pakliOldal(tar, koino, beallitas = {}) {
@@ -480,10 +482,23 @@ export async function pakliOldal(tar, koino, beallitas = {}) {
   // eldönthető (egy felmenője nincs meg), az kimarad, megszámoljuk, és a hiányzó felmenőt kérendőnek mondjuk (D19). A
   // lista a helyben ismert entitásokból áll (D101/M2 — végleges alak: ami nem monoton, az csak helyből rendezhető).
   const agazat = typeof beallitas.agazat === 'string' && beallitas.agazat ? beallitas.agazat : null;
+  // ⭐⭐ D137 ④: a nézet-felület szűrői (a típus, a gondolattípus, a kategória, a pontküszöb) — az ág-szűrés ELŐTT, hogy csak a
+  // szűrőn átmenők felmenőit kérjük el
+  const sz = beallitas.szuro ?? null;
+  const halmaz = (x) => (Array.isArray(x) && x.length ? new Set(x) : null);
+  const tipusok = halmaz(sz?.tipusok);
+  const gondolatTipusok = halmaz(sz?.gondolatTipusok);
+  const kategoriak = halmaz(sz?.kategoriak);
+  const minPont = Number.isFinite(sz?.minPont) && sz.minPont > 0 ? sz.minPont : 0;
+  const szurve = (e) => (!tipusok || tipusok.has(kartyaTipusa(e, entitasDontese(e, kep.javaslatok))))
+    && (!gondolatTipusok || gondolatTipusok.has(e.gondolatTipus))
+    && (!kategoriak || (e.kategoriak ?? []).some((k) => kategoriak.has(k)))
+    && (!minPont || (agazati.get(e.azonosito) ?? 0) >= minPont);
   let nemEldontheto = 0;
   const hianyzik = [];
   const mind = [];
   for (const e of kep.entitasok.values()) {
+    if (sz && !szurve(e)) continue;
     if (agazat) {
       const h = agHelyzete(kep.entitasok, e.azonosito, agazat);
       if (h.alatta === null) {
@@ -1623,7 +1638,7 @@ function sikidomSora(e, s) {
  * ⭐ Egy szülő gyerekei a küszöb fölött — a prototípus alakjában (`{ gyerekek, osszesGyerekPont, kurzor, vanTovabb }`),
  * és a koinos többlet: ismerem-e mind (`teljes`), hányat ismerek, és mit kell elkérni (`hianyzik`).
  * @param {Object} [beallitas] - { szulo (null: a gyökér szintje), minPont, kurzor: {pont, id}, darab, osszesKell, nezet,
- *   bemondasok, fejlecTudas }
+ *   bemondasok, fejlecTudas, ⭐ D137 ④ kartyaval + szerzo (a pakli kártyái is — a nézet-felületnek) }
  * @returns {Promise<Object>}
  */
 export async function sikidomGyerekek(tar, koino, beallitas = {}) {
@@ -1655,6 +1670,11 @@ export async function sikidomGyerekek(tar, koino, beallitas = {}) {
   const utolso = adag[adag.length - 1];
   return {
     gyerekek: adag.map((az) => sikidomSora(s.kep.entitasok.get(az), s)),
+    // ⭐⭐ D137 ④: a nézet-felület kérdése (`gyerekek`) a pakli kártyáinak alakjában is kéri — a `nezetEntitasa` ebből formál
+    ...(beallitas.kartyaval ? { kartyak: adag.map((az) => {
+      const e = s.kep.entitasok.get(az);
+      return kartya(e, s.agazati.get(az) ?? 0, beallitas.szerzo ?? null, s.kep.entitasok, entitasDontese(e, s.kep.javaslatok));
+    }) } : {}),
     osszesGyerekPont: beallitas.osszesKell === false ? null : ismertOsszeg + (Number.isFinite(maradek) ? maradek : 0),
     kurzor: utolso ? { pont: t.ertek(utolso), id: utolso } : null,
     vanTovabb: kuszobFolott.length > adag.length,
