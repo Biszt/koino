@@ -94,6 +94,21 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/menu/nezetek/nyilatkozat` (a kérdések között a kártyák szűrve és egy kártya gyerekei; ha egy kérdéséhez valami hiányzik, a
   program kéri el — ugyanazt, amit egy beépített nézet).
 
+## ⏳ Várható: D138 (a felület egysége — minden opció hamburger menüben, a koino is kártya) — az építéssel, a (b) úton
+
+*Eldöntve 2026-12-13, még nincs megépítve.* Ami az építéssel együtt változik (a kódból összeszedve, a mai nevekkel):
+- **A tér sávja megszűnik** — a `kezikonyv/fejlec/ter-sav` és részei (`…/csatlakozas…`, `…/tarsak…`, `…/uj-koino…`) a tér ☰-jának
+  pontjai lesznek; a „📚 Vissza a paklihoz” és a „Frissítés” elmarad. A `kezikonyv/menu/ter` (🌐 A tér) átírandó: koinó-kártyák, a
+  kártyára kattintva belépsz, a ☰ a helyzet szerint.
+- **Költözik a fő menüből** — a koinó-kártya ☰-jába: `kezikonyv/menu/bekapcsolodas…` (a GYERMEK kártyáján: „Bekapcsolódom ide…”),
+  `kezikonyv/menu/koino-verzio…`, `kezikonyv/menu/felderitesek…` és az egész koino felderítése, `kezikonyv/menu/eltavolitas…` (a
+  koinónál kiválasztva); a tér ☰-jába: `kezikonyv/menu/program…` és a program törlése (`…/eltavolitas/egesz`).
+- **Új:** a koinó-kártya (a fejléc, a második sor jelei — köztük az őrjárat jele —, a törzs, a ☰ pontjai, a Részletek a családfával);
+  a kártya fejlécének 📅 dátuma és a SZÍNEK jelentése (piros: a szülő azóta változott; zöld: utána született vagy módosult; semleges);
+  az alsó sávban a koino neve (rákattintva a koino ☰-ja) és a futó felderítés kiírása.
+- ⏸️ A bejegyzések NEVEI (pl. `fejlec/ter-sav/…` egy menüpontnál) az építéskor dőlnek el — a 2026-12-16-i újrakezdés miatt egy
+  átnevezés most nem tör el semmit.
+
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim

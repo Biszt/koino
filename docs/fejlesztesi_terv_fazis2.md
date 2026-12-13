@@ -7671,6 +7671,89 @@ koinoban ággal, kategóriával, gondolattípussal: a szűrők, a gyerekek a pon
 ismeretlen szülő elkérése), a leírás-próba a kérdések minden mezőjére is; 8 rontás (mind a várt helyen bukik). A mag nem változott
 (a `pakli.js` nincs benne).
 
+### D138. A FELÜLET EGYSÉGE: „MINDEN OPCIÓ HAMBURGER MENÜBEN, ÉS A KOINO IS KÁRTYA” (2026-12-13)
+
+*Amiből jött:* a D137 ④ után, a világtérkép (D137 ⑤) előtt. Csaba (2026-12-13): *„nem, elöbb még végezzünk el, néhány símítást a
+meglévő állapoton. pl. nem tetszik, hogy a fő tér stílusa elüt a többi nézettől. minden opciónak, hamburger menüben kéne lennie, és a
+koino-knak is kártyáknak kéne lenniük, saját hamburger ikonnal, fejléccel body-val(a body-ban még nem tudom hogy írunk e valamit).”* — a
+pislantásról: *„szerdán, még tapasztaltam egy vajta "pislantást" kb. 5 másodpercenként.”*, és amikor Claude a Felderítések ablakot is a
+jelöltek közt nevezte meg: *„szerintem ez lessz”* — a prototípusról (koino.hu): *„át kell nézni, a prototipust(koino.hu), hogy ott van e
+olyan funkció, képesség amit érdemes áthozni. egyet biztosan tudok, a részletesebb, fejléc infók, pl. a dátum, ami a szerint zőld, vagy
+pirós, hogy tőrtént e változás, a szülőjében, a létrhozása óta.”* — és Claude javaslataira (egy pont egy helyen, a négy szint, a kártya
+alakja, a két rövidítés): *„igen egy helyen, és a többi javaslatodat is elfogadom.”*
+
+*A mai állapot (a kódban megnézve):*
+- **A tér** (`felulet/js/terNezet.js`) saját FELSŐ sávot kapott (`#ter-sav`: 📚 Vissza a paklihoz, a rendezés két választója,
+  Frissítés, 🔗 Csatlakozás egy koinohoz…, 🌱 Új koino…, 🤝 Társak…), a koinók egyszerű dobozok (`koinoKartya.css` — a lap egyetlen
+  nem örökölt kártya-stílusa): név, leírás, a számok (tag · nem ellenőrizhető · belépő · esemény), a létrehozás („a szerző órája”) és
+  az „először láttam”, a családfa, az őrjárat, az állás és a „Belépek” gomb. Amíg látszik, 15 másodpercenként TELJESEN újraépül
+  (`replaceChildren` — `index.html`).
+- **A fő menü** (`felulet/js/foMenu.js`) 21 pontja három szintet kever: a nézetét és a gondolatokét (Keresés, Új gondolat…), a koino
+  egészéét (Bekapcsolódás…, Új koino-verzió…, a törlés, a felderítések) és a készülékét (A program ezen a készüléken…). A törlés ablaka
+  (D136 ② — a koino törlése a készülékről) maga választat: az egész program, vagy egy koino.
+- **A pislantás:** a „📷 Felderítések” ablak (`koinoFelderites.js`) öt másodpercenként újrakérdez, és a tartalmát TELJESEN kicseréli
+  (`innerHTML`). Az első során három ⓘ áll (az állás, az „Újra”, a „Törlés”) — a cserével eltűnnek, és az ⓘ figyelője
+  (`MutationObserver` — `koinoMagyarazat.js`) 30 ms múlva rakja vissza őket: a böngésző közben egyszer nélkülük rajzol, a sor szövege
+  odébb ugrik és vissza. A koinóidat futtató 12-07-i programban is így van.
+- **A dátum a kártya fejlécében:** a kártya kódja a P2P-ben is megvan, bájtra a prototípusé (`Kartya.js` `_datumFejlecElem` — a
+  gondolat-, a kategória- és a gondolattípus-kártya hívja), de a kártya-adat (`kartyaAdat.js`) a két mezőjét (`modositva`,
+  `szuloModositva`) szándékosan üresen hagyta (*„a koinoban az egyezmény MAGA a nyoma a változásnak”*) — így a dátum nem látszik. A
+  „Részletes adatok” ablak a módosítás idejét már számolja (`js/allapot/pakli.js` `entitasReszletei`: az utolsó végrehajtott
+  `Modositas` javaslatának lezárása). A prototípusban (`modositasiVegrehajto.js`) CSAK a tartalmi módosítás lépteti a `modositva`-t (az
+  áthelyezés nem); a szülőé a szülő `modositva`-ja, ha nincs, a létrehozása (`pakliService.js` `_szuloModositasReferencia`).
+- **A prototípus többi része:** a kártyák és a menük a prototípuséi (bájtra, vagy bővítve — a fő menü ugyanazt tudja, plusz a
+  koinósakat; a kártya menüje plusz az általános javaslatot); a modálokat a 2026-10-11-i átvizsgálás (`modalok_atvizsgalas.md`) már
+  végignézte. Ami a fejléc dátumán kívül még eltér: a profilban a helység a prototípusban egy listából javasolt (ország, régió,
+  település), a P2P profil-mezői szabad szövegek — a világtérképnél (D137 ⑤) lehet érdekes.
+
+**A döntés:**
+1. ✅ **Egy pont egy helyen — négy szint, mindegyiknek a saját ☰-ja** (Csaba: *„igen egy helyen”*): **a készülék** (a tér ☰-ja — nem
+   kell hozzá koino); **egy koino egészében** (a koinó-kártya ☰-ja); **a koinón belül** (a fő menü a pakliban és egy nézetben); **egy
+   entitás** (a kártya ☰-ja — marad, ahogy van). Két helyen ugyanaz a pont nem áll: két ⓘ és két leírás kellene, és felmerülne, hogy a
+   kettő mást csinál-e.
+2. ✅ **A tér az alsó sávval és a fő menüvel él, mint a pakli** — a felső sáv megszűnik. A ☰ a helyzet szerint mutat: ha a tér látszik,
+   a KÉSZÜLÉK pontjait — ↕️ Rendezés a téren (a mai két választó egy kis ablakban), 🌱 Új koino…, 🔗 Csatlakozás egy koinohoz
+   (meghívóval)…, 🤝 Társak…, 🧬 A program ezen a készüléken…, 🗑 A program törlése erről a készülékről… (a törlés ablaka az „egész
+   program” választással nyílik); a koinón belüli pontok (pl. „Új gondolat”) itt nem állnak — nem lenne világos, melyik koinóra. A
+   „Vissza a paklihoz” helyett a lap vissza-gombja; a „Frissítés” elmarad (a tér magától frissül).
+3. ✅ **A koinó-kártya az örökölt kártya alakját kapja** — az örökölt `Kartya` osztályból származtatva (mint a gondolat-kártya), a
+   pakli kártyáinak stílusával: **fejléc** — a koino neve és a ☰; **második sor** — a számok ikonnal (tag · nem ellenőrizhető ·
+   belépő · esemény), 📅 a létrehozás, az őrjárat jele (fut-e — ez fontos, ezért látszik), és az állás (tag vagy / itt vagy);
+   **törzs** — a koino leírása, ha van (mint a gondolatnál: a fejléc a név és a számok, a törzs a szöveg). **A kártyára kattintva
+   belépsz** (mint a pakliban a kiválasztás; a belépés nem bejelentkezés, csak annyi, melyik koinót mutatja a lap — semmi nem terjed tőle). **A ☰:**
+   ℹ️ Részletek… (a számok magyarázata, a létrehozás a szerző órájával, az „először láttam”, a CSALÁDFA — a csak kártyáról ismert
+   gyermeknél a „Csatlakozom…”), 🧬 Új gyermek-koino (koino-verzió)…, 🌿 Bekapcsolódom ide… (a GYERMEK kártyáján — oda, ahová vezet; a
+   program mondja meg, lehet-e, és ha nem, miért), 🛰 Az őrjárat… (az állása; ha nem fut, a parancs másolása), 📷 Az egész koino
+   felderítése…, 📷 Felderítések, 🗑 Törlés erről a készülékről… (a törlés ablaka ennél a koinónál, kiválasztva). Amit egy koinónál nem
+   lehet, az szürke, az okkal (mint a gondolat-kártyán a tudatpont-függő pontok).
+4. ✅ **A fő menü a koinón belül:** Keresés, Struktúra, Rendezés, Nézetek…; Értesítések és a beállításaik; Új gondolat, kategória,
+   gondolattípus, nézet; Meghívóim, Készülékeim, Tudatpontok, eember beállítások („én ebben a koinóban”) — és a lista elején a
+   🌐 A tér. A koino-szintű pontok (Bekapcsolódás, Új koino-verzió, a törlés, a felderítések) innen a koinó-kártyára költöznek, a
+   „A program ezen a készüléken…” a tér ☰-jába.
+5. ✅ **Két rövidítés, hogy a költözés ne vigye messzebb a gyakoriakat:** az alsó sáv elején a mai állandó „koino” felirat helyén a
+   JELENLEGI koino neve áll — rákattintva ennek a koinónak a ☰-ja nyílik (bentről is egy kattintás minden koino-szintű pont); és amíg egy
+   felderítés fut, az alsó sáv kiírja (pl. „📷 felderítés: 45%”) — rákattintva a Felderítések ablak.
+6. ✅ **Csak a változás rajzol** (a pislantás oka): a Felderítések ablak és a tér csak akkor rajzol újra, ha a válasz változott, és akkor
+   is csak a változott sort, kártyát — az ⓘ-k a helyükön maradnak, és egy nyitott ☰ nem csukódik be a frissítéstől. ⏸️ A pakli csendes
+   újrarajzolása (ha a látott szelet változott, az egészet rajzolja újra) ugyanígy tehetne — ha előjön, külön.
+7. ✅ **A dátum a kártya fejlécében** (a prototípusé — Csaba kérése): a gondolat-, a kategória- és a gondolattípus-kártya fejlécében 📅
+   a módosítás napja — `modositva`: az utolsó végrehajtott tartalmi módosítás (szerkesztési egyezmény, `Modositas`) lezárása, ha nincs,
+   a létrehozás; `szuloModositva`: a szülőé ugyanígy. **A szín** (másodperc pontossággal): 🔴 piros, ha a kártya a szülő utolsó
+   módosítása ELŐTTRŐL való (a szülő azóta változott — érdemes ránézni, érvényes-e még); 🟢 zöld, ha utána született vagy módosult;
+   semleges, ha egyidős, ha nincs szülő, vagy ha a készülék a szülőt nem ismeri (D19 — a rendszer bejelentő, nem bíró: nem találunk ki). Mint minden szám a lapon, a
+   készüléken ismert események szerint; a létrehozás a szerző órája (állítás). A program EGY forrásból adja a kártyának és a „Részletes
+   adatok” „Módosítva” sorának; a kép-építéskor egyszer (entitásonként az utolsó módosítás), nem kártyánként végigszűrve (9. szabály).
+   A színek jelentése az ⓘ-be kerül (a prototípusban nem volt kimondva). ⏸️ **Claude ajánlása, Csaba jóváhagyására (a ② előtt): mi
+   számít a szülő változásának** — (A) mint a prototípusban: csak a tartalmi módosítás (cím, szöveg, típus, kategóriák — D133, a gondolat besorolása szerkesztési javaslattal), az
+   áthelyezés és az egyesítés nem; (B) az egyesítés is, ha a szülő a cél. Ajánlás: (A) — a gyerek a szülő TARTALMÁRA felel.
+
+**⏳ Az építés sorrendje (javaslat — Csaba jóváhagyására):** ① csak a változás rajzol (6. — a Felderítések ablak; kicsi, a pislantás);
+② a dátum (7. — a program, a kártya-adat, az ⓘ, a próba); ③ a koinó-kártya (3. — az örökölt kártyából; a tér 15 másodperces
+frissítése már csak a változott kártyát írja); ④ a menük szétválasztása (1., 2., 4. — a tér az alsó sávval, a felső sáv megszűnik, a
+☰ a helyzet szerint); ⑤ a két rövidítés (5.). Mindegyiknél a kézikönyv (a (b) úton) és az ⓘ helyei (a `#ter-sav`, a koino-kártya és a
+fő menü pontjai — `koinoMagyarazat.js`), és a próbák, amelyek a mai tér elemeire hivatkoznak (`telepitesProba.js`, `kezikonyvProba.js`,
+`kartyaTelepitesMeres.js`, a magyarázat-próba). Egyik sem mag-változás (a mag 26 fájlja közt nincs sem a `pakli.js`, sem a tér).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
