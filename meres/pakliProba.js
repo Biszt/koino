@@ -769,6 +769,81 @@ proba('⭐ A RÉSZLETEK a döntést, a saját szavazatot, a szerkesztőket és a
   return Object.values(r).every(Boolean);
 });
 
+// ⭐⭐ D138 ② (Csaba, 2026-12-13: *„a részletesebb, fejléc infók, pl. a dátum, ami a szerint zőld, vagy pirós, hogy tőrtént e változás, a
+// szülőjében, a létrhozása óta”* — és 12-14: *„Igen, (A)-val”*: csak a tartalmi módosítás számít): a kártya `modositva`-ja (az utolsó
+// VÉGREHAJTOTT `Modositas` lezárása, ha nincs, a létrehozás) és `szuloModositva`-ja (a szülőé ugyanígy) — a hierarchikus pakliban, a
+// lapos oldalon és a síkidom kártyáin is. Az eset: a SZÜLŐ (P) alatt egy RÉGI gyerek (a módosítás előtt született) és egy ÚJ (utána);
+// P-t egy szerkesztési egyezmény módosítja, aztán egy másik ÁTHELYEZI a MÁSIK gyökér (M) alá. Elvárás: a régi gyerek dátuma régebbi a
+// szülőénél (a lapon piros), az újé újabb (zöld); P dátuma a módosítás lezárása — az áthelyezésé NEM (A); a még le nem zárt módosítás
+// nem számít; a gyökérnél nincs szülő-dátum; a lap fordítása (`kartyaAdatta`) továbbadja; a „Részletes adatok” „Módosítva” sora
+// ugyanaz (egy forrás).
+// Rontás: (a) minden végrehajtott művelet számít (az áthelyezés is) → bukik (szulo); (b) a szülőé helyett a saját dátuma → bukik
+// (regi, uj); (c) a módosítás helyett mindig a létrehozás → bukik (szulo, regi); (d) a lap nem adja tovább → bukik (lap); (e) a lapos
+// oldal hívása kimarad → bukik (lapos); (f) a síkidom kártyáinál kimarad → bukik (sikidom).
+proba('⭐⭐ D138 ② A KÁRTYA DÁTUMA: a fejléc `modositva`-ja az utolsó végrehajtott TARTALMI módosítás (ha nincs, a létrehozás), a `szuloModositva` a szülőé — a régi gyerek a szülő módosítása előtti (piros), az új utána (zöld); az áthelyezés és a le nem zárt módosítás nem számít; a pakliban, a lapos oldalon, a síkidomnál és a lap fordításában is, a „Részletes adatok”-kal egy forrásból', async () => {
+  const { tar, anna } = await ujKoino();
+  const bela = await ujTag(KOINO);
+  for (const e of tagsagiEsemenyei(bela)) await esemenyMentese(tar, e);
+  const ORA = 3600 * 1000;
+  const kezdet = Date.UTC(2026, 0, 1);
+  const kesobb = kezdet + 30 * 24 * ORA;
+  const P = await gondolat(tar, anna, 'SZÜLŐ', 300, null, kezdet);
+  await esemenyMentese(tar, await bela.tesz('TudatpontRendezes', { entitas: P, pont: 100 }, kezdet));
+  const M = await gondolat(tar, anna, 'MÁSIK', 100, null, kezdet);
+  await esemenyMentese(tar, await anna.tesz('ErtekJavaslat', { entitas: P,
+    ertekek: { elfogadasiKuszob: 51, reszveteliKuszob: 0, minimumDontesiIdo: 3600, maximumDontesiIdo: 7200 } }, kezdet));
+  const REGI = await gondolat(tar, anna, 'RÉGI GYEREK', 100, P, kezdet + 500);
+  // a módosítás (a szülő címe) — lezárul legkésőbb 2 óra múlva
+  const j1 = await bela.tesz('Javaslat', { fajta: 'szerkesztesi', erintett: P, muvelet: 'Modositas', valtozas: { cim: 'SZÜLŐ (ÚJ)' },
+    indoklas: null }, kezdet + 1000);
+  await esemenyMentese(tar, j1);
+  for (const ev of await bela.szavaz(j1, { szavazat: 'Tamogat' }, kezdet + 2000)) await esemenyMentese(tar, ev);
+  for (const ev of await anna.szavaz(j1, { szavazat: 'Tamogat' }, kezdet + 2100)) await esemenyMentese(tar, ev);
+  const UJ = await gondolat(tar, anna, 'ÚJ GYEREK', 100, P, kezdet + 3 * ORA);
+  // az áthelyezés (P a MÁSIK alá) — ez nem tartalmi módosítás
+  const j2 = await bela.tesz('Javaslat', { fajta: 'szerkesztesi', erintett: P, muvelet: 'Athelyezes', valtozas: { szulo: M },
+    indoklas: null }, kezdet + 4 * ORA);
+  await esemenyMentese(tar, j2);
+  for (const ev of await bela.szavaz(j2, { szavazat: 'Tamogat' }, kezdet + 4 * ORA + 1000)) await esemenyMentese(tar, ev);
+  for (const ev of await anna.szavaz(j2, { szavazat: 'Tamogat' }, kezdet + 4 * ORA + 1100)) await esemenyMentese(tar, ev);
+
+  const b = { szerzo: anna.szerzo, most: kesobb };
+  const j1r = await entitasReszletei(tar, KOINO, j1.azonosito, b);
+  const j2r = await entitasReszletei(tar, KOINO, j2.azonosito, b);
+  const L1 = j1r.data.javaslat?.lezarasIdeje;
+  const L2 = j2r.data.javaslat?.lezarasIdeje;
+  const h = await pakliHierarchia(tar, KOINO, { entitas: REGI, ...b });
+  const kartyai = (lista) => new Map(lista.map((k) => [k.azonosito, k]));
+  const hk = kartyai([...h.pakli, ...h.testverek]);
+  const lapos = kartyai((await pakliOldal(tar, KOINO, { ...b, darab: 50 })).kartyak);
+  const sik = kartyai((await sikidomGyerekek(tar, KOINO, { ...b, szulo: P, kartyaval: true })).kartyak ?? []);
+  const korai = kartyai((await pakliHierarchia(tar, KOINO, { entitas: REGI, szerzo: anna.szerzo, most: kezdet + 2500 })).pakli);
+  const pr = await entitasReszletei(tar, KOINO, P, b);
+  const { kartyaAdatta } = await import('../felulet/js/kartyaAdat.js');
+  const lapRegi = kartyaAdatta(hk.get(REGI)).adatok;
+  const r = {
+    elfogadva: j1r.data.javaslat?.statusz === 'elfogadva' && j2r.data.javaslat?.statusz === 'elfogadva' && Number.isFinite(L1)
+      && L1 > kezdet + 1000 && L1 < kezdet + 3 * ORA && L2 > L1 && hk.get(P)?.szulo === M,
+    // a szülő: a MÓDOSÍTÁS lezárása — az áthelyezésé nem (A); a szülője (M) a létrehozásáé
+    szulo: hk.get(P)?.modositva === L1 && hk.get(P)?.szuloModositva === kezdet,
+    regi: hk.get(REGI)?.modositva === kezdet + 500 && hk.get(REGI)?.szuloModositva === L1 && hk.get(REGI).modositva < hk.get(REGI).szuloModositva,
+    uj: hk.get(UJ)?.modositva === kezdet + 3 * ORA && hk.get(UJ)?.szuloModositva === L1 && hk.get(UJ).modositva > hk.get(UJ).szuloModositva,
+    gyoker: hk.get(M)?.modositva === kezdet && hk.get(M)?.szuloModositva === null,
+    // a még le nem zárt módosítás nem számít: korán a szülő dátuma a létrehozása
+    korai: korai.get(P)?.modositva === kezdet && korai.get(REGI)?.szuloModositva === kezdet,
+    lapos: lapos.get(REGI)?.modositva === kezdet + 500 && lapos.get(REGI)?.szuloModositva === L1 && lapos.get(P)?.modositva === L1,
+    sikidom: sik.get(UJ)?.modositva === kezdet + 3 * ORA && sik.get(UJ)?.szuloModositva === L1 && sik.get(REGI)?.szuloModositva === L1,
+    lap: lapRegi.modositva === kezdet + 500 && lapRegi.szuloModositva === L1,
+    reszletek: pr.data.modositva === L1
+  };
+  if (!Object.values(r).every(Boolean)) {
+    const d = (k) => k && { m: k.modositva, sz: k.szuloModositva, szulo: k.szulo };
+    process.stdout.write('    (D138 ②: ' + JSON.stringify({ r, kezdet, L1, L2, P: d(hk.get(P)), REGI: d(hk.get(REGI)), UJ: d(hk.get(UJ)),
+      M: d(hk.get(M)), reszletek: pr.data.modositva }) + ')\n');
+  }
+  return Object.values(r).every(Boolean);
+});
+
 proba('⭐⭐ A KÜSZÖBÖK a prototípus NEVEIVEL érkeznek (a modal így olvassa)', async () => {
   const { tar, anna } = await ujKoino();
   const azonosito = await gondolat(tar, anna, 'Küszöbös', 100);

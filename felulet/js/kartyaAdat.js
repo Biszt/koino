@@ -35,8 +35,9 @@
 //   · `gondolatTipus`, `kategoriak` → a két entitástípus nem létezik (végpont-térkép 2.)
 //   · `olvasatlanErtesitesek`       → ⭐ D101 ⑥: a program mondja (a postafiók ős-láncaiból); ha nem mondja, 0
 //   · `kulonvalasok`                → a prototípus különválás-fogalma
-//   · `modositva`, `szuloModositva` → a prototípus szerkesztés-követése; a koinoban az
-//                                     egyezmény MAGA a nyoma a változásnak
+//   · ~~`modositva`, `szuloModositva`~~ → ⭐⭐ D138 ② (2026-12-14) óta a program ADJA (a fejléc 📅 dátuma és a
+//                                     színe — lent, az `adatok`-ban); eddig itt üresen maradt („a koinoban az
+//                                     egyezmény MAGA a nyoma a változásnak”), és a dátum nem látszott
 //   · `szovegMezo`                  → a blokk-alapú szöveg (5.7); a koino ma sima szöveget
 //                                     tárol — ⭐ és a `SzovegMezoMegjelenito` ezt **kezeli**
 //                                     („3. sima string"), ezért nem kell átalakítani
@@ -209,6 +210,10 @@ export function kartyaAdatta(k) {
       szulo: k.szulo ?? null,
       szerzo: k.szerzo ?? null,
       letrehozva: k.letrehozva ?? null,
+      // ⭐⭐ D138 ②: a fejléc 📅 dátuma (az utolsó tartalmi módosítás, ha nincs, a létrehozás) és a szülőé — a színt a prototípus
+      // kártyája számolja belőlük (`Kartya._datumFejlecElem`: piros, ha a szülő azóta változott; zöld, ha utána); a program adja
+      modositva: Number.isFinite(k.modositva) ? k.modositva : null,
+      szuloModositva: Number.isFinite(k.szuloModositva) ? k.szuloModositva : null,
       osszesPont: k.osszesPont ?? 0,
       agazatiPont: k.agazatiPont ?? 0,
       hozzajarulok: k.hozzajarulok ?? 0

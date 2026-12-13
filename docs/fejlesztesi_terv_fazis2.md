@@ -7743,9 +7743,10 @@ alakja, a két rövidítés): *„igen egy helyen, és a többi javaslatodat is 
    semleges, ha egyidős, ha nincs szülő, vagy ha a készülék a szülőt nem ismeri (D19 — a rendszer bejelentő, nem bíró: nem találunk ki). Mint minden szám a lapon, a
    készüléken ismert események szerint; a létrehozás a szerző órája (állítás). A program EGY forrásból adja a kártyának és a „Részletes
    adatok” „Módosítva” sorának; a kép-építéskor egyszer (entitásonként az utolsó módosítás), nem kártyánként végigszűrve (9. szabály).
-   A színek jelentése az ⓘ-be kerül (a prototípusban nem volt kimondva). ⏸️ **Claude ajánlása, Csaba jóváhagyására (a ② előtt): mi
-   számít a szülő változásának** — (A) mint a prototípusban: csak a tartalmi módosítás (cím, szöveg, típus, kategóriák — D133, a gondolat besorolása szerkesztési javaslattal), az
-   áthelyezés és az egyesítés nem; (B) az egyesítés is, ha a szülő a cél. Ajánlás: (A) — a gyerek a szülő TARTALMÁRA felel.
+   A színek jelentése az ⓘ-be kerül (a prototípusban nem volt kimondva). ✅ **Mi számít a szülő változásának — (A)** (Csaba,
+   2026-12-14: *„Igen, (A)-val”*): mint a prototípusban, csak a tartalmi módosítás (cím, szöveg, típus, kategóriák — D133, a gondolat
+   besorolása szerkesztési javaslattal), az áthelyezés és az egyesítés nem; ((B) az egyesítés is, ha a szülő a cél — elvetve). A gyerek
+   a szülő TARTALMÁRA felel.
 
 **⏳ Az építés sorrendje (javaslat — Csaba jóváhagyására):** ① csak a változás rajzol (6. — a Felderítések ablak; kicsi, a pislantás);
 ② a dátum (7. — a program, a kártya-adat, az ⓘ, a próba); ③ a koinó-kártya (3. — az örökölt kártyából; a tér 15 másodperces
@@ -7764,6 +7765,21 @@ szövege, csak ami változott; az állás szövege egy saját belső részben (`
 lap `fetch`-ében változtatva: nyugalom két kérdésen át — ugyanaz az elem, egy ⓘ sem kerül le; a helyén — az új szám és állapot, az ⓘ az
 állás végén marad; új sornál újraépül; az üres üzenet nem íródik újra); 5 rontás (köztük a RÉGI viselkedés — mindig újraépít: a
 nyugalom bukik, 5 levett ⓘ-vel) — mind a várt helyen bukik. A mag nem változott.
+
+✅ **② KÉSZ (2026-12-14 — Csaba: „Igen, (A)-val”): a kártya fejlécének 📅 dátuma** (7.) — a program (`js/allapot/pakli.js`):
+`modositasIdok(kep)` — entitásonként az utolsó VÉGREHAJTOTT `Modositas` lezárásának ideje, kép-építésenként egyszer (egy `WeakMap` a
+végrehajtások listáján); a kártya `modositva`-ja ez, ha nincs, a létrehozás; a `szuloModositva` a szülőé ugyanígy (ha a szülőt a
+készülék nem ismeri, vagy nincs: null — semleges). Mind a négy kártya-építő helyen (a hierarchikus pakli, a lapos oldal, a síkidom
+kártyái, a részletek), és a „Részletes adatok” „Módosítva” sora is ebből jön — egy forrás. A lap (`felulet/js/kartyaAdat.js`) a két
+mezőt az `adatok`-ba teszi; a színt a prototípus kártyája számolja (másodperc pontossággal — egy ugyanabban a másodpercben született
+gyerek „egyidős”: színtelen). A kézikönyv (a (b) úton): a `kezikonyv/kartya/tipus-sor` („A második sor”) — a 📅 és a színek jelentése
+(a kártyának egy ⓘ-je van, a részei a buborékból — D129 ④b). ⚠️ **Lelet (nem változtattam):** a koino kézikönyvének bejegyzései
+születés nélkül élnek (`letrehozva: null` — `allapotSzamitas.js`, a mag része), ezért a kártyájukon nincs dátum, amíg egy szerkesztési
+egyezmény nem módosítja őket — a program nem talál ki dátumot (D19). Próba: `pakliProba.js` +1 (egy szülő, a módosítás előtti és utáni
+gyereke, a szülő módosítása és áthelyezése — a régi gyerek régebbi, az új újabb a szülőnél; az áthelyezés és a le nem zárt módosítás
+nem számít; a gyökérnél nincs szülő-dátum; a pakli, a lapos oldal, a síkidom, a lap fordítása és a részletek) — 7 rontás;
+`telepitesProba.js` +1 (a valódi lapon: a gyökér és a gyereke — a gyereké zöld, a gyökéré színtelen, a mai nap) — 2 rontás; mind a várt
+helyen bukik. A mag nem változott.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 

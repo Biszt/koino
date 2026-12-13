@@ -2052,6 +2052,70 @@ proba('⭐⭐ D138 ① a valódi lapon: a „📷 Felderítések” ablak csak a
     }
   });
 
+// ===== ⭐⭐ D138 ②: A KÁRTYA DÁTUMA A VALÓDI LAPON — a 📅 a fejlécen, a szülőhöz mért színnel =====
+//
+// A szám-forrást (a `modositva`, a `szuloModositva`, a módosítás és az áthelyezés) a `pakliProba.js` méri; itt az, hogy a LAPON is
+// látszik: a kártya (bájtra a prototípusé) a program két mezőjéből rajzolja a dátumot és a színét. Egy gyökér és alatta egy gyerek
+// (a gyerek a szülője után született, módosítás nincs): a gyerek dátuma ZÖLD (`--friss`), a gyökéré színtelen (nincs szülője), és
+// mindkettő a mai napot mondja. Rontás: a lap nem adja tovább a két mezőt → bukik (nincs dátum); a szülőé nem jön → bukik (a gyerek
+// színtelen).
+proba('⭐⭐ D138 ② a valódi lapon: a gondolat-kártya fejlécén 📅 a dátum — a szülője után született gyereké zöld, a gyökéré színtelen',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-datum-lap-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Dátum-próba']);
+    const PORT = 8128;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      const post = async (ut, b) => (await fetch('http://127.0.0.1:' + PORT + ut, { method: 'POST',
+        headers: { 'X-Koino-Kulcs': kulcs, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json();
+      const gyoker = (await post('/api/gondolat', { cim: 'Dátum-gyökér', kezdoTudatpont: 50 }))?.data?._id;
+      // ⚠️ a kártya MÁSODPERC pontossággal hasonlít (a prototípusé): ugyanabban a másodpercben született gyerek „egyidős” — színtelen
+      await varj(1100);
+      const gyerek =(await post('/api/gondolat', { cim: 'Dátum-gyerek', szuloId: gyoker, kezdoTudatpont: 20 }))?.data?._id;
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      // a pakli a legerősebb gyökéren nyílik (a koino kézikönyve — annak bejegyzéseinek nincs születése, így dátuma sem): a gyerekre lépünk
+      await varVmire('!!window.aktivPakli?.init');
+      await lap.ertekel('window.aktivPakli.init(' + JSON.stringify(gyerek) + ", 'Gondolat').then(() => 'ok')");
+      const kartyaDatuma = (cim) => "(() => { const k = [...document.querySelectorAll('.pakli-kartya')].find((x) =>"
+        + " x.querySelector('.pakli-kartya__fejlec-cim')?.textContent.includes(" + JSON.stringify(cim) + "));"
+        + " const d = k?.querySelector('.pakli-kartya__datum'); return d ? { osztaly: d.className, szoveg: d.textContent,"
+        + " ma: '📅 ' + new Date().toLocaleDateString('hu-HU') } : null; })()";
+      const latszik = await varVmire(kartyaDatuma('Dátum-gyerek') + ' !== null && ' + kartyaDatuma('Dátum-gyökér') + ' !== null', 80);
+      const gy = await lap.ertekel(kartyaDatuma('Dátum-gyerek'));
+      const gk = await lap.ertekel(kartyaDatuma('Dátum-gyökér'));
+      const jo = {
+        letrejott: !!gyoker && !!gyerek,
+        latszik,
+        gyerek: !!gy && gy.szoveg === gy.ma && gy.osztaly.includes('pakli-kartya__datum--friss') && !gy.osztaly.includes('--elavult'),
+        gyoker: !!gk && gk.szoveg === gk.ma && gk.osztaly.trim() === 'pakli-kartya__datum'
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) {
+        const kartyak = await lap.ertekel("[...document.querySelectorAll('.pakli-kartya')].map((k) => ({ cim: k.querySelector('.pakli-kartya__fejlec-cim')?.textContent,"
+          + " datum: k.querySelector('.pakli-kartya__datum')?.outerHTML ?? null })).concat([{ allapot: document.querySelector('#allapot')?.textContent }])");
+        process.stderr.write('    (D138 ②: ' + JSON.stringify({ jo, gy, gk, kartyak }).slice(0, 1500) + ')\n');
+      }
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 // ===== ⭐⭐ D136 (⑤): A TÖRLÉS ABLAKA A VALÓDI LAPON — a menüpont és minden választás mellett a saját ⓘ-je =====
 //
 // A fő menü „🗑 A koino törlése erről a készülékről…” pontja és az ablaka (D136 ② — a nagy ⓘ-bővítés után épült, ezért itt): a két

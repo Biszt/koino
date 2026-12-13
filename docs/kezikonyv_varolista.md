@@ -93,6 +93,10 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
 - ⭐⭐ **D137 ④ (a kérdések a beépített nézetekből) — 2026-12-13, a (b) úton, a programban:** átírva
   `kezikonyv/menu/nezetek/nyilatkozat` (a kérdések között a kártyák szűrve és egy kártya gyerekei; ha egy kérdéséhez valami hiányzik, a
   program kéri el — ugyanazt, amit egy beépített nézet).
+- ⭐⭐ **D138 ② (a kártya fejlécének 📅 dátuma) — 2026-12-14, a (b) úton, a programban:** átírva `kezikonyv/kartya/tipus-sor` („A második
+  sor”: gondolatnál a sor végén 📅 a dátum, kategóriánál és gondolattípusnál a 📄 mellett; a dátum az utolsó tartalmi módosítás napja —
+  ha nem volt, a létrehozásé —, a színe a szülőjéhez méri: piros, ha a szülője azóta változott; zöld, ha utána; színtelen, ha egyidősek,
+  nincs szülője, vagy a készülék nem ismeri; az áthelyezés és az egyesítés nem módosítás). Új ⓘ nem kell (a kártyának egy ⓘ-je van).
 
 ## ⏳ Várható: D138 (a felület egysége — minden opció hamburger menüben, a koino is kártya) — az építéssel, a (b) úton
 
@@ -104,8 +108,8 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/menu/koino-verzio…`, `kezikonyv/menu/felderitesek…` és az egész koino felderítése, `kezikonyv/menu/eltavolitas…` (a
   koinónál kiválasztva); a tér ☰-jába: `kezikonyv/menu/program…` és a program törlése (`…/eltavolitas/egesz`).
 - **Új:** a koinó-kártya (a fejléc, a második sor jelei — köztük az őrjárat jele —, a törzs, a ☰ pontjai, a Részletek a családfával);
-  a kártya fejlécének 📅 dátuma és a SZÍNEK jelentése (piros: a szülő azóta változott; zöld: utána született vagy módosult; semleges);
-  az alsó sávban a koino neve (rákattintva a koino ☰-ja) és a futó felderítés kiírása.
+  az alsó sávban a koino neve (rákattintva a koino ☰-ja) és a futó felderítés kiírása. *(A kártya fejlécének 📅 dátuma: ✅ a ②-vel,
+  fent.)*
 - ⏸️ A bejegyzések NEVEI (pl. `fejlec/ter-sav/…` egy menüpontnál) az építéskor dőlnek el — a 2026-12-16-i újrakezdés miatt egy
   átnevezés most nem tör el semmit.
 

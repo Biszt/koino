@@ -179,7 +179,50 @@ function entitasDontese(entitas, javaslatok) {
   return javaslatok?.get(entitas?.toredek?.csoport ?? entitas?.azonosito) ?? null;
 }
 
-function kartya(entitas, agazatiPont, en, entitasok, dontes = null) {
+// ===================================
+// ⭐⭐ D138 ②: A KÁRTYA DÁTUMA — az utolsó tartalmi módosítás
+// ===================================
+//
+// A prototípus kártyájának fejlécén 📅 a módosítás napja áll, és a SZÍNE a szülőhöz méri (`Kartya._datumFejlecElem` — bájtra a
+// prototípusé, a lapon is): piros, ha a kártya a szülő utolsó módosítása ELŐTTRŐL való (a szülő azóta változott), zöld, ha utána.
+// Eddig a program nem adta a két mezőt, és a dátum nem látszott. Csaba (2026-12-14, (A)): mint a prototípusban (`modositasiVegrehajto.js`),
+// csak a TARTALMI módosítás számít — egy végrehajtott szerkesztési egyezmény `Modositas` művelete (cím, szöveg, típus, kategóriák —
+// D133); az áthelyezés és az egyesítés nem. Az ideje a döntés lezárása (a javaslat ideje + a számított döntési idő); ha nem volt
+// módosítás, a létrehozás (a szerző órája). ⭐ EGY forrás: a „Részletes adatok” „Módosítva” sora is ebből jön (`entitasReszletei`).
+//
+// ⚠️ 9. szabály: kép-építésenként EGYSZER (a végrehajtások listáján — minden számítás új listát ad), nem kártyánként végigszűrve.
+const modositasIdokTara = new WeakMap();
+
+/**
+ * Entitásonként az utolsó végrehajtott tartalmi módosítás (`Modositas`) lezárásának ideje.
+ * @param {Object} kep - a `kepetKerni` eredménye (`szerkesztesiAlkalmazasok`, `javaslatok`)
+ * @returns {Map<string, number>}
+ */
+function modositasIdok(kep) {
+  const lista = kep?.szerkesztesiAlkalmazasok;
+  if (!Array.isArray(lista)) return new Map();
+  let idok = modositasIdokTara.get(lista);
+  if (idok) return idok;
+  idok = new Map();
+  for (const a of lista) {
+    if (a.muvelet !== 'Modositas') continue;
+    const ido = kep.javaslatok?.get(a.javaslat)?.lezarasIdeje;
+    if (Number.isFinite(ido)) idok.set(a.erintett, Math.max(idok.get(a.erintett) ?? ido, ido));
+  }
+  modositasIdokTara.set(lista, idok);
+  return idok;
+}
+
+/** Egy entitás dátuma a kártyán: az utolsó tartalmi módosítása, ha nincs, a létrehozása. */
+function kartyaDatuma(entitas, idok) {
+  return idok.get(entitas.azonosito) ?? entitas.letrehozva ?? null;
+}
+
+/**
+ * @param {Map<string, number>|null} [modositasok] - ⭐⭐ D138 ②: a `modositasIdok(kep)` — ha nincs megadva, a kártya dátum nélkül megy
+ *   (inkább semmi, mint egy rossz szín)
+ */
+function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok = null) {
   // ⭐ D85/5: a töredék kártyája a SAJÁT részét mutatja (művelet, érintett, számok) — a státusz, a
   // határidő és az egyezmény a csoporté (a csoport egyben dől el, ÉS-sel).
   const resz = entitas.toredek ? (dontes?.reszek?.[entitas.toredek.sorszam - 1] ?? null) : null;
@@ -199,6 +242,12 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null) {
       .filter((k) => k !== null),
     szerzo: entitas.szerzo,
     letrehozva: entitas.letrehozva,
+    // ⭐⭐ D138 ②: a fejléc 📅 dátuma, és a színéhez a szülőé — ha a szülőt ez a készülék nem ismeri (vagy nincs), null: a szín
+    // semleges (D19 — a rendszer bejelentő, nem bíró: nem találunk ki)
+    ...(modositasok ? {
+      modositva: kartyaDatuma(entitas, modositasok),
+      szuloModositva: entitas.szulo && entitasok.has(entitas.szulo) ? kartyaDatuma(entitasok.get(entitas.szulo), modositasok) : null
+    } : {}),
     osszesPont: entitas.osszesPont,
     agazatiPont,
     hozzajarulok: entitas.hozzajarulok.size,
@@ -558,9 +607,10 @@ export async function pakliOldal(tar, koino, beallitas = {}) {
   const oldal = mind.slice(innen, innen + darab);
   const utolso = oldal[oldal.length - 1];
 
+  const idok = modositasIdok(kep);   // ⭐⭐ D138 ②: a kártyák dátuma (egyszer a képre)
   const kartyak = oldal.map((elem) => kartya(
     elem.entitas, agazati.get(elem.azonosito) ?? 0, beallitas.szerzo, kep.entitasok,
-    entitasDontese(elem.entitas, kep.javaslatok)));
+    entitasDontese(elem.entitas, kep.javaslatok), idok));
   // ⭐ D72: a javaslat-kártyák változásaiban a szöveg-hivatkozás szöveggé.
   for (const k of kartyak) {
     if (!k.javaslat) continue;
@@ -833,9 +883,10 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
     .slice(0, TESTVER_KORLAT);
 
   // ----- A KÁRTYÁK -----
+  const idok = modositasIdok(kep);   // ⭐⭐ D138 ②: a kártyák dátuma (egyszer a képre)
   const kartyaja = (az, melysegiSzint) => {
     const e = entitasok.get(az);
-    const k = kartya(e, pontja(az), beallitas.szerzo, entitasok, entitasDontese(e, kep.javaslatok));
+    const k = kartya(e, pontja(az), beallitas.szerzo, entitasok, entitasDontese(e, kep.javaslatok), idok);
     return { ...k, melysegiSzint, ...forrasJelolese(e, osszPontok.get(az), bemondasok, tartott), hiany: hianya(az),
       szamok: kartyaSzamai(az) };
   };
@@ -1165,7 +1216,7 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
   // ideje is. A szerkesztési vagy általános javaslat döntése UGYANAZ, mint a kártyáé (`kartya` — egy forrás), és mellé a saját
   // szavazatom (töredéknél a csoporté) és az érintettek típusa.
   const dontes = entitasDontese(e, kep.javaslatok);
-  const k = dontes ? kartya(e, agazati.get(e.azonosito) ?? 0, en, kep.entitasok, dontes) : null;
+  const k = dontes ? kartya(e, agazati.get(e.azonosito) ?? 0, en, kep.entitasok, dontes, modositasIdok(kep)) : null;
   const szavazata = (javaslatAz, ki) => (ki && Array.isArray(kep.szamitok) ? sajatSzavazat(kep.szamitok, javaslatAz, ki) ?? null : null);
   const javaslat = k?.javaslat ? {
     ...k.javaslat,
@@ -1202,7 +1253,8 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
       rendszer: e.rendszer ?? null,
       javaslat,
       szerkesztok,
-      modositva: utolso?.lezarasIdeje ?? null,
+      // ⭐⭐ D138 ②: EGY forrásból a kártya 📅 dátumával (`modositasIdok`) — null, ha tartalmi módosítás még nem volt
+      modositva: modositasIdok(kep).get(e.azonosito) ?? null,
       // ⭐ A koinoban a `cim` a név MINDEN típusnál — a modal `nev`-et is olvashat.
       cim: e.cim,
       nev: e.cim,
@@ -1673,7 +1725,8 @@ export async function sikidomGyerekek(tar, koino, beallitas = {}) {
     // ⭐⭐ D137 ④: a nézet-felület kérdése (`gyerekek`) a pakli kártyáinak alakjában is kéri — a `nezetEntitasa` ebből formál
     ...(beallitas.kartyaval ? { kartyak: adag.map((az) => {
       const e = s.kep.entitasok.get(az);
-      return kartya(e, s.agazati.get(az) ?? 0, beallitas.szerzo ?? null, s.kep.entitasok, entitasDontese(e, s.kep.javaslatok));
+      return kartya(e, s.agazati.get(az) ?? 0, beallitas.szerzo ?? null, s.kep.entitasok, entitasDontese(e, s.kep.javaslatok),
+        modositasIdok(s.kep));
     }) } : {}),
     osszesGyerekPont: beallitas.osszesKell === false ? null : ismertOsszeg + (Number.isFinite(maradek) ? maradek : 0),
     kurzor: utolso ? { pont: t.ertek(utolso), id: utolso } : null,
