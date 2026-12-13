@@ -12,6 +12,8 @@
 //     lap (NZ6 (A): a kártya a pakliban nyílik meg — a cselekvés a lap saját ablakában marad, a te kezeddel —, és egy gomb visz
 //     vissza a nézethez). Ha egy csere újat hozott, a lap szól (`valtozas`).
 //   · ⛔ Egyszerre legfeljebb néhány kérdés lehet úton — egy elszabadult nézet ne terhelje a programot.
+//   · ⭐⭐ D137 ② (Csaba, 2026-12-12: „igen, így képzeltem el”): a nézet MODUL — a kód lenyomata, a készülék könyvtárában (egy kártyáról
+//     bekapcsolt kód másolata, vagy egy saját fájl): a keret a modult kéri, a kérdései a modul nevén mennek.
 //   · ⭐⭐ D135 ③b (Csaba, 2026-12-11: „A pakli helyére, sorban”): a pakli helye KÖZÖS — egy BEÉPÍTETT nézet (ma a síkidom) is itt
 //     áll, nem ablakként (`LapNezetKeret`). Egyszerre egy nézet: ha egy másik nyílik, az előző bezárul (a takarításával). Az ablakok
 //     (Keresés, Struktúra…) így a nézet FÖLÖTT nyílnak, nem cserélik ki (a lap ablakai egy dobozba rajzolnak — az előző a helyén
@@ -32,8 +34,8 @@ const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * A pakli helyén futó nézet (egyszerre egy): egy feltöltött — `{ tipus: 'kartya', kartya, cim, doboz, keret, uton, rejtve }` — vagy
- * egy beépített — `{ tipus: 'beepitett', nezet, cim, doboz, bezaraskor, rejtve }`.
+ * A pakli helyén futó nézet (egyszerre egy): egy modul a könyvtárból — `{ tipus: 'modul', modul, kartya, cim, doboz, keret, uton, rejtve }`
+ * (a `kartya` null, ha saját fájl) — vagy egy beépített — `{ tipus: 'beepitett', nezet, cim, doboz, bezaraskor, rejtve }`.
  */
 let futo = null;
 let visszaGomb = null;
@@ -43,13 +45,13 @@ let visszaGomb = null;
 // ===================================
 
 /**
- * Egy bekapcsolt nézet megnyitása a pakli helyén. Ha a program nem adja a keretet (nincs bekapcsolva, a kódja változott, még
- * nincs meg), a hibát dobja — a hívó mondja ki.
- * @param {{kartya: string}} b
+ * Egy bekapcsolt modul megnyitása a pakli helyén. Ha a program nem adja a keretet (nincs a könyvtárban, nincs bekapcsolva ebben a
+ * koinoban, a fájlja hiányzik), a hibát dobja — a hívó mondja ki.
+ * @param {{modul: string}} b
  */
-export async function nezetFuttatasa({ kartya }) {
-  console.log('nezetFuttatasa - KEZDÉS', { kartya });
-  const k = await apiGet('nezet/keret?kartya=' + encodeURIComponent(kartya));
+export async function nezetFuttatasa({ modul }) {
+  console.log('nezetFuttatasa - KEZDÉS', { modul });
+  const k = await apiGet('nezet/keret?modul=' + encodeURIComponent(modul));
   if (k.felulet !== NEZET_FELULET) {
     throw new Error('Ezt a nézetet a program a(z) ' + k.felulet + '. nézet-felülettel adja, a lap a(z) ' + NEZET_FELULET + '.-et beszéli.');
   }
@@ -57,26 +59,28 @@ export async function nezetFuttatasa({ kartya }) {
   const pakli = document.getElementById('pakli');
   const doboz = document.createElement('section');
   doboz.className = 'koino-nezet-futas';
-  doboz.setAttribute('aria-label', 'Feltöltött nézet: ' + (k.cim ?? ''));
-  doboz.innerHTML = '<div class="koino-nezet-futas__sav"><span class="koino-nezet-futas__felirat" title="A nézet a közösség feltöltött '
-    + 'kódja: a koino közös képét látja, írni nem tud, és kifelé nem szólhat. A rajza nem bizonyíték — a döntés a lap saját kártyáin '
-    + 'van.">🧩 ' + html(k.cim) + ' — feltöltött nézet: olvas, nem ír</span><button type="button" class="koino-nezet-futas__bezar" '
-    + 'data-muvelet="bezar">✕ Bezárás</button></div>';
+  const fajta = k.kartya ? 'feltöltött nézet' : 'saját nézet';
+  doboz.dataset.modul = k.modul;
+  doboz.setAttribute('aria-label', fajta + ': ' + (k.cim ?? ''));
+  doboz.innerHTML = '<div class="koino-nezet-futas__sav"><span class="koino-nezet-futas__felirat" title="A nézet egy modul a könyvtáradból ('
+    + (k.kartya ? 'egy kártyáról' : 'egy saját fájlból') + '): a koino közös képét látja, írni nem tud, és kifelé nem szólhat. A rajza nem '
+    + 'bizonyíték — a döntés a lap saját kártyáin van.">🧩 ' + html(k.cim) + ' — ' + fajta + ': olvas, nem ír</span><button type="button" '
+    + 'class="koino-nezet-futas__bezar" data-muvelet="bezar">✕ Bezárás</button></div>';
   const keret = document.createElement('iframe');
   keret.className = 'koino-nezet-futas__keret';
   // ⛔ CSAK `allow-scripts`: a nézet eredete így „null” — a lap tárát, sütijét, DOM-ját nem éri el, a kapu (Origin-őr) nem szolgálja ki.
   keret.setAttribute('sandbox', 'allow-scripts');
   keret.setAttribute('referrerpolicy', 'no-referrer');
-  keret.setAttribute('title', 'Feltöltött nézet: ' + (k.cim ?? ''));
+  keret.setAttribute('title', fajta + ': ' + (k.cim ?? ''));
   keret.srcdoc = k.srcdoc;
   doboz.appendChild(keret);
   doboz.querySelector('[data-muvelet="bezar"]').addEventListener('click', () => nezetBezarasa());
   if (pakli?.parentNode) pakli.parentNode.insertBefore(doboz, pakli.nextSibling);
   else document.body.appendChild(doboz);
   lapElrejtese(true);
-  futo = { tipus: 'kartya', kartya: k.kartya, cim: k.cim, doboz, keret, uton: 0, rejtve: false };
+  futo = { tipus: 'modul', modul: k.modul, kartya: k.kartya ?? null, cim: k.cim, doboz, keret, uton: 0, rejtve: false };
   meretezes();
-  console.log('nezetFuttatasa - VÉGE', { kartya: k.kartya, bajt: k.kod?.bajt ?? null });
+  console.log('nezetFuttatasa - VÉGE', { modul: k.modul, bajt: k.kod?.bajt ?? null });
   return futo;
 }
 
@@ -88,7 +92,7 @@ export function nezetBezarasa({ frissit = true } = {}) {
   if (!futo) return;
   const f = futo;
   futo = null;
-  console.log('nezetBezarasa', { tipus: f.tipus, nezet: f.nezet ?? f.kartya, frissit });
+  console.log('nezetBezarasa', { tipus: f.tipus, nezet: f.nezet ?? f.modul, frissit });
   f.doboz.remove();
   visszaGombEltavolitasa();
   lapElrejtese(false);
@@ -102,7 +106,8 @@ export function nezetBezarasa({ frissit = true } = {}) {
 
 /** Fut-e most egy nézet (és melyik). */
 export function futoNezet() {
-  return futo ? { tipus: futo.tipus, kartya: futo.kartya ?? null, nezet: futo.nezet ?? null, cim: futo.cim, rejtve: futo.rejtve } : null;
+  return futo ? { tipus: futo.tipus, modul: futo.modul ?? null, kartya: futo.kartya ?? null, nezet: futo.nezet ?? null, cim: futo.cim,
+    rejtve: futo.rejtve } : null;
 }
 
 /**
@@ -111,7 +116,7 @@ export function futoNezet() {
  */
 export function lapraValtas() {
   if (!futo || futo.rejtve) return;
-  if (futo.tipus === 'kartya') nezetElrejtese();
+  if (futo.tipus === 'modul') nezetElrejtese();
   else nezetBezarasa({ frissit: false });
 }
 
@@ -203,7 +208,7 @@ function meretezes() {
   const alsoSav = document.querySelector('.also-sav');
   const alja = alsoSav ? alsoSav.getBoundingClientRect().top : window.innerHeight;
   const teteje = d.getBoundingClientRect().top;
-  const ures = futo.tipus === 'kartya' ? 8 : 0;
+  const ures = futo.tipus === 'modul' ? 8 : 0;
   d.style.height = Math.max(200, Math.floor(alja - teteje - ures)) + 'px';
 }
 
@@ -254,7 +259,7 @@ async function kartyaMegnyitasa(azonosito) {
 
 /** A nézet félre (a keret él tovább), a pakli elő, és egy gomb vissza a nézethez. */
 function nezetElrejtese() {
-  if (!futo || futo.rejtve || futo.tipus !== 'kartya') return;
+  if (!futo || futo.rejtve || futo.tipus !== 'modul') return;
   futo.rejtve = true;
   futo.doboz.hidden = true;
   lapElrejtese(false);
@@ -290,7 +295,7 @@ function kuld(keret, uzenet, atad = []) {
 if (BONGESZO) window.addEventListener('message', async (e) => {
   const f = futo;
   // ⛔ Csak a saját keretünk üzenete (az eredete „null” — a sandbox), és csak a nézet-felület alakja.
-  if (!f || f.tipus !== 'kartya' || e.source !== f.keret.contentWindow) return;
+  if (!f || f.tipus !== 'modul' || e.source !== f.keret.contentWindow) return;
   const u = e.data;
   if (!u || typeof u !== 'object' || u.koinoNezet !== NEZET_FELULET || !Number.isSafeInteger(u.id) || typeof u.kerdes !== 'string') return;
   if (f.uton >= UTON_KORLAT) {
@@ -313,7 +318,7 @@ if (BONGESZO) window.addEventListener('message', async (e) => {
       kuld(f.keret, { id: u.id, valasz: { megnyitva: true } });
       await kartyaMegnyitasa(az);
     } else {
-      const v = await apiPost('nezet/kerdes', { kartya: f.kartya, kerdes: u.kerdes, adat: u.adat ?? null });
+      const v = await apiPost('nezet/kerdes', { modul: f.modul, kerdes: u.kerdes, adat: u.adat ?? null });
       kuld(f.keret, { id: u.id, valasz: v.valasz ?? null });
     }
   } catch (hiba) {
@@ -329,5 +334,5 @@ if (BONGESZO) document.addEventListener('koino:aktivEntitasValtozas', () => lapr
 
 // ⭐ Ha egy csere újat hozott (az alsó sáv jelzése), a nézet is megtudja.
 if (BONGESZO) document.addEventListener('koino:csereUjat', () => {
-  if (futo?.tipus === 'kartya') kuld(futo.keret, { esemeny: 'valtozas', adat: { ido: Date.now() } });
+  if (futo?.tipus === 'modul') kuld(futo.keret, { esemeny: 'valtozas', adat: { ido: Date.now() } });
 });

@@ -5,8 +5,10 @@
 //     csatolmány; a mag nem változik (NZ1 (A): a kép a típust megőrzi, a szöveget a mai szállítás viszi — 92. mérés (a));
 //   · a KÓD: a szöveg ELSŐ fájl-blokkja (a lenyomata, a neve) — ha egy szerkesztési egyezmény a szöveget módosítja, a kód is
 //     változhat; a bekapcsolás ezért a LENYOMATHOZ kötött (NZ1);
-//   · a BEKAPCSOLÁS: koinonként (NZ2 (A) — a nézet csak a saját koinojában fut) és a kód lenyomatához kötve — a helyi jegyzék
-//     (`<adat>/nezetek.json`) alakja, és hogy egy kártya most be van-e kapcsolva, ki, vagy a kódja azóta változott;
+//   · a BEKAPCSOLÁS: ⭐⭐ D137 ② óta MODULONKÉNT (a modul a kód lenyomata, a készülék KÖNYVTÁRÁBAN — lent), koinonként, bármelyik
+//     koinoban — a helyi jegyzék (`<adat>/nezetek.json`) alakja; és egy kártya állása (be / újabb kód van rajta / ki);
+//   · ⭐⭐ D137 ② A KÖNYVTÁR (Csaba, 2026-12-12: „én most már a nézetekre egyfajta modul szerüen gondolok”): a modulok jegyzéke
+//     (`<adat>/nezet-konyvtar.json` — cím, név, méret, forrás: egy kártya vagy egy fájl), korlátosan;
 //   · ⭐⭐ D135 (Csaba, 2026-12-07: „nem vólna fő nézet, hanem csak alap értelmezett”): a PROGRAMMAL JÖTT nézetek (`BEEPITETT_NEZETEK`
 //     — a pakli, a síkidom, a világtérkép) és az ALAPÉRTELMEZETT nézet koinonként ezen a készüléken (a jegyzék `alap` mezője —
 //     alapból a pakli). ⭐ Ez a fájl NINCS a számítás magjában: egy programfrissítés azonos maggal is hozhat új beépített nézetet (2.).
@@ -56,7 +58,7 @@ export const ALAP_NEZET = 'pakli';
 /** ⭐⭐ D137 5.: miért nem lehet egy kártyáról jött nézet alapértelmezett (a parancs és a lap ugyanezt mondja). */
 export const KARTYA_NEM_ALAP = 'Alapértelmezett csak a programmal jött nézet lehet ('
   + BEEPITETT_NEZETEK.filter((n) => n.kesz).map((n) => 'a ' + n.cim.toLocaleLowerCase('hu')).join(', ')
-  + ') — egy kártyáról jött nézetet senki nem nézett át a programmal együtt, ezért csak akkor nyílik meg, ha te nyitod meg '
+  + ') — egy kártyáról jött vagy saját nézetet senki nem nézett át a programmal együtt, ezért csak akkor nyílik meg, ha te nyitod meg '
   + '(a „🧩 Nézetek” ablakból).';
 
 /** Egy KÉSZ beépített nézet neve-e. */
@@ -127,7 +129,12 @@ export function kodSzovege(bajtok) {
 // A BEKAPCSOLÁS — a helyi jegyzék (`<adat>/nezetek.json`)
 // ===================================
 //
-//   { koinok: { <koino>: { ido, nezetek: { <kártya>: { lenyomat, ido, cim } } } } }
+//   { koinok: { <koino>: { ido, modulok: { <modul>: { ido } }, alap? } } }
+//
+// ⭐⭐ D137 ② (Csaba, 2026-12-12: „igen, így képzeltem el”): a bekapcsolás MODULONKÉNT — a modul a kód lenyomata (a könyvtárban él,
+// lent). Egy modul bármelyik koinoban bekapcsolható (a D126 NZ2 (A) „a saját koinojában” helyett), koinonként. ⚠️ A D126 kártyánkénti
+// alakja (`nezetek: { <kártya>: { lenyomat, … } }`) elmarad: a kód akkor még nem volt a készülék könyvtárában — újra kell bekapcsolni
+// (a 2026-12-16-i teljes újrakezdés úgyis tiszta lappal indul).
 
 /** Üres jegyzék. */
 export function uresNezetJegyzek() {
@@ -135,7 +142,7 @@ export function uresNezetJegyzek() {
 }
 
 /**
- * A jegyzék ellenőrzött alakja — a hibás részt eldobja, korlátosan (a legutóbb érintett koinok és nézetek maradnak).
+ * A jegyzék ellenőrzött alakja — a hibás részt eldobja, korlátosan (a legutóbb érintett koinok és modulok maradnak).
  * @param {*} nyers
  * @returns {{koinok: Object}}
  */
@@ -144,16 +151,16 @@ export function nezetJegyzekAlakja(nyers) {
   const koinok = nyers && typeof nyers === 'object' && nyers.koinok && typeof nyers.koinok === 'object' ? nyers.koinok : {};
   const jok = [];
   for (const [k, v] of Object.entries(koinok)) {
-    if (!k || k.length > 200 || !v || typeof v !== 'object' || !v.nezetek || typeof v.nezetek !== 'object') continue;
-    const nezetek = Object.entries(v.nezetek)
-      .filter(([az, n]) => LENYOMAT.test(az) && LENYOMAT.test(n?.lenyomat ?? '') && Number.isFinite(n?.ido))
+    if (!k || k.length > 200 || !v || typeof v !== 'object') continue;
+    const modulok = Object.entries(v.modulok && typeof v.modulok === 'object' ? v.modulok : {})
+      .filter(([az, m]) => LENYOMAT.test(az) && Number.isFinite(m?.ido))
       .sort((a, b) => b[1].ido - a[1].ido).slice(0, NEZET_BEKAPCSOLT_KORLAT)
-      .map(([az, n]) => [az, { lenyomat: n.lenyomat, ido: n.ido, cim: typeof n.cim === 'string' ? n.cim.slice(0, 200) : null }]);
+      .map(([az, m]) => [az, { ido: m.ido }]);
     // ⭐ D135: az alapértelmezett — ⭐ D137 5.: csak egy kész beépített (egy régi jegyzék kártyás alapértelmezettje elmarad: a pakli lesz)
     const alap = typeof v.alap === 'string' && v.alap !== ALAP_NEZET && keszBeepitett(v.alap) ? v.alap : null;
-    if (!nezetek.length && !alap) continue;
-    const ido = Number.isFinite(v.ido) ? v.ido : (nezetek.length ? Math.max(...nezetek.map(([, n]) => n.ido)) : 0);
-    jok.push([k, { ido, nezetek: Object.fromEntries(nezetek), ...(alap ? { alap } : {}) }]);
+    if (!modulok.length && !alap) continue;
+    const ido = Number.isFinite(v.ido) ? v.ido : (modulok.length ? Math.max(...modulok.map(([, m]) => m.ido)) : 0);
+    jok.push([k, { ido, modulok: Object.fromEntries(modulok), ...(alap ? { alap } : {}) }]);
   }
   jok.sort((a, b) => b[1].ido - a[1].ido);
   ki.koinok = Object.fromEntries(jok.slice(0, NEZET_KOINO_KORLAT));
@@ -161,32 +168,52 @@ export function nezetJegyzekAlakja(nyers) {
 }
 
 /**
- * Egy nézet bekapcsolása egy koinoban, a kód lenyomatához kötve (az új jegyzék — a régi változatlan).
+ * ⭐⭐ D137 ②: egy modul bekapcsolása egy koinoban (az új jegyzék — a régi változatlan). A modulnak a könyvtárban kell lennie — ezt a
+ * hívó nézi (a jegyzék a könyvtárat nem ismeri).
  * @param {Object} j - a mostani jegyzék
- * @param {{koino: string, kartya: string, lenyomat: string, cim?: string|null, most?: number}} b
+ * @param {{koino: string, modul: string, most?: number}} b
  */
-export function nezetBekapcsolasa(j, { koino, kartya, lenyomat, cim = null, most = Date.now() }) {
+export function modulBekapcsolasa(j, { koino, modul, most = Date.now() }) {
   if (!koino) throw new Error('Melyik koinoban?');
-  if (!LENYOMAT.test(kartya ?? '') || !LENYOMAT.test(lenyomat ?? '')) throw new Error('A kártya és a kód lenyomata kell.');
+  if (!LENYOMAT.test(modul ?? '')) throw new Error('A modul (a kód lenyomata) kell.');
   const a = nezetJegyzekAlakja(j);
-  const regi = a.koinok[koino]?.nezetek ?? {};
-  if (!regi[kartya] && Object.keys(regi).length >= NEZET_BEKAPCSOLT_KORLAT) {
+  const regi = a.koinok[koino]?.modulok ?? {};
+  if (!regi[modul] && Object.keys(regi).length >= NEZET_BEKAPCSOLT_KORLAT) {
     throw new Error('Ebben a koinoban már ' + NEZET_BEKAPCSOLT_KORLAT + ' nézet van bekapcsolva — előbb kapcsolj ki egyet.');
   }
-  // ⛔ (D137 ① lelete) a koino többi mezője (az `alap`) marad — eddig egy bekapcsolás a koino alapértelmezett nézetét a paklira állította
-  a.koinok[koino] = { ...(a.koinok[koino] ?? {}), ido: most, nezetek: { ...regi, [kartya]: { lenyomat, ido: most, cim: cim ?? null } } };
+  // ⛔ (D137 ① lelete) a koino többi mezője (az `alap`) marad — egy bekapcsolás a koino alapértelmezett nézetét nem állíthatja át
+  a.koinok[koino] = { ...(a.koinok[koino] ?? {}), ido: most, modulok: { ...regi, [modul]: { ido: most } } };
   return nezetJegyzekAlakja(a);
 }
 
-/** Egy nézet kikapcsolása (az új jegyzék; ha nem volt bekapcsolva, ugyanazt adja vissza). */
-export function nezetKikapcsolasa(j, { koino, kartya }) {
-  const regi = j?.koinok?.[koino]?.nezetek;
-  if (!regi?.[kartya]) return j;
+/** ⭐⭐ D137 ②: modulok kikapcsolása egy koinoban (az új jegyzék; ha egyik sem volt bekapcsolva, ugyanazt adja vissza). */
+export function modulKikapcsolasa(j, { koino, modulok }) {
+  const regi = j?.koinok?.[koino]?.modulok;
+  const ki = (modulok ?? []).filter((m) => regi?.[m]);
+  if (!ki.length) return j;
   const a = nezetJegyzekAlakja(j);
-  const { [kartya]: _el, ...marad } = a.koinok[koino].nezetek;
-  // (egy beépített alapértelmezett a kártyák nélkül is marad)
-  a.koinok[koino] = { ...a.koinok[koino], nezetek: marad };
+  const marad = Object.fromEntries(Object.entries(a.koinok[koino].modulok).filter(([m]) => !ki.includes(m)));
+  // (egy beépített alapértelmezett a modulok nélkül is marad)
+  a.koinok[koino] = { ...a.koinok[koino], modulok: marad };
   return nezetJegyzekAlakja(a);
+}
+
+/** ⭐⭐ D137 ②: egy modul kikapcsolása MINDEN koinoban (ha a könyvtárból törlöd). */
+export function modulMindenholKi(j, modul) {
+  const a = nezetJegyzekAlakja(j);
+  let volt = false;
+  for (const [k, v] of Object.entries(a.koinok)) {
+    if (!v.modulok[modul]) continue;
+    volt = true;
+    const { [modul]: _el, ...marad } = v.modulok;
+    a.koinok[k] = { ...v, modulok: marad };
+  }
+  return volt ? nezetJegyzekAlakja(a) : j;
+}
+
+/** ⭐⭐ D137 ②: be van-e kapcsolva a modul ebben a koinoban. */
+export function bekapcsoltModul(j, koino, modul) {
+  return !!j?.koinok?.[koino]?.modulok?.[modul];
 }
 
 /**
@@ -202,14 +229,14 @@ export function alapNezet(j, koino) {
 
 /**
  * ⭐⭐ D135 (3.): az alapértelmezett beállítása (az új jegyzék). A pakli: a bejegyzés elmarad (az az alap); egy beépített: csak ha kész.
- * ⭐⭐ D137 5.: egy kártyáról jött nézet nem lehet alapértelmezett — megnevezve.
+ * ⭐⭐ D137 5.: egy kártyáról jött (vagy a könyvtárban élő) nézet nem lehet alapértelmezett — megnevezve.
  * @param {Object} j
  * @param {{koino: string, nezet: string, most?: number}} b
  */
 export function alapNezetBeallitasa(j, { koino, nezet, most = Date.now() }) {
   if (!koino) throw new Error('Melyik koinoban?');
   const a = nezetJegyzekAlakja(j);
-  const regi = a.koinok[koino] ?? { ido: most, nezetek: {} };
+  const regi = a.koinok[koino] ?? { ido: most, modulok: {} };
   if (nezet !== ALAP_NEZET && !keszBeepitett(nezet)) {
     if (BEEPITETT_NEZETEK.some((n) => n.azonosito === nezet)) throw new Error('Ez a nézet még készül — még nem lehet alapértelmezett.');
     if (LENYOMAT.test(nezet ?? '')) throw new Error(KARTYA_NEM_ALAP);
@@ -220,17 +247,99 @@ export function alapNezetBeallitasa(j, { koino, nezet, most = Date.now() }) {
   return nezetJegyzekAlakja(a);
 }
 
+// ===================================
+// ⭐⭐ D137 ②: A NÉZETEK KÖNYVTÁRA A KÉSZÜLÉKEN (`<adat>/nezet-konyvtar.json` + a fájlok a `nezet-konyvtar/` mappában)
+// ===================================
+//
+//   { modulok: { <modul>: { cim, nev, bajt, ido, forras: { fajta: 'kartya', koino, kartya, szerzo } | { fajta: 'fajl' } } } }
+//
+// A modul a kód LENYOMATA (ugyanaz a kód két forrásból is egy modul — az első forrás marad). Három forrás (D137 2.): a programmal
+// jöttek (azok a programban élnek, nem itt), egy nézet-kártya (a bekapcsoláskor a kód MÁSOLATA kerül ide — a kártya kódjának későbbi
+// cseréje nálad semmit nem változtat), és egy fájl (a saját, akár AI-val írt nézet — senki nem nézte át). Koinótól független: a koino
+// fájl-tárával ellentétben ezt semmi nem szorítja ki. Helyi viselkedés (R3), nem esemény, nem terjed.
+
+/** A könyvtárban legfeljebb ennyi modul. */
+export const KONYVTAR_KORLAT = 64;
+
+/** A könyvtár fájljai együtt legfeljebb ennyi bájt (egy modul legfeljebb a fájl-tár határa — `FAJL_KORLAT`). */
+export const KONYVTAR_MERET = 64 * 1024 * 1024;
+
+/** Üres könyvtár-jegyzék. */
+export function uresKonyvtar() {
+  return { modulok: {} };
+}
+
+/** Egy forrás ellenőrzött alakja (null: hibás). */
+function forrasAlakja(f) {
+  if (f?.fajta === 'fajl') return { fajta: 'fajl' };
+  if (f?.fajta === 'kartya' && typeof f.koino === 'string' && f.koino && f.koino.length <= 200 && LENYOMAT.test(f.kartya ?? '')) {
+    return { fajta: 'kartya', koino: f.koino, kartya: f.kartya, szerzo: typeof f.szerzo === 'string' ? f.szerzo.slice(0, 200) : null };
+  }
+  return null;
+}
+
 /**
- * ⭐ Egy kártya állása ezen a készüléken: `be` (bekapcsolva, és a kódja az, amit bekapcsoltál), `valtozott` (bekapcsoltad, de
- * azóta más a kódja — egy egyezmény módosította a szövegét: újra kell bekapcsolni), `ki`.
- * @param {Object} j - a jegyzék
- * @param {string} koino
- * @param {string} kartya
- * @param {string|null} lenyomat - a kártya MOSTANI kódjának lenyomata (null: nincs kódja)
- * @returns {{allas: 'be'|'ki'|'valtozott', bekapcsolva: Object|null}}
+ * A könyvtár-jegyzék ellenőrzött alakja — a hibás bejegyzést eldobja, korlátosan (a legutóbb felvettek maradnak).
+ * @param {*} nyers
+ * @returns {{modulok: Object}}
  */
-export function nezetAllasa(j, koino, kartya, lenyomat) {
-  const b = j?.koinok?.[koino]?.nezetek?.[kartya] ?? null;
-  if (!b) return { allas: 'ki', bekapcsolva: null };
-  return { allas: lenyomat && b.lenyomat === lenyomat ? 'be' : 'valtozott', bekapcsolva: b };
+export function konyvtarAlakja(nyers) {
+  const ki = uresKonyvtar();
+  const m = nyers && typeof nyers === 'object' && nyers.modulok && typeof nyers.modulok === 'object' ? nyers.modulok : {};
+  const jok = Object.entries(m)
+    .map(([az, b]) => [az, b, forrasAlakja(b?.forras)])
+    .filter(([az, b, f]) => LENYOMAT.test(az) && f && Number.isFinite(b?.ido) && Number.isSafeInteger(b?.bajt) && b.bajt >= 0)
+    .sort((a, b) => b[1].ido - a[1].ido).slice(0, KONYVTAR_KORLAT)
+    .map(([az, b, f]) => [az, { cim: typeof b.cim === 'string' && b.cim.trim() ? b.cim.slice(0, 200) : 'Névtelen nézet', nev: kodNeve(b.nev),
+      bajt: b.bajt, ido: b.ido, forras: f }]);
+  ki.modulok = Object.fromEntries(jok);
+  return ki;
+}
+
+/**
+ * ⭐⭐ D137 ②: egy modul felvétele a könyvtárba (az új jegyzék). Ha a kód már bent van (ugyanaz a lenyomat), ugyanazt adja vissza — az
+ * első forrás és cím marad. A korlátok (a darab és az együttes méret) megnevezve.
+ * @param {Object} k - a mostani könyvtár-jegyzék
+ * @param {{modul: string, cim: string, nev?: string|null, bajt: number, forras: Object, most?: number}} b
+ */
+export function modulFelvetele(k, { modul, cim, nev = null, bajt, forras, most = Date.now() }) {
+  if (!LENYOMAT.test(modul ?? '')) throw new Error('A modul (a kód lenyomata) kell.');
+  const f = forrasAlakja(forras);
+  if (!f) throw new Error('A modul forrása hibás.');
+  const a = konyvtarAlakja(k);
+  if (a.modulok[modul]) return k;
+  const modulok = Object.values(a.modulok);
+  if (modulok.length >= KONYVTAR_KORLAT) throw new Error('A könyvtáradban már ' + KONYVTAR_KORLAT + ' nézet van — előbb törölj egyet.');
+  const egyutt = modulok.reduce((s, m) => s + m.bajt, 0);
+  if (egyutt + bajt > KONYVTAR_MERET) {
+    throw new Error('A könyvtárad megtelt (' + Math.round(egyutt / 1024 / 1024) + ' MB a ' + Math.round(KONYVTAR_MERET / 1024 / 1024)
+      + ' MB-ból) — előbb törölj egy nézetet.');
+  }
+  a.modulok[modul] = { cim: typeof cim === 'string' && cim.trim() ? cim.trim().slice(0, 200) : 'Névtelen nézet', nev: kodNeve(nev), bajt, ido: most,
+    forras: f };
+  return konyvtarAlakja(a);
+}
+
+/** ⭐⭐ D137 ②: egy modul törlése a könyvtár-jegyzékből (ha nem volt bent, ugyanazt adja vissza). */
+export function modulTorlese(k, modul) {
+  if (!k?.modulok?.[modul]) return k;
+  const a = konyvtarAlakja(k);
+  const { [modul]: _el, ...marad } = a.modulok;
+  return { modulok: marad };
+}
+
+/**
+ * ⭐⭐ D137 ②: egy nézet-kártya állása ezen a készüléken, ebben a koinoban: `be` (a kártya MOSTANI kódja a könyvtáradban van, és itt be
+ * van kapcsolva), `ujabb` (a kártya egy korábbi kódja fut itt — a kártyán azóta újabb van; a régi nálad változatlanul fut, D137 2.), `ki`.
+ * @param {{jegyzek: Object, konyvtar: Object, koino: string, kartya: string, lenyomat: string|null}} b
+ * @returns {{allas: 'be'|'ujabb'|'ki', modulok: Array<string>}} a kártyáról bekapcsolt modulok ebben a koinoban
+ */
+export function kartyaAllasa({ jegyzek, konyvtar, koino, kartya, lenyomat }) {
+  const be = Object.keys(jegyzek?.koinok?.[koino]?.modulok ?? {});
+  const kartyarol = be.filter((m) => {
+    const f = konyvtar?.modulok?.[m]?.forras;
+    return m === lenyomat || (f?.fajta === 'kartya' && f.kartya === kartya);
+  });
+  if (lenyomat && be.includes(lenyomat) && konyvtar?.modulok?.[lenyomat]) return { allas: 'be', modulok: kartyarol };
+  return { allas: kartyarol.some((m) => konyvtar?.modulok?.[m]) ? 'ujabb' : 'ki', modulok: kartyarol };
 }

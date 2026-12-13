@@ -7597,6 +7597,27 @@ jelöli. ⛔ **Lelet (a D135 ① óta):** egy nézet-kártya BEKAPCSOLÁSA a koi
 a régi jegyzék kártyás alapja), a `telepitesProba.js` D135 próbája egy feltöltött és bekapcsolt kártya sorát is nézi + 4 rontás (mind
 a várt helyen bukik). A mag nem változott.
 
+✅ **② KÉSZ (2026-12-13 — Csaba: „Igen, jöhet”): a nézetek könyvtára a készüléken** — a program: a könyvtár a `<adat>/nezet-konyvtar/`
+mappában (a modulok a lenyomatuk nevén — a név a bizonyíték: egy megváltozott fájl nem fut) és a `nezet-konyvtar.json` jegyzékben
+(cím, név, méret, forrás: egy kártya — melyik koinoban, ki tette fel — vagy egy saját fájl; legfeljebb 64 modul, együtt 64 MB, egy
+modul 2 MB) — `js/tar/fajlTar.js` `nezetKonyvtarTarolo`, a szabályok a `js/allapot/nezetKartya.js`-ben. A bekapcsolás MODULONKÉNT
+(`nezetek.json` `modulok`), koinonként, BÁRMELYIK koinoban (a D126 NZ2 (A) helyett); a D126 kártyánkénti alakja elmarad (a 2026-12-16-i
+újrakezdés úgyis tiszta lappal indul). Egy kártya bekapcsolása a kód MÁSOLATÁT veszi a könyvtárba: a kártya kódjának későbbi cseréje
+nálad semmit nem változtat — a kártya állása `ujabb` (a régi fut, az új külön kapcsolható be); a D126 „változott → kikapcsol” megszűnt.
+A keret és a nézet kérdései a modul nevén (`/api/nezet/keret?modul=`, `/api/nezet/kerdes {modul}`); a nézet-felület 1 `koino` válasza a
+`kartya` mellett a `modul`-t is adja (új mező — a régi nem változott, D137 8.). Új utak: `/api/nezet/sajat`, `/api/nezet/torol`; a
+`/api/nezet/be` és `…/ki` modult is fogad; a parancs: `nezet sajat <fájl> "<cím>"`, `nezet torol <modul>`, a `nezet be|ki` kártyát vagy
+modult, a lista a könyvtárral. A lap: a „🧩 Nézetek” ablak három csoportja (a programmal jöttek; „A könyvtáradban” — megnyitás,
+kikapcsolás, „Bekapcsolás itt”, „🗑 Törlés…” két lépésben; „Kártyáról”), a „＋ Saját nézet fájlból…” ablak (a fájl, a név, a kimondás:
+senki nem nézte át), a kártya „🧩 Kód” fülén az `ujabb` állás („Az új kód bekapcsolása…”, „▶ A korábbi megnyitása”); a futó nézet
+„saját nézet” vagy „feltöltött nézet” felirattal; egy kikapcsolás vagy törlés a futó nézetet is bezárja. A kézikönyv (a (b) úton): hét
+ÚJ bejegyzés (a könyvtár, a bekapcsolás itt, a törlés, a saját nézet és három része) és hat átírt (a nézetek, a megnyitás, a
+bekapcsolás, a kikapcsolás, az új nézet és a feltöltés) — és a helyük (`felulet/js/koinoMagyarazat.js`). Próba: `nezetProba.js` — a
+jegyzék és a könyvtár szabályai (új), a parancssor (+ a saját nézet, a törlés), a lap útjai (+ a könyvtárból fut a koino fájl-tára nélkül
+is, a megváltozott fájl nem, a saját nézet, egy MÁSIK koinoban, a törlés), az elszigetelés a modullal; `telepitesProba.js` +1 (a valódi
+lapon: a saját nézet ablaka, a megnyitás, a könyvtár sora, a kikapcsolás a futót is bezárja, a visszakapcsolás, a törlés két lépésben),
+a lefedettség-próba a könyvtár gombjaira és a saját nézet ablakára is; 8 rontás (mind a várt helyen bukik). A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

@@ -21,7 +21,7 @@ import KartyaFulsav from './components/kartya/KartyaFulsav.js';
 import Modal from './components/modals/Modal.js';
 import { apiGet, apiPost } from './utils/apiHelper.js';
 import { aktivEntitasMentese } from './utils/authHelper.js';
-import { nezetFuttatasa, nezetBezarasa } from './koinoNezetKeret.js';
+import { nezetFuttatasa, nezetBezarasa, futoNezet } from './koinoNezetKeret.js';
 
 const MODAL_KONTENER = 'modal-kontener';
 const FAJL_KORLAT = 2 * 1024 * 1024;   // a program fájl-tárának határa (`FAJL_KORLAT`) — a lap előre szól
@@ -30,11 +30,13 @@ const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 const rovid = (az) => String(az ?? '').slice(0, 12) + '…';
 const kb = (bajt) => (bajt / 1024).toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + ' KB';
 
+// ⭐⭐ D137 ②: egy kártya állása — a kártya MOSTANI kódja a könyvtáradban van és itt bekapcsolt (be), egy korábbi kódja fut itt (újabb
+// van a kártyán — a régi nálad változatlanul fut), vagy ki
 const ALLAS = {
-  be: '<span class="koino-nezet__allas koino-nezet__allas--be">🧩 bekapcsolva ezen a készüléken</span>',
+  be: '<span class="koino-nezet__allas koino-nezet__allas--be">🧩 bekapcsolva ebben a koinoban (a kód a könyvtáradban)</span>',
   ki: '<span class="koino-nezet__allas">kikapcsolva</span>',
-  valtozott: '<span class="koino-nezet__allas koino-nezet__allas--valtozott">⚠ a kódja azóta változott, hogy bekapcsoltad — '
-    + 'kikapcsolva (nézd meg újra)</span>'
+  ujabb: '<span class="koino-nezet__allas koino-nezet__allas--valtozott">⚠ a kártyán újabb kód van — nálad a korábbi fut; az újat külön '
+    + 'kapcsolhatod be</span>'
 };
 
 // ===================================
@@ -111,12 +113,18 @@ async function kodFulBetoltese(elem, kartya) {
   if (!n.megvan) {
     gombok.push('<button type="button" class="koino-nezet__gomb" data-muvelet="ker">⬇ Kérem a kódot</button>');
   } else if (n.allas === 'be') {
-    gombok.push('<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit">▶ Megnyitás</button>');
+    gombok.push('<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-modul="'
+      + html(n.kod.lenyomat) + '">▶ Megnyitás</button>');
     gombok.push('<button type="button" class="koino-nezet__gomb" data-muvelet="ki">Kikapcsolás</button>');
   } else {
-    gombok.push('<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="be">🧩 Bekapcsolom ezen a '
-      + 'készüléken…</button>');
-    if (n.allas === 'valtozott') gombok.push('<button type="button" class="koino-nezet__gomb" data-muvelet="ki">Kikapcsolás</button>');
+    gombok.push('<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="be">'
+      + (n.allas === 'ujabb' ? '🧩 Az új kód bekapcsolása…' : '🧩 Bekapcsolom ezen a készüléken…') + '</button>');
+    // ⭐⭐ D137 ②: a korábbi kód nálad változatlanul fut — megnyitható és kikapcsolható
+    if (n.allas === 'ujabb' && n.modulok?.length) {
+      gombok.push('<button type="button" class="koino-nezet__gomb" data-muvelet="megnyit" data-modul="' + html(n.modulok[0])
+        + '">▶ A korábbi megnyitása</button>');
+      gombok.push('<button type="button" class="koino-nezet__gomb" data-muvelet="ki">Kikapcsolás</button>');
+    }
   }
   s += '<div class="koino-nezet__gombok">' + gombok.join('') + '</div>';
   if (!n.megvan) {
@@ -145,10 +153,10 @@ function kodFulFigyelese(elem, kartya) {
     e.stopPropagation();   // a kártya a koppintást is figyeli (kiválasztás)
     const m = gomb.dataset.muvelet;
     if (m === 'be') { nezetBekapcsolasMegnyitasa({ kartya, utana: () => kodFulBetoltese(elem, kartya) }); return; }
-    if (m === 'megnyit') { await nezetMegnyitasa(kartya); return; }
+    if (m === 'megnyit') { await nezetMegnyitasa(gomb.dataset.modul); return; }
     gomb.disabled = true;
     try {
-      if (m === 'ki') await apiPost('nezet/ki', { kartya });
+      if (m === 'ki') await kikapcsolas({ kartya });
       if (m === 'ker') await apiPost('torzs', { entitas: kartya });
     } catch (hiba) {
       alert(hiba.message);
@@ -157,11 +165,14 @@ function kodFulFigyelese(elem, kartya) {
   });
 }
 
-/** Egy bekapcsolt nézet megnyitása — ha nem megy, kimondjuk (a modál-konténerben). `ablakokat: false`: a nyitott ablak marad (a nézet alatta nyílik). */
-async function nezetMegnyitasa(kartya, { ablakokat = true } = {}) {
+/**
+ * Egy bekapcsolt modul megnyitása (⭐⭐ D137 ②: a könyvtárból) — ha nem megy, kimondjuk (a modál-konténerben). `ablakokat: false`: a
+ * nyitott ablak marad (a nézet alatta nyílik).
+ */
+async function nezetMegnyitasa(modul, { ablakokat = true } = {}) {
   try {
     if (ablakokat) ablakokBezarasa();
-    await nezetFuttatasa({ kartya });
+    await nezetFuttatasa({ modul });
   } catch (hiba) {
     const p = document.createElement('p');
     p.className = 'koino-megjegyzes';
@@ -178,8 +189,19 @@ async function nezetMegnyitasa(kartya, { ablakokat = true } = {}) {
 // ===================================
 
 /**
+ * ⭐⭐ D137 ②: egy kikapcsolás (egy kártyáé vagy egy modulé) — ha épp az a nézet fut a pakli helyén, az is bezárul.
+ * @param {{kartya?: string, modul?: string}} b
+ */
+async function kikapcsolas(b) {
+  const v = await apiPost('nezet/ki', b);
+  const f = futoNezet();
+  if (f?.modul && (v.modulok ?? []).includes(f.modul)) nezetBezarasa();
+  return v;
+}
+
+/**
  * A bekapcsolás ablaka: ki tette fel, a pont, mit lát a nézet és mit nem, a hamis rajz — és „Igen, bekapcsolom”. A program a lap
- * kimondott lenyomatával kapcsol be (ha közben más kód jött, nem).
+ * kimondott lenyomatával kapcsol be (ha közben más kód jött, nem). ⭐⭐ D137 ②: a kód másolata a könyvtáradba kerül.
  * @param {{kartya: string, utana?: Function}} b
  */
 export async function nezetBekapcsolasMegnyitasa({ kartya, utana = null }) {
@@ -203,7 +225,7 @@ export async function nezetBekapcsolasMegnyitasa({ kartya, utana = null }) {
   }
   const rajzol = (folyamatban = false, kesz = false) => {
     if (kesz) {
-      tartalom.innerHTML = '<p class="koino-nezet__siker">✅ Bekapcsolva ezen a készüléken, ebben a koinoban.</p>'
+      tartalom.innerHTML = '<p class="koino-nezet__siker">✅ A kód a könyvtáradba került, és bekapcsolva ebben a koinoban.</p>'
         + '<div class="koino-nezet__gombok"><button type="button" '
         + 'class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit">▶ Megnyitás most</button></div>';
       return;
@@ -225,7 +247,7 @@ export async function nezetBekapcsolasMegnyitasa({ kartya, utana = null }) {
     if (!gomb || gomb.disabled) return;
     const m = gomb.dataset.muvelet;
     if (m === 'megse') { modal.bezaras(); return; }
-    if (m === 'megnyit') { modal.bezaras(); await nezetMegnyitasa(kartya); return; }
+    if (m === 'megnyit') { modal.bezaras(); await nezetMegnyitasa(n.kod.lenyomat); return; }
     if (m !== 'bekapcsol') return;
     rajzol(true);
     try {
@@ -308,7 +330,14 @@ export async function alapNezetMegnyitasa() {
 
 const ALAP_JEL = '<span class="koino-nezet__allas koino-nezet__allas--be">☆ alapértelmezett</span>';
 
-/** Minden nézet egy helyen: a programmal jöttek és a kártyáról bekapcsolhatók — megnyitás, alapértelmezett, be- és kikapcsolás. */
+/** ⭐⭐ D137 ②: honnan jött egy modul (a könyvtár sorában). */
+const forrasSzovege = (m) => (m.forras?.fajta === 'fajl' ? 'saját fájl' : 'kártyáról' + (m.itteni ? ' (ebben a koinoban)' : ' (másik koinoban)'));
+
+/**
+ * Minden nézet egy helyen: a programmal jöttek, ⭐⭐ D137 ② a KÖNYVTÁRAD (a készüléken — bármelyik koinoban bekapcsolható modulok: egy
+ * kártyáról bekapcsolt kód másolata, vagy egy saját fájl), és a koino nézet-kártyái (a polc) — megnyitás, alapértelmezett (csak a
+ * programmal jötteknél — D137 5.), be- és kikapcsolás, törlés a könyvtárból, saját nézet fájlból.
+ */
 export async function nezetekMegnyitasa() {
   console.log('nezetekMegnyitasa - KEZDÉS');
   const tartalom = document.createElement('div');
@@ -321,6 +350,7 @@ export async function nezetekMegnyitasa() {
   });
   await modal.init();
   modal.megnyitas();
+  let torlendo = null;   // a törlés két lépésben: előbb a „🗑 Törlés…”, aztán ugyanott a „🗑 Igen, törlöm”
   const alapGomb = (nezet, alap) => (nezet === alap ? ''
     : '<button type="button" class="koino-nezet__gomb" data-muvelet="alap" data-nezet="' + html(nezet) + '">☆ Alapértelmezett</button>');
   const betolt = async () => {
@@ -334,6 +364,7 @@ export async function nezetekMegnyitasa() {
     }
     const alap = v.alap ?? 'pakli';
     const beepitett = v.beepitett ?? [];
+    const konyvtar = v.konyvtar ?? [];
     const lista = v.kartyak ?? [];
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
     // ----- a programmal jöttek (D135 1.–2.) -----
@@ -344,22 +375,39 @@ export async function nezetekMegnyitasa() {
         + (n.kesz ? '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-nezet="'
           + html(n.azonosito) + '">▶ Megnyitás</button>' + alapGomb(n.azonosito, alap) : '')
         + '</div></li>').join('') + '</ul>';
-    // ----- a kártyáról (D126) -----
+    // ----- ⭐⭐ D137 ②: a könyvtárad (a készüléken) -----
+    h += '<h4 class="koino-nezet__alcim" data-csoport="konyvtar">A könyvtáradban</h4>' + (konyvtar.length ? '<ul class="koino-nezet__lista">'
+      + konyvtar.map((m) => '<li class="koino-nezet__elem" data-modul="' + html(m.modul) + '"><div><strong>📦 ' + html(m.cim) + '</strong> · '
+        + html(forrasSzovege(m)) + ' · ' + kb(m.bajt) + '<br>' + (m.be ? '<span class="koino-nezet__allas koino-nezet__allas--be">🧩 bekapcsolva '
+        + 'ebben a koinoban</span>' : '<span class="koino-nezet__allas">itt kikapcsolva</span>')
+        + (m.koinokban > (m.be ? 1 : 0) ? ' <span class="koino-nezet__allas">(' + m.koinokban + ' koinoban bekapcsolva)</span>' : '') + '</div>'
+        + '<div class="koino-nezet__gombok">'
+        + (m.be ? '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-modul="' + html(m.modul)
+          + '">▶ Megnyitás</button><button type="button" class="koino-nezet__gomb" data-muvelet="modul-ki" data-modul="' + html(m.modul)
+          + '">Kikapcsolás</button>'
+          : '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="modul-be" data-modul="' + html(m.modul)
+          + '">Bekapcsolás itt</button>')
+        + (torlendo === m.modul
+          ? '<button type="button" class="koino-nezet__gomb" data-muvelet="torol-igen" data-modul="' + html(m.modul) + '">🗑 Igen, törlöm</button>'
+          : '<button type="button" class="koino-nezet__gomb" data-muvelet="torol" data-modul="' + html(m.modul) + '">🗑 Törlés…</button>')
+        + '</div></li>').join('') + '</ul>'
+      : '<p class="koino-megjegyzes">A könyvtárad még üres.</p>');
+    // ----- a koino polca: a nézet-kártyák (D126) -----
     h += '<h4 class="koino-nezet__alcim">Kártyáról</h4>' + (lista.length ? '<ul class="koino-nezet__lista">' + lista.map((n) => '<li class="koino-nezet__elem"><div><strong>🧩 '
         + html(n.cim) + '</strong> · ' + n.pont + ' pont' + (n.kod ? ' · ' + html(n.kod.nev) : ' · nincs kódja')
-        + (n.kod && !n.megvan ? ' · <em>a kód még nincs meg</em>' : '') + '<br>' + (ALLAS[n.allas] ?? '')
-        + '</div>'
+        + (n.kod && !n.megvan ? ' · <em>a kód még nincs meg</em>' : '') + '<br>' + (ALLAS[n.allas] ?? '') + '</div>'
         + '<div class="koino-nezet__gombok">'
-        + (n.allas === 'be' ? '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-kartya="'
-          + html(n.azonosito) + '">▶ Megnyitás</button>' : '')
+        + (n.allas === 'be' ? '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-modul="'
+          + html(n.kod.lenyomat) + '">▶ Megnyitás</button>' : '')
         + (n.allas !== 'be' && n.kod ? '<button type="button" class="koino-nezet__gomb" data-muvelet="be" data-kartya="' + html(n.azonosito)
-          + '">Bekapcsolás…</button>' : '')
+          + '">' + (n.allas === 'ujabb' ? 'Az új kód…' : 'Bekapcsolás…') + '</button>' : '')
         + (n.allas !== 'ki' ? '<button type="button" class="koino-nezet__gomb" data-muvelet="ki" data-kartya="' + html(n.azonosito)
           + '">Kikapcsolás</button>' : '')
         + '<button type="button" class="koino-nezet__gomb" data-muvelet="kartya" data-kartya="' + html(n.azonosito) + '">A kártya</button>'
         + '</div></li>').join('') + '</ul>'
         : '<p class="koino-megjegyzes">Ebben a koinoban még nincs nézet-kártya.</p>')
-      + '<div class="koino-nezet__gombok"><button type="button" class="koino-nezet__gomb" data-muvelet="uj">＋ Új nézet…</button></div>';
+      + '<div class="koino-nezet__gombok"><button type="button" class="koino-nezet__gomb" data-muvelet="uj">＋ Új nézet…</button>'
+      + '<button type="button" class="koino-nezet__gomb" data-muvelet="sajat">＋ Saját nézet fájlból…</button></div>';
     tartalom.innerHTML = h;
   };
   tartalom.addEventListener('click', async (e) => {
@@ -367,8 +415,10 @@ export async function nezetekMegnyitasa() {
     if (!gomb || gomb.disabled) return;
     const m = gomb.dataset.muvelet;
     const kartya = gomb.dataset.kartya;
+    const modul = gomb.dataset.modul;
     if (m === 'uj') { modal.bezaras(); await ujNezetMegnyitasa(); return; }
-    if (m === 'megnyit') { modal.bezaras(); await nezetMegnyitasaNevrol(gomb.dataset.nezet ?? kartya); return; }
+    if (m === 'sajat') { modal.bezaras(); await sajatNezetMegnyitasa(); return; }
+    if (m === 'megnyit') { modal.bezaras(); await nezetMegnyitasaNevrol(gomb.dataset.nezet ?? modul); return; }
     if (m === 'be') { modal.bezaras(); await nezetBekapcsolasMegnyitasa({ kartya }); return; }
     if (m === 'kartya') {
       modal.bezaras();
@@ -376,20 +426,112 @@ export async function nezetekMegnyitasa() {
       await window.aktivPakli?.init?.(kartya, 'Gondolat');
       return;
     }
-    if (m === 'alap') {
-      gomb.disabled = true;
-      try { await apiPost('nezet/alap', { nezet: gomb.dataset.nezet }); } catch (hiba) { modal.hibaBeallitasa(hiba.message); }
-      await betolt();
-      return;
+    if (m === 'torol') { torlendo = modul; await betolt(); return; }
+    gomb.disabled = true;
+    try {
+      if (m === 'alap') await apiPost('nezet/alap', { nezet: gomb.dataset.nezet });
+      else if (m === 'ki') await kikapcsolas({ kartya });
+      else if (m === 'modul-ki') await kikapcsolas({ modul });
+      else if (m === 'modul-be') await apiPost('nezet/be', { modul });
+      else if (m === 'torol-igen') {
+        await apiPost('nezet/torol', { modul });
+        if (futoNezet()?.modul === modul) nezetBezarasa();
+        torlendo = null;
+      }
+    } catch (hiba) {
+      modal.hibaBeallitasa(hiba.message);
     }
-    if (m === 'ki') {
-      gomb.disabled = true;
-      try { await apiPost('nezet/ki', { kartya }); } catch (hiba) { modal.hibaBeallitasa(hiba.message); }
-      await betolt();
-    }
+    await betolt();
   });
   await betolt();
   console.log('nezetekMegnyitasa - VÉGE');
+  return modal;
+}
+
+// ===================================
+// ⭐⭐ D137 ② — „＋ Saját nézet fájlból…” (a könyvtárba, kártya nélkül)
+// ===================================
+
+/**
+ * A saját (akár AI-val írt) nézet: egy HTML-fájl és egy név — előtte kimondva, hogy senki nem nézte át, mit lát és mit nem, és hogy a
+ * rajza nem bizonyíték. A program a könyvtárba veszi, és ebben a koinoban bekapcsolja (`/api/nezet/sajat`); a koinoba semmi nem kerül.
+ */
+export async function sajatNezetMegnyitasa() {
+  console.log('sajatNezetMegnyitasa - KEZDÉS');
+  const tartalom = document.createElement('div');
+  tartalom.className = 'koino-nezet-ablak koino-nezet-sajat';
+  const modal = new Modal(MODAL_KONTENER, {
+    cim: '🧩 Saját nézet fájlból',
+    meret: 'alap',
+    tartalom,
+    gombok: [{ felirat: 'Bezárás', tipus: 'masodlagos', akcio: () => modal.bezaras() }]
+  });
+  const ertekek = { fajl: null, cim: '' };
+  let kimondas = null;
+  let folyamatban = false;
+  let siker = null;
+  const rajzol = () => {
+    if (siker) {
+      tartalom.innerHTML = '<p class="koino-nezet__siker">✅ <strong>' + html(siker.cim) + '</strong> a könyvtáradban, és bekapcsolva ebben '
+        + 'a koinoban.</p><div class="koino-nezet__gombok"><button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" '
+        + 'data-muvelet="megnyit" data-modul="' + html(siker.modul) + '">▶ Megnyitás most</button></div>';
+      return;
+    }
+    const ki = folyamatban ? ' disabled' : '';
+    tartalom.innerHTML = '<label class="koino-nezet__mezo">A HTML-fájl <input type="file" data-mezo="sajat-fajl" accept=".html,.htm,text/html"'
+      + ki + '></label>'
+      + (ertekek.fajl ? '<p class="koino-nezet__leiras">' + html(ertekek.fajl.name) + ' · ' + kb(ertekek.fajl.size) + '</p>' : '')
+      + '<label class="koino-nezet__mezo">A nézet neve <input type="text" data-mezo="sajat-cim" maxlength="200" value="' + html(ertekek.cim)
+      + '"' + ki + '></label>'
+      + (kimondas ? '<ul class="koino-nezet__kimondas"><li><strong>Mit lát:</strong> ' + html(kimondas.latja) + '.</li>'
+        + '<li><strong>Mit nem:</strong> ' + html(kimondas.nemLatja) + '.</li></ul>'
+        + '<p class="koino-nezet__figyelem">⚠ Senki nem nézte át (a programmal együtt sem). ' + html(kimondas.hamisRajz) + '</p>' : '')
+      + '<div class="koino-nezet__gombok"><button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="felvesz"'
+      + (ertekek.fajl && ertekek.cim.trim() && !folyamatban ? '' : ' disabled') + '>' + (folyamatban ? 'Felveszem…' : 'Felveszem és bekapcsolom')
+      + '</button></div>';
+  };
+  const gombAllapot = () => {
+    const g = tartalom.querySelector('button[data-muvelet="felvesz"]');
+    if (g) g.disabled = folyamatban || !(ertekek.fajl && ertekek.cim.trim());
+  };
+  tartalom.addEventListener('input', (e) => {
+    if (e.target.dataset?.mezo === 'sajat-cim') ertekek.cim = e.target.value;
+    gombAllapot();
+  });
+  tartalom.addEventListener('change', (e) => {
+    if (e.target.dataset?.mezo !== 'sajat-fajl') return;
+    const f = e.target.files?.[0] ?? null;
+    if (f && f.size > FAJL_KORLAT) {
+      modal.hibaBeallitasa('A fájl túl nagy (' + kb(f.size) + ') — egy nézet legfeljebb ' + kb(FAJL_KORLAT) + '.');
+      return;
+    }
+    ertekek.fajl = f;
+    if (f && !ertekek.cim.trim()) ertekek.cim = f.name.replace(/\.[^.]*$/, '');
+    rajzol();
+  });
+  tartalom.addEventListener('click', async (e) => {
+    const gomb = e.target.closest('button[data-muvelet]');
+    if (!gomb || gomb.disabled) return;
+    const m = gomb.dataset.muvelet;
+    if (m === 'megnyit') { modal.bezaras(); await nezetMegnyitasa(gomb.dataset.modul); return; }
+    if (m !== 'felvesz') return;
+    folyamatban = true;
+    rajzol();
+    try {
+      const v = await apiPost('nezet/sajat', { cim: ertekek.cim.trim(), nev: ertekek.fajl.name, adat: await base64be(ertekek.fajl) });
+      siker = v.modul;
+    } catch (hiba) {
+      modal.hibaBeallitasa(hiba.message ?? 'A nézet nem került a könyvtárba.');
+    }
+    folyamatban = false;
+    rajzol();
+  });
+  await modal.init();
+  modal.megnyitas();
+  rajzol();
+  try { kimondas = (await apiGet('nezetek')).kimondas ?? null; } catch { /* a kimondás nélkül is felvehető — a gomb ⓘ-je elmondja */ }
+  if (!siker) rajzol();
+  console.log('sajatNezetMegnyitasa - VÉGE');
   return modal;
 }
 

@@ -99,22 +99,22 @@
     {
       "nev": "kezikonyv/menu/nezetek",
       "cim": "🧩 Nézetek…",
-      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; a KÁRTYÁRÓL bekapcsolhatók a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé, és a kód lenyomatához kötött — ha egy szerkesztési egyezmény új kódot hoz, a nézet kikapcsol, és a lap szól."
+      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Három csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — egy kártyáról bekapcsolt kód másolata, vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók; a KÁRTYÁRÓL a koino polca: a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül — ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a lap szól, hogy van újabb."
     },
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
       "cim": "▶ Megnyitás",
-      "szoveg": "A nézetet megnyitja, a pakli helyén — ott egyszerre egy nézet áll. A ☰ menü és az alsó sáv közben is használható, és ami a menüből nyílik (például a Keresés), az a nézet fölött jelenik meg. A ✕ visszavisz a paklira. Ha egy kártyára lépsz (a síkidomban dupla koppintással, vagy a menüből), a pakli kerül elő: a síkidomhoz az alsó sáv Vissza (↩) gombja hoz vissza, egy kártyáról jött nézethez egy gomb.\n\nEgy kártyáról jött nézet elszigetelten rajzolja a koino közös képét: olvas, nem ír, és kifelé nem szólhat. Ha egy nézet nem nyitható meg, a lap megmondja, miért."
+      "szoveg": "A nézetet megnyitja, a pakli helyén — ott egyszerre egy nézet áll. A ☰ menü és az alsó sáv közben is használható, és ami a menüből nyílik (például a Keresés), az a nézet fölött jelenik meg. A ✕ visszavisz a paklira. Ha egy kártyára lépsz (a síkidomban dupla koppintással, vagy a menüből), a pakli kerül elő: a síkidomhoz az alsó sáv Vissza (↩) gombja hoz vissza, egy könyvtárból jött nézethez egy gomb.\n\nEgy könyvtárból (kártyáról vagy saját fájlból) jött nézet elszigetelten rajzolja a koino közös képét: olvas, nem ír, és kifelé nem szólhat. Ha egy nézet nem nyitható meg, a lap megmondja, miért."
     },
     {
       "nev": "kezikonyv/menu/nezetek/bekapcsolas",
       "cim": "🧩 Bekapcsolás…",
-      "szoveg": "Megnyitja a bekapcsolás ablakát: ki tette fel a nézetet, hány pont van rajta, mit lát és mit nem — és hogy a rajza nem bizonyíték. „Igen, bekapcsolom” után a nézet a TE készülékeden, ebben a koinoban fut, a kódja lenyomatához kötve: ha egy szerkesztési egyezmény új kódot hoz a kártyára, a nézet kikapcsol, és újra meg kell nézned."
+      "szoveg": "Megnyitja a bekapcsolás ablakát: ki tette fel a nézetet, hány pont van rajta, mit lát és mit nem — és hogy a rajza nem bizonyíték. „Igen, bekapcsolom” után a kód másolata a könyvtáradba kerül, és a nézet a TE készülékeden, ebben a koinoban fut. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább; a lap jelzi, hogy van újabb, és az újat külön kapcsolhatod be („Az új kód…”)."
     },
     {
       "nev": "kezikonyv/menu/nezetek/kikapcsolas",
       "cim": "Kikapcsolás",
-      "szoveg": "Kikapcsolja a nézetet ezen a készüléken (ebben a koinoban). A kártyát és a kódot nem érinti — bármikor újra bekapcsolhatod."
+      "szoveg": "Kikapcsolja a nézetet ebben a koinoban, ezen a készüléken. A könyvtáradban marad (más koinoban bekapcsolva is maradhat), a kártyát nem érinti — bármikor újra bekapcsolhatod. Teljesen a „🗑 Törlés…” veszi ki a könyvtárból."
     },
     {
       "nev": "kezikonyv/menu/nezetek/kod-keres",
@@ -130,6 +130,41 @@
       "nev": "kezikonyv/menu/nezetek/kartya",
       "cim": "A kártya",
       "szoveg": "A pakliban a nézet kártyájához ugrik: ott a leírása, a pontjai, és a „🧩 Kód” füle."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/konyvtar",
+      "cim": "📦 A könyvtáradban",
+      "szoveg": "A nézetek, amelyek a TE készülékeden élnek — koinótól függetlenül. Kétféleképpen kerül ide nézet: ha egy kártyáról bekapcsolod (a kód másolata kerül ide), vagy ha egy saját HTML-fájlt veszel fel (akár egy AI segítségével írtat). Ami itt van, bármelyik koinodban bekapcsolható — koinonként. Ha egy kártya kódja később változik, nálad a korábbi fut tovább; a lap szól, ha újabb van.\n\nA könyvtár a készüléké: a többiek nem látják, és a koinoban semmit nem változtat. Legfeljebb 64 nézet fér el (együtt 64 MB)."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/konyvtar/bekapcsolas",
+      "cim": "Bekapcsolás itt",
+      "szoveg": "A könyvtáradban élő nézetet ebben a koinoban is bekapcsolja. Ugyanaz a kód, ami már nálad van — itt ennek a koinonak a közös képét látja: olvas, nem ír, és kifelé nem szólhat."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/konyvtar/torles",
+      "cim": "🗑 Törlés a könyvtárból",
+      "szoveg": "Törli a nézetet a készüléked könyvtárából: minden koinoban kikapcsol, és a kód másolata is megy. Két lépésben: előbb a „🗑 Törlés…”, aztán ugyanott a „🗑 Igen, törlöm”. A kártyát (ha kártyáról jött) nem érinti — onnan bármikor újra bekapcsolhatod."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sajat",
+      "cim": "＋ Saját nézet fájlból…",
+      "szoveg": "Egy saját HTML-fájl a könyvtáradba — kártya nélkül, a koinoba semmi nem kerül. Például egy nézet, amit magadnak írtál (akár egy AI segítségével). Senki nem nézte át, ezért előtte az ablak elmondja, mit lát egy nézet és mit nem. A felvétel után ebben a koinoban bekapcsol; más koinoban a könyvtárból kapcsolhatod be. Ha jónak tartod, a „＋ Új nézet…” ponttal kártyán is megoszthatod a közösséggel."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sajat/fajl",
+      "cim": "A HTML-fájl",
+      "szoveg": "A nézet egyetlen HTML-fájl (a szkript és a stílus benne), legfeljebb 2 MB. Elszigetelten fut: a koino közös képét olvassa, nem ír, és kifelé nem szólhat — az internetet sem éri el."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sajat/nev",
+      "cim": "A nézet neve",
+      "szoveg": "Ezen a néven látod a könyvtáradban és a „🧩 Nézetek” ablakban. Csak a te készülékedé."
+    },
+    {
+      "nev": "kezikonyv/menu/nezetek/sajat/felvesz",
+      "cim": "Felveszem és bekapcsolom",
+      "szoveg": "A fájl a könyvtáradba kerül (a lenyomata a neve — ha a fájl később megváltozna, nem fut), és ebben a koinoban bekapcsol. A koinoban semmi nem változik, a többiek nem látják."
     },
     {
       "nev": "kezikonyv/menu/nezetek/pakli",
@@ -564,7 +599,7 @@
     {
       "nev": "kezikonyv/menu/uj-nezet",
       "cim": "🧩 Új nézet…",
-      "szoveg": "Itt tölthetsz fel egy nézetet: egy HTML-fájlt (egy kis programot, ami a koino gondolatait mutatja meg), egy címet, egy leírást, és a tudatpontot, amit rá teszel. A nézet egy kártya szövegében él, így bárki megnézheti a kódját, mielőtt bekapcsolja.\n\nA kártyája a koinoban mindenkihez eljut; a kódja (a szkript és a stílus a HTML-fájlban) csak szerkesztési egyezménnyel változhat. Futni csak annál fut, aki a saját készülékén bekapcsolja — zárt keretben: a koinoból csak olvas, nem ír, és kifelé nem szólhat."
+      "szoveg": "Itt tölthetsz fel egy nézetet: egy HTML-fájlt (egy kis programot, ami a koino gondolatait mutatja meg), egy címet, egy leírást, és a tudatpontot, amit rá teszel. A nézet egy kártya szövegében él, így bárki megnézheti a kódját, mielőtt bekapcsolja.\n\nA kártyája a koinoban mindenkihez eljut; a kártyán a kódja (a szkript és a stílus a HTML-fájlban) csak szerkesztési egyezménnyel változhat. Futni csak annál fut, aki a saját készülékén bekapcsolja — ilyenkor a kód másolata az ő könyvtárába kerül (ha a kártya kódja később változik, nála a korábbi fut tovább), és zárt keretben fut: a koinoból csak olvas, nem ír, és kifelé nem szólhat. Új változathoz inkább tölts fel új kártyát (a leírásában hivatkozhatsz a régire)."
     },
     {
       "nev": "kezikonyv/menu/uj-nezet/fajl",
@@ -589,7 +624,7 @@
     {
       "nev": "kezikonyv/menu/uj-nezet/feltoltom",
       "cim": "Feltöltöm…",
-      "szoveg": "Megerősítés után a nézet kártyája létrejön a koinoban (aláírt esemény, nem vonható vissza), és a többiek a cserével kapják. A kódja ezután csak szerkesztési egyezménnyel változhat. Ezen a készüléken is külön kell bekapcsolnod."
+      "szoveg": "Megerősítés után a nézet kártyája létrejön a koinoban (aláírt esemény, nem vonható vissza), és a többiek a cserével kapják. Aki bekapcsolja, annál a kód másolata fut — új változathoz új kártya kell. Ezen a készüléken is külön kell bekapcsolnod."
     },
     {
       "nev": "kezikonyv/menu/meghivoim",

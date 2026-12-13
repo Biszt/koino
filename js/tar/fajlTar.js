@@ -2597,6 +2597,58 @@ export function nezetJegyzekTarolo(hely = alapHely(), alak = (x) => x ?? { koino
 }
 
 /**
+ * ⭐⭐ D137 ②: A NÉZETEK KÖNYVTÁRA a készüléken — a modulok (a nézetek kódja) a lenyomatuk nevén (`<adat>/nezet-konyvtar/`), és a
+ * jegyzékük (`<adat>/nezet-konyvtar.json` — az alak a `nezetKartya.js`-é). Koinótól független és kiszoríthatatlan (a koino fájl-tárát
+ * egy felderítés kiszoríthatja — D112; ezt semmi). Ugyanaz a név-őr és ugyanaz az ellenőrzés, mint a fájl-táré: a név a bizonyíték — egy
+ * megváltozott fájl nem olvasható (null). ⚠️ Nem csendes: a felvétel az e-ember kérése.
+ * @param {string} [hely]
+ * @param {Function} [alak] - a jegyzék ellenőrzött alakja (`konyvtarAlakja`)
+ */
+export function nezetKonyvtarTarolo(hely = alapHely(), alak = (x) => x ?? { modulok: {} }) {
+  const mappa = join(hely, 'nezet-konyvtar');
+  const utja = (lenyomat) => {
+    if (typeof lenyomat !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(lenyomat)) throw new Error('Érvénytelen modul-lenyomat.');
+    return join(mappa, lenyomat + '.html');
+  };
+  return {
+    ...helyiJegyzekTarolo(join(hely, 'nezet-konyvtar.json'), alak, { csendes: false }),
+    mappa,
+    /** A kód bájtjai a lenyomatuk nevén (ha már megvan, nem írja újra). @returns {Promise<{lenyomat: string, meret: number}>} */
+    async fajlIr(bajtok) {
+      const nyers = bajtok instanceof Uint8Array ? bajtok : new Uint8Array(bajtok);
+      if (nyers.length > FAJL_KORLAT) throw new Error('A nézet túl nagy: ' + nyers.length + ' bájt (a határ ' + FAJL_KORLAT + ').');
+      const lenyomat = await bajtLenyomat(nyers);
+      const ut = utja(lenyomat);
+      try { await access(ut); return { lenyomat, meret: nyers.length }; } catch { /* nincs meg — most írjuk */ }
+      await mkdir(mappa, { recursive: true });
+      const ideiglenes = ut + '.' + process.pid + '-' + Math.random().toString(36).slice(2) + '.uj';
+      await writeFile(ideiglenes, nyers);
+      await rename(ideiglenes, ut);
+      return { lenyomat, meret: nyers.length };
+    },
+    /** A kód bájtjai — ELLENŐRZÉSSEL (null: nincs meg, vagy nem az, aminek a neve mondja). */
+    async fajlOlvas(lenyomat) {
+      const ut = utja(lenyomat);
+      let bajtok;
+      try { bajtok = new Uint8Array(await readFile(ut)); } catch { return null; }
+      if (await bajtLenyomat(bajtok) !== lenyomat) {
+        console.warn('nezetKonyvtarTarolo - A MODUL NEM AZ, AMINEK A NEVE MONDJA', { lenyomat });
+        return null;
+      }
+      return bajtok;
+    },
+    /** Megvan-e a fájl? (Olcsó: nem olvassa be.) */
+    async fajlVan(lenyomat) {
+      try { await access(utja(lenyomat)); return true; } catch { return false; }
+    },
+    /** A fájl törlése (ha nincs meg, nem hiba). */
+    async fajlTorol(lenyomat) {
+      await rm(utja(lenyomat), { force: true });
+    }
+  };
+}
+
+/**
  * Egy helyi JSON-jegyzék (készülék-szintű feljegyzés): a `modosit` a mostanit olvassa, és arra vezeti rá a változást, folyamaton
  * belül sorban; ha az átalakítás ugyanazt adja vissza, nem ír; az írás ideiglenes fájlon át, átnevezéssel. Ha nem sikerül, csendben
  * elmarad (null) — a hívó dönti el, mit mond.

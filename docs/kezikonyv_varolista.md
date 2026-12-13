@@ -79,6 +79,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
 - ⭐⭐ **D137 ① (alapértelmezett csak a programmal jött nézet) — 2026-12-13, a (b) úton, a programban:** átírva a
   `kezikonyv/menu/nezetek` (az alapértelmezett a programmal jöttek közül) és a `kezikonyv/menu/nezetek/alapertelmezett` (egy kártyáról
   jött nézet nem lehet az — senki nem nézte át a programmal együtt; a régi „csak bekapcsolva” mondat kikerült).
+- ⭐⭐ **D137 ② (a nézetek könyvtára) — 2026-12-13, a (b) úton, a programban:** hét ÚJ bejegyzés — `kezikonyv/menu/nezetek/konyvtar`,
+  `…/konyvtar/bekapcsolas`, `…/konyvtar/torles`, `…/sajat`, `…/sajat/fajl`, `…/sajat/nev`, `…/sajat/felvesz`; átírva:
+  `kezikonyv/menu/nezetek` (három csoport), `…/megnyitas`, `…/bekapcsolas` (a kód másolata a könyvtárba; a kártya újabb kódja nálad
+  nem kapcsol ki semmit), `…/kikapcsolas` (a könyvtárban marad), `kezikonyv/menu/uj-nezet` és `…/feltoltom` (aki bekapcsolja, annál a
+  másolat fut — új változathoz új kártya).
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
