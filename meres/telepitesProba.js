@@ -1964,6 +1964,94 @@ proba('⭐⭐ D137 ③ a valódi lapon: a „📄 Hogyan írj nézetet?” a le�
     }
   });
 
+// ===== ⭐⭐ D138 ①: A FELDERÍTÉSEK ABLAKA CSAK A VÁLTOZÁST RAJZOLJA — a szerdai „pislantás” =====
+//
+// Csaba (2026-12-13): *„szerdán, még tapasztaltam egy vajta "pislantást" kb. 5 másodpercenként.”* — a „📷 Felderítések” ablak öt
+// másodpercenként az egész tartalmát kicserélte, az első sor három ⓘ-je eltűnt, és az ⓘ figyelője 30 ms múlva rakta vissza. A próba egy
+// valódi koinóban indít egy felderítést a lapról (az őrjárat nem fut: a felderítés áll), és az ablakot figyeli — a lap `fetch`-ét
+// elfogva a program válaszát a próba változtatja meg (a lap logikája a tét, nem az őrjáraté):
+//   (1) NYUGALOM — két kérdésen át semmi nem változik: a sor UGYANAZ az elem, és egy ⓘ sem kerül le;
+//   (2) A HELYÉN — az állás és az állapot változik: ugyanaz az elem, az új szám és a keret új állapota látszik, egy ⓘ sem kerül le,
+//       és az állás ⓘ-je az állás VÉGÉN marad;
+//   (3) ÚJ SOR — egy második sor jön: újraépül (ezt kell), és az első sor ⓘ-i visszakerülnek;
+//   (4) ÜRES — nincs felderítés: a „Még nincs felderítés” üzenet, és egy újabb kérdés nem írja újra.
+// Rontás: (a) mindig újraépít → bukik (nyugalom); (b) az állás frissítése az egész állást írja (a belső rész helyett) → bukik (helyen:
+// ⓘ lekerül); (c) az állapot osztálya nem követi → bukik (helyen); (d) az üzenet mindig újraíródik → bukik (ures).
+proba('⭐⭐ D138 ① a valódi lapon: a „📷 Felderítések” ablak csak a VÁLTOZÁST rajzolja — változás nélkül a sor és az ⓘ-k a helyükön (nincs pislantás); egy futó felderítés száma és állapota a helyén frissül, az ⓘ-k maradnak; új sornál újraépül; az üres üzenet nem íródik újra',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-felderitesek-lap-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Pislantás-próba']);
+    const PORT = 8126;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      // A figyelők: (a) a `/api/felderitesek` kérdései (számolva, és ha a próba kéri, a válasz megváltoztatva); (b) az ⓘ-k levétele az
+      // ablakon belül (a levett elem maga a jel, vagy jel van benne — a `target` az a szülő, ahonnan levették).
+      await lap.ertekel("(() => { window.__kerdesek = 0; window.__modosit = null; window.__jelLe = 0; const eredeti = window.fetch;"
+        + " window.fetch = async (...a) => { const v = await eredeti(...a); if (!String(a[0]).includes('/api/felderitesek')) return v;"
+        + " window.__kerdesek++; if (!window.__modosit) return v; const j = window.__modosit(await v.json());"
+        + " return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } }); };"
+        + " new MutationObserver((ms) => { for (const m of ms) { if (!m.target.closest?.('.koino-felderitesek')) continue;"
+        + " for (const n of m.removedNodes) if (n.nodeType === 1 && (n.classList.contains('koino-magyarazat__jel') || n.querySelector('.koino-magyarazat__jel'))) window.__jelLe++; } })"
+        + ".observe(document.body, { childList: true, subtree: true }); return 'ok'; })()");
+      // A felderítés a lapról (mint egy kártya menüjéből): az indítás után a „📷 Felderítések” ablak magától nyílik
+      await lap.ertekel("import('./js/koinoFelderites.js').then((m) => m.felderitesInditasa({ ag: 'gyoker' })).then(() => 'nyitva')");
+      await varVmire("!!document.querySelector('#koino-felderites-indit')");
+      await lap.ertekel("document.querySelector('#koino-felderites-indit').click(), 'ok'");
+      const SOR = ".koino-felderitesek .koino-felderites-sor";
+      const harom = "document.querySelectorAll('" + SOR + ":first-child .koino-magyarazat__jel').length === 3";
+      const megnyilt = await varVmire("!!document.querySelector('" + SOR + "') && " + harom, 80);
+      const kezdoAllapot = await lap.ertekel("[...document.querySelector('" + SOR + "').classList].find((c) => c.startsWith('koino-felderites-sor--')) ?? ''");
+      // (1) NYUGALOM — két kérdésen át
+      await lap.ertekel("window.__sor = document.querySelector('" + SOR + "'); window.__jelLe = 0; window.__kerdesek = 0; 'ok'");
+      await varVmire('window.__kerdesek >= 2', 60);
+      const nyugalom = await lap.ertekel("window.__kerdesek >= 2 && window.__sor === document.querySelector('" + SOR + "') && window.__jelLe === 0 && " + harom);
+      // (2) A HELYÉN — az állás száma és az állapot
+      const ujAllapot = kezdoAllapot === 'koino-felderites-sor--kesz' ? 'elakadt' : 'kesz';
+      await lap.ertekel("window.__modosit = (v) => { v.felderitesek[0].latszik = 4242; v.felderitesek[0].allapot = " + JSON.stringify(ujAllapot) + "; return v; }; 'ok'");
+      await varVmire("(document.querySelector('" + SOR + " .koino-felderites-sor__allas')?.textContent ?? '').includes('4242')", 60);
+      const helyen = await lap.ertekel("(() => { const s = document.querySelector('" + SOR + "'); const a = s?.querySelector('.koino-felderites-sor__allas');"
+        + " return s === window.__sor && window.__jelLe === 0 && " + harom
+        + " && s.classList.contains('koino-felderites-sor--" + ujAllapot + "') && !s.classList.contains(" + JSON.stringify(kezdoAllapot) + ")"
+        + " && a.lastElementChild?.classList.contains('koino-magyarazat__jel') && a.textContent.includes('4242'); })()");
+      // (3) ÚJ SOR — újraépül, és az első sor ⓘ-i visszakerülnek
+      await lap.ertekel("window.__modosit = (v) => { v.felderitesek[0].latszik = 4242; v.felderitesek[0].allapot = " + JSON.stringify(ujAllapot) + ";"
+        + " v.felderitesek.push({ ...v.felderitesek[0], az: 'masik-felderites', allapot: 'fut' }); return v; }; 'ok'");
+      const ujSor = await varVmire("document.querySelectorAll('" + SOR + "').length === 2 && window.__sor !== document.querySelector('" + SOR + "') && " + harom, 60);
+      // (4) ÜRES — az üzenet, és egy újabb kérdés nem írja újra
+      await lap.ertekel("window.__modosit = (v) => ({ ...v, felderitesek: [] }); 'ok'");
+      await varVmire("/Még nincs felderítés/.test(document.querySelector('.koino-felderitesek')?.textContent ?? '')", 60);
+      await lap.ertekel("window.__uzenet = document.querySelector('.koino-felderitesek p'); window.__kerdesek = 0; 'ok'");
+      await varVmire('window.__kerdesek >= 2', 60);
+      const ures = await lap.ertekel("window.__kerdesek >= 2 && !!window.__uzenet && window.__uzenet === document.querySelector('.koino-felderitesek p')");
+      const jo = { megnyilt, nyugalom, helyen, ujSor, ures };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) {
+        const allas = await lap.ertekel("({ jelLe: window.__jelLe, kerdesek: window.__kerdesek, sorok: document.querySelectorAll('" + SOR + "').length,"
+          + " osztaly: document.querySelector('" + SOR + "')?.className ?? null })");
+        process.stderr.write('    (D138 ①: ' + JSON.stringify({ jo, kezdoAllapot, allas }) + ')\n');
+      }
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 // ===== ⭐⭐ D136 (⑤): A TÖRLÉS ABLAKA A VALÓDI LAPON — a menüpont és minden választás mellett a saját ⓘ-je =====
 //
 // A fő menü „🗑 A koino törlése erről a készülékről…” pontja és az ablaka (D136 ② — a nagy ⓘ-bővítés után épült, ezért itt): a két

@@ -7754,6 +7754,17 @@ frissítése már csak a változott kártyát írja); ④ a menük szétválaszt
 fő menü pontjai — `koinoMagyarazat.js`), és a próbák, amelyek a mai tér elemeire hivatkoznak (`telepitesProba.js`, `kezikonyvProba.js`,
 `kartyaTelepitesMeres.js`, a magyarázat-próba). Egyik sem mag-változás (a mag 26 fájlja közt nincs sem a `pakli.js`, sem a tér).
 
+✅ **① KÉSZ (2026-12-14 — Csaba: „Igen, kezdd”): a Felderítések ablak csak a változást rajzolja** (6. — a Felderítések ablakra; a
+téré a ③-mal jön) — `felulet/js/koinoFelderites.js`: ha semmi nem változott, semmi nem íródik; ha ugyanazok a sorok, ugyanabban a
+sorrendben (egy futó felderítés: csak a számai nőnek), a sor a HELYÉN frissül — az állapota (a keret színe), a címe és az állás
+szövege, csak ami változott; az állás szövege egy saját belső részben (`__allas-szoveg`) áll, az ⓘ utána — a frissítés nem veszi le.
+Újraépítés csak akkor, ha sor jött, ment, vagy a sorrend változott (egy kattintás után), vagy egy üzenet jön/megy (az üzenet sem
+íródik újra, ha ugyanaz); egy kattintás alatti és az ütemezett kérdés nem indít két kérdező láncot. A kézikönyv nem változik. Próba:
+`telepitesProba.js` +1 (a valódi lapon, fej nélküli Chrome-mal — a lapról indított felderítés ablaka, a `/api/felderitesek` válaszát a
+lap `fetch`-ében változtatva: nyugalom két kérdésen át — ugyanaz az elem, egy ⓘ sem kerül le; a helyén — az új szám és állapot, az ⓘ az
+állás végén marad; új sornál újraépül; az üres üzenet nem íródik újra); 5 rontás (köztük a RÉGI viselkedés — mindig újraépít: a
+nyugalom bukik, 5 levett ⓘ-vel) — mind a várt helyen bukik. A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
