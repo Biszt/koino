@@ -4,6 +4,8 @@
 //   · a VISSZA / ELŐRE történet (a `FoOldalTortenetKezelo` — bájtra a prototípusé —, a gombok és az Alt+←/→); ⭐⭐ D138 ④: a tér is
 //     egy lépés benne (a tér régi „Vissza a paklihoz” gombja helyett);
 //   · az INFÓK (a név, a szabad tudatpont, és a számok — `adatokBetoltese`, `alsoSavFrissitese`, `alsoSavHibaJelzes`).
+//   · ⭐⭐ D138 ⑤: amíg egy FELDERÍTÉS fut, az állása (`_felderitesKiirasa` — a csere állapotával jön; a haladás a program becslése), és
+//     rákattintva a „📷 Felderítések” ablak. (A sáv elején álló koino-név és a ☰-ja a `koinoSavMenu.js`-é.)
 //   · ⭐⭐ D124 ③: akivel NEM ÉRTJÜK EGYMÁST (a csere állapotának `nyelvek` része — `nyelvEmlekezet.js`): hány társ fut régebbi
 //     vagy újabb programot, és mi a teendő (`_nyelvKiirasa`). A mondatokat a program adja; a sáv csak kiírja.
 // A metódusok a prototípus nevein és lépésein mennek; a menü a `foMenu.js`-é, a pakli a `koinoPakli.js`-é.
@@ -25,6 +27,8 @@ import FoOldalTortenetKezelo from './components/FoOldalTortenetKezelo.js';
 import Modal from './components/modals/Modal.js';
 // ⭐⭐ D135 ③b: a pakli helyén álló nézet (a síkidom, egy feltöltött) — egy pakli-állapot visszajátszásakor a pakli kerül elő
 import { lapraValtas } from './koinoNezetKeret.js';
+// ⭐⭐ D138 ⑤: a sáv felderítés-jele ezt az ablakot nyitja
+import { felderitesekMegnyitasa } from './koinoFelderites.js';
 import { apiGet } from './utils/apiHelper.js';
 import { aktivEntitasMentese } from './utils/authHelper.js';
 
@@ -128,6 +132,10 @@ export class AlsoSav {
 
     // ⭐ A csere: a felirat kattintásra azonnal frissít; a kérdezés a lap láthatóságához igazodik.
     document.getElementById('info-csere')?.addEventListener('click', () => this._csereUtaniFrissites(true));
+    // ⭐⭐ D138 ⑤: a futó felderítés jele — rákattintva a „📷 Felderítések” ablak; a lapról indított (vagy újra, törölt) felderítés után
+    // azonnal kérdezünk (nem a következő 10 másodperces körben — `koinoFelderites.js` jelez)
+    document.getElementById('info-felderites')?.addEventListener('click', () => felderitesekMegnyitasa());
+    document.addEventListener('koino:felderitesValtozas', () => this._csereKerdezese());
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this._csereKerdezese(); });
     this.ketyego = setInterval(() => this._csereKiirasa(), 1000);
     this._csereKerdezese();
@@ -454,6 +462,7 @@ export class AlsoSav {
     } finally {
       this._csereKiirasa();
       this._nyelvKiirasa();
+      this._felderitesKiirasa();
     }
   }
 
@@ -478,6 +487,34 @@ export class AlsoSav {
       ? '\n(Ezekkel a társakkal a program nem tud cserélni: nincs közös nyelvetek. Amíg így van, órákig nem hívja őket — ha a '
         + 'régebbi programot futtató fél frissít, a következő találkozáskor újra cseréltek.)'
       : '\n(Ma még cseréltek: a program a régi nyelven is beszél velük — de csak a kiírt napig. Ha addig frissítenek, nincs teendő.)');
+  }
+
+  /**
+   * ⭐⭐ D138 ⑤: amíg egy felderítés fut, a sáv kiírja (különben rejtve) — egy futónál a haladását („📷 felderítés: 45%”), többnél a
+   * számukat; a részletek a címkében. A számokat a program adja (`felderites.js` `futoFelderitesek` — a csere állapotával); a lap csak
+   * kiírja (7. szabály).
+   */
+  _felderitesKiirasa() {
+    const elem = document.getElementById('info-felderites');
+    const elv = document.getElementById('info-felderites-elvalaszto');
+    if (!elem) return;
+    const futok = Array.isArray(this.csere?.felderitesek) ? this.csere.felderitesek : [];
+    const mutat = futok.length > 0;
+    elem.hidden = !mutat;
+    if (elv) elv.hidden = !mutat;
+    if (!mutat) return;
+    const szazalek = (f) => (Number.isInteger(f.szazalek) ? f.szazalek + '%' : '…');
+    elem.textContent = futok.length === 1
+      ? '📷 felderítés' + (futok[0].fazis === 'torzs' ? ' (törzs)' : '') + ': ' + szazalek(futok[0])
+      : '📷 ' + futok.length + ' felderítés fut';
+    const sorok = futok.map((f) => '📷 ' + (f.ag === 'gyoker' ? 'Az egész koino' : 'Egy ág (' + String(f.ag).slice(0, 8) + '…)') + ': '
+      + szazalek(f) + ' — ' + (f.fazis === 'torzs'
+        ? 'a fejlécek megvannak, a törzsek jönnek' + (Number.isInteger(f.torzsHianyzik) ? ' (' + f.torzsHianyzik + ' csomópontnak hiányzik még)' : '')
+        : f.latszik + ' csomópont látszik, legfeljebb ' + f.k + ' a cél') + '.');
+    sorok.push('A százalék a program becslése: ha az ág kisebb, vagy a mélység korlátos, a felderítés előbb is kész lehet — akkor a jel '
+      + 'eltűnik. Kattints: a „📷 Felderítések” ablak (az állásuk, újra, törlés).');
+    elem.title = sorok.join('\n');
+    elem.setAttribute('aria-label', elem.textContent);
   }
 
   /**

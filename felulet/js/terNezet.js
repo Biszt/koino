@@ -12,7 +12,9 @@
 // eddig saját dobozokat rajzolt; most a koino is az ÖRÖKÖLT kártyából épül (`koinoKartya.js`): a pakli kártyáinak alakja és stílusa,
 // a fejlécen a név és a ☰, a jelek két sorban, a törzsben a leírás; rákattintva belépsz. A ☰ pontjai a koino EGÉSZÉRE vonatkoznak
 // (D138 2., 3.) — ezeket itt adjuk (`menuOpciok`), mert a tér tudja, melyik koinoban vagyunk. ⭐⭐ D138 ④: a tér SAJÁT ☰-ja (a készülék
-// pontjai — a rendezés, az új koino, a csatlakozás, a társak, a program) a `terMenu.js`-é; a régi felső sáv megszűnt.
+// pontjai — a rendezés, az új koino, a csatlakozás, a társak, a program) a `terMenu.js`-é; a régi felső sáv megszűnt. ⭐⭐ D138 ⑤: a lap
+// koinójának ☰-ja az alsó sávból is nyílik (a koino neve — `koinoSavMenu.js`): ugyanezek a pontok (`_menuOpciok`), ugyanabból a
+// válaszból (`aktivKoino`).
 //
 // ⭐⭐ D138 ⑥ (6. pont — CSAK A VÁLTOZÁS RAJZOL): a tér magától frissül (`index.html`, 15 másodpercenként), de csak azt a kártyát
 // rajzolja újra, amelyiknek az adata (vagy az „itt vagy”-a) változott; a többi a helyén marad — egy nyitott ☰ nem csukódik be, és az
@@ -193,6 +195,26 @@ export class TerNezet {
         akcio: () => eltavolitasMegnyitasa({ koino: koino.azonosito }) }
     );
     return opciok;
+  }
+
+  /**
+   * ⭐⭐ D138 ⑤: a LAP koinójának kártya-adata — az alsó sáv nevének és ☰-jának (`koinoSavMenu.js`); a tér ehhez nem kell, hogy
+   * látsszon. A tér ugyanazt a választ kapja (`/api/ter`), így a sáv ☰-ja ugyanazt mondja, mint a koino kártyájáé.
+   * @returns {Promise<Object|null>} a kártya-adat, vagy null, ha a lap egy koinoban sem áll (vagy a tér nem kérdezhető)
+   */
+  async aktivKoino() {
+    console.log('TerNezet.aktivKoino - KEZDÉS');
+    let ter;
+    try {
+      ter = await apiGet('ter');
+    } catch (hiba) {
+      console.warn('TerNezet.aktivKoino - VÉGE (nem kérdezhető)', { hiba: hiba.message });
+      return null;
+    }
+    this.aktiv = ter.aktiv;
+    const koino = ter.kartyak.find((k) => k.azonosito === ter.aktiv) ?? null;
+    console.log('TerNezet.aktivKoino - VÉGE', { aktiv: ter.aktiv, nev: koino?.nev ?? null });
+    return koino;
   }
 
   // ===================================

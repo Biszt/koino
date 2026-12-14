@@ -4,14 +4,18 @@
 //   · a kártya menüjében egy „📷 Felderítés…” pont (a kártya bővítési pontján — `extraMenuOpciok` —, a prototípus kártyája
 //     bájtra változatlan), ami a beállító ablakot nyitja: hány csomópont (K), milyen mélyen, a törzzsel-e, hány MB-ig;
 //   · a fő menüben a „📷 Felderítések” ablak: a felderítések állása (fut / kész / megállt / elakadt), újrafelderítés, törlés —
-//     amíg nyitva van, öt másodpercenként újrakérdez — ⭐ D138 ①: de csak a változást rajzolja (lent, a „pislantás”).
+//     amíg nyitva van, öt másodpercenként újrakérdez — ⭐ D138 ①: de csak a változást rajzolja (lent, a „pislantás”). ⭐⭐ D138 ④ óta a
+//     két pont a koinó-kártya ☰-jában áll (a téren, és ⑤ óta az alsó sáv koino-nevéből is); ⑤: amíg egy felderítés fut, az alsó sáv
+//     kiírja (`alsoSav.js` — a kattintása ezt az ablakot nyitja); az indítás és az „Újra”/„Törlés” után jelzünk neki
+//     (`koino:felderitesValtozas`), hogy ne a következő kérdésig várjon.
 //
 // ⭐ A lap csak rajzol (7. szabály): a felderítést a program végzi (az őrjárat — `koino.js` `felderitesKor`), a beállítások
 // határait is a program szabja (`felderites.js`); a lap a kapu útvonalain kérdez (`/api/felderitesek`, `/api/felderites`,
 // `/api/felderites/torol`). ⚠️ A pillanatkép nem frissül és értesítést nem ad — ezt az ablak ki is mondja: a követés eszköze
 // a tudatpont.
 //
-// Használja: `index.html` (egyszer betölti — a kártya bővítése a modul betöltésekor történik), `foMenu.js`.
+// Használja: `index.html` (egyszer betölti — a kártya bővítése a modul betöltésekor történik), `terNezet.js` (a koinó-kártya ☰-ja),
+// `alsoSav.js` (a sáv felderítés-jele).
 
 import Kartya from './components/kartya/Kartya.js';
 import Modal from './components/modals/Modal.js';
@@ -94,6 +98,8 @@ export async function felderitesInditasa({ ag, cim = '' }) {
           try {
             await apiPost('felderites', { ag, k: szam('koino-felderites-k'), melyseg: szam('koino-felderites-melyseg'),
               torzs: document.getElementById('koino-felderites-torzs')?.checked === true, mb: szam('koino-felderites-mb') });
+            // ⭐⭐ D138 ⑤: az alsó sáv jele azonnal (nem a következő 10 másodperces kérdéskor — `alsoSav.js`)
+            document.dispatchEvent(new CustomEvent('koino:felderitesValtozas'));
             modal.betoltesBeallitasa(false);
             modal.bezaras();
             await felderitesekMegnyitasa();
@@ -242,6 +248,7 @@ export async function felderitesekMegnyitasa() {
     try {
       if (gomb.dataset.muvelet === 'torol') await apiPost('felderites/torol', { az: f.az });
       else await apiPost('felderites', { ag: f.ag, k: f.k, melyseg: f.melyseg ?? undefined, torzs: f.torzs, mb: f.mb });
+      document.dispatchEvent(new CustomEvent('koino:felderitesValtozas'));   // ⭐⭐ D138 ⑤: az alsó sáv jele
       clearTimeout(ora);
       await rajzol();
     } catch (hiba) { modal.hibaBeallitasa(hiba.message ?? 'Nem sikerült.'); }

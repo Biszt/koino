@@ -2469,6 +2469,220 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
     }
   });
 
+// ===== ⭐⭐ D138 ⑤: A KÉT RÖVIDÍTÉS A VALÓDI LAPON — a koino neve az alsó sávban (a ☰-ja), és a futó felderítés jele =====
+//
+// Csaba (2026-12-13, a D138 5. pontja): a ④ a koino egészének pontjait a koinó-kártya ☰-jába vitte (a téren); hogy ez ne vigye messzebb
+// a gyakoriakat, (a) az alsó sáv elején a LAP koinójának neve áll, és rákattintva a koino ☰-ja nyílik; (b) amíg egy felderítés fut, a sáv
+// kiírja, hol tart, és rákattintva a „📷 Felderítések” ablak. Két koinóval (E — „Első koino”, ebben indul a lap; M — „Második koino”):
+//   (1) A NÉV — a sáv elején E neve (nem az állandó „koino”);
+//   (2) A ☰ — a névre kattintva a menü nyílik: ugyanazok a pontok, mint E kártyáján a téren (egyik sem szürke — a lap itt áll), mindegyiken
+//       ⓘ, a panel tetején is; a menü saját gombja nem látszik; egy pont (Részletek…) a koino ablakát nyitja, és a menü bezárul;
+//   (3) A FELDERÍTÉS — kezdetben nincs jel; a sáv menüjéből indítva az indítás jelez a sávnak (nem a következő 10 másodperces kérdést
+//       várja — és a jelzésre a sáv kérdez); ⚠️ egy friss, kicsi koinóban a felderítés az indításkor kész, ezért a futó állapotot a próba a
+//       koino jegyzékébe írja (a program abból számol): a jel „📷 felderítés: 25%” — ugyanaz a szám, mint a csere állapotában; rákattintva
+//       a Felderítések ablak; a törlés után eltűnik; két futónál a számuk, a törzs-fázisban „(törzs)” (a válasz a lap `fetch`-ében
+//       változtatva);
+//   (4) A TÉREN is a lap koinójának ☰-ja nyílik a névből (a tér ☰-ja zárva marad), és ugyanazt mondja, mint a kártyája;
+//   (5) EGY MÁSIK KOINO — M-be lépve a név M-é, a menü M-é (a Részletek M-et mondja); egy helyzet-váltás (Alt+← a nyitott menü alatt) a
+//       menüt bezárja.
+// Rontás: (a) a koino-váltás nem frissíti a nevet → bukik (masik); (b) a sáv menüje nem a lap koinójaként kéri a pontokat → bukik (menu,
+// egyezik); (c) az ⓘ-k nem kerülnek a sáv menüjére → bukik (menu); (d) a program nem adja a futó felderítéseket → bukik (felderites); (e) az
+// indítás nem jelez a sávnak → bukik (jelzes); (f) a sáv nem kérdez a jelzésre → bukik (jelzes); (g) a jel kattintása semmit nem nyit →
+// bukik (felderites); (h) a helyzet-váltás nem zárja a sáv menüjét → bukik (bezarul).
+proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv elején a lap koinójának neve, rákattintva a koino ☰-ja (ugyanaz, mint a kártyájáé, ⓘ-kkel); amíg egy felderítés fut, a sáv kiírja, hol tart, és rákattintva a Felderítések ablak; a koino-váltással a név is vált',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-rovidites-lap-');
+    const adat = join(otthon, 'koino-adat');
+    await parancs(GYOKER, adat, ['koino', 'Első koino']);
+    const PORT = 8138;
+    const f = spawn(process.execPath, [join(GYOKER, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9' }, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      const hiv = async (ut, b) => (await fetch('http://127.0.0.1:' + PORT + ut, b ? { method: 'POST',
+        headers: { 'X-Koino-Kulcs': kulcs, 'Content-Type': 'application/json' }, body: JSON.stringify(b) } : { headers: { 'X-Koino-Kulcs': kulcs } })).json();
+      const E = (await hiv('/api/ter'))?.aktiv;
+      const M = (await hiv('/api/ujkoino', { nev: 'Második koino', leiras: 'a második leírása', becenev: 'masodik-koino', profil: false }))?.koino;
+      // (az új koino nem lép be: a lap E-ben marad)
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      // A figyelők: a `/api/csere-allapot` kérdései (számolva, és ha a próba kéri, a válasz megváltoztatva), és a sáv jelzései
+      await lap.ertekel("(() => { window.__csere = 0; window.__modosit = null; window.__jelzes = 0; const eredeti = window.fetch;"
+        + " window.fetch = async (...a) => { const v = await eredeti(...a); if (!String(a[0]).includes('/api/csere-allapot')) return v;"
+        + " window.__csere++; if (!window.__modosit) return v; const j = window.__modosit(await v.json());"
+        + " return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } }); };"
+        + " document.addEventListener('koino:felderitesValtozas', () => { window.__jelzes++; }); return 'ok'; })()");
+      const SAV = '#koino-sav-menu-kontener';
+      const NEV = "(document.querySelector('#info-koino .also-sav__koino-nev')?.textContent ?? '')";
+      // a menü: a pontok (felirat, szürke-e), az ⓘ-k, a panel ⓘ-je, nyitva-e, és a saját gombja látszik-e
+      const MENU = (hely) => "(() => { const m = document.querySelector('" + hely + "'); if (!m) return null;"
+        + " return { pontok: [...m.querySelectorAll('.hamburger-menu-pont')].map((p) => p.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim()"
+        + " + (p.classList.contains('hamburger-menu-pont--tiltva') ? ' [szürke]' : '')),"
+        + " jelek: [...m.querySelectorAll('.hamburger-menu-pont .koino-magyarazat__jel')].map((j) => j.dataset.nev),"
+        + " panelJel: !!m.querySelector('.hamburger-menu-panel > .koino-magyarazat__jel[data-nev=\"kezikonyv/ter/kartya/menu\"]'),"
+        + " nyitva: !!m.querySelector('.hamburger-menu-panel.latható'), gombLatszik: !!m.querySelector('.hamburger-gomb')?.offsetParent }; })()";
+      const nevre = () => lap.ertekel("(document.getElementById('info-koino').click(), 'ok')");
+      const savMenuPontra = (felirat) => lap.ertekel("(() => { const p = [...document.querySelectorAll('" + SAV + " .hamburger-menu-pont')]"
+        + ".find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === " + JSON.stringify(felirat) + "); p?.click(); return !!p; })()");
+      const pontra = (hely, felirat) => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " document.querySelector('" + hely + " .hamburger-gomb')?.click(); await varj(600);"
+        + " const p = [...document.querySelectorAll('" + hely + " .hamburger-menu-pont')]"
+        + ".find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === " + JSON.stringify(felirat) + ");"
+        + " p?.click(); return !!p; })()");
+      const zar = () => lap.ertekel("import('./js/components/modals/Modal.js').then(async ({ default: Modal }) => {"
+        + " for (let i = 0; i < 6 && Modal.vanNyitottModal(); i++) { Modal.legfelsoModalBezarasa(); await new Promise((r) => setTimeout(r, 300)); } return 'ok'; })");
+      const MODAL_CIM = "(document.querySelector('.modal-panel.latható .modal-cim')?.textContent ?? '')";
+      const JEL = "(() => { const e = document.getElementById('info-felderites'); return { latszik: !e.hidden && !!e.offsetParent,"
+        + " elv: !document.getElementById('info-felderites-elvalaszto').hidden, szoveg: e.textContent, cim: e.title }; })()";
+      const K = (az) => "document.querySelector('.koino-ter-kartya[data-koino=\"" + az + "\"]')";
+
+      // (1) A NÉV
+      await varVmire(NEV + " === 'Első koino'", 60);
+      const nev = await lap.ertekel(NEV);
+
+      // (2) A ☰ a sávból
+      await nevre();
+      await varVmire("document.querySelectorAll('" + SAV + " .hamburger-menu-pont .koino-magyarazat__jel').length === 6", 40);
+      const menu = await lap.ertekel(MENU(SAV));
+      const kinyitva = await lap.ertekel("document.getElementById('info-koino').getAttribute('aria-expanded')");
+      await savMenuPontra('Részletek…');
+      await varVmire(MODAL_CIM + ".includes('Részletek')", 40);
+      const reszletek = { cim: await lap.ertekel(MODAL_CIM), menuZarva: !(await lap.ertekel(MENU(SAV)))?.nyitva,
+        kinyitva: await lap.ertekel("document.getElementById('info-koino').getAttribute('aria-expanded')") };
+      await zar();
+
+      // (3) A FELDERÍTÉS
+      const kezdetben = await lap.ertekel(JEL);
+      await nevre();
+      await varVmire("!!document.querySelector('" + SAV + " .hamburger-menu-panel.latható')", 40);
+      await savMenuPontra('Az egész koino felderítése…');
+      await varVmire("!!document.querySelector('#koino-felderites-indit')", 40);
+      // (ha a pont szürke volna, az indító ablak nem nyílik — a próba ne kivétellel, hanem az ellenőrzésein bukjon)
+      await lap.ertekel("(document.querySelector('#koino-felderites-indit')?.click(), 'ok')");
+      await varVmire("!!document.querySelector('.modal-panel.latható .koino-felderitesek .koino-felderites-sor')", 40);
+      const jelzesek = await lap.ertekel('window.__jelzes');
+      await zar();
+      // ⚠️ egy friss, kicsi koinóban a felderítés az indításkor kész (minden ismert) — a futó állapotot a jegyzékbe írjuk (a program ebből
+      // számol, mint az őrjárat köre után): a fejléc-fázisban 50 csomópont látszik a 200-ból → 25%
+      const jegyzekFajl = join(adat, E, 'felderitesek.json');
+      const jegyzek = existsSync(jegyzekFajl) ? JSON.parse(await readFile(jegyzekFajl, 'utf8')) : { felderitesek: [] };
+      jegyzek.felderitesek = jegyzek.felderitesek.map((x) => ({ ...x, allapot: 'fut', fazis: 'fejlec', vege: null, latszik: 50, biztos: 10, k: 200,
+        agOsszes: null, agOsszesLegalabb: false }));
+      await writeFile(jegyzekFajl, JSON.stringify(jegyzek), 'utf8');
+      await lap.ertekel("(document.dispatchEvent(new CustomEvent('koino:felderitesValtozas')), 'ok')");
+      const megjelent = await varVmire(JEL + ".latszik", 40);
+      const futo = await lap.ertekel(JEL);
+      const programSzerint = ((await hiv('/api/csere-allapot'))?.adatok?.felderitesek ?? []);
+      // a jelzésre a sáv azonnal kérdez (nem a következő 10 másodperces körben) — kétszer, hogy egy véletlen kör ne számítson
+      let kerdezett = 0;
+      for (let i = 0; i < 2; i++) {
+        await varj(1200);
+        const elotte = await lap.ertekel('window.__csere');
+        await lap.ertekel("(document.dispatchEvent(new CustomEvent('koino:felderitesValtozas')), 'ok')");
+        await varj(400);
+        if ((await lap.ertekel('window.__csere')) > elotte) kerdezett++;
+      }
+      // rákattintva a Felderítések ablak
+      await lap.ertekel("(document.getElementById('info-felderites').click(), 'ok')");
+      const ablak = await varVmire("!!document.querySelector('.modal-panel.latható .koino-felderitesek .koino-felderites-sor')", 40);
+      // két futó, és a törzs-fázis (a válasz a lapon változtatva)
+      await lap.ertekel("window.__modosit = (v) => { const f0 = v.adatok.felderitesek[0]; v.adatok.felderitesek = [f0, { ...f0, az: 'masik', szazalek: 10 }]; return v; };"
+        + " document.dispatchEvent(new CustomEvent('koino:felderitesValtozas')); 'ok'");
+      await varVmire(JEL + ".szoveg === '📷 2 felderítés fut'", 40);
+      const ketto = await lap.ertekel(JEL);
+      await lap.ertekel("window.__modosit = (v) => { v.adatok.felderitesek = [{ ...v.adatok.felderitesek[0], fazis: 'torzs', szazalek: 37, torzsHianyzik: 5 }]; return v; };"
+        + " document.dispatchEvent(new CustomEvent('koino:felderitesValtozas')); 'ok'");
+      await varVmire(JEL + ".szoveg.includes('(törzs)')", 40);
+      const torzs = await lap.ertekel(JEL);
+      await lap.ertekel('window.__modosit = null; \'ok\'');
+      // a törlés (a Felderítések ablakából) — a jel eltűnik
+      await lap.ertekel("(document.querySelector('.modal-panel.latható .koino-felderites-sor__gomb--torol')?.click(), 'ok')");
+      const eltunt = await varVmire('!' + JEL + '.latszik', 40);
+      const utana = await lap.ertekel(JEL);
+      await zar();
+
+      // (4) A TÉREN
+      await pontra('#hamburger-menu-kontener', 'A tér — a koinoim');
+      await varVmire("!document.getElementById('ter').hidden && !!" + K(E) + " && !!" + K(M));
+      await nevre();
+      await varVmire("document.querySelectorAll('" + SAV + " .hamburger-menu-pont .koino-magyarazat__jel').length === 6", 40);
+      const terenSav = await lap.ertekel(MENU(SAV));
+      const terMenuZarva = !(await lap.ertekel("!!document.querySelector('#ter-menu-kontener .hamburger-menu-panel.latható')"));
+      await lap.ertekel("(document.querySelector('" + SAV + " .hamburger-menu-overlay')?.click(), 'ok')");
+      await varj(500);
+      // E kártyájának ☰-ja — ugyanaz?
+      await lap.ertekel("((" + K(E) + ").querySelector('.hamburger-gomb').click(), 'ok')");
+      await varVmire("!!(" + K(E) + ").querySelector('.hamburger-menu-panel.latható')", 20);
+      const kartyaMenu = await lap.ertekel(MENU('.koino-ter-kartya[data-koino="' + E + '"]'));
+      await lap.ertekel("((" + K(E) + ").querySelector('.hamburger-menu-overlay').click(), 'ok')");
+      await varj(400);
+
+      // (5) EGY MÁSIK KOINO
+      await lap.ertekel("(" + K(M) + ")?.querySelector('.pakli-kartya__fejlec-cim')?.click(), 'ok'");
+      const belepett = await varVmire("document.getElementById('ter').hidden && !document.getElementById('pakli').hidden", 60);
+      const masikNev = await varVmire(NEV + " === 'Második koino'", 40) ? await lap.ertekel(NEV) : await lap.ertekel(NEV);
+      await nevre();
+      await varVmire("!!document.querySelector('" + SAV + " .hamburger-menu-panel.latható')", 40);
+      const masikMenu = await lap.ertekel(MENU(SAV));
+      await savMenuPontra('Részletek…');
+      await varVmire(MODAL_CIM + ".includes('Részletek')", 40);
+      const masikReszletek = await lap.ertekel(MODAL_CIM);
+      await zar();
+      // a nyitott menü alatt egy helyzet-váltás (Alt+← — innen a térre) a menüt bezárja
+      await nevre();
+      await varVmire("!!document.querySelector('" + SAV + " .hamburger-menu-panel.latható')", 40);
+      await lap.ertekel("(document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true })), 'ok')");
+      await varVmire("!document.getElementById('ter').hidden", 40);
+      await varj(500);
+      const bezarul = { ter: await lap.ertekel("!document.getElementById('ter').hidden"),
+        zarva: !(await lap.ertekel("!!document.querySelector('" + SAV + " .hamburger-menu-panel.latható')")),
+        kinyitva: await lap.ertekel("document.getElementById('info-koino').getAttribute('aria-expanded')") };
+
+      const VART = ['Részletek…', 'Az őrjárat…', 'Új gyermek-koino (koino-verzió)…', 'Az egész koino felderítése…', 'Felderítések',
+        'Törlés erről a készülékről…'];
+      const VART_JELEK = ['reszletek', 'orjarat', 'koino-verzio', 'felderites-egesz', 'felderitesek'].map((n) => 'kezikonyv/ter/kartya/menu/' + n)
+        .concat('kezikonyv/ter/menu/eltavolitas');
+      const szam = (s) => Number((/(\d+)%$/.exec(s) ?? [])[1]);
+      const jo = {
+        letrejott: !!E && !!M && E !== M,
+        nev: nev === 'Első koino',
+        menu: JSON.stringify(menu?.pontok) === JSON.stringify(VART) && JSON.stringify(menu.jelek) === JSON.stringify(VART_JELEK) && menu.panelJel
+          && menu.nyitva && !menu.gombLatszik && kinyitva === 'true',
+        reszletek: reszletek.cim.includes('Részletek — Első koino') && reszletek.menuZarva && reszletek.kinyitva === 'false',
+        felderites: !kezdetben.latszik && !kezdetben.elv && megjelent && futo.elv && futo.szoveg === '📷 felderítés: 25%'
+          && programSzerint.length === 1 && szam(futo.szoveg) === programSzerint[0].szazalek && futo.cim.includes('Az egész koino')
+          && ablak && eltunt && !utana.elv,
+        jelzes: jelzesek >= 1 && kerdezett === 2,
+        tobb: ketto.szoveg === '📷 2 felderítés fut' && ketto.cim.split('\n').length === 3 && torzs.szoveg === '📷 felderítés (törzs): 37%'
+          && torzs.cim.includes('5 csomópontnak hiányzik'),
+        teren: JSON.stringify(terenSav?.pontok) === JSON.stringify(VART) && terMenuZarva
+          && JSON.stringify(kartyaMenu?.pontok) === JSON.stringify(terenSav.pontok),
+        masik: belepett && masikNev === 'Második koino' && JSON.stringify(masikMenu?.pontok) === JSON.stringify(VART)
+          && masikReszletek.includes('Részletek — Második koino'),
+        bezarul: bezarul.ter && bezarul.zarva && bezarul.kinyitva === 'false'
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) {
+        process.stderr.write('    (D138 ⑤: ' + JSON.stringify({ jo, nev, kinyitva, reszletek, belepett, masikNev, masikReszletek, bezarul, jelzesek, kerdezett, ablak,
+          kezdetben, futo, programSzerint, ketto, torzs, utana, terMenuZarva, menu, terenSav, kartyaMenu, masikMenu }).slice(0, 6000) + ')\n');
+      }
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 // ===== ⭐⭐ D136 (⑤): A TÖRLÉS ABLAKA A VALÓDI LAPON — a menüpont és minden választás mellett a saját ⓘ-je =====
 //
 // A tér ☰ „🗑 A program törlése erről a készülékről…” pontja (⭐⭐ D138 ④ — előtte a fő menü „🗑 A koino törlése…”-je) és az ablaka

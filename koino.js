@@ -352,7 +352,7 @@ import { fajlIgenyek, lenyomatUrlbol } from './js/allapot/fajlIgeny.js';
 import { TORZS_HATAR, KOD_ELEM, torzsElemJegyzek, nagyokFeljegyzese, elemKerese } from './js/allapot/fajlIgeny.js';
 import {
   felderitesBeallitasa, uresFelderitesJegyzek, felderitesJegyzekAlakja, ujFelderites, felderitesLepese, elevultFelderitesek,
-  felderitesTorlese, GYOKER_AG, FELDERITES_ALAP, FELDERITES_HATAR
+  felderitesTorlese, GYOKER_AG, FELDERITES_ALAP, FELDERITES_HATAR, futoFelderitesek
 } from './js/allapot/felderites.js';
 import {
   kerelemOsszeallitasa, ritkasagSzerint, birtoklasBeolvasztasa, birtoklasTakaritasa,
@@ -16391,7 +16391,10 @@ try {
           const tudas = (a ? a.n + ':' + a.g : '') + ':' + atmeneti.valtozas();
           // ⭐⭐ D124 ③: akivel nem értjük egymást — a sáv kimondja (hány társ fut régebbi / újabb programot, és mi a teendő)
           const nyelvek = await nyelvekMostaniKepe();
-          return { adat: { success: true, adatok: { ...kep, tudas, nyelvek, most: Date.now() } } };
+          // ⭐⭐ D138 ⑤: a futó felderítések röviden (a haladásuk a program becslése — `felderites.js` `felderitesHaladasa`) — amíg egy
+          // fut, az alsó sáv kiírja; egy kis helyi fájl, a koino képe nélkül
+          const felderitesek = futoFelderitesek(await felderitesJegyzekOlvasasa());
+          return { adat: { success: true, adatok: { ...kep, tudas, nyelvek, felderitesek, most: Date.now() } } };
         }
 
         // ----- EGY ENTITÁS RÉSZLETEI (5.5) — a ReszletekModal kéri -----

@@ -115,11 +115,13 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   is lépés), `kezikonyv/kartya/menu/felderites`. 310 bejegyzés. ⚠️ Az (a) úton (egy futó teszt koinóban) ez nem vihető át: a nevek a
   bejegyzések azonosítói — csak az újrakezdéssel.
 
-## ⏳ Várható: D138 ⑤ (a két rövidítés) — az építéssel, a (b) úton
-
-*Eldöntve 2026-12-13 (a D138 5. pontja), még nincs megépítve:* az alsó sáv elején a jelenlegi koino neve (rákattintva a koino ☰-ja —
-`kezikonyv/also-sav/nev`-szerű új rész vagy a `kezikonyv/also-sav` kiegészítése), és amíg egy felderítés fut, a kiírása (rákattintva a
-Felderítések ablak). *(A ①–④ fent, a „Már a programban” alatt.)*
+- ⭐⭐ **D138 ⑤ (a két rövidítés) — 2026-12-14, a (b) úton, a programban:** két ÚJ bejegyzés az alsó sáv részei közt —
+  `kezikonyv/also-sav/koino` („A koino neve ▾”: a sáv elején a lap koinójának neve, rákoppintva a koino menüje — ugyanaz, mint a téren a
+  kártyájáé; a „neved” előtt) és `kezikonyv/also-sav/felderites` („📷 A futó felderítés”: csak amíg fut; a százalék a program becslése,
+  „(törzs)”, több futónál a számuk; rákoppintva a Felderítések ablak; a csere után). Átírva: `kezikonyv/also-sav` (a sáv részei közt a
+  koino neve és a futó felderítés), `kezikonyv/menu` és `kezikonyv/ter/kartya/menu` (a koino menüje az alsó sávból is nyílik),
+  `kezikonyv/ter/kartya/menu/felderitesek` (a sáv jele). A sáv menüjének pontjain ugyanazok az ⓘ-k, mint a kártya menüjén (egy pont
+  egy helyen — ugyanaz a menü). 312 bejegyzés.
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

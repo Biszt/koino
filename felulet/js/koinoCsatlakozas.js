@@ -277,7 +277,13 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
   rajzol();
   modal.megnyitas();
   try { elonezet = await apiGet('csatlakozas'); } catch { /* az alap marad */ }
-  if (!siker && !folyamatban) rajzol();
+  // ⭐⭐ D138 (6. — csak a változás rajzol): az előnézet csak a becenév mezőjét érinti — ha az űrlap látszik, csak azt töltjük ki (ha még
+  // üres); a teljes újraírás levette volna az ⓘ-ket (a figyelő 30 ms múlva rakja vissza — a próba lelete: a mérés ebbe a résbe esett), és
+  // a közben beírt szöveget is törölte volna. Ha nem az űrlap látszik (egy másik állapot), a régi út.
+  const becenevMezo = tartalom.querySelector('input[name="becenev"]');
+  if (becenevMezo && !becenevMezo.readOnly) {
+    if (!becenevMezo.value && !kartyarol && elonezet.szabad) becenevMezo.value = elonezet.sajatBecenev;
+  } else if (!siker && !folyamatban) rajzol();
   console.log('csatlakozasMegnyitasa - VÉGE');
   return modal;
 }

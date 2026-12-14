@@ -7832,6 +7832,34 @@ rendezés-állapotra is; egy másik koinóba lépve a vissza a térre visz, onna
 fölött nyíló nézet — a ☰ is vált) +1 rontás; mind a várt helyen bukik. A meglévő próbák a sáv helyett a tér ☰-ját, a fő menü helyett a
 tér ☰-ját vagy a kódból nyitott ablakot használják. A mag nem változott.
 
+✅ **⑤ KÉSZ (2026-12-14 — Csaba: „Igen, jöhet”): a két rövidítés** (5.) — **ezzel a D138 KÉSZ.** **(a) A koino neve az alsó sáv
+elején** (`felulet/js/koinoSavMenu.js`, új): a prototípus állandó „koino” felirata helyén a LAP koinójának neve (ha a készülék a
+születését még nem ismeri, az azonosító eleje; egy hosszú név vége „…”), mellette ▾; rákattintva a koino ☰-ja nyílik — **nem egy
+második menü, hanem ugyanaz** (egy pont egy helyen): a pontjait a tér adja (`terNezet.js` `_menuOpciok`), ugyanabból a válaszból
+(`/api/ter` — `TerNezet.aktivKoino`), a megnyitáskor frissen; az ⓘ-i is ugyanazok (`koinoMagyarazat.js` — a kártya-menü helyei a sáv
+menüjére is szólnak). A menü az örökölt `HamburgerMenu` egy példánya, a saját gombja rejtve, a panelje ugyanott nyílik, ahol a fő
+menüé; egy helyzet-váltás (`lathatosag`) ezt is bezárja; egy másik koinóba lépve a név vált (`index.html` `mutat`). A 360 px alatti
+telefonokon a prototípus a feliratot elrejtené — most marad, rövidebben. **(b) A futó felderítés** (`alsoSav.js` `_felderitesKiirasa`):
+amíg egy fut, a sáv a csere után kiírja — egynél a haladását („📷 felderítés: 45%”, a szövegek letöltésénél „(törzs)”), többnél a
+számukat; a részletek a címkében; rákattintva a „📷 Felderítések” ablak. **A számot a program adja** (7. szabály — `js/allapot/felderites.js`
+`felderitesHaladasa`, `futoFelderitesek`; a `/api/csere-allapot` válaszában, egy kis helyi fájlból, a koino képe nélkül): a
+fejléceknél a látható csomópontok a célhoz — a cél a beállított K, vagy az ág mérete, ha a tartó szerint kisebb (és pontos, nem
+„legalább”) —, a törzsnél a meglévő törzsek a láthatókhoz; legfeljebb 99% (a „kész”-t az állapot mondja, nem a szám); becslés, nem
+ígéret — egy mélység-korlátos felderítés előbb is kész lehet, akkor a jel eltűnik. A lapról indított, újraindított vagy törölt
+felderítés jelez a sávnak (`koino:felderitesValtozas`), hogy ne a következő 10 másodperces kérdést várja. **A kézikönyv** (a (b) úton):
+két új bejegyzés az alsó sáv részei közt (`kezikonyv/also-sav/koino`, `…/felderites`), és négy átírva (a sáv, a menü, a koinó-kártya
+menüje, a Felderítések — 312 bejegyzés). **Útközben:** (1) a böngészős próba egyszer a régi (bezárt) menü pontjára kattintott, amíg az
+új épült — a megnyitás most előbb kiüríti a tartót; (2) a mobil-nézetben a testvér-jelző (`1›`, `›|`, „+? testvér”) a menük paneljei
+FÖLÖTT lebeg — a fő menünél is így van, régebbi; nem változtattam; (3) a koino nélküli készülék próbája szeszélyesen bukott (3-ból
+egyszer): a „🔗 Csatlakozás egy koinohoz” ablak a megnyitás után, a program előnézetének válaszára az EGÉSZ tartalmát újraírta — az ⓘ-k
+egy pillanatra eltűntek, és a mérés ebbe a résbe esett (régebbi verseny; a sáv induló tér-kérdése csak késleltette a választ, így
+gyakoribb lett) — most az előnézet csak a becenév mezőjét tölti ki, ha még üres (`koinoCsatlakozas.js` — a 6. pont szerint; és a
+közben beírt szöveget sem törli). Próba: `felderitesProba.js` +1 (a haladás becslése — a cél, a
+„legalább”, a plafon, a törzs; csak a futók, a legújabb elöl) — 4 rontás; `telepitesProba.js` +1 (a valódi lapon, két koinóval: a név,
+a ☰ a sávból — ugyanazok a pontok, mint a kártyáé, ⓘ-kkel, a saját gombja rejtve, egy pont az ablakát nyitja; a felderítés — az indítás
+jelez, a jelzésre a sáv kérdez, a jel a program számával, rákattintva az ablak, a törlés után eltűnik, két futó, a törzs; a téren is; egy
+másik koinóba lépve a név és a menü vált; a helyzet-váltás bezárja) — 9 rontás; mind a várt helyen bukik. A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

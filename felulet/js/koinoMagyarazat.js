@@ -44,8 +44,10 @@ const menuPont = (felirat, nev) => ({ hely: '#hamburger-menu-kontener .hamburger
 const kartyaMenuPont = (felirat, nev) => ({ hely: '.pakli-kartya:not(.koino-ter-kartya) .pakli-kartya__hamburger-kontener .hamburger-menu-pont',
   cimke: '.hamburger-menu-pont__felirat', felirat, nev: 'kezikonyv/kartya/menu/' + nev, mod: 'vegere' });
 // ⭐⭐ D138 ③: a KOINÓ-KÁRTYA menüje (a tér egy koinójának ☰-ja) — a koino egészére vonatkozó pontok; ahol ugyanaz az ablak nyílik,
-// mint máshonnan, a bejegyzés is ugyanaz
-const koinoMenuPont = (felirat, nev) => ({ hely: '.koino-ter-kartya .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
+// mint máshonnan, a bejegyzés is ugyanaz. ⭐⭐ D138 ⑤: a lap koinójának ☰-ja az alsó sávból (a koino neve — `koinoSavMenu.js`) UGYANEZ a
+// menü — ugyanazok a pontok, ugyanazok az ⓘ-k.
+const KOINO_MENU = ':is(.koino-ter-kartya, #koino-sav-menu-kontener)';
+const koinoMenuPont = (felirat, nev) => ({ hely: KOINO_MENU + ' .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
   felirat, nev: 'kezikonyv/ter/kartya/menu/' + nev, mod: 'vegere' });
 // ⭐⭐ D138 ④: a TÉR menüje (a tér ☰-ja az alsó sávban, a fő menü helyén) — a készülék pontjai
 const terMenuPont = (felirat, nev) => ({ hely: '#ter-menu-kontener .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
@@ -86,7 +88,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- ⭐⭐ D138 ③ a KOINÓ-KÁRTYA (a tér): EGY ⓘ a számai elején (a kártya egésze — a részei a buborékból), a ☰ panel tetején és
   // minden pontján; a két saját ablaka (a címe mellett), a Részletek családfája és „Csatlakozom…” gombja -----
   { hely: '.koino-ter-kartya__szamok', nev: 'kezikonyv/ter/kartya', mod: 'elejere' },
-  { hely: '.koino-ter-kartya .hamburger-menu-panel', nev: 'kezikonyv/ter/kartya/menu', mod: 'elejere' },
+  { hely: KOINO_MENU + ' .hamburger-menu-panel', nev: 'kezikonyv/ter/kartya/menu', mod: 'elejere' },
   koinoMenuPont('Részletek…', 'reszletek'), koinoMenuPont('Az őrjárat…', 'orjarat'),
   koinoMenuPont('Új gyermek-koino (koino-verzió)…', 'koino-verzio'), koinoMenuPont('Bekapcsolódom ide…', 'bekapcsolodas'),
   koinoMenuPont('Az egész koino felderítése…', 'felderites-egesz'), koinoMenuPont('Felderítések', 'felderitesek'),

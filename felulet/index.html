@@ -73,6 +73,9 @@
   <!-- ⭐⭐ D138 ④: A TÉR ☰-JA — ugyanott, a helyzet szerint: amíg a tér látszik, ez áll a fő menü helyén (a készülék pontjai —
        `js/terMenu.js`) -->
   <div id="ter-menu-kontener" hidden></div>
+  <!-- ⭐⭐ D138 ⑤: A LAP KOINÓJÁNAK ☰-JA — a sáv elején álló koino-név nyitja (`js/koinoSavMenu.js`; a menü saját gombja rejtve — a
+       panelje ugyanott nyílik, ahol a fő menüé) -->
+  <div id="koino-sav-menu-kontener" class="also-sav__koino-menu"></div>
 
   <!-- VISSZA / ELŐRE TÖRTÉNET GOMBOK – az `alsoSav.js` köti be és állítja a tiltott állapotukat -->
   <div class="also-sav__tortenet" role="group" aria-label="Vissza és előre navigáció">
@@ -96,7 +99,11 @@
 
   <!-- INFÓK SÁVA – az `alsoSav.js` tölti fel a program válasza alapján -->
   <div class="also-sav__infok" aria-label="A készüléken ismert rész">
-    <span class="also-sav__info-elem also-sav__info-elem--nev" aria-label="Platform neve">koino</span>
+    <!-- ⭐⭐ D138 ⑤: a prototípus állandó „koino” felirata helyén a LAP koinójának neve — rákattintva a koino ☰-ja (ugyanaz, mint a
+         téren a kártyájáé — `js/koinoSavMenu.js`) -->
+    <button type="button" class="also-sav__info-elem also-sav__info-elem--nev also-sav__koino" id="info-koino"
+      aria-haspopup="menu" aria-expanded="false" aria-label="A koino menüje"><span class="also-sav__koino-nev">koino</span><span
+      class="also-sav__koino-jel" aria-hidden="true">▾</span></button>
     <span class="also-sav__elvalaszto" aria-hidden="true">·</span>
     <span class="also-sav__info-elem also-sav__info-elem--betoltes" id="info-eembernev"
       aria-label="Az e-ember (a készülék kulcsa)" title="Te — a készülék kulcsa (D15)">...</span>
@@ -130,6 +137,11 @@
          Kattintásra azonnal frissít (a pakli, az infók, az értesítés-számláló). -->
     <button type="button" class="also-sav__info-elem also-sav__info-elem--betoltes also-sav__csere" id="info-csere"
       aria-label="A csere: az utolsó és a következő">🔄 ...</button>
+    <!-- ⭐⭐ D138 ⑤: amíg egy felderítés fut, az állása (a program becslése — a csere állapotával jön); rákattintva a „📷 Felderítések”
+         ablak. Csak akkor látszik. -->
+    <span class="also-sav__elvalaszto" aria-hidden="true" id="info-felderites-elvalaszto" hidden>·</span>
+    <button type="button" class="also-sav__info-elem also-sav__csere also-sav__felderites" id="info-felderites" hidden
+      aria-label="A futó felderítés">📷 felderítés</button>
     <!-- ⭐⭐ D119 (①b): ha ezen a készüléken MÁS program fut, mint amivel a koino született (a koino-verzió kártyája) — csak
          akkor látszik. -->
     <span class="also-sav__elvalaszto" aria-hidden="true" id="info-program-elvalaszto" hidden>·</span>
@@ -152,6 +164,8 @@ import { KoinoPakli } from './js/koinoPakli.js';
 import { TerNezet } from './js/terNezet.js';
 // ⭐⭐ D138 ④: a tér ☰-ja — a készülék pontjai (a rendezés, az új koino, a csatlakozás, a társak, a program; eddig a tér felső sávján)
 import { TerMenu } from './js/terMenu.js';
+// ⭐⭐ D138 ⑤: a koino neve az alsó sávban — rákattintva a lap koinójának ☰-ja (ugyanaz, mint a téren a kártyájáé)
+import { KoinoSavMenu } from './js/koinoSavMenu.js';
 // ⭐⭐ D119 (⑥): a csatlakozás egy koinohoz (az első megnyitás is ezt nyitja — D122).
 import { csatlakozasMegnyitasa } from './js/koinoCsatlakozas.js';
 // ⭐⭐ D122: az első megnyitás — a csatlakozás ablaka (ha még egy koinot sem ismer a készülék), vagy a profil-űrlap
@@ -219,6 +233,11 @@ window._debug_ter = terNezet;
 const terMenu = new TerMenu('ter-menu-kontener', terNezet);
 await terMenu.init();
 
+// ⭐⭐ D138 ⑤: a lap koinójának neve és ☰-ja az alsó sáv elején (bentről is egy kattintás minden koino-szintű pont)
+// (nem várjuk meg: a tér kérdése ne lassítsa a pakli első betöltését — a név utána kerül a helyére)
+const koinoSavMenu = new KoinoSavMenu('info-koino', 'koino-sav-menu-kontener', terNezet);
+koinoSavMenu.init();
+
 // ⭐ Ami a két helyzetben látszik — a pakli (egy koinón belül) és a tér (a koinók fölött). ⭐⭐ D138 ④: a ☰ is a helyzet szerint (a
 // téren a tér menüje, a koinóban a fő menü) — EGY helyen dől el (`lathatosag`), hogy a menü és a lap sose váljon el egymástól.
 const elemek = {
@@ -232,6 +251,7 @@ function lathatosag(melyik) {
   }
   // egy nyitva maradt ☰ (a panelje a lap közepén áll) ne kerüljön át a másik helyzetbe — pl. Alt+← a nyitott menü alatt
   for (const m of [foMenu.hamburgerMenu, terMenu.hamburgerMenu]) if (m?.nyitottE) m.bezaras();
+  koinoSavMenu.bezaras();   // ⭐⭐ D138 ⑤: a sáv koino-☰-ja is
 }
 
 async function mutat(melyik, { ujKoino = false } = {}) {
@@ -252,8 +272,9 @@ async function mutat(melyik, { ujKoino = false } = {}) {
     await terNezet.betoltes();
   } else if (ujKoino) {
     await pakli.ujKoino();
-    // A másik koino számai (az alsó sáv a lap koinojáról beszél).
+    // A másik koino számai (az alsó sáv a lap koinojáról beszél). ⭐⭐ D138 ⑤: és a neve
     alsoSav?.adatokBetoltese();
+    await koinoSavMenu.nevFrissitese();
     // ⭐⭐ D138 ④: a régi koino lépései kikerülnek a történetből (egy idegen azonosítóra a program kérelmet írna be) — innen a vissza a
     // térre visz, ahonnan a koinóba léptél
     alsoSav?.ujKoinoTortenet();

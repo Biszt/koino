@@ -7,11 +7,13 @@
 //   · egyszerre legfeljebb 8 futhat, együtt legfeljebb 1 GB; ugyanarra az ágra az újrafelderítés a régi helyére lép;
 //   · a lépés: KÉSZ, ha a sorrend az első K-ig biztos (vagy az ág kisebb, és nincs mit kérni); KERET a méretnél;
 //     ELAKADT két óra haladás nélkül; különben legfeljebb a beállított kérésszámot kéri;
-//   · a 30 napnál régebbi pillanatkép elévül; a hibás jegyzék-bejegyzés kiesik.
+//   · a 30 napnál régebbi pillanatkép elévül; a hibás jegyzék-bejegyzés kiesik;
+//   · ⭐⭐ D138 ⑤: a FUTÓ felderítések röviden, a haladásuk becslésével (az alsó sáv jelének).
 
 import {
   felderitesBeallitasa, uresFelderitesJegyzek, felderitesJegyzekAlakja, ujFelderites, felderitesLepese, elevultFelderitesek,
-  felderitesTorlese, FELDERITES_ALAP, FELDERITES_HATAR, FELDERITES_ELEVULES, FELDERITES_ELAKADAS, GYOKER_AG
+  felderitesTorlese, FELDERITES_ALAP, FELDERITES_HATAR, FELDERITES_ELEVULES, FELDERITES_ELAKADAS, GYOKER_AG,
+  felderitesHaladasa, futoFelderitesek
 } from '../js/allapot/felderites.js';
 import { probaGyujtemeny } from './probaFuttato.js';
 
@@ -101,6 +103,31 @@ proba('⭐ D112 ④: a törzs-fázis — a fejlécek után jön (ha kérték), �
     && torzsFut.f.allapot === 'fut' && torzsFut.f.torzsHianyzik === 3 && torzsFut.kerj === 2
     && torzsKesz.f.allapot === 'kesz' && keret.f.allapot === 'keret'
     && lemezrol.fazis === 'torzs' && lemezrol.torzsHianyzik === 3;
+});
+
+// ⭐⭐ D138 ⑤: a futó felderítések röviden (az alsó sáv jele): csak a futók, a legújabb elöl; a haladás a fejléceknél a látható csomópontok a
+// célhoz képest — a cél a K, vagy az ág mérete, ha kisebb (és pontos); a „legalább” méret nem cél —, a törzsnél a meglévő törzsek a
+// láthatókhoz képest; legfeljebb 99% (a 100% a „kész” — az állapot mondja); nem becsülhető (a törzsnél a hiány még nem ismert): null.
+// Rontás: a „legalább” méret is cél → bukik (a 40% helyett 80%); nincs 99-es plafon → bukik (100%); a nem futók is a listában → bukik;
+// a törzs-fázis a fejlécek szerint számol → bukik.
+proba('⭐⭐ D138 ⑤: a futó felderítések röviden — a haladás becslése (a fejlécek a célhoz, a törzsek a láthatókhoz), legfeljebb 99%; csak a futók, a legújabb elöl', () => {
+  const alap = { fazis: 'fejlec', k: 200, latszik: 80, agOsszes: null, agOsszesLegalabb: false, torzsHianyzik: null };
+  const sima = felderitesHaladasa(alap);                                                    // 80 / 200
+  const kisAg = felderitesHaladasa({ ...alap, agOsszes: 100 });                             // 80 / 100
+  const legalabb = felderitesHaladasa({ ...alap, agOsszes: 100, agOsszesLegalabb: true });  // a „legalább 100” nem cél: 80 / 200
+  const nagyAg = felderitesHaladasa({ ...alap, agOsszes: 5000 });                           // 80 / 200
+  const tele = felderitesHaladasa({ ...alap, latszik: 200 });                               // a cél megvan, de még fut: 99
+  const torzs = felderitesHaladasa({ ...alap, fazis: 'torzs', latszik: 80, torzsHianyzik: 20 });   // 60 / 80
+  const torzsNemTudom = felderitesHaladasa({ ...alap, fazis: 'torzs', torzsHianyzik: null });
+  // a jegyzékből: a lezárt kimarad, a legújabb elöl
+  let j = ujFelderites(uresFelderitesJegyzek(), { ag: GYOKER_AG, k: 100 }, 1000, 'elso').jegyzek;
+  j = ujFelderites(j, { ag: AG('a'), k: 50 }, 2000, 'masodik').jegyzek;
+  j = ujFelderites(j, { ag: AG('b') }, 3000, 'harmadik').jegyzek;
+  j.felderitesek = j.felderitesek.map((f) => (f.az === 'elso' ? { ...f, latszik: 25 } : f.az === 'harmadik' ? { ...f, allapot: 'kesz' } : f));
+  const futok = futoFelderitesek(j);
+  return sima === 40 && kisAg === 80 && legalabb === 40 && nagyAg === 40 && tele === 99 && torzs === 75 && torzsNemTudom === null
+    && futok.map((f) => f.az).join() === 'masodik,elso' && futok[1].ag === GYOKER_AG && futok[1].szazalek === 25 && futok[1].k === 100
+    && futok[0].szazalek === 0 && futok[0].fazis === 'fejlec' && !('bajt' in futok[0]);
 });
 
 export default futtatas;

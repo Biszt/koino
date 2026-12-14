@@ -155,3 +155,45 @@ export function felderitesTorlese(jegyzek, az) {
   j.felderitesek = j.felderitesek.filter((f) => f.az !== az);
   return j;
 }
+
+// ===================================
+// ⭐⭐ D138 ⑤: A FUTÓ FELDERÍTÉSEK RÖVIDEN — az alsó sáv jelének
+// ===================================
+//
+// Csaba (2026-12-13, a D138 5. pontja — „a két rövidítés”): amíg egy felderítés fut, az alsó sáv kiírja (pl. „📷 felderítés: 45%”), és
+// rákattintva a „📷 Felderítések” ablak nyílik. A haladást a PROGRAM mondja meg (7. szabály — a lap csak rajzol), a jegyzék számaiból,
+// becslésként (nem ígéret):
+//   · a fejléc-fázisban: hány csomópont LÁTSZIK a célhoz képest — a cél a beállított K, vagy ha a tartó szerint az ág kisebb (és ez
+//     pontos szám, nem „legalább”), az ág mérete. ⚠️ Egy mélység-korlátos felderítés a cél előtt is kész lehet (a mélyebb rész nem
+//     számít) — a jel ilyenkor a kész felderítéssel egyszerűen eltűnik.
+//   · a törzs-fázisban: a látható csomópontok közül hánynak van meg a törzse.
+// Legfeljebb 99%: a 100% a „kész” — azt a felderítés állapota mondja, nem a szám (a fejléc-fázis a látható csomópontok BIZTOS sorrendjére
+// is vár).
+
+/**
+ * Egy futó felderítés haladása százalékban (0–99), vagy null, ha nem becsülhető (a törzs-fázisban még nem tudjuk, mennyi hiányzik).
+ * @param {Object} f - a jegyzék egy felderítése (`felderitesJegyzekAlakja` alakjában)
+ * @returns {number|null}
+ */
+export function felderitesHaladasa(f) {
+  const szazalek = (resz, egesz) => Math.max(0, Math.min(99, Math.floor((resz * 100) / egesz)));
+  if (f.fazis === 'torzs') {
+    if (!Number.isInteger(f.torzsHianyzik) || !(f.latszik > 0)) return null;
+    return szazalek(f.latszik - f.torzsHianyzik, f.latszik);
+  }
+  const cel = Number.isSafeInteger(f.agOsszes) && !f.agOsszesLegalabb ? Math.min(f.k, f.agOsszes) : f.k;
+  if (!(cel > 0)) return null;
+  return szazalek(f.latszik, cel);
+}
+
+/**
+ * A FUTÓ felderítések röviden, a legújabb elöl (mint a „📷 Felderítések” ablakban) — az alsó sáv jelének; a csere állapotával jön
+ * (`koino.js` `/api/csere-allapot`, 10 másodpercenként: egy kis helyi fájl, a koino képe nélkül).
+ * @param {Object} jegyzek
+ * @returns {Array<{az: string, ag: string, fazis: string, szazalek: number|null, latszik: number, k: number, torzsHianyzik: number|null}>}
+ */
+export function futoFelderitesek(jegyzek) {
+  return felderitesJegyzekAlakja(jegyzek).felderitesek.filter((f) => f.allapot === 'fut').reverse()
+    .map((f) => ({ az: f.az, ag: f.ag, fazis: f.fazis, szazalek: felderitesHaladasa(f), latszik: f.latszik, k: f.k,
+      torzsHianyzik: f.torzsHianyzik }));
+}

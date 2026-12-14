@@ -214,7 +214,7 @@
     {
       "nev": "kezikonyv/ter/kartya/menu",
       "cim": "A koinó-kártya menüje (☰)",
-      "szoveg": "A koino egészére vonatkozó műveletek. Ami egy koinónál most nem lehet, az szürke, és fölé állva megmondja, miért — a gyermek-koino és a felderítés például csak abban a koinoban indítható, ahol a lap áll (előbb lépj be: koppints a kártyára).\n\nℹ️ Részletek… — a számok, az idők és a családfa.\n🛰 Az őrjárat… — fut-e, és ha nem, a parancs.\n🧬 Új gyermek-koino (koino-verzió)… — egy új koino ebből a koinoból.\n🌿 Bekapcsolódom ide… — egy gyermek-koino kártyáján: bekapcsolódás a szülőjéből (a szülőben is megmaradsz).\n📷 Az egész koino felderítése… és 📷 Felderítések — a koino előre letöltése és a felderítések állása.\n🗑 Törlés erről a készülékről… — a koino törlése erről a készülékről (a többiek készülékein megvan)."
+      "szoveg": "A koino egészére vonatkozó műveletek. Annak a koinónak a menüje, amelyikben a lap áll, az alsó sáv elejéről is nyílik (a koino nevére koppintva) — ugyanez a menü. Ami egy koinónál most nem lehet, az szürke, és fölé állva megmondja, miért — a gyermek-koino és a felderítés például csak abban a koinoban indítható, ahol a lap áll (előbb lépj be: koppints a kártyára).\n\nℹ️ Részletek… — a számok, az idők és a családfa.\n🛰 Az őrjárat… — fut-e, és ha nem, a parancs.\n🧬 Új gyermek-koino (koino-verzió)… — egy új koino ebből a koinoból.\n🌿 Bekapcsolódom ide… — egy gyermek-koino kártyáján: bekapcsolódás a szülőjéből (a szülőben is megmaradsz).\n📷 Az egész koino felderítése… és 📷 Felderítések — a koino előre letöltése és a felderítések állása.\n🗑 Törlés erről a készülékről… — a koino törlése erről a készülékről (a többiek készülékein megvan)."
     },
     {
       "nev": "kezikonyv/ter/kartya/menu/reszletek",
@@ -334,7 +334,7 @@
     {
       "nev": "kezikonyv/ter/kartya/menu/felderitesek",
       "cim": "📷 Felderítések",
-      "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. A felderítést az őrjárat végzi: ha nem fut, a felderítés nem halad. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+      "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. Amíg egy felderítés fut, az alsó sáv is kiírja, hol tart (📷) — rákoppintva ez az ablak nyílik. A felderítést az őrjárat végzi: ha nem fut, a felderítés nem halad. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
     },
     {
       "nev": "kezikonyv/ter/kartya/menu/felderitesek/allas",
@@ -354,7 +354,7 @@
     {
       "nev": "kezikonyv/menu",
       "cim": "A menü",
-      "szoveg": "A menü a lap bal alsó sarkában nyílik (☰), és mindig ahhoz szól, ahol vagy. Egy koinóban (a pakliban vagy egy nézetben) a koinón belüli dolgokat mutatja: a teret (a koinoidat — a lista elején), a keresést, a nézeteket és a rendezést, az értesítéseket, az új gondolat, kategória, gondolattípus és nézet létrehozását, és a te dolgaidat ebben a koinóban (a meghívóidat, a készülékeidet, a tudatpontjaidat, az adataidat).\n\nA téren ugyanott a tér menüje nyílik, a készülék dolgaival; egy koino egészének dolgai (a gyermek-koino, a bekapcsolódás, a felderítés, a törlés) a koino kártyájának menüjében vannak, a téren. Minden pont egy helyen van."
+      "szoveg": "A menü a lap bal alsó sarkában nyílik (☰), és mindig ahhoz szól, ahol vagy. Egy koinóban (a pakliban vagy egy nézetben) a koinón belüli dolgokat mutatja: a teret (a koinoidat — a lista elején), a keresést, a nézeteket és a rendezést, az értesítéseket, az új gondolat, kategória, gondolattípus és nézet létrehozását, és a te dolgaidat ebben a koinóban (a meghívóidat, a készülékeidet, a tudatpontjaidat, az adataidat).\n\nA téren ugyanott a tér menüje nyílik, a készülék dolgaival; egy koino egészének dolgai (a gyermek-koino, a bekapcsolódás, a felderítés, a törlés) a koino kártyájának menüjében vannak, a téren — annak a koinónak a menüje, amelyikben állsz, az alsó sáv elejéről is nyílik (a koino nevére koppintva). Minden pont egy helyen van."
     },
     {
       "nev": "kezikonyv/menu/kereses",
@@ -1149,7 +1149,12 @@
     {
       "nev": "kezikonyv/also-sav",
       "cim": "Az alsó sáv",
-      "szoveg": "Az alsó sáv a lap alján mindig látszik. Balra a menü (☰) és a vissza/előre gombok, mellettük a neved, a szabad tudatpontjaid, a koino számai, és hogy mikor cserélt utoljára a készüléked a társaival.\n\nFontos: a számok azt mutatják, amit EZ A KÉSZÜLÉK ismer a koinoból — a koino egészét senki nem számolja meg (nincs központ, ami mindent tudna). Amit még nem ismersz, azt a 🔭 jel mutatja.\n\nAz alábbi részekre koppintva mindegyiknek elolvashatod a magyarázatát."
+      "szoveg": "Az alsó sáv a lap alján mindig látszik. Balra a menü (☰) és a vissza/előre gombok, mellettük a koino neve (rákoppintva a koino menüje), a neved, a szabad tudatpontjaid, a koino számai, és hogy mikor cserélt utoljára a készüléked a társaival — és amíg egy felderítés fut, hol tart.\n\nFontos: a számok azt mutatják, amit EZ A KÉSZÜLÉK ismer a koinoból — a koino egészét senki nem számolja meg (nincs központ, ami mindent tudna). Amit még nem ismersz, azt a 🔭 jel mutatja.\n\nAz alábbi részekre koppintva mindegyiknek elolvashatod a magyarázatát."
+    },
+    {
+      "nev": "kezikonyv/also-sav/koino",
+      "cim": "A koino neve ▾",
+      "szoveg": "A sáv elején annak a koinónak a neve áll, amelyikben a lap most áll (ha a készülék a születését még nem ismeri, az azonosítójának eleje).\n\nRákoppintva a koino menüje (☰) nyílik — ugyanaz, mint a téren a koino kártyájáé: a részletek, az őrjárat, egy gyermek-koino, a felderítések és a törlés erről a készülékről. Így a koino egészére vonatkozó műveletekhez nem kell a térre menned: bentről is egy koppintás."
     },
     {
       "nev": "kezikonyv/also-sav/nev",
@@ -1200,6 +1205,11 @@
       "nev": "kezikonyv/also-sav/csere",
       "cim": "🔄 A csere",
       "szoveg": "A koinoban nincs szerver: a készülékek egymással CSERÉLNEK — ami az egyiken új (gondolat, tudatpont, szavazat), az a cserével jut el a többihez.\n\nA felirat eleje: mikor volt az utolsó csere, és ha hozott újat, mennyit (+N). A vége: mikor jön a következő — „⏭ 0:42” (visszaszámlálás), „⏳ csere most”, vagy „az őrjárat nem fut”.\n\nAz ŐRJÁRAT a program háttérben futó része, ami rendszeresen (néhány percenként — a telefonon indítva percenként) megkeresi a társaidat, és cserél velük. Ha nem fut, a készüléked magától nem cserél — a felület ilyenkor magától elindítja (az indulása után fél perccel, és utána percenként ránéz); ha mégsem fut, a felirat megmondja, mivel indíthatod. Ha egy csere újat hoz, a lap magától frissül; rákoppintva most is frissítheted."
+    },
+    {
+      "nev": "kezikonyv/also-sav/felderites",
+      "cim": "📷 A futó felderítés",
+      "szoveg": "Ez a jel csak akkor látszik, amíg egy felderítés fut: „📷 felderítés: 45%” — hol tart. A szövegek letöltésénél „(törzs)” áll mellette; ha egyszerre több fut, a számuk.\n\nA százalékot a program becsli: a fejléceknél azt, hány csomópont látszik már a beállított számhoz (vagy az ág méretéhez, ha az kisebb) képest; a szövegeknél azt, hánynak van már meg a szövege. Ha az ág kisebb, vagy a mélység korlátos, a felderítés előbb is kész lehet — akkor a jel egyszerűen eltűnik.\n\nRákoppintva a „📷 Felderítések” ablak nyílik: a felderítéseid állása, újraindítás, törlés. A felderítést az őrjárat végzi — ha nem fut, a felderítés sem halad."
     },
     {
       "nev": "kezikonyv/also-sav/programverzio",

@@ -243,6 +243,51 @@
   text-decoration: underline dotted;
 }
 
+/* ===== ⭐⭐ D138 ⑤: A KÉT RÖVIDÍTÉS AZ ALSÓ SÁVBAN =====
+   (a) A sáv elején a prototípus állandó „koino” felirata helyén a LAP koinójának neve — gombként: a koino ☰-ját nyitja
+   (`koinoSavMenu.js`). A felirat stílusa a prototípusé (`foOldal.css` `.also-sav__info-elem--nev`); egy hosszú név nem tolja szét a
+   sávot (a vége „…”, a teljes a címkében). */
+.also-sav__koino {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  max-width: 14em;
+  border-radius: var(--radius-sm, 4px);
+}
+.also-sav__koino-nev {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.also-sav__koino-jel {
+  font-size: .75em;
+  opacity: .7;
+}
+.also-sav__koino:hover,
+.also-sav__koino:focus-visible,
+.also-sav__koino[aria-expanded="true"] {
+  text-decoration: underline dotted;
+}
+/* 360 px alatt a prototípus a feliratot elrejtené (`foOldal.css`) — most ez nyitja a koino ☰-ját, ezért marad, csak rövidebben */
+@media (max-width: 360px) {
+  .also-sav__info-elem--nev.also-sav__koino {
+    display: flex;
+    max-width: 8em;
+  }
+}
+/* A sáv koino-☰-jának tartója nem foglal helyet a sávban (a panel és a háttér úgyis a lap fölött áll — `hamburgerMenu.css`), és a
+   menü saját gombja rejtve: a név nyitja. */
+.also-sav__koino-menu {
+  display: contents;
+}
+.also-sav__koino-menu .hamburger-gomb {
+  display: none;
+}
+/* (b) Amíg egy felderítés fut, az állása — a csere gombjának stílusával (`.also-sav__csere` — a HTML-ben a két osztály együtt); különben
+   rejtve (a lap `[hidden]` szabálya — fent). */
+
 /* ===== ⭐ D101: A TUDÁS HATÁRA A MODÁLOK ALJÁN =====
    A program mondja ki (`koinoMegjegyzes`), a `koinoModalok.js` írja a modál listája alá.
    ⚠️ Mint a forrás jele: halvány és dőlt, nem piros — a hiány nem vád (D19). */
