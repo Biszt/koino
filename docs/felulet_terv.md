@@ -25,6 +25,29 @@ prototípusból, csak az alatta lévő réteg cserélődik (szerver helyett alá
 
 ---
 
+## ⭐ ALAPELV: az e-ember jogosultság szerint ADMIN (Csaba, 2026-12-14)
+
+> „tettszik a társak menüpont, hogy hozzáférésük van ahoz, hogy kikkel hajlandóak cserélni. fontos szempont számomra, hogy
+> admin-ként kezeljük a tagokat(ezt a jogosúltság szerint értem, nem pedig úgy, hogy szakmaian fogalmazzunk), és a szerint hozzunk
+> létre opciókat." — Csaba (a pislogás-javítás utáni kézi próbán, a laptopon született új koinóval)
+
+**Mit jelent** (Claude olvasata — Csaba javíthatja):
+
+- Amit egy központi szerveres rendszerben az **üzemeltető (admin)** állít be a saját gépén — kivel cserél a program, mikor és
+  hogyan fut, mi települ, mikor frissül, mi törlődik —, azt a koinoban **minden e-ember maga dönti el a saját készülékén**, és a
+  felület ehhez **opciót ad** (nem rejtett beállítás, nem parancssor).
+- Az „admin” a **jogosultság szintje**, nem a szóhasználat: a felület nem nevezi adminnak, és nem szakszavakkal mondja — hétköznapi
+  menüpontokkal („🤝 Társak…”, „🛰 Az őrjárat…”, „🗑 Törlés erről a készülékről…”).
+- **Ami már így van:** 🤝 Társak (D119 ⑥), 🛰 Az őrjárat, 🧬 A program ezen a készüléken (a frissítés az engedély-ablakkal —
+  D136 ④ az engedély), 🗑 a koino vagy a program törlése (D136 ② a törlés), 📷 Felderítések.
+- **A határa** (Claude olvasata): ez a **saját készülékre és a saját részvételre** szól. A **közös** dolgokban (a koino tartalma,
+  szabályai, küszöbei) nincs kiemelt e-ember — ott mindenki egyformán kezdeményezhet (szerkesztési vagy általános javaslattal), és
+  a közösség számítása dönt.
+- **Hogyan alkalmazzuk:** egy új funkció tervezésekor megkérdezzük, *„mit állíthatna itt egy admin a saját gépén?”* — és ami a tagra
+  tartozik, az opcióként a menübe kerül.
+
+---
+
 ## A BELÉPŐ TÉR NÉZETE (Csaba, 2026-08-27)
 
 A **D25** belépő tere kap egy saját nézetet — **ugyanazzal a stílussal és logikával, mint
@@ -263,6 +286,8 @@ alakban (9. szabály), nem „add ide mindet".
 
 ## Napló
 
+- **2026-12-14** — ⭐ **Második alapelv: az e-ember jogosultság szerint admin** (Csaba, a 🤝 Társak ablakot látva) — a saját
+  készülékén mindent maga dönt el, a felület ehhez hétköznapi nyelvű opciót ad (lásd fent).
 - **2026-09-06** — ⭐ **A Szakasz 5 előkészítése — öt döntés.** **(1)** a megbízás
   mutatható, és a belőle kialakuló ismertebb, **választott** kör nem baj — a D18/1 nem erről
   szól; ⭐ a felületre **külön korlátozás sem kerül** (Csaba: *„látszódhat bármi. A koino a
