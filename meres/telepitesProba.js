@@ -2476,7 +2476,8 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
 // kiírja, hol tart, és rákattintva a „📷 Felderítések” ablak. Két koinóval (E — „Első koino”, ebben indul a lap; M — „Második koino”):
 //   (1) A NÉV — a sáv elején E neve (nem az állandó „koino”);
 //   (2) A ☰ — a névre kattintva a menü nyílik: ugyanazok a pontok, mint E kártyáján a téren (egyik sem szürke — a lap itt áll), mindegyiken
-//       ⓘ, a panel tetején is; a menü saját gombja nem látszik; egy pont (Részletek…) a koino ablakát nyitja, és a menü bezárul;
+//       ⓘ, a panel tetején is; a menü saját gombja nem látszik; egy pont (Részletek…) a koino ablakát nyitja, és a menü bezárul; (2b) egy
+//       testvér-jelző (kacsacsőr) a sáv és egy kártya nyitott menüje alatt rejtve, bezárva látszik;
 //   (3) A FELDERÍTÉS — kezdetben nincs jel; a sáv menüjéből indítva az indítás jelez a sávnak (nem a következő 10 másodperces kérdést
 //       várja — és a jelzésre a sáv kérdez); ⚠️ egy friss, kicsi koinóban a felderítés az indításkor kész, ezért a futó állapotot a próba a
 //       koino jegyzékébe írja (a program abból számol): a jel „📷 felderítés: 25%” — ugyanaz a szám, mint a csere állapotában; rákattintva
@@ -2488,7 +2489,8 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
 // Rontás: (a) a koino-váltás nem frissíti a nevet → bukik (masik); (b) a sáv menüje nem a lap koinójaként kéri a pontokat → bukik (menu,
 // egyezik); (c) az ⓘ-k nem kerülnek a sáv menüjére → bukik (menu); (d) a program nem adja a futó felderítéseket → bukik (felderites); (e) az
 // indítás nem jelez a sávnak → bukik (jelzes); (f) a sáv nem kérdez a jelzésre → bukik (jelzes); (g) a jel kattintása semmit nem nyit →
-// bukik (felderites); (h) a helyzet-váltás nem zárja a sáv menüjét → bukik (bezarul).
+// bukik (felderites); (h) a helyzet-váltás nem zárja a sáv menüjét → bukik (bezarul); (i) a testvér-jelző a nyitott menü alatt is látszik
+// (a lelet — telefonon a menü fölött lebegett) → bukik (jelzo).
 proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv elején a lap koinójának neve, rákattintva a koino ☰-ja (ugyanaz, mint a kártyájáé, ⓘ-kkel); amíg egy felderítés fut, a sáv kiírja, hol tart, és rákattintva a Felderítések ablak; a koino-váltással a név is vált',
   async () => {
     const chrome = chromeHelye();
@@ -2558,6 +2560,23 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
       const reszletek = { cim: await lap.ertekel(MODAL_CIM), menuZarva: !(await lap.ertekel(MENU(SAV)))?.nyitva,
         kinyitva: await lap.ertekel("document.getElementById('info-koino').getAttribute('aria-expanded')") };
       await zar();
+      // (2b) a testvér-jelző (egy kacsacsőr, a próba teszi ki) nem lebeg a nyitott menü fölött — a sávé és egy kártyáé alatt rejtve
+      await lap.ertekel("(() => { const b = document.createElement('button'); b.className = 'testver-jelzo testver-jelzo--jobb'; b.id = 'proba-jelzo';"
+        + " b.textContent = '1 ›'; document.body.appendChild(b); return 'ok'; })()");
+      const JELZO = "getComputedStyle(document.getElementById('proba-jelzo')).visibility";
+      const jelzo = { elotte: await lap.ertekel(JELZO) };
+      await nevre();
+      await varVmire("!!document.querySelector('" + SAV + " .hamburger-menu-panel.latható')", 40);
+      jelzo.savMenu = await lap.ertekel(JELZO);
+      await lap.ertekel("(document.querySelector('" + SAV + " .hamburger-menu-overlay').click(), 'ok')");
+      await varj(400);
+      jelzo.savUtan = await lap.ertekel(JELZO);
+      await lap.ertekel("(document.querySelector('.pakli-kartya .pakli-kartya__hamburger-kontener .hamburger-gomb').click(), 'ok')");
+      await varVmire("!!document.querySelector('.pakli-kartya .hamburger-menu-panel.latható')", 20);
+      jelzo.kartyaMenu = await lap.ertekel(JELZO);
+      await lap.ertekel("(document.querySelector('.pakli-kartya .hamburger-menu-panel.latható').closest('.pakli-kartya__hamburger-kontener')"
+        + ".querySelector('.hamburger-menu-overlay').click(), document.getElementById('proba-jelzo').remove(), 'ok')");
+      await varj(400);
 
       // (3) A FELDERÍTÉS
       const kezdetben = await lap.ertekel(JEL);
@@ -2657,6 +2676,7 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
         menu: JSON.stringify(menu?.pontok) === JSON.stringify(VART) && JSON.stringify(menu.jelek) === JSON.stringify(VART_JELEK) && menu.panelJel
           && menu.nyitva && !menu.gombLatszik && kinyitva === 'true',
         reszletek: reszletek.cim.includes('Részletek — Első koino') && reszletek.menuZarva && reszletek.kinyitva === 'false',
+        jelzo: jelzo.elotte === 'visible' && jelzo.savMenu === 'hidden' && jelzo.savUtan === 'visible' && jelzo.kartyaMenu === 'hidden',
         felderites: !kezdetben.latszik && !kezdetben.elv && megjelent && futo.elv && futo.szoveg === '📷 felderítés: 25%'
           && programSzerint.length === 1 && szam(futo.szoveg) === programSzerint[0].szazalek && futo.cim.includes('Az egész koino')
           && ablak && eltunt && !utana.elv,
@@ -2671,7 +2691,7 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
       };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) {
-        process.stderr.write('    (D138 ⑤: ' + JSON.stringify({ jo, nev, kinyitva, reszletek, belepett, masikNev, masikReszletek, bezarul, jelzesek, kerdezett, ablak,
+        process.stderr.write('    (D138 ⑤: ' + JSON.stringify({ jo, nev, kinyitva, reszletek, jelzo, belepett, masikNev, masikReszletek, bezarul, jelzesek, kerdezett, ablak,
           kezdetben, futo, programSzerint, ketto, torzs, utana, terMenuZarva, menu, terenSav, kartyaMenu, masikMenu }).slice(0, 6000) + ')\n');
       }
       return ok;

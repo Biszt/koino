@@ -7850,7 +7850,11 @@ felderítés jelez a sávnak (`koino:felderitesValtozas`), hogy ne a következő
 két új bejegyzés az alsó sáv részei közt (`kezikonyv/also-sav/koino`, `…/felderites`), és négy átírva (a sáv, a menü, a koinó-kártya
 menüje, a Felderítések — 312 bejegyzés). **Útközben:** (1) a böngészős próba egyszer a régi (bezárt) menü pontjára kattintott, amíg az
 új épült — a megnyitás most előbb kiüríti a tartót; (2) a mobil-nézetben a testvér-jelző (`1›`, `›|`, „+? testvér”) a menük paneljei
-FÖLÖTT lebeg — a fő menünél is így van, régebbi; nem változtattam; (3) a koino nélküli készülék próbája szeszélyesen bukott (3-ból
+FÖLÖTT lebeg — a fő menünél és a kártyák ☰-jánál is így volt, régebbi; ✅ javítva a ⑤ után (Csaba: „Igen, javítsd”): a jelzők a lap
+gyökerében állnak (150), a ☰ panelje egy saját rétegben (az alsó sávéban — 100, egy kártyáéban — 2), és egy réteg belseje a lap egészén
+nem kerülhet a réteg szintje fölé — amíg bármelyik ☰ nyitva van, a jelzők nem látszanak (`koinoKartya.css`, egy szabály mindegyik
+menüre; a menü háttere úgyis eltakarja a lapot); a ⑤ próbája +1 ellenőrzés (egy kacsacsőr a sáv és egy kártya nyitott menüje alatt
+rejtve, bezárva látszik) — a szabály nélkül bukik; (3) a koino nélküli készülék próbája szeszélyesen bukott (3-ból
 egyszer): a „🔗 Csatlakozás egy koinohoz” ablak a megnyitás után, a program előnézetének válaszára az EGÉSZ tartalmát újraírta — az ⓘ-k
 egy pillanatra eltűntek, és a mérés ebbe a résbe esett (régebbi verseny; a sáv induló tér-kérdése csak késleltette a választ, így
 gyakoribb lett) — most az előnézet csak a becenév mezőjét tölti ki, ha még üres (`koinoCsatlakozas.js` — a 6. pont szerint; és a

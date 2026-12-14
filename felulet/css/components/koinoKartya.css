@@ -156,6 +156,16 @@
   white-space: nowrap;
 }
 
+/* ⭐⭐ (2026-12-14, a D138 ⑤ böngészős kipróbálásának lelete — Csaba: „Igen, javítsd”): A TESTVÉR-JELZŐ NE LEBEGJEN A NYITOTT MENÜ FÖLÖTT.
+   A kacsacsőrök (`testverJelzo.css` — 150: „a hamburger (200) … alatt”) és a „+? testvér” (lent, 150) a lap gyökerében állnak, a ☰
+   panelje (200/201) viszont egy saját rétegben: az alsó sávéban (`foOldal.css` — 100) vagy egy kártyáéban (`kartya.css` — 2). Egy réteg
+   belseje a lap egészén nem kerülhet a réteg szintje fölé — így a jelzők a menü FÖLÖTT látszottak (telefonon, ahol a panel a kártyára lóg),
+   és rájuk lehetett koppintani. Amíg bármelyik ☰ nyitva van, a jelzők nem látszanak (a menü háttere úgyis eltakarja a lapot); bezárva
+   visszajönnek. (A rétegek emelése menünként más-más volna — egy szabály mindegyikre szól.) */
+body:has(.hamburger-menu-panel.latható) :is(.testver-jelzo, .koino-testver-hiany) {
+  visibility: hidden;
+}
+
 /* ⭐ D116: a nem ismert testvérek száma a testvér-jelző alatt (a képernyő jobb szélén, mint a kacsacsőrök — nem gomb). */
 .koino-testver-hiany {
   position: fixed;
