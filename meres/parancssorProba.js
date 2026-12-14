@@ -7932,7 +7932,10 @@ proba('⭐⭐ D102: a bejáró a lapon — két ág mélyen, egy sorozatban, és
     const gyokerKer = await gyokerFejlecek(b, 7495, alap);
     const bFel = await feluletet(b, 7498, alap);
     futok.push(bFel.folyamat);
-    const lista = () => bFel.hiv('/api/pakli?rendezes=agazatiPont&irany=csokkeno&darab=20');
+    // ⚠️ (2026-12-14, a teljes sor lelete): a kézikönyv bejegyzései a koino 1 pontjával állnak (D129 — egy ág ágazati pontja a bejegyzései
+    // száma: „A koino kézikönyve” 312, „A menü” 105, „🌐 A tér” 69…), és a lapos ágazati listán a gondolatok között rendeződnek — a
+    // kézikönyv növekedésével a C1 (10) kicsúszott az első 20-ból. A lap legnagyobb oldala (`MAX_DARAB` — 100) mindet hozza.
+    const lista = () => bFel.hiv('/api/pakli?rendezes=agazatiPont&irany=csokkeno&darab=100');
     const elotte = await lista();
     const kerelmek = JSON.parse(await readFile(join(await koinoMappa(b), 'kerelmek.json'), 'utf8').catch(() => '{}'));
     const orjarat = spawn(process.execPath, [KOINO_JS, 'orjarat', '0.1', '7496'], { env: { ...process.env, KOINO_ADAT: b, KOINO_NAPLO: '', ...alap }, stdio: 'ignore' });
@@ -7966,7 +7969,8 @@ proba('⭐⭐ D102: a bejáró a lapon — két ág mélyen, egy sorozatban, és
       process.stdout.write('  bejáró — ami bukott: ' + Object.keys(ki).filter((k) => !ki[k]).join(', ')
         + (gyokerKer.rendben ? '' : ' · ⚠️ a beállító gyökér-kérelem nem kapott választ: ' + gyokerKer.kimenet.slice(-300))
         + ' · ' + JSON.stringify({ elotte: { k: azok(elotte).length, b: elotte.adat.biztos, o: elotte.adat.osszes, h: elotte.adat.hianyzik },
-          utana: { k: azok(utana).length, b: utana.adat.biztos, o: utana.adat.osszes }, fuggo: kerelmek.fuggo?.map((x) => [x.kulcs.slice(0, 6), x.m]),
+          utana: { k: azok(utana).length, b: utana.adat.biztos, o: utana.adat.osszes,
+            s: (utana.adat?.kartyak ?? []).map((k) => [String(k.cim ?? k.adatok?.cim ?? '?').slice(0, 14), k.agazatiPont]) }, fuggo: kerelmek.fuggo?.map((x) => [x.kulcs.slice(0, 6), x.m]),
           kesz: kesz.map((x) => [x.kulcs.slice(0, 6), x.ido % 100000, String(x.eredmeny).slice(0, 30)]) }).slice(0, 1200) + '\n');
     }
     return Object.values(ki).every(Boolean);
