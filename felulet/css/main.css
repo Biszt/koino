@@ -70,6 +70,7 @@
 @import './components/koinoBekapcsolodas.css';
 @import './components/koinoVerzio.css';
 @import './components/koinoTelepites.css';
+@import './components/koinoFrissites.css';   /* ⭐⭐ D139: a program frissítése a GitHubról */
 @import './components/koinoKeszulekek.css';   /* ⭐⭐ D128 (④b): a „📱 Készülékeim” */
 @import './components/koinoEltavolitas.css';   /* ⭐⭐ D136 (②): a koino törlése erről a készülékről */
 @import './components/koinoMagyarazat.css';   /* ⭐⭐ D129 (③): az ⓘ jelek és a magyarázat buboréka */

@@ -28,7 +28,7 @@ const rovid = (az) => String(az ?? '').slice(0, 12) + '…';
 const MI = { uj: '+ új', eltunt: '− eltűnt', mas: '~ más' };
 
 /** Egy réteg változásai: a darabszám és (lenyitva) a fájlok. */
-function retegHtml(nev, lista, figyelem = false) {
+export function retegHtml(nev, lista, figyelem = false) {
   if (!lista.length) return '<li class="koino-telepites__reteg">' + html(nev) + ': nem változik</li>';
   return '<li class="koino-telepites__reteg' + (figyelem ? ' koino-telepites__reteg--figyelem' : '') + '"><details><summary>'
     + html(nev) + ': ' + lista.length + ' fájl változik</summary><ul class="koino-telepites__fajlok">'
@@ -41,7 +41,7 @@ function retegHtml(nev, lista, figyelem = false) {
  * az ÚJ fut, a régi kulcsot nem fogadja el (401/403 — a kulcs indításonként új). ⭐ Így az újraindulás akkor is látszik, ha a leállást
  * nem láttuk (gyorsabb volt, mint egy kérdés).
  */
-async function ujrainditasFigyelese(jelez) {
+export async function ujrainditasFigyelese(jelez) {
   const kulcs = new URLSearchParams(location.search).get('kulcs') ?? '';
   let leallt = false;
   for (let i = 0; i < 120; i++) {
@@ -53,6 +53,51 @@ async function ujrainditasFigyelese(jelez) {
   }
   jelez(leallt ? 'nem-indult' : 'nem-allt-le');
   return false;
+}
+
+/**
+ * ⭐ A CSERE ÁLLÁSA (a kártyáról telepítés, a kipróbálás, a visszaút és — ⭐ D139 — a GitHubról frissítés közös szövege): a program
+ * válasza és hol tart a csere.
+ * @param {string} folyamat - 'kuld' | 'leallt' | 'ujraindult' | 'nem-indult' | 'nem-allt-le'
+ * @param {string} csereMondat - a program válasza
+ * @param {string|null} platform - 'termux' esetén a „koino lap” tippje is
+ */
+export function csereAllasHtml(folyamat, csereMondat, platform) {
+  const allas = {
+    kuld: 'A csere indul…',
+    leallt: '⏳ A program leállt, a mappák helyet cserélnek, és az új indul — a lapja egy ÚJ fülön nyílik meg.',
+    ujraindult: '✓ A program újraindult. A lapja egy új fülön nyílt meg (ott olvasod az eredményt — ha az új 30 mp alatt nem felelt '
+      + 'volna, a régi fut újra). Ez a fül bezárható.'
+      // ⭐ (a PR5 terepi próbájának lelete, 2026-11-08): a telefonon a háttérben induló program nem tud új fület nyitni
+      + (platform === 'termux' ? ' Ha a telefonon nem nyílt meg új fül: a Termuxban írd be: koino lap' : ''),
+    'nem-indult': '⚠ A program leállt, de két perc alatt nem indult újra. Indítsd el kézzel (az asztali „koino” ikon, vagy a Termuxban: '
+      + 'koino) — az eredmény a koino-adat mappa telepites.json fájljában.',
+    'nem-allt-le': '⚠ A program nem állt le — a csere talán el sem indult. Nézd meg a koino-adat mappa telepites.log fájlját.'
+  }[folyamat];
+  return '<p class="koino-telepites__leiras">' + html(csereMondat) + '</p><p class="koino-telepites__allas">' + html(allas) + '</p>';
+}
+
+/**
+ * ⭐ A CSERE KÜLDÉSE ÉS KÖVETÉSE (közös — ⭐ D139: a frissítés ablaka is): a kérés, a program válasza, és az újraindulás figyelése. Ha
+ * a program a válasza előtt leállt (a kérés nem bukik el, csak függ — mérve, a böngészőben), 15 mp után figyelni kezd. Egy valódi
+ * hibát (a program nemet mondott) továbbdob — a hívó mondja ki.
+ * @param {string} ut - az API útja (pl. 'telepites')
+ * @param {Object} test
+ * @param {{allapot: Function, mondat: Function}} jelez - az állás (`csereAllasHtml` szerint) és a program válasza
+ */
+export async function csereKuldese(ut, test, { allapot, mondat }) {
+  console.log('csereKuldese - KEZDÉS', { ut });
+  allapot('kuld');
+  try {
+    const hatarido = new Promise((_, baj) => setTimeout(() => baj(new TypeError('nincs válasz 15 mp alatt')), 15000));
+    mondat((await Promise.race([apiPost(ut, test), hatarido])).mondat ?? '');
+  } catch (hiba) {
+    // ⚠️ ha a válasz a kapcsolat megszakadása miatt veszett el (a program a válasza előtt leállt), a csere valószínűleg elindult
+    if (!(hiba instanceof TypeError)) throw hiba;
+    mondat('A program a válasza előtt leállt — a csere valószínűleg elindult.');
+  }
+  await ujrainditasFigyelese(allapot);
+  console.log('csereKuldese - VÉGE');
 }
 
 /**
@@ -168,19 +213,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
 
   const rajzol = () => {
     if (folyamat) {
-      const allas = {
-        kuld: 'A csere indul…',
-        leallt: '⏳ A program leállt, a mappák helyet cserélnek, és az új indul — a lapja egy ÚJ fülön nyílik meg.',
-        ujraindult: '✓ A program újraindult. A lapja egy új fülön nyílt meg (ott olvasod az eredményt — ha az új 30 mp alatt nem felelt '
-          + 'volna, a régi fut újra). Ez a fül bezárható.'
-          // ⭐ (a PR5 terepi próbájának lelete, 2026-11-08): a telefonon a háttérben induló program nem tud új fület nyitni
-          + (el?.hely?.platform === 'termux' ? ' Ha a telefonon nem nyílt meg új fül: a Termuxban írd be: koino lap' : ''),
-        'nem-indult': '⚠ A program leállt, de két perc alatt nem indult újra. Indítsd el kézzel (az asztali „koino” ikon, vagy a Termuxban: '
-          + 'koino) — az eredmény a koino-adat mappa telepites.json fájljában.',
-        'nem-allt-le': '⚠ A program nem állt le — a csere talán el sem indult. Nézd meg a koino-adat mappa telepites.log fájlját.'
-      }[folyamat];
-      tartalom.innerHTML = '<p class="koino-telepites__leiras">' + html(csereMondat) + '</p><p class="koino-telepites__allas">'
-        + html(allas) + '</p>';
+      tartalom.innerHTML = csereAllasHtml(folyamat, csereMondat, el?.hely?.platform ?? null);
       return;
     }
     if (!el) return;
@@ -261,26 +294,14 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
   };
 
   const csere = async (ut, test) => {
-    folyamat = 'kuld';
-    rajzol();
     try {
-      // ⚠️ MÉRVE (a böngészőben): ha a program a válasza előtt leállt, a kérés el sem bukott, csak függött — 15 mp után figyelünk
-      const hatarido = new Promise((_, baj) => setTimeout(() => baj(new TypeError('nincs válasz 15 mp alatt')), 15000));
-      csereMondat = (await Promise.race([apiPost(ut, test), hatarido])).mondat ?? '';
+      await csereKuldese(ut, test, { allapot: (a) => { folyamat = a; rajzol(); }, mondat: (m) => { csereMondat = m; } });
     } catch (hiba) {
-      // ⚠️ ha a válasz a kapcsolat megszakadása miatt veszett el (a program a válasza előtt leállt), a csere valószínűleg elindult
-      if (hiba instanceof TypeError) {
-        csereMondat = 'A program a válasza előtt leállt — a csere valószínűleg elindult.';
-        await ujrainditasFigyelese((allapot) => { folyamat = allapot; rajzol(); });
-        return;
-      }
       folyamat = null;
       megerosites = false;
       modal.hibaBeallitasa(hiba.message ?? 'A csere nem indult el.');
       rajzol();
-      return;
     }
-    await ujrainditasFigyelese((allapot) => { folyamat = allapot; rajzol(); });
   };
 
   tartalom.addEventListener('click', async (e) => {

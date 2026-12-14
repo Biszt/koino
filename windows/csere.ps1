@@ -155,6 +155,8 @@ if (Felel $Varakozas) {
   }
   elseif ($Vissza) { Eredmeny 'kesz' ('✓ Visszaálltál az előző programra — a mostani a következő cseréig: ' + $Regi) }
   elseif (ProbaE $Helye) { Eredmeny 'kesz' ('✓ A kipróbált program fut — az eredeti megmaradt: ' + $Regi + ' (↩ Vissza: az eredetire)') }
+  # ⭐ D139: kártya nélkül (a GitHubról frissítés) nem „a kártyáról telepített”
+  elseif (-not $Kartya) { Eredmeny 'kesz' ('✓ A frissített program fut — az előző a következő cseréig: ' + $Regi) }
   else { Eredmeny 'kesz' ('✓ A kártyáról telepített program fut — az előző a következő cseréig: ' + $Regi) }
   exit 0
 }

@@ -14,7 +14,7 @@
     {
       "nev": "kezikonyv/ter/menu",
       "cim": "A tér menüje (☰)",
-      "szoveg": "A téren a lap bal alsó sarkában, a fő menü helyén a tér menüje nyílik: a KÉSZÜLÉK dolgai — amihez nem kell egy koinóban állni. A koinón belüli pontok (például az új gondolat) itt nincsenek: nem lenne világos, melyik koinóba kerülnének; egy koino egészének pontjai a kártyája menüjében vannak.\n\n↕️ Rendezés a téren… — a koinó-kártyák sorrendje.\n🌱 Új koino… — egy új, független koino.\n🔗 Csatlakozás egy koinohoz… — egy meghívóval vagy a koino nevével.\n🤝 Társak… — a címek, akikkel a készüléked cserélni próbál.\n🧬 A program ezen a készüléken… — melyik program fut, a visszaút, a saját változatod.\n🗑 A program törlése erről a készülékről… — az egész program, minden koinóval."
+      "szoveg": "A téren a lap bal alsó sarkában, a fő menü helyén a tér menüje nyílik: a KÉSZÜLÉK dolgai — amihez nem kell egy koinóban állni. A koinón belüli pontok (például az új gondolat) itt nincsenek: nem lenne világos, melyik koinóba kerülnének; egy koino egészének pontjai a kártyája menüjében vannak.\n\n↕️ Rendezés a téren… — a koinó-kártyák sorrendje.\n🌱 Új koino… — egy új, független koino.\n🔗 Csatlakozás egy koinohoz… — egy meghívóval vagy a koino nevével.\n🤝 Társak… — a címek, akikkel a készüléked cserélni próbál.\n🧬 A program ezen a készüléken… — melyik program fut, a visszaút, a saját változatod.\n🔄 A program frissítése… — a legfrissebb program a GitHubról (csak ha te nyitod meg).\n🗑 A program törlése erről a készülékről… — az egész program, minden koinóval."
     },
     {
       "nev": "kezikonyv/ter/menu/rendezes",
@@ -104,7 +104,7 @@
     {
       "nev": "kezikonyv/ter/menu/program",
       "cim": "🧬 A program ezen a készüléken…",
-      "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”) — az első csere előtt még nincs előző program. Telepíteni egy koino-verzió vagy programfrissítés kártya „🧬 Kód” fülén lehet.\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
+      "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”) — az első csere előtt még nincs előző program. Telepíteni egy koino-verzió vagy programfrissítés kártya „🧬 Kód” fülén lehet. A GitHubról a tér menüjének „🔄 A program frissítése…” pontja frissít.\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
     },
     {
       "nev": "kezikonyv/ter/menu/program/vissza",
@@ -165,6 +165,26 @@
       "nev": "kezikonyv/ter/menu/program/sajat-valtozat/kiprobalas",
       "cim": "▶ Kipróbálom…",
       "szoveg": "Megerősítés után cserél: a futó program leáll, a változatod a helyén indul, az eredeti egy „-regi” mappába kerül, és megmarad. Ha a változat 30 másodperc alatt nem felel, az eredeti fut újra. Visszatérni a „↩ Vissza az eredeti programra” gombbal lehet.\n\n⚠️ A kód a kulcsaiddal fut — csak olyat próbálj ki, amiben megbízol. Ha a számítás magja más, a mostani koinoidban más számítással futnál."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/frissites",
+      "cim": "🔄 A program frissítése…",
+      "szoveg": "A program frissítése a GitHubról — onnan, ahonnan a telepítő sor is hozza. A program csak akkor kérdezi meg a GitHubot, amikor ezt az ablakot megnyitod (vagy a „↻ Újra megnézem”-re): letölti a legfrissebb változatot egy átmeneti helyre, és összeveti azzal, ami nálad fut. A futó programhoz eközben nem nyúl, és magától soha nem kérdez.\n\nHa a kettő ugyanaz, kiírja: a legfrissebb program fut. Ha nem, rétegenként megmutatja, mi változik — a számítás magja, a felület, a többi (a protokoll, a helyi viselkedés) —, és a forrást (a GitHub címét és a változat rövid jelét).\n\nA „🔄 Frissítem” után ugyanúgy cserél, mint a kártyáról telepítés: a futó program leáll, az új a helyén indul, és a lapja egy új fülön nyílik meg; ha az új 30 másodperc alatt nem felel, a régi fut újra. Az előző program megmarad: a „🧬 A program ezen a készüléken…” ablakában a „↩ Vissza az előző programra” visszahoz.\n\nAmit egy koinóban egy kártya kínál (egy koino-verzió vagy egy programfrissítés), az nem itt van, hanem a kártya „🧬 Kód” fülén."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/frissites/frissitem",
+      "cim": "🔄 Frissítem",
+      "szoveg": "Elindítja a cserét: a futó program leáll, a letöltött új a helyén indul, a lapja egy új fülön nyílik meg (ez a fül utána csak figyel, és kimondja, ha a program újraindult). Ha az új 30 másodperc alatt nem felel, a régi kerül vissza, és az fut.\n\nCsak az települ, amit az ablak megmutatott: ha a GitHubon közben újabb lett, a program szól, és újra kell nézned. Ha a számítás magja is változik, a gomb csak a figyelmeztetés jelölőjével nyomható."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/frissites/mag",
+      "cim": "⚠ A számítás magja változik",
+      "szoveg": "A mag a számítás szabályai: ebből számolja ki a készüléked egy koino képét — például ki tag, melyik szerkesztési vagy általános egyezmény jött létre, mennyi pont van egy gondolaton. Minden koino a születése magjával számol. Ha a frissítés más magot hoz, a régi koinóidat ezen a készüléken az új számítással számolnád: ahol a többiek még a régit futtatják, ott mást láthatsz, mint ők (az alsó sávon ilyenkor „⚠ más számítás” áll). Az ablak megnevezi ezeket a koinókat.\n\nA program nem tiltja, de csak a jelölővel frissít. Az új számításnak a helye egy új koino-verzió (🧬): oda a tagok a pontjaikkal átléphetnek, a régi koino a régi számítással él tovább — ilyet viszont csak az tud indítani, akinél már az új program fut. A visszaút itt is megmarad."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/frissites/ujra",
+      "cim": "↻ Újra megnézem",
+      "szoveg": "Újra megkérdezi a GitHubot: a program újra letölti a legfrissebb változatot, és újra összeveti a futóval. Akkor jó, ha közben újabb kerülhetett fel, vagy ha az előbb nem volt hálózat."
     },
     {
       "nev": "kezikonyv/ter/menu/eltavolitas",

@@ -71,6 +71,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   terMenuPont('Rendezés a téren…', 'rendezes'), terMenuPont('Új koino…', 'uj-koino'),
   terMenuPont('Csatlakozás egy koinohoz…', 'csatlakozas'), terMenuPont('Társak…', 'tarsak'),
   terMenuPont('A program ezen a készüléken…', 'program'), terMenuPont('A program törlése erről a készülékről…', 'eltavolitas'),
+  terMenuPont('A program frissítése…', 'frissites'),   // ⭐⭐ D139
   { hely: '.modal-cim', felirat: '↕️ Rendezés a téren', nev: 'kezikonyv/ter/menu/rendezes', mod: 'vegere' },
   // ----- a fejléc: a belépő sávja, az állapot-sor (⭐⭐ D138 ④: a tér sávja megszűnt) -----
   { hely: '#belepes-sav', nev: 'kezikonyv/fejlec/belepes', mod: 'elejere' },
@@ -405,6 +406,11 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-cim', felirat: '🌿 Bekapcsolódás egy gyermek-koinoba', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧬 Új koino-verzió', nev: 'kezikonyv/ter/kartya/menu/koino-verzio', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧬 A program ezen a készüléken', nev: 'kezikonyv/ter/menu/program', mod: 'vegere' },
+  // ----- ⭐⭐ D139: „🔄 A program frissítése” — a címe, a mag jelölője (FR3), a gombjai (a „Frissítem” letiltva is lehet: az ⓘ utána)
+  { hely: '.modal-cim', felirat: '🔄 A program frissítése', nev: 'kezikonyv/ter/menu/frissites', mod: 'vegere' },
+  { hely: '.koino-frissites label.koino-frissites__jelolo', nev: 'kezikonyv/ter/menu/frissites/mag', mod: 'szovegutan' },
+  { hely: '.koino-frissites button[data-muvelet="frissitem"]', nev: 'kezikonyv/ter/menu/frissites/frissitem', mod: 'utana' },
+  { hely: '.koino-frissites button[data-muvelet="ujra"]', nev: 'kezikonyv/ter/menu/frissites/ujra', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '⬇ Telepítés a kártyáról', nev: 'kezikonyv/ablak/telepites', mod: 'vegere' },
   { hely: '.modal-cim', felirat: 'Felderítés', nev: 'kezikonyv/ablak/felderites', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '📷 Felderítések', nev: 'kezikonyv/ter/kartya/menu/felderitesek', mod: 'vegere' },

@@ -128,6 +128,13 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/menu/nezetek` (két csoport: a programmal jöttek és a könyvtárad; a nézet-kártyák a pakliban, a „🧩 Kód” fülükön kapcsolod
   be őket) és `…/nezetek/konyvtar` (az újabb kódot a kártya „🧩 Kód” füle jelzi; csak a begyűjtöttek állnak itt). 311 bejegyzés.
 
+- ⭐⭐ **D139 (a program frissítése a lapról) — 2026-12-14, a (b) úton, a programban:** négy ÚJ bejegyzés a tér menüjében —
+  `kezikonyv/ter/menu/frissites` („🔄 A program frissítése…”: a GitHubról, csak ha megnyitod; ugyanaz-e, rétegenként mi változik; a csere
+  és a visszaút; a kártyák programja a kártyán), `…/frissites/frissitem` („🔄 Frissítem”: csak az települ, amit az ablak mutatott; más
+  maggal csak a jelölővel), `…/frissites/mag` („⚠ A számítás magja változik”: mi a mag, melyik koinóban futnál más számítással, az új
+  koino-verzió útja) és `…/frissites/ujra` („↻ Újra megnézem”). Átírva: `kezikonyv/ter/menu` (a hetedik pont) és `…/ter/menu/program`
+  (a GitHubról a „🔄 A program frissítése…” frissít). 315 bejegyzés.
+
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim

@@ -78,6 +78,17 @@ git_atvitele() {
   if [ -d "$1/.git" ] && [ ! -e "$2/.git" ]; then mv "$1/.git" "$2/.git"; fi
 }
 
+# ⭐⭐ D139 (2026-12-14): a `.git` INDEXE a helyén lévő program fájljaihoz igazítva. A program a saját kódját a git-index szerint
+# csomagolja (`js/tar/kodCsomag.js` `programFajljai`: `git ls-files`) — egy csere (a kártyáról, a GitHubról) után az index a RÉGI
+# program fájljait sorolná, és az új fájlok kimaradnának a nevéből (a futó program „más”-nak látszana, mint ami a GitHubon van). A
+# `git add -A` csak az indexet írja: a HEAD és a fájlok maradnak (a telepítő sor `git reset --hard`-ja később úgyis a GitHubéra
+# állít). Git nélkül, vagy ha a `.git` nem git-tár, kimarad (kimondva a naplóban).
+git_index_igazitasa() {
+  if [ -d "$1/.git" ] && command -v git >/dev/null 2>&1; then
+    git -C "$1" add -A >/dev/null 2>&1 || naplo "· ⚠ a git-index nem igazítható ($1)"
+  fi
+}
+
 # Két mappa helyet cserél — egy átmeneti néven át (a `.git` a helyén maradó programmal).
 helycsere() {
   git_atvitele "$1" "$2"
@@ -159,6 +170,7 @@ else
   fi
 fi
 naplo "· a mappák kicserélve"
+git_index_igazitasa "$HELYE"
 
 # ===== 3. az indítás és a vizsga (TK5) =====
 inditas
@@ -166,6 +178,8 @@ if felel "$VARAKOZAS"; then
   if [ -n "$VISSZA_PROBABOL" ]; then eredmeny kesz "✓ Visszaálltál az eredeti programra — a kipróbált változat félretéve: $FELRE (a forrása a fejlesztési másolatban)"
   elif [ "$MOD" = vissza ]; then eredmeny kesz "✓ Visszaálltál az előző programra — a mostani a következő cseréig: $REGI"
   elif proba_e "$HELYE"; then eredmeny kesz "✓ A kipróbált program fut — az eredeti megmaradt: $REGI (↩ Vissza: az eredetire)"
+  # ⭐ D139: kártya nélkül (a GitHubról frissítés) nem „a kártyáról telepített”
+  elif [ -z "$KARTYA" ]; then eredmeny kesz "✓ A frissített program fut — az előző a következő cseréig: $REGI"
   else eredmeny kesz "✓ A kártyáról telepített program fut — az előző a következő cseréig: $REGI"; fi
   exit 0
 fi
@@ -185,6 +199,7 @@ else
   git_atvitele "$HELYE" "$REGI"
   { mv "$HELYE" "$NEM_INDULO" && mv "$REGI" "$HELYE"; } || { eredmeny bukott "⚠ Az új program nem indult, és a régit sem tudtam visszatenni"; exit 1; }
 fi
+git_index_igazitasa "$HELYE"
 inditas
 if felel "$VARAKOZAS"; then
   eredmeny visszafordult "⚠ Az új program $VARAKOZAS mp alatt nem felelt — a régi fut újra (a nem induló: $NEM_INDULO; a felület naplója: $ADAT/felulet.log)"

@@ -1,0 +1,30 @@
+/* felulet/css/components/koinoFrissites.css */
+
+/* Felelősség: ⭐⭐ D139 — „🔄 A program frissítése” ablakának saját részei (a többi a `koinoTelepites.css`-é: az ablak ugyanazokat a
+   részeket használja — a rétegek, a gombok, a csere állása). Használja: `felulet/js/koinoFrissites.js`. */
+
+/* ===== FR3 (A): a mag változása — kimondva, a megerősítés jelölőjével ===== */
+.koino-frissites__mag {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c53030;
+  border-radius: 6px;
+  background: rgba(197, 48, 48, 0.06);
+}
+
+.koino-frissites__jelolo {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 0.4rem;
+  cursor: pointer;
+}
+
+.koino-frissites__jelolo input {
+  margin-top: 0.2rem;
+}
+
+/* ===== a várakozás és a forrás ===== */
+.koino-frissites__forras code {
+  word-break: break-all;
+}

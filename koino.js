@@ -202,6 +202,8 @@ import { sajatKodCsomag, kodCsomagTarolasa, kodJegyzekOlvasasa, sajatMag, magJeg
 // ⭐⭐ D125: a telepítés a kártyáról — a kiírás, a csere helye, az előnézet rétegei
 import { kodKiirasa, telepitesHelye, valtozasRetegei } from './js/tar/programTelepites.js';
 import { programFrissitesekRaTetele } from './js/allapot/programFrissites.js';   // ⭐ D132 (④d — KV7)
+// ⭐⭐ D139: a program frissítése a GitHubról — a letöltés és a kibontás (új függőség nélkül)
+import { frissitesLetoltese } from './js/telepites/frissitesForrasa.js';
 import { szabalyokAlakiHibaja, ALAP_SZABALYOK, koinoSzabalyai, teljesSzabalyok, kezikonyvesE } from './js/esemeny/koinoSzabalyok.js';
 // ⭐⭐ D129: a kézikönyv — a nevek (a mag része) és az alap-tartalom (NEM a mag része: a szövegek a programé)
 import { rendszerNevE, rendszerAzonosito, esemenyRendszerNevei, KOINON } from './js/esemeny/rendszerEntitas.js';
@@ -1780,6 +1782,116 @@ async function kiprobalas({ mindenkepp = false, port = null } = {}) {
   await writeFile(join(hely.uj, PROBA_JEL), JSON.stringify({ forras: k.hova, kod: dev.hivatkozas.lenyomat, mikor: Date.now() }));
   const c = await programCsereje({ kod: dev.hivatkozas, port });
   return { ...c, kod: dev.hivatkozas };
+}
+
+// ===================================
+// ⭐⭐ D139: A PROGRAM FRISSÍTÉSE A GITHUBRÓL — az előnézet és a csere (a lap „🔄 A program frissítése…”, a `telepit frissites`)
+// ===================================
+//
+// FR1 (A): a forrás a GitHub (a telepítő sorokéval egy tár — `js/telepites/frissitesForrasa.js`); FR2 (A): csak ha az e-ember kéri
+// (a lap a menüpont megnyitásakor, a parancs a kiadásakor — magától soha); FR3 (A) (Csaba, 2026-12-14: „Igen, figyelmeztetéssel”):
+// ha a frissítés a számítás MAGJÁT is változtatja, kimondva, nem tiltva — a csere csak a külön megerősítéssel (`mag`) indul, és az
+// előnézet megnevezi, melyik koinodban futnál más számítással. A csere ugyanaz, mint a kártyáról (D125 — `programCsereje`: a régi a
+// `-regi`-ben, „↩ Vissza az előző programra”).
+
+/** A legutóbbi letöltés — a megerősítés ugyanazt telepíti, amit az előnézet mutatott: { mappa, url, commit, kod, mikor }. */
+let frissitesLetoltve = null;
+/** Ennél régebbi letöltést a megerősítés nem használ (újra letölt, és a lenyomatnak egyeznie kell). */
+const FRISSITES_ERVENYES = 30 * 60 * 1000;
+
+/** A legutóbbi letöltés mappájának takarítása. */
+async function frissitesTakaritasa() {
+  if (!frissitesLetoltve) return;
+  const m = frissitesLetoltve.mappa;
+  frissitesLetoltve = null;
+  await rm(m, { recursive: true, force: true }).catch(() => {});
+}
+
+/**
+ * Egy letöltött program összevetése a futóval: ugyanaz-e, rétegenként mi változik (mint a kártyánál — `valtozasRetegei`), a mag
+ * más-e, és ⭐ FR3: a készülék koinoi a születésük magjával — melyikben futnál az új programmal más számítással. Semmit nem ír.
+ * @param {string} mappa - a kibontott program
+ * @param {Object} uj - a kód-csomagja (`kodCsomagKeszitese`)
+ */
+async function frissitesOsszevetese(mappa, uj) {
+  const sajatCs = await sajatKodCsomag(PROGRAM_GYOKER);
+  const sajatMagja = await sajatMag(PROGRAM_GYOKER);
+  let ujMag = null;
+  let magHiba = null;
+  try { ujMag = await magJegyzeke((ut) => readFile(join(mappa, ut)).catch(() => null)); } catch (h) { magHiba = h.message; }
+  const retegek = valtozasRetegei(uj.jegyzek, sajatCs.jegyzek,
+    [...(ujMag?.jegyzek.fajlok.map((x) => x[0]) ?? []), ...sajatMagja.jegyzek.fajlok.map((x) => x[0])]);
+  const koinok = [];
+  if (ujMag) {
+    for (const k of await ismertKoinok(alapHely())) {
+      if (!azonositoAlaku(k)) continue;
+      const sz = await (await koinoTaraEgyszer(k)).esemeny(k).catch(() => null);
+      if (!sz) continue;
+      const m = szovegHivatkozasE(sz.adat?.mag) ? sz.adat.mag.lenyomat : null;
+      koinok.push({ koino: k, nev: sz.adat?.nev ?? null, mag: m, egyezik: m ? m === ujMag.hivatkozas.lenyomat : null });
+    }
+  }
+  const hely = await telepitesHelye(PROGRAM_GYOKER);
+  const regiVan = await stat(hely.regi).then(() => true, () => false);
+  return {
+    kod: uj.hivatkozas, sajat: sajatCs.hivatkozas, ugyanaz: uj.hivatkozas.lenyomat === sajatCs.hivatkozas.lenyomat, retegek,
+    // ⚠️ ha az új mag nem olvasható, az is „más” (a megerősítés kell hozzá)
+    mag: { egyezik: !!ujMag && ujMag.hivatkozas.lenyomat === sajatMagja.hivatkozas.lenyomat, hiba: magHiba,
+      sajat: sajatMagja.hivatkozas, uj: ujMag?.hivatkozas ?? null },
+    koinok, mas: koinok.filter((x) => x.egyezik === false),
+    hely: { lehet: hely.lehet, ok: hely.ok, platform: hely.platform, regi: hely.regi }, regiVan
+  };
+}
+
+/**
+ * ⭐⭐ D139: A FRISSÍTÉS ELŐNÉZETE — letölti a GitHub fő ágának programját (egy átmeneti mappába — a program mappájához nem nyúl), és
+ * összeveti a futóval. A letöltés megmarad a megerősítésig (`frissites`); egy újabb előnézet a régit eltakarítja.
+ * @returns {Promise<Object>} `frissitesOsszevetese` + { forras, commit }
+ */
+async function frissitesElonezete() {
+  console.log('frissitesElonezete - KEZDÉS');
+  await frissitesTakaritasa();
+  const l = await frissitesLetoltese();
+  try {
+    const uj = await kodCsomagKeszitese(l.mappa);
+    frissitesLetoltve = { mappa: l.mappa, url: l.url, commit: l.commit, kod: uj.hivatkozas, mikor: Date.now() };
+    const el = await frissitesOsszevetese(l.mappa, uj);
+    console.log('frissitesElonezete - VÉGE', { commit: l.commit, ugyanaz: el.ugyanaz, mag: el.mag.egyezik });
+    return { forras: l.url, commit: l.commit, ...el };
+  } catch (hiba) {
+    await frissitesTakaritasa();
+    throw hiba;
+  }
+}
+
+/**
+ * ⭐⭐ D139: A FRISSÍTÉS — a letöltött program a régi mellé (`<mappa>-uj`, ellenőrizve — `kodKiirasa`), és a D125 cseréje. Csak az
+ * települ, amit az előnézet mutatott (`kod` — a lap küldi; ha közben a GitHubon más lett, kimondja); ha nincs friss letöltés (a
+ * parancs, vagy a program közben újraindult), most tölt le. ⛔ FR3: ha a mag változik, csak `mag`-gal.
+ * @param {{kod?: string|null, mag?: boolean, port?: number|null}} [b]
+ */
+async function frissites({ kod = null, mag = false, port = null } = {}) {
+  console.log('frissites - KEZDÉS', { kod, mag });
+  if (!frissitesLetoltve || Date.now() - frissitesLetoltve.mikor > FRISSITES_ERVENYES) await frissitesElonezete();
+  const l = frissitesLetoltve;
+  if (kod && l.kod.lenyomat !== kod) {
+    throw new Error('A GitHubon közben másik program lett, mint amit megnéztél — nézd meg újra (az előnézet frissült).');
+  }
+  const uj = await kodCsomagKeszitese(l.mappa);
+  if (uj.hivatkozas.lenyomat !== l.kod.lenyomat) throw new Error('A letöltött program közben megváltozott — nézd meg újra.');
+  const el = await frissitesOsszevetese(l.mappa, uj);
+  if (el.ugyanaz) throw new Error('Ezen a készüléken már ez a program fut — nincs mit frissíteni.');
+  if (!el.hely.lehet) throw new Error('A csere ezen a készüléken nem megy: ' + el.hely.ok);
+  if (!el.mag.egyezik && !mag) {
+    throw new Error('A frissítés a számítás MAGJÁT is változtatja' + (el.mas.length ? ' — ' + el.mas.length + ' koinodban más számítással'
+      + ' futnál, mint amivel született' : '') + '. Csak külön megerősítéssel (a lapon a jelölő; a parancsban: telepit frissites igen mag).');
+  }
+  const hely = await telepitesHelye(PROGRAM_GYOKER);
+  await kodKiirasa(uj.hivatkozas, uj.jegyzek, async (x) => uj.tartalmak.get(x) ?? null, hely.uj);
+  const c = await programCsereje({ kod: uj.hivatkozas, port });
+  await frissitesTakaritasa();
+  console.log('frissites - VÉGE', { kod: uj.hivatkozas.lenyomat, commit: l.commit });
+  return { ...c, kod: uj.hivatkozas, commit: l.commit };
 }
 
 /**
@@ -11584,6 +11696,7 @@ try {
     //   telepit <kártya> kiir      — csak a kiírás a régi mellé (`<mappa>-uj`), ellenőrizve — csere nélkül
     //   telepit <kártya> igen      — a kiírás ÉS a csere (a futó program leáll, a régi a `-regi`-be, az új indul — TK1, TK5)
     //   telepit vissza             — vissza az előző programra (a `-regi`)
+    //   telepit frissites [igen [mag]] — ⭐⭐ D139: a GitHubról — az előnézet; „igen”: a csere; ha a mag változik, „igen mag” (FR3)
     case 'telepit': {
       const mit = ervek[0] ?? '';
       // ⭐⭐ D132 (④c — KV6 (A)): a gyors próbák a fejlesztési másolatban
@@ -11637,6 +11750,32 @@ try {
         kiir('  ' + m.mondat);
         break;
       }
+      // ⭐⭐ D139: a frissítés a GitHubról — az előnézet, és az „igen”-nel a csere (ha a mag változik: „igen mag” — FR3 (A))
+      if (mit === 'frissites') {
+        kiir(SZIN.halvany + 'A GitHubot kérdezem…' + SZIN.vege);
+        const el = await frissitesElonezete();
+        kiir(SZIN.vastag + 'A PROGRAM FRISSÍTÉSE' + SZIN.vege + SZIN.halvany + '  (a forrás: ' + el.forras
+          + (el.commit ? ' · ' + el.commit.slice(0, 7) : '') + ')' + SZIN.vege);
+        if (el.ugyanaz) { kiir(SZIN.jo + '✓ A legfrissebb program fut ezen a készüléken — nincs mit frissíteni.' + SZIN.vege); break; }
+        kiir('  a mag: ' + (el.mag.hiba ? SZIN.nem + '⚠ nem olvasható: ' + el.mag.hiba + SZIN.vege
+          : el.mag.egyezik ? 'ugyanaz' : SZIN.nem + '⚠ MÁS — a frissítés a számítás magját is változtatja' + SZIN.vege)
+          + ' · változik: a mag ' + el.retegek.mag.length + ', a felület ' + el.retegek.felulet.length + ', a többi ' + el.retegek.tobbi.length
+          + ' fájl (' + el.retegek.ugyanaz + ' változatlan)');
+        if (!el.mag.egyezik) {
+          for (const k of el.mas) kiir(SZIN.nem + '  ⚠ „' + (k.nev ?? rovidAzonosito(k.koino)) + '”: ebben más számítással futnál, mint amivel'
+            + ' született — ott a többiek mást láthatnak' + SZIN.vege);
+          kiir(SZIN.halvany + '  Az új számításnak a helye egy új koino-verzió (🧬): oda a tagok a pontjaikkal átléphetnek.' + SZIN.vege);
+        }
+        if (!el.hely.lehet) { kiir(SZIN.nem + '  ⚠ a csere ezen a készüléken nem megy: ' + el.hely.ok + SZIN.vege); break; }
+        if (ervek[1] !== 'igen') {
+          kiir(SZIN.halvany + '  Frissítés: telepit frissites igen' + (el.mag.egyezik ? '' : ' mag  (a „mag” a megerősítés)') + SZIN.vege);
+          break;
+        }
+        const c = await frissites({ kod: el.kod.lenyomat, mag: ervek.includes('mag') });
+        kiir(SZIN.jo + 'A csere elindult' + SZIN.vege + ' — ' + c.mondat);
+        kiir(SZIN.halvany + '  Az előző program megmarad (↩ vissza: telepit vissza)' + SZIN.vege);
+        break;
+      }
       if (!mit) {
         const a = await telepitesAllapota();
         kiir(SZIN.vastag + 'A PROGRAM ezen a készüléken' + SZIN.vege + SZIN.halvany + '  (' + a.hely.mappa + ')' + SZIN.vege);
@@ -11646,6 +11785,7 @@ try {
         if (a.utolso) kiir(SZIN.halvany + '  az utolsó telepítés: ' + a.utolso.mondat + SZIN.vege);
         if (!a.hely.lehet) kiir(SZIN.nem + '  ⚠ a csere ezen a készüléken nem megy: ' + a.hely.ok + SZIN.vege);
         kiir(SZIN.halvany + '  Egy koino-verzió kártyáról: telepit <kártya> (előnézet) · telepit <kártya> igen (telepítés)' + SZIN.vege);
+        kiir(SZIN.halvany + '  A GitHubról (D139): telepit frissites (előnézet) · telepit frissites igen (frissítés)' + SZIN.vege);
         break;
       }
       if (mit === 'vissza') {
@@ -14761,6 +14901,17 @@ try {
             }
           }
 
+          // ⭐⭐ D139: A FRISSÍTÉS A GITHUBRÓL — ugyanaz, mint a `telepit frissites igen [mag]` parancsé: csak az települ, amit az
+          // előnézet mutatott (`kod`), és ha a mag változik, csak a megerősítéssel (`mag` — FR3 (A)); a csere a D125-é.
+          if (utvonal === '/api/frissites') {
+            try {
+              const c = await frissites({ kod: typeof test?.kod === 'string' ? test.kod : null, mag: test?.mag === true, port });
+              return { adat: { success: true, mondat: c.mondat, commit: c.commit ?? null } };
+            } catch (hiba) {
+              return { allapot: 400, adat: { hiba: hiba.message } };
+            }
+          }
+
           // ⭐⭐ D125 (TK1, TK4): A TELEPÍTÉS A KÁRTYÁRÓL — a kiírás (csak a teljes, ellenőrzött kóddal) és a csere indítása (a
           // futó program — ez is — leáll, az új indul; a lap kulcsa indításonként új: az új program a saját lapját nyitja meg).
           if (utvonal === '/api/telepites') {
@@ -15791,6 +15942,16 @@ try {
             const terv = await eltavolitasTerve(koino);
             const { csereKulcsSorai } = await import('./js/telepites/eltavolitas.js');
             return { adat: { ...terv, csereKulcsSorai: terv.nyugtaKell ? csereKulcsSorai(terv.azonossag) : [] } };
+          } catch (hiba) {
+            return { allapot: 400, adat: { hiba: hiba.message } };
+          }
+        }
+
+        // ⭐⭐ D139: A FRISSÍTÉS ELŐNÉZETE — a GitHubot csak ez kérdezi (FR2: a lap a menüpont megnyitásakor hívja); a program
+        // mappájához nem nyúl.
+        if (utvonal === '/api/frissites') {
+          try {
+            return { adat: await frissitesElonezete() };
           } catch (hiba) {
             return { allapot: 400, adat: { hiba: hiba.message } };
           }

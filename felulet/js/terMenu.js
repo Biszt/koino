@@ -7,7 +7,8 @@
 // a saját ☰-ja. A tér a KÉSZÜLÉK szintje: ami nem egy koinóé (nem kell hozzá koino), az itt áll —
 //   · ↕️ Rendezés a téren… — a koinó-kártyák sorrendje (a régi felső sáv két választója egy kis ablakban);
 //   · 🌱 Új koino…, 🔗 Csatlakozás egy koinohoz…, 🤝 Társak…;
-//   · 🧬 A program ezen a készüléken…, 🗑 A program törlése erről a készülékről… (a törlés ablaka az „egész program” választással nyílik).
+//   · 🧬 A program ezen a készüléken…, ⭐⭐ D139 🔄 A program frissítése… (a GitHubról — csak a megnyitáskor kérdez), 🗑 A program
+//     törlése erről a készülékről… (a törlés ablaka az „egész program” választással nyílik).
 // A koinón belüli pontok (pl. „Új gondolat”) itt nem állnak — nem lenne világos, melyik koinóra; egy koino EGÉSZÉNEK pontjai a koinó-kártya
 // ☰-jában vannak (`terNezet.js`).
 //
@@ -23,6 +24,7 @@ import HamburgerMenu from './components/HamburgerMenu.js';
 import Modal from './components/modals/Modal.js';
 import { csatlakozasMegnyitasa, tarsakMegnyitasa, ujKoinoMegnyitasa } from './koinoCsatlakozas.js';
 import { telepitesMegnyitasa } from './koinoTelepites.js';
+import { frissitesMegnyitasa } from './koinoFrissites.js';   // ⭐⭐ D139: a program frissítése a GitHubról
 import { eltavolitasMegnyitasa } from './koinoEltavolitas.js';
 
 const MODAL_KONTENER = 'modal-kontener';
@@ -58,7 +60,7 @@ export class TerMenu {
   }
 
   // =====================================
-  // A PONTOK — három csoport: a tér maga · a koinók (új, csatlakozás, társak) · a program ezen a készüléken
+  // A PONTOK — három csoport: a tér maga · a koinók (új, csatlakozás, társak) · a program ezen a készüléken (⭐ D139: a frissítése is)
   // =====================================
   _hamburgerOpciokEpitese() {
     const frissit = () => this.terNezet.betoltes();
@@ -73,6 +75,8 @@ export class TerMenu {
       // — 3) a program ezen a készüléken — ⭐⭐ D125 (TK5): a kódja, az utolsó telepítés, a visszaút; ⭐⭐ D136 (②): a törlés (az egész
       // program a kezdő választás — egy koino törlése a kártyája ☰-jából, előre kiválasztva)
       { ikon: '🧬', felirat: 'A program ezen a készüléken…', elvalaszto: true, akcio: () => telepitesMegnyitasa() },
+      // ⭐⭐ D139 (Csaba, 2026-12-14: „kéne a frissítésre is egy menüpont.”): a GitHubról — csak a megnyitáskor kérdez (FR2)
+      { ikon: '🔄', felirat: 'A program frissítése…', akcio: () => frissitesMegnyitasa() },
       { ikon: '🗑', felirat: 'A program törlése erről a készülékről…', akcio: () => eltavolitasMegnyitasa() }
     ];
   }

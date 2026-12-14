@@ -472,6 +472,317 @@ proba('⭐⭐⭐ D132 (④c — KV6 (A)) WINDOWSON A KIPRÓBÁLÁS: a változat 
   }
 });
 
+// ===== ⭐⭐ D139: A PROGRAM FRISSÍTÉSE A GITHUBRÓL — a forrás bontása, a csere Windowson, és a lap =====
+//
+// Csaba (2026-12-14): „kéne a frissítésre is egy menüpont.” — FR1 (A) a forrás a GitHub, FR2 (A) csak ha megnyitod, FR3 (A) a más mag
+// kimondva, a megerősítéssel. A próbák a GitHub helyett egy helyi kiszolgálót kérdeznek (`KOINO_FRISSITES_FORRAS`), a csomagot a próba
+// rakja össze (mint a GitHubé: egy első mappa, előtte egy pax-fejléc a commit-tal).
+
+/**
+ * ⭐ D139: egy tar a próbáknak — bejegyzések: { ut, tartalom?, tipus? ('0' fájl, '5' mappa, '2' link, 'g' és 'x' pax), pax? }.
+ * A hosszú utat (99 jel fölött) egy pax „path” fejléc viszi (mint a GitHubé).
+ */
+function tarKeszitese(bejegyzesek) {
+  const blokkok = [];
+  const fejlec = (nev, meret, tipus) => {
+    const f = Buffer.alloc(512);
+    f.write(nev.slice(0, 99), 0, 'utf8');
+    f.write('0000644\0', 100);
+    f.write('0000000\0', 108);
+    f.write('0000000\0', 116);
+    f.write(meret.toString(8).padStart(11, '0') + '\0', 124);
+    f.write('00000000000\0', 136);
+    f.write('        ', 148);
+    f.write(tipus, 156);
+    f.write('ustar\0', 257);
+    f.write('00', 263);
+    let s = 0;
+    for (const b of f) s += b;
+    f.write(s.toString(8).padStart(6, '0') + '\0 ', 148);
+    return f;
+  };
+  const paxAdat = (o) => Buffer.from(Object.entries(o).map(([k, v]) => {
+    const alap = Buffer.byteLength(' ' + k + '=' + v + '\n');
+    let n = alap + 1;
+    while (alap + String(n).length !== n) n = alap + String(n).length;
+    return n + ' ' + k + '=' + v + '\n';
+  }).join(''));
+  const tegyel = (ut, adat, tipus) => {
+    const ures = tipus === '5' || tipus === '2';
+    blokkok.push(fejlec(ut, ures ? 0 : adat.length, tipus));
+    if (!ures && adat.length) blokkok.push(adat, Buffer.alloc((512 - (adat.length % 512)) % 512));
+  };
+  for (const e of bejegyzesek) {
+    const tipus = e.tipus ?? '0';
+    if (tipus === 'g' || tipus === 'x') { tegyel('pax_global_header', paxAdat(e.pax), tipus); continue; }
+    if (e.ut.length > 99) tegyel('PaxHeader', paxAdat({ path: e.ut }), 'x');
+    tegyel(e.ut, Buffer.from(e.tartalom ?? ''), tipus);
+  }
+  blokkok.push(Buffer.alloc(1024));
+  return Buffer.concat(blokkok);
+}
+
+/** ⭐ D139: egy mappa tar-ja a GitHub alakjában — a pax-fejléc a commit-tal, minden egy `<elotag>/` mappában. */
+async function mappaTarja(mappa, elotag, commit) {
+  const { readdir } = await import('node:fs/promises');
+  const bejegyzesek = [{ tipus: 'g', pax: { comment: commit } }, { ut: elotag + '/', tipus: '5' }];
+  const jar = async (m, rel) => {
+    for (const e of await readdir(m, { withFileTypes: true })) {
+      const r = rel ? rel + '/' + e.name : e.name;
+      if (e.isDirectory()) { bejegyzesek.push({ ut: elotag + '/' + r + '/', tipus: '5' }); await jar(join(m, e.name), r); }
+      else if (e.isFile()) bejegyzesek.push({ ut: elotag + '/' + r, tartalom: await readFile(join(m, e.name)) });
+    }
+  };
+  await jar(mappa, '');
+  return tarKeszitese(bejegyzesek);
+}
+
+/** ⭐ D139: egy helyi „GitHub” — a `/main.tar.gz` a `csomag()` mostani bájtjai (null: 404). */
+async function helyiForras(csomag) {
+  const { createServer } = await import('node:http');
+  const srv = createServer((q, r) => {
+    const b = q.url === '/main.tar.gz' ? csomag() : null;
+    if (!b) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'content-type': 'application/gzip', 'content-length': b.length });
+    r.end(b);
+  });
+  await new Promise((kesz) => srv.listen(0, '127.0.0.1', kesz));
+  return { url: 'http://127.0.0.1:' + srv.address().port + '/main.tar.gz', zar: () => srv.close() };
+}
+
+// (1) A FORRÁS BONTÁSA: a commit a pax-fejlécből, az első mappa nélkül, a hosszú út (pax), a mappa; a link kimarad (nem íródik ki); a
+// tiltott út (`..`), a más első mappa és a sérült fejléc hibát ad, és SEMMIT nem ír; a helyi kiszolgálóról letöltve ugyanez; a 404
+// kimondva. Rontás: a `..` átmegy → bukik; a link kiíródik → bukik.
+proba('⭐⭐ D139: a FRISSÍTÉS FORRÁSA — a GitHub alakú csomag bontása (a commit, az első mappa, a hosszú út; a link kimarad), a tiltott út, a más mappa és a sérült fejléc hibát ad és semmit nem ír; a letöltés egy helyi kiszolgálóról, a 404 kimondva', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const { csomagKibontasa, frissitesLetoltese, tarBontasa } = await import('../js/telepites/frissitesForrasa.js');
+  const hosszu = 'koino-main/' + 'a'.repeat(60) + '/' + 'b'.repeat(60) + '.js';
+  const jo1 = tarKeszitese([{ tipus: 'g', pax: { comment: '0123456789abcdef0123456789abcdef01234567' } }, { ut: 'koino-main/', tipus: '5' },
+    { ut: 'koino-main/koino.js', tartalom: '// koino.js\n' }, { ut: 'koino-main/felulet/', tipus: '5' },
+    { ut: 'koino-main/felulet/index.html', tartalom: '<p>x</p>\n' }, { ut: hosszu, tartalom: '// hosszú\n' },
+    { ut: 'koino-main/link', tipus: '2' }]);
+  const m1 = await ujMappa('koino-forras-');
+  const k1 = await csomagKibontasa(gzipSync(jo1), m1);
+  const van = (x) => stat(x).then(() => true, () => false);
+  const s1 = { koino: (await readFile(join(m1, 'koino.js'), 'utf8')) === '// koino.js\n',
+    hosszu: await van(join(m1, ...hosszu.split('/').slice(1))), link: !(await van(join(m1, 'link'))) };
+  // a tiltottak: semmit nem írnak
+  const hiba = async (tar) => { const m = await ujMappa('koino-forras-'); let h = null;
+    try { await csomagKibontasa(gzipSync(tar), m); } catch (e) { h = e.message; }
+    const { readdir } = await import('node:fs/promises');
+    return { h, ures: (await readdir(m)).length === 0 }; };
+  const kitores = await hiba(tarKeszitese([{ ut: 'koino-main/', tipus: '5' }, { ut: 'koino-main/../kint.js', tartalom: 'x' }]));
+  const masMappa = await hiba(tarKeszitese([{ ut: 'koino-main/a.js', tartalom: 'a' }, { ut: 'mas/b.js', tartalom: 'b' }]));
+  const serult = tarKeszitese([{ ut: 'koino-main/a.js', tartalom: 'a' }]);
+  serult[10] ^= 0x01;
+  const serultH = await hiba(serult);
+  let bontasHiba = null;
+  try { tarBontasa(tarKeszitese([{ ut: 'koino-main/', tipus: '5' }, { ut: 'koino-main/C:x', tartalom: 'x' }])); } catch (e) { bontasHiba = e.message; }
+  // a letöltés: egy helyi kiszolgálóról — és a 404
+  let kinal = gzipSync(jo1);
+  const f = await helyiForras(() => kinal);
+  let l = null;
+  let nincs = null;
+  try {
+    l = await frissitesLetoltese({ url: f.url });
+    kinal = null;
+    try { await frissitesLetoltese({ url: f.url }); } catch (e) { nincs = e.message; }
+  } finally {
+    f.zar();
+  }
+  const letoltott = l ? (await readFile(join(l.mappa, 'felulet', 'index.html'), 'utf8')) === '<p>x</p>\n' : false;
+  if (l) await rm(l.mappa, { recursive: true, force: true });
+  const jo = {
+    bontas: k1.commit === '0123456789abcdef0123456789abcdef01234567' && k1.fajl === 3 && k1.kimaradt === 1 && s1.koino && s1.hosszu && s1.link,
+    kitores: /tiltott út/.test(kitores.h ?? '') && kitores.ures,
+    masMappa: /nem minden egy mappában/.test(masMappa.h ?? '') && masMappa.ures,
+    serult: /ellenőrző összege/.test(serultH.h ?? '') && serultH.ures,
+    meghajto: /tiltott út/.test(bontasHiba ?? ''),
+    letoltes: !!l && l.commit === '0123456789abcdef0123456789abcdef01234567' && letoltott,
+    nincs: /HTTP 404/.test(nincs ?? '')
+  };
+  const ok = Object.values(jo).every(Boolean);
+  if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, k1, s1, kitores, masMappa, serultH, bontasHiba, nincs }) + ')\n');
+  return ok;
+});
+
+// (2) WINDOWSON A FRISSÍTÉS (a valódi indítóval, mint a kipróbálás): a „GitHub” (egy helyi kiszolgáló) egy felületében más programot ad →
+// a `telepit frissites` előnézete (a commit, a felület 1 fájl, a mag ugyanaz); az „igen” után az új fut a helyén, az előző a `-regi`-ben,
+// a felület felel; újra megnézve „a legfrissebb fut”; egy más magú csomagot a „mag” nélkül NEM telepít (a program a helyén marad), és
+// megnevezi a koinot; a visszaút az előzőre. Rontás: a mag-ellenőrzés kimarad → a más magú települ → bukik.
+proba('⭐⭐⭐ D139 WINDOWSON A FRISSÍTÉS A GITHUBRÓL (egy helyi kiszolgálóról): az előnézet, az „igen” után az új fut, az előző a `-regi`-ben; utána „a legfrissebb fut”; a más magú a „mag” nélkül nem települ; a visszaút', async () => {
+  if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
+  const { gzipSync } = await import('node:zlib');
+  const otthon = await ujMappa('koino-friss-');
+  const A = join(otthon, 'koino');
+  const adat = join(otthon, 'koino-adat');
+  await programMasolata(A);
+  await parancs(A, adat, ['koino', 'Frissítés-próba']);
+  const UJ = join(otthon, 'github-uj');
+  await programMasolata(UJ);
+  await writeFile(join(UJ, 'felulet', 'css', 'frissitesproba.css'), '/* felulet/css/frissitesproba.css — a D139 próbája */\n');
+  const MAS = join(otthon, 'github-mas');
+  await programMasolata(MAS);
+  const magFajl = join(MAS, 'js', 'esemeny', 'esemeny.js');
+  await writeFile(magFajl, (await readFile(magFajl, 'utf8')) + '\n// D139 próba: más mag\n');
+  const csomagok = { uj: gzipSync(await mappaTarja(UJ, 'koino-main', 'abcdef1234567890abcdef1234567890abcdef12')),
+    mas: gzipSync(await mappaTarja(MAS, 'koino-main', 'fedcba0987654321fedcba0987654321fedcba09')) };
+  let kinal = 'uj';
+  const forras = await helyiForras(() => csomagok[kinal]);
+  const PORT = 8139;
+  const env = { KOINO_FELULET_PORT: String(PORT), KOINO_BONGESZO: 'nem', KOINO_CSERE_REJTETT: 'igen', KOINO_CSERE_VARAKOZAS: '30',
+    KOINO_ORJARAT_INDITAS: 'ki', KOINO_FRISSITES_FORRAS: forras.url,
+    // ⚠️ az indító az őrjáratot is elindítja — a saját portján (az alapértelmezettet egy futó koino foglalhatja: akkor az őrjárat leáll,
+    // és az indító vele a felületet is — mérve, 2026-12-14)
+    KOINO_ORJARAT_PORT: '8140' };
+  const futo = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(A, 'windows', 'indit.ps1')],
+    { env: { ...process.env, KOINO_ADAT: adat, ...env }, stdio: 'ignore', windowsHide: true, cwd: otthon });
+  const nev = async (x) => kodCsomagKeszitese(x).then((c) => c.hivatkozas.lenyomat, () => null);
+  try {
+    for (let i = 0; i < 60 && !(await felel(PORT)); i++) await varj(500);
+    const eredeti = await nev(A);
+    const ujNev = await nev(UJ);
+    const el1 = await parancs(A, adat, ['telepit', 'frissites'], env);
+    const k1 = await parancs(A, adat, ['telepit', 'frissites', 'igen'], env);
+    const e1 = await telepitesEredmenye(adat, 90000);
+    const s1 = { helyen: (await nev(A)) === ujNev, regi: (await nev(join(otthon, 'koino-regi'))) === eredeti, felel: await felel(PORT) };
+    const el2 = await parancs(A, adat, ['telepit', 'frissites'], env);
+    // a más magú csomag — a „mag” nélkül nem
+    kinal = 'mas';
+    await writeFile(join(adat, 'telepites.json'), '{}');
+    const k3 = await parancs(A, adat, ['telepit', 'frissites', 'igen'], env);
+    await varj(1500);
+    const s3 = { helyen: (await nev(A)) === ujNev, felel: await felel(PORT) };
+    // vissza az előzőre
+    const v = await parancs(A, adat, ['telepit', 'vissza'], env);
+    const e4 = await telepitesEredmenye(adat, 90000);
+    const s4 = { helyen: (await nev(A)) === eredeti, felel: await felel(PORT) };
+    const jo = {
+      elonezet: /abcdef1/.test(el1) && /a felület 1/.test(el1) && /a mag: ugyanaz/.test(el1) && /telepit frissites igen/.test(el1),
+      csere: /A csere elindult/.test(k1) && e1?.allapot === 'kesz' && /A frissített program fut/.test(e1?.mondat ?? '') && s1.helyen && s1.regi
+        && s1.felel,
+      legfrissebb: /A legfrissebb program fut/.test(el2),
+      masMag: /MAGJÁT/.test(k3) && /Frissítés-próba/.test(k3) && /más számítással/.test(k3) && !/A csere elindult/.test(k3) && s3.helyen && s3.felel,
+      vissza: e4?.allapot === 'kesz' && s4.helyen && s4.felel
+    };
+    const ok = Object.values(jo).every(Boolean);
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, s1, s3, s4, e1, e4 }) + ')\n    (előnézet: ' + el1.replace(/\s+/g, ' ').slice(-400)
+      + ')\n    (k1: ' + k1.replace(/\s+/g, ' ').slice(-300) + ')\n    (k3: ' + k3.replace(/\s+/g, ' ').slice(-400) + ')\n    (v: '
+      + v.replace(/\s+/g, ' ').slice(-200) + ')\n');
+    return ok;
+  } finally {
+    forras.zar();
+    futo.kill();
+    folyamatokLeallitasa(otthon);
+    await varj(1000);
+  }
+});
+
+// (3) A LAP (fej nélküli Chrome, egy git nélküli programmal): a tér ☰-jában a „🔄 A program frissítése…” (ⓘ-vel); az ablak a megnyitáskor
+// kérdez — egy más magú csomagnál a mag dobozában a koino neve, a jelölő, a „🔄 Frissítem” letiltva (az ⓘ utána), a jelölőre nyomható;
+// a lap útja (`/api/frissites`) a más lenyomatra és a „mag” nélkül nemet mond (nem cserél); a „↻ Újra megnézem” egy ugyanolyan csomagra
+// „a legfrissebb fut”; egy 404-re a hiba kimondva; minden választás mellett ⓘ. Rontás: a jelölő nélkül is nyomható → bukik; a menüpont
+// hiányzik → bukik.
+proba('⭐⭐ D139 a valódi lapon: a tér ☰ „🔄 A program frissítése…” — a megnyitáskor kérdez; a más mag pirosan, a koino nevével, a jelölővel (nélküle a gomb letiltva, a lap útja nemet mond); ↻ „a legfrissebb fut”; a hiba kimondva; minden választás mellett ⓘ',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
+    const { gzipSync } = await import('node:zlib');
+    const otthon = await ujMappa('koino-friss-lap-');
+    const A = join(otthon, 'koino');
+    const adat = join(otthon, 'koino-adat');
+    await programMasolata(A);
+    await parancs(A, adat, ['koino', 'Lapfrissítés-próba']);
+    const MAS = join(otthon, 'github-mas');
+    await programMasolata(MAS);
+    const magFajl = join(MAS, 'js', 'esemeny', 'esemeny.js');
+    await writeFile(magFajl, (await readFile(magFajl, 'utf8')) + '\n// D139 próba: más mag\n');
+    const csomagok = { mas: gzipSync(await mappaTarja(MAS, 'koino-main', 'fedcba0987654321fedcba0987654321fedcba09')),
+      ugyanaz: gzipSync(await mappaTarja(A, 'koino-main', '1111111222222233333334444444555555566666')), nincs: null };
+    let kinal = 'mas';
+    const forras = await helyiForras(() => csomagok[kinal]);
+    const PORT = 8141;
+    const f = spawn(process.execPath, [join(A, 'koino.js'), 'felulet', String(PORT)], { env: { ...process.env, KOINO_ADAT: adat, KOINO_NAPLO: '',
+      KOINO_ORJARAT_INDITAS: 'ki', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_FRISSITES_FORRAS: forras.url },
+    stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, cwd: otthon });
+    let ki = '';
+    f.stdout.on('data', (d) => { ki += d; });
+    let lap = null;
+    try {
+      for (let i = 0; i < 60 && !/kulcs=[A-Za-z0-9_-]+/.test(ki); i++) await varj(250);
+      const kulcs = (ki.match(/kulcs=([A-Za-z0-9_-]+)/) ?? [])[1];
+      if (!kulcs) throw new Error('a felület nem indult: ' + ki.slice(-200));
+      const eredeti = (await kodCsomagKeszitese(A)).hivatkozas.lenyomat;
+      lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
+      await adataidBezarasa(lap);
+      const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
+      const fedetlenGyujto = new Set();
+      const hianyzik = [];
+      const P = 'kezikonyv/ter/menu/frissites';
+      const jelBenne = (hely, nev) => varVmire('!!document.querySelector(' + JSON.stringify(hely) + ')?.querySelector('
+        + JSON.stringify('.koino-magyarazat__jel[data-nev="' + nev + '"]') + ')', 20);
+      const jelUtana = (hely, nev) => varVmire('document.querySelector(' + JSON.stringify(hely) + ')?.nextElementSibling?.dataset?.nev === '
+        + JSON.stringify(nev), 20);
+      // (1) a tér ☰-ja: a menüpont és az ⓘ-je
+      await lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms));"
+        + " document.querySelector('#hamburger-menu-kontener .hamburger-gomb')?.click(); await varj(600);"
+        + " [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont')]"
+        + ".find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === 'A tér — a koinoim')?.click(); return 'ok'; })()");
+      await varVmire("!document.getElementById('ter').hidden && !!document.querySelector('#ter-menu-kontener .hamburger-gomb')", 40);
+      await lap.ertekel("document.querySelector('#ter-menu-kontener .hamburger-gomb')?.click(), 'ok'");
+      await varVmire("[...document.querySelectorAll('#ter-menu-kontener .hamburger-menu-pont__felirat')].some((x) => x.textContent.trim() === 'A program frissítése…')", 40);
+      const menuJel = await varVmire("[...document.querySelectorAll('#ter-menu-kontener .hamburger-menu-pont')].some((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === 'A program frissítése…'"
+        + " && !!x.querySelector('.koino-magyarazat__jel[data-nev=\"" + P + "\"]'))", 20);
+      // (2) a megnyitás — a más magú csomag
+      await lap.ertekel("[...document.querySelectorAll('#ter-menu-kontener .hamburger-menu-pont')].find((x) => x.querySelector('.hamburger-menu-pont__felirat')?.textContent.trim() === 'A program frissítése…')?.click(), 'ok'");
+      const elonezet = await varVmire("!!document.querySelector('.koino-frissites .koino-frissites__mag')", 160);
+      const s2 = await lap.ertekel("(() => { const t = document.querySelector('.koino-frissites'); const g = t?.querySelector('button[data-muvelet=\"frissitem\"]');"
+        + " return { szoveg: t?.textContent ?? '', letiltva: !!g?.disabled }; })()");
+      if (!(await jelBenne('.modal-panel.latható .modal-cim', P))) hianyzik.push('cím');
+      if (!(await jelBenne('.koino-frissites label.koino-frissites__jelolo', P + '/mag'))) hianyzik.push('mag');
+      if (!(await jelUtana('.koino-frissites button[data-muvelet="frissitem"]', P + '/frissitem'))) hianyzik.push('frissitem');
+      if (!(await jelBenne('.koino-frissites button[data-muvelet="ujra"]', P + '/ujra'))) hianyzik.push('ujra');
+      await lefedesFeljegyzese(lap, fedetlenGyujto);
+      // a jelölő: a gomb nyomható lesz
+      await lap.ertekel("(() => { const i = document.querySelector('.koino-frissites input[data-mezo=\"mag\"]'); i.click(); return 'ok'; })()");
+      const nyomhato = await varVmire("document.querySelector('.koino-frissites button[data-muvelet=\"frissitem\"]')?.disabled === false", 20);
+      // a lap útja: más lenyomatra és „mag” nélkül nemet mond (nem cserél)
+      const ut = await lap.ertekel("(async () => { const k = new URLSearchParams(location.search).get('kulcs');"
+        + " const h = { 'Content-Type': 'application/json', 'X-Koino-Kulcs': k };"
+        + " const el = await (await fetch('/api/frissites', { headers: h })).json();"
+        + " const a = await fetch('/api/frissites', { method: 'POST', headers: h, body: JSON.stringify({ kod: 'rossz', mag: true }) });"
+        + " const b = await fetch('/api/frissites', { method: 'POST', headers: h, body: JSON.stringify({ kod: el.kod?.lenyomat, mag: false }) });"
+        + " return { a: a.status, ah: (await a.json()).hiba ?? '', b: b.status, bh: (await b.json()).hiba ?? '' }; })()");
+      const helyen = (await kodCsomagKeszitese(A)).hivatkozas.lenyomat === eredeti;
+      // (3) ↻ — egy ugyanolyan csomag: a legfrissebb fut
+      kinal = 'ugyanaz';
+      await lap.ertekel("document.querySelector('.koino-frissites button[data-muvelet=\"ujra\"]')?.click(), 'ok'");
+      const legfrissebb = await varVmire("!!document.querySelector('.koino-frissites .koino-frissites__legfrissebb')", 160);
+      await lefedesFeljegyzese(lap, fedetlenGyujto);
+      // (4) a hiba: 404
+      kinal = 'nincs';
+      await lap.ertekel("document.querySelector('.koino-frissites button[data-muvelet=\"ujra\"]')?.click(), 'ok'");
+      const hibaLatszik = await varVmire("/HTTP 404/.test(document.querySelector('.koino-frissites .koino-frissites__hiba')?.textContent ?? '')", 160);
+      await lefedesFeljegyzese(lap, fedetlenGyujto);
+      const fedetlen = lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK);
+      const jo = {
+        menu: menuJel, elonezet: elonezet && /MAGJÁT is változtatja/.test(s2.szoveg) && /Lapfrissítés-próba/.test(s2.szoveg) && /fedcba0/.test(s2.szoveg)
+          && s2.letiltva,
+        nyomhato, ut: ut?.a === 400 && /közben másik program/.test(ut.ah) && ut?.b === 400 && /MAGJÁT/.test(ut.bh) && helyen,
+        legfrissebb, hibaLatszik, mindHelyen: hianyzik.length === 0, lefedes: fedetlen.length === 0
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (D139 lap: ' + JSON.stringify({ jo, hianyzik, fedetlen, ut, s2: { ...s2, szoveg: s2.szoveg.slice(0, 500) } }) + ')\n');
+      return ok;
+    } finally {
+      if (lap) lap.zar();
+      forras.zar();
+      f.kill();
+      folyamatokLeallitasa(otthon);
+      await varj(1000);
+    }
+  });
+
 // (2) A GYORS PRÓBÁK: a hibátlan másolaton zöldek (`telepit proba`); egy elrontott mag-fájllal (a létrehozó nem tag) a mag más → a
 // kipróbálás a gyors próbákat MAGÁTÓL futtatja, azok buknak, és „mindenkepp” nélkül NEM cserél (a program helyén marad az eredeti).
 // Rontás: a bukott próba nem állít meg → a csere elindul → bukik.
@@ -565,11 +876,28 @@ ${hibas ? "if (process.argv[2] === 'felulet') process.exit(3);\n" : ''}if (proce
 `;
 
 /** Egy próba-program mappája: a `koino.js`, a valódi `termux/indit.sh`, és (ha `git`) egy kitalált `.git`. */
-async function probaProgram(hova, jel, { hibas = false, git = false } = {}) {
+async function probaProgram(hova, jel, { hibas = false, git = false, tobblet = null } = {}) {
   await mkdir(join(hova, 'termux'), { recursive: true });
   await writeFile(join(hova, 'koino.js'), PROBA_PROGRAM(jel, hibas));
   await writeFile(join(hova, 'termux', 'indit.sh'), await readFile(join(GYOKER, 'termux', 'indit.sh')));
-  if (git) { await mkdir(join(hova, '.git'), { recursive: true }); await writeFile(join(hova, '.git', 'HEAD'), 'ref: refs/heads/main\n'); }
+  if (tobblet) await writeFile(join(hova, tobblet), '// ' + tobblet + ' — csak ebben a programban\n');
+  if (git) {
+    // ⭐ D139: VALÓDI git-tár, ha van git (a csere a git-indexet a helyén lévő programhoz igazítja); különben csak a jel
+    try {
+      const g = (...e) => execFileSync('git', ['-C', hova, ...e], { stdio: 'ignore' });
+      g('init', '-q');
+      g('add', '-A');
+      g('-c', 'user.name=proba', '-c', 'user.email=proba@proba', 'commit', '-qm', 'a régi');
+    } catch {
+      await mkdir(join(hova, '.git'), { recursive: true });
+      await writeFile(join(hova, '.git', 'HEAD'), 'ref: refs/heads/main\n');
+    }
+  }
+}
+
+/** ⭐ D139: a git-index fájljai egy mappában (`git ls-files`) — vagy null, ha ott nincs valódi git-tár. */
+function gitIndexFajljai(mappa) {
+  try { return execFileSync('git', ['-C', mappa, 'ls-files'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().split(/\r?\n/).filter(Boolean); } catch { return null; }
 }
 
 /** A futó próba-program válasza a porton (melyik program felel) — vagy null. */
@@ -2354,7 +2682,7 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
       await varVmire("!document.getElementById('ter').hidden && !!" + K(M) + " && !!" + K(E));
       const terHelyzet = await lap.ertekel(HELYZET);
       await lap.ertekel("(document.querySelector('#ter-menu-kontener .hamburger-gomb')?.click(), 'ok')");
-      await varVmire("document.querySelectorAll('#ter-menu-kontener .hamburger-menu-pont .koino-magyarazat__jel').length === 6");
+      await varVmire("document.querySelectorAll('#ter-menu-kontener .hamburger-menu-pont .koino-magyarazat__jel').length === 7");   // ⭐ D139: +1
       const terMenu = await lap.ertekel("(() => { const m = document.getElementById('ter-menu-kontener');"
         + " return { feliratok: " + feliratok('#ter-menu-kontener') + ","
         + " jelek: [...m.querySelectorAll('.hamburger-menu-pont .koino-magyarazat__jel')].map((j) => j.dataset.nev),"
@@ -2441,12 +2769,12 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
         'Új gondolat létrehozása', 'Új kategória létrehozása', 'Új gondolat típus létrehozása', 'Új nézet…', 'Meghívóim', 'Készülékeim',
         'Tudatpontok', 'eember beállítások'];
       const VART_TER = ['Rendezés a téren…', 'Új koino…', 'Csatlakozás egy koinohoz…', 'Társak…', 'A program ezen a készüléken…',
-        'A program törlése erről a készülékről…'];
+        'A program frissítése…', 'A program törlése erről a készülékről…'];   // ⭐ D139: a frissítés
       const jo = {
         letrejott: !!M && !!E && M !== E,
         foMenu: JSON.stringify(foMenu) === JSON.stringify(VART_FO) && nincsSav,
         ter: terHelyzet.ter && !terHelyzet.pakli && terHelyzet.terMenu && !terHelyzet.fo && terHelyzet.vissza,
-        terMenu: JSON.stringify(terMenu.feliratok) === JSON.stringify(VART_TER) && terMenu.jelek.length === 6
+        terMenu: JSON.stringify(terMenu.feliratok) === JSON.stringify(VART_TER) && terMenu.jelek.length === 7
           && terMenu.jelek.every((n) => n.startsWith('kezikonyv/ter/menu/')) && terMenu.panelJel && terMenu.nyitva,
         rendezes: novekvo.cimJel && JSON.stringify(novekvo.sorrend) === JSON.stringify([E, M]) && JSON.stringify(csokkeno.sorrend) === JSON.stringify([M, E])
           && ugyanaz && allando,
@@ -3368,11 +3696,13 @@ proba('⭐⭐⭐ A TELEFON CSERÉJE (`termux/csere.sh`, a valódi `indit.sh`-val
   const van = (x) => stat(join(otthon, ...x.split('/'))).then(() => true, () => false);
   try {
     await probaProgram(join(otthon, 'koino'), 'REGI', { git: true });
-    await probaProgram(join(otthon, 'koino-uj'), 'UJ');
+    await probaProgram(join(otthon, 'koino-uj'), 'UJ', { tobblet: 'uj-fajl.js' });
     const k1 = await futtatas('telepites');
     const e1 = await eredmeny();
     const f1 = await kiFelel(PORT);
     const git1 = (await van('koino/.git/HEAD')) && !(await van('koino-regi/.git'));
+    // ⭐ D139: a git-index a helyén lévő (új) program fájljait sorolja — az új fájlt is (különben a program neve a régi index szerint)
+    const index1 = gitIndexFajljai(join(otthon, 'koino'));
     const regi1 = await van('koino-regi/koino.js');
     nevvelLeallitas(nev);
     await varj(800);
@@ -3380,6 +3710,7 @@ proba('⭐⭐⭐ A TELEFON CSERÉJE (`termux/csere.sh`, a valódi `indit.sh`-val
     const e2 = await eredmeny();
     const f2 = await kiFelel(PORT);
     const git2 = (await van('koino/.git/HEAD')) && !(await van('koino-regi/.git'));
+    const index2 = gitIndexFajljai(join(otthon, 'koino'));
     nevvelLeallitas(nev);
     await varj(800);
     // a nem induló új (a régi „REGI” fut a helyén)
@@ -3390,13 +3721,15 @@ proba('⭐⭐⭐ A TELEFON CSERÉJE (`termux/csere.sh`, a valódi `indit.sh`-val
     const jo = {
       telepites: k1 === 0 && e1.allapot === 'kesz' && f1 === 'UJ' && git1 && regi1 && e1.kod === 'proba-kod',
       vissza: k2 === 0 && e2.allapot === 'kesz' && e2.vissza === true && f2 === 'REGI' && git2,
+      // ⭐ D139 (ha van git — különben nincs mit nézni): az új fájl az új program indexében, a visszaút után már nem
+      index: index1 === null || (index1.includes('uj-fajl.js') && index1.includes('koino.js') && index2 !== null && !index2.includes('uj-fajl.js')),
       visszafordult: k3 === 2 && e3.allapot === 'visszafordult' && f3 === 'REGI' && (await van('koino-hibas/koino.js'))
         && (await van('koino/.git/HEAD')) && /nem felelt — a régi fut újra/.test(e3.mondat ?? '')
     };
     const ok = Object.values(jo).every(Boolean);
     if (!ok) {
       const naplo = await readFile(join(adat, 'telepites.log'), 'utf8').catch(() => '');
-      process.stderr.write('    (' + JSON.stringify({ jo, k1, k2, k3, f1, f2, f3, e1: e1.allapot, e2: e2.allapot, e3: e3.allapot }) + ')\n'
+      process.stderr.write('    (' + JSON.stringify({ jo, k1, k2, k3, f1, f2, f3, e1: e1.allapot, e2: e2.allapot, e3: e3.allapot, index1, index2 }) + ')\n'
         + '    (napló: ' + naplo.replace(/\s+/g, ' ').slice(-700) + ')\n');
     }
     return ok;

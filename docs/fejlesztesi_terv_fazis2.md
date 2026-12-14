@@ -7902,7 +7902,7 @@ programra”).
    szakasz szerint ez megengedett — a kód kormányzása nem rá épül).
 2. ✅ **FR2 — csak ha te nyitod meg** (Csaba: *„Csak ha megnyitom”*): a program a menüpont megnyitásakor kérdezi meg a GitHubot — a
    lap magától nem nézi, nem jelez, a GitHub csak ekkor látja a készüléket.
-3. ⏸️ **FR3 — ha a frissítés a számítás MAGJÁT is érinti** (Csaba kérdése: *„mi tőrténik akkor, ha a frissítés, a számítás magját is
+3. ✅ **FR3 (A) — ha a frissítés a számítás MAGJÁT is érinti: kimondva, nem tiltva** (Csaba, 2026-12-14: *„Igen, figyelmeztetéssel”*) (Csaba kérdése: *„mi tőrténik akkor, ha a frissítés, a számítás magját is
    érinti?”*). Ma két szabály van: a koino-verzió kártyánál kimondva, nem tiltva (D125 TK3 — az előnézet megnevezi, melyik koinodban
    futnál más számítással), a programfrissítés kártyánál más mag nem települ (D132 KV7 — az csak koino-verzió lehet). A GitHubos
    frissítés az egész készüléket érinti (minden koinot). **(A) — Claude ajánlása: kimondva, nem tiltva** — az előnézet pirosan
@@ -7911,14 +7911,41 @@ programra”).
    már költözést igényel”) — de gyermeket az új maggal csak az tud szülni, akinél az új program fut; és a telepítő sor ma sem kérdez.
    **(B) — mint a KV7: más maggal a lapról nem frissít** (csak a telepítő sorral, kimondva).
 
-**Az építés alakja (javaslat):** a tér ☰-jában „🔄 A program frissítése…” (a „🧬 A program ezen a készüléken…” mellett). Az ablak
+**Az építés alakja:** a tér ☰-jában „🔄 A program frissítése…” (a „🧬 A program ezen a készüléken…” mellett). Az ablak
 megnyitásakor a program letölti a GitHubról a fő ág csomagját (`.tar.gz` — a Node beépített `zlib`-jével bontva, új függőség
 nélkül; a csomag kimondja a commitját is), egy átmeneti mappába bontja, és ugyanazt az előnézetet adja, mint a kipróbálásé: ugyanaz-e,
 mint a futó (akkor: „a legfrissebb fut”), rétegenként mi változik (a mag, a felület, a többi), és (FR3) a mag koinonként. „🔄
 Frissítem” után ugyanaz a csere, mint a kártyáról: az új lapon nyílik, a régi a `-regi`-ben, „↩ Vissza az előző programra”. A
-parancssorban ugyanez: `frissites` (előnézet) és `frissites igen`. A kézikönyv (a (b) úton): a menüpont, az ablak és a gombjai. Próba:
+parancssorban ugyanez: `telepit frissites` (előnézet) és `telepit frissites igen [mag]`. A kézikönyv (a (b) úton): a menüpont, az ablak és a gombjai. Próba:
 egy helyi kiszolgáló adja a csomagot (a forrás címe a próbákban átállítható) — az előnézet (ugyanaz / más / más mag), a csere és a
 visszaút; a valódi lapon az ⓘ-k.
+
+✅ **MEGÉPÍTVE (2026-12-14 este — Csaba: „Igen, figyelmeztetéssel”):** `js/telepites/frissitesForrasa.js` (ÚJ — a GitHub fő ágának
+`.tar.gz`-je letöltve és egy átmeneti mappába bontva, új függőség nélkül: a gzipet a `zlib`, a tar-t a fájl maga olvassa; a commit a
+pax-fejlécből; ⛔ csak az első mappán belüli utak — `..`, abszolút út, meghajtó, visszaper nem —, csak fájl és mappa (a link kimarad),
+a fejlécek ellenőrző összege, korlátos letöltés, kibontott méret és darabszám; a forrás a próbákban átállítható:
+`KOINO_FRISSITES_FORRAS`); `koino.js`: `frissitesElonezete` (letölt, összevet — ugyanaz-e, a rétegek, a mag, és FR3: a készülék koinoi
+a születésük magjával), `frissites` (csak az települ, amit az előnézet mutatott — a `kod`; ha a mag más, csak `mag`-gal; a csere a D125
+`programCsereje`-je), a `GET`/`POST /api/frissites`, és a `telepit frissites [igen [mag]]` parancs; a lap: `felulet/js/koinoFrissites.js`
+(ÚJ — az ablak: a megnyitáskor kérdez, „⏳ A GitHubot kérdezem…”, az előnézet, FR3-nál a piros doboz a koinók nevével és a jelölővel — nélküle
+a „🔄 Frissítem” letiltva —, „↻ Újra megnézem”, a hiba kimondva) és a `.css`-e; a tér ☰-jában „🔄 A program frissítése…” (`terMenu.js`); a
+csere követése a kártyás telepítéssel közös (`koinoTelepites.js` `csereKuldese`, `csereAllasHtml` — kiemelve). A csere szkriptjei kártya
+nélkül „✓ A frissített program fut”-ot mondanak (nem „a kártyáról telepített”-et). ⛔ **Lelet (a telefon cseréjén, a D125 óta):** a
+`.git` a cserével az új programmal megy, de az INDEXE a régi program fájljait sorolta — a program a saját kódját a git-index szerint
+csomagolja (`programFajljai`), így egy csere után az új fájlok kimaradtak volna a nevéből (a GitHubos frissítés után a futó „más”-nak
+látszott volna, mint a GitHubé). Most a `termux/csere.sh` a csere után az indexet a helyén lévő programhoz igazítja (`git add -A` — csak
+az indexet írja; git nélkül kimarad). A kézikönyv (a (b) úton): négy ÚJ bejegyzés — `kezikonyv/ter/menu/frissites` (a menüpont és az
+ablak), `…/frissitem`, `…/mag`, `…/ujra` — és két átírt (`kezikonyv/ter/menu`, `…/program`); 315 bejegyzés. Próba
+(`telepitesProba.js` +3): a forrás bontása (a commit, az első mappa, a hosszú út, a link kimarad; a `..`, a más mappa, a sérült fejléc
+és a meghajtó hibát ad és semmit nem ír; a letöltés egy helyi kiszolgálóról, a 404); ⭐ WINDOWSON a valódi indítóval (az előnézet, az
+„igen” után az új fut, az előző a `-regi`-ben, „a legfrissebb fut”, a más magú a „mag” nélkül nem települ, a visszaút); a VALÓDI lapon (a
+menüpont, a más mag doboza a koino nevével, a letiltott gomb és a jelölő, a lap útja a más lenyomatra és a „mag” nélkül nemet mond, ↻ „a
+legfrissebb fut”, a 404 kimondva, minden választás mellett ⓘ); a telefon cseréjének próbája egy VALÓDI git-tárral (az új fájl az új
+program indexében, a visszaút után már nem); a D138 ④ próbája a tér ☰ hét pontjával. 5 rontás (a mag-ellenőrzés kimarad; a gomb
+jelölő nélkül is nyomható; a `..` átmegy; a link kiíródik; az index-igazítás kimarad) — mind a várt helyen bukik. ⚠️ **Mérve (a próba
+közben):** a windowsos indító az őrjáratot is elindítja, és ha annak az alapértelmezett portját egy futó koino foglalja, az őrjárat
+leáll, és az indító vele a felületet is — a próba ezért a saját őrjárat-portját adja (Csaba élő koinói mellett a többi windowsos
+csere-próba is így járhat). A mag nem változott.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
