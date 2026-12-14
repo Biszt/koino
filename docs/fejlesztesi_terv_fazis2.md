@@ -7578,6 +7578,15 @@ sajátját adja mellé).
    bemásolható („írj nekem erre egy naptár nézetet”).
 10. **A határ marad: a modul soha nem kap hálózatot** (kifelé nem szól — D126 négy rétege): különben elárulhatná, ki mit néz (pl. egy
     külső térkép-szerver a vidéket és a címet). A védelem a zárt keret, nem a forrás — ezért mindegy, honnan jön a modul.
+11. ✅ ⭐ **A „🧩 Nézetek” ablakban csak a begyűjtöttek** (Csaba, 2026-12-14: *„A nézeteknél is, csak azok legyenek a nézet
+    menüpontban, az alapokon kívűl, amiket, úgy mond begyűjtött a kártyákról.”*) — a programmal jöttek és a könyvtár; a koino
+    nézet-kártyái (a polc) nem állnak külön részben az ablakban: egy nézet-kártya a pakliban kártya, a „🧩 Kód” fülén kapcsolod be, és
+    onnantól a könyvtáradban áll. (Ugyanaz az elv, mint a programnál: amit egy kártya kínál, az a kártyáról érhető el — a D139.)
+    ✅ **Megépítve (2026-12-14):** `felulet/js/koinoNezet.js` (a „Kártyáról” rész és a gombjai ki; az `/api/nezetek` `kartyak`
+    mezője marad — a `nezet` parancs és a próbák olvassák); a kézikönyv (a (b) úton): `kezikonyv/menu/nezetek` és `…/konyvtar`
+    átírva, `…/nezetek/kartya` kivéve (a gombja megszűnt — 311 bejegyzés), a helyei (`koinoMagyarazat.js`) is; próba: a
+    `telepitesProba.js` D135 próbája (a kártyás nézetnek nincs külön sora, a könyvtárban áll) és a nagy ⓘ-bővítés próbája (az
+    ablakban nincs polc); 1 rontás (a régi ablak) — mindkettő bukik. A mag nem változott.
 
 **⏳ Az építés sorrendje (javaslat — Csaba jóváhagyására):** ① az alapértelmezett szűkítése (5. — kicsi, a 2026-12-16-i újrakezdés
 előtt is: a jegyzék alakja, a `nezet alap`, a lap „☆ Alapértelmezett” gombja csak a programmal jötteknél, a kézikönyv, a próbák);

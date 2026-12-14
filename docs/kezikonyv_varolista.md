@@ -123,6 +123,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/ter/kartya/menu/felderitesek` (a sáv jele). A sáv menüjének pontjain ugyanazok az ⓘ-k, mint a kártya menüjén (egy pont
   egy helyen — ugyanaz a menü). 312 bejegyzés.
 
+- ⭐ **D137 11. (a Nézetek ablakban csak a begyűjtöttek) — 2026-12-14, a (b) úton, a programban:** a „🧩 Nézetek” ablakból kikerült a
+  „Kártyáról” rész (a koino nézet-kártyái — a polc). Kivéve: `kezikonyv/menu/nezetek/kartya` („A kártya” gombja megszűnt). Átírva:
+  `kezikonyv/menu/nezetek` (két csoport: a programmal jöttek és a könyvtárad; a nézet-kártyák a pakliban, a „🧩 Kód” fülükön kapcsolod
+  be őket) és `…/nezetek/konyvtar` (az újabb kódot a kártya „🧩 Kód” füle jelzi; csak a begyűjtöttek állnak itt). 311 bejegyzés.
+
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim

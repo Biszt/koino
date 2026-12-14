@@ -7933,7 +7933,7 @@ proba('⭐⭐ D102: a bejáró a lapon — két ág mélyen, egy sorozatban, és
     const bFel = await feluletet(b, 7498, alap);
     futok.push(bFel.folyamat);
     // ⚠️ (2026-12-14, a teljes sor lelete): a kézikönyv bejegyzései a koino 1 pontjával állnak (D129 — egy ág ágazati pontja a bejegyzései
-    // száma: „A koino kézikönyve” 312, „A menü” 105, „🌐 A tér” 69…), és a lapos ágazati listán a gondolatok között rendeződnek — a
+    // száma: „A koino kézikönyve” 311, „A menü” 104, „🌐 A tér” 69…), és a lapos ágazati listán a gondolatok között rendeződnek — a
     // kézikönyv növekedésével a C1 (10) kicsúszott az első 20-ból. A lap legnagyobb oldala (`MAX_DARAB` — 100) mindet hozza.
     const lista = () => bFel.hiv('/api/pakli?rendezes=agazatiPont&irany=csokkeno&darab=100');
     const elotte = await lista();

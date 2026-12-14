@@ -7,7 +7,8 @@
 //   · A BEKAPCSOLÁS (NZ1–NZ3): előtte egy ablak mondja ki, ki tette fel, hány pont van rajta, mit lát a nézet és mit nem, és hogy a
 //     rajza nem bizonyíték. A bekapcsolás a te készülékedé, koinonként, a kód lenyomatához kötve (ha egy egyezmény új kódot hoz, a
 //     nézet kikapcsol, és a lap megmondja);
-//   · A FŐ MENÜ: „🧩 Nézetek…” (a koino nézet-kártyái pont szerint, a bekapcsoltak elöl — a megnyitás a pakli helyén, NZ5) és
+//   · A FŐ MENÜ: „🧩 Nézetek…” (⭐ D137 11.: a programmal jöttek és a könyvtárad — a begyűjtöttek; a koino nézet-kártyái a pakliban
+//     állnak, ott kapcsolod be őket — a megnyitás a pakli helyén, NZ5) és
 //     „🧩 Új nézet…” (egy HTML-fájl, egy cím, egy leírás és a pont — D14: pont nélkül nincs).
 //   · ⭐⭐ D137 ③ (D137 9.): A NYILATKOZAT — a bekapcsolás előtt az ablak a nézet nyilatkozatából mondja meg, mit fog kérdezni (a fájl
 //     kiválasztása után a program olvassa ki: `/api/nezet/nyilatkozat`); nyilatkozat nélkül a fájl nem vehető fel. „📄 Hogyan írj
@@ -23,7 +24,6 @@ import GondolatKartya from './components/kartya/GondolatKartya.js';
 import KartyaFulsav from './components/kartya/KartyaFulsav.js';
 import Modal from './components/modals/Modal.js';
 import { apiGet, apiPost } from './utils/apiHelper.js';
-import { aktivEntitasMentese } from './utils/authHelper.js';
 import { nezetFuttatasa, nezetBezarasa, futoNezet } from './koinoNezetKeret.js';
 
 const MODAL_KONTENER = 'modal-kontener';
@@ -359,9 +359,10 @@ const ALAP_JEL = '<span class="koino-nezet__allas koino-nezet__allas--be">☆ al
 const forrasSzovege = (m) => (m.forras?.fajta === 'fajl' ? 'saját fájl' : 'kártyáról' + (m.itteni ? ' (ebben a koinoban)' : ' (másik koinoban)'));
 
 /**
- * Minden nézet egy helyen: a programmal jöttek, ⭐⭐ D137 ② a KÖNYVTÁRAD (a készüléken — bármelyik koinoban bekapcsolható modulok: egy
- * kártyáról bekapcsolt kód másolata, vagy egy saját fájl), és a koino nézet-kártyái (a polc) — megnyitás, alapértelmezett (csak a
- * programmal jötteknél — D137 5.), be- és kikapcsolás, törlés a könyvtárból, saját nézet fájlból.
+ * A nézeteid egy helyen: a programmal jöttek és ⭐⭐ D137 ② a KÖNYVTÁRAD (a készüléken — bármelyik koinoban bekapcsolható modulok: egy
+ * kártyáról bekapcsolt kód másolata, vagy egy saját fájl) — megnyitás, alapértelmezett (csak a programmal jötteknél — D137 5.), be- és
+ * kikapcsolás, törlés a könyvtárból, saját nézet fájlból. ⭐ D137 11. (Csaba, 2026-12-14): a koino nézet-kártyái (a polc) nincsenek
+ * itt — csak a begyűjtöttek; egy kártyát a pakliban, a „🧩 Kód” fülén kapcsolsz be.
  */
 export async function nezetekMegnyitasa() {
   console.log('nezetekMegnyitasa - KEZDÉS');
@@ -390,7 +391,6 @@ export async function nezetekMegnyitasa() {
     const alap = v.alap ?? 'pakli';
     const beepitett = v.beepitett ?? [];
     const konyvtar = v.konyvtar ?? [];
-    const lista = v.kartyak ?? [];
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
     // ----- a programmal jöttek (D135 1.–2.) -----
     let h = '<h4 class="koino-nezet__alcim">A programmal jöttek</h4><ul class="koino-nezet__lista">'
@@ -417,21 +417,10 @@ export async function nezetekMegnyitasa() {
           : '<button type="button" class="koino-nezet__gomb" data-muvelet="torol" data-modul="' + html(m.modul) + '">🗑 Törlés…</button>')
         + '</div></li>').join('') + '</ul>'
       : '<p class="koino-megjegyzes">A könyvtárad még üres.</p>');
-    // ----- a koino polca: a nézet-kártyák (D126) -----
-    h += '<h4 class="koino-nezet__alcim">Kártyáról</h4>' + (lista.length ? '<ul class="koino-nezet__lista">' + lista.map((n) => '<li class="koino-nezet__elem"><div><strong>🧩 '
-        + html(n.cim) + '</strong> · ' + n.pont + ' pont' + (n.kod ? ' · ' + html(n.kod.nev) : ' · nincs kódja')
-        + (n.kod && !n.megvan ? ' · <em>a kód még nincs meg</em>' : '') + '<br>' + (ALLAS[n.allas] ?? '') + '</div>'
-        + '<div class="koino-nezet__gombok">'
-        + (n.allas === 'be' ? '<button type="button" class="koino-nezet__gomb koino-nezet__gomb--fo" data-muvelet="megnyit" data-modul="'
-          + html(n.kod.lenyomat) + '">▶ Megnyitás</button>' : '')
-        + (n.allas !== 'be' && n.kod ? '<button type="button" class="koino-nezet__gomb" data-muvelet="be" data-kartya="' + html(n.azonosito)
-          + '">' + (n.allas === 'ujabb' ? 'Az új kód…' : 'Bekapcsolás…') + '</button>' : '')
-        + (n.allas !== 'ki' ? '<button type="button" class="koino-nezet__gomb" data-muvelet="ki" data-kartya="' + html(n.azonosito)
-          + '">Kikapcsolás</button>' : '')
-        + '<button type="button" class="koino-nezet__gomb" data-muvelet="kartya" data-kartya="' + html(n.azonosito) + '">A kártya</button>'
-        + '</div></li>').join('') + '</ul>'
-        : '<p class="koino-megjegyzes">Ebben a koinoban még nincs nézet-kártya.</p>')
-      + '<div class="koino-nezet__gombok"><button type="button" class="koino-nezet__gomb" data-muvelet="uj">＋ Új nézet…</button>'
+    // ⭐ D137 11. (Csaba, 2026-12-14): a koino nézet-kártyái (a polc) NEM itt állnak — „csak azok legyenek a nézet menüpontban, az
+    // alapokon kívül, amiket, úgy mond begyűjtött a kártyákról”. Egy nézet-kártyát a pakliban, a kártya „🧩 Kód” fülén kapcsolsz be:
+    // akkor a kódja a könyvtáradba kerül, és innen fogva fent, „A könyvtáradban” áll.
+    h += '<div class="koino-nezet__gombok"><button type="button" class="koino-nezet__gomb" data-muvelet="uj">＋ Új nézet…</button>'
       + '<button type="button" class="koino-nezet__gomb" data-muvelet="sajat">＋ Saját nézet fájlból…</button>'
       + '<button type="button" class="koino-nezet__gomb" data-muvelet="leiras">📄 Hogyan írj nézetet?</button></div>';
     tartalom.innerHTML = h;
@@ -440,24 +429,15 @@ export async function nezetekMegnyitasa() {
     const gomb = e.target.closest('button[data-muvelet]');
     if (!gomb || gomb.disabled) return;
     const m = gomb.dataset.muvelet;
-    const kartya = gomb.dataset.kartya;
     const modul = gomb.dataset.modul;
     if (m === 'uj') { modal.bezaras(); await ujNezetMegnyitasa(); return; }
     if (m === 'sajat') { modal.bezaras(); await sajatNezetMegnyitasa(); return; }
     if (m === 'leiras') { await nezetLeirasMegnyitasa(); return; }   // a Nézetek ablak alatta marad
     if (m === 'megnyit') { modal.bezaras(); await nezetMegnyitasaNevrol(gomb.dataset.nezet ?? modul); return; }
-    if (m === 'be') { modal.bezaras(); await nezetBekapcsolasMegnyitasa({ kartya }); return; }
-    if (m === 'kartya') {
-      modal.bezaras();
-      aktivEntitasMentese(kartya, 'Gondolat');
-      await window.aktivPakli?.init?.(kartya, 'Gondolat');
-      return;
-    }
     if (m === 'torol') { torlendo = modul; await betolt(); return; }
     gomb.disabled = true;
     try {
       if (m === 'alap') await apiPost('nezet/alap', { nezet: gomb.dataset.nezet });
-      else if (m === 'ki') await kikapcsolas({ kartya });
       else if (m === 'modul-ki') await kikapcsolas({ modul });
       else if (m === 'modul-be') await apiPost('nezet/be', { modul });
       else if (m === 'torol-igen') {

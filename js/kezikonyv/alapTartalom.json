@@ -444,7 +444,7 @@
     {
       "nev": "kezikonyv/menu/nezetek",
       "cim": "🧩 Nézetek…",
-      "szoveg": "Itt van minden nézet, egyenrangúan — nincs fő nézet, csak alapértelmezett. Három csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — egy kártyáról bekapcsolt kód másolata, vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók; a KÁRTYÁRÓL a koino polca: a közösség által feltöltött nézetek — egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg (pont szerint rendezve, a bekapcsoltak elöl). Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nEgy kártyáról jött nézetet előbb be kell kapcsolnod: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit kérdez a nézet (a fájl elején álló nyilatkozata szerint — mást nem kérdezhet) és mit nem lát. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül — ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a lap szól, hogy van újabb.\n\nSaját nézetet is írhatsz (akár egy AI segítségével): a „📄 Hogyan írj nézetet?” megmutatja, mi kell hozzá."
+      "szoveg": "Itt vannak a nézeteid, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — amit egy kártyáról bekapcsoltál (a kód másolata), vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók. Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nA közösség feltöltött nézetei kártyák a pakliban (a fejlécükben „🧩 nézet” jel áll): egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg. Ezek nem itt állnak — itt csak az van, amit már begyűjtöttél. Egy nézet-kártyát a kártya „🧩 Kód” fülén kapcsolsz be: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit kérdez a nézet (a fájl elején álló nyilatkozata szerint — mást nem kérdezhet) és mit nem lát. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül, és innentől itt áll. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a kártya „🧩 Kód” füle szól, hogy van újabb.\n\nSaját nézetet is írhatsz (akár egy AI segítségével): a „📄 Hogyan írj nézetet?” megmutatja, mi kell hozzá."
     },
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
@@ -472,14 +472,9 @@
       "szoveg": "A nézet teljes kódja olvasható formában — itt nem fut. A bekapcsolás előtt megnézheted, mit csinál."
     },
     {
-      "nev": "kezikonyv/menu/nezetek/kartya",
-      "cim": "A kártya",
-      "szoveg": "A pakliban a nézet kártyájához ugrik: ott a leírása, a pontjai, és a „🧩 Kód” füle."
-    },
-    {
       "nev": "kezikonyv/menu/nezetek/konyvtar",
       "cim": "📦 A könyvtáradban",
-      "szoveg": "A nézetek, amelyek a TE készülékeden élnek — koinótól függetlenül. Kétféleképpen kerül ide nézet: ha egy kártyáról bekapcsolod (a kód másolata kerül ide), vagy ha egy saját HTML-fájlt veszel fel (akár egy AI segítségével írtat). Ami itt van, bármelyik koinodban bekapcsolható — koinonként. Ha egy kártya kódja később változik, nálad a korábbi fut tovább; a lap szól, ha újabb van.\n\nA könyvtár a készüléké: a többiek nem látják, és a koinoban semmit nem változtat. Legfeljebb 64 nézet fér el (együtt 64 MB)."
+      "szoveg": "A nézetek, amelyek a TE készülékeden élnek — koinótól függetlenül. Kétféleképpen kerül ide nézet: ha egy kártyáról bekapcsolod (a kód másolata kerül ide), vagy ha egy saját HTML-fájlt veszel fel (akár egy AI segítségével írtat). Ami itt van, bármelyik koinodban bekapcsolható — koinonként. Ha egy kártya kódja később változik, nálad a korábbi fut tovább; a kártya „🧩 Kód” füle szól, ha újabb van. Csak a begyűjtött nézeteid állnak itt — a koino többi nézet-kártyája a pakliban van.\n\nA könyvtár a készüléké: a többiek nem látják, és a koinoban semmit nem változtat. Legfeljebb 64 nézet fér el (együtt 64 MB)."
     },
     {
       "nev": "kezikonyv/menu/nezetek/konyvtar/bekapcsolas",

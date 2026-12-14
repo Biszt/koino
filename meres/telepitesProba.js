@@ -1608,7 +1608,9 @@ proba('⭐⭐ D135 a valódi lapon: a „🧩 Nézetek” ablak a programmal jö
       const fedetlen = lefedesHibai(fedetlenGyujto, LEFEDES_KIVETELEK);
       const jo = { menu: menu?.nezetek === true && menu.sikidom === false && menu.vilag === false, mindHelyen: hianyzik.length === 0,
         lefedes: fedetlen.length === 0, pakliAlap: sorok?.pakliAlap === true, keszul: sorok?.vilagGomb === 0 && sorok?.vilagKeszul === true,
-        kartyaNemAlap: kartyas?.be === 200 && sorok?.kartyaSor?.megnyit === true && sorok.kartyaSor.alap === false
+        // ⭐ D137 11. (2026-12-14): a bekapcsolt kártyás nézet a KÖNYVTÁRBAN áll (megnyitható, nem lehet alapértelmezett) — a koino
+        // nézet-kártyáinak külön sora (a polc) nincs az ablakban
+        kartyaNemAlap: kartyas?.be === 200 && sorok?.kartyaSor === null
           && sorok?.modulSor?.megnyit === true && sorok.modulSor.alap === false,
         sikAlap, indulas, pakliIndulas };
       const ok = Object.values(jo).every(Boolean);
@@ -3125,9 +3127,15 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (a vége) a valódi lapon: a koino-verzió �
       await nezd([[K + '.koino-nezet button[data-muvelet="ker"]', 'kezikonyv/menu/nezetek/kod-keres']], K + '.koino-nezet');
       await csonk('nezet?kartya=', null);
       await menubol('Nézetek…');
-      await varVmire("!!document.querySelector('.modal-panel.latható .koino-nezet-ablak button[data-muvelet=\"ki\"]')");
-      await nezd([['.koino-nezet-ablak button[data-muvelet="megnyit"]', 'kezikonyv/menu/nezetek/megnyitas'], ['.koino-nezet-ablak button[data-muvelet="ki"]', 'kezikonyv/menu/nezetek/kikapcsolas'],
-        ['.koino-nezet-ablak button[data-muvelet="kartya"]', 'kezikonyv/menu/nezetek/kartya'], ['.koino-nezet-ablak button[data-muvelet="uj"]', 'kezikonyv/menu/uj-nezet']]);
+      // ⭐ D137 11. (2026-12-14): az ablakban csak a programmal jöttek és a könyvtár — a bekapcsolt kártyás nézet a könyvtárban áll, a
+      // koino nézet-kártyáinak (a polcnak) nincs külön része
+      await varVmire("!!document.querySelector('.modal-panel.latható .koino-nezet-ablak button[data-muvelet=\"modul-ki\"]')");
+      if (await lap.ertekel("!!document.querySelector('.modal-panel.latható .koino-nezet-ablak [data-kartya]')"
+        + " || [...document.querySelectorAll('.modal-panel.latható .koino-nezet-ablak h4')].some((x) => /Kártyáról/.test(x.textContent))")) {
+        hibak.push('a Nézetek ablakban a kártyák külön része (a polc) — D137 11. szerint nem kell');
+      }
+      await nezd([['.koino-nezet-ablak button[data-muvelet="megnyit"]', 'kezikonyv/menu/nezetek/megnyitas'],
+        ['.koino-nezet-ablak button[data-muvelet="uj"]', 'kezikonyv/menu/uj-nezet']]);
       // ⭐⭐ D137 ②: a könyvtár csoportja és gombjai (a bekapcsolt nézet a könyvtárban), a törlés két lépése (a próba nem töröl), és a
       // saját nézet ablaka (a gombja letiltva, amíg nincs fájl — az ⓘ mellette)
       await nezd([['.koino-nezet-ablak h4.koino-nezet__alcim[data-csoport="konyvtar"]', 'kezikonyv/menu/nezetek/konyvtar'],

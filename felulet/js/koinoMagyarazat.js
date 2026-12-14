@@ -230,13 +230,10 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-nezet button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
   { hely: '.koino-nezet-ablak button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
   { hely: '.koino-nezet button[data-muvelet="be"]', nev: 'kezikonyv/menu/nezetek/bekapcsolas', mod: 'vegere' },
-  { hely: '.koino-nezet-ablak button[data-muvelet="be"]', nev: 'kezikonyv/menu/nezetek/bekapcsolas', mod: 'vegere' },
   { hely: '.koino-nezet-ablak:has(.koino-nezet__siker) button[data-muvelet="bekapcsol"]', nev: 'kezikonyv/menu/nezetek/bekapcsolas', mod: 'vegere' },
   { hely: '.koino-nezet button[data-muvelet="ki"]', nev: 'kezikonyv/menu/nezetek/kikapcsolas', mod: 'vegere' },
-  { hely: '.koino-nezet-ablak button[data-muvelet="ki"]', nev: 'kezikonyv/menu/nezetek/kikapcsolas', mod: 'vegere' },
   { hely: '.koino-nezet button[data-muvelet="ker"]', nev: 'kezikonyv/menu/nezetek/kod-keres', mod: 'vegere' },
   { hely: '.koino-nezet__kod summary', nev: 'kezikonyv/menu/nezetek/kod', mod: 'vegere' },
-  { hely: '.koino-nezet-ablak button[data-muvelet="kartya"]', nev: 'kezikonyv/menu/nezetek/kartya', mod: 'vegere' },
   // ⭐⭐ D135: a „🧩 Nézetek” ablak programmal jött nézetei (a sor címénél) és az „☆ Alapértelmezett” gomb (minden soron)
   { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="pakli"] strong', nev: 'kezikonyv/menu/nezetek/pakli', mod: 'vegere' },
   { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="sikidom"] strong', nev: 'kezikonyv/menu/nezetek/sikidom', mod: 'vegere' },
