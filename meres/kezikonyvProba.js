@@ -483,13 +483,18 @@ proba('⭐⭐ D129 (③): a felület minden ⓘ-helyének neve szerepel a progra
     const kezdet = forras.indexOf('export const MAGYARAZAT_HELYEK');
     const helyek = forras.slice(kezdet, forras.indexOf(']);', kezdet));
     // a `nev: '…'` alakú bejegyzések, és a menüpontok (`menuPont('<felirat>', '<név vége>')` → `kezikonyv/menu/<név vége>`; a
-    // kártya menüjéé — ⭐ D129 (④b) — `kartyaMenuPont(…)` → `kezikonyv/kartya/menu/<név vége>`; a kettő nem keveredhet)
+    // kártya menüjéé — ⭐ D129 (④b) — `kartyaMenuPont(…)` → `kezikonyv/kartya/menu/<név vége>`; a kettő nem keveredhet; ⭐⭐ D138:
+    // a koinó-kártyáé `koinoMenuPont(…)` → `kezikonyv/ter/kartya/menu/…`, a téré `terMenuPont(…)` → `kezikonyv/ter/menu/…`)
     // ⛔ az előtagot a segédfüggvény SAJÁT soráról olvassuk (nem a próba mondja meg) — különben egy elírt előtag átcsúszna
     const elotag = (fv) => forras.match(new RegExp('const ' + fv + ' = [^;]*?nev: \'([^\']+)\' \\+ nev'))?.[1] ?? '(nincs)';
     const nevek = [...[...helyek.matchAll(/nev: '([^']+)'/g)].map((m) => m[1]),
       ...[...helyek.matchAll(/(?<![A-Za-z])menuPont\('[^']*', '([^']+)'\)/g)].map((m) => elotag('menuPont') + m[1]),
-      ...[...helyek.matchAll(/kartyaMenuPont\('[^']*', '([^']+)'\)/g)].map((m) => elotag('kartyaMenuPont') + m[1])];
-    if (!nevek.includes('kezikonyv/kartya/menu/javaslat') || !nevek.includes('kezikonyv/menu/kereses')) {
+      ...[...helyek.matchAll(/kartyaMenuPont\('[^']*', '([^']+)'\)/g)].map((m) => elotag('kartyaMenuPont') + m[1]),
+      // ⭐⭐ D138 ③, ④: a koinó-kártya ☰-ja és a tér ☰-ja
+      ...[...helyek.matchAll(/koinoMenuPont\('[^']*', '([^']+)'\)/g)].map((m) => elotag('koinoMenuPont') + m[1]),
+      ...[...helyek.matchAll(/terMenuPont\('[^']*', '([^']+)'\)/g)].map((m) => elotag('terMenuPont') + m[1])];
+    if (!nevek.includes('kezikonyv/kartya/menu/javaslat') || !nevek.includes('kezikonyv/menu/kereses')
+      || !nevek.includes('kezikonyv/ter/kartya/menu/reszletek') || !nevek.includes('kezikonyv/ter/menu/program')) {
       process.stderr.write('    (a két menü-alak közül valamelyiket nem olvasta a próba)\n');
       return false;
     }
@@ -555,10 +560,10 @@ const REGI_MAGYARAZATOK = [
 const ATVITT_MONDATOK = [
   ['kezikonyv/menu/nezetek/sikidom', 'húzással mozgatod'],
   ['kezikonyv/menu/struktura', 'két ujjal görgetve'],
-  ['kezikonyv/fejlec/ter-sav/csatlakozas/meghivo', 'a családod őrjárata veszi fel'],
-  ['kezikonyv/fejlec/ter-sav/tarsak', 'csak az első találkozáshoz kell cím'],
-  ['kezikonyv/menu/felderitesek', 'ha nem fut, a felderítés nem halad'],
-  ['kezikonyv/menu/program', 'az első csere előtt még nincs előző program'],
+  ['kezikonyv/ter/menu/csatlakozas/meghivo', 'a családod őrjárata veszi fel'],
+  ['kezikonyv/ter/menu/tarsak', 'csak az első találkozáshoz kell cím'],
+  ['kezikonyv/ter/kartya/menu/felderitesek', 'ha nem fut, a felderítés nem halad'],
+  ['kezikonyv/ter/menu/program', 'az első csere előtt még nincs előző program'],
   ['kezikonyv/ablak/telepites', 'a közösség jelzése — nem engedély'],
   ['kezikonyv/menu/uj-nezet', 'csak szerkesztési egyezménnyel változhat'],
   // (B) a tippek
@@ -567,7 +572,7 @@ const ATVITT_MONDATOK = [
   ['kezikonyv/fejlec/belepes', 'az alsó sáv mutatja, hogyan indíthatod el'],
   ['kezikonyv/kartya/kod', 'a kártya vállalóitól jön'],
   ['kezikonyv/ablak/telepites/kod-elhozasa', 'a telepítéshez minden fájl kell'],
-  ['kezikonyv/menu/bekapcsolodas', 'Gyermeket a fő menü']
+  ['kezikonyv/ter/kartya/menu/bekapcsolodas', 'Gyermeket a szülő kártyájának menüje']
 ];
 proba('⭐⭐ D129 13.: CSAK AZ ⓘ MAGYARÁZ — a régi magyarázó szövegek és (B) a tippek nincsenek a felületen, és ami csak bennük állt, az a kézikönyvben van',
   async () => {

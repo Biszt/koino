@@ -7,7 +7,7 @@
 //   · A TELEPÍTÉS (TK1): a program kiírja a kártya kódját a régi mellé, és elindítja a cserét — a futó program leáll, az új egy
 //     ÚJ lapon nyílik meg (a lap kulcsa indításonként új: ez a fül utána csak figyel — a kezdőlapot kérdezi, ami kulcs nélkül is
 //     válaszol —, és kimondja, ha a program újraindult);
-//   · A VISSZAÚT (TK5): „↩ Vissza az előző programra” — az előnézetben és a fő menü „🧬 A program ezen a készüléken…” ablakában;
+//   · A VISSZAÚT (TK5): „↩ Vissza az előző programra” — az előnézetben és a tér ☰ „🧬 A program ezen a készüléken…” ablakában (D138 ④);
 //   · AZ EREDMÉNY: a lap betöltésekor, ha a program az imént cserélődött (vagy a nem induló újat visszafordította), egyszer kimondja
 //     (a csere szkriptje írja: `/api/telepites` → `utolso`).
 //
@@ -200,8 +200,10 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
       : v?.magEgyezik === true
         ? 'a számítás magja ugyanaz, ezért ebben a koinoban, gyermek nélkül — lent a „📦 Programfrissítés…”'
         : v?.magEgyezik === false
-          ? 'a számítás magja más, ezért új koino-verzióként — a fő menü „🧬 Új koino-verzió (gyermek)…” (a kártyára ez a program kerül)'
-          : 'azonos maggal lent a „📦 Programfrissítés…”, más maggal a fő menü „🧬 Új koino-verzió (gyermek)…”';
+          ? 'a számítás magja más, ezért új koino-verzióként — a téren, a koino kártyájának ☰-jában: „🧬 Új gyermek-koino (koino-verzió)…” (a '
+            + 'kártyára ez a program kerül)'
+          : 'azonos maggal lent a „📦 Programfrissítés…”, más maggal a téren, a koino kártyájának ☰-jában: „🧬 Új gyermek-koino '
+            + '(koino-verzió)…”';
     const probaFut = futoProba && !kartya
       ? '<p class="koino-telepites__figyelem">🧪 Most egy KIPRÓBÁLT változat fut (a fejlesztési másolatból). Ha megosztanád: '
         + megosztas + '. Vissza az eredetire: lent.</p>'
@@ -410,8 +412,8 @@ export async function telepitesEredmenyenekKimondasa() {
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-telepites';
   tartalom.innerHTML = '<p class="' + (u.allapot === 'kesz' ? 'koino-kod__egyezik' : 'koino-kod__mas') + '">' + html(u.mondat) + '</p>'
-    + (a.regiVan && a.hely?.lehet ? '<p class="koino-telepites__megjegyzes">Ha mégsem ezt akarod: a fő menü „🧬 A program ezen a '
-      + 'készüléken…” ablakában visszaállhatsz az előzőre.</p>' : '');
+    + (a.regiVan && a.hely?.lehet ? '<p class="koino-telepites__megjegyzes">Ha mégsem ezt akarod: a téren, a menüben (☰) „🧬 A '
+      + 'program ezen a készüléken…” ablakában visszaállhatsz az előzőre.</p>' : '');
   const modal = new Modal(MODAL_KONTENER, {
     cim: u.allapot === 'kesz' ? (u.vissza ? '↩ Visszaálltál' : '⬇ Telepítve') : '⚠ A telepítés',
     meret: 'alap',

@@ -9,8 +9,8 @@
 
 /* ⚠️⚠️ EZT A BÖNGÉSZŐ MONDTA MEG, nem az érvelés: a `hidden` attribútum csak a böngésző
    alap-stíluslapján állít `display: none`-t, amit BÁRMELYIK osztály-szabály felülír. A
-   `.koino-sav { display: flex }` miatt a tér sávja a pakli mellett is látszott, pedig a
-   HTML-ben ott volt a `hidden`. Egy helyen zárjuk le, hogy a váltás megbízható legyen. */
+   `.koino-sav { display: flex }` miatt a tér (azóta megszűnt — D138 ④) sávja a pakli mellett is
+   látszott, pedig a HTML-ben ott volt a `hidden`. Egy helyen zárjuk le, hogy a váltás megbízható legyen. */
 [hidden] { display: none !important; }
 
 /* ===== ⭐⭐ D138 ③: A KOINÓ-KÁRTYA — a pakli kártyáinak alakja (az örökölt `Kartya` — `koinoKartya.js`) =====
@@ -111,6 +111,16 @@
   font-style: italic;
   text-decoration: none;
   cursor: default;
+}
+
+/* ===== ⭐⭐ D138 ④: „↕️ RENDEZÉS A TÉREN” — a tér ☰-jának kis ablaka (`terMenu.js`): a régi felső sáv két választója ===== */
+.koino-ter-rendezes { display: flex; flex-direction: column; gap: .75rem; }
+.koino-ter-rendezes__mezo { display: flex; flex-direction: column; gap: 4px; font-size: .9em; }
+.koino-ter-rendezes__mezo select {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
 }
 
 /* ===== ⭐ A HÁZ (D100, H2): A PAKLI KOINOS JELEI =====

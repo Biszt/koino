@@ -88,13 +88,13 @@ async function lenyomatos(hely) {
 proba('az EGY forrás: a szöveg a program állandóit mondja (a keret, a kapuk, az őrjárat, a tár-keret), a lap menüpontját, és minden {hely} kitöltődik — mindkét rendszeren', async () => {
   const sz = await E.engedelySzovegBetoltese();
   const koino = await readFile(join(GYOKER, 'koino.js'), 'utf8');
-  const menu = await readFile(join(GYOKER, 'felulet', 'js', 'foMenu.js'), 'utf8');
+  const menu = await readFile(join(GYOKER, 'felulet', 'js', 'terMenu.js'), 'utf8');   // ⭐⭐ D138 ④: a tér ☰-ja
   const mind = JSON.stringify(sz);
   const MB = 1024 * 1024;
   const port = /const ALAP_PORT = (\d+);/.exec(koino)?.[1];
   const lapPort = /KOINO_FELULET_PORT \?\? (\d+)\)/.exec(koino)?.[1];
   const perc = /const perc = parseFloat\(ervek\[0\]\) \|\| (\d+);/.exec(koino)?.[1];
-  const menupont = /felirat: '(A koino törlése erről a készülékről…)'/.exec(menu)?.[1];
+  const menupont = /felirat: '(A program törlése erről a készülékről…)'/.exec(menu)?.[1];
   const jo = {
     keret: KERET_ABLAK === 3600 * 1000 && mind.includes('óránként legfeljebb ' + KERET_ALAP.bajt / MB + ' MB-ot és ' + KERET_ALAP.keres + ' kérést'),
     tar: mind.includes('legfeljebb ' + KOINON_KERET_ALAP_MB + ' MB-ot'),

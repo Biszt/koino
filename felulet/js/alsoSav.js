@@ -1,7 +1,8 @@
 // felulet/js/alsoSav.js
 
 // Felelősség: AZ ALSÓ SÁV (Csaba, 2026-10-15) — a prototípus `foOldal.js`-ének az a része, ami az alsó sávot hajtja:
-//   · a VISSZA / ELŐRE történet (a `FoOldalTortenetKezelo` — bájtra a prototípusé —, a gombok és az Alt+←/→);
+//   · a VISSZA / ELŐRE történet (a `FoOldalTortenetKezelo` — bájtra a prototípusé —, a gombok és az Alt+←/→); ⭐⭐ D138 ④: a tér is
+//     egy lépés benne (a tér régi „Vissza a paklihoz” gombja helyett);
 //   · az INFÓK (a név, a szabad tudatpont, és a számok — `adatokBetoltese`, `alsoSavFrissitese`, `alsoSavHibaJelzes`).
 //   · ⭐⭐ D124 ③: akivel NEM ÉRTJÜK EGYMÁST (a csere állapotának `nyelvek` része — `nyelvEmlekezet.js`): hány társ fut régebbi
 //     vagy újabb programot, és mi a teendő (`_nyelvKiirasa`). A mondatokat a program adja; a sáv csak kiírja.
@@ -68,13 +69,17 @@ export class AlsoSav {
   /**
    * @param {Object} pakli - a lap paklija (`KoinoPakli`)
    * @param {Object} foMenu - a fő menü (`FoMenu`) — a nézet-modálok újranyitása és az értesítés-számláló az övé
-   * @param {Object} [opciok] - { pakliLathato: () => boolean } — a tér nyitva van-e (akkor a paklit nem rajzoljuk)
+   * @param {Object} [opciok] - { pakliLathato: () => boolean } — a tér nyitva van-e (akkor a paklit nem rajzoljuk); ⭐⭐ D138 ④:
+   *   { terMegnyitasa: () => Promise } — a tér (a lapé — `index.html`), { pakliElore: () => boolean } — ha a tér látszik, a pakli kerül
+   *   elő (csak a láthatóság); igaz, ha a tér látszott
    */
   constructor(pakli, foMenu, opciok = {}) {
     console.log('AlsoSav.constructor - KEZDÉS');
     this.pakli = pakli;
     this.foMenu = foMenu;
     this.pakliLathato = opciok.pakliLathato ?? (() => true);
+    this.terMegnyitasa = opciok.terMegnyitasa ?? null;
+    this.pakliElore = opciok.pakliElore ?? null;
     this.tortenet = null;
     // Jelző: éppen a vissza/előre gomb JÁTSSZA VISSZA egy korábbi állapotot? Ilyenkor a navigációt NEM szabad új
     // történet-lépésként rögzíteni (a prototípusé).
@@ -188,6 +193,36 @@ export class AlsoSav {
   }
 
   // =====================================
+  // ⭐⭐ D138 ④: A TÉR A TÖRTÉNETBEN — koinos többlet (a prototípusban nem volt tér)
+  // =====================================
+  //
+  // A tér felső sávjának „📚 Vissza a paklihoz” gombja helyett a lap vissza-gombja: a tér egy lépés (`{ tipus: 'ter' }`), ahonnan a
+  // vissza oda visz, ahol a koinóban álltál, és az előre újra a térre. ⚠️ Egy MÁSIK koinóba lépve a régi koino lépései kikerülnek: egy
+  // idegen azonosítóra a program kérelmet írna be (`KoinoPakli.ujKoino`) — a történet a térrel indul újra, így az első vissza a térre
+  // visz, ahonnan beléptél.
+
+  /** A tér megnyílt (a lap hívja — `index.html` `mutat`). */
+  terRogzitese() {
+    if (this._navigalasVisszajatszas) {
+      console.log('AlsoSav.terRogzitese - KIHAGYVA (visszajátszás)');
+      return;
+    }
+    console.log('AlsoSav.terRogzitese - rögzítés');
+    this.tortenet?.rogzit({ tipus: 'ter' });
+  }
+
+  /** A lap egy másik koinóba lépett (a térről) — a történet a térrel és az új koino első kártyájával indul újra. */
+  ujKoinoTortenet() {
+    console.log('AlsoSav.ujKoinoTortenet - KEZDÉS');
+    if (!this.tortenet) return;
+    this.tortenet.urites();
+    this.tortenet.rogzit({ tipus: 'ter' });
+    const kezdo = this.pakli?.aktualisEntitas?.();
+    if (kezdo) this.tortenet.rogzit({ tipus: 'entitas', entitasId: kezdo.entitasId, entitasTipus: kezdo.entitasTipus });
+    console.log('AlsoSav.ujKoinoTortenet - VÉGE', { kezdo: kezdo?.entitasId ?? null });
+  }
+
+  // =====================================
   // TÖRTÉNET: VISSZA / ELŐRE (a prototípusé)
   // =====================================
   async tortenetVissza() {
@@ -220,10 +255,19 @@ export class AlsoSav {
     this._navigalasVisszajatszas = true;
     try {
       if (Modal.vanNyitottModal()) Modal.legfelsoModalBezarasa();
+      // ⭐⭐ D138 ④: a tér maga is lépés — a lap nyitja (a pakli helyén álló nézet is bezárul; a visszajátszás alatt nem rögzít)
+      if (allapot.tipus === 'ter') {
+        await this.terMegnyitasa?.();
+        return;
+      }
+      // ⭐⭐ D138 ④: ha a tér látszik, előbb a pakli kerül elő (a tér a helyén marad)
+      const terrol = this.pakliElore?.() === true;
       // ⭐⭐ D135 ③b: a kártya, a rendezés és a Struktúra (ablak) a pakli állapota — a pakli helyén álló nézet félreáll (a síkidom
       // bezárul: a történetben él; ha egy síkidom-állapotra lépünk, az új a régit úgyis kicseréli)
       if (!(allapot.tipus === 'nezet' && allapot.nezet === 'sikidom')) lapraValtas();
       if (allapot.tipus === 'nezet') {
+        // a térről jövet: amíg a tér látszott, a csere a rejtett paklit nem rajzolta újra — előbb a mostani állapota
+        if (terrol) await this.pakli.frissites();
         await this.foMenu?._nezetModalNyitasa(allapot);
       } else if (allapot.tipus === 'rendezes') {
         await this.pakli.rendezesBeallitasa(allapot.mod, allapot.irany, allapot.agazatId);

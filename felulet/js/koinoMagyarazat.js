@@ -43,27 +43,34 @@ const menuPont = (felirat, nev) => ({ hely: '#hamburger-menu-kontener .hamburger
 // koinó-kártya is az örökölt kártya (a ☰-ja ugyanabban a tartóban) — a pakli kártyáinak ⓘ-i NEM kerülnek rá (`:not`)
 const kartyaMenuPont = (felirat, nev) => ({ hely: '.pakli-kartya:not(.koino-ter-kartya) .pakli-kartya__hamburger-kontener .hamburger-menu-pont',
   cimke: '.hamburger-menu-pont__felirat', felirat, nev: 'kezikonyv/kartya/menu/' + nev, mod: 'vegere' });
-// ⭐⭐ D138 ③: a KOINÓ-KÁRTYA menüje (a tér egy koinójának ☰-ja) — a koino egészére vonatkozó pontok; ahol a fő menüben is ugyanaz az
-// ablak nyílik, a bejegyzés is ugyanaz
+// ⭐⭐ D138 ③: a KOINÓ-KÁRTYA menüje (a tér egy koinójának ☰-ja) — a koino egészére vonatkozó pontok; ahol ugyanaz az ablak nyílik,
+// mint máshonnan, a bejegyzés is ugyanaz
 const koinoMenuPont = (felirat, nev) => ({ hely: '.koino-ter-kartya .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
-  felirat, nev, mod: 'vegere' });
+  felirat, nev: 'kezikonyv/ter/kartya/menu/' + nev, mod: 'vegere' });
+// ⭐⭐ D138 ④: a TÉR menüje (a tér ☰-ja az alsó sávban, a fő menü helyén) — a készülék pontjai
+const terMenuPont = (felirat, nev) => ({ hely: '#ter-menu-kontener .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
+  felirat, nev: 'kezikonyv/ter/menu/' + nev, mod: 'vegere' });
 
 export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- a menü: a panel tetején a menü egésze, és minden pontja (a gomb végén — a kattintása a menüpontot nem indítja) -----
   { hely: '#hamburger-menu-kontener .hamburger-menu-panel', nev: 'kezikonyv/menu', mod: 'elejere' },
-  // (⭐⭐ D135: a „Síkidom nézet” és a „Világtérkép” a „🧩 Nézetek” ablakba költözött — a bejegyzésük a nézeteké alá)
+  // (⭐⭐ D135: a „Síkidom nézet” és a „Világtérkép” a „🧩 Nézetek” ablakba költözött — a bejegyzésük a nézeteké alá. ⭐⭐ D138 ④: a koino
+  // egészének pontjai a koinó-kártya ☰-jába, „A program ezen a készüléken…” a tér ☰-jába költözött — a bejegyzésük a téré alá)
+  { hely: '#hamburger-menu-kontener .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat', felirat: 'A tér — a koinoim',
+    nev: 'kezikonyv/ter', mod: 'vegere' },
   menuPont('Keresés', 'kereses'), menuPont('Struktúra nézet', 'struktura'), menuPont('Rendezés', 'rendezes'), menuPont('Nézetek…', 'nezetek'),
-  menuPont('A tér — a koinoim', 'ter'), menuPont('Bekapcsolódás…', 'bekapcsolodas'),
-  menuPont('Új koino-verzió (gyermek)…', 'koino-verzio'), menuPont('A program ezen a készüléken…', 'program'),
-  menuPont('A koino törlése erről a készülékről…', 'eltavolitas'),   // ⭐⭐ D136 (②)
-  menuPont('Felderítések', 'felderitesek'), menuPont('Az egész koino felderítése…', 'felderites-egesz'),
   menuPont('Értesítések', 'ertesitesek'), menuPont('Értesítési beállítások', 'ertesitesi-beallitasok'),
   menuPont('Új gondolat létrehozása', 'uj-gondolat'), menuPont('Új kategória létrehozása', 'uj-kategoria'),
   menuPont('Új gondolat típus létrehozása', 'uj-gondolattipus'), menuPont('Új nézet…', 'uj-nezet'),
   menuPont('Meghívóim', 'meghivoim'), menuPont('Készülékeim', 'keszulekeim'), menuPont('Tudatpontok', 'tudatpontok'),
   menuPont('eember beállítások', 'eember-beallitasok'),
-  // ----- a fejléc: a tér sávja (egy ⓘ — a részei a buborékból), a belépő sávja, az állapot-sor -----
-  { hely: '#ter-sav', nev: 'kezikonyv/fejlec/ter-sav', mod: 'elejere' },
+  // ----- ⭐⭐ D138 ④ a TÉR menüje: a panel tetején a menü egésze, és minden pontja; a „Rendezés a téren” ablak címe -----
+  { hely: '#ter-menu-kontener .hamburger-menu-panel', nev: 'kezikonyv/ter/menu', mod: 'elejere' },
+  terMenuPont('Rendezés a téren…', 'rendezes'), terMenuPont('Új koino…', 'uj-koino'),
+  terMenuPont('Csatlakozás egy koinohoz…', 'csatlakozas'), terMenuPont('Társak…', 'tarsak'),
+  terMenuPont('A program ezen a készüléken…', 'program'), terMenuPont('A program törlése erről a készülékről…', 'eltavolitas'),
+  { hely: '.modal-cim', felirat: '↕️ Rendezés a téren', nev: 'kezikonyv/ter/menu/rendezes', mod: 'vegere' },
+  // ----- a fejléc: a belépő sávja, az állapot-sor (⭐⭐ D138 ④: a tér sávja megszűnt) -----
   { hely: '#belepes-sav', nev: 'kezikonyv/fejlec/belepes', mod: 'elejere' },
   { hely: '#allapot', nev: 'kezikonyv/fejlec/allapot', mod: 'elejere' },
   // ----- az alsó sáv: egyetlen ⓘ a sáv elején (telefonon egy sor — a részei a buborékból nyílnak) -----
@@ -78,18 +85,17 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
     mod: 'elejere' },
   // ----- ⭐⭐ D138 ③ a KOINÓ-KÁRTYA (a tér): EGY ⓘ a számai elején (a kártya egésze — a részei a buborékból), a ☰ panel tetején és
   // minden pontján; a két saját ablaka (a címe mellett), a Részletek családfája és „Csatlakozom…” gombja -----
-  { hely: '.koino-ter-kartya__szamok', nev: 'kezikonyv/menu/ter/kartya', mod: 'elejere' },
-  { hely: '.koino-ter-kartya .hamburger-menu-panel', nev: 'kezikonyv/menu/ter/kartya/menu', mod: 'elejere' },
-  koinoMenuPont('Részletek…', 'kezikonyv/menu/ter/kartya/reszletek'), koinoMenuPont('Az őrjárat…', 'kezikonyv/menu/ter/kartya/orjarat'),
-  koinoMenuPont('Új gyermek-koino (koino-verzió)…', 'kezikonyv/menu/koino-verzio'),
-  koinoMenuPont('Bekapcsolódom ide…', 'kezikonyv/menu/bekapcsolodas'),
-  koinoMenuPont('Az egész koino felderítése…', 'kezikonyv/menu/felderites-egesz'),
-  koinoMenuPont('Felderítések', 'kezikonyv/menu/felderitesek'),
-  koinoMenuPont('Törlés erről a készülékről…', 'kezikonyv/menu/eltavolitas'),
-  { hely: '.modal-cim', felirat: 'ℹ️ Részletek — ', nev: 'kezikonyv/menu/ter/kartya/reszletek', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🛰 Az őrjárat — ', nev: 'kezikonyv/menu/ter/kartya/orjarat', mod: 'vegere' },
-  { hely: '.koino-ter-reszletek__csalad-sor:first-child', nev: 'kezikonyv/menu/ter/kartya/reszletek/csalad', mod: 'vegere' },
-  { hely: '.koino-ter-reszletek__csatlakozom', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },
+  { hely: '.koino-ter-kartya__szamok', nev: 'kezikonyv/ter/kartya', mod: 'elejere' },
+  { hely: '.koino-ter-kartya .hamburger-menu-panel', nev: 'kezikonyv/ter/kartya/menu', mod: 'elejere' },
+  koinoMenuPont('Részletek…', 'reszletek'), koinoMenuPont('Az őrjárat…', 'orjarat'),
+  koinoMenuPont('Új gyermek-koino (koino-verzió)…', 'koino-verzio'), koinoMenuPont('Bekapcsolódom ide…', 'bekapcsolodas'),
+  koinoMenuPont('Az egész koino felderítése…', 'felderites-egesz'), koinoMenuPont('Felderítések', 'felderitesek'),
+  // (a törlés ablaka ugyanaz, mint a tér ☰-jából — csak ez a koino van előre kiválasztva: egy bejegyzés)
+  { ...koinoMenuPont('Törlés erről a készülékről…', ''), nev: 'kezikonyv/ter/menu/eltavolitas' },
+  { hely: '.modal-cim', felirat: 'ℹ️ Részletek — ', nev: 'kezikonyv/ter/kartya/menu/reszletek', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🛰 Az őrjárat — ', nev: 'kezikonyv/ter/kartya/menu/orjarat', mod: 'vegere' },
+  { hely: '.koino-ter-reszletek__csalad-sor:first-child', nev: 'kezikonyv/ter/kartya/menu/reszletek/csalad', mod: 'vegere' },
+  { hely: '.koino-ter-reszletek__csatlakozom', nev: 'kezikonyv/ter/menu/csatlakozas', mod: 'vegere' },
   kartyaMenuPont('Értesítések', 'ertesitesek'), kartyaMenuPont('Tudatpontok', 'tudatpontok'),
   kartyaMenuPont('Részvételi beállítások', 'reszveteli-beallitasok'), kartyaMenuPont('Keresés', 'kereses'),
   kartyaMenuPont('Struktúra nézet', 'struktura'), kartyaMenuPont('Síkidom nézet', 'sikidom'),
@@ -155,63 +161,63 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- ⭐⭐ A NAGY ⓘ-BŐVÍTÉS (2026-12-03 — Csaba: „minden opció mellett lenne i betü, az összes modalt bele értve”;
   // `docs/magyarazat_bovites.md`): minden választás és mező a saját bejegyzésével, az ablakénak gyermekeként (a két lépéses
   // választásnál az első gombján). A1 — a program ablaka (a visszaút a telepítés ablakában is ugyanez) -----
-  { hely: '.koino-telepites button[data-muvelet="vissza"]', nev: 'kezikonyv/menu/program/vissza', mod: 'vegere' },
-  { hely: '.koino-telepites button[data-muvelet="frissites-urlap"]', nev: 'kezikonyv/menu/program/frissites', mod: 'vegere' },
-  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesCim"])', nev: 'kezikonyv/menu/program/frissites/cim', mod: 'szovegutan' },
-  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesLeiras"])', nev: 'kezikonyv/menu/program/frissites/leiras', mod: 'szovegutan' },
-  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesPont"])', nev: 'kezikonyv/menu/program/frissites/pont', mod: 'szovegutan' },
-  { hely: '.koino-telepites h3.koino-telepites__alcim', felirat: '🛠 A saját változatod', nev: 'kezikonyv/menu/program/sajat-valtozat', mod: 'vegere' },
-  { hely: '.koino-telepites button[data-muvelet="masolat"]', nev: 'kezikonyv/menu/program/sajat-valtozat/masolat', mod: 'vegere' },
-  { hely: '.koino-telepites button[data-muvelet="masolat-megerosites"]', nev: 'kezikonyv/menu/program/sajat-valtozat/uj-masolat', mod: 'vegere' },
-  { hely: '.koino-telepites .koino-parancs__masol', nev: 'kezikonyv/menu/program/sajat-valtozat/ai-mondat', mod: 'vegere' },
-  { hely: '.koino-telepites button[data-muvelet="ujranez"]', nev: 'kezikonyv/menu/program/sajat-valtozat/ujranez', mod: 'vegere' },
-  { hely: '.koino-telepites label:has(input[data-mezo="proba"])', nev: 'kezikonyv/menu/program/sajat-valtozat/gyors-probak', mod: 'vegere' },
-  { hely: '.koino-telepites button[data-muvelet="kiprobal-elso"]', nev: 'kezikonyv/menu/program/sajat-valtozat/kiprobalas', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="vissza"]', nev: 'kezikonyv/ter/menu/program/vissza', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="frissites-urlap"]', nev: 'kezikonyv/ter/menu/program/frissites', mod: 'vegere' },
+  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesCim"])', nev: 'kezikonyv/ter/menu/program/frissites/cim', mod: 'szovegutan' },
+  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesLeiras"])', nev: 'kezikonyv/ter/menu/program/frissites/leiras', mod: 'szovegutan' },
+  { hely: '.koino-telepites label.koino-csatlakozas__mezo:has(input[name="frissitesPont"])', nev: 'kezikonyv/ter/menu/program/frissites/pont', mod: 'szovegutan' },
+  { hely: '.koino-telepites h3.koino-telepites__alcim', felirat: '🛠 A saját változatod', nev: 'kezikonyv/ter/menu/program/sajat-valtozat', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="masolat"]', nev: 'kezikonyv/ter/menu/program/sajat-valtozat/masolat', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="masolat-megerosites"]', nev: 'kezikonyv/ter/menu/program/sajat-valtozat/uj-masolat', mod: 'vegere' },
+  { hely: '.koino-telepites .koino-parancs__masol', nev: 'kezikonyv/ter/menu/program/sajat-valtozat/ai-mondat', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="ujranez"]', nev: 'kezikonyv/ter/menu/program/sajat-valtozat/ujranez', mod: 'vegere' },
+  { hely: '.koino-telepites label:has(input[data-mezo="proba"])', nev: 'kezikonyv/ter/menu/program/sajat-valtozat/gyors-probak', mod: 'vegere' },
+  { hely: '.koino-telepites button[data-muvelet="kiprobal-elso"]', nev: 'kezikonyv/ter/menu/program/sajat-valtozat/kiprobalas', mod: 'vegere' },
   // ----- A2 — a telepítés a kártyáról -----
   { hely: '.koino-telepites button[data-muvelet="megerosites"]', nev: 'kezikonyv/ablak/telepites/telepitem', mod: 'vegere' },
   // ⛔ (a bővítés vége, mérve) a kérés után a gomb LETILTOTT („⏳ a kód kérve”) — a benne ülő ⓘ kattintását a böngésző elnyelné: mögötte
   { hely: '.koino-telepites .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'utana' },
   // ----- A3 — a csatlakozás (az „adataim” és a „társak” gomb a meglévő bejegyzésükre: egy dolog egy helyen); az őrjárat kézi
   // indítása (a tér kártyáján is) -----
-  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="koino"])', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/meghivo', mod: 'szovegutan' },
-  { hely: '.modal-panel:has(input[name="koino"]) label.koino-csatlakozas__mezo:has(input[name="becenev"])', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/becenev', mod: 'szovegutan' },
-  { hely: '.koino-csatlakozas button[data-muvelet="csatlakozom"]', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas/csatlakozom', mod: 'vegere' },
+  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="koino"])', nev: 'kezikonyv/ter/menu/csatlakozas/meghivo', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="koino"]) label.koino-csatlakozas__mezo:has(input[name="becenev"])', nev: 'kezikonyv/ter/menu/csatlakozas/becenev', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas button[data-muvelet="csatlakozom"]', nev: 'kezikonyv/ter/menu/csatlakozas/csatlakozom', mod: 'vegere' },
   { hely: '.koino-csatlakozas button[data-muvelet="adatok"]', nev: 'kezikonyv/menu/eember-beallitasok', mod: 'vegere' },
-  { hely: '.koino-csatlakozas button[data-muvelet="tarsak"]', nev: 'kezikonyv/fejlec/ter-sav/tarsak', mod: 'vegere' },
+  { hely: '.koino-csatlakozas button[data-muvelet="tarsak"]', nev: 'kezikonyv/ter/menu/tarsak', mod: 'vegere' },
   { hely: '.koino-orjarat--nem + .koino-parancs .koino-parancs__masol', nev: 'kezikonyv/fogalom/orjarat/inditas', mod: 'vegere' },
   // ----- A4 — az új koino (az ablakot a profil-jelölője ismeri fel: a „nev” és a „becenev” mező más ablakban is van) -----
-  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="nev"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/nev', mod: 'szovegutan' },
-  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="leiras"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/leiras', mod: 'szovegutan' },
-  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="becenev"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/becenev', mod: 'szovegutan' },
-  { hely: '.koino-csatlakozas label:has(input[name="profil"])', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/profil', mod: 'vegere' },
-  { hely: '.koino-csatlakozas button[data-muvelet="letrehoz"]', nev: 'kezikonyv/fejlec/ter-sav/uj-koino/letrehozom', mod: 'vegere' },
+  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="nev"])', nev: 'kezikonyv/ter/menu/uj-koino/nev', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="leiras"])', nev: 'kezikonyv/ter/menu/uj-koino/leiras', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="profil"]) label.koino-csatlakozas__mezo:has(input[name="becenev"])', nev: 'kezikonyv/ter/menu/uj-koino/becenev', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas label:has(input[name="profil"])', nev: 'kezikonyv/ter/menu/uj-koino/profil', mod: 'vegere' },
+  { hely: '.koino-csatlakozas button[data-muvelet="letrehoz"]', nev: 'kezikonyv/ter/menu/uj-koino/letrehozom', mod: 'vegere' },
   // ----- A5 — a társak (a lista sorainál csak az elsőn — ugyanaz a bejegyzés) -----
-  { hely: '.koino-tars:first-child button[data-muvelet="levesz"]', nev: 'kezikonyv/fejlec/ter-sav/tarsak/levetel', mod: 'vegere' },
-  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="hoszt"])', nev: 'kezikonyv/fejlec/ter-sav/tarsak/cim', mod: 'szovegutan' },
-  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="port"])', nev: 'kezikonyv/fejlec/ter-sav/tarsak/port', mod: 'szovegutan' },
-  { hely: '.modal-panel:has(input[name="hoszt"]) label.koino-csatlakozas__mezo:has(input[name="nev"])', nev: 'kezikonyv/fejlec/ter-sav/tarsak/nev', mod: 'szovegutan' },
-  { hely: '.koino-csatlakozas button[data-muvelet="felvesz"]', nev: 'kezikonyv/fejlec/ter-sav/tarsak/felveszem', mod: 'vegere' },
+  { hely: '.koino-tars:first-child button[data-muvelet="levesz"]', nev: 'kezikonyv/ter/menu/tarsak/levetel', mod: 'vegere' },
+  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="hoszt"])', nev: 'kezikonyv/ter/menu/tarsak/cim', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas label.koino-csatlakozas__mezo:has(input[name="port"])', nev: 'kezikonyv/ter/menu/tarsak/port', mod: 'szovegutan' },
+  { hely: '.modal-panel:has(input[name="hoszt"]) label.koino-csatlakozas__mezo:has(input[name="nev"])', nev: 'kezikonyv/ter/menu/tarsak/nev', mod: 'szovegutan' },
+  { hely: '.koino-csatlakozas button[data-muvelet="felvesz"]', nev: 'kezikonyv/ter/menu/tarsak/felveszem', mod: 'vegere' },
   // ----- A6 — a bekapcsolódás (az „elhagyom” jelölők közül csak az elsőn) -----
-  { hely: '.koino-bekapcsolodas-sor__allas', nev: 'kezikonyv/menu/bekapcsolodas/keret', mod: 'vegere' },
-  { hely: '.koino-bekapcsolodas-sor__pontok li:first-child label', nev: 'kezikonyv/menu/bekapcsolodas/elhagyom', mod: 'vegere' },
-  { hely: '.koino-bekapcsolodas-sor button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/bekapcsolodas/bekapcsolodom', mod: 'utana' },
-  { hely: '.koino-bekapcsolodas-sor button[data-muvelet="ter"]', nev: 'kezikonyv/menu/ter', mod: 'vegere' },
+  { hely: '.koino-bekapcsolodas-sor__allas', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas/keret', mod: 'vegere' },
+  { hely: '.koino-bekapcsolodas-sor__pontok li:first-child label', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas/elhagyom', mod: 'vegere' },
+  { hely: '.koino-bekapcsolodas-sor button[data-muvelet="megerosites"]', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas/bekapcsolodom', mod: 'utana' },
+  { hely: '.koino-bekapcsolodas-sor button[data-muvelet="ter"]', nev: 'kezikonyv/ter', mod: 'vegere' },
   // ----- A7 — az új koino-verzió: a három mező, a szabályok (a csoport címénél és egyenként), a létrehozás -----
-  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="nev"])', nev: 'kezikonyv/menu/koino-verzio/nev', mod: 'szovegutan' },
-  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="leiras"])', nev: 'kezikonyv/menu/koino-verzio/leiras', mod: 'szovegutan' },
-  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="pont"])', nev: 'kezikonyv/menu/koino-verzio/pont', mod: 'szovegutan' },
-  { hely: '.koino-verzio-urlap__szabalyok legend', nev: 'kezikonyv/menu/koino-verzio/szabalyok', mod: 'vegere' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="tudatpontKeret"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/tudatpont-keret', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="kategoriaKorlat"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/kategoria-korlat', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="tanusitasKell"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/tanusitas', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="felhatalmazasKell"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/felhatalmazas', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="koinonPeldany"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/koinon-peldany', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="elfogadasiKuszob"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/elfogadasi-kuszob', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="reszveteliKuszob"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/reszveteli-kuszob', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="minimumDontesiIdo"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/min-dontesi-ido', mod: 'szovegutan' },
-  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="maximumDontesiIdo"])', nev: 'kezikonyv/menu/koino-verzio/szabalyok/max-dontesi-ido', mod: 'szovegutan' },
-  { hely: '.koino-verzio-urlap button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/koino-verzio/letrehozom', mod: 'utana' },
-  { hely: '.koino-verzio-urlap button[data-muvelet="ter"]', nev: 'kezikonyv/menu/ter', mod: 'vegere' },
+  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="nev"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/nev', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="leiras"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/leiras', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap label.koino-verzio-urlap__mezo:has([data-mezo="pont"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/pont', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap__szabalyok legend', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok', mod: 'vegere' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="tudatpontKeret"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/tudatpont-keret', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="kategoriaKorlat"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/kategoria-korlat', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="tanusitasKell"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/tanusitas', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="felhatalmazasKell"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/felhatalmazas', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="koinonPeldany"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/koinon-peldany', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="elfogadasiKuszob"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/elfogadasi-kuszob', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="reszveteliKuszob"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/reszveteli-kuszob', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="minimumDontesiIdo"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/min-dontesi-ido', mod: 'szovegutan' },
+  { hely: 'label.koino-verzio-urlap__szabaly:has([data-szabaly="maximumDontesiIdo"])', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/max-dontesi-ido', mod: 'szovegutan' },
+  { hely: '.koino-verzio-urlap button[data-muvelet="megerosites"]', nev: 'kezikonyv/ter/kartya/menu/koino-verzio/letrehozom', mod: 'utana' },
+  { hely: '.koino-verzio-urlap button[data-muvelet="ter"]', nev: 'kezikonyv/ter', mod: 'vegere' },
   // ----- A8 — a koino-verzió és a programfrissítés kártyájának „🧬 Kód” füle (a fájlok listájából az elsőn) -----
   { hely: '.koino-kod .koino-kod__allas', nev: 'kezikonyv/kartya/kod', mod: 'vegere' },
   { hely: '.koino-kod__lista li:first-child .koino-kod__fajl', nev: 'kezikonyv/kartya/kod/fajl', mod: 'vegere' },
@@ -263,9 +269,9 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-torzs)', nev: 'kezikonyv/ablak/felderites/torzs', mod: 'vegere' },
   { hely: '.koino-felderites label.koino-felderites__mezo:has(#koino-felderites-mb)', nev: 'kezikonyv/ablak/felderites/mb', mod: 'szovegutan' },
   { hely: '#koino-felderites-indit', nev: 'kezikonyv/ablak/felderites/inditas', mod: 'vegere' },
-  { hely: '.koino-felderitesek .koino-felderites-sor:first-child .koino-felderites-sor__allas', nev: 'kezikonyv/menu/felderitesek/allas', mod: 'vegere' },
-  { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="ujra"]', nev: 'kezikonyv/menu/felderitesek/ujra', mod: 'vegere' },
-  { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="torol"]', nev: 'kezikonyv/menu/felderitesek/torles', mod: 'vegere' },
+  { hely: '.koino-felderitesek .koino-felderites-sor:first-child .koino-felderites-sor__allas', nev: 'kezikonyv/ter/kartya/menu/felderitesek/allas', mod: 'vegere' },
+  { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="ujra"]', nev: 'kezikonyv/ter/kartya/menu/felderitesek/ujra', mod: 'vegere' },
+  { hely: '.koino-felderitesek .koino-felderites-sor:first-child button[data-muvelet="torol"]', nev: 'kezikonyv/ter/kartya/menu/felderitesek/torles', mod: 'vegere' },
   // ----- ⭐⭐ B — a fiókod ablakai. ⚠️ Egy LETILTOTT gombban ülő ⓘ-re a böngésző a kattintást elnyeli (mérve, 2026-12-04, valódi
   // egérkattintással) — ahol a gomb tartósan le lehet tiltva (amíg egy mező üres), az ⓘ a gomb UTÁN áll (`utana`); és ott is, ahol a
   // gomb a saját szövegét átírja (a 📱 és a 💻 másolás után „✅”, majd a régi szöveg — az ⓘ-vel együtt, puszta szövegként). B1 — az
@@ -393,25 +399,25 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '#sikidom-illesztes-gomb', nev: 'kezikonyv/menu/nezetek/sikidom/egesz', mod: 'vegere' },
   // ----- ⭐ D129 (④c 4) a koino ablakai (a koinosak — a címükről): a tér sávjának két ablaka, a bekapcsolódás, a koino-verzió, a
   // program és a telepítés a kártyáról, a felderítés (egy ágé és az egészé ugyanaz az ablak) és a felderítések -----
-  { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🤝 Társak', nev: 'kezikonyv/fejlec/ter-sav/tarsak', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🔗 Csatlakozás egy koinohoz', nev: 'kezikonyv/ter/menu/csatlakozas', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🤝 Társak', nev: 'kezikonyv/ter/menu/tarsak', mod: 'vegere' },
   // ⭐ D132 (③b — KV4 (A)): a „🌱 Új koino” ablaka (a tér sávjának új gombja — a sáv ⓘ-jének részei közt is; 2026-12-03)
-  { hely: '.modal-cim', felirat: '🌱 Új koino', nev: 'kezikonyv/fejlec/ter-sav/uj-koino', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🌿 Bekapcsolódás egy gyermek-koinoba', nev: 'kezikonyv/menu/bekapcsolodas', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🧬 Új koino-verzió', nev: 'kezikonyv/menu/koino-verzio', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🧬 A program ezen a készüléken', nev: 'kezikonyv/menu/program', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🌱 Új koino', nev: 'kezikonyv/ter/menu/uj-koino', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🌿 Bekapcsolódás egy gyermek-koinoba', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🧬 Új koino-verzió', nev: 'kezikonyv/ter/kartya/menu/koino-verzio', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🧬 A program ezen a készüléken', nev: 'kezikonyv/ter/menu/program', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '⬇ Telepítés a kártyáról', nev: 'kezikonyv/ablak/telepites', mod: 'vegere' },
   { hely: '.modal-cim', felirat: 'Felderítés', nev: 'kezikonyv/ablak/felderites', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '📷 Felderítések', nev: 'kezikonyv/menu/felderitesek', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '📷 Felderítések', nev: 'kezikonyv/ter/kartya/menu/felderitesek', mod: 'vegere' },
   // ----- ⭐⭐ D136 (②, ⑤): a „🗑 A koino törlése erről a készülékről” ablak — a címe, a két kör, a csomagok, a csere-kulcs
   // nyugtázása és a törlés gombja (a megerősítő „🗑 Igen, törlöm” is: a felirata nem „Igen”-nel kezdődik) -----
-  { hely: '.modal-cim', felirat: '🗑 A koino törlése erről a készülékről', nev: 'kezikonyv/menu/eltavolitas', mod: 'vegere' },
-  { hely: '.koino-eltavolitas__kor label:has(input[value="egesz"])', nev: 'kezikonyv/menu/eltavolitas/egesz', mod: 'vegere' },
-  { hely: '.koino-eltavolitas__kor label:has(input[value="koino"])', nev: 'kezikonyv/menu/eltavolitas/koino', mod: 'vegere' },
-  { hely: '.koino-eltavolitas__csomagok label', nev: 'kezikonyv/menu/eltavolitas/csomag', mod: 'vegere' },
-  { hely: 'label.koino-eltavolitas__nyugta', nev: 'kezikonyv/menu/eltavolitas/nyugta', mod: 'vegere' },
-  { hely: '.koino-eltavolitas button[data-muvelet="megerosites"]', nev: 'kezikonyv/menu/eltavolitas/torles', mod: 'vegere' },
-  { hely: '.koino-eltavolitas button[data-muvelet="torles"]', nev: 'kezikonyv/menu/eltavolitas/torles', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🗑 A koino törlése erről a készülékről', nev: 'kezikonyv/ter/menu/eltavolitas', mod: 'vegere' },
+  { hely: '.koino-eltavolitas__kor label:has(input[value="egesz"])', nev: 'kezikonyv/ter/menu/eltavolitas/egesz', mod: 'vegere' },
+  { hely: '.koino-eltavolitas__kor label:has(input[value="koino"])', nev: 'kezikonyv/ter/menu/eltavolitas/koino', mod: 'vegere' },
+  { hely: '.koino-eltavolitas__csomagok label', nev: 'kezikonyv/ter/menu/eltavolitas/csomag', mod: 'vegere' },
+  { hely: 'label.koino-eltavolitas__nyugta', nev: 'kezikonyv/ter/menu/eltavolitas/nyugta', mod: 'vegere' },
+  { hely: '.koino-eltavolitas button[data-muvelet="megerosites"]', nev: 'kezikonyv/ter/menu/eltavolitas/torles', mod: 'vegere' },
+  { hely: '.koino-eltavolitas button[data-muvelet="torles"]', nev: 'kezikonyv/ter/menu/eltavolitas/torles', mod: 'vegere' },
   // ----- a „📱 Készülékeim” ablak -----
   { hely: '.koino-keszulekek__leiras', nev: 'kezikonyv/ablak/keszulekeim', mod: 'vegere' },
   { hely: '.koino-keszulekek__keszulek .koino-keszulekek__fej', nev: 'kezikonyv/ablak/keszulekeim/keszulek', mod: 'vegere' },

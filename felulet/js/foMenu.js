@@ -36,22 +36,14 @@ import ErtesitesekModal from './components/modals/ErtesitesekModal.js';
 import ErtesitesiBeallitasModal from './components/modals/ErtesitesiBeallitasModal.js';
 import { aktivEntitasLekerese, tokenLekerese } from './utils/authHelper.js';
 import { apiGet } from './utils/apiHelper.js';
-// ⭐ D112 ⑤: a felderítések ablaka (koinos többlet — a prototípusban nincs felderítés).
-import { felderitesekMegnyitasa, felderitesInditasa } from './koinoFelderites.js';
-// ⭐ D118 (⑥): a bekapcsolódás ablaka (koinos többlet — a prototípusban nincs bekapcsolódás).
-import { bekapcsolodasMegnyitasa } from './koinoBekapcsolodas.js';
-// ⭐⭐ D119 (①b): az új koino-verzió (gyermek-koino) űrlapja.
-import { koinoVerzioMegnyitasa } from './koinoVerzio.js';
-// ⭐⭐ D125: a program ezen a készüléken (a telepítés eredménye és a visszaút)
-import { telepitesMegnyitasa } from './koinoTelepites.js';
+// (⭐⭐ D138 ④: a felderítések, a bekapcsolódás, az új koino-verzió és a törlés a koinó-kártya ☰-jába költözött — `terNezet.js` —,
+// „A program ezen a készüléken…” a tér ☰-jába — `terMenu.js`)
 // ⭐⭐ D126: a közösség feltöltött nézetei (a koino nézetei és egy új nézet feltöltése)
 import { nezetekMegnyitasa, ujNezetMegnyitasa } from './koinoNezet.js';
 // ⭐⭐ D121, D122: a meghívás a lapon — a „Meghívóim” (a prototípus ablaka) és a profil-űrlap („eember beállítások”)
 import { meghivoimMegnyitasa, profilUrlapMegnyitasa } from './koinoMeghivas.js';
 // ⭐⭐ D128 (④b): a „📱 Készülékeim” — a készülékek, az új készülék felvétele, a kizárás, a határ, a papír
 import { keszulekeimMegnyitasa } from './koinoKeszulekek.js';
-// ⭐⭐ D136 (②): a koino törlése erről a készülékről
-import { eltavolitasMegnyitasa } from './koinoEltavolitas.js';
 
 const MODAL_KONTENER = 'modal-kontener';
 
@@ -109,30 +101,20 @@ export class FoMenu {
   _hamburgerOpciokEpitese() {
     // A pontok logikai CSOPORTOKBA rendezve, a csoportok között elválasztó vonallal (a prototípusé):
     //   1) Nézetek/navigáció · 2) Értesítések · 3) Létrehozás · 4) Fiók  (· 5) Kilépés — a koinoban nincs, D15)
+    // ⭐⭐ D138 ④ (2026-12-14 — egy pont egy helyen, négy szint): a fő menü a KOINÓN BELÜLI pontoké. A koino egészére vonatkozók (a
+    // bekapcsolódás, az új koino-verzió, a törlés, a felderítések) a koinó-kártya ☰-jába költöztek (`terNezet.js`), „A program ezen a
+    // készüléken…” a tér ☰-jába (`terMenu.js`); a lista elején a tér.
     return [
+      // ⭐ A koinos többlet (5.6): a belépő tér — a koinok, amiket ismerek (a prototípusban a „koino” mint fogalom nem volt)
+      ...(this.terMegnyitasa ? [{ ikon: '🌐', felirat: 'A tér — a koinoim', akcio: () => this._terMegnyitasa() }] : []),
       // — 1) Nézetek / navigáció —
-      { ikon: '🔍', felirat: 'Keresés', akcio: () => this._keresesMegnyitasa() },
+      { ikon: '🔍', felirat: 'Keresés', elvalaszto: !!this.terMegnyitasa, akcio: () => this._keresesMegnyitasa() },
       { ikon: '🗺️', felirat: 'Struktúra nézet', akcio: () => this._strukturaMegnyitasa() },
       { ikon: '↕️', felirat: 'Rendezés', akcio: () => this._rendezesMegnyitasa() },
       // ⭐⭐ D135 (Csaba, 2026-12-07: „nem vólna fő nézet, hanem csak alap értelmezett”): MINDEN nézet itt, egyenrangúan — a
       // programmal jöttek (a pakli, a síkidom, a világtérkép — a „Síkidom nézet” és a „Világtérkép” külön pontja ide olvadt) és a
       // kártyáról bekapcsoltak (D126 — a pakli helyén nyílnak meg); bármelyik lehet az alapértelmezett.
       { ikon: '🧩', felirat: 'Nézetek…', akcio: () => nezetekMegnyitasa() },
-      // ⭐ A koinos többlet (5.6): a belépő tér — a koinok, amiket ismerek (a prototípusban a „koino” mint fogalom nem volt)
-      ...(this.terMegnyitasa ? [{ ikon: '🌐', felirat: 'A tér — a koinoim', akcio: () => this._terMegnyitasa() }] : []),
-      // ⭐ D118 (⑥): a bekapcsolódás egy gyermek-koinoba (a sikeres bekapcsolódás után a tér nyitható — ott a családfa)
-      { ikon: '🌿', felirat: 'Bekapcsolódás…', akcio: () => bekapcsolodasMegnyitasa({
-        terMegnyitasa: this.terMegnyitasa ? () => this._terMegnyitasa() : null }) },
-      // ⭐⭐ D119 (①b): egy gyermek-koino a koino-verzió kártyájával (a kód a futó program)
-      { ikon: '🧬', felirat: 'Új koino-verzió (gyermek)…', akcio: () => koinoVerzioMegnyitasa({
-        terMegnyitasa: this.terMegnyitasa ? () => this._terMegnyitasa() : null }) },
-      // ⭐⭐ D125 (TK5): a program ezen a készüléken — a kódja, az utolsó telepítés, a visszaút az előzőre
-      { ikon: '🧬', felirat: 'A program ezen a készüléken…', akcio: () => telepitesMegnyitasa() },
-      // ⭐⭐ D136 (②): a koino törlése erről a készülékről — az egész program, vagy egy koino (a csomagok csak kérésre)
-      { ikon: '🗑', felirat: 'A koino törlése erről a készülékről…', akcio: () => eltavolitasMegnyitasa() },
-      // ⭐ D112 ⑤ (F5): a felderítések (pillanatképek) — az állás, újra, törlés; és az egész koino felderítése
-      { ikon: '📷', felirat: 'Felderítések', akcio: () => felderitesekMegnyitasa() },
-      { ikon: '📷', felirat: 'Az egész koino felderítése…', akcio: () => felderitesInditasa({ ag: 'gyoker' }) },
       // — 2) Értesítések —
       { ikon: '🔔', felirat: 'Értesítések', elvalaszto: true, badge: true, akcio: () => this._ertesitesekMegnyitasa() },
       { ikon: '🔔', felirat: 'Értesítési beállítások', akcio: () => this._ertesitesiBeallitasokGlobalis() },

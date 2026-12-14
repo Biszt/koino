@@ -299,7 +299,7 @@ proba('⭐⭐ ÉLESBEN (Windows): a parancs nem szül azonosságot; nyugta nélk
     await amig(() => /kulcs=[A-Za-z0-9_-]+/.test(ki), 60);
     const kulcs = ki.match(/kulcs=([A-Za-z0-9_-]+)/)?.[1] ?? '';
     const alap = 'http://127.0.0.1:' + PORT;
-    const menu = await fetch(alap + '/js/foMenu.js').then((v) => v.text());
+    const menu = await fetch(alap + '/js/terMenu.js').then((v) => v.text());   // ⭐⭐ D138 ④: a tér ☰-ja (előtte a fő menü)
     const ablak = await fetch(alap + '/js/koinoEltavolitas.js').then((v) => v.status);
     const css = await fetch(alap + '/css/components/koinoEltavolitas.css').then((v) => v.status);
     const fej = { 'X-Koino-Kulcs': kulcs, 'Content-Type': 'application/json' };
@@ -318,7 +318,7 @@ proba('⭐⭐ ÉLESBEN (Windows): a parancs nem szül azonosságot; nyugta nélk
     const jo = {
       frissTerv: friss.kod === 0 && friss.ki.includes('az egész program') && friss.ki.includes('eltavolitas igen'),
       nemSzuletett,
-      lap: menu.includes("felirat: 'A koino törlése erről a készülékről…'") && ablak === 200 && css === 200,
+      lap: menu.includes("felirat: 'A program törlése erről a készülékről…'") && ablak === 200 && css === 200,
       terv: terv.lehet === true && terv.nyugtaKell === true && terv.torlendo?.some((x) => x.ut === program + '-regi')
         && terv.csereKulcsSorai?.length > 0,
       parancsNyugtaNelkul: parancsNyugtaNelkul.kod !== 0 && parancsNyugtaNelkul.ki.includes('nyugtázd'),

@@ -1,7 +1,7 @@
 // felulet/js/koinoBekapcsolodas.js
 
-// Felelősség: ⭐⭐ A BEKAPCSOLÓDÁS A FELÜLETEN (D118 ⑥) — koinos többlet, a prototípusban nincs ilyen: a fő menü „🌿 Bekapcsolódás…”
-// pontja ezt az ablakot nyitja. A mostani koino ismert gyermekei (ezen a készüléken), mindegyiknél: bekapcsolódhatok-e (ha nem,
+// Felelősség: ⭐⭐ A BEKAPCSOLÓDÁS A FELÜLETEN (D118 ⑥) — koinos többlet, a prototípusban nincs ilyen: a GYERMEK koinó-kártyájának ☰
+// „🌿 Bekapcsolódom ide…” pontja ezt az ablakot nyitja (D138 ③, ④ — előtte a fő menü „🌿 Bekapcsolódás…”-a). A mostani koino ismert gyermekei (ezen a készüléken), mindegyiknél: bekapcsolódhatok-e (ha nem,
 // miért — a program mondja ki), a gyermek kerete, a hozott pontjaim; ha nem férnek a kerethez (KZ3), az elhagyandók
 // kiválasztása; és a megerősítés után a bekapcsolódás (egy esemény a gyermekben — itt semmi nem íródik: megmaradsz, D127).
 //
@@ -9,7 +9,7 @@
 // `bekapcsolodasVegrehajtasa` — ugyanaz, mint a `bekapcsolodas` parancsé), a lap a kapu útvonalán kérdez (`GET` / `POST /api/bekapcsolodas`).
 // ⚠️ A hatókör kimondva: csak a készüléken ismert gyermekek látszanak (a gyermek születését a csere vagy egy fájl hozza).
 //
-// Használja: `foMenu.js`.
+// Használja: `terNezet.js`.
 
 import Modal from './components/modals/Modal.js';
 import { apiGet, apiPost } from './utils/apiHelper.js';

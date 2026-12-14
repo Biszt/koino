@@ -102,20 +102,24 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `…/menu` (a ☰ pontjai — a szürkék oka), `…/reszletek` (az ablak), `…/reszletek/csalad` (a családfa) és `…/orjarat` (az ablak); átírva
   `kezikonyv/menu/ter` (minden kártyának saját ☰-ja; ha már ott vagy, a pakli kerül elő). A ☰ pontjainál, ahol a fő menüben is ugyanaz
   az ablak nyílik (a koino-verzió, a bekapcsolódás, a felderítések, a törlés), a bejegyzés is ugyanaz — a szövegüket a ④ igazítja.
+- ⭐⭐ **D138 ④ (a menük szétválasztása) — 2026-12-14, a (b) úton, a programban — ÁTNEVEZÉSSEL (a 12-16-i újrakezdés miatt):** a tér
+  saját ágat kapott, a négy szint szerint — `kezikonyv/ter` (eddig `kezikonyv/menu/ter`), `kezikonyv/ter/menu` (ÚJ: a tér ☰-ja), alatta
+  `…/rendezes` („↕️ Rendezés a téren…”), `…/uj-koino…`, `…/csatlakozas…`, `…/tarsak…` (eddig `kezikonyv/fejlec/ter-sav/…`), `…/program…`
+  és `…/eltavolitas…` (eddig `kezikonyv/menu/…`); `kezikonyv/ter/kartya…` (eddig `kezikonyv/menu/ter/kartya…`), a ☰ pontjai a
+  `kezikonyv/ter/kartya/menu/` alatt: `…/reszletek…`, `…/orjarat` (eddig a kártya alatt), `…/koino-verzio…`, `…/bekapcsolodas…`,
+  `…/felderitesek…`, `…/felderites-egesz` (eddig `kezikonyv/menu/…`). Megszűnt: `kezikonyv/fejlec/ter-sav`, `…/vissza`, `…/frissites`.
+  Átírva (a mai helyet mondják): a gyökér, `kezikonyv/menu`, `kezikonyv/ter`, `…/rendezes`, `…/csatlakozas/meghivo` (és: a szülő minden
+  tagja bekapcsolódhat — KV1 (A)), `…/uj-koino`, `…/bekapcsolodas` (címe: „🌿 Bekapcsolódom ide…”), `…/koino-verzio` (címe: „🧬 Új
+  gyermek-koino (koino-verzió)…”), `…/eltavolitas` (címe: az ablaké), `kezikonyv/fejlec`, `…/fejlec/allapot` (a téren mit mond),
+  `kezikonyv/ablak/telepites`, `…/ablak/felderites`, `…/felderites/inditas`, `kezikonyv/also-sav/ismeretlen`, `…/also-sav/tortenet` (a tér
+  is lépés), `kezikonyv/kartya/menu/felderites`. 310 bejegyzés. ⚠️ Az (a) úton (egy futó teszt koinóban) ez nem vihető át: a nevek a
+  bejegyzések azonosítói — csak az újrakezdéssel.
 
-## ⏳ Várható: D138 (a felület egysége — minden opció hamburger menüben, a koino is kártya) — az építéssel, a (b) úton
+## ⏳ Várható: D138 ⑤ (a két rövidítés) — az építéssel, a (b) úton
 
-*Eldöntve 2026-12-13, még nincs megépítve.* Ami az építéssel együtt változik (a kódból összeszedve, a mai nevekkel):
-- **A tér sávja megszűnik** — a `kezikonyv/fejlec/ter-sav` és részei (`…/csatlakozas…`, `…/tarsak…`, `…/uj-koino…`) a tér ☰-jának
-  pontjai lesznek; a „📚 Vissza a paklihoz” és a „Frissítés” elmarad. A `kezikonyv/menu/ter` (🌐 A tér) átírandó: koinó-kártyák, a
-  kártyára kattintva belépsz, a ☰ a helyzet szerint.
-- **Költözik a fő menüből** — a koinó-kártya ☰-jába: `kezikonyv/menu/bekapcsolodas…` (a GYERMEK kártyáján: „Bekapcsolódom ide…”),
-  `kezikonyv/menu/koino-verzio…`, `kezikonyv/menu/felderitesek…` és az egész koino felderítése, `kezikonyv/menu/eltavolitas…` (a
-  koinónál kiválasztva); a tér ☰-jába: `kezikonyv/menu/program…` és a program törlése (`…/eltavolitas/egesz`).
-- **Új:** az alsó sávban a koino neve (rákattintva a koino ☰-ja) és a futó felderítés kiírása. *(A kártya fejlécének 📅 dátuma: ✅ a
-  ②-vel; a koinó-kártya: ✅ a ③-mal — fent.)* A ④-nél: a költöző bejegyzések szövege (eddig „a fő menüben” — most a koinó-kártya ☰-ja).
-- ⏸️ A bejegyzések NEVEI (pl. `fejlec/ter-sav/…` egy menüpontnál) az építéskor dőlnek el — a 2026-12-16-i újrakezdés miatt egy
-  átnevezés most nem tör el semmit.
+*Eldöntve 2026-12-13 (a D138 5. pontja), még nincs megépítve:* az alsó sáv elején a jelenlegi koino neve (rákattintva a koino ☰-ja —
+`kezikonyv/also-sav/nev`-szerű új rész vagy a `kezikonyv/also-sav` kiegészítése), és amíg egy felderítés fut, a kiírása (rákattintva a
+Felderítések ablak). *(A ①–④ fent, a „Már a programban” alatt.)*
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

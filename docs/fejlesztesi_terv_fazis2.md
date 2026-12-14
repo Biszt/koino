@@ -7803,6 +7803,35 @@ be, a menü látható pontjait nem takarja kártya —, csak a változás rajzol
 és a visszatérés); 7 rontás, mind a várt helyen bukik (az állapot-soré elsőre nem: a tér frissítése visszaírta a sort — a mérés most a
 pakli írását maga indítja). A mag nem változott.
 
+✅ **④ KÉSZ (2026-12-14 — Csaba: „Igen, jöhet”): a menük szétválasztása** (1., 2., 4.) — **a tér felső sávja megszűnt**
+(`index.html`); a tér az alsó sávval él, és **a ☰ a helyzet szerint mutat**: a téren a tér menüje (`felulet/js/terMenu.js`, új — az
+örökölt `HamburgerMenu` második példánya, a fő menü helyén; hogy melyik látszik, azt a lap egy helyen dönti el — `lathatosag`): ↕️
+Rendezés a téren… (a régi két választó egy kis ablakban), 🌱 Új koino…, 🔗 Csatlakozás egy koinohoz…, 🤝 Társak…, 🧬 A program ezen a
+készüléken…, 🗑 A program törlése erről a készülékről… (a törlés ablaka az „egész program” választással). **A fő menü** (`foMenu.js`) a
+koinón belüli pontoké, elöl a 🌐 A tér; a Bekapcsolódás, az Új koino-verzió, a törlés és a két felderítés a koinó-kártyán maradt (a ③
+óta ott is megvoltak), „A program ezen a készüléken…” a tér ☰-jába költözött. **A vissza** (`alsoSav.js`): a tér a vissza/előre történet
+egy lépése (`{ tipus: 'ter' }`) — a térről a vissza oda visz, ahol a koinóban álltál (egy kártya, egy rendezés vagy egy nézet; ha a tér
+látszik, előbb a pakli kerül elő — `pakliElore`); egy MÁSIK koinóba lépve a történet a térrel indul újra (a régi koino lépései egy idegen
+azonosítóra kérelmet írnának) — így onnan a vissza a térre visz. Egy a tér fölött nyíló nézet a lapot a pakli helyzetébe váltja, a ☰-t is
+(`koinoNezetKeret.js` → `koino:terElhagyasa`). A szövegek, amelyek a sávot vagy a fő menü elköltözött pontjait nevezték meg (a
+csatlakozás, a meghívás, a telepítés, a koino-verzió, a bekapcsolódás ablakai, a tér üres szövege, a program két hibaüzenete a
+bekapcsolódásról — `koino.js` —, és az engedély-szöveg törlés-sora — `js/telepites/engedelySzoveg.json`), a mai helyet mondják.
+**A kézikönyv** (a (b) úton — a 12-16-i újrakezdés miatt a nevek is): a tér saját ágat kapott, a négy szint szerint — `kezikonyv/ter` (a
+tér), `kezikonyv/ter/menu` (új: a tér ☰-ja; ide költözött a `kezikonyv/fejlec/ter-sav/…` négy ága és a `kezikonyv/menu/program`,
+`…/eltavolitas`), `kezikonyv/ter/kartya/menu/…` (a koinó-kártya ☰-jának pontjai: a részletek, az őrjárat — eddig a kártya alatt —, és a
+`kezikonyv/menu/koino-verzio`, `…/bekapcsolodas`, `…/felderitesek`, `…/felderites-egesz`); a sáv három bejegyzése (a sáv, a „Vissza a
+paklihoz”, a „Frissítés”) megszűnt; a gyökér, a menü, a tér, a fejléc, az állapot-sor, a vissza/előre és még tizenegy bejegyzés szövege a
+mai helyet mondja (310 bejegyzés). **A próba lelete (javítva — `koino.js` `koinokOrjaratai`):** a nem futó őrjárat javasolt parancsának
+portját a program a tér SORRENDJÉBEN osztotta ki — a rendezés átírta, melyik koino melyik portot kapja (aki két sorrendben másolt
+parancsot, két őrjáratot indíthatott volna ugyanarra a portra), és így a tér minden átrendezése minden kártyát újrarajzolt; most a
+kiosztás a család és az azonosító szerint állandó. **Útközben:** a csatlakozás ⓘ-je még azt mondta, csak a születéskori tag kapcsolódhat
+be (a KV1 (A) óta a szülő minden tagja). Próba: `telepitesProba.js` +1 (a valódi lapon, két koinóval: a fő menü pontjai, felső sáv nincs;
+a téren a tér ☰-ja a fő menü helyén, a pontjai az ⓘ-kkel; a rendezés ablaka — a sorrend követi, a kártyák nem rajzolódnak újra, a
+program mindkét sorrendben ugyanazt mondja; a törlés az egész programmal; a vissza és az előre a tér és a pakli között, egy
+rendezés-állapotra is; egy másik koinóba lépve a vissza a térre visz, onnan tovább nem) — 7 rontás; a D135 ③b síkidom-próbája (a tér
+fölött nyíló nézet — a ☰ is vált) +1 rontás; mind a várt helyen bukik. A meglévő próbák a sáv helyett a tér ☰-ját, a fő menü helyett a
+tér ☰-ját vagy a kódból nyitott ablakot használják. A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

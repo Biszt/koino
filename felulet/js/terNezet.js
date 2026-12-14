@@ -11,7 +11,8 @@
 // ⭐⭐ D138 ③ (Csaba, 2026-12-13): *„a koino-knak is kártyáknak kéne lenniük, saját hamburger ikonnal, fejléccel body-val”* — a tér
 // eddig saját dobozokat rajzolt; most a koino is az ÖRÖKÖLT kártyából épül (`koinoKartya.js`): a pakli kártyáinak alakja és stílusa,
 // a fejlécen a név és a ☰, a jelek két sorban, a törzsben a leírás; rákattintva belépsz. A ☰ pontjai a koino EGÉSZÉRE vonatkoznak
-// (D138 2., 3.) — ezeket itt adjuk (`menuOpciok`), mert a tér tudja, melyik koinoban vagyunk.
+// (D138 2., 3.) — ezeket itt adjuk (`menuOpciok`), mert a tér tudja, melyik koinoban vagyunk. ⭐⭐ D138 ④: a tér SAJÁT ☰-ja (a készülék
+// pontjai — a rendezés, az új koino, a csatlakozás, a társak, a program) a `terMenu.js`-é; a régi felső sáv megszűnt.
 //
 // ⭐⭐ D138 ⑥ (6. pont — CSAK A VÁLTOZÁS RAJZOL): a tér magától frissül (`index.html`, 15 másodpercenként), de csak azt a kártyát
 // rajzolja újra, amelyiknek az adata (vagy az „itt vagy”-a) változott; a többi a helyén marad — egy nyitott ☰ nem csukódik be, és az
@@ -137,8 +138,8 @@ export class TerNezet {
       // ⭐⭐ D121 (⑤): a meghívó — egy beillesztés, a többi magától. ⭐ (2026-12-05 — Csaba, az új teszt koino előtt): az új koino útja
       // is (eddig csak a csatlakozást mondta — annak, aki maga indít egyet, nem azt, hol kezdje); a meghívó előtagja szám nélkül (a mai a
       // 2-es, a szöveg az 1-est mondta).
-      this.uresElem.textContent = 'Ez a készülék még egy koinot sem ismer. Te indítasz egy újat? „🌱 Új koino…” — a tér sávján. Ha '
-        + 'meghívtak: a meghívót (egy „koino-meghivo:…” kezdetű sort) illeszd be a „🔗 Csatlakozás egy koinohoz…” ablakban — ugyanott; a '
+      this.uresElem.textContent = 'Ez a készülék még egy koinot sem ismer. Te indítasz egy újat? „🌱 Új koino…” — a menüben (☰, a lap bal alsó '
+        + 'sarkában). Ha meghívtak: a meghívót (egy „koino-meghivo:…” kezdetű sort) illeszd be a „🔗 Csatlakozás egy koinohoz…” ablakban — ugyanott; a '
         + 'többi magától megy.';
     }
 

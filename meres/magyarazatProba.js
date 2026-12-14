@@ -246,7 +246,8 @@ proba('⭐⭐ D129 ⑤ (MA10 (C)) a valódi lapon (fej nélküli Chrome): az ⓘ
       const osszes = [...ki.lap, ...ki.menu, ...ki.ablak, ...ki.kartya, ...ki.kartyaMenu];
       const r = {
         lap: ki.lap.includes('kezikonyv/also-sav') && ki.lap.includes('kezikonyv/fejlec/allapot') && ki.lap.includes('kezikonyv/kartya'),
-        menu: ki.menu.includes('kezikonyv/menu') && ki.menu.filter((n) => n.startsWith('kezikonyv/menu/')).length >= 20
+        menu: ki.menu.includes('kezikonyv/menu') && ki.menu.filter((n) => n.startsWith('kezikonyv/menu/')).length >= 14
+          && ki.menu.includes('kezikonyv/ter')   // ⭐⭐ D138 ④: a koino egészének pontjai a koinó-kártyára, a készüléké a tér ☰-jába költöztek
           && !ki.menu.some((n) => n.startsWith('kezikonyv/kartya/')),
         buborek: ki.buborekCim === alap.nevSzerint.get('kezikonyv/menu/kereses').cim && ki.buborekSzoveg > 50,
         nemIndult: ki.keresesElindult === false,

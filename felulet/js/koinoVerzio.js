@@ -4,7 +4,7 @@
 //   · A KÁRTYA: a lap a gondolat-kártyával rajzolja (a `kartyaAdat.js` fordít), és itt kap a fejlécébe egy „🧬 koino-verzió”
 //     jelet, a törzsébe egy „Kód” fület — a teljes program jegyzéke (útvonal, méret), egy fájlra kattintva a tartalma, és hogy
 //     ezen a készüléken ez a program fut-e (a lap kimondja, ha más — nem tiltja);
-//   · AZ ŰRLAP: a fő menü „🧬 Új koino-verzió (gyermek)…” ablaka — a név, a leírás, a kezdő pont, a szabályok (a
+//   · AZ ŰRLAP: a koinó-kártya ☰ „🧬 Új gyermek-koino (koino-verzió)…” ablaka (D138 ④ óta; előtte a fő menüé) — a név, a leírás, a kezdő pont, a szabályok (a
 //     szülőé az alap) —, és a megerősítés után a gyermek születése (a kód a FUTÓ program: aki új verziót javasol, azt telepíti,
 //     és onnan hozza létre).
 //
@@ -226,7 +226,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
         + html(rovid(siker.gyermek)) + ').</p><p class="koino-verzio-urlap__leiras">A kártyája a pakliban van (' + siker.pont
         + ' tudatpontod rajta); a kódja ' + siker.fajlok + ' fájl, ' + kb(siker.bajt) + '. A születéseddel bekapcsolódtál — itt is megmaradtál (a gyermekbe '
         + 'hozott pontjaid: ' + siker.hozottOsszeg + '). A többi készülék a szülő cseréjével kapja a kártyát — onnan bekapcsolódhatnak '
-        + '(„🌿 Bekapcsolódás…”).</p>'
+        + '(„🌿 Bekapcsolódom ide…” — a téren, a gyermek kártyájának ☰-jában).</p>'
         + (terMegnyitasa ? '<div class="koino-verzio-urlap__gombok"><button type="button" class="koino-verzio-urlap__gomb '
           + 'koino-verzio-urlap__gomb--fo" data-muvelet="ter">A tér megnyitása</button></div>' : '');
       return;

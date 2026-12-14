@@ -235,18 +235,15 @@ if (BONGESZO && typeof ResizeObserver === 'function') {
 
 /** A pakli (és a hozzá tartozó lap-elemek) elrejtése a nézet idejére — vagy vissza. */
 function lapElrejtese(rejt) {
+  // ⭐⭐ D135 ③b: ha a tér látszik, amikor egy nézet nyílik, a nézet a koino helyére lép (a tér listája alatt jelenne meg; a síkidom ablak
+  // korában elfedte): a tér félreáll, és a nézet bezárása után a pakli jön elő. ⭐⭐ D138 ④: a váltást a lap végzi (`index.html` —
+  // `lathatosag`: a ☰ is a fő menüre vált) — ezért ELŐBB, mint a pakli elrejtése (a váltás a paklit megmutatná).
+  const ter = document.getElementById('ter');
+  if (rejt && ter && !ter.hidden) document.dispatchEvent(new CustomEvent('koino:terElhagyasa'));
   const pakli = document.getElementById('pakli');
   if (pakli) pakli.hidden = rejt;
   const tovabb = document.getElementById('tovabb');
   if (tovabb && rejt) tovabb.hidden = true;
-  // ⭐⭐ D135 ③b: a fő menü a belépő térben is ott van — ha onnan nyílik egy nézet, a koino helyére lép (a tér listája alatt
-  // jelenne meg; a síkidom ablak korában elfedte): a tér félreáll, és a nézet bezárása után a pakli jön elő.
-  const ter = document.getElementById('ter');
-  if (rejt && ter && !ter.hidden) {
-    ter.hidden = true;
-    const terSav = document.getElementById('ter-sav');
-    if (terSav) terSav.hidden = true;
-  }
   // ⚠️ A testvér-jelző kacsacsőrei a lap aljára (`body`) kerülnek, és a pakli újrakérdezése vissza is teszi őket — a nézet fölött
   // ne lebegjenek: amíg a nézet látszik, a lap jele (`koino-nezet-fut`) rejti őket (és a pakli állapot-sorát).
   document.body.classList.toggle('koino-nezet-fut', rejt);

@@ -46,8 +46,8 @@
         "termux": "Amit még nem mértünk: a telefon akkumulátorára gyakorolt hatását."
       },
       {
-        "windows": "Törlés: a lap menüjéből („🗑 A koino törlése erről a készülékről…”) vagy a Windows „Alkalmazások” listájából — mindent letöröl, amit feltett; a Node.js-re rákérdez.",
-        "termux": "Törlés: a lap menüjéből („🗑 A koino törlése erről a készülékről…”) vagy a koino eltavolitas paranccsal — mindent letöröl, amit feltett; a csomagokra rákérdez."
+        "windows": "Törlés: a lap terén, a menüből („🗑 A program törlése erről a készülékről…”) vagy a Windows „Alkalmazások” listájából — mindent letöröl, amit feltett; a Node.js-re rákérdez.",
+        "termux": "Törlés: a lap terén, a menüből („🗑 A program törlése erről a készülékről…”) vagy a koino eltavolitas paranccsal — mindent letöröl, amit feltett; a csomagokra rákérdez."
       }
     ],
     "mappakCim": "A program mappái (a fájlok száma és mérete)",

@@ -89,8 +89,8 @@ async function meghivasAkadalya() {
   let ter = null;
   try { ter = await apiGet('ter'); } catch { return null; }
   if (!(ter?.kartyak ?? []).length) {
-    return 'Ezen a készüléken még nincs koino — meghívni egy koino tagja tud. Indíts egyet a tér sávján („🌱 Új koino…”), vagy '
-      + 'ha meghívtak, csatlakozz („🔗 Csatlakozás egy koinohoz…”, ugyanott).';
+    return 'Ezen a készüléken még nincs koino — meghívni egy koino tagja tud. Indíts egyet a téren, a menüben (☰ — „🌱 Új koino…”), '
+      + 'vagy ha meghívtak, csatlakozz („🔗 Csatlakozás egy koinohoz…”, ugyanott).';
   }
   let profil = null;
   try { profil = await apiGet('profil'); } catch { return null; }

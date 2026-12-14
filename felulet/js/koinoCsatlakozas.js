@@ -178,7 +178,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető, a kártyáról jövő csatlakozás és a becenév magyarázata a mezők ⓘ-jében; az üres készülék
     // teendője (az új koino útja) marad — az a mostani állapotról szól
     tartalom.innerHTML = (uresKeszulek && !kartyarol ? '<p class="koino-csatlakozas__leiras koino-csatlakozas__uj-koino">🌱 <strong>Te indítasz egy új '
-        + 'koinot?</strong> Ahhoz nem kell meghívó: zárd be ezt az ablakot, és a tér sávján válaszd az „🌱 Új koino…”-t.</p>' : '')
+        + 'koinot?</strong> Ahhoz nem kell meghívó: zárd be ezt az ablakot, és a téren a menüben (☰) válaszd az „🌱 Új koino…”-t.</p>' : '')
       + '<label class="koino-csatlakozas__mezo">A meghívó — vagy a koino neve'
       + '<input type="text" name="koino" spellcheck="false" autocomplete="off" maxlength="4000" value="' + html(koino) + '"'
       + (kartyarol ? ' readonly' : '') + ' placeholder="koino-meghivo:2:… — vagy 43 jel"></label>'

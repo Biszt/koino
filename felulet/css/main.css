@@ -82,17 +82,7 @@
 
 /* ===== A LAP VÁZA — ami a prototípus főoldalán nem volt =====
    ⭐ 2026-10-15 óta a fő menü és az infók a prototípus alsó sávjában ülnek (`foOldal.css`); a felső fejléc megszűnt.
-   Ami itt maradt: a tér sávja, az állapot-sor és a „További kártyák”. */
-
-.koino-sav {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  flex-wrap: wrap;
-  padding: 0 1rem .75rem;
-}
-
-.koino-sav label { font-size: .85rem; opacity: .8; }
+   Ami itt maradt: az állapot-sor és a „További kártyák”. (⭐⭐ D138 ④: a tér felső sávja is megszűnt — a tér ☰-ja az alsó sávban.) */
 
 .allapot {
   padding: .25rem 1rem .75rem;

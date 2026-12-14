@@ -4002,7 +4002,7 @@ async function belepoRekeszKiirasa(kliens, { kulso = null, kapuPort = null } = {
  * ⭐⭐ D132 (①c (A)): A HALASZTOTT BEKAPCSOLÓDÁS — ha a meghívóm a szülő tagjaként bekapcsolódásra szólt, de a gyermek születése a
  * beillesztéskor még nem volt meg: amint megjött (az első csere hozza), a szülő példányán át bekapcsolódom (a múltam és a pontjaim
  * jönnek); a horgonyom ettől a bekapcsolódás, és a meghívóm bizonyítéka arra szól. Ha nem megy (pl. a pontjaim nem férnek — KZ3),
- * kimondja, és nem próbálja újra (a szülőben a „🌿 Bekapcsolódás…” ablakban intézhető). Az őrjárat körében, a belépés követése előtt.
+ * kimondja, és nem próbálja újra (a szülőben, a gyermek koinó-kártyájának „🌿 Bekapcsolódom ide…” pontjával intézhető — D138 ④). Az őrjárat körében, a belépés követése előtt.
  * @returns {Promise<boolean>} most kapcsolódtam-e be
  */
 async function halasztottBekapcsolodas(jel = '') {
@@ -4019,8 +4019,8 @@ async function halasztottBekapcsolodas(jel = '') {
     return true;
   } catch (hiba) {
     await writeFile(meghivomFajl(), JSON.stringify({ ...m, bekapcsolodas: { ...m.bekapcsolodas, hiba: hiba.message } }), 'utf8');
-    kiir(SZIN.nem + '  ⚠ ' + ora() + ' ' + jel + 'a bekapcsolódás nem ment: ' + hiba.message + ' — a szülőben a „🌿 Bekapcsolódás…”'
-      + ' ablakban (vagy a bekapcsolodas paranccsal) intézd el' + SZIN.vege);
+    kiir(SZIN.nem + '  ⚠ ' + ora() + ' ' + jel + 'a bekapcsolódás nem ment: ' + hiba.message + ' — a szülőben, a téren a gyermek kártyájának ☰'
+      + ' „🌿 Bekapcsolódom ide…” pontjával (vagy a bekapcsolodas paranccsal) intézd el' + SZIN.vege);
     return false;
   }
 }
@@ -9742,12 +9742,16 @@ async function koinokOrjaratai(koinok) {
   // különben a gyökéré, ha a készüléken van; különben az elsőé), egy porttal.
   const csaladParancsa = new Map();
   const ki = new Map();
-  for (const [k, x] of allas) {
+  // ⚠️ (D138 ④ — a próba lelete): a szabad portot ÁLLANDÓ sorrendben osztjuk ki (a család, majd a koino azonosítója szerint), nem a hívóéban — a
+  // tér a koinókat a rendezése szerint adja, és a rendezés így átírta, melyik koino melyik portot kapja a javasolt parancsban (aki két
+  // sorrendben másolt parancsot, két őrjáratot ugyanarra a portra indíthatott volna)
+  const sorrendben = [...allas].sort(([ka, a], [kb, b]) => (a.csalad < b.csalad ? -1 : a.csalad > b.csalad ? 1 : ka < kb ? -1 : ka > kb ? 1 : 0));
+  for (const [k, x] of sorrendben) {
     const csaladi = x.fut ? null : futok.find((y) => y.csalad === x.csalad) ?? null;
     let parancs = null;
     if (!x.fut && !csaladi) {
       if (!csaladParancsa.has(x.csalad)) {
-        const tagok = [...allas.keys()].filter((m) => allas.get(m).csalad === x.csalad);
+        const tagok = [...allas.keys()].filter((m) => allas.get(m).csalad === x.csalad).sort();   // (a sorrend itt sem a hívóé)
         const kepviselo = tagok.includes(KOINO) ? KOINO : tagok.includes(x.csalad) ? x.csalad : tagok[0];
         const kx = allas.get(kepviselo);
         let port = kx.port && !foglalt.has(kx.port) ? kx.port : null;
@@ -10000,8 +10004,8 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
     const Pp = await koinoPeldanyEgyszer(bk.szulo);
     const g = (await Pp.bekapcsolodasElonezete()).gyermekek.find((x) => x.azonosito === m.koino) ?? null;
     if (g && !g.lehet) {
-      throw new Error('A bekapcsolódás nem megy: ' + g.ok + ' — a szülőben a „🌿 Bekapcsolódás…” ablakban (vagy a bekapcsolodas'
-        + ' paranccsal) intézd el; utána a meghívód a bekapcsolódásodra szól.');
+      throw new Error('A bekapcsolódás nem megy: ' + g.ok + ' — a szülőben, a téren a gyermek kártyájának ☰ „🌿 Bekapcsolódom ide…”'
+        + ' pontjával (vagy a bekapcsolodas paranccsal) intézd el; utána a meghívód a bekapcsolódásodra szól.');
     }
     if (g) {
       const k = await Pp.bekapcsolodasVegrehajtasa(m.koino);

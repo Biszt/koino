@@ -4,12 +4,357 @@
     {
       "nev": "kezikonyv",
       "cim": "A koino kézikönyve",
-      "szoveg": "Ez a kézikönyv a koino minden részét elmagyarázza: a menüt, az ablakokat, az alsó sávot, a fejlécet, a kártyákat, és a koino fogalmait. Minden ⓘ jel mögött egy itteni magyarázat áll.\n\nA kézikönyvet a program hozza, de a koino közössége alakítja: ha egy magyarázat nem érthető, tegyél rá tudatpontot, és javasolj jobbat (egy szerkesztési javaslattal). Róla a magyarázaton tudatpontot tartók döntenek, legalább 3 nap alatt, hogy mások is észrevehessék és csatlakozhassanak.\n\nA kézikönyv nem tűnik el akkor sem, ha senki nem tart rajta tudatpontot: a közösség módosításai megmaradnak, és minden tag készüléke őrzi őket. Törölni és más gondolattal egyesíteni nem lehet — amíg egy rész a lapon van, a magyarázatának is lennie kell."
+      "szoveg": "Ez a kézikönyv a koino minden részét elmagyarázza: a teret (a koinoidat), a menüt, az ablakokat, az alsó sávot, a fejlécet, a kártyákat, és a koino fogalmait. Minden ⓘ jel mögött egy itteni magyarázat áll.\n\nA kézikönyvet a program hozza, de a koino közössége alakítja: ha egy magyarázat nem érthető, tegyél rá tudatpontot, és javasolj jobbat (egy szerkesztési javaslattal). Róla a magyarázaton tudatpontot tartók döntenek, legalább 3 nap alatt, hogy mások is észrevehessék és csatlakozhassanak.\n\nA kézikönyv nem tűnik el akkor sem, ha senki nem tart rajta tudatpontot: a közösség módosításai megmaradnak, és minden tag készüléke őrzi őket. Törölni és más gondolattal egyesíteni nem lehet — amíg egy rész a lapon van, a magyarázatának is lennie kell."
+    },
+    {
+      "nev": "kezikonyv/ter",
+      "cim": "🌐 A tér — a koinoim",
+      "szoveg": "A tér a koinoid FÖLÖTT áll: itt látod mindegyik koinot, amit ez a készülék ismer, kártyákon, a nevükkel és a legfontosabb számaikkal. A fő menü legelső pontja nyitja. Egy koino kártyájára kattintva abba a koinoba lépsz, és a pakli azt mutatja (ha már ott vagy, a pakli kerül elő). Minden kártyának saját menüje (☰) van: a koino egészére vonatkozó műveletek. A lap megjegyzi, hol jártál utoljára: egy újraindulás után is ott nyílik meg.\n\nA téren a lap bal alsó sarkában a tér menüje (☰) nyílik: a készülék dolgai — a koinoid sorrendje, egy új koino, a csatlakozás, a társak és a program. A tér magától frissül, amíg nézed; a pakliba a vissza gombbal (↩) térsz vissza, vagy a koino kártyájára koppintva. A kártyán az is látszik, fut-e a koino őrjárata — ha nem, a felület magától elindítja."
+    },
+    {
+      "nev": "kezikonyv/ter/menu",
+      "cim": "A tér menüje (☰)",
+      "szoveg": "A téren a lap bal alsó sarkában, a fő menü helyén a tér menüje nyílik: a KÉSZÜLÉK dolgai — amihez nem kell egy koinóban állni. A koinón belüli pontok (például az új gondolat) itt nincsenek: nem lenne világos, melyik koinóba kerülnének; egy koino egészének pontjai a kártyája menüjében vannak.\n\n↕️ Rendezés a téren… — a koinó-kártyák sorrendje.\n🌱 Új koino… — egy új, független koino.\n🔗 Csatlakozás egy koinohoz… — egy meghívóval vagy a koino nevével.\n🤝 Társak… — a címek, akikkel a készüléked cserélni próbál.\n🧬 A program ezen a készüléken… — melyik program fut, a visszaút, a saját változatod.\n🗑 A program törlése erről a készülékről… — az egész program, minden koinóval."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/rendezes",
+      "cim": "↕️ Rendezés a téren…",
+      "szoveg": "A koinoid sorrendje a téren: a létrehozásuk ideje, amikor először láttad őket, vagy a nevük szerint — csökkenő vagy növekvő irányban. Az „Alkalmazás” után csak a kártyák sorrendje változik. ⛔ Taglétszám szerint szándékosan nem lehet rendezni: az egy toplista lenne, amit hamis tagokkal fel lehetne tornászni."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/uj-koino",
+      "cim": "🌱 Új koino…",
+      "szoveg": "Egy FÜGGETLEN koinot hozol létre: üres múlttal indul, egy új család első tagjaként — csak te vagy a tagja, a többieket meghívóval hívod be. Zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. Megadod a nevét, a leírását (nem kötelező) és a becenevét ezen a készüléken (a lap a névből javasolja); és kérheted a belépőktől a teljes nevet és a települést — ezt a meghívó tanúsítja, és később nem változtatható. A szabályai az alapértékek; tudatpont és kártya nem kell hozzá.\n\nA létrehozás után a lap a koinoba lép, és felkínálja a meghívást; az őrjáratát a felület magától elindítja. Egy meglévő koino új VÁLTOZATA (a múltjával együtt) más: azt a koino kártyájának menüjében az „🧬 Új gyermek-koino (koino-verzió)…” pont hozza létre."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/uj-koino/nev",
+      "cim": "A koino neve",
+      "szoveg": "A koino neve — a születésébe kerül, és utána nem változtatható. Kötelező (legfeljebb 200 jel); a téren ezen a néven látszik."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/uj-koino/leiras",
+      "cim": "Leírás",
+      "szoveg": "Néhány mondat arról, mire való a koino. Nem kötelező (legfeljebb 1000 jel); a születésébe kerül."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/uj-koino/becenev",
+      "cim": "Becenév ezen a készüléken",
+      "szoveg": "Egy rövid név a koinonak, csak ezen a készüléken — a lap a koino nevéből javasolja, átírhatod (legfeljebb 32 betű, szám, aláhúzás vagy kötőjel; foglalt nem lehet). A parancsoknál és az őrjáratnál ezzel hivatkozhatsz rá a 43 jeles név helyett."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/uj-koino/profil",
+      "cim": "A teljes név és a település kérése",
+      "szoveg": "Bejelölve a koino a belépőktől kéri a teljes nevüket és a településüket — ezt a meghívó tanúsítja. A koino születésébe kerül, később nem változtatható. Alapból nincs bejelölve."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/uj-koino/letrehozom",
+      "cim": "🌱 Létrehozom",
+      "szoveg": "Létrehozza a koinot: a születése aláírt esemény, és te vagy az első tagja. Utána a lap a koinoba lép, és megnyitja a „✉️ Meghívóim” ablakot, hogy behívhasd a többieket; az őrjáratát a felület magától elindítja."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/csatlakozas",
+      "cim": "🔗 Csatlakozás egy koinohoz…",
+      "szoveg": "Egy koinohoz csatlakozol: beillesztheted a meghívódat (a telepítő sort is, egészében), vagy a koino nevét, ha már ismered. Meghívóval a program a meghívód készülékét társnak veszi és belép; a meghívód gépe a következő cserénél magától meghív — addig a lap kiírja, hol tart. Ha a meghívó egy olyan koino GYERMEKÉÉ, aminek már tagja vagy, a lap megkérdezi, és belépés helyett bekapcsolódsz: a szülőbeli múltad és a pontjaid jönnek (ha a gyermek születése még nincs a készülékeden, az első csere után magától)."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/csatlakozas/meghivo",
+      "cim": "A meghívó — vagy a koino neve",
+      "szoveg": "Ide illeszd be a meghívót, amit kaptál — egészben; ha a telepítő sorral együtt jött, az is jó. A meghívóval a többi magától megy: a program a meghívód készülékét társnak veszi, belép, és a következő csere után a meghívód gépe tagnak hív meg.\n\nEgy koino puszta neve (43 jel) is beilleszthető: akkor a társat és a belépést külön kell megadni.\n\nEgy koino-verzió kártyájáról (a koino „ℹ️ Részletek…” ablakában, a családfában a „Csatlakozom…”) a mező már ki van töltve: a gyermeket a családod őrjárata veszi fel — ettől nem kapcsolódsz be, a súlyod a szülőben marad (bekapcsolódni a gyermek kártyájának menüjében, a „🌿 Bekapcsolódom ide…” ponttal lehet, amikor a gyermek a téren megjelent). A gyermek zárt, mint minden koino: a tartalmát csak tagnak adja ki, a csatlakozástól még nem leszel tag benne. Ha a szülőjének tagja vagy, a „🌿 Bekapcsolódom ide…” bekapcsol (akkor tag leszel, a súlyoddal); különben egy tagjának kell meghívnia."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/csatlakozas/becenev",
+      "cim": "Becenév ezen a készüléken",
+      "szoveg": "Egy rövid név a koinonak, csak ezen a készüléken (legfeljebb 32 betű, szám, aláhúzás vagy kötőjel): a parancsoknál és az őrjárat indításánál ezzel hivatkozhatsz rá a 43 jeles név helyett. Nem kötelező. A „sajat” a sima parancsok beceneve: ha még szabad, és ezt adod, azok ezt a koinot érik el."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/csatlakozas/csatlakozom",
+      "cim": "Csatlakozom",
+      "szoveg": "A beillesztett meghívóval (vagy névvel) csatlakozol: a koino a tér kártyái közé kerül. Meghívóval a lap be is lép, és kiírja, hol tart a belépés — a meghívód gépe a következő cserénél tagnak hív meg. Ha a meghívó egy olyan koino gyermekéé, aminek már tagja vagy, előbb megkérdezi, hogy bekapcsolódsz-e. Egy készüléken (egy Windows-fiókban) egy koinoban egy e-ember van: ha ezen a készüléken ebben a koinoban már belépett valaki egy MÁSIK meghívóval, a lap megkérdezi, te voltál-e — igennel az új meghívód ezt a belépést viszi tovább, nemmel semmi nem íródik felül (egy másik e-emberhez saját készülék vagy külön Windows-fiók kell). Ha a készülék e-embere itt már tag, a meghívót nem használja fel, és ezt kimondja."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/tarsak",
+      "cim": "🤝 Társak…",
+      "szoveg": "A társak azok a készülékek (címek), akikkel a te készüléked cserélni próbál — a többieket ezeken keresztül ismeri meg. Itt felvehetsz egy címet (például egy barátodét a közös wifin), vagy levehetsz egyet. A legtöbbször nem kell hozzányúlnod: a program a meghívóból és a hálózatról magától talál társakat.\n\nAz itteni címeket (az induló címeket) az őrjárat minden körében hívja, minden koinodnak. A rendszeres társaidat (a kötéseket) a csere magától jegyzi — ide csak az első találkozáshoz kell cím, például a meghívód gépéé a helyi hálón vagy a nyilvános címén."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/tarsak/levetel",
+      "cim": "Levétel",
+      "szoveg": "Leveszi a címet az induló címek közül: az őrjárat többé nem hívja. A rendszeres társaidat (a kötéseket) a csere magától jegyzi — azokat ez nem érinti."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/tarsak/cim",
+      "cim": "Cím",
+      "szoveg": "A társ gépének címe: a helyi hálón a belső címe (pl. 192.168.1.124), messziről a nyilvános címe vagy a neve."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/tarsak/port",
+      "cim": "Port",
+      "szoveg": "A társ őrjáratának portja — alapból 7373. Ha egy gépen több koino fut külön adat-mappával, a port különbözteti meg őket."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/tarsak/nev",
+      "cim": "Név",
+      "szoveg": "Egy emlékeztető név a címhez (pl. „Anna telefonja”), csak neked. Nem kötelező."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/tarsak/felveszem",
+      "cim": "Felveszem",
+      "szoveg": "Felveszi a címet az induló címek közé: a futó őrjárat a következő körében már hívja. Ha a saját címedet adod meg, a lap figyelmeztet — a készülék önmagát hívogatná (kivéve, ha egy gépen két példány fut külön adat-mappával)."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program",
+      "cim": "🧬 A program ezen a készüléken…",
+      "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”) — az első csere előtt még nincs előző program. Telepíteni egy koino-verzió vagy programfrissítés kártya „🧬 Kód” fülén lehet.\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/vissza",
+      "cim": "↩ Vissza az előző (vagy az eredeti) programra",
+      "szoveg": "Az előző programodat indítja újra: a futó program leáll, és az előző kerül a helyére — a telepítéskor a program mellé, egy „-regi” mappába tette félre.\n\nHa most egy kipróbált változat fut, a gomb felirata „Vissza az eredeti programra”: az eredeti jön vissza, a kipróbált változat a „-probalt” mappába kerül (a forrása a fejlesztési másolatban marad). Az adataidhoz — a kulcsodhoz, a koinoidhoz — a csere nem nyúl."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/frissites",
+      "cim": "📦 Programfrissítés…",
+      "szoveg": "Akkor látszik, ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz — vagyis a koino ugyanazt számolná vele. Megnyit egy űrlapot: a programod egy kártyára kerül ebben a koinoban, gyermek nélkül, a teljes kódjával.\n\nA többiek a kártya „🧬 Kód” fülén megnézhetik, és a „⬇ Telepítés erre a készülékre…” gombbal telepíthetik — és a koinoban maradnak. A kártya aláírt esemény; a pontod rajta marad, és átrendezheted."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/frissites/cim",
+      "cim": "A címe",
+      "szoveg": "A programfrissítés kártyájának címe — erről ismerik fel a többiek a pakliban (például hogy mit javít). Kötelező."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/frissites/leiras",
+      "cim": "Leírás",
+      "szoveg": "Hosszabb magyarázat: mit változtattál, és miért. Nem kötelező; a kártya „Leírás” fülén olvasható."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/frissites/pont",
+      "cim": "Tudatpont rá",
+      "szoveg": "Ennyi tudatpontot teszel a kártyára (alapból 100), a szabad pontjaidból. A pont a prioritásodat mutatja, nem szavazat; később átrendezheted."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat",
+      "cim": "🛠 A saját változatod",
+      "szoveg": "Ha a programon változtatnál — magad vagy egy AI segítségével —, itt kezded. A program lemásolja magát egy fejlesztési mappába (a fájljai és a próbái, az adataid nélkül); abban dolgozol, a futó program addig nem változik.\n\nHa kész, kipróbálod: a változatod a futó helyén indul, az eredeti megmarad, és bármikor visszatérhetsz. Ha másokkal is megosztanád: azonos maggal programfrissítésként, más maggal új koino-verzióként."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat/masolat",
+      "cim": "📋 Másolat a fejlesztéshez",
+      "szoveg": "A program a teljes kódját és a próbáit egy fejlesztési mappába másolja, a program mellé — az adataid (a kulcsod, a koinoid) nélkül. Az ablak kiírja a mappa helyét, és egy mondatot az AI-nak. A mappában szabadon változtathatsz; a futó programot ez nem érinti."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat/uj-masolat",
+      "cim": "📋 Új másolat…",
+      "szoveg": "Újra lemásolja a futó programot a fejlesztési mappába. ⚠️ A meglévő másolatot felülírja: a benne lévő változtatásaid elvesznek — ezért előbb megkérdezi."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat/ai-mondat",
+      "cim": "Az AI-nak szóló mondat — Másolás",
+      "szoveg": "Ezt a mondatot add oda az AI-nak (egy kódoló asszisztensnek) a kérésed előtt. Megmondja neki: a fejlesztési másolatban dolgozzon, ne a futó programban; hol a belépési pont és a lap; melyik rész a számítás magja (ha azt változtatja, az új számítás — csak új koino-verzióként osztható meg); milyen fájlok kerülhetnek a programba; és hogyan futnak a próbák. A „Másolás” a vágólapra teszi."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat/ujranez",
+      "cim": "↻ Újranézem",
+      "szoveg": "Újra összeveti a fejlesztési másolatot a futó programmal. Egy változtatás után ezzel látod, mi változott — az ablak bezárása nélkül."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat/gyors-probak",
+      "cim": "Előtte a gyors próbák",
+      "szoveg": "Bejelölve a kipróbálás előtt a program lefuttatja a másolat gyors próbáit (a mag és a lánc próbái — a laptopon kb. fél perc, a telefonon néhány perc), és kiírja az eredményt. Ha a számítás magja más, alapból be van jelölve. Ha a próbák buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/program/sajat-valtozat/kiprobalas",
+      "cim": "▶ Kipróbálom…",
+      "szoveg": "Megerősítés után cserél: a futó program leáll, a változatod a helyén indul, az eredeti egy „-regi” mappába kerül, és megmarad. Ha a változat 30 másodperc alatt nem felel, az eredeti fut újra. Visszatérni a „↩ Vissza az eredeti programra” gombbal lehet.\n\n⚠️ A kód a kulcsaiddal fut — csak olyat próbálj ki, amiben megbízol. Ha a számítás magja más, a mostani koinoidban más számítással futnál."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/eltavolitas",
+      "cim": "🗑 A koino törlése erről a készülékről",
+      "szoveg": "Itt törölheted a koinot erről a készülékről: az egész programot, minden koinóval (a tér menüjéből — „🗑 A program törlése erről a készülékről…”), vagy csak egy koinot (a kártyája menüjéből — „🗑 Törlés erről a készülékről…”, előre kiválasztva). Mielőtt bármi törlődne, az ablak megmutatja, mi törlődik (mappánként a fájlok számával és méretével), mi csak akkor, ha bejelölöd, és mi marad meg.\n\nAmi NEM vész el: amit a koinoidba írtál, a többiek készülékein megvan (a P2P-ben nem hívható vissza), és a tagságod sem szűnik meg attól, hogy ez a készülék eltűnik. Ha egy másik készülékeden is fut a koino, ott minden tovább megy.\n\nA törlést egy szkript végzi a program mappáján kívülről: a koino leáll, a szkript töröl, kiírja, mi történt, és magát is törli. Windowson ez egy saját ablakban látszik, a Termuxban abban az ablakban, ahol a koino futott. Ugyanez a törlés indul a parancssorból (node koino.js eltavolitas — a Termuxban: koino eltavolitas), és Windowson a Gépház „Alkalmazások” listájában a koino „Eltávolítás” gombjával is."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/eltavolitas/egesz",
+      "cim": "Az egész program (minden koinoval)",
+      "szoveg": "Minden törlődik, amit a koino erre a készülékre tett: a program mappája (és a mellé tett másolatai — az előző program, egy félbemaradt letöltés, a kipróbált változat, a fejlesztési másolat: abban a saját változtatásaid is), az adat-mappa (az azonosságod kulcsai és az összes koinod), Windowson az asztali „koino” ikon és az „Alkalmazások” bejegyzés (csak ha EZT a programot indítják), a Termuxban a koino parancs és a Termux beállításainak koino-sora.\n\nA Node.js-t (a Termuxban a nodejs, git és procps csomagot) magától nem törli — csak ha lent bejelölöd. Ha ezen a készüléken van az azonosságod kulcsa, a törlés előtt a csere-kulcsot nyugtáznod kell."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/eltavolitas/koino",
+      "cim": "Egy koino",
+      "szoveg": "Csak a kiválasztott koino törlődik erről a készülékről: a mappája az adat-mappában (az eseményei és a fájljai), az őrjárata naplói, és a neve a készülék helyi jegyzékeiből (a becenevek, a tér, a nézetek). Az azonosságod és a többi koinod marad; amit ebbe a koinoba írtál, a többiek készülékein megvan.\n\nA törlés után a program újraindul — a lapja egy új fülön nyílik meg."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/eltavolitas/csomag",
+      "cim": "A Node.js (a Termuxban a csomagok) törlése",
+      "szoveg": "A Node.js-t — amin a koino fut — a koino magától SOHA nem törli: más program is használhatja. Csak akkor törlődik, ha itt bejelölöd; alapból marad. A sor megmondja, hogy a koino tette-e fel (a telepítő feljegyzi); amit a telepítéskor már a gépen talált, azt fel sem kínálja.\n\nWindowson a törléséhez a Windows engedélyt kér (rendszergazdaként fut), és vele mennek a tűzfal Node.js-engedélyei is. A Termuxban ugyanígy a nodejs, git és procps csomag; a Termux appot a telefon beállításaiban (Alkalmazások) távolíthatod el."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/eltavolitas/nyugta",
+      "cim": "A csere-kulcs nyugtázása",
+      "szoveg": "Akkor látszik, ha ezen a készüléken van az azonosságod kulcsa (ez a kezelő készüléked), és az egész programot törlöd: a kulcs vele együtt innen végleg eltűnik. A nyugtázás nélkül a törlés nem indul.\n\nHa a csere-kulcsod még a gépen van (nincs papíron), előbb írd le (node koino.js papir): ha minden elveszett, ezzel szerezheted vissza az azonosságodat. Akkor sem vész el, ha papírod sincs: a segítőid állíthatják helyre — a meghívód vagy egy tanúsítód és két élő tanúsító, vagy legalább 10 bemutatkozó —, 7 (illetve 30) nap várakozással. De ez emberek és napok kérdése; a papír a gyorsabb út."
+    },
+    {
+      "nev": "kezikonyv/ter/menu/eltavolitas/torles",
+      "cim": "🗑 Törlés…",
+      "szoveg": "Két lépésben indul: az első kattintás után az ablak még egyszer megkérdezi („Biztos?”), és csak az „🗑 Igen, törlöm” indítja. Utána a koino leáll — ez a lap nem kap több választ, bezárható. Az eredményt Windowson a törlő saját ablaka mutatja, a Termuxban a koino ablaka; egy koino törlése után a program újraindul.\n\nA törlés nem vonható vissza. Ha valamit nem sikerült törölni (például egy másik program fogja), a törlő megmondja, mit — Windowson ilyenkor az „Alkalmazások” bejegyzés megmarad, onnan újra próbálhatod."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya",
+      "cim": "A koinó-kártya",
+      "szoveg": "A tér minden koinót egy kártyán mutat — ugyanolyan kártyán, mint a pakli a gondolatokat. Felül a koino neve áll (ha ez a készülék a születését nem ismeri, ezt mondja helyette), alatta balra a kártya menüje (☰), jobbra két sor jel: a számai, és alattuk a létrehozás napja, az őrjárat jele és az állásod. A kártya törzsében a koino leírása áll, ha van.\n\nA kártyára koppintva abba a koinoba lépsz; ha már ott vagy, a pakli kerül elő. A belépés nem bejelentkezés: csak annyi, melyik koinót mutatja a lap.\n\nA kártya ⓘ jele a számok elején áll; a részeit innen is eléred."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/szamok",
+      "cim": "A koinó-kártya számai",
+      "szoveg": "👥 — a tagok: akiknek a meghívása visszavezethető.\n❓ — nem ellenőrizhető: akiknek a meghívási lánca egy része még nem érkezett meg erre a készülékre (hiány, nem vád — csak akkor látszik, ha van ilyen).\n🚪 — a belépők: akik megnyitották a saját szeletüket.\n🧾 — az események: amennyi ebből a koinoból ezen a készüléken megvan.\n\nAz első három szám különbsége maga a súly: ahol sokan beléptek, de kevésnek van visszavezethető meghívása, az ránézésre más, mint ahol mindenkinek. A számok azt mondják, amit ez a készülék ismer — nem a koino egészét."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/sor",
+      "cim": "A koinó-kártya második sora",
+      "szoveg": "📅 — a koino létrehozásának napja, a szerző órája szerint (a pontos időt a „Részletek” mondja).\n↻ cserél — a koino őrjárata fut: a készüléked magától cserél a társaiddal. ⏳ indul — az őrjáratát a felület épp elindítja. ⚠ nem cserél — nem fut őrjárata ezen a készüléken: a készüléked ebben a koinoban magától nem cserél (a kártya menüjének „🛰 Az őrjárat…” pontja mondja, mivel indíthatod).\nA sor végén az állásod: 📍 itt vagy (ezt a koinót mutatja a lap), ✔ tag vagy, vagy hogy miért nem."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu",
+      "cim": "A koinó-kártya menüje (☰)",
+      "szoveg": "A koino egészére vonatkozó műveletek. Ami egy koinónál most nem lehet, az szürke, és fölé állva megmondja, miért — a gyermek-koino és a felderítés például csak abban a koinoban indítható, ahol a lap áll (előbb lépj be: koppints a kártyára).\n\nℹ️ Részletek… — a számok, az idők és a családfa.\n🛰 Az őrjárat… — fut-e, és ha nem, a parancs.\n🧬 Új gyermek-koino (koino-verzió)… — egy új koino ebből a koinoból.\n🌿 Bekapcsolódom ide… — egy gyermek-koino kártyáján: bekapcsolódás a szülőjéből (a szülőben is megmaradsz).\n📷 Az egész koino felderítése… és 📷 Felderítések — a koino előre letöltése és a felderítések állása.\n🗑 Törlés erről a készülékről… — a koino törlése erről a készülékről (a többiek készülékein megvan)."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/reszletek",
+      "cim": "ℹ️ Részletek",
+      "szoveg": "Egy koino részletei: a számai (a tagok, a nem ellenőrizhetők, a belépők és az események ezen a készüléken); a létrehozás ideje — a szerző órája szerint: ez állítás, nem mért idő —, és mikor láttad először (ez a saját megfigyelésed, készülékenként más); az állásod; és a családfa."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/reszletek/csalad",
+      "cim": "A családfa",
+      "szoveg": "↑ a szülője, ↓ a gyermekei: egy névre koppintva oda lépsz. Amit ez a készülék nem ismer, az halványan áll, a rövid nevével; egy koino-verzió kártyájáról ismert gyermeknél a „Csatlakozom…” egy koppintással felveszi (a születése a kártyából jön). A 🌿 sorok a bekapcsolódásaid: ide bekapcsolódtál, vagy innen egy gyermekbe — a szülőben közben megmaradtál."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/orjarat",
+      "cim": "🛰 Az őrjárat",
+      "szoveg": "A koino őrjárata a készüléked háttérben dolgozó része: körönként felkeresi a társaidat, és cserél velük. Ha nem fut, a készüléked ebben a koinoban magától nem cserél. Az ablak megmondja, fut-e; ha nem, a parancsot is, amivel egy külön ablakban (terminálban) elindíthatod — a „Másolás” a vágólapra teszi. Ha a felület maga indítja, legfeljebb egy percen belül elindul."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio",
+      "cim": "🧬 Új gyermek-koino (koino-verzió)…",
+      "szoveg": "Itt hozhatsz létre egy gyermek koinot ebből a koinoból — a kártyája menüjéből, abban a koinóban állva (a többi kártyán a pont szürke): a nevét, a leírását, a szabályait (alapból a szülőéi), és hogy mennyi tudatpontot teszel rá. A gyermek zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. A gyermek a koino-verzió kártyájával születik a szülőben, és a kártya „Kód” fülén bárki megnézheti a teljes programot, amivel futni fog.\n\nA kód a te készülékeden FUTÓ program: aki egy új programverziót javasol, azt előbb kipróbálja (a tér menüjében: „🧬 A program ezen a készüléken…” → „🛠 A saját változatod”), és a kipróbált programból hozza létre a gyermeket. Ha a számítás magja ugyanaz, a változat gyermek nélkül, ebben a koinoban is megosztható („📦 Programfrissítés…”). Aki csatlakozik, a kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombjával ugyanezt a programot telepítheti; ha más programmal fut, a lap ezt kimondja, de nem tiltja."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/nev",
+      "cim": "A gyermek neve",
+      "szoveg": "Az új koino neve — a születésébe kerül, és utána nem változtatható. Kötelező (legfeljebb 200 jel); a kártya címe és a téren a neve is ez."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/leiras",
+      "cim": "Leírás",
+      "szoveg": "Miért kell ez a verzió — mit változtat a szülőhöz képest (a szabályain vagy a programján). A kártya „Leírás” fülén olvasható; ebből döntik el a többiek, bekapcsolódnak-e."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/pont",
+      "cim": "Tudatpont a kártyára",
+      "szoveg": "Ennyi tudatpontot teszel a koino-verzió kártyájára a szülőben, a szabad pontjaidból. A pont a prioritásodat mutatja, nem szavazat. ⚠️ A koino-verzió kártyákra tett pontok a gyermekbe NEM jönnek át (csak a szülőben számítanak)."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok",
+      "cim": "A szabályai",
+      "szoveg": "A gyermek szabályai — a születésébe kerülnek, és utána nem változnak. Alapból a szülőéi; amit átírsz, az lesz más. A határokat a program szabja (amit nem enged, azt kimondja). Egy szabály-változás nem programváltozás: ugyanaz a program számol vele, a koino születéséből."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/tudatpont-keret",
+      "cim": "Tudatpont-keret (fejenként)",
+      "szoveg": "Mennyi tudatpontja van mindenkinek ebben a koinoban — mindenkinek ugyanannyi (alapból 10 000; 1 és 10 000 között). Nem elkölthető, csak szétosztható és átrendezhető: a prioritást fejezi ki, nem szavazaterőt. Ha kisebb, mint a szülőé, a bekapcsolódók kevesebbet hozhatnak — a többit el kell hagyniuk."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/kategoria-korlat",
+      "cim": "Kategóriák egy gondolaton (legfeljebb)",
+      "szoveg": "Legfeljebb ennyi kategóriába sorolható egy gondolat (alapból 3; 0 és 16 között)."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/tanusitas",
+      "cim": "Tanúsítás a 2. lépcsőhöz",
+      "szoveg": "A tagság első lépcsője a meghívás (ahhoz egy meghívás elég). A 2. lépcső a bizalom következő foka: ennyi tanúsítás kell hozzá — a tanúsítók maguk is 2. lépcsős tagok (alapból 3; 1 és 16 között)."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/felhatalmazas",
+      "cim": "Felhatalmazás (az alapérték)",
+      "szoveg": "Hány felhatalmazás kell ahhoz, hogy egy 2. lépcsős tag másokat tanúsíthasson — a felhatalmazást 2. lépcsős tagok adják (alapból 5; 1 és 1000 között). Ez az alapérték: a terv szerint később a közösség mondja ki."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/koinon-peldany",
+      "cim": "A koinon őrzői darabonként",
+      "szoveg": "A koinon (a közös tartalom: a kézikönyv, és az az elfogadott általános egyezmény, amelyet a koino többsége támogat) darabokban, sok készüléken él — egy darabot ennyi készülék őrizzen (alapból 20). Minél több, annál biztosabb, hogy egy darab elérhető (ha egy készülék az idő 30%-ában elérhető, 20 őrzőnél 99,9% az esély, hogy egy válaszol), de annál több adatot tart egy-egy készülék. Kis koinoban egyetlen darab van, és azt mindenki tartja."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/elfogadasi-kuszob",
+      "cim": "Elfogadási küszöb (%)",
+      "szoveg": "A gondolatok alap-küszöbe: egy szerkesztési vagy általános javaslat elfogadásához az igennel vagy nemmel szavazók legalább ennyi százaléka támogassa (alapból 51; a tartózkodó ebbe nem számít bele, a részvételbe igen). Egy gondolaton a tulajdonosai érték javaslattal mást is mondhatnak — akkor azok középértéke (mediánja) érvényes."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/reszveteli-kuszob",
+      "cim": "Részvételi küszöb (%)",
+      "szoveg": "Az alap-küszöb: a döntésben aktívan részt vevők legalább ennyi százaléka szavazzon (alapból 0 — nincs ilyen feltétel). Egy gondolaton a tulajdonosai érték javaslattal mást is mondhatnak."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/min-dontesi-ido",
+      "cim": "Legrövidebb döntési idő (mp)",
+      "szoveg": "Az alap-küszöb, másodpercben: egy szerkesztési vagy általános javaslat ennél hamarabb nem zárul — hogy legyen idő észrevenni (alapból 1 mp). Egy nap 86 400 mp."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/szabalyok/max-dontesi-ido",
+      "cim": "Leghosszabb döntési idő (mp)",
+      "szoveg": "Az alap-küszöb, másodpercben: egy szerkesztési vagy általános javaslat ennél tovább nem tart (alapból 604 800 mp = 7 nap). A legrövidebb és a leghosszabb között a bizonyosság dönt: minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb zárul."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/koino-verzio/letrehozom",
+      "cim": "Létrehozom…",
+      "szoveg": "Megerősítés után létrejön a gyermek: a születése és a kártyája aláírt esemény, nem vonható vissza. A születéseddel bekapcsolódsz a gyermekbe: a szülőben megmaradsz a teljes súlyoddal, és a pontjaid a gyermekben is számítanak (a koino-verzió kártyákra tettek kivételével). A kód a futó programod. A többiek a szülő cseréjével kapják a kártyát, és onnan bekapcsolódhatnak."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/bekapcsolodas",
+      "cim": "🌿 Bekapcsolódom ide…",
+      "szoveg": "Egy koinoból GYERMEK koino születhet: egy új változat, más szabályokkal (például más tudatpont-kerettel) vagy más programmal. Gyermeket a szülő kártyájának menüje hoz létre („🧬 Új gyermek-koino (koino-verzió)…”); egy másik tag gyermekének születését a csere hozza el a készülékedre, és a gyermek kártyája megjelenik a téren. A bekapcsolódás a GYERMEK kártyájának menüjében van, és a szülőjéből indul: előbb lépj be a szülőbe. A szülő bármelyik tagja bekapcsolódhat, akkor is, ha a gyermek születése után lett tag; ha már benne vagy, a pont szürke.\n\nA bekapcsolódással a szülőbeli múltad a gyermekben is a tiéd, és a MOSTANI pontjaidat (a gyermek születése előtti gondolatokon) magaddal viszed — amennyi a gyermek keretébe fér; ha nem fér mind, kiválaszthatod, mit hagysz el. Ha a gyermek olyan adatokat kér (például a teljes nevet), amiket a szülő nem kért, a bekapcsolódás után egy gyermekbeli tag tanúsítása (meghívása) kell ahhoz, hogy tag legyél. A szülőben közben megmaradsz: a két koino párhuzamosan él, és mindkettőben részt vehetsz."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/bekapcsolodas/keret",
+      "cim": "A kerete és a hozott pontjaid",
+      "szoveg": "Minden gyermeknél: a tudatpont-kerete (fejenként), és a hozott pontjaid összege — a MOSTANI pontjaid a gyermek születése előtti entitásokon, az elhagyottak nélkül. Ha nem fér a keretbe, a sor megmondja, mennyit kell elhagynod.\n\nA lánc-pontod a születés előtti utolsó eseményed; ha a születés után léptél a szülőbe, a gyermekben a láncod elölről indul. Ha nem bekapcsolódhatsz, itt áll az oka."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/bekapcsolodas/elhagyom",
+      "cim": "elhagyom",
+      "szoveg": "Bejelölve ennek az entitásnak a pontjait NEM viszed a gyermekbe (a szülőben megmaradnak). Akkor kell, ha a hozott pontjaid nem férnek a gyermek keretébe."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/bekapcsolodas/bekapcsolodom",
+      "cim": "Bekapcsolódom ide…",
+      "szoveg": "Megerősítés után bekapcsolódsz: a gyermekben aláírt esemény, nem vonható vissza. A gyermekbe a mostani pontjaid jönnek (az elhagyottak nélkül) és a tagságod; a születése utáni tevékenységed a szülőben marad. A szülőben a pontjaid megmaradnak — a két koinoban külön kereted van. Ha a hozott pontjaid nem férnek, a gomb nem nyomható."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/felderites-egesz",
+      "cim": "📷 Az egész koino felderítése…",
+      "szoveg": "Egy felderítést indít az egész koinora, a gyökértől. Beállíthatod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot. Az őrjárat végzi a háttérben; az állását a „Felderítések” ablakban látod."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/felderitesek",
+      "cim": "📷 Felderítések",
+      "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. A felderítést az őrjárat végzi: ha nem fut, a felderítés nem halad. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/felderitesek/allas",
+      "cim": "Egy felderítés állása",
+      "szoveg": "Hol tart: fut (a fejléceknél vagy a törzsnél), kész, megállt (elérte a méretét), elakadt vagy megállítva; hány csomópont látszik a kértből, mekkora az ág (ha a tartója megmondta), mennyi helyet foglal a beállított MB-ból, hány kérés ment el, és mikor indult."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/felderitesek/ujra",
+      "cim": "Újra",
+      "szoveg": "Ugyanezzel a beállítással újra felderíti az ágat — egy friss pillanatkép a mostani állapotról."
+    },
+    {
+      "nev": "kezikonyv/ter/kartya/menu/felderitesek/torles",
+      "cim": "Törlés",
+      "szoveg": "Leveszi a felderítést a listáról, és feloldja az adatai rögzítését: amit csak ez a felderítés hozott, azt a készülék idővel kitakaríthatja. Amin tudatpontod van, azt ez nem érinti."
     },
     {
       "nev": "kezikonyv/menu",
       "cim": "A menü",
-      "szoveg": "A menü a lap bal alsó sarkában nyílik (☰). Innen éred el a nézeteket, a koinoidat, a felderítést, az értesítéseket, az új gondolat, kategória és gondolattípus létrehozását, és a fiókod dolgait (a meghívóidat, a készülékeidet, a tudatpontjaidat, az adataidat)."
+      "szoveg": "A menü a lap bal alsó sarkában nyílik (☰), és mindig ahhoz szól, ahol vagy. Egy koinóban (a pakliban vagy egy nézetben) a koinón belüli dolgokat mutatja: a teret (a koinoidat — a lista elején), a keresést, a nézeteket és a rendezést, az értesítéseket, az új gondolat, kategória, gondolattípus és nézet létrehozását, és a te dolgaidat ebben a koinóban (a meghívóidat, a készülékeidet, a tudatpontjaidat, az adataidat).\n\nA téren ugyanott a tér menüje nyílik, a készülék dolgaival; egy koino egészének dolgai (a gyermek-koino, a bekapcsolódás, a felderítés, a törlés) a koino kártyájának menüjében vannak, a téren. Minden pont egy helyen van."
     },
     {
       "nev": "kezikonyv/menu/kereses",
@@ -220,261 +565,6 @@
       "nev": "kezikonyv/menu/nezetek/alapertelmezett",
       "cim": "☆ Alapértelmezett",
       "szoveg": "Ez a nézet nyílik meg, amikor a lap indul, vagy amikor ebbe a koinoba lépsz. Koinonként választható, és csak a te készülékedé: a többiek nem látják, és a koinoban semmit nem változtat. Alapból a pakli.\n\nAlapértelmezett csak a programmal jött nézet lehet (a pakli, a síkidom). Egy kártyáról jött nézetet senki nem nézett át a programmal együtt — a rajza nem bizonyíték —, ezért csak akkor nyílik meg, ha te nyitod meg; így minden induláskor megbízható kép fogad. Parancsból: node koino.js nezet alap <név>."
-    },
-    {
-      "nev": "kezikonyv/menu/ter",
-      "cim": "🌐 A tér — a koinoim",
-      "szoveg": "A tér a koinoid FÖLÖTT áll: itt látod mindegyik koinot, amit ez a készülék ismer, kártyákon, a nevükkel és a legfontosabb számaikkal. Egy koino kártyájára kattintva abba a koinoba lépsz, és a pakli azt mutatja (ha már ott vagy, a pakli kerül elő). Minden kártyának saját menüje (☰) van: a koino egészére vonatkozó műveletek. A lap megjegyzi, hol jártál utoljára: egy újraindulás után is ott nyílik meg.\n\nA tér sávján rendezheted a koinoidat, létrehozhatsz egy új, független koinot („🌱 Új koino…”), csatlakozhatsz egy meglévőhöz (egy meghívóval vagy a nevével), és felvehetsz egy társat. A kártyán az is látszik, fut-e a koino őrjárata — ha nem, a felület magától elindítja."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya",
-      "cim": "A koinó-kártya",
-      "szoveg": "A tér minden koinót egy kártyán mutat — ugyanolyan kártyán, mint a pakli a gondolatokat. Felül a koino neve áll (ha ez a készülék a születését nem ismeri, ezt mondja helyette), alatta balra a kártya menüje (☰), jobbra két sor jel: a számai, és alattuk a létrehozás napja, az őrjárat jele és az állásod. A kártya törzsében a koino leírása áll, ha van.\n\nA kártyára koppintva abba a koinoba lépsz; ha már ott vagy, a pakli kerül elő. A belépés nem bejelentkezés: csak annyi, melyik koinót mutatja a lap.\n\nA kártya ⓘ jele a számok elején áll; a részeit innen is eléred."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya/szamok",
-      "cim": "A koinó-kártya számai",
-      "szoveg": "👥 — a tagok: akiknek a meghívása visszavezethető.\n❓ — nem ellenőrizhető: akiknek a meghívási lánca egy része még nem érkezett meg erre a készülékre (hiány, nem vád — csak akkor látszik, ha van ilyen).\n🚪 — a belépők: akik megnyitották a saját szeletüket.\n🧾 — az események: amennyi ebből a koinoból ezen a készüléken megvan.\n\nAz első három szám különbsége maga a súly: ahol sokan beléptek, de kevésnek van visszavezethető meghívása, az ránézésre más, mint ahol mindenkinek. A számok azt mondják, amit ez a készülék ismer — nem a koino egészét."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya/sor",
-      "cim": "A koinó-kártya második sora",
-      "szoveg": "📅 — a koino létrehozásának napja, a szerző órája szerint (a pontos időt a „Részletek” mondja).\n↻ cserél — a koino őrjárata fut: a készüléked magától cserél a társaiddal. ⏳ indul — az őrjáratát a felület épp elindítja. ⚠ nem cserél — nem fut őrjárata ezen a készüléken: a készüléked ebben a koinoban magától nem cserél (a kártya menüjének „🛰 Az őrjárat…” pontja mondja, mivel indíthatod).\nA sor végén az állásod: 📍 itt vagy (ezt a koinót mutatja a lap), ✔ tag vagy, vagy hogy miért nem."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya/menu",
-      "cim": "A koinó-kártya menüje (☰)",
-      "szoveg": "A koino egészére vonatkozó műveletek. Ami egy koinónál most nem lehet, az szürke, és fölé állva megmondja, miért — a gyermek-koino és a felderítés például csak abban a koinoban indítható, ahol a lap áll (előbb lépj be: koppints a kártyára).\n\nℹ️ Részletek… — a számok, az idők és a családfa.\n🛰 Az őrjárat… — fut-e, és ha nem, a parancs.\n🧬 Új gyermek-koino (koino-verzió)… — egy új koino ebből a koinoból.\n🌿 Bekapcsolódom ide… — egy gyermek-koino kártyáján: bekapcsolódás a szülőjéből (a szülőben is megmaradsz).\n📷 Az egész koino felderítése… és 📷 Felderítések — a koino előre letöltése és a felderítések állása.\n🗑 Törlés erről a készülékről… — a koino törlése erről a készülékről (a többiek készülékein megvan)."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya/reszletek",
-      "cim": "ℹ️ Részletek",
-      "szoveg": "Egy koino részletei: a számai (a tagok, a nem ellenőrizhetők, a belépők és az események ezen a készüléken); a létrehozás ideje — a szerző órája szerint: ez állítás, nem mért idő —, és mikor láttad először (ez a saját megfigyelésed, készülékenként más); az állásod; és a családfa."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya/reszletek/csalad",
-      "cim": "A családfa",
-      "szoveg": "↑ a szülője, ↓ a gyermekei: egy névre koppintva oda lépsz. Amit ez a készülék nem ismer, az halványan áll, a rövid nevével; egy koino-verzió kártyájáról ismert gyermeknél a „Csatlakozom…” egy koppintással felveszi (a születése a kártyából jön). A 🌿 sorok a bekapcsolódásaid: ide bekapcsolódtál, vagy innen egy gyermekbe — a szülőben közben megmaradtál."
-    },
-    {
-      "nev": "kezikonyv/menu/ter/kartya/orjarat",
-      "cim": "🛰 Az őrjárat",
-      "szoveg": "A koino őrjárata a készüléked háttérben dolgozó része: körönként felkeresi a társaidat, és cserél velük. Ha nem fut, a készüléked ebben a koinoban magától nem cserél. Az ablak megmondja, fut-e; ha nem, a parancsot is, amivel egy külön ablakban (terminálban) elindíthatod — a „Másolás” a vágólapra teszi. Ha a felület maga indítja, legfeljebb egy percen belül elindul."
-    },
-    {
-      "nev": "kezikonyv/menu/bekapcsolodas",
-      "cim": "🌿 Bekapcsolódás…",
-      "szoveg": "Egy koinoból GYERMEK koino születhet: egy új változat, más szabályokkal (például más tudatpont-kerettel) vagy más programmal. Gyermeket a fő menü „🧬 Új koino-verzió (gyermek)…” pontja hoz létre; egy másik tag gyermekének születését a csere hozza el a készülékedre. Itt kapcsolódhatsz be egy olyan gyermekbe, amit a készüléked ismer — a szülő bármelyik tagja bekapcsolódhat, akkor is, ha a gyermek születése után lett tag.\n\nA bekapcsolódással a szülőbeli múltad a gyermekben is a tiéd, és a MOSTANI pontjaidat (a gyermek születése előtti gondolatokon) magaddal viszed — amennyi a gyermek keretébe fér; ha nem fér mind, kiválaszthatod, mit hagysz el. Ha a gyermek olyan adatokat kér (például a teljes nevet), amiket a szülő nem kért, a bekapcsolódás után egy gyermekbeli tag tanúsítása (meghívása) kell ahhoz, hogy tag legyél. A szülőben közben megmaradsz: a két koino párhuzamosan él, és mindkettőben részt vehetsz."
-    },
-    {
-      "nev": "kezikonyv/menu/bekapcsolodas/keret",
-      "cim": "A kerete és a hozott pontjaid",
-      "szoveg": "Minden gyermeknél: a tudatpont-kerete (fejenként), és a hozott pontjaid összege — a MOSTANI pontjaid a gyermek születése előtti entitásokon, az elhagyottak nélkül. Ha nem fér a keretbe, a sor megmondja, mennyit kell elhagynod.\n\nA lánc-pontod a születés előtti utolsó eseményed; ha a születés után léptél a szülőbe, a gyermekben a láncod elölről indul. Ha nem bekapcsolódhatsz, itt áll az oka."
-    },
-    {
-      "nev": "kezikonyv/menu/bekapcsolodas/elhagyom",
-      "cim": "elhagyom",
-      "szoveg": "Bejelölve ennek az entitásnak a pontjait NEM viszed a gyermekbe (a szülőben megmaradnak). Akkor kell, ha a hozott pontjaid nem férnek a gyermek keretébe."
-    },
-    {
-      "nev": "kezikonyv/menu/bekapcsolodas/bekapcsolodom",
-      "cim": "Bekapcsolódom ide…",
-      "szoveg": "Megerősítés után bekapcsolódsz: a gyermekben aláírt esemény, nem vonható vissza. A gyermekbe a mostani pontjaid jönnek (az elhagyottak nélkül) és a tagságod; a születése utáni tevékenységed a szülőben marad. A szülőben a pontjaid megmaradnak — a két koinoban külön kereted van. Ha a hozott pontjaid nem férnek, a gomb nem nyomható."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio",
-      "cim": "🧬 Új koino-verzió (gyermek)…",
-      "szoveg": "Itt hozhatsz létre egy gyermek koinot: a nevét, a leírását, a szabályait (alapból a szülőéi), és hogy mennyi tudatpontot teszel rá. A gyermek zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. A gyermek a koino-verzió kártyájával születik a szülőben, és a kártya „Kód” fülén bárki megnézheti a teljes programot, amivel futni fog.\n\nA kód a te készülékeden FUTÓ program: aki egy új programverziót javasol, azt előbb kipróbálja („🧬 A program ezen a készüléken…” → „🛠 A saját változatod”), és a kipróbált programból hozza létre a gyermeket. Ha a számítás magja ugyanaz, a változat gyermek nélkül, ebben a koinoban is megosztható („📦 Programfrissítés…”). Aki csatlakozik, a kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombjával ugyanezt a programot telepítheti; ha más programmal fut, a lap ezt kimondja, de nem tiltja."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/nev",
-      "cim": "A gyermek neve",
-      "szoveg": "Az új koino neve — a születésébe kerül, és utána nem változtatható. Kötelező (legfeljebb 200 jel); a kártya címe és a téren a neve is ez."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/leiras",
-      "cim": "Leírás",
-      "szoveg": "Miért kell ez a verzió — mit változtat a szülőhöz képest (a szabályain vagy a programján). A kártya „Leírás” fülén olvasható; ebből döntik el a többiek, bekapcsolódnak-e."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/pont",
-      "cim": "Tudatpont a kártyára",
-      "szoveg": "Ennyi tudatpontot teszel a koino-verzió kártyájára a szülőben, a szabad pontjaidból. A pont a prioritásodat mutatja, nem szavazat. ⚠️ A koino-verzió kártyákra tett pontok a gyermekbe NEM jönnek át (csak a szülőben számítanak)."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok",
-      "cim": "A szabályai",
-      "szoveg": "A gyermek szabályai — a születésébe kerülnek, és utána nem változnak. Alapból a szülőéi; amit átírsz, az lesz más. A határokat a program szabja (amit nem enged, azt kimondja). Egy szabály-változás nem programváltozás: ugyanaz a program számol vele, a koino születéséből."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/tudatpont-keret",
-      "cim": "Tudatpont-keret (fejenként)",
-      "szoveg": "Mennyi tudatpontja van mindenkinek ebben a koinoban — mindenkinek ugyanannyi (alapból 10 000; 1 és 10 000 között). Nem elkölthető, csak szétosztható és átrendezhető: a prioritást fejezi ki, nem szavazaterőt. Ha kisebb, mint a szülőé, a bekapcsolódók kevesebbet hozhatnak — a többit el kell hagyniuk."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/kategoria-korlat",
-      "cim": "Kategóriák egy gondolaton (legfeljebb)",
-      "szoveg": "Legfeljebb ennyi kategóriába sorolható egy gondolat (alapból 3; 0 és 16 között)."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/tanusitas",
-      "cim": "Tanúsítás a 2. lépcsőhöz",
-      "szoveg": "A tagság első lépcsője a meghívás (ahhoz egy meghívás elég). A 2. lépcső a bizalom következő foka: ennyi tanúsítás kell hozzá — a tanúsítók maguk is 2. lépcsős tagok (alapból 3; 1 és 16 között)."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/felhatalmazas",
-      "cim": "Felhatalmazás (az alapérték)",
-      "szoveg": "Hány felhatalmazás kell ahhoz, hogy egy 2. lépcsős tag másokat tanúsíthasson — a felhatalmazást 2. lépcsős tagok adják (alapból 5; 1 és 1000 között). Ez az alapérték: a terv szerint később a közösség mondja ki."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/koinon-peldany",
-      "cim": "A koinon őrzői darabonként",
-      "szoveg": "A koinon (a közös tartalom: a kézikönyv, és az az elfogadott általános egyezmény, amelyet a koino többsége támogat) darabokban, sok készüléken él — egy darabot ennyi készülék őrizzen (alapból 20). Minél több, annál biztosabb, hogy egy darab elérhető (ha egy készülék az idő 30%-ában elérhető, 20 őrzőnél 99,9% az esély, hogy egy válaszol), de annál több adatot tart egy-egy készülék. Kis koinoban egyetlen darab van, és azt mindenki tartja."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/elfogadasi-kuszob",
-      "cim": "Elfogadási küszöb (%)",
-      "szoveg": "A gondolatok alap-küszöbe: egy szerkesztési vagy általános javaslat elfogadásához az igennel vagy nemmel szavazók legalább ennyi százaléka támogassa (alapból 51; a tartózkodó ebbe nem számít bele, a részvételbe igen). Egy gondolaton a tulajdonosai érték javaslattal mást is mondhatnak — akkor azok középértéke (mediánja) érvényes."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/reszveteli-kuszob",
-      "cim": "Részvételi küszöb (%)",
-      "szoveg": "Az alap-küszöb: a döntésben aktívan részt vevők legalább ennyi százaléka szavazzon (alapból 0 — nincs ilyen feltétel). Egy gondolaton a tulajdonosai érték javaslattal mást is mondhatnak."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/min-dontesi-ido",
-      "cim": "Legrövidebb döntési idő (mp)",
-      "szoveg": "Az alap-küszöb, másodpercben: egy szerkesztési vagy általános javaslat ennél hamarabb nem zárul — hogy legyen idő észrevenni (alapból 1 mp). Egy nap 86 400 mp."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/szabalyok/max-dontesi-ido",
-      "cim": "Leghosszabb döntési idő (mp)",
-      "szoveg": "Az alap-küszöb, másodpercben: egy szerkesztési vagy általános javaslat ennél tovább nem tart (alapból 604 800 mp = 7 nap). A legrövidebb és a leghosszabb között a bizonyosság dönt: minél egyértelműbb az eredmény és minél többen szavaznak, annál hamarabb zárul."
-    },
-    {
-      "nev": "kezikonyv/menu/koino-verzio/letrehozom",
-      "cim": "Létrehozom…",
-      "szoveg": "Megerősítés után létrejön a gyermek: a születése és a kártyája aláírt esemény, nem vonható vissza. A születéseddel bekapcsolódsz a gyermekbe: a szülőben megmaradsz a teljes súlyoddal, és a pontjaid a gyermekben is számítanak (a koino-verzió kártyákra tettek kivételével). A kód a futó programod. A többiek a szülő cseréjével kapják a kártyát, és onnan bekapcsolódhatnak."
-    },
-    {
-      "nev": "kezikonyv/menu/program",
-      "cim": "🧬 A program ezen a készüléken…",
-      "szoveg": "Itt látod, melyik program fut a készülékeden: a lenyomatát és a magjáét (a számítás magja — ezzel vethető össze egy koino-verzió kártya kódja: ha a mag más, ugyanabból a koinoból más számítás jönne ki), és ha volt, az utolsó telepítés eredményét. Ha egy kártyáról új programot telepítettél, innen visszatérhetsz az előzőre („↩ Vissza az előző programra”) — az első csere előtt még nincs előző program. Telepíteni egy koino-verzió vagy programfrissítés kártya „🧬 Kód” fülén lehet.\n\n🛠 A saját változatod: ha a programon változtatnál (akár egy AI segítségével), a program lemásolja magát a fejlesztéshez — az adataid nélkül —, és megadja a mondatot, amiből az AI tudja, hol dolgozzon. A „▶ Kipróbálás” rétegenként mutatja, mi változott a futó programhoz képest; egy újabb változtatás után a „↻ Újranézem” újra megnézi. Előtte lefuttathatod a gyors próbákat (ha a mag más, alapból futnak; ha buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul). A „▶ Kipróbálom…” után a változatod a futó helyén indul, az eredeti megmarad — ha a változat 30 másodperc alatt nem felel, az eredeti fut újra —, és a „↩ Vissza az eredeti programra” visszahoz.\n\n📦 Programfrissítés: ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz, egy kártyán megoszthatod ebben a koinoban, gyermek nélkül — a többiek a kártyáról telepítik, és a koinoban maradnak."
-    },
-    {
-      "nev": "kezikonyv/menu/program/vissza",
-      "cim": "↩ Vissza az előző (vagy az eredeti) programra",
-      "szoveg": "Az előző programodat indítja újra: a futó program leáll, és az előző kerül a helyére — a telepítéskor a program mellé, egy „-regi” mappába tette félre.\n\nHa most egy kipróbált változat fut, a gomb felirata „Vissza az eredeti programra”: az eredeti jön vissza, a kipróbált változat a „-probalt” mappába kerül (a forrása a fejlesztési másolatban marad). Az adataidhoz — a kulcsodhoz, a koinoidhoz — a csere nem nyúl."
-    },
-    {
-      "nev": "kezikonyv/menu/program/frissites",
-      "cim": "📦 Programfrissítés…",
-      "szoveg": "Akkor látszik, ha a futó programod más, mint a koino születésének programja, de a számítás magja ugyanaz — vagyis a koino ugyanazt számolná vele. Megnyit egy űrlapot: a programod egy kártyára kerül ebben a koinoban, gyermek nélkül, a teljes kódjával.\n\nA többiek a kártya „🧬 Kód” fülén megnézhetik, és a „⬇ Telepítés erre a készülékre…” gombbal telepíthetik — és a koinoban maradnak. A kártya aláírt esemény; a pontod rajta marad, és átrendezheted."
-    },
-    {
-      "nev": "kezikonyv/menu/program/frissites/cim",
-      "cim": "A címe",
-      "szoveg": "A programfrissítés kártyájának címe — erről ismerik fel a többiek a pakliban (például hogy mit javít). Kötelező."
-    },
-    {
-      "nev": "kezikonyv/menu/program/frissites/leiras",
-      "cim": "Leírás",
-      "szoveg": "Hosszabb magyarázat: mit változtattál, és miért. Nem kötelező; a kártya „Leírás” fülén olvasható."
-    },
-    {
-      "nev": "kezikonyv/menu/program/frissites/pont",
-      "cim": "Tudatpont rá",
-      "szoveg": "Ennyi tudatpontot teszel a kártyára (alapból 100), a szabad pontjaidból. A pont a prioritásodat mutatja, nem szavazat; később átrendezheted."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat",
-      "cim": "🛠 A saját változatod",
-      "szoveg": "Ha a programon változtatnál — magad vagy egy AI segítségével —, itt kezded. A program lemásolja magát egy fejlesztési mappába (a fájljai és a próbái, az adataid nélkül); abban dolgozol, a futó program addig nem változik.\n\nHa kész, kipróbálod: a változatod a futó helyén indul, az eredeti megmarad, és bármikor visszatérhetsz. Ha másokkal is megosztanád: azonos maggal programfrissítésként, más maggal új koino-verzióként."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat/masolat",
-      "cim": "📋 Másolat a fejlesztéshez",
-      "szoveg": "A program a teljes kódját és a próbáit egy fejlesztési mappába másolja, a program mellé — az adataid (a kulcsod, a koinoid) nélkül. Az ablak kiírja a mappa helyét, és egy mondatot az AI-nak. A mappában szabadon változtathatsz; a futó programot ez nem érinti."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat/uj-masolat",
-      "cim": "📋 Új másolat…",
-      "szoveg": "Újra lemásolja a futó programot a fejlesztési mappába. ⚠️ A meglévő másolatot felülírja: a benne lévő változtatásaid elvesznek — ezért előbb megkérdezi."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat/ai-mondat",
-      "cim": "Az AI-nak szóló mondat — Másolás",
-      "szoveg": "Ezt a mondatot add oda az AI-nak (egy kódoló asszisztensnek) a kérésed előtt. Megmondja neki: a fejlesztési másolatban dolgozzon, ne a futó programban; hol a belépési pont és a lap; melyik rész a számítás magja (ha azt változtatja, az új számítás — csak új koino-verzióként osztható meg); milyen fájlok kerülhetnek a programba; és hogyan futnak a próbák. A „Másolás” a vágólapra teszi."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat/ujranez",
-      "cim": "↻ Újranézem",
-      "szoveg": "Újra összeveti a fejlesztési másolatot a futó programmal. Egy változtatás után ezzel látod, mi változott — az ablak bezárása nélkül."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat/gyors-probak",
-      "cim": "Előtte a gyors próbák",
-      "szoveg": "Bejelölve a kipróbálás előtt a program lefuttatja a másolat gyors próbáit (a mag és a lánc próbái — a laptopon kb. fél perc, a telefonon néhány perc), és kiírja az eredményt. Ha a számítás magja más, alapból be van jelölve. Ha a próbák buknak, a csere csak egy kifejezett „Mégis kipróbálom”-ra indul."
-    },
-    {
-      "nev": "kezikonyv/menu/program/sajat-valtozat/kiprobalas",
-      "cim": "▶ Kipróbálom…",
-      "szoveg": "Megerősítés után cserél: a futó program leáll, a változatod a helyén indul, az eredeti egy „-regi” mappába kerül, és megmarad. Ha a változat 30 másodperc alatt nem felel, az eredeti fut újra. Visszatérni a „↩ Vissza az eredeti programra” gombbal lehet.\n\n⚠️ A kód a kulcsaiddal fut — csak olyat próbálj ki, amiben megbízol. Ha a számítás magja más, a mostani koinoidban más számítással futnál."
-    },
-    {
-      "nev": "kezikonyv/menu/eltavolitas",
-      "cim": "🗑 A koino törlése erről a készülékről…",
-      "szoveg": "Itt törölheted a koinot erről a készülékről: az egész programot, vagy csak egy koinot. Mielőtt bármi törlődne, az ablak megmutatja, mi törlődik (mappánként a fájlok számával és méretével), mi csak akkor, ha bejelölöd, és mi marad meg.\n\nAmi NEM vész el: amit a koinoidba írtál, a többiek készülékein megvan (a P2P-ben nem hívható vissza), és a tagságod sem szűnik meg attól, hogy ez a készülék eltűnik. Ha egy másik készülékeden is fut a koino, ott minden tovább megy.\n\nA törlést egy szkript végzi a program mappáján kívülről: a koino leáll, a szkript töröl, kiírja, mi történt, és magát is törli. Windowson ez egy saját ablakban látszik, a Termuxban abban az ablakban, ahol a koino futott. Ugyanez a törlés indul a parancssorból (node koino.js eltavolitas — a Termuxban: koino eltavolitas), és Windowson a Gépház „Alkalmazások” listájában a koino „Eltávolítás” gombjával is."
-    },
-    {
-      "nev": "kezikonyv/menu/eltavolitas/egesz",
-      "cim": "Az egész program (minden koinoval)",
-      "szoveg": "Minden törlődik, amit a koino erre a készülékre tett: a program mappája (és a mellé tett másolatai — az előző program, egy félbemaradt letöltés, a kipróbált változat, a fejlesztési másolat: abban a saját változtatásaid is), az adat-mappa (az azonosságod kulcsai és az összes koinod), Windowson az asztali „koino” ikon és az „Alkalmazások” bejegyzés (csak ha EZT a programot indítják), a Termuxban a koino parancs és a Termux beállításainak koino-sora.\n\nA Node.js-t (a Termuxban a nodejs, git és procps csomagot) magától nem törli — csak ha lent bejelölöd. Ha ezen a készüléken van az azonosságod kulcsa, a törlés előtt a csere-kulcsot nyugtáznod kell."
-    },
-    {
-      "nev": "kezikonyv/menu/eltavolitas/koino",
-      "cim": "Egy koino",
-      "szoveg": "Csak a kiválasztott koino törlődik erről a készülékről: a mappája az adat-mappában (az eseményei és a fájljai), az őrjárata naplói, és a neve a készülék helyi jegyzékeiből (a becenevek, a tér, a nézetek). Az azonosságod és a többi koinod marad; amit ebbe a koinoba írtál, a többiek készülékein megvan.\n\nA törlés után a program újraindul — a lapja egy új fülön nyílik meg."
-    },
-    {
-      "nev": "kezikonyv/menu/eltavolitas/csomag",
-      "cim": "A Node.js (a Termuxban a csomagok) törlése",
-      "szoveg": "A Node.js-t — amin a koino fut — a koino magától SOHA nem törli: más program is használhatja. Csak akkor törlődik, ha itt bejelölöd; alapból marad. A sor megmondja, hogy a koino tette-e fel (a telepítő feljegyzi); amit a telepítéskor már a gépen talált, azt fel sem kínálja.\n\nWindowson a törléséhez a Windows engedélyt kér (rendszergazdaként fut), és vele mennek a tűzfal Node.js-engedélyei is. A Termuxban ugyanígy a nodejs, git és procps csomag; a Termux appot a telefon beállításaiban (Alkalmazások) távolíthatod el."
-    },
-    {
-      "nev": "kezikonyv/menu/eltavolitas/nyugta",
-      "cim": "A csere-kulcs nyugtázása",
-      "szoveg": "Akkor látszik, ha ezen a készüléken van az azonosságod kulcsa (ez a kezelő készüléked), és az egész programot törlöd: a kulcs vele együtt innen végleg eltűnik. A nyugtázás nélkül a törlés nem indul.\n\nHa a csere-kulcsod még a gépen van (nincs papíron), előbb írd le (node koino.js papir): ha minden elveszett, ezzel szerezheted vissza az azonosságodat. Akkor sem vész el, ha papírod sincs: a segítőid állíthatják helyre — a meghívód vagy egy tanúsítód és két élő tanúsító, vagy legalább 10 bemutatkozó —, 7 (illetve 30) nap várakozással. De ez emberek és napok kérdése; a papír a gyorsabb út."
-    },
-    {
-      "nev": "kezikonyv/menu/eltavolitas/torles",
-      "cim": "🗑 Törlés…",
-      "szoveg": "Két lépésben indul: az első kattintás után az ablak még egyszer megkérdezi („Biztos?”), és csak az „🗑 Igen, törlöm” indítja. Utána a koino leáll — ez a lap nem kap több választ, bezárható. Az eredményt Windowson a törlő saját ablaka mutatja, a Termuxban a koino ablaka; egy koino törlése után a program újraindul.\n\nA törlés nem vonható vissza. Ha valamit nem sikerült törölni (például egy másik program fogja), a törlő megmondja, mit — Windowson ilyenkor az „Alkalmazások” bejegyzés megmarad, onnan újra próbálhatod."
-    },
-    {
-      "nev": "kezikonyv/menu/felderitesek",
-      "cim": "📷 Felderítések",
-      "szoveg": "A felderítés egy pillanatkép: a program egy ágat (vagy az egész koinot) a megadott mélységig bejár, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nItt látod a felderítéseid állását (fut / kész / megállt / elakadt), újra elindíthatod vagy törölheted őket. A felderítést az őrjárat végzi: ha nem fut, a felderítés nem halad. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
-    },
-    {
-      "nev": "kezikonyv/menu/felderitesek/allas",
-      "cim": "Egy felderítés állása",
-      "szoveg": "Hol tart: fut (a fejléceknél vagy a törzsnél), kész, megállt (elérte a méretét), elakadt vagy megállítva; hány csomópont látszik a kértből, mekkora az ág (ha a tartója megmondta), mennyi helyet foglal a beállított MB-ból, hány kérés ment el, és mikor indult."
-    },
-    {
-      "nev": "kezikonyv/menu/felderitesek/ujra",
-      "cim": "Újra",
-      "szoveg": "Ugyanezzel a beállítással újra felderíti az ágat — egy friss pillanatkép a mostani állapotról."
-    },
-    {
-      "nev": "kezikonyv/menu/felderitesek/torles",
-      "cim": "Törlés",
-      "szoveg": "Leveszi a felderítést a listáról, és feloldja az adatai rögzítését: amit csak ez a felderítés hozott, azt a készülék idővel kitakaríthatja. Amin tudatpontod van, azt ez nem érinti."
-    },
-    {
-      "nev": "kezikonyv/menu/felderites-egesz",
-      "cim": "📷 Az egész koino felderítése…",
-      "szoveg": "Egy felderítést indít az egész koinora, a gyökértől. Beállíthatod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot. Az őrjárat végzi a háttérben; az állását a „Felderítések” ablakban látod."
     },
     {
       "nev": "kezikonyv/menu/ertesitesek",
@@ -979,7 +1069,7 @@
     {
       "nev": "kezikonyv/ablak/telepites",
       "cim": "⬇ Telepítés a kártyáról",
-      "szoveg": "Egy koino-verzió vagy programfrissítés kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombja nyitja. Mielőtt telepítesz, az ablak megmutatja: ki tette fel a kódot, hány tudatpont van rajta (ez a közösség jelzése — nem engedély), megvan-e minden fájlja (ha nem, elkérheted), rétegenként mi változik a futó programodhoz képest (a fájlokat a kártya „🧬 Kód” fülén olvashatod), és melyik koinodban futnál más számítással — ezt kimondja, de nem tiltja. ⚠️ A kód a kulcsaiddal fut: csak olyat telepíts, amiben megbízol.\n\nTelepítéskor a program az új kódot a régi mellé írja ki, és cserél: a futó program leáll, az új egy új fülön nyílik meg; ha az új nem felel, a régi fut újra. A visszaút („↩ Vissza az előző programra”) itt és a fő menü „🧬 A program ezen a készüléken…” ablakában van."
+      "szoveg": "Egy koino-verzió vagy programfrissítés kártya „Kód” fülének „⬇ Telepítés erre a készülékre…” gombja nyitja. Mielőtt telepítesz, az ablak megmutatja: ki tette fel a kódot, hány tudatpont van rajta (ez a közösség jelzése — nem engedély), megvan-e minden fájlja (ha nem, elkérheted), rétegenként mi változik a futó programodhoz képest (a fájlokat a kártya „🧬 Kód” fülén olvashatod), és melyik koinodban futnál más számítással — ezt kimondja, de nem tiltja. ⚠️ A kód a kulcsaiddal fut: csak olyat telepíts, amiben megbízol.\n\nTelepítéskor a program az új kódot a régi mellé írja ki, és cserél: a futó program leáll, az új egy új fülön nyílik meg; ha az új nem felel, a régi fut újra. A visszaút („↩ Vissza az előző programra”) itt és a tér menüjének „🧬 A program ezen a készüléken…” ablakában van."
     },
     {
       "nev": "kezikonyv/ablak/telepites/telepitem",
@@ -994,7 +1084,7 @@
     {
       "nev": "kezikonyv/ablak/felderites",
       "cim": "📷 A felderítés beállítása",
-      "szoveg": "Egy felderítés pillanatkép egy ágról (a kártya menüjéből) vagy az egész koinoról (a fő menüből): a program a megadott mélységig bejárja, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nBeállítod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot; a határokat a program szabja meg. Az őrjárat végzi a háttérben, az állását a „📷 Felderítések” ablakban látod. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+      "szoveg": "Egy felderítés pillanatkép egy ágról (a kártya menüjéből) vagy az egész koinoról (a koino kártyájának menüjéből, a téren): a program a megadott mélységig bejárja, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nBeállítod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot; a határokat a program szabja meg. Az őrjárat végzi a háttérben, az állását a „📷 Felderítések” ablakban látod. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
     },
     {
       "nev": "kezikonyv/ablak/felderites/k",
@@ -1019,7 +1109,7 @@
     {
       "nev": "kezikonyv/ablak/felderites/inditas",
       "cim": "Felderítés indítása",
-      "szoveg": "Elindítja a felderítést: a csomópontokat a háttérben az őrjárat hozza, és a készülékeden maradnak. Az állását a fő menü „📷 Felderítések” ablaka mutatja. A pillanatkép nem frissül, és értesítést nem ad — amit követni akarsz, arra tegyél tudatpontot."
+      "szoveg": "Elindítja a felderítést: a csomópontokat a háttérben az őrjárat hozza, és a készülékeden maradnak. Az állását a „📷 Felderítések” ablak mutatja (a koino kártyájának menüjében, a téren). A pillanatkép nem frissül, és értesítést nem ad — amit követni akarsz, arra tegyél tudatpontot."
     },
     {
       "nev": "kezikonyv/ablak/keszulekeim",
@@ -1104,7 +1194,7 @@
     {
       "nev": "kezikonyv/also-sav/ismeretlen",
       "cim": "🔭 Még nem ismert",
-      "szoveg": "Ennyi entitás (gondolat, szerkesztési vagy általános javaslat…) van még a koinoban, amit ez a készülék nem ismer — a gyökér szintjének tartója szerint. A „+” jel azt jelenti: legalább ennyi (valahol mélyebben nem tudni pontosan); a „?” azt, hogy még a tartó sem mondta meg.\n\nA koinoban nincs központ: minden készülék csak azt tárolja, ami fontos neki (amire tudatpontot tett), és amit böngészés közben megnézett. Amit nem ismersz, azt böngészéssel vagy a menü „Felderítések” pontjával hozhatod el a társaidtól."
+      "szoveg": "Ennyi entitás (gondolat, szerkesztési vagy általános javaslat…) van még a koinoban, amit ez a készülék nem ismer — a gyökér szintjének tartója szerint. A „+” jel azt jelenti: legalább ennyi (valahol mélyebben nem tudni pontosan); a „?” azt, hogy még a tartó sem mondta meg.\n\nA koinoban nincs központ: minden készülék csak azt tárolja, ami fontos neki (amire tudatpontot tett), és amit böngészés közben megnézett. Amit nem ismersz, azt böngészéssel vagy felderítéssel hozhatod el a társaidtól (egy kártya menüjéből az ágát, a koino kártyájának menüjéből — a téren — az egészet)."
     },
     {
       "nev": "kezikonyv/also-sav/csere",
@@ -1124,112 +1214,12 @@
     {
       "nev": "kezikonyv/also-sav/tortenet",
       "cim": "↩ ↪ Vissza és előre",
-      "szoveg": "A vissza (↩) és az előre (↪) gomb a böngésződhöz hasonlóan lépked a lap korábbi állapotai között: melyik kártyán álltál, melyik nézet vagy rendezés volt nyitva. Billentyűzettel: Alt+← és Alt+→."
+      "szoveg": "A vissza (↩) és az előre (↪) gomb a böngésződhöz hasonlóan lépked a lap korábbi állapotai között: melyik kártyán álltál, melyik nézet vagy rendezés volt nyitva — és a tér is egy lépés: a térről a vissza oda visz, ahol a koinóban álltál. Ha a téren egy másik koinóba léptél, a vissza a térre visz: a korábbi koino lépései nem jönnek vele. Billentyűzettel: Alt+← és Alt+→."
     },
     {
       "nev": "kezikonyv/fejlec",
       "cim": "A fejléc",
-      "szoveg": "A fejléc a lap tetején áll: a koinoid terén itt váltasz a pakli és a tér között, itt rendezed a koinoidat, és itt csatlakozol egy új koinohoz vagy veszel fel társat. Belépéskor itt látod, hol tart a belépésed."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav",
-      "cim": "A tér sávja",
-      "szoveg": "Ez a sáv akkor látszik, amikor a teret nézed (a koinoidat). A részeire koppintva mindegyiknek elolvashatod a magyarázatát."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/vissza",
-      "cim": "📚 Vissza a paklihoz",
-      "szoveg": "Visszalép a térből a pakliba — abba a koinoba, ahol voltál."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/rendezes",
-      "cim": "Rendezés (a tér)",
-      "szoveg": "A koinoid sorrendje: a létrehozásuk ideje, amikor először láttad őket, vagy a nevük szerint — csökkenő vagy növekvő irányban. ⛔ Taglétszám szerint szándékosan nem lehet rendezni: az egy toplista lenne, amit hamis tagokkal fel lehetne tornászni."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/frissites",
-      "cim": "Frissítés",
-      "szoveg": "Újra lekéri a koinoid listáját — ha közben egy csere új koinot hozott, vagy csatlakoztál egyhez, most megjelenik."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/csatlakozas",
-      "cim": "🔗 Csatlakozás egy koinohoz…",
-      "szoveg": "Egy koinohoz csatlakozol: beillesztheted a meghívódat (a telepítő sort is, egészében), vagy a koino nevét, ha már ismered. Meghívóval a program a meghívód készülékét társnak veszi és belép; a meghívód gépe a következő cserénél magától meghív — addig a lap kiírja, hol tart. Ha a meghívó egy olyan koino GYERMEKÉÉ, aminek már tagja vagy, a lap megkérdezi, és belépés helyett bekapcsolódsz: a szülőbeli múltad és a pontjaid jönnek (ha a gyermek születése még nincs a készülékeden, az első csere után magától)."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/csatlakozas/meghivo",
-      "cim": "A meghívó — vagy a koino neve",
-      "szoveg": "Ide illeszd be a meghívót, amit kaptál — egészben; ha a telepítő sorral együtt jött, az is jó. A meghívóval a többi magától megy: a program a meghívód készülékét társnak veszi, belép, és a következő csere után a meghívód gépe tagnak hív meg.\n\nEgy koino puszta neve (43 jel) is beilleszthető: akkor a társat és a belépést külön kell megadni.\n\nEgy koino-verzió kártyájáról (a tér kártyáján a „Csatlakozom…”) a mező már ki van töltve: a gyermeket a családod őrjárata veszi fel — ettől nem kapcsolódsz be, a súlyod a szülőben marad (bekapcsolódni a fő menü „🌿 Bekapcsolódás…” pontjával lehet). A gyermek zárt, mint minden koino: a tartalmát csak tagnak adja ki, a csatlakozástól még nem leszel tag benne. Ha a szülőjében tag voltál a születésekor, a „🌿 Bekapcsolódás…” bekapcsol (akkor tag leszel, a súlyoddal); különben egy tagjának kell meghívnia."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/csatlakozas/becenev",
-      "cim": "Becenév ezen a készüléken",
-      "szoveg": "Egy rövid név a koinonak, csak ezen a készüléken (legfeljebb 32 betű, szám, aláhúzás vagy kötőjel): a parancsoknál és az őrjárat indításánál ezzel hivatkozhatsz rá a 43 jeles név helyett. Nem kötelező. A „sajat” a sima parancsok beceneve: ha még szabad, és ezt adod, azok ezt a koinot érik el."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/csatlakozas/csatlakozom",
-      "cim": "Csatlakozom",
-      "szoveg": "A beillesztett meghívóval (vagy névvel) csatlakozol: a koino a tér kártyái közé kerül. Meghívóval a lap be is lép, és kiírja, hol tart a belépés — a meghívód gépe a következő cserénél tagnak hív meg. Ha a meghívó egy olyan koino gyermekéé, aminek már tagja vagy, előbb megkérdezi, hogy bekapcsolódsz-e. Egy készüléken (egy Windows-fiókban) egy koinoban egy e-ember van: ha ezen a készüléken ebben a koinoban már belépett valaki egy MÁSIK meghívóval, a lap megkérdezi, te voltál-e — igennel az új meghívód ezt a belépést viszi tovább, nemmel semmi nem íródik felül (egy másik e-emberhez saját készülék vagy külön Windows-fiók kell). Ha a készülék e-embere itt már tag, a meghívót nem használja fel, és ezt kimondja."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/uj-koino",
-      "cim": "🌱 Új koino…",
-      "szoveg": "Egy FÜGGETLEN koinot hozol létre: üres múlttal indul, egy új család első tagjaként — csak te vagy a tagja, a többieket meghívóval hívod be. Zárt, mint minden koino: a tartalmát csak a tagjai kapják meg. Megadod a nevét, a leírását (nem kötelező) és a becenevét ezen a készüléken (a lap a névből javasolja); és kérheted a belépőktől a teljes nevet és a települést — ezt a meghívó tanúsítja, és később nem változtatható. A szabályai az alapértékek; tudatpont és kártya nem kell hozzá.\n\nA létrehozás után a lap a koinoba lép, és felkínálja a meghívást; az őrjáratát a felület magától elindítja. Egy meglévő koino új VÁLTOZATA (a múltjával együtt) más: azt a fő menü „🧬 Új koino-verzió (gyermek)…” pontja hozza létre."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/uj-koino/nev",
-      "cim": "A koino neve",
-      "szoveg": "A koino neve — a születésébe kerül, és utána nem változtatható. Kötelező (legfeljebb 200 jel); a téren ezen a néven látszik."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/uj-koino/leiras",
-      "cim": "Leírás",
-      "szoveg": "Néhány mondat arról, mire való a koino. Nem kötelező (legfeljebb 1000 jel); a születésébe kerül."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/uj-koino/becenev",
-      "cim": "Becenév ezen a készüléken",
-      "szoveg": "Egy rövid név a koinonak, csak ezen a készüléken — a lap a koino nevéből javasolja, átírhatod (legfeljebb 32 betű, szám, aláhúzás vagy kötőjel; foglalt nem lehet). A parancsoknál és az őrjáratnál ezzel hivatkozhatsz rá a 43 jeles név helyett."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/uj-koino/profil",
-      "cim": "A teljes név és a település kérése",
-      "szoveg": "Bejelölve a koino a belépőktől kéri a teljes nevüket és a településüket — ezt a meghívó tanúsítja. A koino születésébe kerül, később nem változtatható. Alapból nincs bejelölve."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/uj-koino/letrehozom",
-      "cim": "🌱 Létrehozom",
-      "szoveg": "Létrehozza a koinot: a születése aláírt esemény, és te vagy az első tagja. Utána a lap a koinoba lép, és megnyitja a „✉️ Meghívóim” ablakot, hogy behívhasd a többieket; az őrjáratát a felület magától elindítja."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/tarsak",
-      "cim": "🤝 Társak…",
-      "szoveg": "A társak azok a készülékek (címek), akikkel a te készüléked cserélni próbál — a többieket ezeken keresztül ismeri meg. Itt felvehetsz egy címet (például egy barátodét a közös wifin), vagy levehetsz egyet. A legtöbbször nem kell hozzányúlnod: a program a meghívóból és a hálózatról magától talál társakat.\n\nAz itteni címeket (az induló címeket) az őrjárat minden körében hívja, minden koinodnak. A rendszeres társaidat (a kötéseket) a csere magától jegyzi — ide csak az első találkozáshoz kell cím, például a meghívód gépéé a helyi hálón vagy a nyilvános címén."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/tarsak/levetel",
-      "cim": "Levétel",
-      "szoveg": "Leveszi a címet az induló címek közül: az őrjárat többé nem hívja. A rendszeres társaidat (a kötéseket) a csere magától jegyzi — azokat ez nem érinti."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/tarsak/cim",
-      "cim": "Cím",
-      "szoveg": "A társ gépének címe: a helyi hálón a belső címe (pl. 192.168.1.124), messziről a nyilvános címe vagy a neve."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/tarsak/port",
-      "cim": "Port",
-      "szoveg": "A társ őrjáratának portja — alapból 7373. Ha egy gépen több koino fut külön adat-mappával, a port különbözteti meg őket."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/tarsak/nev",
-      "cim": "Név",
-      "szoveg": "Egy emlékeztető név a címhez (pl. „Anna telefonja”), csak neked. Nem kötelező."
-    },
-    {
-      "nev": "kezikonyv/fejlec/ter-sav/tarsak/felveszem",
-      "cim": "Felveszem",
-      "szoveg": "Felveszi a címet az induló címek közé: a futó őrjárat a következő körében már hívja. Ha a saját címedet adod meg, a lap figyelmeztet — a készülék önmagát hívogatná (kivéve, ha egy gépen két példány fut külön adat-mappával)."
+      "szoveg": "A fejléc a lap tetején áll: belépéskor a belépő sávja mutatja, hol tart a belépésed, és az állapot-sor mondja meg, mit látsz — a pakliban a kártyákat, a téren a koinoidat."
     },
     {
       "nev": "kezikonyv/fejlec/belepes",
@@ -1239,7 +1229,7 @@
     {
       "nev": "kezikonyv/fejlec/allapot",
       "cim": "Az állapot-sor",
-      "szoveg": "Ez a sor a pakli fölött mondja meg, mit látsz: hány kártya van a láncban (a kiválasztott és a felmenői), hány testvére van — és ha valami hiányzik, azt is: „a hiányzó részeket az őrjárat hozza el” (a program elkérte a társaidtól), vagy „a tartóit még keresem” (még nem talált senkit, aki őrizné).\n\nA koinoban nincs központ: a készüléked azt mutatja, amit ismer, és kimondja, ha valamit még nem."
+      "szoveg": "Ez a sor a pakli fölött mondja meg, mit látsz: hány kártya van a láncban (a kiválasztott és a felmenői), hány testvére van — és ha valami hiányzik, azt is: „a hiányzó részeket az őrjárat hozza el” (a program elkérte a társaidtól), vagy „a tartóit még keresem” (még nem talált senkit, aki őrizné). A téren azt mondja, hány koinót ismer ez a készülék — és hogy csak ezeket: a többi koino innen nem látszik.\n\nA koinoban nincs központ: a készüléked azt mutatja, amit ismer, és kimondja, ha valamit még nem."
     },
     {
       "nev": "kezikonyv/kartya",
@@ -1419,7 +1409,7 @@
     {
       "nev": "kezikonyv/kartya/menu/felderites",
       "cim": "📷 Felderítés (ebből az ágból)",
-      "szoveg": "Egy felderítést indít ebből a kártyából, az ágára: a program az ágat a megadott mélységig bejárja, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nBeállíthatod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot. Az őrjárat végzi a háttérben; az állását a fő menü „Felderítések” ablakában látod. ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
+      "szoveg": "Egy felderítést indít ebből a kártyából, az ágára: a program az ágat a megadott mélységig bejárja, és elhozza a társaidtól, amit a készüléked még nem ismer — hogy ott is lásd, ahol nem tartasz tudatpontot.\n\nBeállíthatod, hány csomópontot hozzon el, milyen mélyen, a szövegekkel (a törzzsel) együtt-e, és legfeljebb hány MB-ot. Az őrjárat végzi a háttérben; az indítás után az állását a „📷 Felderítések” ablak mutatja (később a koino kártyájának menüjéből nyitod meg, a téren). ⚠️ A pillanatkép nem frissül magától, és nem értesít: ha egy ágat követni akarsz, tegyél rá tudatpontot."
     },
     {
       "nev": "kezikonyv/kartya/kod",
