@@ -3606,7 +3606,9 @@ proba('⭐ a TELEFON (sh): a telepítő sor után a lap CSAK koppintásra nyíli
   const TIPP = 'Megnyitás: koppints a címre.';
   const CIM = /^http:\/\/127\.0\.0\.1:\d+\/\?kulcs=[A-Za-z0-9_-]+$/;
   const jo = {
-    koppinthato: /✓ A felület fut: http:\/\/127\.0\.0\.1:/.test(koppinthato.ki) && koppinthato.ki.includes(TIPP) && koppinthato.megnyitva === '',
+    // ⭐ 2026-12-14: a cím külön sorban (zölden csak terminálba — a próba kimenete nem az, ott szín-kód sem lehet)
+    koppinthato: /✓ A felület fut\. Nyisd meg ezt a címet:\r?\n  http:\/\/127\.0\.0\.1:\d+\/\?kulcs=[A-Za-z0-9_-]+\r?\n/.test(koppinthato.ki)
+      && !koppinthato.ki.includes('\x1b[') && koppinthato.ki.includes(TIPP) && koppinthato.megnyitva === '',
     nemKoppinthato: CIM.test(nemKoppinthato.megnyitva) && !nemKoppinthato.ki.includes(TIPP),
     sima: CIM.test(sima.megnyitva) && !sima.ki.includes(TIPP),
     telepito: /BONGESZO=\[kattintasra\]/.test(t)
@@ -3633,7 +3635,8 @@ proba('⭐ (Windowson) a telepítő sor után a lap CSAK kattintásra nyílik (C
   const telepito = await readFile(join(GYOKER, 'windows', 'telepit.ps1'), 'utf8');
   const beallitas = telepito.indexOf("$env:KOINO_BONGESZO = 'kattintasra'");
   const jo = {
-    tipp: /✓ A felület fut: http:\/\/127\.0\.0\.1:\d+\/\?kulcs=/.test(ki) && ki.includes('Megnyitás: Ctrl + kattintás a címre.'),
+    tipp: /✓ A felület fut\. Nyisd meg ezt a címet:\r?\n  http:\/\/127\.0\.0\.1:\d+\/\?kulcs=[A-Za-z0-9_-]+\r?\n/.test(ki)
+      && ki.includes('Megnyitás: Ctrl + kattintás a címre.'),
     telepito: beallitas > 0 && telepito.indexOf('& $indito @args') > beallitas
   };
   const ok = Object.values(jo).every(Boolean);

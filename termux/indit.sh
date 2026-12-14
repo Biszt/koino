@@ -166,7 +166,11 @@ if [ -z "$CIM" ]; then
   tail -n 5 "$NAPLO_FELULET"
   leallitas 1
 fi
-echo "✓ A felület fut: $CIM"
+# ⭐ A CÍM KÜLÖN SORBAN, ZÖLDEN (Csaba, 2026-12-14: „korábban zőld vólt, ami tetszett” — a `koino.js felulet` így írja ki, de az
+# indító a naplójába tereli, ezért itt mondjuk ki ugyanúgy). A szín csak terminálba megy (`-t 1`), a naplóba/próbába nem. A külön
+# sor azért is kell, mert egy keskeny telefonon az előtag a címet két sorba törte.
+echo "✓ A felület fut. Nyisd meg ezt a címet:"
+if [ -t 1 ]; then printf '  \033[32m%s\033[0m\n' "$CIM"; else printf '  %s\n' "$CIM"; fi
 # ⭐ A LAP MEGNYITÁSA (Csaba, 2026-12-06: „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha
 # rákattintanak a linkre”): a telepítő `KOINO_BONGESZO=kattintasra`-val hív — ha a Termux a kiírt címet koppintásra megnyitja (a
 # `terminal-onclick-url-open` be van kapcsolva; a telepítő kapcsolja be), csak kiírjuk, és megmondjuk, hogyan nyílik. Ha nincs

@@ -2044,7 +2044,7 @@ proba('⭐⭐ (Windowson) az indit.ps1 a meghívóval csatlakozik, elindítja a 
       const nevA = await koinoNeve(a);
       const jo = {
         koino: !!nevA && nevA === await koinoNeve(b),
-        felulet: new RegExp('A felület fut: http://127\\.0\\.0\\.1:' + FB + '/\\?kulcs=').test(bKimenet),
+        felulet: new RegExp('A felület fut\\. Nyisd meg ezt a címet:\\r?\\n  http://127\\.0\\.0\\.1:' + FB + '/\\?kulcs=').test(bKimenet),
         orjarat: new RegExp('Az őrjárat fut \\(' + PB + '-es kapu').test(bKimenet),
         tag
       };

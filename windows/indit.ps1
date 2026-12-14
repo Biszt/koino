@@ -166,7 +166,10 @@ try {
     NaploVege 'felulet'
     exit 1
   }
-  Write-Host ('✓ A felület fut: ' + $cim)
+  # ⭐ A CÍM KÜLÖN SORBAN, ZÖLDEN (Csaba, 2026-12-14 — mint a `koino.js felulet` kiírása; a Termux indítója ugyanígy).
+  Write-Host '✓ A felület fut. Nyisd meg ezt a címet:'
+  Write-Host '  ' -NoNewline
+  Write-Host $cim -ForegroundColor Green
   # ⭐ A LAP MEGNYITÁSA (Csaba, 2026-12-06: „az első telepítéskor még se nyissa meg a böngészőt automatikusan, hanem csak ha
   # rákattintanak a linkre”): a telepítő `KOINO_BONGESZO=kattintasra`-val hív — ha az ablak a címet kattinthatóvá teszi (a Windows
   # Terminal: Ctrl + kattintás; a benne futó parancsoknak a WT_SESSION-t adja), csak kiírjuk, és megmondjuk, hogyan nyílik. A régi
