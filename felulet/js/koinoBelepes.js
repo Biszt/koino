@@ -109,12 +109,21 @@ export function belepesSavHtml(b, { orjaratFut = true } = {}) {
 /**
  * ⭐ A sáv a lapon: a `koino:csereAllapot` jelzésre (az alsó sáv kérdése) újrarajzol. A „bent vagy” bezárható (a következő
  * belépésig — egy másik meghívó új elfogadási idővel jön).
+ *
+ * ⭐⭐ (2026-12-14 — Csaba, a szűz telefon belépésekor: „a pislogás most is megvan. ezuttal megmértem, és pontossan 10 másodpercenként
+ * csinálja”): a sáv eddig a `elem.innerHTML !== kod` összevetéssel döntötte el, hogy rajzol-e — de a sáv elejére az ⓘ-t a
+ * magyarázat-réteg teszi (`koinoMagyarazat.js`), így az `innerHTML` SOSEM egyezett a kóddal: minden kérdéskor (10 mp — az alsó sáv
+ * `CSERE_KERDEZES`-e) újraíródott, az ⓘ lekerült, és a figyelő 30 ms múlva tette vissza — a sor addig elugrott (mint a D138 ①-ben a
+ * Felderítések ablakánál). Most a tartalom egy belső részben áll (`__tartalom`), az ⓘ előtte, a helyén; és csak akkor íródik, ha a kód
+ * (a legutóbb kirajzolthoz mérve) változott.
  * @param {HTMLElement} elem
  */
 export function belepesSavInditasa(elem) {
   console.log('belepesSavInditasa - KEZDÉS');
   if (!elem) return;
   let bezarva = null;   // a bezárt „bent vagy” tagság-ideje
+  let utolso = null;    // a legutóbb kirajzolt kód (⚠️ nem az `innerHTML` — abban az ⓘ is ott van)
+  let tag = null;       // a kirajzolt állapot tagság-ideje (a bezárás gombjáé)
   const rajzol = (a) => {
     const b = a?.belepes ?? null;
     const kod = b && !(b.allapot === 'tag' && bezarva === b.tag)
@@ -122,13 +131,23 @@ export function belepesSavInditasa(elem) {
     if (!kod) {
       elem.hidden = true;
       elem.innerHTML = '';
+      utolso = null;
       return;
     }
     elem.hidden = false;
     elem.dataset.allapot = b.allapot;
-    if (elem.innerHTML !== kod) elem.innerHTML = kod;
-    elem.querySelector('.koino-belepes__bezar')?.addEventListener('click', () => {
-      bezarva = b.tag;
+    tag = b.tag;
+    if (kod === utolso) return;            // semmi nem változott — nem nyúlunk hozzá
+    utolso = kod;
+    let tartalom = elem.querySelector(':scope > .koino-belepes__tartalom');
+    if (!tartalom) {
+      tartalom = document.createElement('div');
+      tartalom.className = 'koino-belepes__tartalom';
+      elem.append(tartalom);
+    }
+    tartalom.innerHTML = kod;
+    tartalom.querySelector('.koino-belepes__bezar')?.addEventListener('click', () => {
+      bezarva = tag;
       elem.hidden = true;
     }, { once: true });
   };

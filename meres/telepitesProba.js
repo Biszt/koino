@@ -2490,7 +2490,8 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
 // egyezik); (c) az ⓘ-k nem kerülnek a sáv menüjére → bukik (menu); (d) a program nem adja a futó felderítéseket → bukik (felderites); (e) az
 // indítás nem jelez a sávnak → bukik (jelzes); (f) a sáv nem kérdez a jelzésre → bukik (jelzes); (g) a jel kattintása semmit nem nyit →
 // bukik (felderites); (h) a helyzet-váltás nem zárja a sáv menüjét → bukik (bezarul); (i) a testvér-jelző a nyitott menü alatt is látszik
-// (a lelet — telefonon a menü fölött lebegett) → bukik (jelzo).
+// (a lelet — telefonon a menü fölött lebegett) → bukik (jelzo); (j) a belépő sáv a régi módon dönt (`innerHTML` — az ⓘ miatt sosem egyezik)
+// → bukik (belepes); (k) a belépő sáv mindig újraírja a tartalmát → bukik (belepes).
 proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv elején a lap koinójának neve, rákattintva a koino ☰-ja (ugyanaz, mint a kártyájáé, ⓘ-kkel); amíg egy felderítés fut, a sáv kiírja, hol tart, és rákattintva a Felderítések ablak; a koino-váltással a név is vált',
   async () => {
     const chrome = chromeHelye();
@@ -2628,6 +2629,39 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
       const utana = await lap.ertekel(JEL);
       await zar();
 
+      // (3b) A BELÉPŐ SÁV NEM PISLOG (Csaba, 2026-12-14, a szűz telefonon: „pontossan 10 másodpercenként”): a csere állapotában egy belépés-kép
+      // (a válasz a lapon változtatva) — ugyanaz a kép többször: a sáv ⓘ-je egyszer sem kerül le, a tartalma nem íródik újra (ugyanaz a
+      // címsor-elem); egy változásra (egy újabb kopogás) a szöveg frissül, az ⓘ a helyén; a kép nélkül a sáv elrejtőzik
+      const most = Date.now();
+      const BELEPES = { allapot: 'var', elfogadva: most - 600000, jelentkezes: { gepek: 8, ido: most - 300000, kovetkezo: most + 900000 },
+        kopogas: { szam: 9, utolso: most - 60000 } };
+      const kerdezz = async () => {
+        const n = await lap.ertekel('window.__csere');
+        await lap.ertekel("(document.dispatchEvent(new CustomEvent('koino:felderitesValtozas')), 'ok')");
+        await varVmire('window.__csere > ' + n, 20);
+        await varj(300);
+      };
+      await lap.ertekel("(() => { window.__belepesJelLe = 0; new MutationObserver((ms) => { for (const m of ms) for (const n of m.removedNodes)"
+        + " if (n.nodeType === 1 && (n.classList.contains('koino-magyarazat__jel') || n.querySelector('.koino-magyarazat__jel'))) window.__belepesJelLe++; })"
+        + ".observe(document.getElementById('belepes-sav'), { childList: true, subtree: true });"
+        + " window.__modosit = (v) => { v.adatok.belepes = " + JSON.stringify(BELEPES) + "; return v; }; return 'ok'; })()");
+      await kerdezz();
+      await varVmire("!document.getElementById('belepes-sav').hidden && !!document.querySelector('#belepes-sav .koino-magyarazat__jel')", 40);
+      await lap.ertekel("window.__bCim = document.querySelector('#belepes-sav .koino-belepes__cim');"
+        + " window.__bJel = document.querySelector('#belepes-sav .koino-magyarazat__jel'); window.__belepesJelLe = 0; 'ok'");
+      await kerdezz();
+      await kerdezz();
+      const belepes = { nyugalom: await lap.ertekel("window.__belepesJelLe === 0 && !!window.__bCim && window.__bCim === document.querySelector('#belepes-sav .koino-belepes__cim')"
+        + " && window.__bJel === document.querySelector('#belepes-sav .koino-magyarazat__jel')"
+        + " && document.getElementById('belepes-sav').textContent.includes('9 próbálkozás')") };
+      await lap.ertekel("window.__modosit = (v) => { v.adatok.belepes = " + JSON.stringify({ ...BELEPES, kopogas: { szam: 10, utolso: most } }) + "; return v; }; 'ok'");
+      await kerdezz();
+      belepes.valtozas = await varVmire("document.getElementById('belepes-sav').textContent.includes('10 próbálkozás')", 20)
+        && await lap.ertekel("window.__belepesJelLe === 0 && window.__bJel === document.querySelector('#belepes-sav .koino-magyarazat__jel')");
+      await lap.ertekel("window.__modosit = null; 'ok'");
+      await kerdezz();
+      belepes.rejtve = await varVmire("document.getElementById('belepes-sav').hidden", 20);
+
       // (4) A TÉREN
       await pontra('#hamburger-menu-kontener', 'A tér — a koinoim');
       await varVmire("!document.getElementById('ter').hidden && !!" + K(E) + " && !!" + K(M));
@@ -2681,6 +2715,7 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
           && programSzerint.length === 1 && szam(futo.szoveg) === programSzerint[0].szazalek && futo.cim.includes('Az egész koino')
           && ablak && eltunt && !utana.elv,
         jelzes: jelzesek >= 1 && kerdezett === 2,
+        belepes: belepes.nyugalom && belepes.valtozas && belepes.rejtve,
         tobb: ketto.szoveg === '📷 2 felderítés fut' && ketto.cim.split('\n').length === 3 && torzs.szoveg === '📷 felderítés (törzs): 37%'
           && torzs.cim.includes('5 csomópontnak hiányzik'),
         teren: JSON.stringify(terenSav?.pontok) === JSON.stringify(VART) && terMenuZarva
@@ -2691,7 +2726,7 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
       };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) {
-        process.stderr.write('    (D138 ⑤: ' + JSON.stringify({ jo, nev, kinyitva, reszletek, jelzo, belepett, masikNev, masikReszletek, bezarul, jelzesek, kerdezett, ablak,
+        process.stderr.write('    (D138 ⑤: ' + JSON.stringify({ jo, nev, kinyitva, reszletek, jelzo, belepes, belepett, masikNev, masikReszletek, bezarul, jelzesek, kerdezett, ablak,
           kezdetben, futo, programSzerint, ketto, torzs, utana, terMenuZarva, menu, terenSav, kartyaMenu, masikMenu }).slice(0, 6000) + ')\n');
       }
       return ok;

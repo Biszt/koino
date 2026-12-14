@@ -7864,6 +7864,16 @@ a ☰ a sávból — ugyanazok a pontok, mint a kártyáé, ⓘ-kkel, a saját g
 jelez, a jelzésre a sáv kérdez, a jel a program számával, rákattintva az ablak, a törlés után eltűnik, két futó, a törzs; a téren is; egy
 másik koinóba lépve a név és a menü vált; a helyzet-váltás bezárja) — 9 rontás; mind a várt helyen bukik. A mag nem változott.
 
+✅ **Utána (2026-12-14 délután — a szűz telefon belépése, Csaba: „a pislogás most is megvan. ezuttal megmértem, és pontossan 10
+másodpercenként csinálja. mi csinálja ezt?”): a belépő sávja** (`felulet/js/koinoBelepes.js`) — a sáv a 10 másodperces csere-kérdés
+(`alsoSav.js` `CSERE_KERDEZES`) minden válaszára az `elem.innerHTML !== kod` összevetéssel döntötte el, hogy rajzol-e; az ⓘ-t viszont a
+magyarázat-réteg a sáv ELEJÉRE teszi, így az `innerHTML` sosem egyezett: minden kérdéskor újraíródott, az ⓘ lekerült, és 30 ms múlva
+visszakerült — a sor elugrott (a D138 ① Felderítések-ablakának hibája, egy másik helyen; a tagok lapján a sáv rejtve van, ezért csak a
+belépő látta). Most a tartalom egy belső részben (`__tartalom`), az ⓘ előtte, a helyén, és csak akkor íródik, ha a kód (a legutóbb
+kirajzolthoz mérve) változott. Próba: a D138 ⑤ próbája +1 ellenőrzés (a csere állapotába a lapon egy belépés-kép: többszöri kérdésre az ⓘ
+egyszer sem kerül le, a címsor ugyanaz az elem; egy újabb kopogásra a szöveg frissül, az ⓘ marad; kép nélkül a sáv rejtve) — 2 rontás
+(mindig újraír; a régi viselkedés), mind a várt helyen bukik.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
