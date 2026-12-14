@@ -56,9 +56,10 @@ function tervHtml(t, valasz) {
 
 /**
  * ⭐⭐ A TÖRLÉS ABLAKA.
+ * @param {{koino?: string|null}} [b] - ⭐⭐ D138 ③: a koinó-kártya ☰-jából EZ a koino, előre kiválasztva (nélküle: az egész program)
  */
-export async function eltavolitasMegnyitasa() {
-  console.log('eltavolitasMegnyitasa - KEZDÉS');
+export async function eltavolitasMegnyitasa({ koino: elore = null } = {}) {
+  console.log('eltavolitasMegnyitasa - KEZDÉS', { elore });
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-eltavolitas';
   const modal = new Modal(MODAL_KONTENER, {
@@ -68,8 +69,8 @@ export async function eltavolitasMegnyitasa() {
     gombok: [{ felirat: 'Bezárás', tipus: 'masodlagos', akcio: () => modal.bezaras() }]
   });
   let koinok = [];
-  let kor = 'egesz';
-  let koino = '';
+  let kor = elore ? 'koino' : 'egesz';
+  let koino = elore ?? '';
   let terv = null;
   let hiba = '';
   let megerosites = false;

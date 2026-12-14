@@ -13,79 +13,86 @@
    HTML-ben ott volt a `hidden`. Egy helyen zárjuk le, hogy a váltás megbízható legyen. */
 [hidden] { display: none !important; }
 
-.koino-kartya {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 1rem 1.25rem;
-  margin: 0 auto .75rem;
-  max-width: 44rem;
-  color: var(--color-text);
+/* ===== ⭐⭐ D138 ③: A KOINÓ-KÁRTYA — a pakli kártyáinak alakja (az örökölt `Kartya` — `koinoKartya.js`) =====
+   Csaba (2026-12-13): „nem tetszik, hogy a fő tér stílusa elüt a többi nézettől” — a koino most az örökölt kártya: a keretét, a fejlécét,
+   a ☰-ját és a törzsét a prototípus stílusa adja (`kartya.css`); itt csak a koino saját jelei és a tér listája. */
+
+/* A lista: a pakli lapos rendezésének tartója (`.pakli-wrapper`) — a kártyák közt kis hézaggal (egy koino egy önálló kártya, nem lánc).
+   Az alsó sáv helyét a `#ter` már kihagyja (`main.css`): a tartó saját, a sávnak szánt alja itt kicsi. */
+.koino-ter-lista {
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+@media (min-width: 768px) {
+  .koino-ter-lista { padding-bottom: var(--space-4); }
 }
 
+.koino-ter-kartya { cursor: pointer; }
+
+/* ⚠️ A NYITOTT ☰ A TÖBBI KÁRTYA FÖLÖTT (a böngészős kipróbálás mutatta): az örökölt kártya belseje saját réteg (`z-index: 2` —
+   `kartya.css`), így egy KÉSŐBBI kártya az előző kártya nyitott menüjét és hátterét eltakarta. A nyitott menüjű kártya egy réteggel
+   feljebb kerül. */
+.koino-ter-kartya:has(.hamburger-menu-panel.latható) .pakli-kartya__belso { z-index: 3; }
+
 /* ⭐ Ahol éppen állunk — a tér ebből látszik egy pillantásra. */
-.koino-kartya--aktiv {
+.koino-ter-kartya--aktiv .pakli-kartya__belso {
   border-color: var(--color-primary);
   box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
-.koino-kartya__nev {
-  font-family: var(--font-display);
-  font-size: var(--text-lg, 1.25rem);
-  margin: 0 0 .25rem;
-}
-
 /* ⚠️ A HIÁNY LÁTSZIK, DE NEM VÁD (D19): halványabb és dőlt, nem piros. */
-.koino-kartya__nev--ismeretlen {
+.koino-ter-kartya__nev--ismeretlen {
   color: var(--color-text-faint);
   font-style: italic;
 }
 
-.koino-kartya__leiras {
-  margin: 0 0 .5rem;
+/* A második sor: a létrehozás, az őrjárat, az állás */
+.koino-ter-kartya__jelek { flex-wrap: wrap; }
+.koino-ter-kartya__orjarat--nem { color: var(--color-warning, #b45309); }
+.koino-ter-kartya__allas { opacity: .85; }
+
+/* A törzs: a leírás — mindig látszik (nem csak kiválasztva), a gondolat-kártya törzsének elválasztójával, de fix magasság nélkül */
+.koino-ter-kartya .pakli-kartya__body {
+  border-top: 1px solid var(--color-divider);
+  padding-top: var(--space-3);
+  flex: none;
+}
+.koino-ter-kartya__leiras {
+  margin: 0;
   font-size: var(--text-sm, .9rem);
-  opacity: .85;
 }
 
-/* ----- A HÁROM SZÁM ----- */
-
-.koino-kartya__szamok {
+/* ----- ℹ️ A RÉSZLETEK ABLAKA: a számok, az idők, a családfa (⭐⭐ D118 (⑥)) -----
+   A nevek gombok (oda lépünk); a készüléken nem ismert családtag halványan és dőlten (D19: hiány, nem vád). */
+.koino-ter-reszletek__szamok {
   display: flex;
   flex-wrap: wrap;
   gap: .25rem .75rem;
-  margin: .5rem 0;
+  margin: 0 0 .5rem;
+  padding: 0;
+  list-style: none;
   font-size: var(--text-sm, .9rem);
 }
-
-.koino-kartya__szam {
+.koino-ter-reszletek__szamok li {
   background: var(--color-surface-offset);
   border-radius: 4px;
   padding: .15rem .5rem;
-  /* A `title` magyarázatot ad — jelezzük, hogy van mit elolvasni. */
-  cursor: help;
 }
-
-.koino-kartya__szam strong { color: var(--color-primary); }
-
-.koino-kartya__labjegyzet {
-  margin: .5rem 0 0;
-  font-size: var(--text-xs, .8rem);
-  color: var(--color-text-faint);
-}
-
-/* ----- ⭐⭐ D118 (⑥): A CSALÁDFA — a szülő, a gyermekek, a bekapcsolódásaim -----
-   A nevek gombok (oda lépünk); a készüléken nem ismert szülő halványan és dőlten (D19: hiány, nem vád). */
-
-.koino-kartya__csalad {
+.koino-ter-reszletek__szamok strong { color: var(--color-primary); }
+.koino-ter-reszletek__ido,
+.koino-ter-reszletek__allas {
   margin: .5rem 0 0;
   font-size: var(--text-sm, .9rem);
+  color: var(--color-text-faint);
 }
-
-.koino-kartya__csalad-sor { margin: .15rem 0; }
-
-.koino-kartya__csalad-sor--bekapcsolodas { color: var(--color-text-faint); }
-
-.koino-kartya__csalad-nev {
+.koino-ter-reszletek__csalad {
+  margin: .75rem 0 0;
+  padding-top: .6rem;
+  border-top: 1px solid var(--color-divider);
+  font-size: var(--text-sm, .9rem);
+}
+.koino-ter-reszletek__csalad-sor { margin: .15rem 0; }
+.koino-ter-reszletek__csalad-nev {
   background: none;
   border: none;
   padding: 0;
@@ -94,52 +101,15 @@
   text-decoration: underline dotted;
   cursor: pointer;
 }
-
-.koino-kartya__csalad-nev:disabled {
+.koino-ter-reszletek__csalad-nev:disabled {
   color: var(--color-text);
   text-decoration: none;
   cursor: default;
 }
-
-.koino-kartya__csalad-nev--ismeretlen {
+.koino-ter-reszletek__csalad-nev--ismeretlen {
   color: var(--color-text-faint);
   font-style: italic;
   text-decoration: none;
-  cursor: default;
-}
-
-/* ----- AZ ALSÓ SÁV ----- */
-
-.koino-kartya__sav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  margin-top: .75rem;
-  padding-top: .6rem;
-  border-top: 1px solid var(--color-divider);
-}
-
-.koino-kartya__allas {
-  font-size: var(--text-sm, .9rem);
-  opacity: .85;
-}
-
-.koino-kartya__belepes {
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
-  border: none;
-  border-radius: 6px;
-  padding: .4rem .9rem;
-  cursor: pointer;
-  font: inherit;
-}
-
-.koino-kartya__belepes:hover:not(:disabled) { background: var(--color-primary-hover); }
-
-.koino-kartya__belepes:disabled {
-  background: var(--color-surface-offset-2);
-  color: var(--color-text-faint);
   cursor: default;
 }
 

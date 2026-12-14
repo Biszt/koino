@@ -80,9 +80,9 @@
   font-size: 0.8em;
 }
 
-/* ----- A TÉR KÁRTYÁJÁN ----- */
-.koino-kartya__orjarat { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-.koino-kartya__csalad-csatlakozom {
+/* ----- ⭐⭐ D138 ③: a koinó-kártya ablakai — az őrjárat és a Részletek „Csatlakozom…” gombja ----- */
+.koino-ter-orjarat { display: flex; flex-direction: column; gap: 4px; }
+.koino-ter-reszletek__csatlakozom {
   margin-left: 6px;
   padding: 1px 8px;
   border-radius: 6px;

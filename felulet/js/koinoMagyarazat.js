@@ -39,9 +39,14 @@ import { aktivEntitasMentese } from './utils/authHelper.js';
 // hangzik (pl. „Értesítési beállítások” — ott a kártyáé); azok a kártyák magyarázatai közé tartoznak.
 const menuPont = (felirat, nev) => ({ hely: '#hamburger-menu-kontener .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
   felirat, nev: 'kezikonyv/menu/' + nev, mod: 'vegere' });
-// ⭐ D129 (④b): a KÁRTYA menüje — ugyanaz az elem, a kártya saját tartójában (a pontjai a kártyát és az ágát érintik)
-const kartyaMenuPont = (felirat, nev) => ({ hely: '.pakli-kartya__hamburger-kontener .hamburger-menu-pont',
+// ⭐ D129 (④b): a KÁRTYA menüje — ugyanaz az elem, a kártya saját tartójában (a pontjai a kártyát és az ágát érintik). ⭐⭐ D138 ③: a
+// koinó-kártya is az örökölt kártya (a ☰-ja ugyanabban a tartóban) — a pakli kártyáinak ⓘ-i NEM kerülnek rá (`:not`)
+const kartyaMenuPont = (felirat, nev) => ({ hely: '.pakli-kartya:not(.koino-ter-kartya) .pakli-kartya__hamburger-kontener .hamburger-menu-pont',
   cimke: '.hamburger-menu-pont__felirat', felirat, nev: 'kezikonyv/kartya/menu/' + nev, mod: 'vegere' });
+// ⭐⭐ D138 ③: a KOINÓ-KÁRTYA menüje (a tér egy koinójának ☰-ja) — a koino egészére vonatkozó pontok; ahol a fő menüben is ugyanaz az
+// ablak nyílik, a bejegyzés is ugyanaz
+const koinoMenuPont = (felirat, nev) => ({ hely: '.koino-ter-kartya .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
+  felirat, nev, mod: 'vegere' });
 
 export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- a menü: a panel tetején a menü egésze, és minden pontja (a gomb végén — a kattintása a menüpontot nem indítja) -----
@@ -69,7 +74,22 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.kartya-fulsav__sav', nev: 'kezikonyv/kartya/fulek', mod: 'vegere' },
   { hely: '.szavazas-ful__bevezeto', nev: 'kezikonyv/kartya/szavazas', mod: 'vegere' },
   { hely: '.szavazas-ful__kulonvalas-kerdes', nev: 'kezikonyv/kartya/szavazas/kulonvalas', mod: 'vegere' },
-  { hely: '.pakli-kartya__hamburger-kontener .hamburger-menu-panel', nev: 'kezikonyv/kartya/menu', mod: 'elejere' },
+  { hely: '.pakli-kartya:not(.koino-ter-kartya) .pakli-kartya__hamburger-kontener .hamburger-menu-panel', nev: 'kezikonyv/kartya/menu',
+    mod: 'elejere' },
+  // ----- ⭐⭐ D138 ③ a KOINÓ-KÁRTYA (a tér): EGY ⓘ a számai elején (a kártya egésze — a részei a buborékból), a ☰ panel tetején és
+  // minden pontján; a két saját ablaka (a címe mellett), a Részletek családfája és „Csatlakozom…” gombja -----
+  { hely: '.koino-ter-kartya__szamok', nev: 'kezikonyv/menu/ter/kartya', mod: 'elejere' },
+  { hely: '.koino-ter-kartya .hamburger-menu-panel', nev: 'kezikonyv/menu/ter/kartya/menu', mod: 'elejere' },
+  koinoMenuPont('Részletek…', 'kezikonyv/menu/ter/kartya/reszletek'), koinoMenuPont('Az őrjárat…', 'kezikonyv/menu/ter/kartya/orjarat'),
+  koinoMenuPont('Új gyermek-koino (koino-verzió)…', 'kezikonyv/menu/koino-verzio'),
+  koinoMenuPont('Bekapcsolódom ide…', 'kezikonyv/menu/bekapcsolodas'),
+  koinoMenuPont('Az egész koino felderítése…', 'kezikonyv/menu/felderites-egesz'),
+  koinoMenuPont('Felderítések', 'kezikonyv/menu/felderitesek'),
+  koinoMenuPont('Törlés erről a készülékről…', 'kezikonyv/menu/eltavolitas'),
+  { hely: '.modal-cim', felirat: 'ℹ️ Részletek — ', nev: 'kezikonyv/menu/ter/kartya/reszletek', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🛰 Az őrjárat — ', nev: 'kezikonyv/menu/ter/kartya/orjarat', mod: 'vegere' },
+  { hely: '.koino-ter-reszletek__csalad-sor:first-child', nev: 'kezikonyv/menu/ter/kartya/reszletek/csalad', mod: 'vegere' },
+  { hely: '.koino-ter-reszletek__csatlakozom', nev: 'kezikonyv/fejlec/ter-sav/csatlakozas', mod: 'vegere' },
   kartyaMenuPont('Értesítések', 'ertesitesek'), kartyaMenuPont('Tudatpontok', 'tudatpontok'),
   kartyaMenuPont('Részvételi beállítások', 'reszveteli-beallitasok'), kartyaMenuPont('Keresés', 'kereses'),
   kartyaMenuPont('Struktúra nézet', 'struktura'), kartyaMenuPont('Síkidom nézet', 'sikidom'),

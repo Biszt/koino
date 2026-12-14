@@ -222,8 +222,9 @@ const terNezet = new TerNezet(
   document.getElementById('ter'),
   { allapotElem: document.getElementById('allapot') },
   // ⭐ Belépés után egyből a pakliba visszük — az új koino paklijával (a régi koino fa-szeletei és mentett
-  // kártyája nélkül: egy idegen azonosítóra a program kérelmet írna be).
-  async () => { await mutat('pakli', { ujKoino: true }); }
+  // kártyája nélkül: egy idegen azonosítóra a program kérelmet írna be). ⭐⭐ D138 ③: ha a kártya abba a koinoba visz, ahol a lap
+  // már állt, csak visszatérünk a paklihoz.
+  async (azonosito, { ugyanaz = false } = {}) => { await mutat('pakli', { ujKoino: !ugyanaz }); }
 );
 
 const elemek = {
@@ -244,6 +245,7 @@ async function mutat(melyik, { ujKoino = false } = {}) {
   if (melyik === 'ter') {
     // ⚠️ A testvér-jelző kacsacsőrei a lap aljára (`body`) kerülnek, nem a pakliba — a tér fölött ne lebegjenek.
     pakli.testverJelzo.eltavolitas();
+    pakli.testverJelzoFrissitese();   // ⭐⭐ D138 ③: a „+? testvér” is lekerül (a tér már látszik — `koinoPakli.js`)
     await terNezet.betoltes();
   } else if (ujKoino) {
     await pakli.ujKoino();

@@ -1,17 +1,22 @@
 // felulet/js/terNezet.js
 
-// Felelősség: A BELÉPŐ TÉR kirakása — koino-kártyák a `GET /api/ter`-ből.
+// Felelősség: A BELÉPŐ TÉR kirakása — koinó-KÁRTYÁK a `GET /api/ter`-ből.
 //
 // ===== ⚠️ MIÉRT ÚJ KÓD, ÉS NEM ÖRÖKÖLT =====
 //
 // A kártyák (`components/kartya/`) **változatlanul** jöttek a prototípusból, és ez az 5.3
-// legnagyobb nyeresége volt. ⛔ **Itt viszont nincs mit örökölni:** a prototípus egyetlen
-// központi szerver volt, ott a „koino" mint fogalom **nem létezett**. A tér az első nézet,
-// aminek nincs őse — ezért új, és ezért szándékosan kevés.
+// legnagyobb nyeresége volt. ⛔ **A tér logikájának viszont nincs őse:** a prototípus egyetlen
+// központi szerver volt, ott a „koino" mint fogalom **nem létezett**. Ezért ez a fájl új.
 //
-// ⭐ Amit viszont ÖRÖKÖL: a **stílusváltozókat** (`base/variables.css`) és a pakli logikáját
-// — rendezés + irány a sávban, egy lista alatta. *A tér ugyanúgy néz ki, mint a pakli, csak
-// a kártyákon koinok állnak (Csaba, 2026-08-27).*
+// ⭐⭐ D138 ③ (Csaba, 2026-12-13): *„a koino-knak is kártyáknak kéne lenniük, saját hamburger ikonnal, fejléccel body-val”* — a tér
+// eddig saját dobozokat rajzolt; most a koino is az ÖRÖKÖLT kártyából épül (`koinoKartya.js`): a pakli kártyáinak alakja és stílusa,
+// a fejlécen a név és a ☰, a jelek két sorban, a törzsben a leírás; rákattintva belépsz. A ☰ pontjai a koino EGÉSZÉRE vonatkoznak
+// (D138 2., 3.) — ezeket itt adjuk (`menuOpciok`), mert a tér tudja, melyik koinoban vagyunk.
+//
+// ⭐⭐ D138 ⑥ (6. pont — CSAK A VÁLTOZÁS RAJZOL): a tér magától frissül (`index.html`, 15 másodpercenként), de csak azt a kártyát
+// rajzolja újra, amelyiknek az adata (vagy az „itt vagy”-a) változott; a többi a helyén marad — egy nyitott ☰ nem csukódik be, és az
+// ⓘ-k nem tűnnek el egy pillanatra (a „pislantás” — D138 ①). Egy nyitott ☰-jú kártya akkor sem rajzolódik újra, ha változott: a
+// következő frissítés újrapróbálja.
 //
 // ===== ⛔⛔ AMIT A LAPNAK KI KELL MONDANIA =====
 //
@@ -21,15 +26,22 @@
 // itt teljességet ígérne, amit nem tudunk tartani (D19).*
 
 import { apiGet, apiPost } from './utils/apiHelper.js';
-// ⭐ D119 (⑥): az őrjárat állása a kártyán (a parancs a másoló gombjával) és a csatlakozás a kártyáról ismert gyermekhez.
-import { orjaratHtml, masoloGombok, csatlakozasMegnyitasa } from './koinoCsatlakozas.js';
+import { KoinoKartya, koinoReszleteiMegnyitasa, koinoOrjarataMegnyitasa } from './koinoKartya.js';
+import { koinoVerzioMegnyitasa } from './koinoVerzio.js';
+import { bekapcsolodasMegnyitasa } from './koinoBekapcsolodas.js';
+import { felderitesInditasa, felderitesekMegnyitasa } from './koinoFelderites.js';
+import { eltavolitasMegnyitasa } from './koinoEltavolitas.js';
+
+// A ☰ pontjai, amelyekhez a koinónak a lap koinójának kell lennie (a programot a lap koinójáról kérdezik) — a többi kártyán szürkék.
+const BELEPES_KELL = 'Ehhez előbb lépj be ebbe a koinoba — koppints a kártyára.';
 
 export class TerNezet {
 
   /**
    * @param {HTMLElement} kontener - ide kerülnek a koino-kártyák
-   * @param {Object} elemek - { allapotElem, rendezesValaszto, iranyValaszto }
-   * @param {Function} belepesUtan - ezt hívjuk, ha az e-ember belépett egy koinoba
+   * @param {Object} elemek - { allapotElem }
+   * @param {Function} belepesUtan - ezt hívjuk, ha az e-ember belépett egy koinoba: `(azonosito, { ugyanaz })` — `ugyanaz`, ha abba a
+   *   koinoba lépett, ahol már állt (a lap csak visszatér a paklihoz)
    */
   constructor(kontener, elemek = {}, belepesUtan = null) {
     console.log('TerNezet.constructor - KEZDÉS');
@@ -41,15 +53,37 @@ export class TerNezet {
     this.rendezes = 'letrehozva';
     this.irany = 'csokkeno';
     this.aktiv = null;              // melyik koinoban állunk éppen
-    masoloGombok(this.kontener);    // ⭐ D119 (⑥): az indító parancsok másolása
+    this.kartyak = new Map();       // koino → { lenyomat, kartya, elem } — a kirajzolt kártyák (csak a változás rajzol)
+    this.fut = false;               // egy betöltés úton van
+    this.ujraKell = false;          // közben újabb betöltést kértek
+
+    // A lista (a pakli lapos rendezésének tartója — ugyanaz a stílus) és az üres koino-lista üzenete
+    this.uresElem = document.createElement('p');
+    this.uresElem.className = 'koino-megjegyzes';
+    this.uresElem.hidden = true;
+    this.listaElem = document.createElement('div');
+    this.listaElem.className = 'pakli-wrapper pakli-wrapper--lapos koino-ter-lista';
+    this.kontener.replaceChildren(this.uresElem, this.listaElem);
 
     console.log('TerNezet.constructor - VÉGE');
   }
 
-  /** A tér betöltése és kirakása. */
+  /** A tér betöltése és kirakása — csak a változott kártyák rajzolódnak újra. */
   async betoltes() {
+    if (this.fut) { this.ujraKell = true; return; }
+    this.fut = true;
     console.log('TerNezet.betoltes - KEZDÉS', { rendezes: this.rendezes });
+    try {
+      do {
+        this.ujraKell = false;
+        await this._egyBetoltes();
+      } while (this.ujraKell);
+    } finally {
+      this.fut = false;
+    }
+  }
 
+  async _egyBetoltes() {
     const kereses = new URLSearchParams({ rendezes: this.rendezes, irany: this.irany });
 
     let ter;
@@ -61,218 +95,103 @@ export class TerNezet {
     }
 
     this.aktiv = ter.aktiv;
-    this.kontener.replaceChildren();
-
+    let ujraRajzolt = 0;
+    const maradt = new Set();
+    let elozo = null;
     for (const koino of ter.kartyak) {
-      this.kontener.appendChild(this._kartya(koino));
+      const aktiv = koino.azonosito === this.aktiv;
+      // ⚠️ a lap koinója is a lenyomatban — nemcsak a sajátja: a ☰ pontjai (a bekapcsolódás a szülőből, a belépéshez kötöttek) attól is
+      // függnek, hol áll a lap
+      const lenyomat = JSON.stringify([koino, this.aktiv]);
+      let meglevo = this.kartyak.get(koino.azonosito);
+      // ⭐ CSAK A VÁLTOZÁS RAJZOL — és egy nyitott ☰-jú kártya akkor sem (a következő frissítés újrapróbálja)
+      if (!meglevo || (meglevo.lenyomat !== lenyomat && !meglevo.kartya.hamburgerMenu?.nyitottE)) {
+        const kartya = new KoinoKartya(koino, {
+          aktiv,
+          belepes: () => this._belepes(koino.azonosito),
+          menuOpciok: (k) => this._menuOpciok(k, aktiv)
+        });
+        const elem = await kartya.init();
+        if (!elem) continue;
+        if (meglevo) meglevo.elem.replaceWith(elem);
+        meglevo = { lenyomat, kartya, elem };
+        this.kartyak.set(koino.azonosito, meglevo);
+        ujraRajzolt++;
+      }
+      maradt.add(koino.azonosito);
+      // a sorrend: a kártya az előző után álljon (a meglévő elemet csak áthelyezzük — nem rajzoljuk újra)
+      const helye = elozo ? elozo.nextElementSibling : this.listaElem.firstElementChild;
+      if (helye !== meglevo.elem) this.listaElem.insertBefore(meglevo.elem, helye);
+      elozo = meglevo.elem;
     }
+    for (const [az, m] of this.kartyak) {
+      if (maradt.has(az)) continue;
+      m.elem.remove();
+      this.kartyak.delete(az);
+      ujraRajzolt++;
+    }
+
+    // ⭐ D119 (⑥): a friss készülék — a csatlakozás és az új koino útja
+    this.uresElem.hidden = ter.kartyak.length > 0;
     if (!ter.kartyak.length) {
-      // ⭐ D119 (⑥): a friss készülék — a csatlakozás és a társ a tér sávján (eddig csak parancs volt).
-      const ures = document.createElement('p');
-      ures.className = 'koino-megjegyzes';
       // ⭐⭐ D121 (⑤): a meghívó — egy beillesztés, a többi magától. ⭐ (2026-12-05 — Csaba, az új teszt koino előtt): az új koino útja
       // is (eddig csak a csatlakozást mondta — annak, aki maga indít egyet, nem azt, hol kezdje); a meghívó előtagja szám nélkül (a mai a
       // 2-es, a szöveg az 1-est mondta).
-      ures.textContent = 'Ez a készülék még egy koinot sem ismer. Te indítasz egy újat? „🌱 Új koino…” — a tér sávján. Ha meghívtak: '
-        + 'a meghívót (egy „koino-meghivo:…” kezdetű sort) illeszd be a „🔗 Csatlakozás egy koinohoz…” ablakban — ugyanott; a többi '
-        + 'magától megy.';
-      this.kontener.appendChild(ures);
+      this.uresElem.textContent = 'Ez a készülék még egy koinot sem ismer. Te indítasz egy újat? „🌱 Új koino…” — a tér sávján. Ha '
+        + 'meghívtak: a meghívót (egy „koino-meghivo:…” kezdetű sort) illeszd be a „🔗 Csatlakozás egy koinohoz…” ablakban — ugyanott; a '
+        + 'többi magától megy.';
     }
 
     // ----- AZ ÁLLAPOT-SOR -----
-    let szoveg = ter.koinok + (ter.koinok === 1 ? ' koino' : ' koino');
+    let szoveg = ter.koinok + ' koino';
     if (ter.csakAmitIsmerunk) {
       // ⛔⛔ A HATÁR KIMONDVA (D19) — lásd a fájl fejlécét.
       szoveg += ' · csak amit ez a készülék ismer';
     }
     this._allapot(szoveg);
 
-    console.log('TerNezet.betoltes - VÉGE', { koinok: ter.koinok });
+    console.log('TerNezet._egyBetoltes - VÉGE', { koinok: ter.koinok, ujraRajzolt });
   }
 
   // ===================================
-  // EGY KOINO KÁRTYÁJA
+  // ⭐⭐ D138 ③: EGY KOINO ☰-JA — a koino egészére vonatkozó pontok
   // ===================================
-
-  /** @returns {HTMLElement} */
-  _kartya(koino) {
-    const elem = document.createElement('article');
-    elem.className = 'koino-kartya';
-    if (koino.azonosito === this.aktiv) elem.classList.add('koino-kartya--aktiv');
-
-    // ----- A NÉV -----
-    // ⚠️ HIÁNYOZHAT, ÉS AKKOR EZT MONDJUK (D19). Ha az eseményeket fájlból hoztam be, lehet,
-    // hogy a koino gondolatait ismerem, a SZÜLETÉSÉT nem — nem találunk ki nevet.
-    const fejlec = document.createElement('h2');
-    fejlec.className = 'koino-kartya__nev';
-    if (koino.nev) {
-      fejlec.textContent = koino.nev;
-    } else {
-      fejlec.textContent = 'Nem ismerem a születését';
-      fejlec.classList.add('koino-kartya__nev--ismeretlen');
-    }
-    elem.appendChild(fejlec);
-
-    if (koino.leiras) {
-      const leiras = document.createElement('p');
-      leiras.className = 'koino-kartya__leiras';
-      leiras.textContent = koino.leiras;
-      elem.appendChild(leiras);
-    }
-
-    // ----- ⭐⭐ A HÁROM SZÁM — a létszám SÚLYA -----
-    //
-    // Nem egy szám, hanem három: tag · nem ellenőrizhető · belépő. A különbségük maga a
-    // súly: ahol 900-an beléptek, de 12-nek van visszavezethető meghívási lánca, az
-    // ránézésre más, mint ahol 900-ból 900. *A puszta létszám ezt elhallgatná.*
-    const szamok = document.createElement('div');
-    szamok.className = 'koino-kartya__szamok';
-    szamok.appendChild(this._szam(koino.tagok, 'tag', 'akinek visszavezethető a meghívása'));
-    if (koino.nemEllenorizhetok > 0) {
-      szamok.appendChild(this._szam(koino.nemEllenorizhetok, 'nem ellenőrizhető',
-        'a meghívási lánc egy része még nem érkezett meg — hiány, nem vád'));
-    }
-    szamok.appendChild(this._szam(koino.belepok, 'belépő', 'aki megnyitotta a saját szeletét'));
-    szamok.appendChild(this._szam(koino.esemenyek, 'esemény', 'amennyi ebből a koinoból megvan'));
-    elem.appendChild(szamok);
-
-    // ----- AZ IDŐ -----
-    const labjegyzet = document.createElement('p');
-    labjegyzet.className = 'koino-kartya__labjegyzet';
-    if (koino.letrehozva) {
-      // ⚠️ „a szerző órája" — ez ÁLLÍTÁS, nem mért idő, és ezt kiírjuk. Mellette a saját
-      // megfigyelésem, ami hamisíthatatlan, de készülékenként más.
-      labjegyzet.textContent = 'létrehozva: '
-        + new Date(koino.letrehozva).toLocaleString('hu-HU') + ' (a szerző órája)';
-    } else {
-      labjegyzet.textContent = 'a létrehozás idejét nem ismerem';
-    }
-    if (koino.eloszorLattam) {
-      labjegyzet.textContent += ' · először láttam: '
-        + new Date(koino.eloszorLattam).toLocaleString('hu-HU');
-    }
-    elem.appendChild(labjegyzet);
-
-    // ----- ⭐⭐ D118 (⑥): A CSALÁDFA — a szülő, a gyermekek, és a bekapcsolódásaim -----
-    const csalad = this._csalad(koino);
-    if (csalad) elem.appendChild(csalad);
-
-    // ----- ⭐⭐ D119 (⑥): AZ ŐRJÁRAT — fut-e (a családjáé is), és ha nem, a parancs (CS5 (A): a lap nem indítja, de kimondja) -----
-    if (koino.orjarat) {
-      const orjarat = document.createElement('div');
-      orjarat.className = 'koino-kartya__orjarat';
-      orjarat.innerHTML = orjaratHtml(koino.orjarat);
-      elem.appendChild(orjarat);
-    }
-
-    // ----- A BELÉPÉS -----
-    //
-    // ⚠️ A „belépés" itt NEM bejelentkezés (D15: nincs ilyen a koinoban) — csak annyi,
-    // hogy melyik koinot nézi ez a lap. Semmi nem terjed tőle.
-    const sav = document.createElement('div');
-    sav.className = 'koino-kartya__sav';
-
-    const allas = document.createElement('span');
-    allas.className = 'koino-kartya__allas';
-    allas.textContent = koino.enTagVagyok ? '✔ tag vagy' : '· ' + koino.miert;
-    sav.appendChild(allas);
-
-    const gomb = document.createElement('button');
-    gomb.type = 'button';
-    gomb.className = 'koino-kartya__belepes';
-    if (koino.azonosito === this.aktiv) {
-      gomb.textContent = 'Itt vagy';
-      gomb.disabled = true;
-    } else {
-      gomb.textContent = 'Belépek';
-      gomb.addEventListener('click', () => this._belepes(koino.azonosito));
-    }
-    sav.appendChild(gomb);
-    elem.appendChild(sav);
-
-    return elem;
-  }
+  //
+  // Amit egy koinónál nem lehet, az szürke, az okkal (mint a gondolat-kártyán a tudatpont-függő pontok): a koino-verzió és a felderítés
+  // a lap KOINOJÁRÓL kérdez — ezekhez előbb be kell lépni; a bekapcsolódás a GYERMEK kártyáján áll (oda, ahová vezet), és a szülőjéből
+  // indul.
 
   /**
-   * ⭐⭐ D118 (⑥): a családfa a kártyán — ↑ a szülője, ↓ a gyermekei (a nevükre kattintva oda lépünk; amit a készülék nem
-   * ismer, az halványan, a rövid nevével — D19), és ⭐ D127 a bekapcsolódásaim (ide bekapcsolódtam · innen ide is bekapcsolódtam —
-   * a szülőben közben megmaradtam).
-   * @returns {HTMLElement|null}
+   * @param {Object} koino - a tér kártyája
+   * @param {boolean} aktiv - ebben a koinoban áll-e a lap
+   * @returns {Array<Object>} a HamburgerMenu pontjai
    */
-  _csalad(koino) {
-    const sorok = [];
+  _menuOpciok(koino, aktiv) {
+    const tiltva = (feltetel, indok) => (feltetel ? { tiltva: true, tiltvaIndok: indok } : {});
+    const frissit = () => this.betoltes();
+    const opciok = [
+      { ikon: 'ℹ️', felirat: 'Részletek…', akcio: () => koinoReszleteiMegnyitasa(koino, { aktiv: this.aktiv,
+        belepes: (az) => this._belepes(az), utana: frissit }) },
+      { ikon: '🛰', felirat: 'Az őrjárat…', akcio: () => koinoOrjarataMegnyitasa(koino) },
+      { ikon: '🧬', felirat: 'Új gyermek-koino (koino-verzió)…', elvalaszto: true, ...tiltva(!aktiv, BELEPES_KELL),
+        akcio: () => koinoVerzioMegnyitasa({ terMegnyitasa: frissit }) }
+    ];
     if (koino.szulo) {
-      sorok.push(['↑ a szülője:', [{ azonosito: koino.szulo, nev: koino.szuloNev, ismert: koino.szuloIsmert }]]);
+      const szuloben = koino.szulo === this.aktiv;
+      opciok.push({ ikon: '🌿', felirat: 'Bekapcsolódom ide…',
+        ...tiltva(koino.enTagVagyok || koino.enBekapcsolodtam || !szuloben, koino.enTagVagyok || koino.enBekapcsolodtam
+          ? 'Ebben a koinoban már benne vagy.'
+          : 'A bekapcsolódás a szülőjéből indul — előbb lépj be oda' + (koino.szuloNev ? ' („' + koino.szuloNev + '”)' : '') + '.'),
+        akcio: () => bekapcsolodasMegnyitasa({ gyermek: koino.azonosito, terMegnyitasa: frissit }) });
     }
-    // ⭐ D119 (①b): a kártyáról ismert gyermek tára még nincs a készüléken — a neve igen (a „Bekapcsolódás…” onnan is visz)
-    if (koino.gyermekek?.length) sorok.push(['↓ a gyermekei:', koino.gyermekek.map((g) => ({ ...g, ismert: !g.kartyarol }))]);
-    const bekapcsolodasok = [];
-    if (koino.enBekapcsolodtam) bekapcsolodasok.push('🌿 ide bekapcsolódtál (a szülőben is megmaradtál)');
-    for (const gy of koino.bekapcsolodtam ?? []) {
-      const g = koino.gyermekek?.find((x) => x.azonosito === gy);
-      bekapcsolodasok.push('🌿 innen ide is bekapcsolódtál: ' + (g?.nev ?? gy.slice(0, 8) + '…'));
-    }
-    if (!sorok.length && !bekapcsolodasok.length) return null;
-
-    const doboz = document.createElement('div');
-    doboz.className = 'koino-kartya__csalad';
-    for (const [cimke, koinok] of sorok) {
-      const sor = document.createElement('p');
-      sor.className = 'koino-kartya__csalad-sor';
-      sor.appendChild(document.createTextNode(cimke + ' '));
-      koinok.forEach((k, i) => {
-        if (i) sor.appendChild(document.createTextNode(', '));
-        if (k.ismert) {
-          const gomb = document.createElement('button');
-          gomb.type = 'button';
-          gomb.className = 'koino-kartya__csalad-nev';
-          gomb.textContent = k.nev ?? 'nem ismerem a születését';
-          gomb.title = k.azonosito === this.aktiv ? 'itt vagy' : 'Belépek ide';
-          gomb.disabled = k.azonosito === this.aktiv;
-          gomb.addEventListener('click', () => this._belepes(k.azonosito));
-          sor.appendChild(gomb);
-        } else {
-          // ⚠️ A hiány megnevezve, nem kitalálva (D19): a szülő születése nincs a készüléken.
-          const nev = document.createElement('span');
-          nev.className = 'koino-kartya__csalad-nev koino-kartya__csalad-nev--ismeretlen';
-          nev.textContent = k.kartyarol
-            ? (k.nev ?? k.azonosito.slice(0, 8) + '…') + ' (a koino-verzió kártyájáról — a tára még nincs ezen a készüléken)'
-            : 'ezen a készüléken nem ismert (' + k.azonosito.slice(0, 8) + '…)';
-          sor.appendChild(nev);
-          if (k.kartyarol) {
-            // ⭐ D119 (⑥): egy kattintás — a születése a kártyából a tárába, és a családod őrjárata felveszi (gépelés nélkül).
-            const gomb = document.createElement('button');
-            gomb.type = 'button';
-            gomb.className = 'koino-kartya__csalad-csatlakozom';
-            gomb.textContent = 'Csatlakozom…';
-            gomb.addEventListener('click', () => csatlakozasMegnyitasa({ koino: k.azonosito, nev: k.nev,
-              utana: () => this.betoltes() }));
-            sor.appendChild(gomb);
-          }
-        }
-      });
-      doboz.appendChild(sor);
-    }
-    for (const szoveg of bekapcsolodasok) {
-      const sor = document.createElement('p');
-      sor.className = 'koino-kartya__csalad-sor koino-kartya__csalad-sor--bekapcsolodas';
-      sor.textContent = szoveg;
-      doboz.appendChild(sor);
-    }
-    return doboz;
-  }
-
-  /** Egy szám a kártyán, magyarázó címkével. */
-  _szam(ertek, cimke, magyarazat) {
-    const doboz = document.createElement('span');
-    doboz.className = 'koino-kartya__szam';
-    doboz.title = magyarazat;
-
-    const n = document.createElement('strong');
-    n.textContent = String(ertek);
-    doboz.appendChild(n);
-    doboz.appendChild(document.createTextNode(' ' + cimke));
-    return doboz;
+    opciok.push(
+      { ikon: '📷', felirat: 'Az egész koino felderítése…', elvalaszto: true, ...tiltva(!aktiv, BELEPES_KELL),
+        akcio: () => felderitesInditasa({ ag: 'gyoker' }) },
+      { ikon: '📷', felirat: 'Felderítések', ...tiltva(!aktiv, BELEPES_KELL), akcio: () => felderitesekMegnyitasa() },
+      { ikon: '🗑', felirat: 'Törlés erről a készülékről…', elvalaszto: true,
+        akcio: () => eltavolitasMegnyitasa({ koino: koino.azonosito }) }
+    );
+    return opciok;
   }
 
   // ===================================
@@ -281,6 +200,12 @@ export class TerNezet {
 
   async _belepes(azonosito) {
     console.log('TerNezet._belepes - KEZDÉS', { azonosito });
+    // ⭐ D138 ③: ha már itt vagyunk, a kártya csak visszavisz a paklihoz (nincs mit váltani)
+    if (azonosito === this.aktiv) {
+      if (this.belepesUtan) await this.belepesUtan(azonosito, { ugyanaz: true });
+      console.log('TerNezet._belepes - VÉGE (itt voltunk)', { azonosito });
+      return;
+    }
     try {
       await apiPost('ter/valt', { koino: azonosito });
     } catch (hiba) {
@@ -288,7 +213,7 @@ export class TerNezet {
       return;
     }
     this.aktiv = azonosito;
-    if (this.belepesUtan) await this.belepesUtan(azonosito);
+    if (this.belepesUtan) await this.belepesUtan(azonosito, { ugyanaz: false });
     console.log('TerNezet._belepes - VÉGE', { azonosito });
   }
 

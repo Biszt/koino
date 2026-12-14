@@ -97,6 +97,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   sor”: gondolatnál a sor végén 📅 a dátum, kategóriánál és gondolattípusnál a 📄 mellett; a dátum az utolsó tartalmi módosítás napja —
   ha nem volt, a létrehozásé —, a színe a szülőjéhez méri: piros, ha a szülője azóta változott; zöld, ha utána; színtelen, ha egyidősek,
   nincs szülője, vagy a készülék nem ismeri; az áthelyezés és az egyesítés nem módosítás). Új ⓘ nem kell (a kártyának egy ⓘ-je van).
+- ⭐⭐ **D138 ③ (a koinó-kártya) — 2026-12-14, a (b) úton, a programban:** hét ÚJ bejegyzés — `kezikonyv/menu/ter/kartya` (a koinó-kártya:
+  a fejléc, a két sor jel, a törzsben a leírás, rákoppintva belépsz), `…/szamok` (👥 ❓ 🚪 🧾), `…/sor` (📅, az őrjárat jele, az állás),
+  `…/menu` (a ☰ pontjai — a szürkék oka), `…/reszletek` (az ablak), `…/reszletek/csalad` (a családfa) és `…/orjarat` (az ablak); átírva
+  `kezikonyv/menu/ter` (minden kártyának saját ☰-ja; ha már ott vagy, a pakli kerül elő). A ☰ pontjainál, ahol a fő menüben is ugyanaz
+  az ablak nyílik (a koino-verzió, a bekapcsolódás, a felderítések, a törlés), a bejegyzés is ugyanaz — a szövegüket a ④ igazítja.
 
 ## ⏳ Várható: D138 (a felület egysége — minden opció hamburger menüben, a koino is kártya) — az építéssel, a (b) úton
 
@@ -107,9 +112,8 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
 - **Költözik a fő menüből** — a koinó-kártya ☰-jába: `kezikonyv/menu/bekapcsolodas…` (a GYERMEK kártyáján: „Bekapcsolódom ide…”),
   `kezikonyv/menu/koino-verzio…`, `kezikonyv/menu/felderitesek…` és az egész koino felderítése, `kezikonyv/menu/eltavolitas…` (a
   koinónál kiválasztva); a tér ☰-jába: `kezikonyv/menu/program…` és a program törlése (`…/eltavolitas/egesz`).
-- **Új:** a koinó-kártya (a fejléc, a második sor jelei — köztük az őrjárat jele —, a törzs, a ☰ pontjai, a Részletek a családfával);
-  az alsó sávban a koino neve (rákattintva a koino ☰-ja) és a futó felderítés kiírása. *(A kártya fejlécének 📅 dátuma: ✅ a ②-vel,
-  fent.)*
+- **Új:** az alsó sávban a koino neve (rákattintva a koino ☰-ja) és a futó felderítés kiírása. *(A kártya fejlécének 📅 dátuma: ✅ a
+  ②-vel; a koinó-kártya: ✅ a ③-mal — fent.)* A ④-nél: a költöző bejegyzések szövege (eddig „a fő menüben” — most a koinó-kártya ☰-ja).
 - ⏸️ A bejegyzések NEVEI (pl. `fejlec/ter-sav/…` egy menüpontnál) az építéskor dőlnek el — a 2026-12-16-i újrakezdés miatt egy
   átnevezés most nem tör el semmit.
 

@@ -21,10 +21,11 @@ const rovid = (az) => String(az ?? '').slice(0, 8) + '…';
 
 /**
  * A bekapcsolódás ablaka.
- * @param {{terMegnyitasa?: Function|null}} [b] - a sikeres bekapcsolódás után a tér nyitható (ott a családfa)
+ * @param {{terMegnyitasa?: Function|null, gyermek?: string|null}} [b] - a sikeres bekapcsolódás után a tér nyitható (ott a
+ *   családfa); ⭐⭐ D138 ③: a `gyermek` — a koinó-kártya ☰-jából („🌿 Bekapcsolódom ide…”, a GYERMEK kártyáján): csak az ő sora látszik
  */
-export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
-  console.log('bekapcsolodasMegnyitasa - KEZDÉS');
+export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = null } = {}) {
+  console.log('bekapcsolodasMegnyitasa - KEZDÉS', { gyermek });
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-bekapcsolodas';
   const modal = new Modal(MODAL_KONTENER, {
@@ -106,7 +107,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null } = {}) {
           + 'koino-bekapcsolodas-sor__gomb--fo" data-muvelet="ter">A tér megnyitása</button></div>' : '');
       return;
     }
-    const gyermekek = elonezet?.gyermekek ?? [];
+    const gyermekek = (elonezet?.gyermekek ?? []).filter((g) => !gyermek || g.azonosito === gyermek);
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
     tartalom.innerHTML = (elonezet?.megjegyzes ? '<p class="koino-megjegyzes">' + html(elonezet.megjegyzes) + '</p>' : '')
       + (gyermekek.length ? gyermekek.map(gyermekSora).join('')

@@ -46,6 +46,9 @@ const UJRAKERDEZES_SZORZO = 1.5;
 // A pakli-válaszok feljegyzése (entitásonként) — korlátos, mert a lap sokáig nyitva lehet.
 const FELJEGYZES_KORLAT = 64;
 
+// ⭐⭐ D138 ③: a tér látszik-e (a pakli helyén — `index.html` `mutat`): akkor a pakli a háttérben dolgozik, de a lapra nem ír
+const terLathato = () => document.getElementById('ter')?.hidden === false;
+
 // ===================================
 // ⭐ H2: AZ ÖSSZ-PONT FORRÁSÁNAK JELE
 // ===================================
@@ -495,6 +498,13 @@ export class KoinoPakli extends Pakli {
    * A `TestverJelzo` bájtra a prototípusé; a többlet a frissítése UTÁN jön.
    */
   testverJelzoFrissitese() {
+    // ⭐⭐ D138 ③: amíg a tér látszik, a háttérben dolgozó pakli nem rak ki jelet (a „+? testvér” a tér fölött lebegett) — a
+    // kacsacsőröket sem (azok is a lap aljára kerülnek, nem a pakliba)
+    if (terLathato()) {
+      this.testverJelzo?.eltavolitas?.();
+      testverHianyEltavolitasa();
+      return;
+    }
     super.testverJelzoFrissitese();
     const kulcs = this.allapot.kivalasztottEntitasId ?? null;
     const kartya = this.kartyaPeldanyok[this.kivalasztottIndex]?.entitas;
@@ -606,7 +616,9 @@ export class KoinoPakli extends Pakli {
    */
   _allapot(szoveg, osztaly = '') {
     const elem = this.elemek.allapotElem;
-    if (!elem) return;
+    // ⭐⭐ D138 ③: a tér ugyanezt a sort használja — amíg ő látszik, a háttérben újrakérdező pakli nem írja át (a tér „2 koino” sorát
+    // az „5 kártya a láncban” váltotta fel); a pakli a visszatéréskor úgyis újrarajzol
+    if (!elem || terLathato()) return;
     const ujOsztaly = 'allapot ' + osztaly;
     const jelek = [...elem.children].filter((c) => c.classList.contains(MAGYARAZAT_JEL));
     const mostani = [...elem.childNodes].filter((n) => !jelek.includes(n)).map((n) => n.textContent).join('');

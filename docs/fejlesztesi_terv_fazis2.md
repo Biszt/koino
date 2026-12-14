@@ -7781,6 +7781,28 @@ nem számít; a gyökérnél nincs szülő-dátum; a pakli, a lapos oldal, a sí
 `telepitesProba.js` +1 (a valódi lapon: a gyökér és a gyereke — a gyereké zöld, a gyökéré színtelen, a mai nap) — 2 rontás; mind a várt
 helyen bukik. A mag nem változott.
 
+✅ **③ KÉSZ (2026-12-14 — Csaba: „Igen, jöhet”): a koinó-kártya** (3., és a 6. a térre) — `felulet/js/koinoKartya.js` (új): a
+`KoinoKartya` az örökölt `Kartya`-ból (a sablonja, a stílusa, a ☰-ja a prototípusé): a fejlécen a név; a számok (👥 tag · ❓ nem
+ellenőrizhető — csak ha van · 🚪 belépő · 🧾 esemény); a második sorban 📅 a létrehozás, az őrjárat jele (↻ cserél / ⏳ indul / ⚠ nem
+cserél), az állás (📍 itt vagy / ✔ tag vagy / miért nem); a törzsben a leírás (mindig, ha van). Rákattintva belépsz (ha már ott vagy:
+csak a pakli — `index.html`), a ☰-ból jövő kattintás nem. Két saját ablak: „ℹ️ Részletek…” (a számok, az idők, a családfa a
+belépéssel és a „Csatlakozom…”-mal — a régi doboz tartalma) és „🛰 Az őrjárat…” (az állása; ha nem fut, a parancs). A ☰ pontjait a
+tér adja (`terNezet.js`): Részletek, Az őrjárat, Új gyermek-koino, Bekapcsolódom ide (a GYERMEK kártyáján, a szülőből), Az egész koino
+felderítése, Felderítések, Törlés erről a készülékről (a törlés ablaka ezt a koinót kapja előre — `koinoEltavolitas.js` `{ koino }`; a
+bekapcsolódásé csak ezt a gyermeket — `koinoBekapcsolodas.js` `{ gyermek }`); ami a lap koinójához kötött, a többi kártyán szürke, az
+okkal. **Csak a változás rajzol (6.):** a tér 15 másodperces frissítése csak azt a kártyát rajzolja újra, amelyiknek az adata (vagy a
+lap koinója) változott, egy nyitott ☰-jút akkor sem (a következő újrapróbálja); egyszerre egy betöltés fut. **A böngészős
+kipróbálás két lelete, javítva:** (a) a nyitott ☰-t egy későbbi kártya eltakarta (az örökölt kártya belseje saját réteg — `z-index: 2`):
+a nyitott menüjű koinó-kártya egy réteggel feljebb kerül (`:has`); (b) amíg a tér látszik, a háttérben újrakérdező pakli átírta a tér
+állapot-sorát, és a „+? testvér” jel a tér fölött lebegett (régebbi hiba): a pakli ilyenkor nem ír a lapra (`koinoPakli.js`
+`terLathato`). A tér felső sávja és a fő menü koino-szintű pontjai a ④-ig maradnak. Az ⓘ (`koinoMagyarazat.js`): a koinó-kártya egy
+ⓘ-je a számai elején, a ☰ panelje és minden pontja, a két ablak címe, a családfa és a „Csatlakozom…”; a pakli kártyáinak menü-ⓘ-i nem
+kerülnek rá (`:not`). A kézikönyv (a (b) úton): 7 új bejegyzés (`kezikonyv/menu/ter/kartya` és részei), a `kezikonyv/menu/ter`
+kiegészítve. Próba: `telepitesProba.js` +1 (a valódi lapon, két koinóval: a kártyák, a ☰ — a pontok, az ⓘ-k, a szürkék, a ☰ nem léptet
+be, a menü látható pontjait nem takarja kártya —, csak a változás rajzol, a nyitott ☰ marad, a tér állapot-sora, a Részletek, a belépés
+és a visszatérés); 7 rontás, mind a várt helyen bukik (az állapot-soré elsőre nem: a tér frissítése visszaírta a sort — a mérés most a
+pakli írását maga indítja). A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

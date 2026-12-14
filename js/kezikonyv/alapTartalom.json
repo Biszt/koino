@@ -224,7 +224,42 @@
     {
       "nev": "kezikonyv/menu/ter",
       "cim": "🌐 A tér — a koinoim",
-      "szoveg": "A tér a koinoid FÖLÖTT áll: itt látod mindegyik koinot, amit ez a készülék ismer, kártyákon, a nevükkel és a legfontosabb számaikkal. Egy koino kártyájára kattintva abba a koinoba lépsz, és a pakli azt mutatja. A lap megjegyzi, hol jártál utoljára: egy újraindulás után is ott nyílik meg.\n\nA tér sávján rendezheted a koinoidat, létrehozhatsz egy új, független koinot („🌱 Új koino…”), csatlakozhatsz egy meglévőhöz (egy meghívóval vagy a nevével), és felvehetsz egy társat. A kártyán az is látszik, fut-e a koino őrjárata — ha nem, a felület magától elindítja."
+      "szoveg": "A tér a koinoid FÖLÖTT áll: itt látod mindegyik koinot, amit ez a készülék ismer, kártyákon, a nevükkel és a legfontosabb számaikkal. Egy koino kártyájára kattintva abba a koinoba lépsz, és a pakli azt mutatja (ha már ott vagy, a pakli kerül elő). Minden kártyának saját menüje (☰) van: a koino egészére vonatkozó műveletek. A lap megjegyzi, hol jártál utoljára: egy újraindulás után is ott nyílik meg.\n\nA tér sávján rendezheted a koinoidat, létrehozhatsz egy új, független koinot („🌱 Új koino…”), csatlakozhatsz egy meglévőhöz (egy meghívóval vagy a nevével), és felvehetsz egy társat. A kártyán az is látszik, fut-e a koino őrjárata — ha nem, a felület magától elindítja."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya",
+      "cim": "A koinó-kártya",
+      "szoveg": "A tér minden koinót egy kártyán mutat — ugyanolyan kártyán, mint a pakli a gondolatokat. Felül a koino neve áll (ha ez a készülék a születését nem ismeri, ezt mondja helyette), alatta balra a kártya menüje (☰), jobbra két sor jel: a számai, és alattuk a létrehozás napja, az őrjárat jele és az állásod. A kártya törzsében a koino leírása áll, ha van.\n\nA kártyára koppintva abba a koinoba lépsz; ha már ott vagy, a pakli kerül elő. A belépés nem bejelentkezés: csak annyi, melyik koinót mutatja a lap.\n\nA kártya ⓘ jele a számok elején áll; a részeit innen is eléred."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya/szamok",
+      "cim": "A koinó-kártya számai",
+      "szoveg": "👥 — a tagok: akiknek a meghívása visszavezethető.\n❓ — nem ellenőrizhető: akiknek a meghívási lánca egy része még nem érkezett meg erre a készülékre (hiány, nem vád — csak akkor látszik, ha van ilyen).\n🚪 — a belépők: akik megnyitották a saját szeletüket.\n🧾 — az események: amennyi ebből a koinoból ezen a készüléken megvan.\n\nAz első három szám különbsége maga a súly: ahol sokan beléptek, de kevésnek van visszavezethető meghívása, az ránézésre más, mint ahol mindenkinek. A számok azt mondják, amit ez a készülék ismer — nem a koino egészét."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya/sor",
+      "cim": "A koinó-kártya második sora",
+      "szoveg": "📅 — a koino létrehozásának napja, a szerző órája szerint (a pontos időt a „Részletek” mondja).\n↻ cserél — a koino őrjárata fut: a készüléked magától cserél a társaiddal. ⏳ indul — az őrjáratát a felület épp elindítja. ⚠ nem cserél — nem fut őrjárata ezen a készüléken: a készüléked ebben a koinoban magától nem cserél (a kártya menüjének „🛰 Az őrjárat…” pontja mondja, mivel indíthatod).\nA sor végén az állásod: 📍 itt vagy (ezt a koinót mutatja a lap), ✔ tag vagy, vagy hogy miért nem."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya/menu",
+      "cim": "A koinó-kártya menüje (☰)",
+      "szoveg": "A koino egészére vonatkozó műveletek. Ami egy koinónál most nem lehet, az szürke, és fölé állva megmondja, miért — a gyermek-koino és a felderítés például csak abban a koinoban indítható, ahol a lap áll (előbb lépj be: koppints a kártyára).\n\nℹ️ Részletek… — a számok, az idők és a családfa.\n🛰 Az őrjárat… — fut-e, és ha nem, a parancs.\n🧬 Új gyermek-koino (koino-verzió)… — egy új koino ebből a koinoból.\n🌿 Bekapcsolódom ide… — egy gyermek-koino kártyáján: bekapcsolódás a szülőjéből (a szülőben is megmaradsz).\n📷 Az egész koino felderítése… és 📷 Felderítések — a koino előre letöltése és a felderítések állása.\n🗑 Törlés erről a készülékről… — a koino törlése erről a készülékről (a többiek készülékein megvan)."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya/reszletek",
+      "cim": "ℹ️ Részletek",
+      "szoveg": "Egy koino részletei: a számai (a tagok, a nem ellenőrizhetők, a belépők és az események ezen a készüléken); a létrehozás ideje — a szerző órája szerint: ez állítás, nem mért idő —, és mikor láttad először (ez a saját megfigyelésed, készülékenként más); az állásod; és a családfa."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya/reszletek/csalad",
+      "cim": "A családfa",
+      "szoveg": "↑ a szülője, ↓ a gyermekei: egy névre koppintva oda lépsz. Amit ez a készülék nem ismer, az halványan áll, a rövid nevével; egy koino-verzió kártyájáról ismert gyermeknél a „Csatlakozom…” egy koppintással felveszi (a születése a kártyából jön). A 🌿 sorok a bekapcsolódásaid: ide bekapcsolódtál, vagy innen egy gyermekbe — a szülőben közben megmaradtál."
+    },
+    {
+      "nev": "kezikonyv/menu/ter/kartya/orjarat",
+      "cim": "🛰 Az őrjárat",
+      "szoveg": "A koino őrjárata a készüléked háttérben dolgozó része: körönként felkeresi a társaidat, és cserél velük. Ha nem fut, a készüléked ebben a koinoban magától nem cserél. Az ablak megmondja, fut-e; ha nem, a parancsot is, amivel egy külön ablakban (terminálban) elindíthatod — a „Másolás” a vágólapra teszi. Ha a felület maga indítja, legfeljebb egy percen belül elindul."
     },
     {
       "nev": "kezikonyv/menu/bekapcsolodas",
