@@ -19,6 +19,8 @@ import { esemenyMentese } from '../js/tar/esemenyTar.js';
 import {
   pakliOldal, ujPakliNezet, entitasSzovege, entitasTudatpontja,
   entitasReszletei, entitasKuszobei, hianyzoFelmenok, MAX_DARAB, RENDEZESEK, kuszobokBefele,
+  // ⭐⭐ D140: a Részletes adatok két al-ablaka
+  entitasHozzajarului, entitasErtekEloszlasa, HOZZAJARULO_OLDAL_KORLAT,
   pakliHierarchia, TESTVER_KORLAT,
   agHelyzete, sajatHozzarendelesek, HOZZARENDELES_KORLAT, biztosElotag, ELORE_KERES,
   strukturaDarabszam, strukturaLap, STRUKTURA_KERET, STRUKTURA_KERES, felderitesAllasa,
@@ -710,7 +712,9 @@ proba('⭐ A RÉSZLETEK az egyezmény UTÁNI alakot adják, és a besorolást is
     && r.data.nev === 'Címe'                       // a kártya `nev`-et is olvashat
     && r.data.eemberHozzajarulas === 400
     && r.data.kategoriak[0].nev === 'Természet'
-    && r.data.hozzajarulok.length === 1;
+    // ⭐⭐ D140 (RA3): a hozzájárulók listája nem a részletekben (9. szabály) — külön, lapozva
+    && r.data.hozzajarulok === undefined
+    && (await entitasHozzajarului(tar, KOINO, g.azonosito, { szerzo: anna.szerzo })).data.length === 1;
 });
 
 // ⭐ (Csaba, 2026-11-20: „a részletes adatok, menüpont, még nem mutatja az adatokat”): az örökölt ablak a prototípus alakját olvassa
@@ -765,6 +769,82 @@ proba('⭐ A RÉSZLETEK a döntést, a saját szavazatot, a szerkesztőket és a
   };
   if (!Object.values(r).every(Boolean)) {
     process.stdout.write('    (' + JSON.stringify({ r, g: gr.data.szerkesztok, j: egyezmeny.data.javaslat }).slice(0, 900) + ')\n');
+  }
+  return Object.values(r).every(Boolean);
+});
+
+// ⭐⭐ D140 (Csaba, 2026-12-14: „jelenleg, még a szerkesztőt sem írja ki.” → „Mind a hárommal”): A RÉSZLETES ADATOK BŐVÍTÉSE a
+// programban. Az eset: anna gondolata (400 pont, aktív), alatta egy gyerek; béla 100 pontja (passzív), két érték javaslat (anna:
+// 51/0/3600/7200, béla: 60/10/7200/86400), anna profilja („Anni” becenévvel — a darab a stub-olvasóban), béla nyitott szerkesztési
+// javaslata (módosítás: új cím). Elvárás: a szerkesztő neve a becenév (RA2), a szülő és az ismert gyerekek, a saját szerep, az utolsó
+// esemény (béla érték javaslata); a javaslatnál az érintett változásának leírása, részenként a küszöbök (a medián: 51%, 0%) és a lezárás
+// határai (a létrehozás + 3600 / 7200 mp); a hozzájárulók lapozva (pont szerint, a becenévvel, legfeljebb 50 egy oldalon); egy küszöb
+// eloszlása ugyanazokból az érték javaslatokból, mint a medián (RA3); és a lap fordítása a becenevet írja.
+// Rontás: (a) a becenév kimarad → bukik (nev); (b) a lapozás nem vág → bukik (lapozas); (c) az eloszlás a nem-tulajdonos érték
+// javaslatát is számolja → bukik (eloszlas); (d) a lezárás határai a leghosszabb idő helyett a legrövidebbel → bukik (hatarok).
+proba('⭐⭐ D140 A RÉSZLETES ADATOK BŐVÍTÉSE: a becenév (a profil darabjából), a szülő és a gyerekek, a szerep, az utolsó esemény; a javaslatnál a változás leírása, részenként a küszöbök és a lezárás határai; a hozzájárulók lapozva, egy küszöb eloszlása a medián bemenetéből', async () => {
+  const { tar, anna } = await ujKoino();
+  const bela = await ujTag(KOINO);
+  for (const e of tagsagiEsemenyei(bela)) await esemenyMentese(tar, e);
+  const cecil = await ujTag(KOINO);   // egy TAG, akinek NINCS pontja a gondolaton — az érték javaslata nem számít
+  for (const e of tagsagiEsemenyei(cecil)) await esemenyMentese(tar, e);
+  const kezdet = Date.UTC(2026, 0, 1);
+  const g = await anna.tesz('GondolatLetrehozas', { cim: 'A GONDOLAT', meret: 10 }, kezdet);
+  await esemenyMentese(tar, g);
+  await esemenyMentese(tar, await anna.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 400, szerep: 'aktiv' }, kezdet));
+  await esemenyMentese(tar, await bela.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 100, szerep: 'passziv' }, kezdet));
+  const gyerek = await gondolat(tar, anna, 'A GYEREK', 50, g.azonosito, kezdet + 10);
+  await esemenyMentese(tar, await anna.tesz('ErtekJavaslat', { entitas: g.azonosito,
+    ertekek: { elfogadasiKuszob: 51, reszveteliKuszob: 0, minimumDontesiIdo: 3600, maximumDontesiIdo: 7200 } }, kezdet + 20));
+  await esemenyMentese(tar, await bela.tesz('ErtekJavaslat', { entitas: g.azonosito,
+    ertekek: { elfogadasiKuszob: 60, reszveteliKuszob: 10, minimumDontesiIdo: 7200, maximumDontesiIdo: 86400 } }, kezdet + 30));
+  await esemenyMentese(tar, await cecil.tesz('ErtekJavaslat', { entitas: g.azonosito,
+    ertekek: { elfogadasiKuszob: 99, reszveteliKuszob: 99, minimumDontesiIdo: 99, maximumDontesiIdo: 99 } }, kezdet + 40));
+  // anna profilja: a horgonya (a belépése) szeletében, a darab a stub-olvasóban
+  const PROFIL_LENYOMAT = 'P'.repeat(43);
+  const horgony = tagsagiEsemenyei(anna).find((e) => e.tipus === 'Belepes').azonosito;
+  await esemenyMentese(tar, await anna.tesz('Profil', { lenyomat: PROFIL_LENYOMAT }, kezdet + 50, { entitas: horgony }));
+  const darabOlvas = async (l) => (l === PROFIL_LENYOMAT
+    ? new TextEncoder().encode(JSON.stringify({ mezok: { nev: 'Kovács Anna', becenev: 'Anni' }, so: 'x' })) : null);
+  const j = await bela.tesz('Javaslat', { fajta: 'szerkesztesi', erintett: g.azonosito, muvelet: 'Modositas',
+    valtozas: { cim: 'ÚJ CÍM' }, indoklas: null }, kezdet + 1000);
+  await esemenyMentese(tar, j);
+  for (const ev of await bela.szavaz(j, { szavazat: 'Tamogat' }, kezdet + 1000)) await esemenyMentese(tar, ev);
+  const most = kezdet + 2000;
+
+  const gr = (await entitasReszletei(tar, KOINO, g.azonosito, { szerzo: anna.szerzo, most, darabOlvas })).data;
+  const cr = (await entitasReszletei(tar, KOINO, gyerek, { szerzo: anna.szerzo, most, darabOlvas })).data;
+  const jr = (await entitasReszletei(tar, KOINO, j.azonosito, { szerzo: anna.szerzo, most, darabOlvas })).data;
+  const h1 = await entitasHozzajarului(tar, KOINO, g.azonosito, { szerzo: anna.szerzo, most, darabOlvas, limit: 1, skip: 0 });
+  const h2 = await entitasHozzajarului(tar, KOINO, g.azonosito, { szerzo: anna.szerzo, most, darabOlvas, limit: 1, skip: 1 });
+  const hMind = await entitasHozzajarului(tar, KOINO, g.azonosito, { szerzo: anna.szerzo, most, darabOlvas, limit: 999 });
+  const el = await entitasErtekEloszlasa(tar, KOINO, g.azonosito, { szerzo: anna.szerzo, most });
+  const { reszletekAdatta } = await import('../felulet/js/kartyaAdat.js');
+  const ge = reszletekAdatta({ data: gr }).data;
+  const resz = jr.javaslat?.reszekReszletei?.[0] ?? {};
+  const r = {
+    nev: gr.nevek?.[anna.szerzo] === 'Anni' && gr.nevek?.[bela.szerzo] === undefined
+      && ge.gondolat.szerkesztok[0]?.eemberId?.eemberNev === 'te — Anni',
+    fa: gr.szulo === null && gr.gyerekekSzama === 2 && cr.szulo?.azonosito === g.azonosito && cr.szulo?.cim === 'A GONDOLAT'
+      && jr.szulo?.azonosito === g.azonosito,
+    szerep: gr.sajatSzerep === 'aktiv',
+    utolso: gr.utolsoEsemeny?.tipus === 'ErtekJavaslat' && gr.utolsoEsemeny?.ido === kezdet + 40,
+    leiras: jr.javaslat?.erintettek?.[0]?.leiras === 'változik a címe (az új cím: „ÚJ CÍM”)',
+    reszek: jr.javaslat?.reszekReszletei?.length === 1 && resz.elfogadasiKuszob === 51 && resz.reszveteliKuszob === 0
+      && resz.tamogatottsagTeljesul === true && resz.cim === 'A GONDOLAT' && resz.ismert === true,
+    hatarok: jr.javaslat?.legkorabban === j.ido + 3600 * 1000 && jr.javaslat?.legkesobben === j.ido + 7200 * 1000,
+    lapozas: h1.osszes === 2 && h1.data.length === 1 && h1.data[0].szerzo === anna.szerzo && h1.data[0].tudatPontok === 400
+      && h1.data[0].eemberId.eemberNev === 'te — Anni' && h1.data[0].szerep === 'aktiv'
+      && h2.data.length === 1 && h2.data[0].szerzo === bela.szerzo && h2.data[0].eemberId.eemberNev === bela.szerzo.slice(0, 8) + '…'
+      && hMind.data.length === 2 && HOZZAJARULO_OLDAL_KORLAT === 50,
+    eloszlas: el.osszesJavaslat === 2
+      && JSON.stringify(el.eloszlasok.javaslatElfogadasiKuszob) === JSON.stringify([{ ertek: 51, darab: 1 }, { ertek: 60, darab: 1 }])
+      && JSON.stringify(el.eloszlasok.minimumDontesiIdo) === JSON.stringify([{ ertek: 3600, darab: 1 }, { ertek: 7200, darab: 1 }])
+      && el.eloszlasok.szavazasiIdo.length === 0
+  };
+  if (!Object.values(r).every(Boolean)) {
+    process.stdout.write('    (' + JSON.stringify({ r, nevek: gr.nevek, sz: gr.szerkesztok, resz, j: { lk: jr.javaslat?.legkorabban,
+      lks: jr.javaslat?.legkesobben, ido: j.ido }, h1: h1.data, el }).slice(0, 1600) + ')\n');
   }
   return Object.values(r).every(Boolean);
 });

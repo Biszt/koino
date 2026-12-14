@@ -298,11 +298,14 @@ const SZAVAZAT_ALLAPOTA = { Tamogat: 'Tamogatja', Ellenez: 'Ellenzi', Tartozkodi
 const szazalekra = (ezrelek) => (Number.isFinite(ezrelek) ? ezrelek / 10 : null);
 
 /**
- * Egy e-ember a részletekben: nevet a program nem mond (D6: személyes adat nem megy a láncra) — a kulcsa rövid alakja, és ha én
- * vagyok, az is (mint a hozzájárulók listája).
+ * Egy e-ember a részletekben: ⭐⭐ D140 (RA2) a profilja BECENEVE, ha a program megtalálta (a darabja a készüléken — `eemberNeve.js`);
+ * különben a kulcsa rövid alakja (D6: a láncon nincs név). Ha én vagyok, az is (mint a hozzájárulók listája).
  */
-const eemberFelirata = (szerzo, en = false) => (typeof szerzo === 'string' && szerzo
-  ? (en ? 'te — ' : '') + szerzo.slice(0, 8) + '…' : '—');
+const eemberFelirata = (szerzo, en = false, nevek = null) => (typeof szerzo === 'string' && szerzo
+  ? (en ? 'te — ' : '') + (typeof nevek?.[szerzo] === 'string' ? nevek[szerzo] : szerzo.slice(0, 8) + '…') : '—');
+
+/** ⭐⭐ D140 (RA1): a kézikönyv-bejegyzés szerzője a program — a szerkesztők alján. */
+const PROGRAM_SZERKESZTO = 'a program (a koino kézikönyve)';
 
 /**
  * Egy érintett típusa az ablaknak: a gondolat, kategória, gondolattípus a prototípus kulcsával (az ablak fordítja), egy javaslat-
@@ -329,14 +332,17 @@ export function reszletekAdatta(v) {
     letrehozva: d.letrehozva ?? null,
     // a koinoban nincs külön „módosítva” mező: az utolsó végrehajtott szerkesztési javaslat (módosítás) lezárása (a program mondja)
     modositva: d.modositva ?? null,
-    szerkesztok: (d.szerkesztok ?? []).map((s) => ({ eemberId: { eemberNev: eemberFelirata(s.szerzo, s.en === true) },
+    szerkesztok: (d.szerkesztok ?? []).map((s) => ({
+      eemberId: { eemberNev: s.program === true ? PROGRAM_SZERKESZTO : eemberFelirata(s.szerzo, s.en === true, d.nevek) },
       allapot: SZAVAZAT_ALLAPOTA[s.szavazat] ?? 'NemSzavazott' }))
   };
   const j = d.javaslat && typeof d.javaslat === 'object' ? d.javaslat : null;
   const kozos = j ? {
     javaslatTipus: j.muvelet ?? null,
-    letrehozo: { eemberNev: eemberFelirata(j.letrehozo, j.letrehozoEn === true) },
-    erintettEntitasok: (j.erintettek ?? []).map((r) => ({ entitasId: r.entitas, entitasTipus: erintettTipusa(r), muvelet: r.muvelet })),
+    letrehozo: { eemberNev: eemberFelirata(j.letrehozo, j.letrehozoEn === true, d.nevek) },
+    // ⭐⭐ D140: az érintett címe és a változása röviden (a program mondja — `pakli.js` `valtozasLeirasa`)
+    erintettEntitasok: (j.erintettek ?? []).map((r) => ({ entitasId: r.entitas, entitasTipus: erintettTipusa(r), muvelet: r.muvelet,
+      cim: r.cim ?? null, leiras: r.leiras ?? null })),
     reszveteliArany: szazalekra(j.reszveteliEzrelek),
     tamogatotsagiArany: szazalekra(j.tamogatottsagEzrelek),
     bizonyossagiMutato: szazalekra(j.bizonyossagiMutato)
@@ -417,6 +423,11 @@ export function prototipusUtvonala(utvonal) {
   // ⭐ Az ablak küszöb-szakasza ugyanígy (a program a prototípus alakjában adja — fordítás nélkül, csak a horgony marad le)
   if (/^ertekJavaslat\/reszletek\/[^/]+\/[^/]+$/.test(ut)) {
     return { utvonal: ut, fordit: (x) => x, horgonyt: false };
+  }
+  // ⭐⭐ D140 (RA3): az ablak két al-ablaka is (a hozzájárulók egy oldala a lapozással, egy küszöb eloszlása) — a Részletes adatokkal
+  // EGY képből (horgony nélkül; a program a prototípus alakjában adja)
+  if (/^tudatpont\/hozzajarulok\/[^/]+\/[^/]+$/.test(ut) || /^ertekJavaslat\/eloszlas\/[^/]+\/[^/]+$/.test(ut)) {
+    return { utvonal: ut + (kerdes ? '?' + kerdes : ''), fordit: (x) => x, horgonyt: false };
   }
   return null;
 }

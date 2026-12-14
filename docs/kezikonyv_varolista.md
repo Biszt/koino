@@ -135,6 +135,13 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   koino-verzió útja) és `…/frissites/ujra` („↻ Újra megnézem”). Átírva: `kezikonyv/ter/menu` (a hetedik pont) és `…/ter/menu/program`
   (a GitHubról a „🔄 A program frissítése…” frissít). 315 bejegyzés.
 
+- ⭐⭐ **D140 (a Részletes adatok bővítése) — 2026-12-14, a (b) úton, a programban:** három átírt bejegyzés —
+  `kezikonyv/kartya/menu/reszletes-adatok` (minden új sor: a szülő és a gyerekek, a szerkesztők a becenevükkel, a kézikönyv szerkesztője
+  a program, a szereped, a két küszöb-csoport; a javaslatnál a fajta, a lezárás, az érintettek címe és változása, részenként a küszöbök;
+  az általános egyezmény élő állása; a különleges kártyák szakasza; „A készülékeden”), `kezikonyv/ablak/hozzajarulok` (a becenév, a
+  koino 1 pontja a kézikönyvön) és `kezikonyv/ablak/eloszlas` (csak a tulajdonosoké, mindenkitől a legutóbbi; a kézikönyv alapja).
+  315 bejegyzés (új nincs).
+
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim

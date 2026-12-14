@@ -400,6 +400,14 @@ export function ketTarNezet(tartos, atmeneti) {
       const megvan = new Set(t.map((e) => e.azonosito));
       return [...t, ...atmeneti.mind().filter((e) => szelet(e) === s && !megvan.has(e.azonosito))];
     },
+    // ⭐⭐ D140 (RA2): egy azonosság eseményei mindkét tárból (a horgonya és a profilja — a Részletes adatok neveihez). Enélkül az
+    // `azonossagEsemenyei` a nézet EGÉSZÉT töltené be szerzőnként (`betolt` — 9. szabály); a tartós tár indexelve adja.
+    async azonossagEsemenyei(szerzo) {
+      const t = typeof tartos.azonossagEsemenyei === 'function' ? await tartos.azonossagEsemenyei(szerzo)
+        : (await tartos.betolt()).filter((e) => e.szerzo === szerzo);
+      const megvan = new Set(t.map((e) => e.azonosito));
+      return [...t, ...atmeneti.mind().filter((e) => e.szerzo === szerzo && !megvan.has(e.azonosito))];
+    },
     async bejelentesek(s) {
       const t = typeof tartos.bejelentesek === 'function' ? await tartos.bejelentesek(s) : [];
       const megvan = new Set(t.map((e) => e.azonosito));

@@ -42,6 +42,34 @@
   font-family: monospace;
 }
 
+/* ⭐⭐ D140 (③): a különleges kártyák szakasza — a sorai úgy állnak, mint a lista sorai */
+.reszletek-modal__kulonleges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* ⭐⭐ D140: megjegyzés-érték (pl. „a készülékeden még nem ismert”) — halvány, dőlt */
+.reszletek-modal__ertek--megjegyzes {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* ⭐⭐ D140: hivatkozás-érték (pl. a szülő címe — koppintva a pakli odaugrik) */
+.reszletek-modal__hivatkozas {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reszletek-modal__hivatkozas:hover {
+  color: var(--color-primary-active);
+}
+
 /* Jobb oldali csoport: érték + „részletek" gomb egymás mellett */
 .reszletek-modal__ertek-csoport {
   display: flex;

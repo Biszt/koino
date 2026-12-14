@@ -7947,6 +7947,74 @@ közben):** a windowsos indító az őrjáratot is elindítja, és ha annak az a
 leáll, és az indító vele a felületet is — a próba ezért a saját őrjárat-portját adja (Csaba élő koinói mellett a többi windowsos
 csere-próba is így járhat). A mag nem változott.
 
+### D140. A RÉSZLETES ADATOK BŐVÍTÉSE: „MÉG A SZERKESZTŐT SEM ÍRJA KI” (2026-12-14)
+
+*Csaba (2026-12-14, a koino-csírán): „most nézd át, a részletes adatok menü pontot. szerintem az még hiányos. beszéljük át, hogy
+miket érdemes még belerakni. jelenleg, még a szerkesztőt sem írja ki.”* — a három javasolt csoportra: *„Mind a hárommal”.*
+
+*A mai állapot (a kódban és egy próba-koinon megnézve):*
+- A kézikönyv-bejegyzéseknek (egy új koinóban szinte minden kártya ilyen) nincs születési eseményük — a program rakja őket a képbe
+  (`kezikonyv.js` `kezikonyvKepbe`, `allapotSzamitas.js`): `szerzo: null`, `letrehozva: null` → a „Szerkesztő” és a „Létrehozva” „—”.
+- Egy saját gondolatnál a sor ott van, de név helyett a kulcs rövid alakja áll („te — NyYkqEMK…”).
+- ⛔ **A két al-ablak nem működik:** a „Hozzájárulók” (`/api/tudatpont/hozzajarulok/…`) és a küszöbök eloszlása
+  (`/api/ertekJavaslat/eloszlas/…`) útvonalát a program nem szolgálja ki — mindkettő „nincs ilyen végpont” (404). A próbák csak az ⓘ-ket
+  nézték, a tartalmat nem.
+- Amit a program kiszámol, de az ablak nem mutat: a szülő, a saját szerep, az általános javaslat három küszöbe (D134), a kézikönyv
+  szövegének forrása; a javaslatnál az érintettek címe és változása, a részenkénti állás (`reszek` — a kódban meg is van jegyezve,
+  hogy a részletek-nézet mutathatná), a küszöbök teljesülése, a lezárás ideje, a javaslat saját tudatpontjai; az általános egyezmény
+  élő állása (D134 10.).
+
+**A döntés (a három csoport, Csaba: „Mind a hárommal”):**
+1. **① ami a programban megvan:**
+   - **RA1 — a kézikönyv szerkesztője a program:** „a program (a koino kézikönyve)”, a közösség módosítói fölötte; a létrehozás „a
+     koinoval együtt” (a koino születésének ideje); a szöveg forrása (a programé / a közösség módosította).
+   - **RA2 — név a kulcs helyett: a profil BECENEVE**, ha a profilja (külön darab — D88, D93/5) megvan a készüléken; különben a kulcs
+     rövid alakja (mint eddig). Csaba nem választott (a kérdés: becenév vagy teljes név) — Claude ajánlása a becenév (az alsó sáv is
+     azt mutatja, D122); a teljes név nem jelenik meg. A program mondja (a lap nem számol): a szerkesztők, a létrehozó, a hozzájárulók.
+   - **RA3 — a két al-ablak útvonala:** `/api/tudatpont/hozzajarulok/<típus>/<id>?limit&skip` (lapozva, legfeljebb 50 — 9. szabály;
+     pont szerint csökkenő, a becenévvel és a szereppel) és `/api/ertekJavaslat/eloszlas/<típus>/<id>` (küszöbönként az értékek és
+     darabszámuk — UGYANAZOKBÓL az érték javaslatokból, amikből a medián: a tulajdonosoké, szerzőnként az utolsó —
+     `allapot.ertekJavaslatok`; kép-építésenként egyszer indexelve).
+   - a szülő (koppintva odaugrik) és az ismert gyerekek száma; a saját szereped; az általános javaslat három küszöbe.
+   - javaslatnál és egyezménynél: az érintettek címe és változása, a részenkénti állás (több érintettnél), a küszöbök teljesülése, a
+     lezárás ideje, a tudatpontjai (a javaslatnál eddig hiányzott); az általános egyezménynél az élő állás.
+2. **② a P2P adatai:** a kártya a készüléken (te őrzöd — vállaltad / mindent kiszolgálsz / átmenetileg nálad / nincs nálad, a
+   tartójától kérjük), a mérete (a szövege és a fájljai — D120), és az utolsó esemény rajta (bármi: pont, szavazat, érték javaslat,
+   módosítás — a kép eseményeiből, kép-építésenként egyszer indexelve).
+   - **RA4 — a tartók számát nem írjuk ki** (eltérés a megbeszélt listától, a kódban megnézve): a program a látott tartókat csak a
+     koinon kosarairól tudja, és azt is az őrjárat számlálásából (D130 ④b); egy általános kártyánál minden megnyitás egy DHT-keresés
+     lenne. Ha kell, külön döntés.
+3. **③ a különleges kártyák:** a koino-verzió (🧬 — a gyermek koino, a kód lenyomata és mérete, fut-e ezen a készüléken), a
+   programfrissítés (📦 — a kód) és a nézet-kártya (a kód fájlja, a modul állása ezen a készüléken) saját szakaszt kap. A koinó-kártyának
+   (D138 ③) saját „ℹ️ Részletek…” ablaka van — az nem változik.
+
+⚠️ **A mag nem változik:** minden új szám a pakli képéből (`pakli.js`) és a program útvonalaiból jön (`koino.js`) — a számítás fájljai
+(`allapotSzamitas.js`, `javaslatSzamitas.js`) érintetlenek. A kézikönyv (a (b) úton): a `kezikonyv/kartya/menu/reszletes-adatok`
+átírva. Próba: a program (`pakliProba.js`: a kézikönyv szerkesztője, a szülő, a szerep, az eloszlás, a hozzájárulók lapozása, az utolsó
+esemény) és a valódi lapon az ablak sorai és a két al-ablak; rontással.
+
+✅ **MEGÉPÍTVE (2026-12-14 éjjel — Csaba: „Mind a hárommal”; a nyitott kérdésben — becenév vagy teljes név — Claude ajánlása, a
+becenév):** `js/allapot/eemberNeve.js` (ÚJ — a szerző → a horgonya → a saját legutóbbi Profil eseménye → a darab beceneve; folyamatonként
+korlátos gyorsítótár, a meg nem talált név 1 perc múlva újra kereshető); `js/tar/atmenetiTar.js` (a két-táras nézet `azonossagEsemenyei`-t is
+ad — nélküle a név keresése szerzőnként az egész tárat töltötte volna be); `js/allapot/pakli.js`: `entitasReszletei` (RA1 a kézikönyv
+szerkesztője a program és a koino születése; RA2 a `nevek`; a szülő, az ismert gyerekek, a saját szerep, a `kezikonyv` jel; a javaslatnál
+`valtozasLeirasa`, `reszekReszletei` — részenként a fajta küszöbei és a teljesülésük —, `lezarasHatarai`; ② `utolsoEsemeny`, `torzsMeret`;
+a kép indexei — a gyerekek, a tulajdonosok érték javaslatai, az utolsó esemény — kép-építésenként egyszer), ÚJ `entitasHozzajarului`
+(lapozva, legfeljebb 50) és `entitasErtekEloszlasa` (RA3 — a medián bemenetéből); a részletek válaszából a teljes hozzájáruló-lista
+kikerült (9. szabály). ⛔ **Lelet:** `entitasKuszobei` a kézikönyv-bejegyzésen a koino általános alapját mutatta (a legrövidebb döntési
+idő 1 mp) — a döntés a kézikönyv óvatosabb alapjával számol (3 nap, D129 MA8 (B)); most az ablak is azt mutatja. `koino.js`: a két
+al-ablak útja (`/api/tudatpont/hozzajarulok/…`, `/api/ertekJavaslat/eloszlas/…`) és a részletekben a `tartas` (② — a vállalásod, a
+kiszolgálásod, az átmeneti tár). A lap: `felulet/js/kartyaAdat.js` (a becenév, a program mint szerkesztő, az érintett címe és változása, a
+két al-ablak útja horgony nélkül), `felulet/js/components/modals/ReszletekModal.js` (minden új sor és szakasz — a program saját mezői a
+`data.koino` alól; ③ a koino-verzió, a programfrissítés és a nézet-kártya szakasza a meglévő `/api/kod` és `/api/nezet` úton) és a
+`.css`-e. Kézikönyv ((b) út): három átírt bejegyzés (`kezikonyv/kartya/menu/reszletes-adatok`, `kezikonyv/ablak/hozzajarulok`,
+`kezikonyv/ablak/eloszlas`). Próba: `pakliProba.js` +1 (a becenév a profil darabjából, a fa, a szerep, az utolsó esemény, a változás
+leírása, részenként a küszöbök, a lezárás határai, a lapozás, az eloszlás a nem-tulajdonos érték javaslata nélkül; a régi részletek-próba a
+lapozott hozzájárulókkal) és `magyarazatProba.js` +1 (a VALÓDI lapon: a gondolat, a két al-ablak, a kézikönyv egy bejegyzése a szülő
+hivatkozásával, a nyitott szerkesztési javaslat, a nézet és a koino-verzió kártya). 8 rontás (a becenév kimarad; a lapozás nem vág; az
+eloszlás a nem-tulajdonost is számolja; a határ a legrövidebb idővel; a program-szerkesztő kimarad; a hozzájárulók útja hiányzik; a
+különleges szakasz kimarad; a lezárás sorai kimaradnak) — mind a várt helyen bukik. A mag nem változott.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

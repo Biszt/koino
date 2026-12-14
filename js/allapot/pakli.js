@@ -69,6 +69,7 @@ import { kezikonyvesE } from '../esemeny/koinoSzabalyok.js';
 import { programAlapTartalma, kezikonyvKepbe, programJavaslatai } from '../kezikonyv/kezikonyv.js';
 import { KOINON } from '../esemeny/rendszerEntitas.js';
 import { koinoLetszama } from './koinoLetszam.js';   // ⭐⭐ D134 (K6 (A)): a koino létszáma (ma ismeretlen — az ET-8 hozza)
+import { eemberekBecenevei } from './eemberNeve.js';  // ⭐⭐ D140 (RA2): a profil beceneve a kulcs helyett
 
 /**
  * ⭐ D72 (2026-09-26): a javaslatok változásaiban a SZÖVEG-HIVATKOZÁS feloldása — a felület
@@ -1193,6 +1194,127 @@ export function kuszobokBefele(kulso) {
   return be;
 }
 
+// ===================================
+// ⭐⭐ D140: A JAVASLAT RÉSZLETEI — mit változtat, részenként a küszöbök, a lezárás határai
+// ===================================
+
+/** A módosítás mezőinek neve a felületen. */
+const MODOSITAS_MEZOK = { cim: 'a címe', szoveg: 'a szövege', gondolatTipus: 'a típusa', kategoriak: 'a kategóriái' };
+
+/**
+ * Egy érintett változása röviden (a lapnak): a módosításnál a megnevezett mezők (az új cím is), az áthelyezésnél az új szülő.
+ * @returns {string|null}
+ */
+export function valtozasLeirasa(muvelet, valtozas, entitasok) {
+  if (muvelet === 'Modositas' && valtozas && typeof valtozas === 'object') {
+    const mezok = Object.keys(MODOSITAS_MEZOK).filter((m) => m in valtozas).map((m) => MODOSITAS_MEZOK[m]);
+    if (!mezok.length) return null;
+    return 'változik ' + mezok.join(', ') + (typeof valtozas.cim === 'string' ? ' (az új cím: „' + valtozas.cim + '”)' : '');
+  }
+  if (muvelet === 'Athelyezes') {
+    const sz = valtozas?.szulo ?? null;
+    if (sz === null) return 'a fa legfelső szintjére kerül';
+    const cim = entitasok.get(sz)?.cim ?? null;
+    return 'az új szülője: ' + (cim ? '„' + cim + '”' : sz.slice(0, 8) + '… (a készülékeden nem ismert)');
+  }
+  if (muvelet === 'Torles') return 'törlődik';
+  if (muvelet === 'Egyesites') return 'egyesül a többi érintettel';
+  return null;
+}
+
+/**
+ * Részenként a szavazás és a rész SAJÁT küszöbei (a javaslat fajtája szerint — D134), és hogy teljesülnek-e.
+ * @param {Object} dontes - a döntés (`javaslatSzamitas.js` — a `reszek` a rész állásával)
+ * @param {Map<string, Object>} entitasok
+ * @returns {Array<Object>}
+ */
+function reszekReszletei(dontes, entitasok) {
+  const altalanos = dontes?.fajta === 'altalanos';
+  return (dontes?.reszek ?? []).map((r) => ({
+    entitas: r.entitas,
+    cim: entitasok.get(r.entitas)?.cim ?? null,
+    muvelet: r.muvelet,
+    tamogatok: r.tamogatok ?? 0, ellenzok: r.ellenzok ?? 0, tartozkodok: r.tartozkodok ?? 0,
+    szavazok: r.szavazok ?? 0, nevezo: r.nevezo ?? 0,
+    tamogatottsagEzrelek: r.tamogatottsagEzrelek ?? null, reszveteliEzrelek: r.reszveteliEzrelek ?? null,
+    elfogadasiKuszob: (altalanos ? r.kuszobok?.altalanosElfogadasiKuszob : r.kuszobok?.elfogadasiKuszob) ?? null,
+    reszveteliKuszob: (altalanos ? r.kuszobok?.altalanosReszveteliKuszob : r.kuszobok?.reszveteliKuszob) ?? null,
+    tamogatottsagTeljesul: r.tamogatottsagTeljesul ?? null, reszvetelTeljesul: r.reszvetelTeljesul ?? null,
+    kuszobTeljesul: r.kuszobTeljesul ?? null,
+    lezarasIdeje: r.lezarasIdeje ?? null,
+    ismert: r.ismert !== false
+  }));
+}
+
+/**
+ * A lezárás határai: a szerkesztési javaslat közös lezárása a részek legkésőbbi lezárása, és egy rész a legrövidebb és a
+ * leghosszabb döntési ideje között zárul (a bizonyosság szerint — D4); az általános a szavazási idő végén (korábban, ha a körben
+ * mindenki szavazott).
+ * @returns {{legkorabban?: number, legkesobben?: number, szavazasiIdo?: number}}
+ */
+function lezarasHatarai(dontes) {
+  const reszek = dontes?.reszek ?? [];
+  const ido = dontes?.letrehozva;
+  if (!reszek.length || !Number.isFinite(ido)) return {};
+  const maxa = (nev) => Math.max(...reszek.map((r) => (Number.isFinite(r.kuszobok?.[nev]) ? r.kuszobok[nev] : -1)));
+  if (dontes.fajta === 'altalanos') {
+    const sz = maxa('szavazasiIdo');
+    return sz >= 0 ? { szavazasiIdo: sz, legkesobben: ido + sz * 1000 } : {};
+  }
+  const min = maxa('minimumDontesiIdo');
+  const max = maxa('maximumDontesiIdo');
+  return min >= 0 && max >= 0 ? { legkorabban: ido + min * 1000, legkesobben: ido + max * 1000 } : {};
+}
+
+// ===================================
+// ⭐⭐ D140: A RÉSZLETES ADATOK INDEXEI — kép-építésenként EGYSZER
+// ===================================
+//
+// ⚠️ 9. szabály: egy megnyitás ne olvassa végig a képet (a `modositasIdok` mintája) — a gyerekek száma és a tulajdonosok érték
+// javaslatai a kép első kérdésekor készülnek el, utána minden megnyitás csak kikeresi.
+
+const reszletIndexTara = new WeakMap();
+
+/**
+ * Melyik entitásra vonatkozik egy esemény (az utolsó esemény indexéhez): a pont és az érték javaslat a megnevezett entitásra, a
+ * szavazat a javaslatra, a többi a saját szeletére (a létrehozás magára az entitásra).
+ */
+const esemenyCelja = (e) => (typeof e?.adat?.entitas === 'string' ? e.adat.entitas
+  : (typeof e?.adat?.javaslat === 'string' ? e.adat.javaslat : (e?.entitas ?? e?.azonosito ?? null)));
+
+/**
+ * A kép indexei: szülőnként az ismert gyerekek száma, entitásonként a TULAJDONOSOK érték javaslatai — ugyanaz a bemenet, amiből a
+ * medián (`allapotSzamitas.js` KÜSZÖBÖK: szerzőnként az utolsó, és csak akinek pontja van rajta) —, és entitásonként a legutóbbi
+ * (számító) esemény (②: „mikor történt rajta utoljára bármi” — pont, szavazat, érték javaslat).
+ * @param {Object} kep - a `kepetKerni` eredménye
+ * @returns {{gyerekek: Map<string, number>, ertekek: Map<string, Array<Object>>, utolso: Map<string, {ido: number, tipus: string}>}}
+ */
+function reszletIndexe(kep) {
+  let ix = reszletIndexTara.get(kep);
+  if (ix) return ix;
+  const gyerekek = new Map();
+  for (const e of kep.entitasok.values()) if (e.szulo) gyerekek.set(e.szulo, (gyerekek.get(e.szulo) ?? 0) + 1);
+  const utolso = new Map();
+  for (const e of kep.szamitok ?? []) {
+    const cel = esemenyCelja(e);
+    if (!cel || !Number.isFinite(e.ido)) continue;
+    const eddig = utolso.get(cel);
+    if (!eddig || e.ido > eddig.ido) utolso.set(cel, { ido: e.ido, tipus: e.tipus });
+  }
+  const ertekek = new Map();
+  for (const [kulcs, ertek] of kep.ertekJavaslatok ?? []) {
+    const i = kulcs.indexOf('|');
+    const szerzo = kulcs.slice(0, i);
+    const az = kulcs.slice(i + 1);
+    if (!kep.entitasok.get(az)?.hozzajarulok?.has(szerzo)) continue;
+    if (!ertekek.has(az)) ertekek.set(az, []);
+    ertekek.get(az).push(ertek);
+  }
+  ix = { gyerekek, ertekek, utolso };
+  reszletIndexTara.set(kep, ix);
+  return ix;
+}
+
 /**
  * Egy entitás részletei — a `ReszletekModal` ezt kéri.
  *
@@ -1226,9 +1348,17 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
     erintettek: k.javaslat.erintettek.map((r) => {
       const x = kep.entitasok.get(r.entitas);
       const xd = x ? entitasDontese(x, kep.javaslatok) : null;
-      return { ...r, tipus: x ? kartyaTipusa(x, xd) : null, fajta: xd?.fajta ?? null };
+      // ⭐⭐ D140: mit változtat rajta (röviden, a program mondja — a lap csak kiírja)
+      return { ...r, tipus: x ? kartyaTipusa(x, xd) : null, fajta: xd?.fajta ?? null,
+        leiras: valtozasLeirasa(r.muvelet, r.valtozas, kep.entitasok) };
     }),
-    sajatSzavazat: szavazata(e.toredek?.csoport ?? e.azonosito, en)
+    sajatSzavazat: szavazata(e.toredek?.csoport ?? e.azonosito, en),
+    // ⭐⭐ D140: részenként (érintettenként) a szavazás, a SAJÁT küszöbei (a fajtáé — D134), és hogy teljesülnek-e — a döntés ebből
+    // áll össze (minden résznek teljesítenie kell), és ebből látszik, melyik rész buktatja el az egészet
+    reszekReszletei: reszekReszletei(dontes, kep.entitasok),
+    // ⭐⭐ D140: a lezárás határai — a szerkesztésinél a bizonyosság dönt a kettő között (D4), az általánosnál a szavazási idő
+    // (korábban, ha a körben mindenki szavazott — D134 9.)
+    ...lezarasHatarai(dontes)
   } : null;
   // A szerkesztők: akiknek a MÓDOSÍTÁSA erre az entitásra végrehajtódott (a végrehajtás sorrendjében — a legutóbbi elöl), és a
   // létrehozója. Az utolsó módosítás ideje a „Módosítva”. A többiek mellett, hogyan szavaztak az utolsó elfogadott módosításra
@@ -1242,6 +1372,20 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
     szerkesztok.push({ szerzo: ki, en: ki === en, szavazat: utolso ? szavazata(utolso.azonosito, ki) : null });
   }
 
+  // ⭐⭐ D140 (RA1): a kézikönyv-bejegyzés szerzője a PROGRAM — nincs születési eseménye (`kezikonyv.js` `kezikonyvKepbe`): a lista
+  // alján áll (a közösség módosítói fölötte), és a létrehozása a koino születése (a kézikönyv a koinoval együtt jött).
+  const kk = e.kezikonyv ?? null;
+  if (kk && !e.szerzo && szerkesztok.length < SZERKESZTO_KORLAT) {
+    szerkesztok.push({ szerzo: null, program: true, en: false, szavazat: null });
+  }
+  const koinoSzuletese = kk && !e.letrehozva ? ((await tar.esemeny?.(koino))?.ido ?? null) : null;
+  // ⭐⭐ D140: a szülő (a címével, ha ismert a készüléken) és az ismert gyerekek száma — a kép indexéből
+  const ix = reszletIndexe(kep);
+  const szuloje = e.szulo ? (kep.entitasok.get(e.szulo) ?? null) : null;
+  // ⭐⭐ D140 (RA2): a nevek — a profil BECENEVE, ha a darabja nálam van (`eemberNeve.js`); a többinél a lap a kulcsot írja
+  const nevek = await eemberekBecenevei(tar, koino,
+    [...szerkesztok.map((s) => s.szerzo), javaslat?.letrehozo ?? null], beallitas.darabOlvas);
+
   console.log('pakli.entitasReszletei - VÉGE');
   return {
     data: {
@@ -1251,8 +1395,22 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
       kartyaTipus: kartyaTipusa(e, dontes),
       // ⭐⭐ D130 (③e): a kézikönyv-bejegyzés neve (a program ebből tudja, hogy a koinon-darabját kell kérni, ha nem tartom)
       rendszer: e.rendszer ?? null,
+      // ⭐⭐ D140 (RA1): a kézikönyv jele (a neve, és hogy a szöveg a programé vagy a közösség módosította — `kezikonyvKepbe`), és a
+      // koino születésének ideje (a bejegyzés létrehozása)
+      kezikonyv: kk ? { nev: kk.nev, forras: kk.forras, ismert: kk.ismert !== false } : null,
+      koinoSzuletese,
       javaslat,
       szerkesztok,
+      nevek,
+      // ⭐⭐ D140: a szülő (ha a készüléken nem ismert, a címe null) és az ismert gyerekek; a saját szerepem (aktív / passzív)
+      szulo: e.szulo ? { azonosito: e.szulo, cim: szuloje?.cim ?? null, tipus: szuloje ? kartyaTipusa(szuloje,
+        entitasDontese(szuloje, kep.javaslatok)) : null } : null,
+      gyerekekSzama: ix.gyerekek.get(e.azonosito) ?? 0,
+      sajatSzerep: en ? (e.hozzajarulok.get(en)?.szerep ?? null) : null,
+      // ⭐⭐ D140 (②): az utolsó esemény rajta (a kép eseményeiből — ha nincs ilyen, a lap a létrehozást és a módosítást nézi), és a
+      // mérete: a törzse (a szöveg és a fájljai, a kártyánál a kód is — D120), ha a hivatkozás mondja; különben a bemondott mérete
+      utolsoEsemeny: ix.utolso.get(e.azonosito) ?? null,
+      torzsMeret: torzsMerete(e),
       // ⭐⭐ D138 ②: EGY forrásból a kártya 📅 dátumával (`modositasIdok`) — null, ha tartalmi módosítás még nem volt
       modositva: modositasIdok(kep).get(e.azonosito) ?? null,
       // ⭐ A koinoban a `cim` a név MINDEN típusnál — a modal `nev`-et is olvashat.
@@ -1271,14 +1429,75 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
       osszesPont: e.osszesPont,
       agazatiPont: agazati.get(e.azonosito) ?? 0,
       hozzajarulokSzama: e.hozzajarulok.size,
-      eemberHozzajarulas: en ? (e.hozzajarulok.get(en)?.pont ?? 0) : 0,
-      // ⭐ Ki adott rá pontot — a `HozzajarulokModal` ezt mutatja. ⚠️ Nevet nem tudunk
-      // mondani (D6: személyes adat nem megy a láncra), csak kulcs-azonosítót.
-      hozzajarulok: [...e.hozzajarulok.entries()]
-        .map(([ki, ertek]) => ({ szerzo: ki, pont: ertek.pont, szerep: ertek.szerep }))
-        .sort((a, b) => (b.pont - a.pont) || (a.szerzo < b.szerzo ? -1 : 1))
+      eemberHozzajarulas: en ? (e.hozzajarulok.get(en)?.pont ?? 0) : 0
+      // ⭐⭐ D140 (RA3): a hozzájárulók listája KÜLÖN, lapozva (`entitasHozzajarului`) — eddig itt állt egészben (egy sokak által
+      // tartott gondolatnál a válasz a tartók számával nőtt volna — 9. szabály), és a `HozzajarulokModal` nem is ezt olvasta.
     }
   };
+}
+
+// ===================================
+// ⭐⭐ D140 (RA3): A KÉT AL-ABLAK — a hozzájárulók és egy küszöb eloszlása
+// ===================================
+//
+// A Részletes adatok két „részletek” gombja eddig olyan útvonalat kért, amit a program nem szolgált ki („nincs ilyen végpont”).
+
+/** A hozzájárulók egy oldala legfeljebb ennyi (9. szabály — a `HozzajarulokModal` 10, 40, majd 50-esével kér). */
+export const HOZZAJARULO_OLDAL_KORLAT = 50;
+
+/**
+ * Egy entitás hozzájárulóinak egy oldala — pont szerint csökkenő (holtversenyben a kulcs szerint), a szereppel, és a becenévvel, ha a
+ * profilja nálam van. A `HozzajarulokModal` alakjában (`{ eemberId: { eemberNev }, szerep, tudatPontok }`) — a fordítás itt, egy
+ * helyen, mint a többi örökölt ablaknál.
+ * @param {Object} beallitas - `{ szerzo, limit, skip, darabOlvas, horgony, most, nezet, … }`
+ * @returns {Promise<{data: Array<Object>, osszes: number}|null>} null, ha nincs ilyen entitás
+ */
+export async function entitasHozzajarului(tar, koino, azonosito, beallitas = {}) {
+  console.log('pakli.entitasHozzajarului - KEZDÉS', { azonosito, limit: beallitas.limit, skip: beallitas.skip });
+  const kep = await lapKepe(tar, koino, beallitas);
+  const e = kep.entitasok.get(azonosito);
+  if (!e) return null;
+  const limit = Math.min(Math.max(Number.isInteger(beallitas.limit) ? beallitas.limit : 10, 1), HOZZAJARULO_OLDAL_KORLAT);
+  const skip = Math.max(Number.isInteger(beallitas.skip) ? beallitas.skip : 0, 0);
+  const oldal = [...e.hozzajarulok.entries()]
+    .sort(([ka, a], [kb, b]) => (b.pont - a.pont) || (ka < kb ? -1 : 1))
+    .slice(skip, skip + limit);
+  const nevek = await eemberekBecenevei(tar, koino, oldal.map(([ki]) => ki).filter((ki) => ki !== KOINON), beallitas.darabOlvas);
+  const en = beallitas.szerzo;
+  const data = oldal.map(([ki, h]) => ({
+    szerzo: ki,
+    en: !!en && ki === en,
+    // a lap a nevet írja ki: a becenév, ha megvan; a koinoné (a kézikönyv 1 pontja — D130) kimondva; különben a kulcs rövid alakja
+    eemberId: { eemberNev: ki === KOINON ? 'a koino (a kézikönyv pontja)'
+      : ((!!en && ki === en ? 'te — ' : '') + (nevek[ki] ?? (ki.slice(0, 8) + '…'))) },
+    szerep: h.szerep,
+    tudatPontok: h.pont
+  }));
+  console.log('pakli.entitasHozzajarului - VÉGE', { darab: data.length, osszes: e.hozzajarulok.size });
+  return { data, osszes: e.hozzajarulok.size };
+}
+
+/** Egy küszöb eloszlásának mezői (az `ErtekEloszlasModal` nevei — egy e-ember javaslatának alakja) → a koino nevei. */
+const ELOSZLAS_MEZOK = Object.fromEntries(Object.entries(KUSZOB_NEVEK_KINT).map(([belso, nevek]) => [nevek.javaslat, belso]));
+
+/**
+ * Egy entitás küszöbeinek eloszlása: küszöbönként az értékek és hány tulajdonos mondta (érték szerint növekvő) — UGYANAZOKBÓL az érték
+ * javaslatokból, amikből a medián (`reszletIndexe`).
+ * @returns {Promise<{eloszlasok: Object<string, Array<{ertek: number, darab: number}>>, osszesJavaslat: number}|null>}
+ */
+export async function entitasErtekEloszlasa(tar, koino, azonosito, beallitas = {}) {
+  console.log('pakli.entitasErtekEloszlasa - KEZDÉS', { azonosito });
+  const kep = await lapKepe(tar, koino, beallitas);
+  if (!kep.entitasok.has(azonosito)) return null;
+  const ertekek = reszletIndexe(kep).ertekek.get(azonosito) ?? [];
+  const eloszlasok = {};
+  for (const [kint, belso] of Object.entries(ELOSZLAS_MEZOK)) {
+    const db = new Map();
+    for (const x of ertekek) if (typeof x?.[belso] === 'number') db.set(x[belso], (db.get(x[belso]) ?? 0) + 1);
+    eloszlasok[kint] = [...db.entries()].sort((a, b) => a[0] - b[0]).map(([ertek, darab]) => ({ ertek, darab }));
+  }
+  console.log('pakli.entitasErtekEloszlasa - VÉGE', { osszesJavaslat: ertekek.length });
+  return { eloszlasok, osszesJavaslat: ertekek.length };
 }
 
 /**
@@ -2083,7 +2302,10 @@ export async function entitasKuszobei(tar, koino, azonosito, beallitas = {}) {
   return {
     // ⭐ D118/2 — ⭐⭐ D134: a koino alapjával kiegészítve (ahol senki nem mondott számot — a régi, négyes érték javaslatoknál az
     // általános három — a koino alapja érvényes, ahogy a döntésben is: `javaslatSzamitas.js` `kuszobokItt`)
-    aktualisErtekek: kuszobokKifele({ ...(kep.koino?.szabalyok?.alapKuszobok ?? ALAP_KUSZOBOK), ...(e.kuszobok ?? {}) }),
+    // ⭐⭐ D140 (lelet): a kézikönyv-bejegyzésen a kézikönyv óvatosabb alap-küszöbe (D129 MA8 (B)) — ahogy a döntés is számol
+    // (`kuszobokItt`); eddig itt a koino általános alapja állt (a legrövidebb döntési idő 1 mp a 3 nap helyett)
+    aktualisErtekek: kuszobokKifele({ ...(kep.koino?.szabalyok?.alapKuszobok ?? ALAP_KUSZOBOK),
+      ...(e.kezikonyv ? (kep.koino?.szabalyok?.kezikonyv?.alapKuszobok ?? {}) : {}), ...(e.kuszobok ?? {}) }),
     // ⭐ D101: a saját javaslat a JAVASLAT alakjában (az `ErtekJavaslatModal` ezekkel a nevekkel tölti ki a mezőit).
     eemberJavaslat: sajat ? kuszobokKifele(sajat, 'javaslat') : null
   };

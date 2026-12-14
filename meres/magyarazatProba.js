@@ -11,7 +11,7 @@
 //
 // Használja: meres/mind.js (`magyarazat` — a `felulet` csoportban).
 
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -483,6 +483,182 @@ proba('⭐ (Csaba, 2026-11-20) a RÉSZLETES ADATOK a valódi lapon: a sorok a ko
       };
       if (!Object.values(r).every(Boolean)) {
         process.stderr.write('    (' + JSON.stringify({ r, ki }).slice(0, 1400) + ')\n');
+        return false;
+      }
+      return true;
+    } finally {
+      cdp?.zar();
+      b.kill();
+      f.folyamat.kill();
+      await varj(800);
+    }
+  });
+
+// ===================================
+// 4b. ⭐⭐ D140 A RÉSZLETES ADATOK BŐVÍTÉSE a valódi lapon (Csaba, 2026-12-14: „jelenleg, még a szerkesztőt sem írja ki.” → „Mind a
+//     hárommal”)
+// ===================================
+//
+// Egy friss koino a parancssorból: a profil („Anni” becenévvel), egy gondolat egy érték javaslattal (a legrövidebb döntési idő 1 óra —
+// így a rá tett szerkesztési javaslat nyitva marad), egy nézet-kártya és egy koino-verzió kártya. A lapon az ablak a program fordításával
+// nyílik (a kártya `kartyaAdatta` alakja, mint a pakliban): a gondolat (a becenév, a szerep, az általános küszöbök, „A készülékeden”, a két
+// al-ablak), a kézikönyv egy bejegyzése (a program a szerkesztő, „a koinoval együtt”, a kézikönyv küszöbe 3 nap, a szülő hivatkozása),
+// a szerkesztési javaslat (a fajta, a lezárás és a határai, az érintett címe és változása, a küszöbök, a tudatpontja), és a két
+// különleges kártya saját szakasza.
+
+const D140_PROBA = `(async () => {
+  const varj = (ms) => new Promise((r) => setTimeout(r, ms));
+  const p = window.aktivPakli;
+  for (let i = 0; i < 60 && !(p?.megjelenitettKulcs && (p.kartyaPeldanyok ?? []).length); i++) await varj(250);
+  const { apiGet } = await import('./js/utils/apiHelper.js');
+  const { kartyaAdatta } = await import('./js/kartyaAdat.js');
+  const { default: R } = await import('./js/components/modals/ReszletekModal.js');
+  const kartyak = (await apiGet('pakli?rendezes=ido&irany=csokkeno&darab=50'))?.kartyak ?? [];
+  const g = kartyak.find((k) => k.cim === 'Egy gondolat');
+  const j = kartyak.find((k) => k.javaslat && k.javaslat.erintett === g?.azonosito);
+  const ny = kartyak.find((k) => k.tipus === 'Nezet');
+  const kv = kartyak.find((k) => k.tipus === 'KoinoVerzio');
+  const kk = await apiGet('kezikonyv/bejegyzes?nev=' + encodeURIComponent('kezikonyv/kartya/szavazas'));
+  const olvas = () => {
+    const ki = {};
+    let szakasz = '';
+    for (const e of document.querySelectorAll('#reszletek-modal-lista .reszletek-modal__szakasz-cim, #reszletek-modal-lista .reszletek-modal__sor')) {
+      if (e.classList.contains('reszletek-modal__szakasz-cim')) { szakasz = e.textContent.trim(); continue; }
+      const c = [...(e.querySelector('.reszletek-modal__cimke')?.childNodes ?? [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      ki[(szakasz ? szakasz + ' / ' : '') + c] = [...e.children].slice(1).map((x) => x.textContent.trim()).join(' | ');
+    }
+    return ki;
+  };
+  const nyit = async (entitas, ms = 1000) => {
+    const m = new R('modal-kontener', { entitas, onEntitasKivalasztas: (az, tipus) => { window.__ugras = [az, tipus]; } });
+    await m.init();
+    await m.megnyitas();
+    await varj(ms);
+    return { m, s: olvas() };
+  };
+  const ki = { van: { g: !!g, j: !!j, ny: !!ny, kv: !!kv, kk: !!kk?.azonosito } };
+  if (!g || !j || !ny || !kv || !kk?.azonosito) return JSON.stringify(ki);
+
+  // ----- a gondolat, és a két al-ablak -----
+  let a = await nyit(kartyaAdatta(g));
+  ki.g = a.s;
+  const gomb = (felirat) => [...document.querySelectorAll('#reszletek-modal-lista .reszletek-modal__sor')]
+    .find((s) => s.querySelector('.reszletek-modal__cimke')?.textContent.startsWith(felirat))?.querySelector('.reszletek-modal__reszletek-gomb');
+  gomb('Hozzájárulók')?.click();
+  await varj(900);
+  ki.hozzajarulok = [...document.querySelectorAll('#hozzajarulok-modal-lista li')].map((li) => li.textContent.trim());
+  document.querySelector('#hozzajarulok-modal-bezar-gomb')?.click();
+  await varj(300);
+  gomb('Min. döntési idő')?.click();
+  await varj(900);
+  ki.eloszlas = { osszeg: document.getElementById('ertek-eloszlas-osszegzes')?.textContent ?? null,
+    sorok: [...document.querySelectorAll('#ertek-eloszlas-lista li')].map((li) => li.textContent.trim()) };
+  document.querySelectorAll('#almodal-kontener .modal-panel button').forEach((b) => { if (b.textContent.trim() === 'Bezárás') b.click(); });
+  await varj(300);
+  a.m.bezaras();
+  await varj(300);
+
+  // ----- a kézikönyv egy bejegyzése: a szülő hivatkozása -----
+  a = await nyit({ entitasId: kk.azonosito, entitasTipus: 'Gondolat', adatok: { cim: kk.cim } });
+  ki.kk = a.s;
+  window.__ugras = null;
+  document.querySelector('#reszletek-modal-lista .reszletek-modal__hivatkozas')?.click();
+  await varj(300);
+  ki.ugras = window.__ugras;
+  a.m.bezaras();
+  await varj(300);
+
+  // ----- a szerkesztési javaslat -----
+  a = await nyit(kartyaAdatta(j));
+  ki.j = a.s;
+  a.m.bezaras();
+  await varj(300);
+
+  // ----- a két különleges kártya (a szakasz a válasz után töltődik ki) -----
+  a = await nyit(kartyaAdatta(ny), 2500);
+  ki.ny = a.s;
+  a.m.bezaras();
+  await varj(300);
+  a = await nyit(kartyaAdatta(kv), 4000);
+  ki.kv = a.s;
+  a.m.bezaras();
+  ki.kkAz = kk.azonosito;
+  return JSON.stringify(ki);
+})()`;
+
+// Rontás: (a) a kézikönyv szerkesztője kimarad (a program-sor) → bukik (kk); (b) az ablak nem kér a hozzájárulók útján (a prototípus-út
+// nélkül) → bukik (alablakok); (c) a különleges szakasz nem töltődik ki → bukik (kulonleges); (d) a javaslat lezárás-sorai kimaradnak →
+// bukik (javaslat).
+proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az általános küszöbök, „A készülékeden”, a két al-ablak; a kézikönyvnél a program a szerkesztő, „a koinoval együtt”, a 3 napos küszöb, a szülő hivatkozása; a javaslatnál a lezárás és a határai, az érintett címe, a küszöbök; a nézet és a koino-verzió saját szakasza',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome a gépen — a böngészős próba kihagyva; KOINO_CHROME=<út>)\n'); return true; }
+    if (typeof WebSocket !== 'function') { process.stdout.write('    (a Node-ban nincs WebSocket — a böngészős próba kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-d140-');
+    const adat = join(otthon, 'adat');
+    await parancs(adat, ['koino', 'D140-próba']);
+    await parancs(adat, ['profil', 'nev=Kovács Anna', 'becenev=Anni']);
+    const gk = await parancs(adat, ['gondolat', 'Egy gondolat', 'a gondolat szövege']);
+    const g8 = (gk.match(/Létrejött: ([A-Za-z0-9_-]{8})/) ?? [])[1];
+    if (!g8) { process.stderr.write('    (nincs gondolat: ' + gk.slice(-300) + ')\n'); return false; }
+    await parancs(adat, ['ertek', g8, '60', '20', '3600', '86400']);
+    await parancs(adat, ['javaslat', g8, 'Új cím', 'jobb']);
+    const fajl = join(otthon, 'terkep.html');
+    await writeFile(fajl, '<!-- koino-nezet\n' + JSON.stringify({ nev: 'Próba', felulet: 1, kerdesek: ['koino'] }) + '\n-->\n'
+      + '<!doctype html>\n<title>Próba</title>\n<p>Egy próba-nézet</p>\n');
+    await parancs(adat, ['nezet', 'uj', fajl, 'A térkép', 'pont=12', 'leiras=Egy próba-nézet']);
+    await parancs(adat, ['koinoverzio', 'Gyermek-próba', 'pont=1', 'becenev=gyp']);
+    const f = await felulete(adat, 8091);
+    const profil = await ujMappa('koino-d140-profil-');
+    const b = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+      '--remote-allow-origins=*', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+    let cdp = null;
+    try {
+      let port = null;
+      for (let i = 0; i < 100 && !port; i++) {
+        await varj(200);
+        port = (await readFile(join(profil, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0].trim() || null;
+      }
+      if (!port) throw new Error('a Chrome nem nyitott DevTools-portot');
+      const lapok = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+      cdp = await cdpKapcsolat(lapok.find((l) => l.type === 'page').webSocketDebuggerUrl);
+      await cdp.kuld('Page.enable');
+      await cdp.kuld('Runtime.enable');
+      await cdp.kuld('Page.navigate', { url: 'http://127.0.0.1:' + f.port + '/?kulcs=' + f.kulcs });
+      for (let i = 0; i < 100 && !cdp.esemenyek.some((e) => e.method === 'Page.loadEventFired'); i++) await varj(200);
+      const ki = JSON.parse(await ertekel(cdp, D140_PROBA));
+      const g = ki.g ?? {};
+      const kk = ki.kk ?? {};
+      const j = ki.j ?? {};
+      const SZ = 'Küszöbértékek — szerkesztési javaslat (medián) / ';
+      const AL = 'Küszöbértékek — általános javaslat (medián) / ';
+      const r = {
+        gondolat: g['Szerkesztő'] === 'te — Anni' && g['Szülő'] === '— (a fa legfelső szintjén áll)'
+          && String(g['Tudatpont / Szereped'] ?? '').startsWith('aktív') && String(g[AL + 'Szavazási idő'] ?? '').startsWith('7 nap')
+          && String(g[SZ + 'Min. döntési idő'] ?? '').startsWith('1 óra')
+          && String(g['A készülékeden / A kártya'] ?? '').startsWith('te őrzöd')
+          && /bájt$/.test(String(g['A készülékeden / Mérete'] ?? ''))
+          && /\(küszöb érték javaslat\)$|\(tudatpont\)$|\(létrehozás\)$/.test(String(g['A készülékeden / Utolsó esemény rajta'] ?? '')),
+        alablakok: (ki.hozzajarulok ?? []).length === 1 && ki.hozzajarulok[0].includes('te — Anni') && ki.hozzajarulok[0].includes('100 🌟')
+          && ki.eloszlas?.osszeg === 'Összesen 1 érték javaslat' && (ki.eloszlas?.sorok ?? []).length === 1
+          && ki.eloszlas.sorok[0].includes('1 óra') && ki.eloszlas.sorok[0].includes('1 db'),
+        kk: kk['Szerkesztő'] === 'a program (a koino kézikönyve)' && String(kk['Létrehozva'] ?? '').startsWith('a koinoval együtt — ')
+          && kk['A szöveg'] === 'a program szövege (a koino kézikönyve)' && kk['Szülő'] === 'A kártyák'
+          && String(kk[SZ + 'Min. döntési idő'] ?? '').startsWith('3 nap')
+          && String(kk['A készülékeden / Mérete'] ?? '').startsWith('a program része')
+          && Array.isArray(ki.ugras) && /^[A-Za-z0-9_-]{43}$/.test(ki.ugras[0] ?? '') && ki.ugras[0] !== ki.kkAz,
+        javaslat: j['Fajta'] === 'szerkesztési javaslat' && String(j['Lezárul'] ?? '').endsWith('(a mostani bizonyosság szerint)')
+          && String(j['A lezárás határai'] ?? '').startsWith('legkorábban ')
+          && String(j['Érintett entitások / 1. Gondolat'] ?? '').startsWith('„Egy gondolat” — Módosítás: változik a címe')
+          && String(j['A küszöbök / Támogatottság'] ?? '').includes('a küszöb 60% ✓ teljesül')
+          && j['Szavazás állása / Szavazott a körből'] === '1 / 1 e-ember' && j['Tudatpont / Saját pontod'] === '100',
+        kulonleges: String(ki.ny?.['🧩 A nézet / A kódja'] ?? '').startsWith('terkep.html')
+          && ki.ny?.['🧩 A nézet / Ezen a készüléken'] === 'kikapcsolva'
+          && ki.kv?.['🧬 A koino-verzió / Ezen a készüléken'] === '✓ ez a program fut'
+          && /fájl, .* — nálad megvan: /.test(String(ki.kv?.['🧬 A koino-verzió / A kód'] ?? ''))
+      };
+      if (!Object.values(r).every(Boolean)) {
+        process.stderr.write('    (' + JSON.stringify({ r, ki }).slice(0, 2500) + ')\n');
         return false;
       }
       return true;

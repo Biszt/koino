@@ -396,6 +396,8 @@ import {
 import { kapuNyitasa, ALAP_PORT as FELULET_PORT } from './js/felulet/kapu.js';
 import {
   pakliOldal, ujPakliNezet, entitasSzovege, entitasTudatpontja, entitasReszletei, entitasKuszobei,
+  // ⭐⭐ D140 (RA3): a Részletes adatok két al-ablaka (a hozzájárulók egy oldala, egy küszöb eloszlása)
+  entitasHozzajarului, entitasErtekEloszlasa,
   kuszobokBefele, kuszobokKifele,
   hianyzoFelmenok,
   // ⭐ A ház (D100): a hierarchikus pakli.
@@ -16569,7 +16571,8 @@ try {
           if (!azonosito) return { allapot: 400, adat: { hiba: 'melyik entitás?' } };
 
           // ⭐ B/2: a megnyitott kártya „megnézett” — ha az átmeneti tárban van, ettől marad tovább.
-          await atmeneti.megnezve(decodeURIComponent(azonosito));
+          // ⭐⭐ D140 (②): a válaszából az is kiderül, van-e a szelete az átmeneti tárban
+          const atmenetiben = await atmeneti.megnezve(decodeURIComponent(azonosito));
           const talalat = await entitasReszletei(olvasoTar, KOINO, decodeURIComponent(azonosito),
             { ...lapHorgonya, szerzo, nezet: pakliNezet,
               darabOlvas: (lenyomat) => fajlBlobTarolo(KOINO).olvas(lenyomat), bemondasok: await bemondasok() });
@@ -16580,6 +16583,13 @@ try {
           // amíg úton van. A nemrég megjött szeletet 10 percig nem kérjük újra (`lapHianyzoinakElkerese`).
           const tartottSzeletek = typeof pakliNezet.tartott === 'function' ? await pakliNezet.tartott() : null;
           const nemTartom = !!tartottSzeletek && !tartottSzeletek.has(decodeURIComponent(azonosito));
+          // ⭐⭐ D140 (②): A KÁRTYA A KÉSZÜLÉKEN — te őrzöd (a vállalásod része; a kézikönyvnél a koinon darabod), mindent kiszolgálsz,
+          // átmenetileg nálad (megnézted, vagy egy felderítés hozta — ha sokáig nem nézed, helyet csinál vele), vagy nincs nálad (a
+          // tartójától kérjük). Ha a tartott szeletek nem olvashatók, nem mondunk semmit (D19).
+          const mindentKiszolgal = tartottSzeletek === null && (await kiszolgalasBeallitas()).mindent === true;
+          talalat.data.tartas = mindentKiszolgal ? 'mindent'
+            : (tartottSzeletek === null ? null
+              : (tartottSzeletek.has(decodeURIComponent(azonosito)) ? 'vallalt' : (atmenetiben ? 'atmeneti' : 'nem')));
           // ⭐⭐ D130 (③e, KO9 (A)): a kézikönyv-bejegyzés döntése (a szavazatokkal) a koinon-DARABJÁBAN él — azt kérjük, nem a szeletét
           const kerendo = talalat.data?.rendszer
             ? (await koinonMelysegem()).darabja(decodeURIComponent(azonosito)) : decodeURIComponent(azonosito);
@@ -16601,6 +16611,29 @@ try {
             { ...lapHorgonya, szerzo, nezet: pakliNezet });
           if (!talalat) return { allapot: 404, adat: { hiba: 'nincs ilyen entitás' } };
           return { adat: talalat };
+        }
+
+        // ----- ⭐⭐ D140 (RA3): A RÉSZLETES ADATOK KÉT AL-ABLAKA — eddig „nincs ilyen végpont” volt mindkettő -----
+        // A hozzájárulók egy oldala (a `HozzajarulokModal`: `?limit=&skip=` — legfeljebb 50, `pakli.js` `HOZZAJARULO_OLDAL_KORLAT`),
+        // és egy küszöb eloszlása (az `ErtekEloszlasModal`). Az útvonal alakja a prototípusé (`…/<típus>/<id>`); a típust nem nézzük.
+        if (utvonal.startsWith('/api/tudatpont/hozzajarulok/')) {
+          const azonosito = utvonal.split('/')[5];   // ['', 'api', 'tudatpont', 'hozzajarulok', <tipus>, <id>]
+          if (!azonosito) return { allapot: 400, adat: { hiba: 'melyik entitás hozzájárulói?' } };
+          const limit = parseInt(kereses.get('limit'), 10);
+          const skip = parseInt(kereses.get('skip'), 10);
+          const talalat = await entitasHozzajarului(olvasoTar, KOINO, decodeURIComponent(azonosito),
+            { ...lapHorgonya, szerzo, nezet: pakliNezet, darabOlvas: (lenyomat) => fajlBlobTarolo(KOINO).olvas(lenyomat),
+              limit: Number.isInteger(limit) ? limit : undefined, skip: Number.isInteger(skip) ? skip : undefined });
+          if (!talalat) return { allapot: 404, adat: { hiba: 'nincs ilyen entitás' } };
+          return { adat: { success: true, ...talalat } };
+        }
+        if (utvonal.startsWith('/api/ertekJavaslat/eloszlas/')) {
+          const azonosito = utvonal.split('/')[5];   // ['', 'api', 'ertekJavaslat', 'eloszlas', <tipus>, <id>]
+          if (!azonosito) return { allapot: 400, adat: { hiba: 'melyik entitás küszöbei?' } };
+          const talalat = await entitasErtekEloszlasa(olvasoTar, KOINO, decodeURIComponent(azonosito),
+            { ...lapHorgonya, szerzo, nezet: pakliNezet });
+          if (!talalat) return { allapot: 404, adat: { hiba: 'nincs ilyen entitás' } };
+          return { adat: { success: true, ...talalat } };
         }
 
         return null;   // nincs ilyen végpont → a kapu 404-et ad
