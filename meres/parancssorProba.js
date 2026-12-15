@@ -1344,6 +1344,9 @@ proba('⭐⭐ D119 (④a): a D99 a családra — a társat kihagyom, ha a közö
 // fogja meg, nem koinonként), és utána a szülőben is. Viselkedést mérünk (X kimeneteit). Rontás: koinonként külön keret → a
 // gyermekbeli kérés átmegy; a határ a kérdező családtag beállításából (a mért hiba) → a gyermek kiinduló kerete a szülő szűk
 // keretét felülírja, és a kérés átmegy.
+// ⭐⭐ D141 (KÜ1): a figyelőnek saját függő kérelme is van X felé — a sors óta a kettő ütközése pénzfeldobás volt (mérve: a próba az esetek
+// felében „Senki nem szolgálta ki”-t kapott). Itt a sors rögzítve úgy, hogy X kézi kérése MINDIG veszítsen (a figyelő „-”, X „zzz…”):
+// a kézi kérés ütközés után azonnal újra kér (`keziKeresKopogasa`), és lemegy. Rontás: az ismétlés kimarad → p1 nem kapja meg → bukik.
 proba('⭐⭐ D119 (④a): a kiszolgálási keret a családban egy — a szülőben elhasznált keret a gyermekbeli kérést is „később”-re teszi',
   async () => {
     const a = await ujKeszulek();
@@ -1362,10 +1365,11 @@ proba('⭐⭐ D119 (④a): a kiszolgálási keret a családban egy — a szülő
       await fut(x, 'csatlakoz', P);
       await fut(x, 'csatlakoz', C, GY);
       figyelo = spawn(process.execPath, [KOINO_JS, 'figyel', String(port)],
-        { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', KOINO_KERET: '', KOINO_KERET_KOTES_KOR: '0' }, stdio: 'ignore' });
+        { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', KOINO_KERET: '', KOINO_KERET_KOTES_KOR: '0', KOINO_SORS: '-' },
+          stdio: 'ignore' });
       await varj(1500);
       const kerdez = async (kornyezet = {}) => tiszta(await fut(x, 'kerelem', 'fejlecek', 'gyoker', '127.0.0.1', String(port),
-        kornyezet).catch((h) => String(h?.message ?? h)));
+        { KOINO_SORS: 'zzzzzzzzzzzzz', ...kornyezet }).catch((h) => String(h?.message ?? h)));
       const p1 = await kerdez(), p2 = await kerdez();
       const c1 = await kerdez(GY);
       const p3 = await kerdez();
@@ -2204,7 +2208,7 @@ proba('⭐ Egy készülék, egy e-ember egy koinoban — más meghívó csak ké
 // bizonyította a meghívóját — és a belépő útja (a belépés elkérése, az automatikus meghívás) kimaradt, a meghívás két percet várt.
 // Itt A egy zárt koino alapítója (őrjárat 5 perces körrel: a háztartása a próba alatt nem ír alá), meghívót állít ki Ferencnek; F
 // csatlakozik, a belépését kézi úton A-hoz juttatja. A-nak FÜGGŐ törzs-kérelme van F felé; F őrjárat nélkül egy szelet-kérelmet
-// küld A-nak (`hozd`). A munkában mindketten kérnek: F kérelme megy elöl (a `kerelemUtkozes` döntése: „szelet” < „torzs”), A enged
+// küld A-nak (`hozd`). A munkában mindketten kérnek: F kérelme megy elöl (⭐⭐ D141 (KÜ1) óta a sors dönt — itt rögzítve: A „zzzz”, F „aaaa”), A enged
 // és kiszolgál, F a `KELL` → `TAGSAG` körben bizonyítja a meghívót. ⭐ Viselkedést mérünk: A naplója kimondja az ütközést, és a
 // meghívó a kérelem után azonnal FELHASZNÁLT (a meghívás aláírva). Rontás: a `kerelemAtvetele` nem futtatja a belépő útját → a
 // meghívó „igazolt” marad.
@@ -2220,7 +2224,7 @@ proba('⭐⭐ M5: a meghívó bizonyítéka az ütközés útján — a meghív�
       await fut(a, 'koino', 'Ütközés-meghívó', helyben);
       const K = await koinoNeve(a);
       orjaratA = spawn(process.execPath, [KOINO_JS, 'orjarat', '5', String(PA)],
-        { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...helyben }, stdio: ['ignore', 'pipe', 'pipe'] });
+        { env: { ...process.env, KOINO_ADAT: a, KOINO_NAPLO: '', ...helyben, KOINO_SORS: 'zzzz' }, stdio: ['ignore', 'pipe', 'pipe'] });
       orjaratA.stdout.on('data', (x) => { naplo += x; });
       await varj(3000);
       const m = ((await fut(a, 'meghivo', 'Ferenc', 'kijelentem', helyben)).match(/koino-meghivo:2:[A-Za-z0-9_-]+/) ?? [])[0] ?? '';
@@ -2231,7 +2235,7 @@ proba('⭐⭐ M5: a meghívó bizonyítéka az ütközés útján — a meghív�
       await fut(a, 'tars', '127.0.0.1', String(PF), 'F', helyben);
       const felvetel = await fut(a, 'kerelem', 'torzs', K ?? '', helyben);
       const elotte = await fut(a, 'meghivok', helyben);
-      const hozd = await fut(f, 'hozd', K ?? '', '127.0.0.1', String(PA), helyben);
+      const hozd = await fut(f, 'hozd', K ?? '', '127.0.0.1', String(PA), { ...helyben, KOINO_SORS: 'aaaa' });
       await varj(1500);
       const utana = await fut(a, 'meghivok', helyben);
       const tiszta = naplo.replace(/\x1b\[[0-9;]*m/g, '');
@@ -2250,6 +2254,80 @@ proba('⭐⭐ M5: a meghívó bizonyítéka az ütközés útján — a meghív�
       orjaratA?.kill();
       await varj(1000);
       for (const h of [a, f]) await rm(h, { recursive: true, force: true });
+    }
+  });
+
+// ⭐⭐ D141 (KÜ2 — Csaba, 2026-12-15: „már majden fél órája próbálják a kapcsolódást, és a beléptetést. … tudunk ezen valahogy
+// gyórsítani?”): A BERAGADÓ ÜTKÖZÉS ÉS A GYORS KÖVETÉS. A terepen a telefon (a belépő) minden körben egy olyan kérést küldött a laptopnak,
+// amit az nem szolgálhat ki, amíg a telefon nem tag (a lapja a gyökér fejléceit kérte), a laptop pedig a telefon belépését kérte — a két
+// kör egyszerre indult (az órához igazítva), és a régi szabállyal a „fejlecek” mindig megelőzte a „szelet”-et: a laptop kérelme minden
+// körben várt, a telefoné sosem teljesült. Itt a mag: A és B egy koino tagjai, mindkettő őrjárata ugyanazzal a kör-ütemmel fut (15 mp),
+// és egymásra kopognak. B-nek egy KISZOLGÁLHATATLAN függő kérelme van A felé (egy nem létező törzs — minden körben újra kéri; a két perces
+// újrapróbálás itt 8 mp, a kör alatt, mint élesben a két perc az öt alatt), A-nak egy kiszolgálható (a gyökér fejlécei B-től). A sorsa
+// rögzítve úgy, hogy A MINDIG veszítsen (A „zzzz”, B „aaaa” — a terep esete). Viselkedést mérünk: A kérelme lemegy (a lemezén „megjött”)
+// még az első két körben, a naplója kimondja az ütközést és a követést. Rontás: a követés kimarad (`kovetesKerese` azonnal visszatér) →
+// A kérelme minden körben vár, a próba ideje alatt nem megy le → bukik.
+proba('⭐⭐ D141 (KÜ2): a beragadó ütközés — B minden körben kiszolgálhatatlan kérelemmel nyit, A mindig veszít; a gyors követés a kör nélkül elviszi A kérelmét',
+  async () => {
+    const a = await ujKeszulek();
+    const b = await ujKeszulek();
+    const PA = 8181, PB = 8183;
+    const helyben = { KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', KOINO_KERELEM_UJRAPROBA: '8000' };
+    const futok = [];
+    const naplo = { a: '', b: '' };
+    const tiszta = (s) => s.replace(/\x1b\[[0-9;]*m/g, '').replace(/\s+/g, ' ');
+    try {
+      await fut(a, 'koino', 'Követés-próba', TAGOSITO);
+      await taggaTesziKeszulek(a, b);
+      await fut(a, 'kivisz', join(a, 'p.jsonl'));
+      await fut(b, 'behoz', join(a, 'p.jsonl'));
+      await fut(a, 'tars', '127.0.0.1', String(PB), 'B');
+      await fut(b, 'tars', '127.0.0.1', String(PA), 'A');
+      for (const [hely, port, k, sors] of [[a, PA, 'a', 'zzzz'], [b, PB, 'b', 'aaaa']]) {
+        const o = spawn(process.execPath, [KOINO_JS, 'orjarat', '0.25', String(port)],
+          { env: { ...process.env, KOINO_ADAT: hely, KOINO_NAPLO: '', ...helyben, KOINO_SORS: sors }, stdio: ['ignore', 'pipe', 'pipe'] });
+        o.stdout.on('data', (x) => { naplo[k] += x; });
+        futok.push(o);
+      }
+      // ⚠️ Mérve: az őrjárat ELSŐ köre az induláskor fut (nem az órához igazítva) — egy ütközés után a következő, már igazított kör
+      // néha két másodpercen belül jött, és elvitte a kérelmet a követés nélkül is. Ezért a kérelmek csak az első körök után születnek
+      // (a kör a kérelmek jegyzékét minden munkánál újraolvassa), és az igazított körök ütközését mérjük.
+      await varj(20000);
+      const kerelmek = async (hely) => JSON.parse(await readFile(join(await koinoMappa(hely), 'kerelmek.json'), 'utf8').catch(() => '{}'));
+      // B kiszolgálhatatlan kérelme: egy nem létező entitás törzse (A nem tartja — minden körben újra)
+      await fut(b, 'kerelem', 'torzs', 'N'.repeat(43), helyben);
+      await fut(a, 'kerelem', 'fejlecek', 'gyoker', helyben);
+      const elotte = { a: (await kerelmek(a)).fuggo?.length ?? 0, b: (await kerelmek(b)).fuggo?.length ?? 0 };
+      const megjott = async () => ((await kerelmek(a)).kesz ?? []).some((x) => x.fajta === 'fejlecek' && /^megjött/.test(String(x.eredmeny)));
+      const UTKOZES = /a társ is kért \(fejlecek/;
+      const indul = Date.now();
+      let kesz = false, utkozesMikor = null, keszMikor = null;
+      for (let i = 0; i < 100 && !kesz; i++) {   // legfeljebb ~50 mp — három kör
+        await varj(500);
+        if (utkozesMikor === null && UTKOZES.test(tiszta(naplo.a))) utkozesMikor = Date.now();
+        kesz = await megjott();
+        if (kesz) keszMikor = Date.now();
+      }
+      await varj(5000);   // a követés sora (a kérelem lemehetett előtte is — a követés akkor is kopog, és a naplóba ír)
+      const ta = tiszta(naplo.a);
+      const utan = utkozesMikor !== null && keszMikor !== null ? Math.round((keszMikor - utkozesMikor) / 1000) : null;
+      const jo = {
+        fuggoVolt: elotte.a === 1 && elotte.b === 1,
+        kesz,
+        utkozes: utkozesMikor !== null,
+        // ⭐ a lényeg: az ütközés után még a következő kör (15 mp) ELŐTT — nem a következő körben
+        gyors: utan !== null && utan < 12,
+        kovetes: /↻ \S+ követés: [\d.]+:\d+ — a kérelmünk az ütközésben várt/.test(ta)
+      };
+      const ok = Object.values(jo).every(Boolean);
+      if (!ok) process.stderr.write('    (D141 KÜ2: ' + JSON.stringify({ ...jo, utan, ido: Math.round((Date.now() - indul) / 1000) })
+        + ')\n    (A napló: ' + ta.slice(-2500) + ')\n    (B napló: ' + tiszta(naplo.b).slice(-1200) + ')\n');
+      else process.stdout.write('    (A kérelme az ütközés után ' + utan + ' mp-cel lement — a kör 15 mp)\n');
+      return ok;
+    } finally {
+      for (const x of futok) x.kill();
+      await varj(1000);
+      for (const h of [a, b]) await rm(h, { recursive: true, force: true });
     }
   });
 

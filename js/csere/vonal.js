@@ -2059,7 +2059,9 @@ export async function szeletKapcsolaton(tar, koino, kapcsolat, entitas, tovabb =
     ...(tovabb.az ? { az: tovabb.az, htl: tovabb.htl } : {}),
     ...(azonossag.ki ? { ki: azonossag.ki } : {}),
     ...(azonossag.tabla ? { tabla: azonossag.tabla.kulcs, aa: azonossag.tabla.aa } : {}),
-    ...nyelvJel(sajatNy) };
+    ...nyelvJel(sajatNy),
+    // ⭐⭐ D141 (KÜ1): a sors — minden küldéskor új, és a VÉGÉN (a régi programú társ a két szöveget veti össze: ott ne döntsön)
+    sors: kerelemSorsa(azonossag.sors) };
   kuld(sajatKerelem);
 
   const erkezett = [];
@@ -2159,7 +2161,9 @@ export async function kerelemKapcsolaton(kapcsolat, koino, kerelem, beallitas = 
     // ⭐⭐ D130 (④c3): a felkérés kérdezés-e (a pótló próba-felkérése — a megkérdezett nem jegyzi fel)
     ...(kerelem.fajta === 'felkeres' && kerelem.kerdes === true ? { kerdes: true } : {}),
     ...(beallitas.ki ? { ki: beallitas.ki } : {}),
-    ...(beallitas.tabla ? { tabla: beallitas.tabla.kulcs, aa: beallitas.tabla.aa } : {}) };
+    ...(beallitas.tabla ? { tabla: beallitas.tabla.kulcs, aa: beallitas.tabla.aa } : {}),
+    // ⭐⭐ D141 (KÜ1): a sors — minden küldéskor új, és a VÉGÉN (lásd a szelet-kérést)
+    sors: kerelemSorsa(beallitas.sors) };
   kuld(sajatKerelem);
   const bajt = () => ({ bajtKuldott: kapcsolat.bytesWritten, bajtKapott: kapcsolat.bytesRead });
   // A NYITAS-t (és bármi mást) átlépjük, amíg a válasz meg nem jön. ⭐ D93/3: a KELL-re a tagsági csomagunk megy.
@@ -2290,6 +2294,26 @@ export async function kerelemSorozatKapcsolaton(kapcsolat, koino, kerelmek, beal
   return eredmenyek;
 }
 
+// ===================================
+// ⭐⭐ D141 (KÜ1): A KÉRELEM SORSA
+// ===================================
+
+/** A sors bájtjai (9 bájt = 12 base64url jel — két kérelem jele gyakorlatilag soha nem egyforma). */
+const SORS_BAJT = 9;
+
+/**
+ * Egy kérelem sorsa — minden küldéskor új véletlen jel (`kerelemUtkozes`: ha mindkét kérelem visz ilyet, ez dönt). A próbák rögzíthetik
+ * (`beallitas.sors` — a `KOINO_SORS` környezeti változóból): így egy ütközés kimenete előre tudható.
+ * @param {string|null} [rogzitett]
+ * @returns {string}
+ */
+export function kerelemSorsa(rogzitett = null) {
+  if (typeof rogzitett === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(rogzitett)) return rogzitett;
+  const b = new Uint8Array(SORS_BAJT);
+  globalThis.crypto.getRandomValues(b);
+  return Buffer.from(b).toString('base64url');
+}
+
 /**
  * ⭐⭐ AZ ÜTKÖZÉS (a ⑦ terepi próba lelete, 2026-11-01): a társ is KÉRELEMMEL nyitott — egy munkában mindketten egymástól
  * kérünk (két „alap” készülék, mindkettő a másiknál lévőt kéri; a családi munkában a közös koino helyén a két fél egyszerre
@@ -2304,14 +2328,31 @@ export async function kerelemSorozatKapcsolaton(kapcsolat, koino, kerelmek, beal
  * várjon a tétlenségi óráig.
  * @returns {Promise<'elol'|'atengedtem'>}
  */
-async function kerelemUtkozes(sajat, masik, { kapcsolat, sor, kuld, utkozesben }) {
+/**
+ * ⭐⭐ D141 (KÜ1 — Csaba, 2026-12-15: „már majden fél órája próbálják a kapcsolódást, és a beléptetést”): AZ ÜTKÖZÉS DÖNTÉSE a két
+ * üzenetből — mindkét fél ugyanezt számolja (a saját és a társ üzenete a vonalon oda-vissza ugyanaz). Eddig a két szöveg összevetése
+ * döntött — de a két függő kérelem körről körre UGYANAZ, így mindig ugyanaz nyert: a terepen a meghívó kérelme (a belépő belépése)
+ * minden körben várt, a belépőé (a tagsága) sosem teljesülhetett. ⭐ Ha mindkét kérelem sorsot visz, a sors dönt (próbálkozásonként új
+ * pénzfeldobás); a régi programú társ (sors nélkül) a két szöveget veti össze — mi is azt számoljuk, különben a két fél másként döntene.
+ * @param {Object} sajat - a mi kérelmünk (ahogy elküldtük)
+ * @param {Object} masik - a társ kérelme (ahogy megjött)
+ * @returns {'elol'|'atengedem'|'azonos'} megyünk-e elöl; `azonos`: bájtra egyforma (senki nem szolgál ki — mindkettő `KESZ`)
+ */
+export function utkozesDontese(sajat, masik) {
+  const sorsok = typeof sajat?.sors === 'string' && typeof masik?.sors === 'string' && sajat.sors !== masik.sors;
+  if (sorsok) return sajat.sors < masik.sors ? 'elol' : 'atengedem';
   const a = JSON.stringify(sajat), b = JSON.stringify(masik);
-  if (a < b) {
+  return a < b ? 'elol' : (a > b ? 'atengedem' : 'azonos');
+}
+
+async function kerelemUtkozes(sajat, masik, { kapcsolat, sor, kuld, utkozesben }) {
+  const dontes = utkozesDontese(sajat, masik);
+  if (dontes === 'elol') {
     console.log('kerelemUtkozes - a mi kérelmünk megy elöl', { fajta: sajat.fajta, tarse: masik.fajta });
     return 'elol';
   }
   let kiszolgalt = null;
-  if (a > b && typeof utkozesben === 'function') {
+  if (dontes === 'atengedem' && typeof utkozesben === 'function') {
     try { kiszolgalt = await utkozesben(masik, { kapcsolat, sor }); }
     catch (hiba) { console.warn('kerelemUtkozes - a társ kérelmét nem sikerült kiszolgálni', { ok: hiba.message }); }
   }

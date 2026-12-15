@@ -8015,6 +8015,72 @@ hivatkozásával, a nyitott szerkesztési javaslat, a nézet és a koino-verzió
 eloszlás a nem-tulajdonost is számolja; a határ a legrövidebb idővel; a program-szerkesztő kimarad; a hozzájárulók útja hiányzik; a
 különleges szakasz kimarad; a lezárás sorai kimaradnak) — mind a várt helyen bukik. A mag nem változott.
 
+### D141. A BELÉPTETÉS ELAKADÁSA: „MÁR MAJDNEM FÉL ÓRÁJA PRÓBÁLJÁK” — A KÉRELEM-ÜTKÖZÉS ÉS A GYORS KÖVETÉS (2026-12-15)
+
+*Csaba (2026-12-15, a koino-csírán): „most újra létrehoztam a koino-csirát, és újra meghívtam a telefont, és már majden fél órája
+próbálják a kapcsolódást, és a beléptetést. mi tőrténik? miért ilyen lassú? tudunk ezen valahogy gyórsítani?”* — a két javaslatra:
+*„Igen, mindkettőt”.*
+
+*A lelet (a laptop naplójából és a meghívó feljegyzéséből — `orjarat-koino-csira.log`, `meghivok.json`, `kerelmek.json`):* 0:45-kor a
+laptop a rekeszben megtalálta a telefont, 0:50-kor igazolta (a meghívó „igazolt”), és a belépését — ami nélkül a meghívást nem írhatja
+alá — függő kérelemmel kérte. 0:55-kor és 1:00-kor ugyanaz a sor: *„192.168.1.124:7373 — a társ is kért (szelet xrFkaR…): az övé ment
+elöl, a miénk a következő munkában”*. ⛔ **Nem lassúság, hanem elakadás:**
+- a körök a fal órájához igazodnak (a rés-nyitás feltétele — 30. mérés), így a két készülék minden körben EGYSZERRE kezd, és mindkettő
+  kér: a telefon a tagságát (a laptop nem adhatja — nem tag), a laptop a telefon belépését;
+- az ütközés döntése (`vonal.js` `kerelemUtkozes`) a két kérelem SZÖVEGÉT veti össze — a komment szerint „gyakorlatilag pénzfeldobás”,
+  de a két függő kérelem körről körre ugyanaz, tehát **mindig ugyanaz nyer**: a meghívóé minden körben vár, a belépőé sosem teljesülhet
+  (az M5 a meghívót enged-re tette — a belépés elkérése így sosem jut sorra);
+- és a beléptetés minden lépése (a rekesz találata, az igazolás, a belépés elkérése, a meghívás híre) egy-egy újabb ötperces kört vár.
+  Ugyanez a minta egy másik koino két készüléke között is a naplóban (a „fejlecek” kérelem minden körben vár).
+
+**A döntés (Csaba: „Igen, mindkettőt”):**
+1. **KÜ1 — az ütközés minden próbálkozáskor új sorsolás.** Minden kérelem egy új véletlen jelet visz (`sors` — az üzenet VÉGÉN: a régi
+   programú társnál a régi szöveg-összevetés marad, a döntés ott sem fordul meg). Ha MINDKÉT kérelemben van jel, a jelek döntenek (a kisebb
+   megy elöl) — próbálkozásonként új pénzfeldobás; egyforma jelnél (gyakorlatilag soha) a régi szabály. Csak az új programok között hat;
+   a régi programú telefonnal a 2. pont oldja fel.
+2. **KÜ2 — a gyors követés.** Ha egy munkában a kérelmünk ütközött és vár, ha a belépő igazolása után a belépését kérem, ha a meghívó
+   rekeszében a belépő jelentkezett, vagy ha a meghívást aláírtam (a belépőnek el kell vinni): pár másodperc múlva (`KOINO_KOVETES_KESES`,
+   alap 3 mp) a kapu újra rákopog — nem vár a következő körre. ⭐ Az ütközésnél ez a régi programú társ mellett is feloldja az elakadást:
+   aki épp kért, ugyanattól a társtól két percig nem kér újra (`KERELEM_UJRAPROBA` — a régi programban is), így a követésben a mi
+   kérelmünk ütközés nélkül megy le. Korlát (9. szabály): egy társra ötperces ablakonként legfeljebb 3 követés; a kör menete alatt nincs
+   külön kopogás (a kör úgyis eléri). ⚠️ Kimondott határ: ha a két készülék nem egy hálózaton van, a követés csak akkor ér célba, ha a
+   rés még nyitva van (a NAT a kör után még egy ideig tartja); különben marad a következő kör.
+
+⚠️ **A mag nem változik** (`vonal.js` és a `koino.js` nincs a számítás magjában). A kézikönyv (a (b) úton): ha egy ⓘ a beléptetés
+idejéről beszél, az igazodik. Próba: a vonal (a jel minden küldéskor új, a két jeles kérelemnél a jel dönt — mindkét oldal ugyanúgy —,
+a régi alakú társnál a régi szabály) és a parancssor (a beragadó ütközés két őrjárattal, ugyanazzal a kör-ütemmel; rontással).
+
+✅ **MEGÉPÍTVE (2026-12-15 hajnal — Csaba: „Igen, mindkettőt”):** ⭐ **A terep pontos oka (mérve, a próba közben):** a telefon (a belépő)
+minden körben egy olyan kérelemmel nyitott, amit a laptop nem szolgálhat ki, amíg a telefon nem tag (a lapja a gyökér fejléceit kérte —
+a naplóban: *„kérelem — nem szolgáltam ki (zárt koino, nem tag)”*), és a régi szabály betűrendben döntött: a „fejlecek” mindig megelőzte
+a laptop „szelet”-ét (a belépés elkérését). Ugyanez a belépő minden körben újra kérte (a két perc az öt perces körön belül lejár) — tehát
+nem lassúság volt, hanem végtelen várakozás. `js/csere/vonal.js`: `kerelemSorsa` (ÚJ — 9 véletlen bájt, base64url; a próbák rögzíthetik:
+`beallitas.sors`, a `KOINO_SORS`-ból), a szelet- és a többi kérelem a sorsát az üzenet VÉGÉN viszi, `utkozesDontese` (ÚJ, kiemelve a
+`kerelemUtkozes`-ből: ha mindkét kérelemben van sors, az dönt; különben a régi szöveg-összevetés — a régi programú társ ugyanezt számolja);
+`js/csere/udpVonal.js`: a szelet-kérés a sorsot is továbbadja. `koino.js`: a KÜ2 — `kovetesKerese` / `kovetesFuttatasa` (a gyárban, a belépő
+útja előtt; a kopogó és a „kör menete fut” jel a modul szintjén, a folyamaté — a gyár törzse nincs behúzva, ⚠️ elsőre a gyárba került, és
+az őrjárat nem látta: `kovetoKopogo is not defined` — mérve, javítva); a követés okai: a kérelmünk (vagy a sorozatunk) az ütközésben várt,
+a belépő belépését kérem (a belépő útja), meghívtam (a belépő útja és egy sikeres szelet-kérés után — ⭐ a meghívás aláírása ott is azonnal:
+eddig a kör háztartására várt), és a belépő jelentkezett a rekeszben; az őrjárat a kapuja kopogását adja (`KEZI_KOPOGAS_MS`), a kör menete
+alatt a követés vár. `KOINO_SORS` az `azonossagBeallitasa`-ban (a próbáknak). Próba: `kerelemProba.js` +1 (a sors minden híváskor új, a
+rögzített marad; két sorsos kérelemnél a sors dönt a szövegtől függetlenül, a két fél egyezik, 400 sorsolásban mindkét kimenet; a régi alakú
+társnál a régi szabály; a VALÓDI vonalon a rögzített sors fordítja meg az ütközést, és az átengedő fél a nyertes üzenetében a sorsot az
+utolsó mezőnek látja), a két régi ütközés-próba (a szelet-kérő, a sorozat) és az M5 rögzített sorssal (a sorrendjük eddig a betűrendből
+jött); `parancssorProba.js` +1 (a beragadó ütközés: két tag, 15 mp-es körök, B kiszolgálhatatlan kérelemmel nyit minden körben, A mindig
+veszít — ⭐ mérve: a követés nélkül A kérelme 56 mp (közel négy kör) alatt sem ment le, kétszer; vele az ütközés után 4 mp-cel, kétszer).
+⚠️ Mérve a próba közben: (a) a terep útja (a meghívó a rekeszből kopog rá a belépőre) egy próba-környezetben csere-úton is lement — a belépő
+ott a meghívót maga is elérte; a beragadást a kiszolgálhatatlan kérelem okozza, a próba ezt méri; (b) az őrjárat ELSŐ köre az induláskor
+fut (nem az órához igazítva), és egy ütközés után a következő, már igazított kör néha két másodpercen belül jött — a próba ezért az első
+körök után veszi fel a kérelmeket. 4 rontás (a sors nem dönt; a sors az üzenet elején; a sors kimarad; a követés kimarad) — mind a várt
+helyen bukik. ⭐ **És a kézi kérés** (mérve a teljes parancssor-próbán: három próba — a családi keret, a felkérés, a kérdés közvetlenül —
+a változás nélkül 4/4 zöld, vele ingadozott): egy kézi parancs kérése (`kerelem`, `hozd`, `kereso`, `koinon felker`, a kérdés) a figyelő
+társ saját függő kérelmével ütközhet, és a sors óta ez pénzfeldobás lett — a vesztes kézi parancs „Senki nem szolgálta ki”-t mondott.
+`keziKeresKopogasa` (`koino.js`, a gyárban — a parancsok a nevén kapják): ütközés után azonnal újra kopog (legfeljebb kétszer; a társ az imént
+kért, két percig nem kér újra). A családi keret próbája rögzített sorssal (a kézi kérés MINDIG veszít): ismétléssel 3/3 zöld, nélküle 3/3
+bukik. ⚠️ Lelet a munka közben: a `koinoPeldany` gyár törzse nincs behúzva — ami a gyárban születik, azt a parancsok csak a gyár
+visszaadott nevei közül látják (`keziKeresKopogasa is not defined` — mérve, javítva). A mag nem változott. A kézikönyvben nincs bejegyzés,
+ami a beléptetés idejéről szólna — nincs átvezetendő szöveg.
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

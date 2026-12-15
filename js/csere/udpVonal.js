@@ -1612,6 +1612,8 @@ export async function szeletUdpResen(halo, tarsCim, tarsPort, tar, koino, entita
     const eredmeny = await szeletKapcsolaton(tar, koino, kapcsolat, entitas, beallitas.tovabb ?? {},
       { ki: h.ki, tabla: kerelemTablaja(beallitas, h), tagsagiCsomag: beallitas.tagsagiCsomag,
         meghivoBizonyitek: beallitas.meghivoBizonyitek, utkozesben: utkozesKiszolgalo(res, beallitas),
+        // ⭐⭐ D141 (KÜ1): a kérelem sorsa — a próbák rögzíthetik (`KOINO_SORS`), különben minden küldéskor új
+        ...(typeof beallitas.sors === 'string' ? { sors: beallitas.sors } : {}),
         ...probaNyelve(beallitas) });   // ⭐ D124: a próbák nyelve (④: a nyelv-készlet is)
     // ⚠️ Előbb kiürítés — a kérésünk nyugtája még úton lehet (ugyanaz az ok, mint a cserénél).
     await kapcsolat.kiurites();

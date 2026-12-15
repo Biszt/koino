@@ -1486,6 +1486,11 @@ function koinoPeldanyEgyszer(koino) {
 const kesobbTarsak = new Map();     // 'cím:port' → meddig ne hívjuk
 let kiszolgalasiKeretPeldany = null;
 let csaladFo = null;                 // a fő példány (a keret határa és feljegyzése az övé — a gyár után kap értéket)
+// ⭐⭐ D141 (KÜ2): A GYORS KÖVETÉS közös állapota — a folyamaté (egy kapu, egy kör), nem egy koino-példányé: az őrjárat állítja be
+// (a kapuja kopogását és hogy a kör menete fut-e), a példányok követése (`kovetesKerese` — a gyárban) ezt használja. Más folyamatban
+// (a felület, egy parancs) a kopogó null: a követés csendben elmarad.
+let kovetoKopogo = null;
+let korMenetFut = false;
 const keretKiirva = new Map();      // társ → mikor írtuk ki utoljára, hogy „később” (a napló ne teljen meg)
 // ⭐ D119 (④a): a D99 a családra — tábla-aláíró → a vele legutóbb cserélt koinok (a családi munkából)
 const csaladKozosTarssal = new Map();
@@ -3200,7 +3205,7 @@ async function kereses(kerdes, { cim = null, port = null, fuggo = false } = {}) 
     const { kapu } = await keziKapuNyitasa((halo, t) => kerelemUdpResen(halo, t.cim, t.port, KOINO, k, { ...azonossag }));
     let kor;
     try {
-      kor = await kapu.kopog(celok.map((c) => ({ cim: c.cim, port: Number(c.port) })), { idokorlat: KEZI_KOPOGAS_MS });
+      kor = await keziKeresKopogasa(kapu, celok.map((c) => ({ cim: c.cim, port: Number(c.port) })), { idokorlat: KEZI_KOPOGAS_MS });
     } finally {
       kapu.zar();
     }
@@ -3839,6 +3844,8 @@ async function meghivoRekeszekKore(allapot, port, kk = '') {
         }
         kiir(SZIN.halvany + '  📮 ' + ora() + ' ' + kk + t.nev + ' jelentkezett a meghívóm rekeszében — kopogok rá ('
           + cimek.map((c) => c.hoszt + ':' + c.port).join(', ') + ')' + SZIN.vege);
+        // ⭐⭐ D141 (KÜ2): most, nem a következő körben (a rekesz a kör után derül ki — a belépő kopogása még friss)
+        for (const c of cimek) kovetesKerese({ cim: c.hoszt, port: c.port }, 'a belépő jelentkezett a rekeszben');
       }
       await rekeszTalalatokFeljegyzese(talalatok);
     })
@@ -7134,6 +7141,8 @@ async function fuggoKerelemMunkaja(allapot, halo, tars, fk) {
     allapot.kerelemProbaltak.delete(fk.az + '|' + tars.cim + ':' + tars.port);
     kiir(SZIN.halvany + '  · ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — a társ is kért (' + fk.fajta + ' '
       + fk.kulcs.slice(0, 8) + '…): az övé ment elöl, a miénk a következő munkában' + SZIN.vege);
+    // ⭐⭐ D141 (KÜ2): a „következő munka” ne a következő kör legyen — a társ az imént kért tőlünk, két percig nem kér újra
+    kovetesKerese(tars, 'a kérelmünk az ütközésben várt');
     return { ...vege, bajt: (r.bajtKuldott ?? 0) + (r.bajtKapott ?? 0) };
   }
   if (felajanlott) r.felajanlott = felajanlott;
@@ -7195,6 +7204,14 @@ async function fuggoEredmenyFeldolgozasa(fk, r, tars) {
   let siker = false, osszegzes = '', uj = 0;
   if (fk.fajta === 'szelet') {
     siker = (r.kapott ?? 0) > 0; uj = r.uj ?? 0; osszegzes = (r.kapott ?? 0) + ' esemény';
+    // ⭐⭐ D141 (KÜ2): ha ez egy igazolt belépő belépése volt, a meghívást most írom alá (nem a kör háztartásában — az akár öt perc), és a
+    // hírét a követés viszi a belépőnek
+    if (siker) {
+      try {
+        const m = await automatikusMeghivas();
+        if (m.kesz.length) kovetesKerese(tars, 'meghívtam — a belépő hamarabb kapja meg');
+      } catch (hiba) { console.warn('a meghívás a szelet után nem ment', { ok: hiba.message }); }
+    }
   }
   else if (fk.fajta === 'fejlecek' && r.kiszolgalta) {
     const f = await fejlecValaszFeldolgozasa(r);
@@ -7288,6 +7305,7 @@ async function fuggoKerelemSorozatMunkaja(allapot, halo, tars, fks) {
     for (const fk of fks) allapot.kerelemProbaltak.delete(fk.az + '|' + tars.cim + ':' + tars.port);
     kiir(SZIN.halvany + '  · ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — a társ is kért: az övé ment elöl, a kérelem-sorozatunk ('
       + fks.length + ') a következő munkában' + SZIN.vege);
+    kovetesKerese(tars, 'a kérelem-sorozatunk az ütközésben várt');   // ⭐⭐ D141 (KÜ2)
     return vege;
   }
   for (let i = 0; i < fks.length; i++) {
@@ -8359,7 +8377,9 @@ async function azonossagBeallitasa() {
     // ⭐⭐ D128 (③d): a koino-lista — csak a saját készülékemnek, és csak tőle
     sajatKeszulekE: sajatKeszulekKotese, koinoLista: sajatKoinoListam, koinoListaFogadasa: tarsKoinoListaja,
     // ⭐ (2026-12-10): a meghívó gépe szerint a meghívóm már elfogyott — feljegyzem (a lap és a `tagsag` kimondja)
-    meghivoElfogyott: meghivoElfogyottFeljegyzese
+    meghivoElfogyott: meghivoElfogyottFeljegyzese,
+    // ⭐⭐ D141 (KÜ1): a kérelmek sorsa a próbákban rögzíthető (egy ütközés kimenete így előre tudható) — élesben minden küldéskor új
+    ...(process.env.KOINO_SORS ? { sors: process.env.KOINO_SORS } : {})
   };
 }
 
@@ -8817,6 +8837,76 @@ async function kerelemAtvetele(u, x) {
   return r;
 }
 
+// ===================================
+// ⭐⭐ D141 (KÜ2): A GYORS KÖVETÉS
+// ===================================
+//
+// Csaba (2026-12-15): „már majden fél órája próbálják a kapcsolódást, és a beléptetést. … tudunk ezen valahogy gyórsítani?” — a
+// beléptetés minden lépése (a rekesz találata, az igazolás, a belépés elkérése, a meghívás híre) egy-egy újabb ötperces kört várt, és
+// ütközésnél a meghívó kérelme minden körben várt (D141 KÜ1). ⭐ A követés: ha egy munka ilyen lépést tett, pár másodperc múlva a kapu
+// újra rákopog a társra — a kör nélkül. Ütközés után ez a régi programú társ mellett is feloldja az elakadást: aki az imént kért, ugyanattól
+// a társtól két percig nem kér újra (`KERELEM_UJRAPROBA`), így a követésben a mi kérelmünk ütközés nélkül megy le.
+// ⚠️ 9. szabály: egy társra ötperces ablakonként legfeljebb `KOVETES_KORLAT` követés; a kör menete alatt nincs külön kopogás (a kör úgyis
+// eléri). Csak az őrjárat folyamatában (ott van kapu — `kovetoKopogo`); máshol a kérés csendben elmarad.
+// ⚠️ Kimondott határ: két hálózat között a követés csak akkor ér célba, ha a rés még nyitva van; különben marad a következő kör.
+
+/** A követés késése (ms) — a társ munkája addig lezárul (a kapu különben `FOGLALT`-at mondana). */
+const KOVETES_KESES = kornyezetSzam('KOINO_KOVETES_KESES', 3000);
+/** Egy társra egy ablakban legfeljebb ennyi követés (a ping-pong ellen). */
+const KOVETES_KORLAT = 3;
+/** A követés-számláló ablaka (ms) — a kör alapütemével egyezik. */
+const KOVETES_ABLAK = 5 * 60 * 1000;
+
+// (a `kovetoKopogo` és a `korMenetFut` a modul szintjén — a folyamaté, nem a koino-példányé: lásd a `csaladFo` mellett)
+const kovetesek = new Map();   // 'cím:port' → { cim, port, ablak, db, okok: Set, var }
+let kovetesIdozito = null;
+
+/**
+ * ⭐⭐ D141 (KÜ2): egy társ követésének kérése — pár másodperc múlva a kapu rákopog (ha az ablakban még van rá keret).
+ * @param {{cim?: string, port?: number}} tars
+ * @param {string} ok - a naplóba (miért)
+ */
+function kovetesKerese(tars, ok) {
+  if (!kovetoKopogo || typeof tars?.cim !== 'string' || !tars.cim || !Number.isInteger(Number(tars.port))) return;
+  const kulcs = tars.cim + ':' + Number(tars.port);
+  const ablak = Math.floor(Date.now() / KOVETES_ABLAK);
+  let x = kovetesek.get(kulcs);
+  if (!x || x.ablak !== ablak) {
+    x = { cim: tars.cim, port: Number(tars.port), ablak, db: 0, okok: new Set(), var: false };
+    kovetesek.set(kulcs, x);
+  }
+  if (x.db >= KOVETES_KORLAT) return;
+  x.okok.add(ok);
+  x.var = true;
+  // a régi ablakok bejegyzései ne maradjanak (korlátos)
+  for (const [k, y] of kovetesek) if (y.ablak < ablak - 1) kovetesek.delete(k);
+  kovetesIdozito ??= setTimeout(() => { kovetesFuttatasa().catch((hiba) => console.warn('a követés nem ment', { ok: hiba.message })); },
+    KOVETES_KESES);
+}
+
+/** A várakozó követések kopogása (a kör menete alatt vár — a kör úgyis eléri a társat). */
+async function kovetesFuttatasa() {
+  kovetesIdozito = null;
+  if (korMenetFut) {
+    kovetesIdozito = setTimeout(() => { kovetesFuttatasa().catch(() => {}); }, 1000);
+    return;
+  }
+  const celok = [...kovetesek.values()].filter((x) => x.var);
+  if (!celok.length || !kovetoKopogo) return;
+  for (const x of celok) { x.var = false; x.db++; }
+  for (const x of celok) {
+    kiir(SZIN.halvany + '  ↻ ' + ora() + ' követés: ' + x.cim + ':' + x.port + ' — ' + [...x.okok].join('; ') + SZIN.vege);
+    x.okok.clear();
+  }
+  try {
+    const kor = await kovetoKopogo(celok.map((x) => ({ cim: x.cim, port: x.port })));
+    const nyilt = (kor?.eredmenyek ?? []).filter((e) => e.ok).length;
+    if (!nyilt) kiir(SZIN.halvany + '  · ' + ora() + ' a követés nem ért célba — a következő kör hozza' + SZIN.vege);
+  } catch (hiba) {
+    kiir(SZIN.halvany + '  · ' + ora() + ' a követés nem ment: ' + hiba.message + SZIN.vege);
+  }
+}
+
 /**
  * ⭐⭐ D121 MH7 (A), D122: A BELÉPŐ ÚTJA — ha a társ ebben a munkában bizonyította a személyét (a cserében VAGY egy kérelem
  * `KELL` → `TAGSAG` körében), és nem tag: a belépését elkérem (ha még nincs nálam — a következő munka hozza, az átmeneti
@@ -8827,11 +8917,16 @@ async function kerelemAtvetele(u, x) {
  */
 async function belepoUtjaFuttatasa(tarsAzonossaga, tars, jel = '') {
   if (tarsAzonossaga?.h) {
-    try { await belepoSzeleteKerese(tarsAzonossaga, tars); }
-    catch (hiba) { console.warn('a belépő szeletének kérése nem sikerült', { ok: hiba.message }); }
+    try {
+      // ⭐⭐ D141 (KÜ2): ha a belépését most kértem el, a kérelem ne a következő körre várjon
+      if (await belepoSzeleteKerese(tarsAzonossaga, tars)) kovetesKerese(tars, 'a belépő belépését kérem');
+    } catch (hiba) { console.warn('a belépő szeletének kérése nem sikerült', { ok: hiba.message }); }
   }
-  try { await automatikusMeghivas(jel); }
-  catch (hiba) { console.warn('az automatikus meghívás most nem ment', { ok: hiba.message }); }
+  try {
+    // ⭐⭐ D141 (KÜ2): ha most hívtam meg, a hírét (a meghívást) a belépő minél előbb kapja meg
+    const r = await automatikusMeghivas(jel);
+    if (r?.kesz?.length) kovetesKerese(tars, 'meghívtam — a belépő hamarabb kapja meg');
+  } catch (hiba) { console.warn('az automatikus meghívás most nem ment', { ok: hiba.message }); }
 }
 
 /**
@@ -9257,6 +9352,34 @@ function kapuJelzesKiiro() {
 // ha a túloldal 10 mp alatt nem felel, nincs ott (vagy a portása nem enged be — D19).
 const KEZI_KOPOGAS_MS = 10000;
 
+/** ⭐⭐ D141 (KÜ1): egy kézi kérés ütközés után legfeljebb ennyiszer kopog újra. */
+const KEZI_UTKOZES_UJRA = 2;
+
+/** Egy kopogás eredménye ütközés volt-e (a társ is kért, és az övé ment elöl) — a kérelem, a szelet és a sorozat alakjában. */
+const utkozottE = (r) => r?.utkozes === true || (Array.isArray(r) && r[0]?.utkozes === true);
+
+/**
+ * ⭐⭐ D141 (KÜ1): A KÉZI KÉRÉS KOPOGÁSA — a kézi parancsok (`kerelem`, `hozd`, `kereso`, `koinon felker`, a kérdés) kopogása. Ha a
+ * kérés egy ütközésben várt (a társ is kért, és a sors az övét tette előre), azonnal újra kopog (legfeljebb `KEZI_UTKOZES_UJRA`-szor):
+ * a társ az imént kért, ugyanattól két percig nem kér újra (`KERELEM_UJRAPROBA`), így az ismétlés ütközés nélkül megy le. ⚠️ Mérve: a
+ * sors óta egy kézi kérés a figyelő társ saját függő kérelmével az esetek felében ütközött — és „Senki nem szolgálta ki”-t mondott.
+ * @returns {Promise<Object>} a kopogás eredménye (az ütközöttek helyén az ismétlésé)
+ */
+async function keziKeresKopogasa(kapu, celok, beallitas = { idokorlat: KEZI_KOPOGAS_MS }) {
+  let kor = await kapu.kopog(celok, beallitas);
+  for (let i = 0; i < KEZI_UTKOZES_UJRA; i++) {
+    const utkoztek = (kor.eredmenyek ?? []).filter((e) => e.ok && utkozottE(e.eredmeny));
+    if (!utkoztek.length) break;
+    kiir(SZIN.halvany + '  · ' + utkoztek.map((e) => e.cel.cim + ':' + e.cel.port).join(', ')
+      + ' — a társ is kért (ütközés): az övé ment elöl; újra kérem' + SZIN.vege);
+    const ujra = await kapu.kopog(utkoztek.map((e) => ({ cim: e.cel.cim, port: e.cel.port })), beallitas);
+    const kulcsa = (e) => e.cel.cim + ':' + e.cel.port;
+    const ujraKulcsok = new Set(utkoztek.map(kulcsa));
+    kor = { ...ujra, eredmenyek: [...kor.eredmenyek.filter((e) => !ujraKulcsok.has(kulcsa(e))), ...(ujra.eredmenyek ?? [])] };
+  }
+  return kor;
+}
+
 /**
  * ⭐ A KÉZI PARANCSOK KAPUJA (D69/2): egy UDP-kapu a parancs idejére.
  *
@@ -9650,6 +9773,7 @@ async function allapotKiirasa(napokMulva) {
 
 return {
   ABLAK_KESES_TURES, BEKOPOGO_KORLAT, FAJL_TAKARITAS_KOZ, KERESO_TOMORITES_KOZ, KETFOK, KEZI_KOPOGAS_MS, KOPOGAS_ARA_KORONKENT,
+  keziKeresKopogasa,   // ⭐⭐ D141 (KÜ1): a kézi kérés ütközés utáni ismétlése
   KOPOGTATO_ELEVULES, POSTAFIOK_SZAMLALO_SZUNET, PROGRAM_GYOKER, SZELET_HIRDETES_KORLAT, adatMennyiseg, aktivFajlForrasCeljai,
   allapotKiirasa, allitasAdatai, atmeneti, atmenetiCel, atmenetiElolepetese, azonossagBeallitasa, behozandoKoinoja,
   bejegyzesekKiseroi, bemondasok, cimjegyzekBeallitasFajl, cimjegyzekHirdetese, cimjegyzekKeresese, cimjegyzekKor,
@@ -9698,6 +9822,7 @@ csaladPeldanyok.set(KOINO, foPeldany);
 csaladFo = foPeldany;
 const {
   ABLAK_KESES_TURES, BEKOPOGO_KORLAT, FAJL_TAKARITAS_KOZ, KERESO_TOMORITES_KOZ, KETFOK, KEZI_KOPOGAS_MS, KOPOGAS_ARA_KORONKENT,
+  keziKeresKopogasa,   // ⭐⭐ D141 (KÜ1): a kézi kérés ütközés utáni ismétlése
   KOPOGTATO_ELEVULES, POSTAFIOK_SZAMLALO_SZUNET, PROGRAM_GYOKER, SZELET_HIRDETES_KORLAT, adatMennyiseg, aktivFajlForrasCeljai,
   allapotKiirasa, allitasAdatai, atmeneti, atmenetiCel, atmenetiElolepetese, azonossagBeallitasa, behozandoKoinoja,
   bejegyzesekKiseroi, bemondasok, cimjegyzekBeallitasFajl, cimjegyzekHirdetese, cimjegyzekKeresese, cimjegyzekKor,
@@ -10879,7 +11004,7 @@ try {
           { fajta: 'felajanlas', kulcs: GYOKER_KULCS, bejegyzesek: lista, kiserok }, { ...azonossag }));
         let kor;
         try {
-          kor = await kapu.kopog([{ cim: ervek[1], port: Number(ervek[2]) }], { idokorlat: KEZI_KOPOGAS_MS });
+          kor = await keziKeresKopogasa(kapu, [{ cim: ervek[1], port: Number(ervek[2]) }], { idokorlat: KEZI_KOPOGAS_MS });
         } finally {
           kapu.zar();
         }
@@ -11135,7 +11260,7 @@ try {
         const { kapu } = await keziKapuNyitasa((halo, t) => kerelemUdpResen(halo, t.cim, t.port, KOINO,
           { fajta: 'felkeres', kulcs }, { ...azonossag }));
         let kor;
-        try { kor = await kapu.kopog([{ cim: ervek[2], port: Number(ervek[3]) }], { idokorlat: KEZI_KOPOGAS_MS }); }
+        try { kor = await keziKeresKopogasa(kapu, [{ cim: ervek[2], port: Number(ervek[3]) }], { idokorlat: KEZI_KOPOGAS_MS }); }
         finally { kapu.zar(); }
         const v = kor.eredmenyek.find((e) => e.ok && e.eredmeny?.felkeres)?.eredmeny.felkeres ?? null;
         kiir(!v ? SZIN.nem + 'A felkérést nem fogadta (nem felelt, vagy a programja nem ismeri — D130 ④c2)' + SZIN.vege
@@ -13136,7 +13261,7 @@ try {
       }));
       let kor;
       try {
-        kor = await kapu.kopog(cimek.map((c) => ({ cim: c.hoszt, port: c.port })), { idokorlat: KEZI_KOPOGAS_MS });
+        kor = await keziKeresKopogasa(kapu, cimek.map((c) => ({ cim: c.hoszt, port: c.port })), { idokorlat: KEZI_KOPOGAS_MS });
       } finally {
         kapu.zar();
       }
@@ -13557,6 +13682,8 @@ try {
         jelez: kapuJelzesKiiro()
       });
       await kapuPortjaFeljegyzese(kapu.port);
+      // ⭐⭐ D141 (KÜ2): a gyors követés ezen a kapun kopog (a kör nélkül)
+      kovetoKopogo = (celok) => kapu.kopog(celok, { idokorlat: KEZI_KOPOGAS_MS });
 
       // ⭐ Felelünk a helyi kiáltásokra is (F. lépés) — így egy ugyanezen a wifin induló
       // készülék cím beírása nélkül megtalál. Nem kiáltunk magunktól.
@@ -13744,9 +13871,16 @@ try {
           let menetCeljai = udpCelok;
           for (;;) {
             menetek++;
-            const udp = await kapu.kopog(menetCeljai.map((c) => ({ cim: c.hoszt, port: c.port,
-              alairo: c.alairo ?? null })),
-              { idokorlat: kopogasIdo() });
+            // ⭐⭐ D141 (KÜ2): a menet alatt a követés vár (a kör úgyis eléri a társat)
+            korMenetFut = true;
+            let udp;
+            try {
+              udp = await kapu.kopog(menetCeljai.map((c) => ({ cim: c.hoszt, port: c.port,
+                alairo: c.alairo ?? null })),
+                { idokorlat: kopogasIdo() });
+            } finally {
+              korMenetFut = false;
+            }
             if (!elso) { elso = udp; await meres; }
             const sikeresek = udp.eredmenyek.filter((e) => e.ok);
             for (const e of sikeresek) sikeresCimek.add(e.cim + ':' + e.port);
@@ -14455,7 +14589,7 @@ try {
         szeletUdpResen(halo, t.cim, t.port, celTar, KOINO, entitas, azonossag));
       let kor;
       try {
-        kor = await kapu.kopog(cimek.map((c) => ({ cim: c.hoszt, port: c.port })),
+        kor = await keziKeresKopogasa(kapu, cimek.map((c) => ({ cim: c.hoszt, port: c.port })),
           { idokorlat: KEZI_KOPOGAS_MS });
       } finally {
         kapu.zar();

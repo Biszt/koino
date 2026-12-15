@@ -20,7 +20,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createSocket } from 'node:dgram';
-import { parbeszed } from '../js/csere/vonal.js';
+import { parbeszed, utkozesDontese, kerelemSorsa } from '../js/csere/vonal.js';
 import { kezfogasUdpResen, udpKapcsolat, kerelemUdpResen, kerelemSorozatUdpResen, szeletUdpResen, valaszUdpResen } from '../js/csere/udpVonal.js';
 import { esemenyTarNyitasa, fajlBlobTarolo, memoriaBlobTarolo } from '../js/tar/fajlTar.js';
 import { esemenyMentese } from '../js/tar/esemenyTar.js';
@@ -483,12 +483,14 @@ proba('⭐⭐ a ⑦ lelete — az ÜTKÖZÉS a szelet-kérővel: a fejléc-kére
     const k = await utkozesKornyezet();
     try {
       const indul = Date.now();
-      // ⭐ A döntés a két üzenetből: a „fejlecek” fajta kisebb, mint a „szelet” — itt mindig a fejléc-kérő megy elöl.
+      // ⭐ A döntés a két üzenetből — ⭐⭐ D141 (KÜ1) óta a két kérelem SORSA dönt (próbálkozásonként új): itt rögzítve, hogy mindig a
+      // fejléc-kérő menjen elöl.
       const [e, m] = await Promise.all([
         kerelemUdpResen(k.p.egyik, '127.0.0.1', k.p.masikPort, 'proba', { fajta: 'fejlecek', kulcs: k.v.nagy, n: 10, m: true },
-          { varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz), utkozesben: utkozesKiszolgalo(k.tarak[0], k.v) }),
+          { varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz), utkozesben: utkozesKiszolgalo(k.tarak[0], k.v),
+            sors: 'a' }),
         szeletUdpResen(k.p.masik, '127.0.0.1', k.p.egyikPort, null, 'proba', k.v.g1,
-          { varakozasiIdo: UTKOZES_ORA, utkozesben: utkozesKiszolgalo(k.tarak[1], k.v) })
+          { varakozasiIdo: UTKOZES_ORA, utkozesben: utkozesKiszolgalo(k.tarak[1], k.v), sors: 'b' })
       ]);
       const ido = Date.now() - indul;
       const ell = e.kiszolgalta ? await fejlecekEllenorzese({ valasz: e.valasz, kert: e.kert, mintak: e.mintak, esemenyek: e.esemenyek }) : null;
@@ -507,13 +509,15 @@ proba('⭐⭐ a ⑦ lelete — az ÜTKÖZÉS a kérelem-SOROZATTAL: a vesztes so
     const k = await utkozesKornyezet();
     try {
       const indul = Date.now();
-      // ⭐ A sorozat első kérelme törzs-kérés („torzs” > „fejlecek”) — itt mindig a sorozat enged.
+      // ⭐ ⭐⭐ D141 (KÜ1) óta a két kérelem SORSA dönt — itt rögzítve, hogy mindig a sorozat engedjen.
       const [e, m] = await Promise.all([
         kerelemSorozatUdpResen(k.p.egyik, '127.0.0.1', k.p.masikPort, 'proba',
           [{ fajta: 'torzs', kulcs: k.v.nagy }, { fajta: 'fejlecek', kulcs: k.v.g1, n: 10 }],
-          { varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz), utkozesben: utkozesKiszolgalo(k.tarak[0], k.v) }),
+          { varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz), utkozesben: utkozesKiszolgalo(k.tarak[0], k.v),
+            sors: 'b' }),
         kerelemUdpResen(k.p.masik, '127.0.0.1', k.p.egyikPort, 'proba', { fajta: 'fejlecek', kulcs: GYOKER_KULCS, n: 10 },
-          { varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz), utkozesben: utkozesKiszolgalo(k.tarak[1], k.v) })
+          { varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz), utkozesben: utkozesKiszolgalo(k.tarak[1], k.v),
+            sors: 'a' })
       ]);
       const ido = Date.now() - indul;
       const ok = Array.isArray(e) && e.length === 1 && e[0].utkozes === true && m.kiszolgalta === true
@@ -524,6 +528,69 @@ proba('⭐⭐ a ⑦ lelete — az ÜTKÖZÉS a kérelem-SOROZATTAL: a vesztes so
     } finally {
       await k.bezar();
     }
+  });
+
+// ⭐⭐ D141 (KÜ1 — Csaba, 2026-12-15: „már majden fél órája próbálják a kapcsolódást, és a beléptetést”): AZ ÜTKÖZÉS SORSA. A terepen a
+// meghívó és a belépő kérelme körről körre ugyanaz volt, és a két szöveg összevetése mindig ugyanazt hozta: a meghívó kérelme minden körben
+// várt. Most minden kérelem új sorsot visz (az üzenet végén), és ha mindkettőben van, az dönt. Mérve: (1) a sors minden híváskor új (12
+// base64url jel), a rögzített marad, a rossz alakú nem rögzít; (2) két sorsos kérelemnél a sors dönt, és a két fél ugyanazt mondja
+// (egyik elöl, a másik enged), a kérelmek szövegétől függetlenül; 400 sorsolásban mindkét kimenet előfordul (nem rögzített); (3) a régi alakú
+// társnál (sors nélkül) a régi szabály: a két szöveg — a két fél itt is egyezik; (4) a VALÓDI vonalon a rögzített sors fordítja meg az
+// ütközést: ugyanaz a két kérelem egyszer az egyiké, egyszer a másiké. Rontás: (a) a sors nem dönt (csak a szöveg) → bukik (dont, vonal);
+// (b) a sors az üzenet ELEJÉN → a régi társnál a döntés megfordul → bukik (regi); (c) a sors nem kerül az üzenetbe → bukik (vonal).
+proba('⭐⭐ D141 (KÜ1): az ütközés SORSA — minden kérelem új sorsot visz, két sorsos kérelemnél a sors dönt (mindkét fél ugyanúgy), a régi alakú társnál a régi szabály, és a valódi vonalon a sors fordítja meg az ütközést',
+  async () => {
+    const s1 = kerelemSorsa(), s2 = kerelemSorsa();
+    const sors = /^[A-Za-z0-9_-]{12}$/.test(s1) && s1 !== s2 && kerelemSorsa('x7') === 'x7' && kerelemSorsa('rossz jel') !== 'rossz jel';
+    const kerA = { uzenet: 'KERELEM', koino: 'proba', fajta: 'szelet', kulcs: 'A'.repeat(43) };
+    const kerB = { uzenet: 'KERELEM', koino: 'proba', fajta: 'szelet', kulcs: 'B'.repeat(43) };
+    // (2) két sorsos: a sors dönt — a szövegtől függetlenül (kerA szövege kisebb, mégis enged, ha a sorsa nagyobb)
+    const dont = utkozesDontese({ ...kerA, sors: 'z' }, { ...kerB, sors: 'a' }) === 'atengedem'
+      && utkozesDontese({ ...kerB, sors: 'a' }, { ...kerA, sors: 'z' }) === 'elol'
+      && utkozesDontese({ ...kerA, sors: 'a' }, { ...kerB, sors: 'z' }) === 'elol';
+    let elol = 0;
+    for (let i = 0; i < 400; i++) {
+      const x = { ...kerA, sors: kerelemSorsa() }, y = { ...kerB, sors: kerelemSorsa() };
+      const d1 = utkozesDontese(x, y), d2 = utkozesDontese(y, x);
+      if (!((d1 === 'elol' && d2 === 'atengedem') || (d1 === 'atengedem' && d2 === 'elol'))) return false;
+      if (d1 === 'elol') elol++;
+    }
+    const sorsolas = elol > 100 && elol < 300;
+    // (3) a régi alakú társ (sors nélkül): a két szöveg dönt — a mi üzenetünk a sorssal a VÉGÉN (ahogy a vonal küldi)
+    const ujAlak = { ...kerB, sors: 'a' };
+    const regi = utkozesDontese(ujAlak, kerA) === (JSON.stringify(ujAlak) < JSON.stringify(kerA) ? 'elol' : 'atengedem')
+      && utkozesDontese(kerA, ujAlak) === (JSON.stringify(kerA) < JSON.stringify(ujAlak) ? 'elol' : 'atengedem')
+      && utkozesDontese(ujAlak, kerA) !== utkozesDontese(kerA, ujAlak)
+      // a régi szabály szerint a kisebb kulcsú (kerA) megy elöl — a sors ezt nem fordítja meg
+      && utkozesDontese(kerA, ujAlak) === 'elol';
+    // (4) a valódi vonalon: ugyanaz a két fejléc-kérelem, a sorsok cseréjével — és az átengedő fél a nyertes üzenetét úgy látja,
+    // ahogy a vonalon jött: a sors az UTOLSÓ mezője (a régi programú társ így a régi szabállyal dönt)
+    const latott = [];
+    const egyFutas = async (sorsE, sorsM) => {
+      const k = await utkozesKornyezet();
+      try {
+        const figyelo = (tar) => {
+          const eredeti = utkozesKiszolgalo(tar, k.v);
+          return (u, x) => { latott.push(Object.keys(u)); return eredeti(u, x); };
+        };
+        const kozos = (tar, s) => ({ varakozasiIdo: UTKOZES_ORA, mintaValaszto: (valasz) => mintaKeres(valasz),
+          utkozesben: figyelo(tar), sors: s });
+        const [e, m] = await Promise.all([
+          kerelemUdpResen(k.p.egyik, '127.0.0.1', k.p.masikPort, 'proba', { fajta: 'fejlecek', kulcs: GYOKER_KULCS, n: 10 }, kozos(k.tarak[0], sorsE)),
+          kerelemUdpResen(k.p.masik, '127.0.0.1', k.p.egyikPort, 'proba', { fajta: 'fejlecek', kulcs: k.v.nagy, n: 10, m: true }, kozos(k.tarak[1], sorsM))
+        ]);
+        return { e: e.kiszolgalta === true, m: m.kiszolgalta === true, eu: e.utkozes === true, mu: m.utkozes === true };
+      } finally {
+        await k.bezar();
+      }
+    };
+    const f1 = await egyFutas('a', 'z');
+    const f2 = await egyFutas('z', 'a');
+    const vonal = f1.e && !f1.m && f1.mu && f2.m && !f2.e && f2.eu
+      && latott.length === 2 && latott.every((kulcsok) => kulcsok.at(-1) === 'sors');
+    const r = { sors, dont, sorsolas, regi, vonal };
+    if (!Object.values(r).every(Boolean)) process.stderr.write('    (' + JSON.stringify({ r, elol, f1, f2, latott }) + ')\n');
+    return Object.values(r).every(Boolean);
   });
 
 /** Egy gondolat szöveg-darabbal: a darab a tartó fájl-tárában. */
