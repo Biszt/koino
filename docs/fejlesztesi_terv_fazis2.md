@@ -8115,7 +8115,10 @@ nézetek menü pontból ez szándékos?”* (A név az alsó sávban: becenév h
 4. ✅ **A telefon gombja a Termux:Widget-tel** (*„Termux:Widget-tel”*): a telepítő a \`~/.shortcuts/koino\` parancsfájlt írja (megnyitja a
    futó koino lapját, vagy ha nem fut, elindítja); a kezdőképernyőre a Termux widgetje teszi (a Google Play-es Termuxban beépítve — a
    kiadási jegyzete szerint; ⚠️ a telefonon még nem próbáltuk). A törlés (\`eltavolitas\`) csak a miénket viszi (a második sora nevezi meg
-   a programot).
+   a programot). ⚠️ **Javítva (12-15 este, Csaba: *„a telefonon, nem jött létre az ikon”*):** a telepítő útmutatása téves volt — a
+   Widgetek között a Termux alatt nem „koino” áll, hanem „Widget” (a parancsfájlok listája) és „Shortcut” (egy ikon); a „Shortcut”
+   letételekor nyílik a lista, abból a „koino” (a Play-es Termux forrása szerint). Az ikon a Termux általános parancsikonja, „koino”
+   felirattal (saját képet ez a változat nem tud).
 5. **A struktúra szerszám marad** (*„Maradjon szerszám”*); **a piros szám** nem a koinon múlik (fent).
 
 ⚠️ A mag nem változik. A kézikönyv ((b) út): a nézetek bejegyzéseinek jele (12 helyen), \`kezikonyv/also-sav/csere\` (ötpercenként, egy

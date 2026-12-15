@@ -139,6 +139,9 @@ echo "✓ Telepítve. A következő indításhoz elég ennyi: koino  (a futó pr
 # A Termux a ~/.shortcuts mappa parancsfájljait a kezdőképernyőre teheti (Termux:Widget — a Google Play-es Termuxban beépítve, máshol
 # a Termux:Widget alkalmazás): a „koino” gomb megnyitja a futó koino lapját, vagy ha nem fut, elindítja — mint Windowson az asztali ikon.
 # A fájl második sora a programot nevezi meg: a törlés (`eltavolitas`) erről ismeri fel, hogy a miénk.
+# ⚠️ (2026-12-15 este, Csaba: „a telefonon, nem jött létre az ikon”) A Widgetek között a Termux alatt NEM „koino” áll, hanem két elem:
+# „Widget” (a parancsfájlok listája) és „Shortcut” (egy ikon — a forrás: termux-play-store/termux-apps, TermuxCreateShortcutActivity);
+# a „Shortcut” letételekor nyílik a lista, abból a „koino”. Az útmutatás ezt mondja ki.
 if mkdir -p "$HOME/.shortcuts" && chmod 700 "$HOME/.shortcuts"; then
   cat > "$HOME/.shortcuts/koino" <<EOF
 #!$PREFIX/bin/sh
@@ -146,7 +149,8 @@ if mkdir -p "$HOME/.shortcuts" && chmod 700 "$HOME/.shortcuts"; then
 "$PREFIX/bin/koino" lap >/dev/null 2>&1 || exec "$PREFIX/bin/koino"
 EOF
   chmod 700 "$HOME/.shortcuts/koino"
-  echo "✓ A kezdőképernyőre tehetsz egy „koino” gombot: tartsd nyomva a kezdőképernyőt → Widgetek → Termux, és válaszd a „koino”-t."
+  echo "✓ A kezdőképernyőre tehetsz egy „koino” ikont: tartsd nyomva a kezdőképernyő egy üres helyét → Widgetek → Termux → a „Shortcut”"
+  echo "  elemet húzd a kezdőképernyőre → a listában koppints a „koino”-ra (ha a telefon kérdezi: Hozzáadás)."
 fi
 
 # ===== ⭐ A KATTINTHATÓ CÍMEK (Csaba, 2026-11-09: „tudjuk őket kattínthatóvá tenni, hogy ne keljen kimásólni?”) =====
