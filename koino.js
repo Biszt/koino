@@ -2320,7 +2320,7 @@ async function kartyaKodjanakKiirasa(kartyaAz) {
 
 /**
  * ⭐⭐ D126 (NZ1 (A)): EGY NÉZET FELTÖLTÉSE — a HTML-fájl a koino fájl-tárába, a nézet-kártya (a szövegében a leírás és a fájl), és a
- * pont rá (D14). A parancs (`nezet uj`) és a lap („🧩 Új nézet…”) ugyanezt hívja. A pontot tevő tárolja a kódot is (D3, D26 — mint
+ * pont rá (D14). A parancs (`nezet uj`) és a lap („👁️ Új nézet…”) ugyanezt hívja. A pontot tevő tárolja a kódot is (D3, D26 — mint
  * egy csatolmányt). ⚠️ A szabad pontot előre nézzük: a kártya aláírt esemény, nem vonható vissza.
  * @param {{cim: string, leiras?: string|null, pont?: number, nev?: string|null, bajtok: Uint8Array}} b
  */
@@ -11649,7 +11649,7 @@ try {
     //   kódot és a be/kikapcsolást tudja.
     case 'nezet': {
       const mit = ervek[0] ?? '';
-      const ALLAS_SZOVEG = { be: SZIN.jo + '🧩 bekapcsolva' + SZIN.vege, ki: SZIN.halvany + 'kikapcsolva' + SZIN.vege,
+      const ALLAS_SZOVEG = { be: SZIN.jo + '👁️ bekapcsolva' + SZIN.vege, ki: SZIN.halvany + 'kikapcsolva' + SZIN.vege,
         ujabb: SZIN.nem + '⚠ a kártyán újabb kód van — nálad a korábbi fut (az új: nezet be <kártya>)' + SZIN.vege };
       const kartyaNeve = async (r) => {
         const { allapot } = await kepetKeszit();
@@ -11693,7 +11693,7 @@ try {
       if (mit === 'kod') {
         if (!ervek[1]) throw new Error('Melyik nézet kódja? node koino.js nezet kod <kártya>');
         const { n, szoveg } = await nezetKodSzovege(await kartyaNeve(ervek[1]));
-        kiir(SZIN.vastag + '🧩 „' + n.cim + '” — a kódja: ' + n.kod.nev + SZIN.vege + SZIN.halvany + ' (' + n.kod.lenyomat + ')' + SZIN.vege);
+        kiir(SZIN.vastag + '👁️ „' + n.cim + '” — a kódja: ' + n.kod.nev + SZIN.vege + SZIN.halvany + ' (' + n.kod.lenyomat + ')' + SZIN.vege);
         process.stdout.write(szoveg.endsWith('\n') ? szoveg : szoveg + '\n');
         break;
       }
@@ -11716,7 +11716,7 @@ try {
         kerdesekKiirasa(m.nyilatkozat);
         kiir('  Mit nem: ' + NEZET_KIMONDAS.nemLatja + '.');
         kiir('  ' + SZIN.nem + '⚠ ' + NEZET_KIMONDAS.hamisRajz + SZIN.vege);
-        kiir(SZIN.halvany + '  A lapon: a fő menü „🧩 Nézetek…”. Más koinoban: nezet be ' + m.modul.slice(0, 8) + ' igen' + SZIN.vege);
+        kiir(SZIN.halvany + '  A lapon: a fő menü „👁️ Nézetek…”. Más koinoban: nezet be ' + m.modul.slice(0, 8) + ' igen' + SZIN.vege);
         break;
       }
       if (mit === 'torol') {
@@ -11732,7 +11732,7 @@ try {
         if (cel.modul) {
           // ⭐⭐ D137 ②: egy könyvtárban élő modul — ebben a koinoban (a koino közös képét fogja látni)
           const m = await modulKepe(cel.modul);
-          kiir(SZIN.vastag + '🧩 „' + m.cim + '”' + SZIN.vege + ' — a könyvtáradból (' + rovidAzonosito(m.modul) + ', ' + forrasSzovege(m) + ')');
+          kiir(SZIN.vastag + '👁️ „' + m.cim + '”' + SZIN.vege + ' — a könyvtáradból (' + rovidAzonosito(m.modul) + ', ' + forrasSzovege(m) + ')');
           kiir('  Ebben a koinoban ezt kérdezi:');
           kerdesekKiirasa(m.nyilatkozat);
           kiir('  Mit nem: ' + NEZET_KIMONDAS.nemLatja + '.');
@@ -11740,14 +11740,14 @@ try {
           kiir('  Most: ' + (m.be ? ALLAS_SZOVEG.be : ALLAS_SZOVEG.ki) + ' ebben a koinoban');
           if (ervek[2] === 'igen') {
             await modulBekapcsolasaKeszuleken(m.modul);
-            kiir(SZIN.jo + '✓ Bekapcsolva ebben a koinoban ezen a készüléken. A lapon: a fő menü „🧩 Nézetek…”.' + SZIN.vege);
+            kiir(SZIN.jo + '✓ Bekapcsolva ebben a koinoban ezen a készüléken. A lapon: a fő menü „👁️ Nézetek…”.' + SZIN.vege);
           } else if (!m.be) {
             kiir(SZIN.halvany + 'A bekapcsolás: nezet be ' + ervek[1] + ' igen' + SZIN.vege);
           }
           break;
         }
         const n = await nezetKartyaja(cel.kartya);
-        kiir(SZIN.vastag + '🧩 „' + n.cim + '”' + SZIN.vege + ' — feltöltött nézet (' + rovidAzonosito(n.azonosito) + ')');
+        kiir(SZIN.vastag + '👁️ „' + n.cim + '”' + SZIN.vege + ' — feltöltött nézet (' + rovidAzonosito(n.azonosito) + ')');
         kiir('  Feltette: ' + rovidAzonosito(n.szerzo) + ' · ' + n.pont + ' tudatpont rajta (' + n.hozzajarulok + ' e-embertől)');
         kiir('  A kódja: ' + (n.kod ? n.kod.nev + (n.kod.bajt != null ? ' — ' + (n.kod.bajt / 1024).toFixed(1) + ' KB' : '') + ' (' + n.kod.lenyomat + ')'
           + (n.megvan ? '' : SZIN.nem + ' — még nincs meg ezen a készüléken' + SZIN.vege) : SZIN.nem + 'nincs (a szövegében nincs csatolt fájl)' + SZIN.vege));
@@ -11761,7 +11761,7 @@ try {
         if (ervek[2] === 'igen') {
           await nezetBekapcsolasaKeszuleken(n.azonosito, n.kod?.lenyomat ?? null);
           kiir(SZIN.jo + '✓ A kód a könyvtáradba került, és bekapcsolva ebben a koinoban ezen a készüléken — ha a kártya kódja később '
-            + 'változik, nálad ez fut tovább (a lap szól, ha újabb van). A lapon: a fő menü „🧩 Nézetek…”.' + SZIN.vege);
+            + 'változik, nálad ez fut tovább (a lap szól, ha újabb van). A lapon: a fő menü „👁️ Nézetek…”.' + SZIN.vege);
         } else if (n.allas !== 'be') {
           kiir(SZIN.halvany + 'A bekapcsolás: nezet be ' + ervek[1] + ' igen' + SZIN.vege);
         }
@@ -11810,10 +11810,10 @@ try {
       kiir(SZIN.halvany + '  kártyáról (a koino polca — a közösség feltöltött nézetei, pont szerint):' + SZIN.vege);
       if (!lista.length) kiir(SZIN.halvany + '  (még nincs — feltölteni: nezet uj <fájl.html> "<cím>" [pont=N])' + SZIN.vege);
       for (const n of lista) {
-        kiir('  🧩 ' + n.azonosito.slice(0, 8) + '  „' + n.cim + '” · ' + n.pont + ' pont · ' + (n.kod ? n.kod.nev
+        kiir('  👁️ ' + n.azonosito.slice(0, 8) + '  „' + n.cim + '” · ' + n.pont + ' pont · ' + (n.kod ? n.kod.nev
           + (n.megvan ? '' : ' (a kód még nincs meg)') : 'nincs kódja') + ' · ' + ALLAS_SZOVEG[n.allas]);
       }
-      if (lista.length) kiir(SZIN.halvany + '  A kód: nezet kod <kártya> · bekapcsolás: nezet be <kártya> · a lapon: „🧩 Nézetek…”' + SZIN.vege);
+      if (lista.length) kiir(SZIN.halvany + '  A kód: nezet kod <kártya> · bekapcsolás: nezet be <kártya> · a lapon: „👁️ Nézetek…”' + SZIN.vege);
       break;
     }
 

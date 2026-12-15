@@ -8081,6 +8081,55 @@ bukik. ⚠️ Lelet a munka közben: a `koinoPeldany` gyár törzse nincs behúz
 visszaadott nevei közül látják (`keziKeresKopogasa is not defined` — mérve, javítva). A mag nem változott. A kézikönyvben nincs bejegyzés,
 ami a beléptetés idejéről szólna — nincs átvezetendő szöveg.
 
+### D142. A KIPRÓBÁLÁS APRÓSÁGAI: „AZ I BETŰ ÉS A GOMB EGYBE ESIK” — AZ ⓘ HELYE, A NÉZET JELE, A KÖR ÜTEME, A TELEFON GOMBJA (2026-12-15)
+
+*Csaba (2026-12-15, a koino-csíra kipróbálása után — a telefon beléptetése most egyből sikerült):*
+*„néhány helyen, a i betü, és a gomb, egybe esik, és ha úgy koppíntok, akkor az i betüt érzékeli. ez telefonon, és laptopon is így van.”
+— „az új gondolat létrhozásánál biztosan.” — „a létrehozás gombot nézd.”* · *„a telefonon, nem hozott, létre ikont.”* · *„az értesítés
+működik. az ikon is tudja mutatni, azt a piros számot, ha értesítés jön?”* · *„a telefon, még mindig percenként cserél, a laptop, meg 5
+percenként.”* · *„a nézet-nek új ikon kell, mert ugyan az, mint a gondolat típus, és azt nem szeretném.”* · *„a struktúra nézet, kimaradt a
+nézetek menü pontból ez szándékos?”* (A név az alsó sávban: becenév híján a kulcs — *„maradjon így.”*)
+
+**A leletek (mérve):**
+- **Az ⓘ a gombban.** Egy gombra szánt ⓘ a gomb BELSEJÉBE került (\`koinoMagyarazat.js\` \`vegere\` — 127 hely gomb vagy címke): a „Létrehozás”
+  gomb jobb fele az ⓘ volt (sötétzöld a sötétzöldön), az oda eső kattintás a magyarázatot nyitotta. Telefonon (375 képpont) az új gondolat
+  ablakában 12 ⓘ állt 3–12 képpontra egy mezőtől vagy gombtól — a böngésző a pontatlan koppintást a legközelebbi koppintható elemhez
+  igazítja.
+- **A kör üteme:** a telefon indítója (\`termux/indit.sh\`) 1 perces őrjáratot indít; a laptopon a felület indította az őrjáratokat, 5
+  perccel (\`koino.js\` — a futó nélkül az alap 5). Két alapérték, két ütem.
+- **A telefon ikonja:** a Termux-os telepítő ikont nem tett (a \`koino\` parancsot igen). A lap jelszava indításonként új — egy böngészős
+  kezdőképernyő-ikon a következő indítás után már nem jutna be; az ikonnak a koinot is el kell indítania (mint Windowson).
+- **A piros szám:** a telefonon az értesítést a Termux küldi (\`termux-notification\`) — a jelvény (pötty vagy szám) a Termux ikonján jelenik
+  meg, ha a kezdőképernyő ezt tudja és be van kapcsolva; a koino saját ikonján saját szám csak egy saját Android-alkalmazással volna.
+- **A struktúra:** szándékos — a D135 5. pontja (*„a keresés és a struktúra szerszám marad (a pakliba ugranak egy kártyára)”*).
+
+**A döntés (Csaba, 2026-12-15):**
+1. ✅ **Az ⓘ nem kerül akciógombba** (hiba — javítva): egy gomb (gomb, link, gomb-szerepű elem) ⓘ-je a gomb UTÁN áll, kis távolsággal; a
+   rejtett gomb ⓘ-je nem látszik. Kivétel (az ⓘ a gombon belül marad, a széles sor jobb szélén vagy a sarokban): a menük sorai, a listák
+   kattintható sorai (az értesítések, a tudatpontok), a javaslat-típus csempéi (a sarokban), a struktúra és a síkidom vezérlő-gombjai (a
+   sarokban). A mezők fölötti címkék és a mezők között hely (telefonon és laptopon is legalább 10 képpont az új gondolat ablakában).
+2. ✅ **A nézet jele 👁️** (*„👁️ Szem”*) — a gondolattípus 🧩-je marad: a menü (Nézetek…, Új nézet…), a nézet ablakai, a kártya jele és
+   „👁️ Kód” füle, a parancs kiírásai és a kézikönyv nézet-bejegyzései.
+3. ✅ **Az őrjárat köre mindenhol 5 perc** (*„5 perc mindenhol”*): a két indító alapértéke 5 (\`KOINO_KOR\` továbbra is felülírja) — a
+   beléptetést a D141 gyors követése nem lassítja.
+4. ✅ **A telefon gombja a Termux:Widget-tel** (*„Termux:Widget-tel”*): a telepítő a \`~/.shortcuts/koino\` parancsfájlt írja (megnyitja a
+   futó koino lapját, vagy ha nem fut, elindítja); a kezdőképernyőre a Termux widgetje teszi (a Google Play-es Termuxban beépítve — a
+   kiadási jegyzete szerint; ⚠️ a telefonon még nem próbáltuk). A törlés (\`eltavolitas\`) csak a miénket viszi (a második sora nevezi meg
+   a programot).
+5. **A struktúra szerszám marad** (*„Maradjon szerszám”*); **a piros szám** nem a koinon múlik (fent).
+
+⚠️ A mag nem változik. A kézikönyv ((b) út): a nézetek bejegyzéseinek jele (12 helyen), \`kezikonyv/also-sav/csere\` (ötpercenként, egy
+ütemben) és \`kezikonyv/ter/menu/eltavolitas/egesz\` (a kezdőképernyő gombja).
+
+✅ **MEGÉPÍTVE (2026-12-15 délután):** \`felulet/js/koinoMagyarazat.js\` (\`akciogombja\`, a \`GOMBON_BELUL\` kivételek; a gomb mögötti ⓘ a
+\`--gomb-utan\` jellel) és a \`.css\`-e (a gomb mögötti ⓘ távolsága és rejtése, a csempe sarka, a címkék és a szakaszcím helye, a szerkesztő
+ⓘ-je); a nézet jele (\`koinoNezet.js\`, \`koinoNezetKeret.js\`, \`foMenu.js\`, \`koinoMagyarazat.js\`, \`ReszletekModal.js\`, \`kartyaAdat.js\`,
+\`koino.js\`, \`js/allapot/nezetKartya.js\`, \`nezetNyilatkozat.js\`, a kézikönyv); \`termux/indit.sh\`, \`windows/indit.ps1\` (\`KOR\` = 5);
+\`termux/telepit.sh\` (a gomb), \`js/telepites/eltavolitas.js\` (a terv). Próba: \`magyarazatProba.js\` +1 (a valódi lapon, telefonon és
+laptopon: a „Létrehozás” ⓘ-je a gomb után, akciógombban nincs ⓘ, minden ⓘ legalább 10 képpontra — 2 rontás); \`eltavolitasProba.js\` (a
+gomb csak ha a miénk — rontás); a \`telepitesProba.js\` ⓘ-keresői „az elemben vagy közvetlenül utána” (16 hely), a letiltott „Új meghívó”
+ⓘ-je előbb a nézetbe görgetve (a gomb alá került — a fej nélküli ablakon kívül esett).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

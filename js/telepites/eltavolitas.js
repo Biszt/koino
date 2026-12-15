@@ -181,6 +181,11 @@ export async function egeszTerve({ program, adat, rendszer, otthon, prefix = nul
     const indito = join(prefix ?? '', 'bin', 'koino');
     const tartalom = prefix ? await readFile(indito, 'utf8').catch(() => '') : '';
     if (tartalom.includes(p + '/termux/indit.sh')) await fajl(indito, 'a „koino” parancs (a Termux indítója)');
+    // ⭐ (2026-12-15): a kezdőképernyő „koino” gombja (Termux:Widget) — csak ha EZ a program írta (a második sora nevezi meg)
+    const gomb = join(otthon, '.shortcuts', 'koino');
+    if ((await readFile(gomb, 'utf8').catch(() => '')).includes(p + '/termux/telepit.sh')) {
+      await fajl(gomb, 'a kezdőképernyő „koino” gombja (Termux:Widget)');
+    }
     const tul = join(otthon, '.termux', 'termux.properties');
     if ((await readFile(tul, 'utf8').catch(() => '')).split('\n').some((s) => s.trim() === TERMUX_SOR_JEL)) {
       ki.termuxSor = { ut: tul, leiras: 'a Termux beállításában a koino sora (a kiírt címek koppintásra nyílnak)' };

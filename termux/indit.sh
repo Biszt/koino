@@ -18,7 +18,7 @@
 # a meghívó készüléke társnak, belépés), aztán indul: a lap már a koinoban nyílik, és a következő csere után tag vagy.
 #
 # Beállítható (környezet): KOINO_ADAT (alapból ~/koino-adat), KOINO_AZONOSITO (a becenév, alapból sajat), KOINO_ORJARAT_PORT
-# (7373), KOINO_FELULET_PORT (7499), KOINO_KOR (az őrjárat köre percben, 1), KOINO_BONGESZO (üres: a lap magától megnyílik;
+# (7373), KOINO_FELULET_PORT (7499), KOINO_KOR (az őrjárat köre percben, 5 — mint a laptopon: a felület is ezt indítja), KOINO_BONGESZO (üres: a lap magától megnyílik;
 # `kattintasra`: csak kiírja, ha a cím koppintható — a telepítő sor után; `nem`: soha — a próbáknak).
 # Csak POSIX sh (a Termux `sh`-ja dash). Hálózatot és rendszer-beállítást nem érint.
 
@@ -35,7 +35,7 @@ export KOINO_TTY
 BECENEV="${KOINO_AZONOSITO:-sajat}"
 ORJARAT_PORT="${KOINO_ORJARAT_PORT:-7373}"
 FELULET_PORT="${KOINO_FELULET_PORT:-7499}"
-KOR="${KOINO_KOR:-1}"
+KOR="${KOINO_KOR:-5}"   # ⭐ (Csaba, 2026-12-15: „5 perc mindenhol”) — a körök az órához igazodnak, egy ütemben
 
 # ===== ⭐ D122: A MEGHÍVÓ (az első argumentum) =====
 MEGHIVO=""

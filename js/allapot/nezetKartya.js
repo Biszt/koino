@@ -61,7 +61,7 @@ export const ALAP_NEZET = 'pakli';
 export const KARTYA_NEM_ALAP = 'Alapértelmezett csak a programmal jött nézet lehet ('
   + BEEPITETT_NEZETEK.filter((n) => n.kesz).map((n) => 'a ' + n.cim.toLocaleLowerCase('hu')).join(', ')
   + ') — egy kártyáról jött vagy saját nézetet senki nem nézett át a programmal együtt, ezért csak akkor nyílik meg, ha te nyitod meg '
-  + '(a „🧩 Nézetek” ablakból).';
+  + '(a „👁️ Nézetek” ablakból).';
 
 /** Egy KÉSZ beépített nézet neve-e. */
 export const keszBeepitett = (az) => BEEPITETT_NEZETEK.some((n) => n.azonosito === az && n.kesz);

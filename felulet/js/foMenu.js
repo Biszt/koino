@@ -114,7 +114,7 @@ export class FoMenu {
       // ⭐⭐ D135 (Csaba, 2026-12-07: „nem vólna fő nézet, hanem csak alap értelmezett”): MINDEN nézet itt, egyenrangúan — a
       // programmal jöttek (a pakli, a síkidom, a világtérkép — a „Síkidom nézet” és a „Világtérkép” külön pontja ide olvadt) és a
       // kártyáról bekapcsoltak (D126 — a pakli helyén nyílnak meg); bármelyik lehet az alapértelmezett.
-      { ikon: '🧩', felirat: 'Nézetek…', akcio: () => nezetekMegnyitasa() },
+      { ikon: '👁️', felirat: 'Nézetek…', akcio: () => nezetekMegnyitasa() },
       // — 2) Értesítések —
       { ikon: '🔔', felirat: 'Értesítések', elvalaszto: true, badge: true, akcio: () => this._ertesitesekMegnyitasa() },
       { ikon: '🔔', felirat: 'Értesítési beállítások', akcio: () => this._ertesitesiBeallitasokGlobalis() },
@@ -123,7 +123,7 @@ export class FoMenu {
       { ikon: '🏷️', felirat: 'Új kategória létrehozása', akcio: () => this._ujKategoriaModalMegnyitasa() },
       { ikon: '🧩', felirat: 'Új gondolat típus létrehozása', akcio: () => this._ujGondolatTipusModalMegnyitasa() },
       // ⭐⭐ D126: egy nézet feltöltése (egy HTML-fájl a kártya szövegében — a kártya és a pont rá)
-      { ikon: '🧩', felirat: 'Új nézet…', akcio: () => ujNezetMegnyitasa() },
+      { ikon: '👁️', felirat: 'Új nézet…', akcio: () => ujNezetMegnyitasa() },
       // — 4) Fiók — ⭐⭐ D122: a „Meghívóim” a prototípus ablaka (a meghívott neve + a nyilatkozat; a 📋 egy sort másol: a telepítő
       // sort a meghívóval — a meghívott gépe a következő cserénél magától tag lesz), az „eember beállítások” a profil-űrlap.
       { ikon: '✉️', felirat: 'Meghívóim', elvalaszto: true, akcio: () => meghivoimMegnyitasa() },

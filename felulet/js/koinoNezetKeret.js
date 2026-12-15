@@ -1,7 +1,7 @@
 // felulet/js/koinoNezetKeret.js
 
 // Felelősség: ⭐⭐ EGY FELTÖLTÖTT NÉZET FUTTATÁSA A LAPON (D126 — a D123 PR4-e; NZ4–NZ6) — koinos többlet, a prototípusban nincs ilyen:
-//   · A KERET (NZ5 (A)): a pakli helyén, egész lapon, felirattal (*„🧩 <cím> — feltöltött nézet: olvas, nem ír”*) és bezárással;
+//   · A KERET (NZ5 (A)): a pakli helyén, egész lapon, felirattal (*„👁️ <cím> — feltöltött nézet: olvas, nem ír”*) és bezárással;
 //     egy `<iframe sandbox="allow-scripts">` — semmi más engedély, `allow-same-origin` sem —, a tartalma `srcdoc`, amit a program
 //     állít össze (a nézet CSP-je, az őr, a kliens és a kód — `js/felulet/nezetFelulet.js`). A keret semmit nem tölt be: a kódot a
 //     lap kéri a programtól. A negyedik réteg a lap saját CSP-je (`frame-src 'none'` — a kapu fejléce). ⭐ A 92. mérés: a négy
@@ -21,7 +21,7 @@
 //     (Keresés, Struktúra…) így a nézet FÖLÖTT nyílnak, nem cserélik ki (a lap ablakai egy dobozba rajzolnak — az előző a helyén
 //     elveszett, a takarítása nélkül). A doboz a pakli helyétől az alsó sávig ér, és követi a méretüket.
 //
-// Használja: `koinoNezet.js` (a „🧩 Nézetek…” ablak és a kártya gombja), a `SikidomModal.js` (a keret), az `alsoSav.js` (a vissza/előre
+// Használja: `koinoNezet.js` (a „👁️ Nézetek…” ablak és a kártya gombja), a `SikidomModal.js` (a keret), az `alsoSav.js` (a vissza/előre
 // a paklira lép), az `index.html` (a tér és a koino-váltás előtt bezár).
 
 import { apiGet, apiPost } from './utils/apiHelper.js';
@@ -70,7 +70,7 @@ export async function nezetFuttatasa({ modul }) {
   doboz.setAttribute('aria-label', fajta + ': ' + (k.cim ?? ''));
   doboz.innerHTML = '<div class="koino-nezet-futas__sav"><span class="koino-nezet-futas__felirat" title="A nézet egy modul a könyvtáradból ('
     + (k.kartya ? 'egy kártyáról' : 'egy saját fájlból') + '): a koino közös képét látja, írni nem tud, és kifelé nem szólhat. A rajza nem '
-    + 'bizonyíték — a döntés a lap saját kártyáin van.">🧩 ' + html(k.cim) + ' — ' + fajta + ': olvas, nem ír</span><button type="button" '
+    + 'bizonyíték — a döntés a lap saját kártyáin van.">👁️ ' + html(k.cim) + ' — ' + fajta + ': olvas, nem ír</span><button type="button" '
     + 'class="koino-nezet-futas__bezar" data-muvelet="bezar">✕ Bezárás</button></div>';
   const keret = document.createElement('iframe');
   keret.className = 'koino-nezet-futas__keret';
@@ -272,7 +272,7 @@ function nezetElrejtese() {
   visszaGomb = document.createElement('button');
   visszaGomb.type = 'button';
   visszaGomb.className = 'koino-nezet-vissza';
-  visszaGomb.textContent = '🧩 Vissza a nézethez: ' + (futo.cim ?? '');
+  visszaGomb.textContent = '👁️ Vissza a nézethez: ' + (futo.cim ?? '');
   visszaGomb.addEventListener('click', () => {
     if (!futo) return;
     futo.rejtve = false;

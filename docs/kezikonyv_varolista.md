@@ -142,6 +142,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   koino 1 pontja a kézikönyvön) és `kezikonyv/ablak/eloszlas` (csak a tulajdonosoké, mindenkitől a legutóbbi; a kézikönyv alapja).
   315 bejegyzés (új nincs).
 
+- ⭐⭐ **D142 (a kipróbálás apróságai) — 2026-12-15, a (b) úton, a programban:** a nézetek bejegyzéseinek jele 🧩 → 👁️ (12 helyen —
+  `kezikonyv/menu/nezetek` és alpontjai, `…/uj-nezet`, `kezikonyv/kartya/menu/sikidom`, `…/vilagterkep`; a gondolattípusé marad),
+  `kezikonyv/also-sav/csere` (az őrjárat ötpercenként, minden készüléken egy ütemben) és `kezikonyv/ter/menu/eltavolitas/egesz` (a
+  kezdőképernyő „koino” gombja is törlődik). 315 bejegyzés (új nincs).
+
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim

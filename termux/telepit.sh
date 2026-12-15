@@ -134,6 +134,21 @@ EOF
 chmod 700 "$PREFIX/bin/koino"
 echo "✓ Telepítve. A következő indításhoz elég ennyi: koino  (a futó program lapja: koino lap)"
 
+# ===== ⭐ A KEZDŐKÉPERNYŐ „koino” GOMBJA (Csaba, 2026-12-15: „a telefonon, nem hozott, létre ikont.” → „Termux:Widget-tel”) =====
+#
+# A Termux a ~/.shortcuts mappa parancsfájljait a kezdőképernyőre teheti (Termux:Widget — a Google Play-es Termuxban beépítve, máshol
+# a Termux:Widget alkalmazás): a „koino” gomb megnyitja a futó koino lapját, vagy ha nem fut, elindítja — mint Windowson az asztali ikon.
+# A fájl második sora a programot nevezi meg: a törlés (`eltavolitas`) erről ismeri fel, hogy a miénk.
+if mkdir -p "$HOME/.shortcuts" && chmod 700 "$HOME/.shortcuts"; then
+  cat > "$HOME/.shortcuts/koino" <<EOF
+#!$PREFIX/bin/sh
+# koino — a kezdőképernyő gombja (a telepítő írta: $KONYVTAR/termux/telepit.sh)
+"$PREFIX/bin/koino" lap >/dev/null 2>&1 || exec "$PREFIX/bin/koino"
+EOF
+  chmod 700 "$HOME/.shortcuts/koino"
+  echo "✓ A kezdőképernyőre tehetsz egy „koino” gombot: tartsd nyomva a kezdőképernyőt → Widgetek → Termux, és válaszd a „koino”-t."
+fi
+
 # ===== ⭐ A KATTINTHATÓ CÍMEK (Csaba, 2026-11-09: „tudjuk őket kattínthatóvá tenni, hogy ne keljen kimásólni?”) =====
 #
 # A Termux a kiírt címet koppintásra megnyitja, ha a beállításaiban `terminal-onclick-url-open = true` (Termux 0.118 óta) — e nélkül

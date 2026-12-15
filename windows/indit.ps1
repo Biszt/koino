@@ -20,7 +20,7 @@
 #
 # Beállítható (környezet): KOINO_ADAT (alapból %USERPROFILE%\koino-adat — a program mappáján KÍVÜL, hogy a program újratelepítése
 # ne vigye el a kulcsot), KOINO_AZONOSITO (a becenév, alapból sajat), KOINO_ORJARAT_PORT (7373), KOINO_FELULET_PORT (7499),
-# KOINO_KOR (az őrjárat köre percben, 1), KOINO_BONGESZO (üres: a lap magától megnyílik; `kattintasra`: csak kiírja, ha a cím
+# KOINO_KOR (az őrjárat köre percben, 5 — a felület is ezt indítja), KOINO_BONGESZO (üres: a lap magától megnyílik; `kattintasra`: csak kiírja, ha a cím
 # kattintható — a telepítő sor után; `nem`: soha — a próbáknak).
 # ⚠️ UTF-8 BOM-mal mentve: a Windows PowerShell 5.1 a BOM nélküli szkriptet ANSI-ként olvasná (a magyar betűk elromlanának) — a
 # meghívó-próba őrzi.
@@ -35,7 +35,7 @@ if (-not $env:KOINO_ADAT) { $env:KOINO_ADAT = Join-Path $HOME 'koino-adat' }
 $BECENEV = 'sajat'; if ($env:KOINO_AZONOSITO) { $BECENEV = $env:KOINO_AZONOSITO }
 $ORJARAT_PORT = '7373'; if ($env:KOINO_ORJARAT_PORT) { $ORJARAT_PORT = $env:KOINO_ORJARAT_PORT }
 $FELULET_PORT = '7499'; if ($env:KOINO_FELULET_PORT) { $FELULET_PORT = $env:KOINO_FELULET_PORT }
-$KOR = '1'; if ($env:KOINO_KOR) { $KOR = $env:KOINO_KOR }
+$KOR = '5'; if ($env:KOINO_KOR) { $KOR = $env:KOINO_KOR }
 
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) {

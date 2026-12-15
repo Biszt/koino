@@ -56,7 +56,7 @@ const terMenuPont = (felirat, nev) => ({ hely: '#ter-menu-kontener .hamburger-me
 export const MAGYARAZAT_HELYEK = Object.freeze([
   // ----- a menü: a panel tetején a menü egésze, és minden pontja (a gomb végén — a kattintása a menüpontot nem indítja) -----
   { hely: '#hamburger-menu-kontener .hamburger-menu-panel', nev: 'kezikonyv/menu', mod: 'elejere' },
-  // (⭐⭐ D135: a „Síkidom nézet” és a „Világtérkép” a „🧩 Nézetek” ablakba költözött — a bejegyzésük a nézeteké alá. ⭐⭐ D138 ④: a koino
+  // (⭐⭐ D135: a „Síkidom nézet” és a „Világtérkép” a „👁️ Nézetek” ablakba költözött — a bejegyzésük a nézeteké alá. ⭐⭐ D138 ④: a koino
   // egészének pontjai a koinó-kártya ☰-jába, „A program ezen a készüléken…” a tér ☰-jába költözött — a bejegyzésük a téré alá)
   { hely: '#hamburger-menu-kontener .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat', felirat: 'A tér — a koinoim',
     nev: 'kezikonyv/ter', mod: 'vegere' },
@@ -116,11 +116,11 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // ⚠️ a Síkidom ablaka a címét elrejti (teljes képernyő) — az ⓘ a súgó-sor elején áll (a böngészős kipróbálás lelete)
   { hely: '.sikidom-modal__sugo', nev: 'kezikonyv/menu/nezetek/sikidom', mod: 'elejere' },
   { hely: '.modal-panel:has(.rendezes-modal) .modal-cim', nev: 'kezikonyv/menu/rendezes', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🧩 Nézetek', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🧩 Nézet bekapcsolása', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🧩 Új nézet', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '👁️ Nézetek', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '👁️ Nézet bekapcsolása', nev: 'kezikonyv/menu/nezetek', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '👁️ Új nézet', nev: 'kezikonyv/menu/uj-nezet', mod: 'vegere' },
   // ⭐⭐ D137 ②: a saját nézet ablaka
-  { hely: '.modal-cim', felirat: '🧩 Saját nézet', nev: 'kezikonyv/menu/nezetek/sajat', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '👁️ Saját nézet', nev: 'kezikonyv/menu/nezetek/sajat', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '📄 Hogyan írj nézetet?', nev: 'kezikonyv/menu/nezetek/leiras', mod: 'vegere' },
   // ⭐⭐ D134 (②c): az általános javaslat ablaka — a címnél a menüpont bejegyzése, a mezőknél a sajátjuk, a kezdő pontnál a közös
   { hely: '.modal-cim', felirat: '📢 Általános javaslat', nev: 'kezikonyv/kartya/menu/altalanos-javaslat', mod: 'vegere' },
@@ -226,7 +226,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-kod__lista li:first-child .koino-kod__fajl', nev: 'kezikonyv/kartya/kod/fajl', mod: 'vegere' },
   { hely: '.koino-kod__telepites button[data-muvelet="telepites"]', nev: 'kezikonyv/kartya/kod/telepites', mod: 'vegere' },
   { hely: '.koino-kod__keres .koino-torzs-kerheto', nev: 'kezikonyv/ablak/telepites/kod-elhozasa', mod: 'utana' },
-  // ----- A9 — a nézetek: a kártya „🧩 Kód” füle, a „🧩 Nézetek” lista (⚠️ itt MINDEN sor gombjai — a gombok soronként
+  // ----- A9 — a nézetek: a kártya „👁️ Kód” füle, a „👁️ Nézetek” lista (⚠️ itt MINDEN sor gombjai — a gombok soronként
   // mások, az állásuk szerint), a bekapcsolás „▶ Megnyitás most”-ja, az új nézet ablaka -----
   { hely: '.koino-nezet button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
   { hely: '.koino-nezet-ablak button[data-muvelet="megnyit"]', nev: 'kezikonyv/menu/nezetek/megnyitas', mod: 'vegere' },
@@ -235,7 +235,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-nezet button[data-muvelet="ki"]', nev: 'kezikonyv/menu/nezetek/kikapcsolas', mod: 'vegere' },
   { hely: '.koino-nezet button[data-muvelet="ker"]', nev: 'kezikonyv/menu/nezetek/kod-keres', mod: 'vegere' },
   { hely: '.koino-nezet__kod summary', nev: 'kezikonyv/menu/nezetek/kod', mod: 'vegere' },
-  // ⭐⭐ D135: a „🧩 Nézetek” ablak programmal jött nézetei (a sor címénél) és az „☆ Alapértelmezett” gomb (minden soron)
+  // ⭐⭐ D135: a „👁️ Nézetek” ablak programmal jött nézetei (a sor címénél) és az „☆ Alapértelmezett” gomb (minden soron)
   { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="pakli"] strong', nev: 'kezikonyv/menu/nezetek/pakli', mod: 'vegere' },
   { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="sikidom"] strong', nev: 'kezikonyv/menu/nezetek/sikidom', mod: 'vegere' },
   { hely: '.koino-nezet-ablak .koino-nezet__elem[data-nezet="vilagterkep"] strong', nev: 'kezikonyv/menu/nezetek/vilagterkep', mod: 'vegere' },
@@ -256,7 +256,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-nezet-sajat label.koino-nezet__mezo:has([data-mezo="sajat-fajl"])', nev: 'kezikonyv/menu/nezetek/sajat/fajl', mod: 'szovegutan' },
   { hely: '.koino-nezet-sajat label.koino-nezet__mezo:has([data-mezo="sajat-cim"])', nev: 'kezikonyv/menu/nezetek/sajat/nev', mod: 'szovegutan' },
   { hely: '.koino-nezet-sajat button[data-muvelet="felvesz"]', nev: 'kezikonyv/menu/nezetek/sajat/felvesz', mod: 'utana' },
-  // ⭐⭐ D137 ③: a nyilatkozat (a „Mit kérdez” a kártya „🧩 Kód” fülén és az ablakokban; a hibája is), a leírás gombja (a Nézetek és a
+  // ⭐⭐ D137 ③: a nyilatkozat (a „Mit kérdez” a kártya „👁️ Kód” fülén és az ablakokban; a hibája is), a leírás gombja (a Nézetek és a
   // két fájl-ablak gombsorában) és a leírás ablakának két gombja
   { hely: '.koino-nezet__kerdesek > strong', nev: 'kezikonyv/menu/nezetek/nyilatkozat', mod: 'vegere' },
   { hely: '.koino-nezet__nyilatkozat-hiba', nev: 'kezikonyv/menu/nezetek/nyilatkozat', mod: 'vegere' },
@@ -456,6 +456,31 @@ function jelKeszitese(nev) {
   return jel;
 }
 
+// ===================================
+// ⭐⭐ (Csaba, 2026-12-15: „néhány helyen, a i betü, és a gomb, egybe esik, és ha úgy koppíntok, akkor az i betüt érzékeli. ez
+// telefonon, és laptopon is így van.” — „a létrehozás gombot nézd.”): AZ ⓘ NEM KERÜL AKCIÓGOMBBA
+// ===================================
+//
+// Eddig egy gombra szánt ⓘ a gomb BELSEJÉBE került (`vegere`): a „Létrehozás” gomb jobb fele az ⓘ volt (sötétzöld a sötétzöldön — alig
+// látszott), és az oda eső kattintás a magyarázatot nyitotta a létrehozás helyett. ⭐ Most egy akciógomb (gomb, link, gomb-szerepű elem)
+// ⓘ-je a gomb UTÁN áll, testvérként, kis távolsággal — a gomb egész felülete a gombé. Kivétel: a menü sorai (a sor széles, az ⓘ a jobb
+// szélén ül, távol a felirattól), a listák kattintható sorai (az értesítések, a tudatpontok), a javaslat-típus csempéi és a struktúra / a síkidom vezérlő-gombjai (a sarkukban — külön stílus).
+
+/** Ezekben az ⓘ a gombon BELÜL marad (a széles menüsor jobb szélén, a csempe sarkában). */
+const GOMBON_BELUL = '.hamburger-menu-pont, .ertesitesek-modal__elem, .tudatpontok-modal__elem, .javaslat-modal__tipus-gomb, '
+  + '.struktura-modal__vezerlo-gomb, .sikidom-modal__vezerlo-gomb';
+
+/**
+ * Az elem (vagy egy őse) egy akciógomb-e, aminek az ⓘ-je a gomb mögé kerül — a gomb, vagy null.
+ * @param {Element} elem
+ * @returns {Element|null}
+ */
+export function akciogombja(elem) {
+  const g = elem.closest('button, a[href], [role="button"]');
+  if (!g || g.classList.contains(JEL_OSZTALY) || g.matches(GOMBON_BELUL)) return null;
+  return g;
+}
+
 /**
  * A hiányzó jelek a helyükre — minden lap-változás után fut (a figyelő), olcsón: csak ahol még nincs.
  * @param {ParentNode} [gyoker]
@@ -469,15 +494,20 @@ export function jelekElhelyezese(gyoker = document) {
         const szoveg = (h.cimke ? elem.querySelector(h.cimke)?.textContent : elem.textContent)?.trim() ?? '';
         if (h.cimke ? szoveg !== h.felirat : !szoveg.startsWith(h.felirat)) continue;
       }
+      // ⭐ (2026-12-15) egy akciógomb ⓘ-je a gomb MÖGÖTT (lásd fent) — a többi mód csak a gombon kívüli elemekre
+      const gomb = akciogombja(elem);
+      const mogott = gomb ?? (h.mod === 'utana' ? elem : null);
       // ⭐ Ott van-e MÁR — a jelet nézzük, nem egy jelzést az elemen: a lap egyes részeit (a belépő sávja, az állapot-sor) minden
       // frissítéskor újraírja, és a jel ilyenkor eltűnik, az elem maga marad.
-      const megvan = h.mod === 'utana'
-        ? elem.nextElementSibling?.classList.contains(JEL_OSZTALY) && elem.nextElementSibling.dataset.nev === h.nev
+      const megvan = mogott
+        ? mogott.nextElementSibling?.classList.contains(JEL_OSZTALY) && mogott.nextElementSibling.dataset.nev === h.nev
         : [...elem.children].some((c) => c.classList.contains(JEL_OSZTALY) && c.dataset.nev === h.nev);
       if (megvan) continue;
       const jel = jelKeszitese(h.nev);
-      if (h.mod === 'elejere') elem.prepend(jel);
-      else if (h.mod === 'utana') elem.after(jel);
+      if (mogott) {
+        if (gomb) jel.classList.add(JEL_OSZTALY + '--gomb-utan');
+        mogott.after(jel);
+      } else if (h.mod === 'elejere') elem.prepend(jel);
       else if (h.mod === 'szovegutan') {
         const szoveg = [...elem.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
         if (szoveg) szoveg.after(jel); else elem.prepend(jel);

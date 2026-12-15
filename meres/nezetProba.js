@@ -381,7 +381,7 @@ proba('⭐⭐ a PARANCSSOR: `nezet uj` (a kép a típust és a szöveget hordozz
     kod: kodKi.includes(NEZET_HTML.trim()) && kodKi.includes(kod?.lenyomat ?? '?'),
     elonezet: /Mit kérdez \(a nyilatkozata szerint/.test(elonezet) && /· a koino nevét és szabályait \(koino\)/.test(elonezet)
       && !/\(megnyit\)/.test(elonezet) && /hamis rajzot/.test(elonezet) && /nezet be .* igen/.test(elonezet) && jegyzekElotte === null,
-    be: /✓ A kód a könyvtáradba került/.test(be) && !!bekapcsolt && konyvtarFajl === NEZET_HTML && /🧩 bekapcsolva/.test(listaBe)
+    be: /✓ A kód a könyvtáradba került/.test(be) && !!bekapcsolt && konyvtarFajl === NEZET_HTML && /👁️ bekapcsolva/.test(listaBe)
       && /📦 .*„A térkép” · kártyáról \(ebben a koinoban\)/.test(listaBe),
     ki: /kikapcsolva ebben a koinoban/.test(ki) && Object.keys(jegyzekKi.koinok ?? {}).length === 0 && /itt kikapcsolva/.test(listaSajat),
     sajat: /✓ A saját nézet a könyvtáradban: „Saját naptár”/.test(sajat) && /Senki nem nézte át/.test(sajat) && !!sajatModul

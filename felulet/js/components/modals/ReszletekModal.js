@@ -455,7 +455,7 @@ class ReszletekModal {
     const hely = document.createElement('div');
     hely.className = 'reszletek-modal__kulonleges';
     lista.appendChild(hely);
-    this._szakaszCim(hely, kv ? (kv.frissites ? '📦 A programfrissítés' : '🧬 A koino-verzió') : '🧩 A nézet');
+    this._szakaszCim(hely, kv ? (kv.frissites ? '📦 A programfrissítés' : '🧬 A koino-verzió') : '👁️ A nézet');
     const varakozas = document.createElement('p');
     varakozas.className   = 'reszletek-modal__hamarosan';
     varakozas.textContent = 'A kártya kódját kérem a programtól…';

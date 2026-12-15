@@ -158,8 +158,9 @@ proba('⭐ az egész program terve (Windows): a program és a testvérei, a let�
 });
 
 // Rontás: az indító tartalmát nem nézi → egy idegen `koino` parancs is törlődne → bukik; a beállítás-sort nem ismeri fel → marad → bukik;
-// a „már a gépen volt” git is felkínálva → bukik.
-proba('⭐ az egész program terve (Termux): a `koino` indító csak ha a koino mappájára mutat, a `termux.properties` sora a jeléről; a csomagok közül a „már a gépen volt” nem', async () => {
+// a „már a gépen volt” git is felkínálva → bukik. ⭐ (2026-12-15) a kezdőképernyő „koino” gombja (Termux:Widget — `~/.shortcuts/koino`)
+// is, de csak ha EZ a program írta (a második sora nevezi meg); rontás: a tartalmát nem nézi → egy idegen gomb is törlődne → bukik.
+proba('⭐ az egész program terve (Termux): a `koino` indító csak ha a koino mappájára mutat, a kezdőképernyő gombja csak ha a miénk, a `termux.properties` sora a jeléről; a csomagok közül a „már a gépen volt” nem', async () => {
   const otthon = await ujMappa('koino-elt-t-');
   try {
     const program = join(otthon, 'koino');
@@ -169,12 +170,16 @@ proba('⭐ az egész program terve (Termux): a `koino` indító csak ha a koino 
     await fajl(join(adat, FELJEGYZES_FAJL), JSON.stringify({ csomagok: { nodejs: true, git: false, procps: null } }));
     await fajl(join(prefix, 'bin', 'koino'), '#!/bin/sh\nexec sh "' + program + '/termux/indit.sh" "$@"\n');
     await fajl(join(otthon, '.termux', 'termux.properties'), 'extra-keys = []\n\n' + TERMUX_SOR_JEL + '\nterminal-onclick-url-open = true\n');
+    const GOMB = join(otthon, '.shortcuts', 'koino');
+    await fajl(GOMB, '#!/bin/sh\n# koino — a kezdőképernyő gombja (a telepítő írta: ' + program + '/termux/telepit.sh)\nkoino lap || exec koino\n');
     const t = await egeszTerve({ program, adat, rendszer: 'termux', otthon, prefix });
     await fajl(join(prefix, 'bin', 'koino'), '#!/bin/sh\necho mas program\n');
+    await fajl(GOMB, '#!/bin/sh\n# egy másik program gombja\necho mas\n');
     await fajl(join(otthon, '.termux', 'termux.properties'), 'terminal-onclick-url-open = true\n');
     const t2 = await egeszTerve({ program, adat, rendszer: 'termux', otthon, prefix });
     const jo = {
       indito: t.torlendo.some((x) => x.ut === join(prefix, 'bin', 'koino')),
+      gomb: t.torlendo.some((x) => x.ut === GOMB) && !t2.torlendo.some((x) => x.ut === GOMB),
       sor: t.termuxSor?.ut === join(otthon, '.termux', 'termux.properties'),
       csomagok: t.csomagok.map((c) => c.nev).join(',') === 'nodejs,procps',
       gitMarad: t.megmarad.some((m) => m.includes('git') && m.includes('már a gépen volt')),

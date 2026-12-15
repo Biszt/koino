@@ -127,7 +127,7 @@ export function nyilatkozatAlakja(o) {
 export function nezetNyilatkozata(kod) {
   const s = String(kod ?? '').replace(/^\uFEFF/, '');
   const eleje = s.search(/\S/);
-  const minta = ' A fájl legelején ez kell (a nézet-felület leírása mondja el — „🧩 Nézetek” → „📄 Hogyan írj nézetet?”, vagy: '
+  const minta = ' A fájl legelején ez kell (a nézet-felület leírása mondja el — „👁️ Nézetek” → „📄 Hogyan írj nézetet?”, vagy: '
     + 'node koino.js nezet leiras):\n' + NYILATKOZAT_MINTA;
   if (eleje < 0 || !s.startsWith('<!--', eleje)) {
     return { hiba: (s.includes('<!-- ' + NYILATKOZAT_JEL) ? 'A nyilatkozat nem a fájl LEGELEJÉN áll (csak üres hely előzheti meg — a <!doctype '

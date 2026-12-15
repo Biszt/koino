@@ -30,6 +30,46 @@
   background: rgba(255, 255, 255, 0.24);
 }
 
+/* ⭐ (Csaba, 2026-12-15: „néhány helyen, a i betü, és a gomb, egybe esik … a létrehozás gombot nézd.”) — egy akciógomb ⓘ-je a gomb
+   MÖGÖTT áll (`koinoMagyarazat.js` `akciogombja`), nem benne: a gomb egész felülete a gombé. Ha a gomb rejtett, az ⓘ-je sem látszik. */
+.koino-magyarazat__jel--gomb-utan {
+  margin-left: 0.55em;
+}
+
+:is([hidden], [style*="display: none"], [style*="display:none"]) + .koino-magyarazat__jel--gomb-utan {
+  display: none;
+}
+
+/* a javaslat-típus csempéin az ⓘ a csempe sarkában (a felirattól távol — a csempe többi része a csempéé) */
+.javaslat-modal__tipus-gomb {
+  position: relative;
+}
+
+.javaslat-modal__tipus-gomb .koino-magyarazat__jel {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  margin: 0;
+}
+
+/* egy mező fölötti címke ⓘ-je és a mező között hely (telefonon a böngésző a pontatlan koppintást a legközelebbi koppintható elemhez
+   igazítja — 3–7 képpont mellett ez gyakran az ⓘ volt) */
+label[for]:has(> .koino-magyarazat__jel) {
+  display: inline-block;
+  margin-top: 0.3rem;
+  margin-bottom: 0.6rem;
+  margin-right: 0.6rem;   /* ha a mező ugyanabban a sorban áll (a kezdő tudatpont) */
+}
+
+/* a küszöbök szakaszcíme a fölötte álló mezőtől, a szerkesztő ⓘ-je az első blokk-gombtól (telefonon 5–8 képpont volt) */
+.t-modal-kuszob-cim:has(> .koino-magyarazat__jel) {
+  margin-top: 0.5rem;
+}
+
+.eszkoztar-sav--tipusok > .koino-magyarazat__jel {
+  margin-right: 0.8em;
+}
+
 .koino-magyarazat__jel:hover,
 .koino-magyarazat__jel:focus-visible {
   outline: 2px solid var(--szin-elsodleges, #2d6a4f);

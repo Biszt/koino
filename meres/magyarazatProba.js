@@ -652,13 +652,109 @@ proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az
           && String(j['Érintett entitások / 1. Gondolat'] ?? '').startsWith('„Egy gondolat” — Módosítás: változik a címe')
           && String(j['A küszöbök / Támogatottság'] ?? '').includes('a küszöb 60% ✓ teljesül')
           && j['Szavazás állása / Szavazott a körből'] === '1 / 1 e-ember' && j['Tudatpont / Saját pontod'] === '100',
-        kulonleges: String(ki.ny?.['🧩 A nézet / A kódja'] ?? '').startsWith('terkep.html')
-          && ki.ny?.['🧩 A nézet / Ezen a készüléken'] === 'kikapcsolva'
+        kulonleges: String(ki.ny?.['👁️ A nézet / A kódja'] ?? '').startsWith('terkep.html')
+          && ki.ny?.['👁️ A nézet / Ezen a készüléken'] === 'kikapcsolva'
           && ki.kv?.['🧬 A koino-verzió / Ezen a készüléken'] === '✓ ez a program fut'
           && /fájl, .* — nálad megvan: /.test(String(ki.kv?.['🧬 A koino-verzió / A kód'] ?? ''))
       };
       if (!Object.values(r).every(Boolean)) {
         process.stderr.write('    (' + JSON.stringify({ r, ki }).slice(0, 2500) + ')\n');
+        return false;
+      }
+      return true;
+    } finally {
+      cdp?.zar();
+      b.kill();
+      f.folyamat.kill();
+      await varj(800);
+    }
+  });
+
+// ===================================
+// 4c. ⭐ AZ ⓘ NEM KERÜL AKCIÓGOMBBA, ÉS NEM TAPAD A MEZŐKHÖZ (Csaba, 2026-12-15: „néhány helyen, a i betü, és a gomb, egybe esik, és ha
+//     úgy koppíntok, akkor az i betüt érzékeli. ez telefonon, és laptopon is így van.” — „a létrehozás gombot nézd.”)
+// ===================================
+//
+// Az új gondolat ablaka a valódi lapon, két szélességben (telefon: 375, laptop: 1280 képpont). Mérve (a javítás előtt): a „Létrehozás”
+// ⓘ-je a gomb BELSEJÉBEN volt (a gomb jobb fele az ⓘ-é), és telefonon 12 ⓘ állt 3–12 képpontra egy mezőtől vagy gombtól — a böngésző a
+// pontatlan koppintást a legközelebbi koppintható elemhez igazítja. Elvárás: (1) a „Létrehozás” ⓘ-je a gomb UTÁN áll; (2) az ablakban egy
+// akciógombban sincs ⓘ (a menü sorai, a csempék és a vezérlő-gombok sarka kivétel — itt nincs ilyen); (3) mindkét szélességben minden ⓘ
+// legalább 10 képpontra van minden más koppintható elemtől (ami nem az őse). Rontás: (a) az \`akciogombja\` nem ismeri fel a gombot → bukik
+// (1, 2); (b) a címkék távolsága kimarad → telefonon bukik (3).
+
+const JEL_ELHELYEZES_PROBA = (szelesseg) => `(async () => {
+  const varj = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 60 && !document.querySelector('#hamburger-menu-kontener .hamburger-menu-pont'); i++) await varj(250);
+  if (!document.querySelector('#gondolat-modal-mentes-gomb')) {
+    const pont = [...document.querySelectorAll('#hamburger-menu-kontener .hamburger-menu-pont')].find((b) => b.textContent.includes('Új gondolat létrehozása'));
+    pont?.click();
+  }
+  for (let i = 0; i < 40 && !document.querySelector('#gondolat-modal-mentes-gomb + .koino-magyarazat__jel, #gondolat-modal-mentes-gomb .koino-magyarazat__jel'); i++) await varj(250);
+  await varj(600);
+  const gomb = document.querySelector('#gondolat-modal-mentes-gomb');
+  const modal = gomb?.closest('.modal-panel');
+  if (!modal) return JSON.stringify({ nincsAblak: true });
+  const KATT = 'button, a[href], [role="button"], input, select, textarea, summary';
+  const KIVETEL = '.hamburger-menu-pont, .javaslat-modal__tipus-gomb, .struktura-modal__vezerlo-gomb, .sikidom-modal__vezerlo-gomb';
+  const gombban = [...modal.querySelectorAll('.koino-magyarazat__jel')].filter((j) => {
+    const g = j.parentElement?.closest('button, a[href], [role="button"]');
+    return g && !g.matches(KIVETEL);
+  }).map((j) => j.dataset.nev);
+  const kozel = [];
+  for (const j of modal.querySelectorAll('.koino-magyarazat__jel')) {
+    const r = j.getBoundingClientRect(); if (!r.width) continue;
+    for (const k of modal.querySelectorAll(KATT)) {
+      if (k === j || k.classList.contains('koino-magyarazat__jel') || k.contains(j) || j.contains(k)) continue;
+      const q = k.getBoundingClientRect(); if (!q.width || !q.height) continue;
+      const dx = Math.max(q.left - r.right, r.left - q.right, 0), dy = Math.max(q.top - r.bottom, r.top - q.bottom, 0);
+      const d = Math.round(Math.hypot(dx, dy));
+      if (d < 10) kozel.push(d + 'px ' + j.dataset.nev + ' ↔ ' + (k.getAttribute('aria-label') || k.getAttribute('placeholder') || k.tagName));
+    }
+  }
+  return JSON.stringify({ szelesseg: innerWidth, utana: gomb?.nextElementSibling?.classList.contains('koino-magyarazat__jel') === true
+    && gomb.nextElementSibling.dataset.nev === 'kezikonyv/menu/uj-gondolat/letrehozas', benne: !!gomb?.querySelector('.koino-magyarazat__jel'),
+    gombban, kozel });
+})()`;
+
+proba('⭐ az ⓘ nem kerül akciógombba, és nem tapad a mezőkhöz — az új gondolat ablakában a „Létrehozás” ⓘ-je a gomb után, és telefonon és laptopon is minden ⓘ legalább 10 képpontra a többi koppintható elemtől',
+  async () => {
+    const chrome = chromeHelye();
+    if (!chrome) { process.stdout.write('    (nincs Chrome a gépen — a böngészős próba kihagyva; KOINO_CHROME=<út>)\n'); return true; }
+    if (typeof WebSocket !== 'function') { process.stdout.write('    (a Node-ban nincs WebSocket — a böngészős próba kihagyva)\n'); return true; }
+    const otthon = await ujMappa('koino-jelhely-');
+    const adat = join(otthon, 'adat');
+    await parancs(adat, ['koino', 'Jel-próba']);
+    // a profil megvan — különben a lap az első megnyitáskor a profil-űrlapot nyitja (az ablak nem az, amit mérünk)
+    await parancs(adat, ['profil', 'nev=Próba Elek', 'becenev=Elek']);
+    await parancs(adat, ['gondolat', 'Egy gondolat', 'a szövege']);
+    const f = await felulete(adat, 8089);
+    const profil = await ujMappa('koino-jelhely-profil-');
+    const b = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+      '--remote-allow-origins=*', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+    let cdp = null;
+    try {
+      let port = null;
+      for (let i = 0; i < 100 && !port; i++) {
+        await varj(200);
+        port = (await readFile(join(profil, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0].trim() || null;
+      }
+      if (!port) throw new Error('a Chrome nem nyitott DevTools-portot');
+      const lapok = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+      cdp = await cdpKapcsolat(lapok.find((l) => l.type === 'page').webSocketDebuggerUrl);
+      await cdp.kuld('Page.enable');
+      await cdp.kuld('Runtime.enable');
+      const ki = {};
+      for (const [nev, w, h, mobil] of [['telefon', 375, 812, true], ['laptop', 1280, 800, false]]) {
+        await cdp.kuld('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: mobil });
+        cdp.esemenyek.length = 0;
+        await cdp.kuld('Page.navigate', { url: 'http://127.0.0.1:' + f.port + '/?kulcs=' + f.kulcs });
+        for (let i = 0; i < 100 && !cdp.esemenyek.some((e) => e.method === 'Page.loadEventFired'); i++) await varj(200);
+        ki[nev] = JSON.parse(await ertekel(cdp, JEL_ELHELYEZES_PROBA(w)));
+      }
+      const jo = (x) => x && !x.nincsAblak && x.utana === true && x.benne === false && x.gombban.length === 0 && x.kozel.length === 0;
+      const r = { telefon: jo(ki.telefon), laptop: jo(ki.laptop) };
+      if (!Object.values(r).every(Boolean)) {
+        process.stderr.write('    (' + JSON.stringify({ r, ki }).slice(0, 1800) + ')\n');
         return false;
       }
       return true;

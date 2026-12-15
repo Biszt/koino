@@ -194,7 +194,7 @@
     {
       "nev": "kezikonyv/ter/menu/eltavolitas/egesz",
       "cim": "Az egész program (minden koinoval)",
-      "szoveg": "Minden törlődik, amit a koino erre a készülékre tett: a program mappája (és a mellé tett másolatai — az előző program, egy félbemaradt letöltés, a kipróbált változat, a fejlesztési másolat: abban a saját változtatásaid is), az adat-mappa (az azonosságod kulcsai és az összes koinod), Windowson az asztali „koino” ikon és az „Alkalmazások” bejegyzés (csak ha EZT a programot indítják), a Termuxban a koino parancs és a Termux beállításainak koino-sora.\n\nA Node.js-t (a Termuxban a nodejs, git és procps csomagot) magától nem törli — csak ha lent bejelölöd. Ha ezen a készüléken van az azonosságod kulcsa, a törlés előtt a csere-kulcsot nyugtáznod kell."
+      "szoveg": "Minden törlődik, amit a koino erre a készülékre tett: a program mappája (és a mellé tett másolatai — az előző program, egy félbemaradt letöltés, a kipróbált változat, a fejlesztési másolat: abban a saját változtatásaid is), az adat-mappa (az azonosságod kulcsai és az összes koinod), Windowson az asztali „koino” ikon és az „Alkalmazások” bejegyzés (csak ha EZT a programot indítják), a Termuxban a koino parancs, a kezdőképernyő „koino” gombja és a Termux beállításainak koino-sora.\n\nA Node.js-t (a Termuxban a nodejs, git és procps csomagot) magától nem törli — csak ha lent bejelölöd. Ha ezen a készüléken van az azonosságod kulcsa, a törlés előtt a csere-kulcsot nyugtáznod kell."
     },
     {
       "nev": "kezikonyv/ter/menu/eltavolitas/koino",
@@ -463,8 +463,8 @@
     },
     {
       "nev": "kezikonyv/menu/nezetek",
-      "cim": "🧩 Nézetek…",
-      "szoveg": "Itt vannak a nézeteid, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — amit egy kártyáról bekapcsoltál (a kód másolata), vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók. Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nA közösség feltöltött nézetei kártyák a pakliban (a fejlécükben „🧩 nézet” jel áll): egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg. Ezek nem itt állnak — itt csak az van, amit már begyűjtöttél. Egy nézet-kártyát a kártya „🧩 Kód” fülén kapcsolsz be: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit kérdez a nézet (a fájl elején álló nyilatkozata szerint — mást nem kérdezhet) és mit nem lát. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül, és innentől itt áll. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a kártya „🧩 Kód” füle szól, hogy van újabb.\n\nSaját nézetet is írhatsz (akár egy AI segítségével): a „📄 Hogyan írj nézetet?” megmutatja, mi kell hozzá."
+      "cim": "👁️ Nézetek…",
+      "szoveg": "Itt vannak a nézeteid, egyenrangúan — nincs fő nézet, csak alapértelmezett. Két csoportban: a PROGRAMMAL JÖTTEK (a pakli, a síkidom, és ami még készül: a világtérkép) a programmal együtt frissülnek; A KÖNYVTÁRADBAN a te készülékeden élő nézetek — amit egy kártyáról bekapcsoltál (a kód másolata), vagy egy saját fájl —, bármelyik koinodban bekapcsolhatók. Bármelyik megnyitható; az alapértelmezett (☆) a programmal jöttek közül való.\n\nA közösség feltöltött nézetei kártyák a pakliban (a fejlécükben „👁️ nézet” jel áll): egy-egy kis program (egy HTML-fájl egy kártya szövegében), ami a koino gondolatait a maga módján mutatja meg. Ezek nem itt állnak — itt csak az van, amit már begyűjtöttél. Egy nézet-kártyát a kártya „👁️ Kód” fülén kapcsolsz be: előtte egy ablak megmondja, ki tette fel, hány pont van rajta, mit kérdez a nézet (a fájl elején álló nyilatkozata szerint — mást nem kérdezhet) és mit nem lát. A nézet zárt keretben fut: a koinoból csak olvasni tud, és semmit nem küldhet ki a hálózatra. A bekapcsolás a te készülékedé: a kód másolata a könyvtáradba kerül, és innentől itt áll. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább, és a kártya „👁️ Kód” füle szól, hogy van újabb.\n\nSaját nézetet is írhatsz (akár egy AI segítségével): a „📄 Hogyan írj nézetet?” megmutatja, mi kell hozzá."
     },
     {
       "nev": "kezikonyv/menu/nezetek/megnyitas",
@@ -473,7 +473,7 @@
     },
     {
       "nev": "kezikonyv/menu/nezetek/bekapcsolas",
-      "cim": "🧩 Bekapcsolás…",
+      "cim": "👁️ Bekapcsolás…",
       "szoveg": "Megnyitja a bekapcsolás ablakát: ki tette fel a nézetet, hány pont van rajta, mit kérdez (a nyilatkozata szerint) és mit nem lát — és hogy a rajza nem bizonyíték. „Igen, bekapcsolom” után a kód másolata a könyvtáradba kerül, és a nézet a TE készülékeden, ebben a koinoban fut. Ha egy szerkesztési egyezmény később új kódot hoz a kártyára, nálad a korábbi fut tovább; a lap jelzi, hogy van újabb, és az újat külön kapcsolhatod be („Az új kód…”)."
     },
     {
@@ -494,7 +494,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/konyvtar",
       "cim": "📦 A könyvtáradban",
-      "szoveg": "A nézetek, amelyek a TE készülékeden élnek — koinótól függetlenül. Kétféleképpen kerül ide nézet: ha egy kártyáról bekapcsolod (a kód másolata kerül ide), vagy ha egy saját HTML-fájlt veszel fel (akár egy AI segítségével írtat). Ami itt van, bármelyik koinodban bekapcsolható — koinonként. Ha egy kártya kódja később változik, nálad a korábbi fut tovább; a kártya „🧩 Kód” füle szól, ha újabb van. Csak a begyűjtött nézeteid állnak itt — a koino többi nézet-kártyája a pakliban van.\n\nA könyvtár a készüléké: a többiek nem látják, és a koinoban semmit nem változtat. Legfeljebb 64 nézet fér el (együtt 64 MB)."
+      "szoveg": "A nézetek, amelyek a TE készülékeden élnek — koinótól függetlenül. Kétféleképpen kerül ide nézet: ha egy kártyáról bekapcsolod (a kód másolata kerül ide), vagy ha egy saját HTML-fájlt veszel fel (akár egy AI segítségével írtat). Ami itt van, bármelyik koinodban bekapcsolható — koinonként. Ha egy kártya kódja később változik, nálad a korábbi fut tovább; a kártya „👁️ Kód” füle szól, ha újabb van. Csak a begyűjtött nézeteid állnak itt — a koino többi nézet-kártyája a pakliban van.\n\nA könyvtár a készüléké: a többiek nem látják, és a koinoban semmit nem változtat. Legfeljebb 64 nézet fér el (együtt 64 MB)."
     },
     {
       "nev": "kezikonyv/menu/nezetek/konyvtar/bekapcsolas",
@@ -519,7 +519,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/sajat/nev",
       "cim": "A nézet neve",
-      "szoveg": "Ezen a néven látod a könyvtáradban és a „🧩 Nézetek” ablakban. Alapból a nyilatkozatában kimondott név — átírhatod. Csak a te készülékedé."
+      "szoveg": "Ezen a néven látod a könyvtáradban és a „👁️ Nézetek” ablakban. Alapból a nyilatkozatában kimondott név — átírhatod. Csak a te készülékedé."
     },
     {
       "nev": "kezikonyv/menu/nezetek/sajat/felvesz",
@@ -559,7 +559,7 @@
     {
       "nev": "kezikonyv/menu/nezetek/sikidom",
       "cim": "🔷 Síkidom",
-      "szoveg": "A programmal jött nézetek egyike (a „🧩 Nézetek” ablakból nyílik, és lehet az alapértelmezett). A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne: húzással mozgatod, görgetéssel (telefonon két ujjal csippentve) nagyítod. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
+      "szoveg": "A programmal jött nézetek egyike (a „👁️ Nézetek” ablakból nyílik, és lehet az alapértelmezett). A koino gondolatai síkidomokként: minden gondolat egy alakzat, amelynek a TERÜLETE a rá tett tudatpontokkal arányos — ami a közösségnek fontosabb, az nagyobb. A gyerekei az alakzat belsejében kapnak helyet.\n\nNagyíthatsz és mozoghatsz benne: húzással mozgatod, görgetéssel (telefonon két ujjal csippentve) nagyítod. Egy alakzatra koppintva a nézet rá fókuszál (a síkidomban maradsz); dupla koppintással a nézet bezárul, és a pakli arra a gondolatra ugrik. Ha egy ág gyerekeit a készüléked még nem ismeri, a nézet kimondja, és a program elkéri őket."
     },
     {
       "nev": "kezikonyv/menu/nezetek/sikidom/nagyitas",
@@ -758,7 +758,7 @@
     },
     {
       "nev": "kezikonyv/menu/uj-nezet",
-      "cim": "🧩 Új nézet…",
+      "cim": "👁️ Új nézet…",
       "szoveg": "Itt tölthetsz fel egy nézetet: egy HTML-fájlt (egy kis programot, ami a koino gondolatait mutatja meg), egy címet, egy leírást, és a tudatpontot, amit rá teszel. A nézet egy kártya szövegében él, így bárki megnézheti a kódját, mielőtt bekapcsolja.\n\nA kártyája a koinoban mindenkihez eljut; a kártyán a kódja (a szkript és a stílus a HTML-fájlban) csak szerkesztési egyezménnyel változhat. Futni csak annál fut, aki a saját készülékén bekapcsolja — ilyenkor a kód másolata az ő könyvtárába kerül (ha a kártya kódja később változik, nála a korábbi fut tovább), és zárt keretben fut: a koinoból csak olvas, nem ír, és kifelé nem szólhat. Új változathoz inkább tölts fel új kártyát (a leírásában hivatkozhatsz a régire)."
     },
     {
@@ -769,7 +769,7 @@
     {
       "nev": "kezikonyv/menu/uj-nezet/nev",
       "cim": "A nézet neve (a kártya címe)",
-      "szoveg": "A nézet kártyájának címe — erről ismerik fel a pakliban és a „🧩 Nézetek…” listájában. Alapból a nyilatkozatában kimondott név — átírhatod."
+      "szoveg": "A nézet kártyájának címe — erről ismerik fel a pakliban és a „👁️ Nézetek…” listájában. Alapból a nyilatkozatában kimondott név — átírhatod."
     },
     {
       "nev": "kezikonyv/menu/uj-nezet/leiras",
@@ -1219,7 +1219,7 @@
     {
       "nev": "kezikonyv/also-sav/csere",
       "cim": "🔄 A csere",
-      "szoveg": "A koinoban nincs szerver: a készülékek egymással CSERÉLNEK — ami az egyiken új (gondolat, tudatpont, szavazat), az a cserével jut el a többihez.\n\nA felirat eleje: mikor volt az utolsó csere, és ha hozott újat, mennyit (+N). A vége: mikor jön a következő — „⏭ 0:42” (visszaszámlálás), „⏳ csere most”, vagy „az őrjárat nem fut”.\n\nAz ŐRJÁRAT a program háttérben futó része, ami rendszeresen (néhány percenként — a telefonon indítva percenként) megkeresi a társaidat, és cserél velük. Ha nem fut, a készüléked magától nem cserél — a felület ilyenkor magától elindítja (az indulása után fél perccel, és utána percenként ránéz); ha mégsem fut, a felirat megmondja, mivel indíthatod. Ha egy csere újat hoz, a lap magától frissül; rákoppintva most is frissítheted."
+      "szoveg": "A koinoban nincs szerver: a készülékek egymással CSERÉLNEK — ami az egyiken új (gondolat, tudatpont, szavazat), az a cserével jut el a többihez.\n\nA felirat eleje: mikor volt az utolsó csere, és ha hozott újat, mennyit (+N). A vége: mikor jön a következő — „⏭ 0:42” (visszaszámlálás), „⏳ csere most”, vagy „az őrjárat nem fut”.\n\nAz ŐRJÁRAT a program háttérben futó része, ami rendszeresen (ötpercenként — az órához igazítva, minden készüléken egy ütemben) megkeresi a társaidat, és cserél velük. Ha nem fut, a készüléked magától nem cserél — a felület ilyenkor magától elindítja (az indulása után fél perccel, és utána percenként ránéz); ha mégsem fut, a felirat megmondja, mivel indíthatod. Ha egy csere újat hoz, a lap magától frissül; rákoppintva most is frissítheted."
     },
     {
       "nev": "kezikonyv/also-sav/felderites",
@@ -1339,12 +1339,12 @@
     {
       "nev": "kezikonyv/kartya/menu/sikidom",
       "cim": "🔵 Síkidom nézet (innen)",
-      "szoveg": "A síkidom nézet ebből a kártyából indítva: a kártya gyerekei a területén belül, és a felmenői is látszanak — így a környezete is. A koppintás ugyanaz, mint a „🧩 Nézetek” ablakból nyitva: egy koppintás rá fókuszál, a dupla a paklit oda viszi."
+      "szoveg": "A síkidom nézet ebből a kártyából indítva: a kártya gyerekei a területén belül, és a felmenői is látszanak — így a környezete is. A koppintás ugyanaz, mint a „👁️ Nézetek” ablakból nyitva: egy koppintás rá fókuszál, a dupla a paklit oda viszi."
     },
     {
       "nev": "kezikonyv/kartya/menu/vilagterkep",
       "cim": "🚧 Világtérkép",
-      "szoveg": "Ez a nézet még fejlesztésre vár (a „🧩 Nézetek” ablakban is): a koino gondolatait egy világtérképen mutatná meg."
+      "szoveg": "Ez a nézet még fejlesztésre vár (a „👁️ Nézetek” ablakban is): a koino gondolatait egy világtérképen mutatná meg."
     },
     {
       "nev": "kezikonyv/kartya/menu/rendezes",
