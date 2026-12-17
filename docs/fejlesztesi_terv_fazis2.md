@@ -8225,79 +8225,109 @@ próbák 58 (1922 / 1734).
 ⚠️ A gépi csere csapdái (a 2026-11-21-i „koinó → koino” csere tanulsága): a szó-részletek (`osok` a `tulajdonosok`-ban, `gyerek` a `gyereksz…`-ban),
 Csaba idézetei, a korábbi D-szakaszok és a más értelmű előfordulások — ezért fájlonként, a mag próbáival lépésenként.
 
-### D144. A MEGHÍVÁS EGY „SZIGORÚ” ROUTER MÖGÖTT: „AZ EGYIK MEGHÍVÁS NEM SIKERŰLT” — MÉRÉS, KIMONDÁS, MEGOLDÁS (2026-12-17)
+### D144. A MEGHÍVÁS ÉS A ROUTERFAJTÁK: „AZ EGYIK MEGHÍVÁS NEM SIKERŰLT” — MÉRÉS, KIMONDÁS, MEGOLDÁS (2026-12-17)
 
 *Csaba (2026-12-17): „vóltam a barátaimnál, tegnap, és az egyik meghívás nem sikerűlt. 4 óra felé.”* — a lelet után a programbeli
-megoldás tervére: *„Igen, tervezd meg”*.
+megoldás tervére: *„Igen, tervezd meg”*; a kerülőútra: *„ez nem fontos, úgy is új koino-t kezdek hamarossan. koncentráljunk a
+routerfajtákra.”*; a kérdésekre (RF1–RF3): *„mindet elfogadom”*.
 
 **A lelet (a laptop őrjárat-naplója, 2026-12-16 — `orjarat-koino-csira.log`):**
 - A két meghívó (Lea, Éva) a laptopé, és a laptop otthon futott. Éva 15:35-től, Lea 15:40-től jelentkezett a meghívó rekeszében a barátok
   wifijéről (egy nyilvános cím: 94.21.217.191); a laptop ötpercenként kopogott rájuk, és a D141 követésével rögtön utána is — minden
   körben: „egyik rés sem nyílt meg”.
-- **Lea 17:31-kor belépett** — amikor a telefonja másik hálózatra került (130.43.209.193): az első kopogásra, 88 ms alatt nyílt a rés.
-- ❌ **Éva nem jutott be:** a laptop 2026-12-17 13:25-kor is kopogott rá (159 kör ugyanarra a címre, 94.21.217.191:65471) — a meghívója
-  él, a koinója most is próbálkozik.
-- A laptop és a barátok hálózata között **egész nap egyszer sem** nyílt rés: este Lea, már tagként, a wifijükről szintén elérhetetlen
-  volt (a naplóban „néma társ” — 18:55).
+- **Lea 17:31-kor belépett** — amikor a telefonja másik hálózatra került (130.43.209.193): az első kopogásra, 88 ms alatt nyílt a rés, és
+  18:45-ig minden körben újra (~1,5 mp-cel a kör eleje után — a fal órájához igazított kör működött).
+- ❌ **Éva nem jutott be:** a laptop 2026-12-17 13:25-kor is kopogott rá (159 kör ugyanarra a címre, 94.21.217.191:65471).
+- A laptop és a barátok hálózata között **egyszer sem** nyílt rés: este Lea, már tagként, a wifijükről többször kiírta az új címét a
+  táblára (18:55-től — tehát futott és kört járt), de a laptop őt sem érte el.
 
-**A mérés (2026-12-17, a laptopon):** egy foglalatról három tükör (két Google-név — egy címen — és a Cloudflare: két különböző cím)
-**ugyanazt** a külső portot látta (26028, a helyi port 49172) → a laptop routere **cél-független**: egy kaput nyit minden cél felé, a
-résfúrásra alkalmas. A barátok hálózatát még nem mértük.
+**A routerfajták — mit csinál egy router egy kimenő UDP-csomaggal:**
+1. **Kiosztás — milyen külső kaput ad.** *Cél-független:* egy belső foglalatnak egy külső kapu, bármelyik cél felé — amit a tükör lát,
+   azt látja a társ is („könnyű”). *Cél-függő:* minden új célhoz (címhez, vagy cím+porthoz) új kapu — a tükör mást lát, mint amit a társ
+   fog („szigorú”; a szakirodalomban szimmetrikus NAT). A cél-függő kapui jöhetnek sorban (+1, +2 …) vagy véletlenül — a sorban jövő
+   kitalálható.
+2. **Szűrés — kit enged be a kapun.** *Mindenkit* (cél-független szűrés); *csak attól a címtől, akinek írtunk*, bármelyik portjáról
+   (cím-függő); *csak attól a cím:port-tól*, akinek írtunk (cím- és port-függő).
+3. **A ráadások.** Megkérhető-e kapura (UPnP, NAT-PMP, PCP); áll-e mögötte egy második NAT a szolgáltatónál (szolgáltatói NAT — akkor a
+   router megkérése nem elég: a router külső címe sem nyilvános); van-e globális IPv6 (ott nincs kiosztás, csak szűrés); átengedi-e a
+   UDP-t egyáltalán (vendég- és céges hálók néha csak a webet engedik).
 
-**Miért nem nyílik a rés (a kód szerint — ⚠️ feltevés, a mérés dönti el):** a rés a két fél egyidejű kopogásából nyílik (36/d). A belépő a
-saját külső portját a Google tükrétől kérdezi meg (`udpKapu.js` `sajatCim` → `pajzsfuro.js` `kulsoCimFoglalaton`, `stun.l.google.com`),
-és ezt írja a rekeszbe. Ha a barátok routere **cél-függő** (minden célhoz új kaput nyit — a szakirodalomban „szimmetrikus NAT”), akkor
-Éva csomagja a laptop felé más porton megy ki, mint amit a tükör látott: a laptop a rekesz portjára kopog — azt a barátok routere eldobja
-—, Éva csomagja pedig egy ismeretlen portról érkezik, amit a laptop routere is eldobhat, ha a portra is szűr. A `p2p_megoldasok.md` 2.
-pontja szerint ez a résfúrás kb. 30%-a: továbbító nélkül nincs rá általános megoldás. Lehetséges az is, hogy a barátok routere a UDP-t
-szűri — ez kevésbé valószínű: a DHT-n át a rekeszbe írni tudtak.
+**Mi nyílik ma.** A koino mai útja: a két fél a fal órájához igazított körben (30. mérés) egyszerre kopog, másodpercenként; a beérkező
+kopogásra a FORRÁS-portjára kopog vissza (`udpKapu.js` — a naplóban „ismeretlen kopogott be … visszakopogok”), és a más portról jött
+HALLAK-ot is elfogadja (32. mérés).
+
+| A két fél | Ma | Ami kellene |
+|---|---|---|
+| 1. mindkettő cél-független (bármilyen szűréssel) | ✔ | — |
+| 2. az egyik cél-független és mindenkit beenged, a másik cél-függő | ✔ — a szigorú fél kopogása az új kapuján bejut, a könnyű fél oda kopog vissza | — |
+| 3. az egyik cél-független és cím-függően szűr, a másik cél-függő | ✔, ha a kopogások átfednek — a könnyű fél kopogása megnyitja a szűrőjét a szigorú fél CÍMÉRE, és a szigorú fél következő kopogása bármely portról bejut | — |
+| 4. az egyik cél-független, de cím- és port-függően szűr, a másik cél-függő | ✗ | kapukérés, port-találgatás vagy továbbító |
+| 5. mindkettő cél-függő | ✗ | kapukérés valamelyik oldalon; sorban jövő kapuknál találgatás; különben továbbító |
+| 6. valamelyik oldalon nincs (vagy csak részben van) UDP | ✗ | továbbító TCP-n (például a 443-as porton) |
+
+Ha bármelyik fél routere kérésre kaput ad (és nincs mögötte szolgáltatói NAT), az a fél a 2. sor könnyű fele lesz → ✔. Ha mindkét félnek
+van globális IPv6-ja, közvetlenül is mehetne — ⚠️ de a kapu ma csak IPv4-es (`udpKapu.js`: „IPv6-cím az IPv4-es kapun” — kihagyja).
+
+**A mérés (2026-12-17, a laptopon — RFC 5780-as tükrökkel, amelyek másik címükről és portjukról is felelnek):**
+- egy foglalatról a tükör mindkét címe és mindkét portja **ugyanazt** a külső kaput látta → kiosztás: **cél-független**;
+- a válasz akkor is bejött, amikor a tükör a **másik IP-címéről** küldte (stun.1und1.de, stun.sipy.cz, stun.easybell.de — három külön
+  szolgáltató) → szűrés: **mindenkit beenged**.
+- ⇒ **A laptop routere a legbarátságosabb fajta** (a szakirodalomban „full cone”): vele a táblázat 1–3. sora nyílik — egy szigorú,
+  cél-függő routerrel is.
+- ⚠️ A Google tükre nem tud másik címről felelni (a fajtát nem méri); a stun.stunprotocol.org már nincs — a mérés több tükörre támaszkodjon.
+
+**A helyesbített feltevés — ⛔ a délelőtti „szigorú (szimmetrikus) NAT” egyedül nem magyarázza:**
+- Ha a laptop mindenkit beenged, akkor a barátok bármelyik készülékéről jött kopogás bejutott volna a laptop koinójához, és az kiírja
+  („ismeretlen kopogott be …” vagy „rés nyílt”). A naplóban 2026-12-15 22:23 óta (3442 sor) a barátok címéről **egy ilyen sor sincs** —
+  sem Évától (jelentkező, ~22 órán át), sem Leától (este tagként).
+- Leától a mobilnetről ugyanez **minden körben bejött**; a meghívóban a laptop címe jó volt (a meghívókban a …164:26097 áll, és a laptop
+  köre ma is ezt méri — `csere.json` `kor.kulso`).
+- ⇒ **A barátok hálózatából a koino kopogásai a laptop felé nem jutottak ki** — vagy a készülékek nem küldték —, miközben a tükör (Google,
+  19302) és a DHT (a rekesz írása) működött. Ez a 6. sorhoz (a UDP részleges szűrése) vagy egy programbeli okhoz áll közel, nem a szigorú
+  NAT-hoz. Ami eldönti: a barátok egyik készülékének naplója („N címre kopogtam”) vagy egy kopogás-próba ott (①).
 
 **Amit a program ma NEM tud:**
-- nem méri, milyen a saját hálózata — egy tükröt kérdez, a leképezés fajtáját nem látja;
-- nem mondja ki: a laptop naplója írja („kopogok rá”), de a lapon sem a meghívó, sem a belépő nem látja, hogy a belépés elakadt, és mit
-  tehetne;
-- a routert nem kéri meg magától kapunyitásra (UPnP, NAT-PMP, PCP — ez csak a kézi `kapu` parancsban van, IPv6-ra: `kapunyitas.js`);
-- továbbító nincs.
+- nem méri a hálózata fajtáját — egy tükröt kérdez, egy porttal;
+- nem mondja ki: a laptop naplója írja („kopogok rá”), de a lapon sem a meghívó, sem a belépő nem látja, hogy a belépés elakadt;
+- a routert nem kéri meg magától kapura (UPnP, NAT-PMP, PCP — csak a kézi `kapu` parancsban, IPv6-ra: `kapunyitas.js`);
+- a kapu csak IPv4-es; port-találgatás és továbbító nincs.
+- ✅ Amit tud (és a terv délelőtt tévesen új útnak írt — „válasz a beérkező kopogás portjára”): a beérkező kopogásra a forrás-portjára
+  kopog vissza, és a kör a fal órájához igazodik — ezért nyílik ma a táblázat 2. és 3. sora.
 
-**A javasolt lépések:**
+**A lépések:**
 
-① **Mérés — minden készülék megméri a saját hálózatát** (a döntés előtt kell; kicsi):
-- a kapu foglalatáról két különböző című tükör (Google és Cloudflare): ugyanaz a port → cél-független, más → cél-függő; megkérdezi a
-  routert (UPnP, NAT-PMP, PCP — IPv4-en is), adna-e kaput; és van-e globális IPv6-címe;
-- az eredmény a naplóban (indításkor és hálózatváltáskor egy sor), és RF2 szerint a lapon is — hétköznapi szavakkal (például: „a routered
-  minden kapcsolathoz új kaput nyit — egy másik otthoni hálózattal nehezen ér össze”);
-- a rekeszben és a hirdetőtáblán egy jel („cél-függő vagyok”) — a másik fél ebből tudja, melyik utat próbálja;
-- ⭐ a terepen: a barátoknál (Éva vagy Lea készülékén, vagy Csaba telefonján az ő wifijükön) a mérés megmondja az okot.
+① **Mérés — minden készülék megméri a saját hálózatát:**
+- *kiosztás:* a kapu foglalatáról legalább két RFC 5780-as tükör (más-más szolgáltató), mindegyiknek mindkét címe — ugyanaz a kapu →
+  cél-független, más → cél-függő; több próbából az is, hogy a kapuk sorban vagy véletlenül jönnek;
+- *szűrés:* a tükör a másik címéről, illetve a másik portjáról felel — bejön-e;
+- *ráadások:* megkérhető-e a router (UPnP, NAT-PMP, PCP — IPv4-en is), és a router külső címe egyezik-e a tükör látta címmel (ha nem:
+  szolgáltatói NAT); van-e globális IPv6; ha egy tükör sem felel: „ez a háló a UDP-t nem engedi”;
+- az eredmény a naplóban (indításkor és hálózatváltáskor egy sor), a lapon (RF2 (A)), és egy rövid jel a rekeszben és a táblán (a fajta)
+  — a másik fél ebből tudja, melyik utat próbálja;
+- ⭐ **a kopogás-próba** (a terepen): a készülék egy percig kopog egy ismert társra, és a társ naplója megmutatja, bejött-e — a barátoknál
+  ez dönti el a 6. sort.
 
-② **Kimondás — a belépő és a meghívó is tudja, mi történik** (bármelyik megoldás mellett kell):
-- a belépő lapján, ha RF1 ideje óta jelentkezik, és a meghívója gépe nem érte el: „A meghívód gépe ezen a hálózaton nem ér el. Kapcsolj
-  át pár percre mobilnetre (wifi ki), vagy lépj be ott, ahol a meghívód gépe is elér.” — ha az ① szerint a router cél-függő, ezt is;
-- a meghívó lapján (Meghívóim, a meghívó sorában): például „Éva 2 órája jelentkezik, de a gépét nem érem el — a hálózata nem enged be”.
+② **Kimondás — a belépő és a meghívó is tudja, mi történik:**
+- a belépő lapján, 3 sikertelen kör után (RF1 (A), ~15 perc): „A meghívód gépe ezen a hálózaton nem ér el.” — és amit az ① mért (például
+  „ez a háló nem engedi ki a kopogásaidat”), és amit tehet;
+- a meghívó lapján (Meghívóim, a meghívó sorában): például „Éva 2 órája jelentkezik, de a gépét nem érem el”.
 
-③ **Megoldás — a mérés után választunk** (RF3):
-- (A) **A router megkérése:** a koino magától kaput kér a routertől (UPnP — a legtöbb otthoni router ismeri —, NAT-PMP, PCP; IPv4-en
-  is), és a kapott külső címet hirdeti. Ha a barátok routere engedi, a cél-függő leképezés kikerül: a laptop egyenesen kopoghat. Ugyanez
-  a tagoknak is segít (este Lea a wifijükről tagként sem érte el a laptopot). Kockázat: egy nyitott kapu a routeren — a koino úgyis csak
-  aláírt, ellenőrzött üzenetre válaszol, és a kérés lejár, ha a koino leáll.
-- (B) **Válasz a beérkező kopogás portjára:** ha a belépő jelzi, hogy cél-függő, a meghívó a tőle ténylegesen érkező csomag forrásportjára
-  válaszol. Akkor megy, ha a meghívó routere csak a címre szűr, a portra nem — ezt a laptopon még mérni kell (egy társsal, aki más
-  portról szól).
-- (C) **Port-találgatás** (sok próba sok portra): a szakirodalom ismeri, de zajos, és a kopogtatás zaj-szűrése (M3) bünteti — csak ha (A)
-  és (B) nem megy.
-- (D) **Továbbító a tagok közül:** egy tag, akit mindkét fél elér (például aki ugyanazon a wifin van, mint a belépő), továbbítja a
-  csomagokat — titkosítva, bele nem lát. Ez a 30% végleges megoldása, de a legnagyobb munka, és alapelvi kérdés is (egy zárt koino tagja
-  a belépés idejére nem-tagnak továbbít) — külön D-ben.
+③ **Megoldás — soronként, a terepi mérés után:**
+- (A) **kapukérés** (RF3 (A): alapból, a Beállításokban kikapcsolható): a koino magától kaput kér a routertől (UPnP, NAT-PMP, PCP; IPv4-en
+  is), és a kapott külső címet hirdeti — a 4. és 5. sorra, ha az egyik router enged, és nincs mögötte szolgáltatói NAT. A tagoknak is
+  segít. Kockázat: egy nyitott kapu a routeren — a koino úgyis csak aláírt, ellenőrzött üzenetre válaszol, és a kérés lejár, ha leáll.
+- (B) **IPv6-os kapu:** ha mindkét félnek van globális IPv6-ja, a kapu azon is kopogjon (ma kihagyja).
+- (C) **port-találgatás** (a 4. sorra): a szigorú fél sok foglalatról kopog, a könnyű fél sok portra — 256 foglalat és ~1000 próba ~98%
+  eséllyel talál; sorban jövő kapuknál a következő néhány elég. Zajos: az M3 zaj-szűrése és a routerek árasztás-védelme büntetheti.
+- (D) **továbbító a tagok közül** (az 5. és 6. sorra): egy tag, akit mindkét fél elér, továbbítja a csomagokat — titkosítva, bele nem lát.
+  A legnagyobb munka, és alapelvi kérdés is (egy zárt koino tagja a belépés idejére nem-tagnak továbbít) — külön D-ben.
 
-**A kérdések (Csaba döntésére):**
-- **RF1 — mikor szóljon a lap a belépőnek?** (A) 3 sikertelen kör után (~15 perc) — *ajánlott*: Leánál a jó hálózaton az első kopogás
-  azonnal nyitott, tehát 3 kudarc már jel; (B) 1 óra után; (C) csak a naplóban.
-- **RF2 — a hálózat mérése látszik-e a lapon?** (A) igen, a Részletes adatokban („A készülékem hálózata”), hétköznapi szavakkal —
-  *ajánlott* (az e-ember a saját készülékéről mindent tudhat — a felület 2. alapelve); (B) csak a naplóban.
-- **RF3 — ha a mérés szerint a router enged: kérjen-e a koino magától kaput?** (A) igen, alapból, a Beállításokban kikapcsolható —
-  *ajánlott* (a tagság után is segít); (B) csak ha a belépés elakadt; (C) nem — akkor a (B) út és később a továbbító (D).
+**A döntések (Csaba, 2026-12-17: „mindet elfogadom”):** RF1 (A) — a lap 3 sikertelen kör (~15 perc) után szól a belépőnek; RF2 (A) — a
+hálózat mérése a Részletes adatokban („A készülékem hálózata”), hétköznapi szavakkal; RF3 (A) — ha a router engedi, a koino alapból kér
+kaput, a Beállításokban kikapcsolható.
 
 **A sorrend:** ① és ② a D143 ② (a belső nevek és a mag) után — az szinte minden fájlt érint, közben ne nyúljunk ugyanazokhoz. ③ a terepi
-mérés után. **Addig a kerülőút:** Éva készüléke 15–20 percre mobilnetre (wifi ki; a koino fut rajta, a laptop is) — ahogy Lea bejutott.
+mérés után (a barátok hálózatán — ez dönti el, melyik sor).
 
 ⚠️ A mag nem változik (hálózat és felület). A kézikönyv ((b) út) a ② szövegeivel és az ① lap-részével bővül.
 
