@@ -8193,8 +8193,10 @@ próbák 58 (1922 / 1734).
 **A lépések (a sorrend — a mag CSAK EGYSZER változzon):**
 1. **A névjegyzék** — minden szó végleges alakja és azonosítója egy táblában, ELŐBB, mint a kód (a jelölt: tő → `tove` („töve”), hajtás →
    `hajtas`, szomszéd → `szomszed`, a tövei → `tovek`, az ága → `ag…`, koino-sarj → `sarj`, erdő → `erdo`; a DHT „szülő-kosár” is fa-szó
-   lesz). ⏸️ **Csaba döntése kell:** a „születés” (a koino, az entitás és az azonosság létrejötte — a magban is mező, ~760 helyen) —
-   cseréljük-e (például „kihajtás”, „sarjadás”, „kikelés”), mert ha igen, ugyanebbe a mag-változásba kell.
+   lesz). ✅ **A „születés” → „létrejötte”** (Csaba, 2026-12-17, a három lehetőség közül — „létrejötte”, „kihajtás”, maradjon —: *„„létrejötte”
+   (Ajánlott)”*): semleges szó, mindenre illik (a sarj létrejötte, a kártya a töve után jött létre, az azonosság létrejötte) — a magban is
+   (`szuletes` → `letrejotte`), ugyanebben a mag-változásban. ⭐ **Az elv:** ahol a fa-szó erőltetett, semleges szó áll (se család, se
+   kényszeredett fa) — így a DHT „szülő-kosara” a „tágabb kosár” (ahogy a D143 ① már kiírja).
 2. **A mag** — a mezők, az üzenetek, az azonosítók és a megjegyzések → új mag-név; a mag próbái.
 3. **A program** — `koino.js`, a nem-mag `js/`, az API mezői (`szuloId` …), a protokoll üzenetei, a koino-adat fájlnevei
    (`kotesek/<család>.json`), a kézikönyv bejegyzéseinek neve.
@@ -8202,6 +8204,26 @@ próbák 58 (1922 / 1734).
 5. **A próbák és a teljes sor** (közös réteg változik — Csaba élő koinói közben nem futhatnak).
 6. **A dokumentáció** — a CLAUDE.md és az élő leírások; a korábbi D-szakaszok és az idézetek változatlanok (történet).
 7. **Az újrakezdés** — a push után a teszt koinók elölről (a laptopon és a telefonon).
+
+**A névjegyzék (1. lépés — javaslat, Csaba jóváhagyására):**
+
+| régi szó | látható szó | azonosító (új) |
+|---|---|---|
+| szülő (gondolat, kategória) | tő, töve | `tove` — `adat.tove`, `toveId`, `toveTipus`, `toveNev`, `toveAdatok`, `toveModositva` |
+| gyerek (gondolat) | hajtás | `hajtas`, `hajtasok`, `hajtasIdk`, `vanHajtasa`, `hajtasszam`, `osszesHajtasPont`; az értesítés-típus `ujHajtas` |
+| testvér | szomszéd (hajtás) | `szomszed`, `szomszedok`, `SzomszedJelzo` (a fájl is), a CSS `szomszed-jelzo` |
+| felmenők, ősök | a tövei | `tovek` (`felmenok`, `osok` → `tovek` — ⚠️ a `tulajdonosok`, `birtokosok`, `ismerosok` NEM) |
+| leszármazottak | az ága | `agbeli` (a számuk), `agbeliHiany` |
+| unoka (csak a próbákban) | a hajtás hajtása | `hajtasHajtasa` |
+| gyermek koino | koino-sarj | `sarj`, `sarjak`, `sarjbeli`, `sarjLetrejotte` (az esemény mezője: `adat.sarj`) |
+| szülő koino | a sarj töve | `tove` (ugyanaz), `toveTagsag`, `toveProfil`, `toveLetrejotte` |
+| család, családfa, koino-család | erdő | `erdo`, `erdoFo`, `erdoPeldanyok`; a koino-adat `kotesek/<erdő>.json` |
+| szülő-kosár, nagyszülő-kosár (DHT) | a tágabb kosár, a két tágabb kosár | `tagabb`, `tagabbKosar`, `ketTagabb` |
+| születés, született, születik | létrejötte, létrejött, létrejön | `letrejotte` (a mag mezője is), `koinoLetrejotteE`, `letrejottAlakiHibaja` … |
+| örökölt (beállítás, tagság, kosár, szabály) | átvett, hozott („a tövétől kapja”) | `atvett`, `atvettEllenorzese` |
+
+⚠️ A gépi csere csapdái (a 2026-11-21-i „koinó → koino” csere tanulsága): a szó-részletek (`osok` a `tulajdonosok`-ban, `gyerek` a `gyereksz…`-ban),
+Csaba idézetei, a korábbi D-szakaszok és a más értelmű előfordulások — ezért fájlonként, a mag próbáival lépésenként.
 
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
