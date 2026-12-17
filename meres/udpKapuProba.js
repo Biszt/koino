@@ -1,6 +1,6 @@
 // meres/udpKapuProba.js
 
-// Felelősség: bizonyítani, hogy az ÁLLANDÓ UDP-KAPU (D69/3) azt teszi, amiért született —
+// Felelősség: bizonyítani, hogy az ÁLLANDÓ UDP-KAPU (D69/3) azt teszi, amiért létrejött —
 // hálózat és koino nélkül, egy HAMIS munkával, két kapuval a gépen belül.
 //
 // ⭐ MIT KELL ITT BIZONYÍTANI (a mért bajokból, 2026-09-25):
@@ -226,7 +226,7 @@ proba('⛔ AZ AZONOS IP-RŐL BEKOPOGÓ IDEGEN NEM TESZI SIKERESSÉ A NÉMA CÉLT
   } finally { a.kapu.zar(); c.kapu.zar(); nema.zar(); }
 });
 
-proba('⭐⭐ EGY IP-N TÖBB KÖTÉS (egy család egy router mögött): a MUNKA ALÁÍRÓJA választja ki, kit értünk el (D71)', async () => {
+proba('⭐⭐ EGY IP-N TÖBB KÖTÉS (egy erdő egy router mögött): a MUNKA ALÁÍRÓJA választja ki, kit értünk el (D71)', async () => {
   // ⛔ Ha a portváltás feltevése a sorban ELSŐ azonos IP-jű kötéshez kötődne, a valódi társ — a
   // második — abban a körben nem erősödne meg, az első pedig „más jelentkezett"-et kapna. ⭐ A
   // hozzárendelést ezért a munka végén kapott tábla-aláíró dönti el, nem a sorrend.

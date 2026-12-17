@@ -44,81 +44,81 @@ proba('Tudatpont NÉLKÜL az entitás nem létezik (közösségi felejtés)', as
   return a.entitasok.size === 0 && a.elfelejtettek.length === 1;
 });
 
-// ===== ⭐⭐ AZ ÁRVÁK FELKERÜLÉSE (2026-09-07) =====
+// ===== ⭐⭐ A TŐ NÉLKÜLIEK FELKERÜLÉSE (2026-09-07) =====
 //
 // A prototípus `entitasTorleseEllenorzese`-je a 0 pontos entitás törlésekor **minden
-// gyerekének átírja a szülőjét a törölt entitás szülőjére** (kaszkád = FELKERÜLÉS, nem
-// törlés). ⛔ A koino ezt eddig nem tette meg: a gyerek egy nem létező szülőre mutatott,
+// hajtásának átírja a tövét a törölt entitás tövére** (kaszkád = FELKERÜLÉS, nem
+// törlés). ⛔ A koino ezt eddig nem tette meg: a hajtás egy nem létező tőre mutatott,
 // ezért az ág-összesítés ott MEGSZAKADT.
 
-/** nagyszülő → szülő → gyerek, tetszőleges pontokkal. */
-async function harmasLanc(ki, szuloPont) {
+/** tő töve → tő → hajtás, tetszőleges pontokkal. */
+async function harmasLanc(ki, tovePont) {
   const ev = [];
   const nagy = await ki.tesz('GondolatLetrehozas', { cim: 'NAGY', meret: 10 });
   ev.push(nagy, await ki.tesz('TudatpontRendezes', { entitas: nagy.azonosito, pont: 10 }));
 
-  const kozep = await ki.tesz('GondolatLetrehozas', { cim: 'KÖZÉP', meret: 10, szulo: nagy.azonosito });
-  ev.push(kozep, await ki.tesz('TudatpontRendezes', { entitas: kozep.azonosito, pont: szuloPont }));
+  const kozep = await ki.tesz('GondolatLetrehozas', { cim: 'KÖZÉP', meret: 10, tove: nagy.azonosito });
+  ev.push(kozep, await ki.tesz('TudatpontRendezes', { entitas: kozep.azonosito, pont: tovePont }));
 
-  const also = await ki.tesz('GondolatLetrehozas', { cim: 'ALSÓ', meret: 10, szulo: kozep.azonosito });
+  const also = await ki.tesz('GondolatLetrehozas', { cim: 'ALSÓ', meret: 10, tove: kozep.azonosito });
   ev.push(also, await ki.tesz('TudatpontRendezes', { entitas: also.azonosito, pont: 10 }));
 
   return { ev, nagy, kozep, also };
 }
 
-proba('⭐⭐ AZ ELFELEJTETT SZÜLŐ GYEREKE A NAGYSZÜLŐHÖZ KERÜL — nem lóg a semmiben', async () => {
+proba('⭐⭐ AZ ELFELEJTETT TŐ HAJTÁSA A TŐ TÖVÉHEZ KERÜL — nem lóg a semmiben', async () => {
   const anna = await ujEember();
   const { ev, nagy, kozep, also } = await harmasLanc(anna, 0);   // a közép 0 pontos → elfelejtve
 
   const a = allapotSzamitasa(await tagokkal(ev));
   return a.entitasok.has(kozep.azonosito) === false
-      && a.entitasok.get(also.azonosito).szulo === nagy.azonosito
+      && a.entitasok.get(also.azonosito).tove === nagy.azonosito
       // ⭐ …és az ÁG-MÉRET is helyes: eddig itt megszakadt az összesítés.
       && a.entitasok.get(nagy.azonosito).agMeret === 20;
 });
 
-proba('⭐ …ÉS A PRÓBA NEM VAK: ha a közép megmarad, a gyerek NEM ugrik fel', async () => {
+proba('⭐ …ÉS A PRÓBA NEM VAK: ha a közép megmarad, a hajtás NEM ugrik fel', async () => {
   const anna = await ujEember();
   const { ev, kozep, also } = await harmasLanc(anna, 10);        // ⭐ EGYETLEN különbség
 
   const a = allapotSzamitasa(await tagokkal(ev));
   return a.entitasok.has(kozep.azonosito) === true
-      && a.entitasok.get(also.azonosito).szulo === kozep.azonosito;
+      && a.entitasok.get(also.azonosito).tove === kozep.azonosito;
 });
 
-proba('⭐⭐ TÖBB SZINT is átugorható: két elfelejtett felmenőn keresztül is felér', async () => {
+proba('⭐⭐ TÖBB SZINT is átugorható: két elfelejtett tövön keresztül is felér', async () => {
   const anna = await ujEember();
   const ev = [];
   const gyoker = await anna.tesz('GondolatLetrehozas', { cim: 'GYÖKÉR', meret: 10 });
   ev.push(gyoker, await anna.tesz('TudatpontRendezes', { entitas: gyoker.azonosito, pont: 10 }));
 
   // Két egymás utáni 0 pontos szint
-  const a1 = await anna.tesz('GondolatLetrehozas', { cim: 'A1', meret: 10, szulo: gyoker.azonosito });
+  const a1 = await anna.tesz('GondolatLetrehozas', { cim: 'A1', meret: 10, tove: gyoker.azonosito });
   ev.push(a1);
-  const a2 = await anna.tesz('GondolatLetrehozas', { cim: 'A2', meret: 10, szulo: a1.azonosito });
+  const a2 = await anna.tesz('GondolatLetrehozas', { cim: 'A2', meret: 10, tove: a1.azonosito });
   ev.push(a2);
 
-  const also = await anna.tesz('GondolatLetrehozas', { cim: 'ALSÓ', meret: 10, szulo: a2.azonosito });
+  const also = await anna.tesz('GondolatLetrehozas', { cim: 'ALSÓ', meret: 10, tove: a2.azonosito });
   ev.push(also, await anna.tesz('TudatpontRendezes', { entitas: also.azonosito, pont: 10 }));
 
   const a = allapotSzamitasa(await tagokkal(ev));
-  return a.entitasok.size === 2 && a.entitasok.get(also.azonosito).szulo === gyoker.azonosito;
+  return a.entitasok.size === 2 && a.entitasok.get(also.azonosito).tove === gyoker.azonosito;
 });
 
 proba('⛔⛔ AMIT SOHA NEM LÁTTUNK, AHHOZ NEM NYÚLUNK — a hiány nem tény (D19)', async () => {
   // ⚠️ Ez a KÜLÖNBSÉGTÉTEL, ami a prototípusban nem létezhetett: ott minden entitás
-  // megvolt az adatbázisban. Itt a hiányzó szülő KÉTFÉLE lehet — elfelejtett vagy még
+  // megvolt az adatbázisban. Itt a hiányzó tő KÉTFÉLE lehet — elfelejtett vagy még
   // meg nem érkezett. Ha az utóbbit is felvinnénk a gyökérre, egy lemaradt készüléken
   // fél pakli ugrana át, majd a hiányzó esemény megérkezésekor vissza — vagyis két gép
   // MÁST mutatna ugyanarról.
   const anna = await ujEember();
-  const ismeretlenSzulo = 'meg-nem-erkezett-entitas';
-  const gyerek = await anna.tesz('GondolatLetrehozas',
-    { cim: 'GYEREK', meret: 10, szulo: ismeretlenSzulo });
-  const pont = await anna.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 10 });
+  const ismeretlenTove = 'meg-nem-erkezett-entitas';
+  const hajtas = await anna.tesz('GondolatLetrehozas',
+    { cim: 'HAJTÁS', meret: 10, tove: ismeretlenTove });
+  const pont = await anna.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 10 });
 
-  const a = allapotSzamitasa(await tagokkal([gyerek, pont]));
-  return a.entitasok.get(gyerek.azonosito).szulo === ismeretlenSzulo;
+  const a = allapotSzamitasa(await tagokkal([hajtas, pont]));
+  return a.entitasok.get(hajtas.azonosito).tove === ismeretlenTove;
 });
 
 proba('A pont ELVÉTELE (0) után az entitás eltűnik', async () => {
@@ -266,15 +266,15 @@ proba('A rendes (előre haladó) idő nem ad ellentmondást', async () => {
 
 // ===== D26: MÉRET ÉS ÁG-MÉRET =====
 
-proba('Az ág mérete a leszármazottakkal együtt számítódik (D26)', async () => {
+proba('Az ág mérete az ágbeliekkel együtt számítódik (D26)', async () => {
   const anna = await ujEember();
-  const szulo = await anna.tesz('GondolatLetrehozas', { cim: 'Szülő', meret: 100 });
-  const pSz = await anna.tesz('TudatpontRendezes', { entitas: szulo.azonosito, pont: 10 });
-  const gyerek = await anna.tesz('GondolatLetrehozas', { cim: 'Gyerek', meret: 250, szulo: szulo.azonosito });
-  const pGy = await anna.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 10 });
+  const tove = await anna.tesz('GondolatLetrehozas', { cim: 'Tő', meret: 100 });
+  const pSz = await anna.tesz('TudatpontRendezes', { entitas: tove.azonosito, pont: 10 });
+  const hajtas = await anna.tesz('GondolatLetrehozas', { cim: 'Hajtás', meret: 250, tove: tove.azonosito });
+  const pGy = await anna.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 10 });
 
-  const a = allapotSzamitasa(await tagokkal([szulo, pSz, gyerek, pGy]));
-  const sz = a.entitasok.get(szulo.azonosito);
+  const a = allapotSzamitasa(await tagokkal([tove, pSz, hajtas, pGy]));
+  const sz = a.entitasok.get(tove.azonosito);
   // A SAJÁT mérete 100 (csak ezt vállalja, aki rá tett pontot), az ÁG mérete 350
   return sz.meret === 100 && sz.agMeret === 350;
 });
@@ -321,7 +321,7 @@ async function zartKoino(beallitas) {
 }
 
 // ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): MINDEN KOINO ZÁRT — a művelet a `zart: false` kérésre is zártat hoz létre.
-// Rontás: a művelet a régi `zart: beallitas.zart !== false` → a kért nyílt születik → bukik.
+// Rontás: a művelet a régi `zart: beallitas.zart !== false` → a kért nyílt létrejön → bukik.
 proba('⭐⭐ D89/2, ⛔ D131: a koino ZÁRT — a művelet a „nyílt” kérésre is zártat hoz létre, és a mező nélküli régi koino is zárt', async () => {
   const alap = await zartKoino();
   const kert = await zartKoino({ zart: false });

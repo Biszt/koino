@@ -49,7 +49,7 @@ export function allapotOsszefoglaloja(allapot, javaslatok = new Map()) {
     azonosito: e.azonosito,
     cim: e.cim ?? null,
     szoveg: e.szoveg ?? null,
-    szulo: e.szulo ?? null,
+    tove: e.tove ?? null,
     meret: e.meret ?? 0,
     agMeret: e.agMeret ?? 0,
     szerzo: e.szerzo,
@@ -85,10 +85,10 @@ export function allapotOsszefoglaloja(allapot, javaslatok = new Map()) {
     tamogatottsagEzrelek: j.tamogatottsagEzrelek,
     bizonyossagiMutato: j.bizonyossagiMutato,
     lezarasIdeje: j.lezarasIdeje,
-    // Az egyezmény a döntés eredménye — hogy megszületett-e, az a legfontosabb egyezés
+    // Az egyezmény a döntés eredménye — hogy létrejött-e, az a legfontosabb egyezés
     egyezmeny: j.egyezmeny
       ? {
-          megszuletett: j.egyezmeny.megszuletett,
+          letrejott: j.egyezmeny.letrejott,
           tamogatok: j.egyezmeny.pillanatkep.tamogatok,
           szavazok: j.egyezmeny.pillanatkep.szavazok,
           tamogatottsagEzrelek: j.egyezmeny.pillanatkep.tamogatottsagEzrelek,

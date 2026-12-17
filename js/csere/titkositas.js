@@ -9,7 +9,7 @@
 // ⭐ Az úton ülő (szolgáltató, nyilvános wifi) elől rejti a cserét: az eseményeket, a koino azonosítóját, és
 // a készülék tábla-kulcsát — ez utóbbi állandó, tehát nyíltan hálózatról hálózatra követni lehetett volna a
 // készüléket. ⚠️ Ami látszik: hogy két cím beszél, mikor, és nagyjából mennyit; és a kopogás (KOPOG/HALLAK,
-// véletlen azonosítóval, és a D124 ② óta a szállítás-nemzedék száma: `sz`). A tárolt adatot a lemezen nem titkosítja (az a készülék biztonsága).
+// véletlen azonosítóval, és a D124 ② óta a szállítás-változat száma: `sz`). A tárolt adatot a lemezen nem titkosítja (az a készülék biztonsága).
 //
 // ===== A KÉZFOGÁS — két lépés, mindkét oldal egyszerre (a D89 pontosítása, 2026-10-03) =====
 //
@@ -44,7 +44,7 @@
 // mert a vonal küldő útja szinkron.
 //
 // ⭐⭐ D124 ④: ez az 1-es szállítás. Egy jövőbeli szállítás-törésnél a régi részek a jegyzékbe kerülnek (`forditoSzel.js`
-// `REGI_SZALLITASOK`), és a kézfogás a közös nemzedékét választja (`udpVonal.js`); a `munkamenetKulcsai` címkéi ezért paraméterek
+// `REGI_SZALLITASOK`), és a kézfogás a közös változatát választja (`udpVonal.js`); a `munkamenetKulcsai` címkéi ezért paraméterek
 // (alapból az 1-esé — a kitalált próba-szállítás mással hív).
 //
 // Használják: csere/udpVonal.js (a kézfogás és a védett rés — a `forditoSzel.js` részein át), csere/udpKapu.js (a jelek),
@@ -55,7 +55,7 @@ import {
   createPublicKey, createPrivateKey, createHash, sign, verify
 } from 'node:crypto';
 import { tanusitvanyAlakiHibaja, tanusitvanyTartalma } from '../kulcs/keszulek.js';
-import { azonossagNeveSzinkron, szuletesTartalma, kulcscsereTartalma, csereLenyomataSzinkron, HELYREALLITAS_BEJEGYZES,
+import { azonossagNeveSzinkron, letrejotteTartalma, kulcscsereTartalma, csereLenyomataSzinkron, HELYREALLITAS_BEJEGYZES,
   helyreallitasBejegyzesAlakiHibaja, helyreallitasJeleSzinkron, javaslatResze, bejegyzesJele, helyreallitasIsmertE } from '../kulcs/azonossag.js';
 import { lenyomatSzinkron } from '../esemeny/kanonikusAlak.js';
 
@@ -100,7 +100,7 @@ export function kezfogasCsomagbol(buf) {
  * @param {{titkos: KeyObject, nyilvanos: Buffer}} sajat - a saját egyszeri kulcsunk
  * @param {Buffer} tarsNyilvanos - a társ egyszeri kulcsa (32 bájt)
  * @param {{atirat: string, csere: string}} [cimkek] - ⚠️ CSAK a kitalált próba-szállításnak (D124 ④ — `forditoSzel.js`): más
- *        címkékkel más kulcs jön ki, mint egy másik szállítás-nemzedék kézfogásából
+ *        címkékkel más kulcs jön ki, mint egy másik szállítás-változat kézfogásából
  * @returns {{kuldo: Buffer, fogado: Buffer, atirat: Buffer}}
  */
 export function munkamenetKulcsai(sajat, tarsNyilvanos, cimkek = KEZFOGAS_CIMKEK) {
@@ -236,14 +236,14 @@ export function keszulekKezfogasEllenorzese(ki, koino, atirat) {
 }
 
 /**
- * A készülék-tanúsítvány (szinkron — ugyanaz, mint a `keszulek.js` `tanusitvanyEllenorzese`-é): ⭐⭐ D128 (②a) a név a születés
- * lenyomata, a születést az első kulcs írta alá, és a tanúsítványt ugyanez a kulcs.
+ * A készülék-tanúsítvány (szinkron — ugyanaz, mint a `keszulek.js` `tanusitvanyEllenorzese`-é): ⭐⭐ D128 (②a) a név a létrejötte
+ * lenyomata, a létrejöttét az első kulcs írta alá, és a tanúsítványt ugyanez a kulcs.
  */
 function tanusitvanySzinkronEllenorzese(t) {
-  const s = t.szuletes;
+  const s = t.letrejotte;
   const nev = azonossagNeveSzinkron(s);
   if (nev !== t.azonossag) return false;
-  if (!kezfogasAlairasEllenorzeseNyers(s.kulcs, Buffer.from(lenyomatSzinkron(szuletesTartalma(s)), 'utf8'), s.alairas)) return false;
+  if (!kezfogasAlairasEllenorzeseNyers(s.kulcs, Buffer.from(lenyomatSzinkron(letrejotteTartalma(s)), 'utf8'), s.alairas)) return false;
   // ⭐⭐ D128 (②b): a kulcscserék lánca (ha hozza) — minden csere a lekötött csere-kulccsal, sorban; a kezelő kulcs a lánc végén.
   let kulcs = s.kulcs;
   let lekotes = s.csere;

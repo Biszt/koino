@@ -6,7 +6,7 @@
 // lánc számít; (3) ⭐ a mélység-korlát (D113: 256) — és a rövidítő meghívás; (4) a hiányzó láncszem „nem ellenőrizhető”,
 // nem „nem tag” (D19); (5) az érvénytelen meghívás (más kulcsnak szól, önmagának, idegen horgony) nem számít, a kör nem
 // szül tagságot; (6) ⭐ D93/5: a profil-feltétel; (7) ⭐ D93/2: a tagsági csomag — a lánca, a kapu-ellenőrzése, és hogy
-// az index a csomagból ősök nélkül is tagságot számol.
+// az index a csomagból tövek nélkül is tagságot számol.
 
 import { probaGyujtemeny, ujEember } from './probaFuttato.js';
 import {
@@ -135,7 +135,7 @@ proba('⭐ D93/5: ha a koino profilt vár, a meghívás csak a profil lenyomatá
   return !r1.igen && r1.ellenorizheto && !r2.igen && r2.ellenorizheto === false && horgonyTagsaga(tagsagiIndex(jo), b.horgony).igen;
 });
 
-proba('⭐⭐ D93/2: a TAGSÁGI CSOMAG — a legrövidebb lánc, a kapun átmegy, és belőle az ősök nélkül is tagság számítható', async () => {
+proba('⭐⭐ D93/2: a TAGSÁGI CSOMAG — a legrövidebb lánc, a kapun átmegy, és belőle a tövek nélkül is tagság számítható', async () => {
   const k = await koino({ profil: ['nev'] });
   const b = await belepo();
   const c = await belepo();
@@ -146,7 +146,7 @@ proba('⭐⭐ D93/2: a TAGSÁGI CSOMAG — a legrövidebb lánc, a kapun átmegy
   const lanc = tagsagiLanc(tagsagiIndex(es), c.horgony);
   const csomag = await c.ember.tesz(TAGSAGI_CSOMAG, { lanc }, undefined, { entitas: c.horgony });
   const ell = await tagsagiCsomagEllenorzese(csomag);
-  // Csak a csomag és a C belépése — az ősök szeletei nélkül:
+  // Csak a csomag és a C belépése — a tövek szeletei nélkül:
   const r = horgonyTagsaga(tagsagiIndex([csomag]), c.horgony);
   return lanc.length === 7 && ell.rendben && ell.melyseg === 2 && r.igen && r.melyseg === 2;
 });
@@ -170,14 +170,14 @@ proba('⛔ a hamis tagsági csomag elbukik: átírt belső esemény · idegen az
 });
 
 // ⛔⛔ D118/2 — A LELET (2026-10-24, `docs/koltozes_atvizsgalas.md` 3.): a szabad koino-név mellett egy második, azonos
-// nevű születés a tagságban (a lista ELSŐ születése) az alapító helyére lépett, az állapotban (a rendezett sor UTOLSÓJA) a
+// nevű létrejötte a tagságban (a lista ELSŐ létrejötte) az alapító helyére lépett, az állapotban (a rendezett sor UTOLSÓJA) a
 // koino nevét és zártságát vette át. Itt hat támadó kulccsal (hogy valamelyik a valódi alapító elé, valamelyik mögé
 // rendeződjön), mindkét alakban: új alakú (másik koino) és régi alakú, ami a K nevet mondja (a kapu ezt elvetné).
-proba('⛔⛔ D118/2 (a lelet): egy MÁSODIK születés — akármilyen kulccsal — nem veszi át az alapító helyét, se a koino nevét',
+proba('⛔⛔ D118/2 (a lelet): egy MÁSODIK létrejötte — akármilyen kulccsal — nem veszi át az alapító helyét, se a koino nevét',
   async () => {
     const alapito = await ujEember('');
-    const szuletes = await alapito.tesz('KoinoLetrehozas', { nev: 'Valódi', leiras: null, alapitok: [], zart: true });
-    const K = szuletes.azonosito;
+    const letrejotte = await alapito.tesz('KoinoLetrehozas', { nev: 'Valódi', leiras: null, alapitok: [], zart: true });
+    const K = letrejotte.azonosito;
     alapito.koinotValt(K);
     const tag = await ujEember(K);
     const belepes = await tag.tesz('Belepes', {});
@@ -187,10 +187,10 @@ proba('⛔⛔ D118/2 (a lelet): egy MÁSODIK születés — akármilyen kulccsal
       hamisak.push(await (await ujEember('')).tesz('KoinoLetrehozas', { nev: 'Hamis', leiras: null, alapitok: [], zart: false }));
       hamisak.push(await (await ujEember(K)).tesz('KoinoLetrehozas', { nev: 'Hamis', leiras: null, alapitok: [], zart: false }));
     }
-    const lista = [...hamisak, szuletes, belepes, meghivas];
+    const lista = [...hamisak, letrejotte, belepes, meghivas];
     const idx = tagsagiIndex(lista, K);
     const kep = allapotSzamitasa(lista.filter((e) => esemenyKoinoja(e) === K));
-    return idx.koino === szuletes && szerzoTagsaga(idx, tag.szerzo).igen === true
+    return idx.koino === letrejotte && szerzoTagsaga(idx, tag.szerzo).igen === true
       && szerzoTagsaga(idx, alapito.szerzo).igen === true && kep.koino.nev === 'Valódi' && kep.koino.zart === true;
   });
 

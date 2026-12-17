@@ -19,7 +19,7 @@
 //
 // ⚠️ ÉS EZ NEM SÉRTI A „VÉKONY LAP" ELVET. Az arról szól, hogy a lap **ne SZÁMOLJON** —
 // ne dolgozza fel az eseményeket, ne érvényesítsen szabályt, ne döntsön el semmit. A
-// **mező-átnevezés nem számítás.** Itt egyetlen érték sem születik: minden mező vagy
+// **mező-átnevezés nem számítás.** Itt egyetlen érték sem jön létre: minden mező vagy
 // átkerül, vagy hiányzik.
 //
 // Használják: `koinoPakli.js` (a lapos lapozás), és az `apiHelper.js` (a prototípus pakli-útvonalai — lent, D100).
@@ -33,9 +33,9 @@
 // és így a hiány LÁTSZIK, nem tűnik el egy kitalált érték mögött:
 //
 //   · `gondolatTipus`, `kategoriak` → a két entitástípus nem létezik (végpont-térkép 2.)
-//   · `olvasatlanErtesitesek`       → ⭐ D101 ⑥: a program mondja (a postafiók ős-láncaiból); ha nem mondja, 0
+//   · `olvasatlanErtesitesek`       → ⭐ D101 ⑥: a program mondja (a postafiók tő-láncaiból); ha nem mondja, 0
 //   · `kulonvalasok`                → a prototípus különválás-fogalma
-//   · ~~`modositva`, `szuloModositva`~~ → ⭐⭐ D138 ② (2026-12-14) óta a program ADJA (a fejléc 📅 dátuma és a
+//   · ~~`modositva`, `toveModositva`~~ → ⭐⭐ D138 ② (2026-12-14) óta a program ADJA (a fejléc 📅 dátuma és a
 //                                     színe — lent, az `adatok`-ban); eddig itt üresen maradt („a koinoban az
 //                                     egyezmény MAGA a nyoma a változásnak”), és a dátum nem látszott
 //   · `szovegMezo`                  → a blokk-alapú szöveg (5.7); a koino ma sima szöveget
@@ -54,7 +54,7 @@ const STATUSZ_KIFELE = {
 /**
  * ⭐ AZ IKON CÍME (Csaba, 2026-11-20: a „Kérdés” gondolattípus ikonja helyett a fejlécen a `/api/fajl/…` szöveg állt). A feltöltött
  * ikon az eseményben RELATÍV címmel él (`/api/fajl/<lenyomat>` — `apiHelper.js` `formDataJsonna`; a többi készüléken is ugyanaz, ezért
- * nem lehet abszolút), az örökölt kártyák (`GondolatTipusKartya`, `KategoriaKartya`, `GondolatKartya`) viszont csak `http(s)://`-sel
+ * nem lehet abszolút), az átvett kártyák (`GondolatTipusKartya`, `KategoriaKartya`, `GondolatKartya`) viszont csak `http(s)://`-sel
  * kezdődőt rajzolnak képnek, a többit szövegnek (a prototípusban az ikon emoji vagy teljes cím volt). ⭐ Itt fordítunk, a lap saját
  * címével — a kártyák bájtra a prototípuséi maradnak. A `/api/fajl/` jelszó nélkül is kérhető (tartalom-címzett — `koino.js`
  * `jelszoMentes`), tehát a kép betölt.
@@ -69,7 +69,7 @@ export function ikonCime(ikon) {
 
 /**
  * A feloldott besorolás ({ azonosito, nev, ikon }) az ikon címével — ⭐⭐ D133: és a prototípus azonosító-mezőivel (`id`, `_id`).
- * ⛔ A szerkesztési javaslat ablaka (az örökölt `JavaslatModal`) a mostani típust az `adatok.gondolatTipus.id`-ből, a kategóriákat a
+ * ⛔ A szerkesztési javaslat ablaka (az átvett `JavaslatModal`) a mostani típust az `adatok.gondolatTipus.id`-ből, a kategóriákat a
  * `kategoria.id ?? kategoria._id`-ből tölti elő — enélkül az előtöltés üres maradt volna, és mivel a lap a besorolást MINDIG küldi,
  * egy puszta címjavítás észrevétlenül KIVETTE volna a gondolat típusát és kategóriáit (a fordító eltérést látott volna).
  */
@@ -92,7 +92,7 @@ export function kartyaAdatta(k) {
     ...(k.koinoVerzio ? { koinoVerzio: k.koinoVerzio } : {}),
     ...(k.tipus === 'Nezet' ? { koinoNezet: true } : {}),
 
-    // ⭐ D101 ⑥: az ága alatti olvasatlan értesítések — a program számolja (a postafiók ős-láncaiból, `koino.js`).
+    // ⭐ D101 ⑥: az ága alatti olvasatlan értesítések — a program számolja (a postafiók tő-láncaiból, `koino.js`).
     olvasatlanErtesitesek: Number.isInteger(k.olvasatlanErtesitesek) ? k.olvasatlanErtesitesek : 0,
 
     // ⭐⭐ A TUDATPONT-SOR MEZŐI — és ezek a kártya LEGFELSŐ szintjén vannak, nem az
@@ -104,10 +104,10 @@ export function kartyaAdatta(k) {
     entitasSajatTudatpont: k.osszesPont ?? 0,
     hierarchikusOsszesPont: k.agazatiPont ?? 0,
 
-    // A kategória/gondolattípus kártya a szülőt a legfelső szinten olvassa.
-    szuloId: k.szulo ?? null,
+    // A kategória/gondolattípus kártya a tövet a legfelső szinten olvassa.
+    toveId: k.tove ?? null,
 
-    // ⭐ A HÁZ (D100): a `Pakli.js` a testvérek sorrendjéhez (`testverRendezes.js`) a LEGFELSŐ szinten olvassa a
+    // ⭐ A HÁZ (D100): a `Pakli.js` a szomszédok sorrendjéhez (`szomszedRendezes.js`) a LEGFELSŐ szinten olvassa a
     // létrehozás idejét, és a hierarchikus pakli a mélységet.
     letrehozva: k.letrehozva ?? null,
     melysegiSzint: k.melysegiSzint ?? null,
@@ -123,7 +123,7 @@ export function kartyaAdatta(k) {
     // ⭐ D116: mi maradt felderítetlen alatta (a program számolja — `pakli.js` `felderitetlenTudas`); a kártya nem olvassa,
     // a `koinoPakli.js` jelöli. null: alatta mindent ismerek.
     koinoHiany: k.hiany && typeof k.hiany === 'object' ? k.hiany : null,
-    // ⭐ (Csaba, 2026-10-23): a leszármazottak és a testvérek ismert száma és a még nem ismert — a kártya fejlécére
+    // ⭐ (Csaba, 2026-10-23): az ágbeliek és a szomszédok ismert száma és a még nem ismert — a kártya fejlécére
     koinoSzamok: k.szamok && typeof k.szamok === 'object' ? k.szamok : null,
     // ⭐ D120: a törzs mérete (a hivatkozásból — a szöveg és a fájljai, a kártyánál a kód) — a `koinoTorzs.js` jelöli a fejlécen
     koinoTorzsMeret: Number.isSafeInteger(k.torzsMeret) ? k.torzsMeret : null,
@@ -150,7 +150,7 @@ export function kartyaAdatta(k) {
       // ⚠️ AZ ARÁNYOK EZRELÉKBEN ÉRKEZNEK, és ez nem szeszély: a koino **egész
       // aritmetikával** számol, hogy kerekítés soha ne dönthessen el szavazást. A kártya
       // százalékot ír ki — a váltás tehát itt, a felületen történik, ahol már csak
-      // megjelenítés. *A programban egyetlen tört szám sem születik.*
+      // megjelenítés. *A programban egyetlen tört szám sem jön létre.*
       ...(k.javaslat ? {
         // ⭐ A D27 SZERINT A NEVE: SZERKESZTÉSI javaslat. A "fajta" mező mondja meg, melyikről
         // van szó — az általános javaslat majd más feliratot kap.
@@ -207,13 +207,13 @@ export function kartyaAdatta(k) {
 
       // A koino saját mezői — a kártya nem olvassa mindet, de a részletek-nézetnek kellenek,
       // és így egy helyen látszik, mit tudunk valójában.
-      szulo: k.szulo ?? null,
+      tove: k.tove ?? null,
       szerzo: k.szerzo ?? null,
       letrehozva: k.letrehozva ?? null,
-      // ⭐⭐ D138 ②: a fejléc 📅 dátuma (az utolsó tartalmi módosítás, ha nincs, a létrehozás) és a szülőé — a színt a prototípus
-      // kártyája számolja belőlük (`Kartya._datumFejlecElem`: piros, ha a szülő azóta változott; zöld, ha utána); a program adja
+      // ⭐⭐ D138 ②: a fejléc 📅 dátuma (az utolsó tartalmi módosítás, ha nincs, a létrehozás) és a tőé — a színt a prototípus
+      // kártyája számolja belőlük (`Kartya._datumFejlecElem`: piros, ha a tő azóta változott; zöld, ha utána); a program adja
       modositva: Number.isFinite(k.modositva) ? k.modositva : null,
-      szuloModositva: Number.isFinite(k.szuloModositva) ? k.szuloModositva : null,
+      toveModositva: Number.isFinite(k.toveModositva) ? k.toveModositva : null,
       osszesPont: k.osszesPont ?? 0,
       agazatiPont: k.agazatiPont ?? 0,
       hozzajarulok: k.hozzajarulok ?? 0
@@ -234,10 +234,10 @@ export function oldalAdatta(kartyak) {
 // ⭐⭐ A HÁZ (D100, H3): A PROTOTÍPUS PAKLI-ÚTVONALAI
 // ===================================
 //
-// Az örökölt `Pakli.js` bájtra változatlanul jött át, tehát a PROTOTÍPUS útvonalait kérdezi, a prototípus alakjában
+// Az átvett `Pakli.js` bájtra változatlanul jött át, tehát a PROTOTÍPUS útvonalait kérdezi, a prototípus alakjában
 // várja a választ:
 //
-//   · `pakli` / `pakli?entitasId=…&entitasTipus=…` → `{ kivalasztottEntitas, pakli, testverek }` (a fa-szelet)
+//   · `pakli` / `pakli?entitasId=…&entitasTipus=…` → `{ kivalasztottEntitas, pakli, szomszedok }` (a fa-szelet)
 //   · `pakli/rendezett?mod=…&irany=…[&agazatId=…]`  → `{ rendezettLista }` (a lapos nézet)
 //
 // A program a saját szótárát beszéli (`/api/pakli/hierarchikus?entitas=…`, `/api/pakli?rendezes=…`). ⭐ Ugyanaz az
@@ -247,7 +247,7 @@ export function oldalAdatta(kartyak) {
 //
 // ⚠️ Ami a fordításban NEM fér el, mert a `Pakli.js` nem tárolja (a `betoltes`, a `hianyzik`, a lapos lapozás
 // kurzora), azt a válasz mellett egy jelzés viszi (`jel` → a `koino:pakliValasz` esemény), és a `koinoPakli.js` veszi
-// át. Itt sem születik érték: minden mező átkerül vagy hiányzik.
+// át. Itt sem jön létre érték: minden mező átkerül vagy hiányzik.
 
 /** A lapos nézet egy oldala (a program úgyis korlátoz — `MAX_DARAB`; a többit a „További kártyák” hozza). */
 export const LAPOS_OLDAL = 50;
@@ -255,7 +255,7 @@ export const LAPOS_OLDAL = 50;
 /**
  * A `/api/pakli/hierarchikus` válasza → a `Pakli.pakliLekerese` alakja.
  * @param {Object} h - a koino válasza (`pakliHierarchia` + `betoltes`)
- * @returns {{kivalasztottEntitas: Object|null, pakli: Array<Object>, testverek: Array<Object>}}
+ * @returns {{kivalasztottEntitas: Object|null, pakli: Array<Object>, szomszedok: Array<Object>}}
  */
 export function hierarchiaAdatta(h) {
   const pakli = oldalAdatta(h?.pakli);
@@ -268,7 +268,7 @@ export function hierarchiaAdatta(h) {
     // állt (régi hiba; a böngésző mérte). A bővebb válasz a Pakli.js-nek semmit nem változtat.
     kivalasztottEntitas: elem ?? null,
     pakli,
-    testverek: oldalAdatta(h?.testverek)
+    szomszedok: oldalAdatta(h?.szomszedok)
   };
 }
 
@@ -285,7 +285,7 @@ export function rendezettAdatta(oldal) {
 // ⭐ A RÉSZLETES ADATOK (Csaba, 2026-11-20: „a részletes adatok, menüpont, még nem mutatja az adatokat”)
 // ===================================
 //
-// Az örökölt `ReszletekModal` a prototípus válaszát olvassa — típusonként egy al-objektumot (`gondolat`, `kategoria`,
+// Az átvett `ReszletekModal` a prototípus válaszát olvassa — típusonként egy al-objektumot (`gondolat`, `kategoria`,
 // `gondolatTipus`, `javaslat`, `egyezmeny`) és a pontokat külön (`tudatpont`, `tudatpontok`). A program a saját szótárában,
 // laposan felel (`pakli.js` `entitasReszletei`): fordítás nélkül minden sor „—” volt (a létrehozás ideje, a pontok, a
 // hozzájárulók, a szavazás állása). ⭐ Ugyanaz az elv, mint a kártyáknál: a fordítás itt, egy helyen; a javaslat arányai is
@@ -384,16 +384,16 @@ export function prototipusUtvonala(utvonal) {
       fordit: hierarchiaAdatta,
       // A `betoltes` és a `hianyzik` a lapé (újrakérdez, kiírja) — a `Pakli.js` nem tárolná.
       jel: (v) => ({ fajta: 'hierarchia', kert, kivalasztott: v?.kivalasztott ?? null, betoltes: v?.betoltes === true,
-        kitolKerni: v?.kitolKerni ?? 0, hianyzik: v?.hianyzik ?? [], pakli: (v?.pakli ?? []).length, testverek: (v?.testverek ?? []).length,
-        // ⭐ D116: hány testvér nem ismert (a testvér-jelző mellé — a `koinoPakli.js`)
-        testverHiany: v?.testverHiany && typeof v.testverHiany === 'object' ? v.testverHiany : null }),
+        kitolKerni: v?.kitolKerni ?? 0, hianyzik: v?.hianyzik ?? [], pakli: (v?.pakli ?? []).length, szomszedok: (v?.szomszedok ?? []).length,
+        // ⭐ D116: hány szomszéd nem ismert (a szomszéd-jelző mellé — a `koinoPakli.js`)
+        szomszedHiany: v?.szomszedHiany && typeof v.szomszedHiany === 'object' ? v.szomszedHiany : null }),
       horgonyt: true
     };
   }
 
   // ----- A lapos nézet: `pakli/rendezett?mod=…&irany=…[&agazatId=…]` → a program első oldala -----
   // ⭐ D101: az `agazatId` (a kártya menüjének „ág-szűrt rendezése” — a `RendezesModal`) a program `agazat`-ja: a
-  // `pakliOldal` csak az ág alattiakat adja (a felmenő-láncon), és kimondja, amit nem tud eldönteni (`koinoMegjegyzes`).
+  // `pakliOldal` csak az ág alattiakat adja (a tő-láncon), és kimondja, amit nem tud eldönteni (`koinoMegjegyzes`).
   if (ut === 'pakli/rendezett') {
     const q = new URLSearchParams({
       rendezes: k.get('mod') || 'ido',

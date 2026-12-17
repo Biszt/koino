@@ -27,7 +27,7 @@ const kb = (b) => (b / 1024).toFixed(1).replace('.', ',') + ' KB';
 
 async function tomorAlak(szavazok) {
   const gazda = await ujEember();
-  const szuletes = await gazda.tesz('KoinoLetrehozas', { nev: 'Mérés', leiras: null, alapitok: [], zart: true,
+  const letrejotte = await gazda.tesz('KoinoLetrehozas', { nev: 'Mérés', leiras: null, alapitok: [], zart: true,
     szabalyok: teljesSzabalyok() }, KEZDET);
   const g = await gazda.tesz('GondolatLetrehozas', { cim: 'A hely', meret: 10 }, KEZDET + 1);
   const dontes = [];
@@ -44,7 +44,7 @@ async function tomorAlak(szavazok) {
     erintettek: [{ entitas: g.azonosito, muvelet: ALLASPONT_MUVELET, valtozas: { cim: 'Egy közös elv, amit elfogadunk' } }],
     indoklas: 'Mérés.' }, KEZDET + 1000);
   for (const e of emberek) dontes.push(...await e.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
-  const esemenyek = await tagokkal([szuletes, g, javaslat, ...dontes]);
+  const esemenyek = await tagokkal([letrejotte, g, javaslat, ...dontes]);
   const allapot = allapotSzamitasa(esemenyek);
   const ep = await lezarasiOsszegzesEpitese(allapot.szamitok, javaslat, g.azonosito);
   const szavazatok = dontes.filter((x) => x.tipus === 'Szavazat');

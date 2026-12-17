@@ -86,7 +86,7 @@ proba('⭐⭐ A NAPLÓ BIZONYÍTÉKA minden méretnél és minden indexnél átm
   return true;
 });
 
-proba('⛔⛔ A MEGHAMISÍTOTT NAPLÓ-BIZONYÍTÉK ELBUKIK — más levél, más index, átírt testvér, más méret, csonka út', async () => {
+proba('⛔⛔ A MEGHAMISÍTOTT NAPLÓ-BIZONYÍTÉK ELBUKIK — más levél, más index, átírt szomszéd, más méret, csonka út', async () => {
   const L = await naploLevelek(13);
   const gyoker = await naploGyokere(N, L);
   const b = await naploBizonyitek(N, L, 6);
@@ -94,7 +94,7 @@ proba('⛔⛔ A MEGHAMISÍTOTT NAPLÓ-BIZONYÍTÉK ELBUKIK — más levél, más
     ['eredeti', await naploBizonyitekEllenorzese(N, L[6], b, gyoker), true],
     ['más levél', await naploBizonyitekEllenorzese(N, L[7], b, gyoker), false],
     ['más index', await naploBizonyitekEllenorzese(N, L[6], { ...b, index: 7 }, gyoker), false],
-    ['átírt testvér-lenyomat', await naploBizonyitekEllenorzese(N, L[6],
+    ['átírt szomszéd-lenyomat', await naploBizonyitekEllenorzese(N, L[6],
       { ...b, ut: b.ut.map((p, i) => (i === 1 ? { ...p, l: L[0].l } : p)) }, gyoker), false],
     ['más méret', await naploBizonyitekEllenorzese(N, L[6], { ...b, meret: 12 }, gyoker), false],
     ['csonka út', await naploBizonyitekEllenorzese(N, L[6], { ...b, ut: b.ut.slice(0, -1) }, gyoker), false],
@@ -239,7 +239,7 @@ proba('⭐⭐ A KULCS BIZONYÍTÉKA a jelenlétet ÉS a hiányt is bizonyítja �
   return uresVeg > 0 && masLevelVeg > 0;
 });
 
-proba('⛔⛔ A HAMIS KULCS-BIZONYÍTÉK ELBUKIK — átírt érték, átírt testvér, idegen levél, csonka út, hibás alak', async () => {
+proba('⛔⛔ A HAMIS KULCS-BIZONYÍTÉK ELBUKIK — átírt érték, átírt szomszéd, idegen levél, csonka út, hibás alak', async () => {
   const v = magvas(4);
   const lista = veletlenKiosztas(v, 60);
   const fa = ujAllapotFa(K, 1);
@@ -252,12 +252,12 @@ proba('⛔⛔ A HAMIS KULCS-BIZONYÍTÉK ELBUKIK — átírt érték, átírt te
   const esetek = [
     ['eredeti', await ell(b), true],
     ['átírt érték', await ell({ ...b, vegpont: { ...b.vegpont, osszegek: [b.vegpont.osszegek[0] + 1] } }), false],
-    ['átírt testvér-lenyomat', await ell({ ...b, testverek: b.testverek.map((t, i) => (i === 0 ? { ...t, l: masik.testverek[0].l === t.l ? 'A'.repeat(43) : masik.testverek[0].l } : t)) }), false],
+    ['átírt szomszéd-lenyomat', await ell({ ...b, szomszedok: b.szomszedok.map((t, i) => (i === 0 ? { ...t, l: masik.szomszedok[0].l === t.l ? 'A'.repeat(43) : masik.szomszedok[0].l } : t)) }), false],
     // Egy másik kulcs HELYES bizonyítéka a mi kulcsunkra: a levele nem a mi utunkon áll.
     ['idegen levél', await ell(masik), false],
-    ['csonka út', await ell({ ...b, testverek: b.testverek.slice(1) }), false],
-    ['hibás alak', await ell({ testverek: 'x', vegpont: null }), false],
-    ['hiányzó végpont', await ell({ testverek: b.testverek }), false]
+    ['csonka út', await ell({ ...b, szomszedok: b.szomszedok.slice(1) }), false],
+    ['hibás alak', await ell({ szomszedok: 'x', vegpont: null }), false],
+    ['hiányzó végpont', await ell({ szomszedok: b.szomszedok }), false]
   ];
   const rossz = esetek.filter(([, kapott, vart]) => kapott !== vart).map(([nev]) => nev);
   if (rossz.length) console.log('    (rosszul ítélt esetek: ' + rossz.join(', ') + ')');
@@ -274,8 +274,8 @@ async function ketElvaloKulcs() {
     await allapotBeallitas(fa, 'a', null, [1]);
     await allapotBeallitas(fa, 'b-' + i, null, [1]);
     const ba = await allapotBizonyitek(fa, 'a');
-    if (ba.testverek.length !== 1) continue;
-    // A gyökér node(bal, jobb): ha „a" a bal oldalon van, a testvére (a jobb) b levele.
+    if (ba.szomszedok.length !== 1) continue;
+    // A gyökér node(bal, jobb): ha „a" a bal oldalon van, a szomszédja (a jobb) b levele.
     const La = await levelOsszegzes(K, 'a', null, [1]);
     const Lb = await levelOsszegzes(K, 'b-' + i, null, [1]);
     const aBalra = azonosOsszegzes(await allapotGyokere(fa), await csomopontOsszegzes(K, La, Lb));
@@ -290,16 +290,16 @@ proba('⛔⛔ A CSALÓ FA HIÁNY-BIZONYÍTÉKA ELBUKIK — a rossz oldalra tett 
   // A „bal" kulcs útja balra megy: ott a „jobb" kulcs levelét találja — a hash stimmel, és ha nem
   // néznénk, hogy a végpont a mi utunkon áll-e, a „bal" kulcs hiányzónak látszana.
   const ered = await allapotBizonyitekEllenorzese(K, 1, csaloGyoker, bal,
-    { testverek: [Lbal], vegpont: { kulcs: jobb, ertek: null, osszegek: [1] } });
+    { szomszedok: [Lbal], vegpont: { kulcs: jobb, ertek: null, osszegek: [1] } });
   return ered.rendben === false;
 });
 
-proba('⛔⛔ A CSALÓ FA NEM KANONIKUS CSOMÓPONTJA ELBUKIK — egy levél üres testvérrel (nem csúszott feljebb)', async () => {
+proba('⛔⛔ A CSALÓ FA NEM KANONIKUS CSOMÓPONTJA ELBUKIK — egy levél üres szomszéddal (nem csúszott feljebb)', async () => {
   const { bal, Lbal } = await ketElvaloKulcs();
   const ures = await uresOsszegzes(K, 1);
   const csaloGyoker = await csomopontOsszegzes(K, Lbal, ures);          // node(levél, üres) — nem kanonikus
   const ered = await allapotBizonyitekEllenorzese(K, 1, csaloGyoker, bal,
-    { testverek: [ures], vegpont: { kulcs: bal, ertek: null, osszegek: [1] } });
+    { szomszedok: [ures], vegpont: { kulcs: bal, ertek: null, osszegek: [1] } });
   return ered.rendben === false;
 });
 
@@ -324,7 +324,7 @@ proba('⭐⭐⭐ A VÁLTOZÁS A BIZONYÍTÉKBÓL = A VALÓDI FA — 400 véletle
     // Az eset besorolása (a lefedettséghez).
     if (uj && !bent.has(kulcs)) esetek[b.vegpont === null ? 'uresHelyre' : 'szetvalas']++;
     else if (uj) esetek.feluliras++;
-    else if (bent.has(kulcs)) { esetek.torles++; if (b.testverek.length && b.testverek[b.testverek.length - 1].d === 1) esetek.feljebbCsuszas++; }
+    else if (bent.has(kulcs)) { esetek.torles++; if (b.szomszedok.length && b.szomszedok[b.szomszedok.length - 1].d === 1) esetek.feljebbCsuszas++; }
     else esetek.nemLetezoTorlese++;
 
     if (uj) { await allapotBeallitas(fa, kulcs, uj.ertek, uj.osszegek); bent.set(kulcs, uj.osszegek[0]); }
@@ -351,17 +351,17 @@ proba('⛔ A VÁLTOZÁS HAMIS BIZONYÍTÉKBÓL NEM SZÁMOLHATÓ — elutasítás
 
 // ⛔ A FENYEGETÉS: csak a gyökér LENYOMATA aláírt (az utazik az eseményben) — a hozzá mondott darabot
 // és összeget a bizonyító adja. Egy hamis összeg csak akkor bukik le, ha a lenyomat köti.
-// ⚠️ Rontás-próba tanulsága (2026-09-27): az első változat csak a TESTVÉR összegét írta át, és az
-// úgyis lebukott a szülő összegén — a lenyomat fedését nem mérte.
+// ⚠️ Rontás-próba tanulsága (2026-09-27): az első változat csak a SZOMSZÉD összegét írta át, és az
+// úgyis lebukott a tő összegén — a lenyomat fedését nem mérte.
 proba('⛔ A LENYOMAT KÖTI A DARABOT ÉS AZ ÖSSZEGET — ha csak a gyökér lenyomata aláírt, a hozzá mondott szám sem hamisítható', async () => {
   const fa = ujAllapotFa(K, 1);
   for (const e of veletlenKiosztas(magvas(7), 40)) await allapotBeallitas(fa, e.kulcs, e.ertek, e.osszegek);
   const gyoker = await allapotGyokere(fa);
   const b = await allapotBizonyitek(fa, 'entitas-5');
-  // A hamisító a testvér összegét ÉS a gyökérhez mondott összeget egyformán megnöveli (a lenyomat marad).
-  const t0 = b.testverek[0];
+  // A hamisító a szomszéd összegét ÉS a gyökérhez mondott összeget egyformán megnöveli (a lenyomat marad).
+  const t0 = b.szomszedok[0];
   const felfujt = (mezo) => ({
-    b: { ...b, testverek: [{ ...t0, [mezo]: mezo === 'd' ? t0.d + 1000 : [t0.o[0] + 1000] }, ...b.testverek.slice(1)] },
+    b: { ...b, szomszedok: [{ ...t0, [mezo]: mezo === 'd' ? t0.d + 1000 : [t0.o[0] + 1000] }, ...b.szomszedok.slice(1)] },
     g: { ...gyoker, [mezo]: mezo === 'd' ? gyoker.d + 1000 : [gyoker.o[0] + 1000] }
   });
   const darab = felfujt('d');
@@ -378,12 +378,12 @@ proba('⛔ A LENYOMAT KÖTI A DARABOT ÉS AZ ÖSSZEGET — ha csak a gyökér le
   return !belsoDarab.rendben && !belsoOsszeg.rendben && !levelOsszeg.rendben;
 });
 
-proba('⛔ A TÚL HOSSZÚ TESTVÉR-LISTÁT MUNKA NÉLKÜL ELUTASÍTJA — megnevezett okkal (az út minden eleme egy lenyomat)', async () => {
+proba('⛔ A TÚL HOSSZÚ SZOMSZÉD-LISTÁT MUNKA NÉLKÜL ELUTASÍTJA — megnevezett okkal (az út minden eleme egy lenyomat)', async () => {
   const fa = ujAllapotFa(K, 1);
   for (const e of veletlenKiosztas(magvas(8), 10)) await allapotBeallitas(fa, e.kulcs, e.ertek, e.osszegek);
   const gyoker = await allapotGyokere(fa);
   const b = await allapotBizonyitek(fa, 'entitas-1');
-  const hosszu = { ...b, testverek: [...new Array(300).fill(b.testverek[0] ?? gyoker), ...b.testverek] };
+  const hosszu = { ...b, szomszedok: [...new Array(300).fill(b.szomszedok[0] ?? gyoker), ...b.szomszedok] };
   const ered = await allapotBizonyitekEllenorzese(K, 1, gyoker, 'entitas-1', hosszu);
   return ered.rendben === false && ered.ok.startsWith('túl hosszú');
 });
@@ -485,16 +485,16 @@ proba('⛔ A NEGATÍV ÖSSZEG AZ ÚTON elbukik — különben a tartományok át
   const { fa } = await sulyozottFa(12, 5);
   await allapotBeallitas(fa, 'negativ', 'x', [-7]);
   const gyoker = await allapotGyokere(fa);
-  // A negatív levél legközelebbi szomszédjának útján a negatív levél maga a testvér.
+  // A negatív levél legközelebbi szomszédjának útján a negatív levél maga a szomszéd.
   let elbukott = false;
   for (const { kulcs } of allapotLista(fa)) {
     if (kulcs === 'negativ') continue;
     const biz = await allapotBizonyitek(fa, kulcs);
-    if (!biz.testverek.some((t) => t.o[0] < 0)) continue;
+    if (!biz.szomszedok.some((t) => t.o[0] < 0)) continue;
     for (let r = 0; r < Math.max(1, gyoker.o[0]); r++) {
       const e = await allapotSulyozottEllenorzese(T, 1, gyoker, kulcs, biz, r);
       if (!e.rendben && /negatív/.test(e.ok)) { elbukott = true; break; }
-      if (e.rendben) return false;                     // egy negatív testvérrel átment: rossz
+      if (e.rendben) return false;                     // egy negatív szomszéddal átment: rossz
     }
     if (elbukott) break;
   }

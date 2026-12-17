@@ -66,10 +66,10 @@ export function cimNormalizalasa(cim) {
 /**
  * MIÉNK-E EZ A CÍM? — hogy a készülék ne vegye fel önmagát társnak.
  *
- * ⚠️ EZ MÉRÉSBŐL SZÜLETETT (2026-08-30). A fejlesztő laptopja **minden körben önmagával
+ * ⚠️ EZ MÉRÉSBŐL LÉTREJÖTT (2026-08-30). A fejlesztő laptopja **minden körben önmagával
  * cserélt** (707 bájt, 0 esemény), mert a saját IPv6-címe rákerült a társ-listára — és
  * mivel a hívás mindig „sikerült", a rendezés a lista ÉLÉRE tette, a valódi társ elé.
- * Sőt a cserén tovább is terjedt: a telefon is megörökölte.
+ * Sőt a cserén tovább is terjedt: a telefon is átvette.
  *
  * ⭐ A PORTOT ITT SZÁNDÉKOSAN NEM NÉZZÜK. Egy korábbi, szűkebb szűrő csak a cím+port párost
  * hasonlította a tükörhöz — az IPv6-os saját cím átcsúszott rajta, mert a tükör IPv4-et
@@ -103,7 +103,7 @@ export function sajatCimE(hoszt, sajatCimek = []) {
  * ezer, egymást nem ismerő előfizető osztozik egy címen.
  *
  * ⛔ Amíg a tükör-címet is puszta cím szerint szűrtük, **minden velünk egy NAT-on lévő
- * társ láthatatlan volt** a cserén tanult címek közül: a családi koino testvér-telefonja
+ * társ láthatatlan volt** a cserén tanult címek közül: az erdőbeli koino szomszéd-telefonja
  * (D22) és — a súlyosabb eset — egy CGNAT alatti **vadidegen** társ is, akinek a helyi
  * felfedezés nem tartalék útja, mert nem is egy hálózaton vagyunk.
  *

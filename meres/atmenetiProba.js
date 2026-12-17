@@ -23,7 +23,7 @@ const { proba, futtatas } = probaGyujtemeny('A vállalás és az átmeneti tár 
 const KOINO = 'proba';
 const mappa = () => mkdtemp(join(tmpdir(), 'koino-atmeneti-'));
 
-/** Három gondolat (három szelet), mindegyik egy születés-esemény. */
+/** Három gondolat (három szelet), mindegyik egy létrejötte-esemény. */
 async function haromGondolat() {
   const anna = await ujEember(KOINO);
   const g = [];
@@ -168,7 +168,7 @@ proba('⭐⭐ D75/4: a csak az átmenetiből ismert, pont nélkül látott entit
 // 3. A VÁLLALÁS (B/1)
 // ===================================
 
-proba('⭐⭐ B/1: a vállalás a saját láncból — a pozitív pontú szeletek (a töredék is), az azonosságom, a koino születése', async () => {
+proba('⭐⭐ B/1: a vállalás a saját láncból — a pozitív pontú szeletek (a töredék is), az azonosságom, a koino létrejötte', async () => {
   const anna = await ujEember(KOINO);
   const g1 = await anna.tesz('GondolatLetrehozas', { cim: 'G1', meret: 10 });
   const g2 = await anna.tesz('GondolatLetrehozas', { cim: 'G2', meret: 10 });
@@ -180,7 +180,7 @@ proba('⭐⭐ B/1: a vállalás a saját láncból — a pozitív pontú szelete
     await anna.tesz('TudatpontRendezes', { entitas: tor, pont: 1, kiosztva: 16 }),
     await anna.tesz('TudatpontRendezes', { entitas: g2.azonosito, pont: 0, kiosztva: 11 })];   // visszavette
   // (A visszavett szelet kifutását — D104 — a következő próba méri; itt a kifutás nélküli ítélet.)
-  const v = vallalasSzamitasa([...lanc].reverse(), { koinoSzuletes: 'K'.repeat(43), kifutas: 0 });
+  const v = vallalasSzamitasa([...lanc].reverse(), { koinoLetrejotte: 'K'.repeat(43), kifutas: 0 });
   return v.szeletek.has(g1.azonosito) && !v.szeletek.has(g2.azonosito) && v.szeletek.has(tor)
     && v.szeletek.has(belep.azonosito) && v.szeletek.has('K'.repeat(43)) && v.szeletek.size === 4
     && !v.szeletek.has('');                            // ⛔ a gyökér nem vállalás (D90)

@@ -307,8 +307,8 @@ kiir('     „soha": a váltások hányadából NEM állt vissza a mérés vég�
 // ===================================
 //
 // ⭐ Csaba első képe a MÉHSEJT volt: rendezett hatszögek, mindenki 3 társsal. A kérdés: hány
-// lépés alatt ér el a hír bárhonnan bárhová — mert a buli nemzedékenként terjeszt, és egy
-// lépés egy nemzedék. *Nem érvelünk róla, megmérjük.*
+// lépés alatt ér el a hír bárhonnan bárhová — mert a buli hullámonként terjeszt, és egy
+// lépés egy hullám. *Nem érvelünk róla, megmérjük.*
 //
 // Három háló, mindegyikben kb. 3 kötés/készülék:
 //   · MÉHSEJT — „téglafal" alakban (minden sorban vízszintes szomszédok, és felváltva fel/le);

@@ -7,7 +7,7 @@
 //   · ⛔ **nem lehet létszám szerint rendezni** (D18/2: a hamisítható toplista alakja),
 //   · ⭐ **a létszám SÚLYA látszik**: három szám, nem egy (tag · nem ellenőrizhető · belépő),
 //   · ⚠️ **a hiány megnevezve jelenik meg**, nem kitalálva (D19) — ha nem ismerem a koino
-//     születését, a kártya ezt MONDJA, nem pedig nevet talál ki,
+//     létrejöttét, a kártya ezt MONDJA, nem pedig nevet talál ki,
 //   · ⛔ **a hatókör kimondva**: csak amit ez a készülék ismer.
 
 import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -111,7 +111,7 @@ proba('⛔⛔ A tér KIMONDJA a határát — nem ígér teljességet (D19)', as
 // 2. ⚠️ A HIÁNY MEGNEVEZVE (D19)
 // ===================================
 
-proba('⚠️ Ha nem ismerem a koino SZÜLETÉSÉT, a kártya ezt MONDJA — nem talál ki nevet', async () => {
+proba('⚠️ Ha nem ismerem a koino LÉTREJÖTTÉT, a kártya ezt MONDJA — nem talál ki nevet', async () => {
   const hely = await ujKeszulek();
 
   // Egy koino, aminek csak egy gondolatát ismerem (pl. fájlból hozott szelet) — a
@@ -119,11 +119,11 @@ proba('⚠️ Ha nem ismerem a koino SZÜLETÉSÉT, a kártya ezt MONDJA — nem
   const tar = await esemenyTarNyitasa('idegen', hely);
   const valaki = await ujEember('idegen');
   await esemenyMentese(tar, await valaki.tesz('GondolatLetrehozas',
-    { cim: 'Egy gondolat', meret: 10, szulo: null }));
+    { cim: 'Egy gondolat', meret: 10, tove: null }));
 
   const { kartyak } = await terKartyai(hely);
   const k = kartyak[0];
-  return k.nev === null && k.ismeremASzuleteset === false
+  return k.nev === null && k.ismeremALetrejottet === false
     && k.letrehozva === null && k.alapito === null && k.esemenyek === 1;
 });
 
@@ -178,7 +178,7 @@ proba('⚠️ A HIÁNYZÓ LÁNC nem „nem tag", hanem NEM ELLENŐRIZHETŐ — k
   const nemMentett = await ismeretlen.tesz('Belepes', {});     // szándékosan NEM mentjük
   // ⭐⭐ D128: a meghívást az ismeretlen MÁSIK készüléke írja — annak a lánca (és a tanúsítványa) megvan nálunk, a horgonya nem.
   const masodik = await ujEember('falu', await tesztKeszulek('telefon', ismeretlen.kulcspar.azonossagKulcspar));
-  await esemenyMentese(tar, await masodik.tesz('GondolatLetrehozas', { cim: 'A telefonról', meret: 1, szulo: null }));
+  await esemenyMentese(tar, await masodik.tesz('GondolatLetrehozas', { cim: 'A telefonról', meret: 1, tove: null }));
 
   const uj = await belep(tar, 'falu');
   await meghiv(tar, { eember: masodik, horgony: nemMentett.azonosito }, uj,
@@ -217,11 +217,11 @@ proba('⛔⛔ A HIÁNYZÓ létrehozási idejű koino MINDKÉT irányban HÁTRA k
   await koinotAlapit(hely, 'regi', 'A régi', 1000);
   await koinotAlapit(hely, 'uj', 'Az új', 9000);
 
-  // Egy koino, aminek nem ismerem a születését → nincs létrehozási ideje.
+  // Egy koino, aminek nem ismerem a létrejöttét → nincs létrehozási ideje.
   const tar = await esemenyTarNyitasa('nevtelen', hely);
   const valaki = await ujEember('nevtelen');
   await esemenyMentese(tar, await valaki.tesz('GondolatLetrehozas',
-    { cim: 'Gondolat', meret: 10, szulo: null }));
+    { cim: 'Gondolat', meret: 10, tove: null }));
 
   // ⚠️ Enélkül megfordításkor épp a LEGKEVÉSBÉ ismert koino ugrana a lista élére.
   const le = await terKartyai(hely, { irany: 'csokkeno' });
@@ -297,29 +297,29 @@ proba('⭐ Az „először láttam" szerint is rendezhető (a hamisíthatatlan, 
   });
 
 // ===================================
-// ⭐⭐ D118 (⑥): A CSALÁDFA ÉS A BEKAPCSOLÓDÓ A TÉREN
+// ⭐⭐ D118 (⑥): AZ ERDŐ ÉS A BEKAPCSOLÓDÓ A TÉREN
 // ===================================
 
-proba('⭐⭐ D118 (⑥): a téren a gyermek a szülőjét, a szülő a gyermekét mutatja — és a bekapcsolódó a gyermekben belépő ÉS tag (a bekapcsolódása a horgonya), a szülőben (ahol megmaradt) látja, hova kapcsolódott be',
+proba('⭐⭐ D118 (⑥): a téren a sarj a tövét, a tő a sarját mutatja — és a bekapcsolódó a sarjban belépő ÉS tag (a bekapcsolódása a horgonya), a tőben (ahol megmaradt) látja, hova kapcsolódott be',
   async () => {
     const hely = await ujKeszulek();
     const NAP = 86400 * 1000;
     const T0 = Date.UTC(2026, 0, 1);
     const VAGAS = T0 + 10 * NAP;
     const A = await ujEember('');
-    const P = await A.tesz('KoinoLetrehozas', { nev: 'Szülő', leiras: null, alapitok: [], zart: true,
+    const P = await A.tesz('KoinoLetrehozas', { nev: 'Tő', leiras: null, alapitok: [], zart: true,
       szabalyok: teljesSzabalyok() }, T0);
     A.koinotValt(P.azonosito);
     const B = await ujEember(P.azonosito);
     const bBe = await B.tesz('Belepes', {}, T0 + 10);
     const bM = await A.tesz('Meghivas', { kit: B.szerzo, sajatBelepes: P.azonosito }, T0 + 11, { entitas: bBe.azonosito });
     A.koinotValt('');
-    const K = await A.tesz('KoinoLetrehozas', { nev: 'Gyermek', leiras: null, alapitok: [], zart: true, szulo: P.azonosito,
-      szuloTagsag: { horgony: P.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, VAGAS);
-    // ⭐ D127: B bekapcsolódása (a gyermekben) — a szülőbeli láncát a belépése után folytatja; a szülőben semmi nem íródik.
+    const K = await A.tesz('KoinoLetrehozas', { nev: 'Sarj', leiras: null, alapitok: [], zart: true, tove: P.azonosito,
+      toveTagsag: { horgony: P.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, VAGAS);
+    // ⭐ D127: B bekapcsolódása (a sarjban) — a tőbeli láncát a belépése után folytatja; a tőben semmi nem íródik.
     B.koinotValt(K.azonosito);
-    const bek = await B.tesz('Bekapcsolodas', { szulo: P.azonosito,
-      lanc: { sorszam: bBe.sorszam, azonosito: bBe.azonosito }, szuloTagsag: { horgony: bBe.azonosito, lanc: [bBe, bM] } },
+    const bek = await B.tesz('Bekapcsolodas', { tove: P.azonosito,
+      lanc: { sorszam: bBe.sorszam, azonosito: bBe.azonosito }, toveTagsag: { horgony: bBe.azonosito, lanc: [bBe, bM] } },
     VAGAS + 600);
     const ment = async (koino, esemenyek) => {
       const tar = await esemenyTarNyitasa(koino, hely);
@@ -333,33 +333,33 @@ proba('⭐⭐ D118 (⑥): a téren a gyermek a szülőjét, a szülő a gyermek�
     const ter = await terKartyai(hely, { szerzo: B.szerzo });
     const pk = ter.kartyak.find((k) => k.azonosito === P.azonosito);
     const kk = ter.kartyak.find((k) => k.azonosito === K.azonosito);
-    // ⚠️ A próba nem vak: a bekapcsolódás nélkül (a régi horgony-típusokkal) a gyermekben B se belépő, se tag nem volna.
-    const ok = !!pk && !!kk && kk.szulo === P.azonosito && kk.szuloIsmert === true && kk.szuloNev === 'Szülő'
-      && pk.szulo === null && pk.gyermekek.length === 1 && pk.gyermekek[0].azonosito === K.azonosito
-      && pk.gyermekek[0].nev === 'Gyermek' && kk.gyermekek.length === 0
+    // ⚠️ A próba nem vak: a bekapcsolódás nélkül (a régi horgony-típusokkal) a sarjban B se belépő, se tag nem volna.
+    const ok = !!pk && !!kk && kk.tove === P.azonosito && kk.toveIsmert === true && kk.toveNev === 'Tő'
+      && pk.tove === null && pk.sarjak.length === 1 && pk.sarjak[0].azonosito === K.azonosito
+      && pk.sarjak[0].nev === 'Sarj' && kk.sarjak.length === 0
       && kk.enBekapcsolodtam === true && kk.enTagVagyok === true && kk.belepok === 2 && kk.tagok === 2
       && pk.bekapcsolodtam.length === 1 && pk.bekapcsolodtam[0] === K.azonosito && pk.enBekapcsolodtam === false
       && pk.enTagVagyok === true;
-    if (!ok) process.stderr.write('    (' + JSON.stringify({ pk: pk && { gy: pk.gyermekek, bek: pk.bekapcsolodtam, tag: pk.enTagVagyok },
-      kk: kk && { szulo: kk.szulo, nev: kk.szuloNev, be: kk.enBekapcsolodtam, tag: kk.enTagVagyok, belepok: kk.belepok,
+    if (!ok) process.stderr.write('    (' + JSON.stringify({ pk: pk && { gy: pk.sarjak, bek: pk.bekapcsolodtam, tag: pk.enTagVagyok },
+      kk: kk && { tove: kk.tove, nev: kk.toveNev, be: kk.enBekapcsolodtam, tag: kk.enTagVagyok, belepok: kk.belepok,
         tagok: kk.tagok, miert: kk.miert } }) + ')\n');
     return ok;
   });
 
-proba('⚠️ D118 (⑥): ha a szülő születése nincs a készüléken, a gyermek kártyája a szülőt NEM ISMERTNEK mondja (nem talál ki nevet)',
+proba('⚠️ D118 (⑥): ha a tő létrejötte nincs a készüléken, a sarj kártyája a tövet NEM ISMERTNEK mondja (nem talál ki nevet)',
   async () => {
     const hely = await ujKeszulek();
     const A = await ujEember('');
-    const P = await A.tesz('KoinoLetrehozas', { nev: 'Szülő', leiras: null, alapitok: [], zart: true,
+    const P = await A.tesz('KoinoLetrehozas', { nev: 'Tő', leiras: null, alapitok: [], zart: true,
       szabalyok: teljesSzabalyok() }, Date.UTC(2026, 0, 1));
-    const K = await A.tesz('KoinoLetrehozas', { nev: 'Gyermek', leiras: null, alapitok: [], zart: true, szulo: P.azonosito,
-      szuloTagsag: { horgony: P.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, Date.UTC(2026, 0, 5));
-    // ⚠️ a gyermek tárába a szülő születése is kell (a kapu ellenőrzi) — de a szülőnek nincs saját mappája a készüléken
+    const K = await A.tesz('KoinoLetrehozas', { nev: 'Sarj', leiras: null, alapitok: [], zart: true, tove: P.azonosito,
+      toveTagsag: { horgony: P.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, Date.UTC(2026, 0, 5));
+    // ⚠️ a sarj tárába a tő létrejötte is kell (a kapu ellenőrzi) — de a tőnek nincs saját mappája a készüléken
     const tar = await esemenyTarNyitasa(K.azonosito, hely);
     for (const e of [P, K]) await esemenyMentese(tar, e);
     const ter = await terKartyai(hely, {});
     const kk = ter.kartyak.find((k) => k.azonosito === K.azonosito);
-    return ter.kartyak.length === 1 && kk.szulo === P.azonosito && kk.szuloIsmert === false && kk.szuloNev === null;
+    return ter.kartyak.length === 1 && kk.tove === P.azonosito && kk.toveIsmert === false && kk.toveNev === null;
   });
 
 export default futtatas;

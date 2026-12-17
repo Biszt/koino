@@ -106,8 +106,8 @@ async function tarGondolattal(cim, reszlet = null) {
   if (cim) {
     const szul = await koinoLetrehozasa(k, 'Titkos koino');
     const g = await gondolatLetrehozasa(k, { cim });
-    // ⭐ D93/3: a kapu-próbáknak a szeletek neve is kell (a születés és a gondolat).
-    if (reszlet) Object.assign(reszlet, { szuletes: szul.azonosito, gondolat: g.azonosito });
+    // ⭐ D93/3: a kapu-próbáknak a szeletek neve is kell (a létrejötte és a gondolat).
+    if (reszlet) Object.assign(reszlet, { letrejotte: szul.azonosito, gondolat: g.azonosito });
   }
   // ⭐⭐ D128 (③): a kézfogás a KÉSZÜLÉK kulcsával, a tanúsítványa köti az azonossághoz.
   if (reszlet) {
@@ -162,13 +162,13 @@ proba('⛔⛔ A HAMISAN ALÁÍRT TÁBLA-KULCS NEM SZÁMÍT — aki más nevében
 // ⭐⭐ D93/3: A SZEMÉLY A KÉZFOGÁSBAN ÉS A ZÁRT KOINO KAPUJA
 // ===================================
 
-/** ⭐⭐ D128 (②a): a `masik` a saját azonosság-kulcsával aláír egy tanúsítványt `r` nevére (a saját születésével), és azzal kezet fog. */
+/** ⭐⭐ D128 (②a): a `masik` a saját azonosság-kulcsával aláír egy tanúsítványt `r` nevére (a saját létrejöttével), és azzal kezet fog. */
 function hamisNevvel(r, masik, atirat) {
   const t = masik.tanusitvany;
   const tartalom = { tipus: t.tipus, azonossag: r.szerzo, keszulek: masik.keszulek, nev: t.nev, ido: t.ido };
   const alairas = sign(null, Buffer.from(lenyomatSzinkron(tartalom), 'utf8'),
     createPrivateKey({ key: masik.azonossagJwk, format: 'jwk' })).toString('base64url');
-  return { sz: r.szerzo, k: masik.keszulek, t: { ...tartalom, szuletes: t.szuletes, alairas },
+  return { sz: r.szerzo, k: masik.keszulek, t: { ...tartalom, letrejotte: t.letrejotte, alairas },
     a: szemelyesKezfogasAlairasa(masik.jwk, KOINO, atirat) };
 }
 
@@ -198,12 +198,12 @@ proba('⭐ a személyes aláírás csak a SAJÁT átiratára, a SAJÁT koinojár
     && !keszulekKezfogasEllenorzese({ ...ki, t: undefined }, KOINO, atirat)
     // ⛔ az azonosság kulcsával írt aláírás (a régi út) nem elég: a hálózaton a készülék ír
     && !keszulekKezfogasEllenorzese({ ...ki, a: azonossaggal }, KOINO, atirat)
-    // ⛔ ⭐⭐ D128 (②a): a tolvaj a SAJÁT kulcsával szabályosan aláír egy tanúsítványt a mi nevünkre, a saját születésével — csak a
-    // név szabálya (a név a születés lenyomata) állítja meg
+    // ⛔ ⭐⭐ D128 (②a): a tolvaj a SAJÁT kulcsával szabályosan aláír egy tanúsítványt a mi nevünkre, a saját létrejöttével — csak a
+    // név szabálya (a név a létrejötte lenyomata) állítja meg
     && !keszulekKezfogasEllenorzese(hamisNevvel(r, masik, atirat), KOINO, atirat)
-    // ⛔ a születés aláírása átírva (a név ettől nem változik — a lenyomat az aláíratlan részé): a születést nem az első kulcs írta alá
-    && !keszulekKezfogasEllenorzese({ ...ki, t: { ...r.tanusitvany, szuletes: { ...r.tanusitvany.szuletes,
-      alairas: masik.tanusitvany.szuletes.alairas } } }, KOINO, atirat)
+    // ⛔ a létrejötte aláírása átírva (a név ettől nem változik — a lenyomat az aláíratlan részé): a létrejöttét nem az első kulcs írta alá
+    && !keszulekKezfogasEllenorzese({ ...ki, t: { ...r.tanusitvany, letrejotte: { ...r.tanusitvany.letrejotte,
+      alairas: masik.tanusitvany.letrejotte.alairas } } }, KOINO, atirat)
     // ⛔ a tábla-kulcs aláírása más előtagú: az egyik szerepben adott aláírás a másikban nem használható fel
     && !kezfogasAlairasEllenorzese(r.keszulek, atirat, a);
 });
@@ -215,8 +215,8 @@ proba('⭐⭐ D93/3: A NEM SZABAD TÁRS CSAK A MEGENGEDETT SZELETET KAPJA — a 
   const tarA = await tarGondolattal(CIM, ra);
   const tarB = await tarGondolattal(null, rb);
   const hivasok = [];
-  // A kapuja: senkit nem ismer, csak a koino születését engedi.
-  const zartKapu = async (x) => { hivasok.push(x); return { szabad: false, kell: true, szeletek: [ra.szuletes] }; };
+  // A kapuja: senkit nem ismer, csak a koino létrejöttét engedi.
+  const zartKapu = async (x) => { hivasok.push(x); return { szabad: false, kell: true, szeletek: [ra.letrejotte] }; };
   try {
     const [a, b] = await Promise.all([
       csereUdpResen(p.egyik, '127.0.0.1', p.masikPort, tarA, KOINO, { ...oldal(tA), zartKapu }),
@@ -225,7 +225,7 @@ proba('⭐⭐ D93/3: A NEM SZABAD TÁRS CSAK A MEGENGEDETT SZELETET KAPJA — a 
     ]);
     const kapott = new Set((await tarB.betolt()).map((e) => e.azonosito));
     const bizonyitott = hivasok.find((x) => x.ki);
-    return b.uj === 1 && kapott.has(ra.szuletes) && !kapott.has(ra.gondolat)
+    return b.uj === 1 && kapott.has(ra.letrejotte) && !kapott.has(ra.gondolat)
       && a.tarsKorlatozva === true && a.tarsAzonossaga?.sz === rb.szerzo
       // ⭐ az első ítélet a tábla-kulccsal, a második a személlyel (a hitelesített tábla-kulcs mellett)
       && hivasok.length === 2 && hivasok[0].tabla?.alairo === tB.alairoNyilvanos && !hivasok[0].ki
@@ -243,7 +243,7 @@ proba('⛔⛔ D93/3: A MÁS NEVÉBEN ADOTT SZEMÉLY NEM SZÁMÍT — a kapu szem
   const hivasok = [];
   const zartKapu = async (x) => {
     hivasok.push(x);
-    return x.ki?.sz === aldozat.szerzo ? { szabad: true } : { szabad: false, kell: true, szeletek: [ra.szuletes] };
+    return x.ki?.sz === aldozat.szerzo ? { szabad: true } : { szabad: false, kell: true, szeletek: [ra.letrejotte] };
   };
   try {
     // A támadó az ÁLDOZAT szerzőjét mondja be, de a saját kulcsával ír alá.
@@ -287,7 +287,7 @@ proba('⭐⭐ D93/3: A KÉRELEM A KAPUN — a nem tag a megengedett szeletet meg
     const zartKapu = async (x) => {
       hivasok.push(x);
       return x.csomag?.proba === 'tag' && x.ki?.sz === rb.szerzo
-        ? { szabad: true } : { szabad: false, kell: true, szeletek: [ra.szuletes] };
+        ? { szabad: true } : { szabad: false, kell: true, szeletek: [ra.letrejotte] };
     };
     try {
       const [, b] = await Promise.all([
@@ -299,7 +299,7 @@ proba('⭐⭐ D93/3: A KÉRELEM A KAPUN — a nem tag a megengedett szeletet meg
     } finally { p.bezar(); }
   };
   const tarB = await tarGondolattal(null, rb);
-  const szul = await kerj(tarB, ra.szuletes, async () => null);
+  const szul = await kerj(tarB, ra.letrejotte, async () => null);
   const tiltott = await kerj(tarB, ra.gondolat, async () => null);
   const csomaggal = await kerj(tarB, ra.gondolat, async () => ({ proba: 'tag' }));
   return szul.b.kapott >= 1 && !szul.b.tiltva

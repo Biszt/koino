@@ -1,14 +1,14 @@
-/* frontend/css/components/testverJelzo.css */
+/* frontend/css/components/szomszedJelzo.css */
 
-/* ===== TESTVÉR-JELZŐ KACSACSŐRÖK ===== */
+/* ===== SZOMSZÉD-JELZŐ KACSACSŐRÖK ===== */
 /* A kiválasztott kártya két szélén lebegő ‹ N és N › gombok.
    FÜGGŐLEGESEN a KÉPERNYŐ közepéhez rögzítve (position: fixed; top: 50%),
    így mindig könnyen elérhetők, nem a kártya közepéhez tapadnak (Csaba kérése,
    2026-08-02). A VÍZSZINTES helyüket (a kártya bal/jobb széléhez) a
-   TestverJelzo._pozicionalas() számolja a kártya getBoundingClientRect-jéből,
+   SzomszedJelzo._pozicionalas() számolja a kártya getBoundingClientRect-jéből,
    inline left/right stílusként. Ezért a gombok a <body>-ra kerülnek. */
 
-.testver-jelzo {
+.szomszed-jelzo {
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
@@ -38,19 +38,19 @@
 }
 
 /* Bal / jobb VÍZSZINTES pozíció — a KÉPERNYŐ (monitor) széléhez rögzítve, fix
-   távolságra, a kártyától FÜGGETLENÜL. Így testvérváltáskor (a kártya-animáció
+   távolságra, a kártyától FÜGGETLENÜL. Így szomszédváltáskor (a kártya-animáció
    alatt) sem mozdulnak el, mindig ugyanott vannak (Csaba kérése, 2026-08-03). */
-.testver-jelzo--bal {
+.szomszed-jelzo--bal {
   left: 1rem;
 }
 
-.testver-jelzo--jobb {
+.szomszed-jelzo--jobb {
   right: 1rem;
 }
 
-/* Egeres testvér-húzás közben (bal gomb + vízszintes húzás): ne jelöljön ki
+/* Egeres szomszéd-húzás közben (bal gomb + vízszintes húzás): ne jelöljön ki
    szöveget, és jelezze a fogást a kurzor (Csaba kérése, 2026-08-02). */
-body.testver-huzas-folyamatban {
+body.szomszed-huzas-folyamatban {
   user-select: none;
   cursor: grabbing;
 }
@@ -58,18 +58,18 @@ body.testver-huzas-folyamatban {
 /* UGRÁS-gomb (|‹ legelső / ›| legutolsó): ugyanaz az áttetsző stílus és bal/jobb
    pozíció, mint a lépés-gomboké, csak a lépés-gomb ALÁ kerül (a base top:50%-ot
    írjuk felül; a translateY(-50%) marad, így a gomb a lentebbi pontra igazodik). */
-.testver-jelzo--ugras {
+.szomszed-jelzo--ugras {
   top: calc(50% + 2.1rem);
 }
 
 /* A kacsacsőr karakter (‹ ›) — nagyobb és hangsúlyosabb, mint a szám */
-.testver-jelzo__nyil {
+.szomszed-jelzo__nyil {
   font-size: 1.25em;
   font-weight: 700;
 }
 
-/* A testvérek száma az adott irányban */
-.testver-jelzo__szam {
+/* A szomszédok száma az adott irányban */
+.szomszed-jelzo__szam {
   font-weight: 600;
   min-width: 1ch;
   text-align: center;
@@ -77,13 +77,13 @@ body.testver-huzas-folyamatban {
 
 /* Rámutatás / megnyomás visszajelzés — rámutatva ismét tömör,
    hogy kattintás előtt jól látható legyen */
-.testver-jelzo:hover {
+.szomszed-jelzo:hover {
   border-color: var(--color-border);
   background: var(--color-primary-highlight);
   box-shadow: var(--shadow-lg);
 }
 
-.testver-jelzo:active {
+.szomszed-jelzo:active {
   background: var(--color-surface-offset);
   box-shadow: var(--shadow-sm);
 }

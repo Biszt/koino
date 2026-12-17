@@ -22,7 +22,7 @@ import { dinamikusCimBetumeret } from '../../utils/cimBetumeret.js'; // Közös 
 // 4. Kezeli a kiválasztott állapotot (fejléc + body láthatóság)
 // 5. Koppintás eseményt delegál a Pakli.js-nek callback-en keresztül
 // 6. Kezeli a body kibővítés / összezárás logikáját (... gomb)
-// A típus-specifikus fejléc és body gondolatát a leszármazott osztályok töltik fel.
+// A típus-specifikus fejléc és body gondolatát az ágbeli osztályok töltik fel.
 class Kartya {
 
 // ----- KONSTRUKTOR -----
@@ -145,7 +145,7 @@ async init() {
       akcio:   () => this._agStrukturaMegnyitasa()
     });
     // Síkidom nézet EBBŐL az entitásból HORGONYOZVA: az adott ág a környezetével
-    // (szülők), a horgony gyerekei kitöltve. Koppintásra a pakli arra ugrik.
+    // (tövek), a horgony hajtásai kitöltve. Koppintásra a pakli arra ugrik.
     opciok.push({
       ikon:    '🔵',
       felirat: 'Síkidom nézet',
@@ -179,7 +179,7 @@ async init() {
 
   // RÉSZFA-BADGE: az entitás ága alatti olvasatlan értesítések száma a hamburger
   // gomb sarkán (a badge-span a közös template része, alapból rejtett). A számot a
-  // backend küldi a pakli-elemen (olvasatlanErtesitesek, osLanc-alapú számlálás);
+  // backend küldi a pakli-elemen (olvasatlanErtesitesek, toLanc-alapú számlálás);
   // 0-nál a badge rejtve marad.
   this.hamburgerMenu.badgeFrissitese(this.entitas.olvasatlanErtesitesek ?? 0);
 
@@ -205,8 +205,8 @@ async init() {
     // az addEventListener sorrendje garantálja, hogy ez előbb fut – a kiválasztás megelőzi a nyitást
   }
 
-  // 7. LÉPÉS – Fejléc feltöltése (leszármazott osztály felülírja)
-  // A háromsávos fejléc két slotot kínál a leszármazottnak:
+  // 7. LÉPÉS – Fejléc feltöltése (ágbeli osztály felülírja)
+  // A háromsávos fejléc két slotot kínál az ágbelinek:
   //  - cimSav  = a felső sáv (cím / név / megnevezés)
   //  - ikonSav = a jobb oldali ikon-terület (ikon+szám blokkok)
   const cimSav  = this.domElem.querySelector('.pakli-kartya__fejlec-cim');
@@ -215,7 +215,7 @@ async init() {
     // Az ikon-terület két sorból áll:
     //  1. sor = közös tudatpont-sor (minden kártyán azonos) – a base építi
     this._kozosTudatpontSorFeltoltese(ikonSav);
-    //  2. sor = típus-specifikus ikon+szám blokkok – a leszármazott tölti
+    //  2. sor = típus-specifikus ikon+szám blokkok – az ágbeli tölti
     const masodikSor = document.createElement('div');
     masodikSor.className = 'pakli-kartya__ikon-sor pakli-kartya__ikon-sor--tipus';
     ikonSav.appendChild(masodikSor);
@@ -315,7 +315,7 @@ async _tudatpontFuggoMenuFrissitese() {
 // ----- ÁG-SZŰRT ÉRTESÍTÉSEK MEGNYITÁSA -----
 // A kártya-hamburger közös „Értesítések" menüpontja hívja. A közös ErtesitesekModal-t
 // nyitja ÁG-SZŰRT módban: csak azok az értesítések látszanak, amik EZEN az entitáson
-// vagy bármely leszármazottján történtek (a backend az osLanc alapján szűr).
+// vagy bármely ágbelijén történtek (a backend az toLanc alapján szűr).
 // Értesítésre kattintva az érintett entitásra navigálunk (pakli-újratöltés); ha csak
 // olvasottnak jelölés történt, a modal bezárásakor frissül a pakli (badge-fogyás).
 async _agErtesitesekMegnyitasa() {
@@ -360,7 +360,7 @@ async _agErtesitesekMegnyitasa() {
 // ----- ÁG-SZŰRT TUDATPONTOK MEGNYITÁSA -----
 // A kártya-hamburger közös „Tudatpontok" menüpontja hívja. A közös TudatpontokModal-t
 // nyitja ÁG-SZŰRT módban: csak azok a saját hozzárendelések látszanak, amelyek EZEN
-// az entitáson vagy bármely leszármazottján vannak (a backend az ős-lánc bejárásával
+// az entitáson vagy bármely ágbelijén vannak (a backend a tő-lánc bejárásával
 // szűr). Sorra kattintva az entitásra navigálunk; pont-módosítás után a modal
 // bezárásakor frissül a pakli (hierarchikus pontok).
 async _agTudatpontokMegnyitasa() {
@@ -436,7 +436,7 @@ async _reszveteliBeallitasokMegnyitasa() {
 // ----- ÁG-SZŰRT KERESÉS MEGNYITÁSA -----
 // A kártya-hamburger közös „Keresés" menüpontja hívja. A közös KeresesModal-t
 // nyitja ÁG-SZŰRT módban: csak azok a találatok jönnek, amelyek EZEN az entitáson
-// vagy bármely leszármazottján vannak (a backend az ős-lánc bejárásával szűr).
+// vagy bármely ágbelijén vannak (a backend a tő-lánc bejárásával szűr).
 // Találatra kattintva az entitásra navigálunk.
 async _agKeresesMegnyitasa() {
   console.log('Kartya._agKeresesMegnyitasa - KEZDÉS', {
@@ -503,8 +503,8 @@ async _agStrukturaMegnyitasa() {
 
 // ----- ÁG-GYÖKÉRTŐL INDÍTOTT SÍKIDOM NÉZET -----
 // A Síkidom nézet EBBŐL az entitásból, HORGONYOZVA (a terv 6. pontja): a nézet a
-// horgony fölé felfűzi az ős-láncot (a környezet, a szülők látszanak), és a horgony
-// gyerekeit tölti le. Koppintásra — mint a fő menüs síkidomnál — a pakli arra az
+// horgony fölé felfűzi a tő-láncot (a környezet, a tövek látszanak), és a horgony
+// hajtásait tölti le. Koppintásra — mint a fő menüs síkidomnál — a pakli arra az
 // entitásra ugrik (az `onEntitasKivalasztas` az `onUjratoltes`-en át navigál).
 async _agSikidomMegnyitasa() {
   console.log('Kartya._agSikidomMegnyitasa - KEZDÉS', {
@@ -571,7 +571,7 @@ async _agRendezesMegnyitasa() {
 // ----- BODY FRISSÍTÉSE -----
 // Pakli.js kartyaKivalasztasa() hívja kártyaváltáskor.
 // DOM újraépítés nélkül megjeleníti a body-t és feltölti az új szöveggel.
-// Leszármazott osztályok felülírhatják, ha speciális body logikájuk van.
+// Ágbeli osztályok felülírhatják, ha speciális body logikájuk van.
 // @param {string|null} szoveg - Az API-tól visszakapott szöveg, vagy null hiba esetén
 bodyFrissitese(szoveg) {
   console.log('Kartya.bodyFrissitese - KEZDÉS', {
@@ -663,10 +663,10 @@ _kivalasztottAllapotBeallitasa() {
 }
 
 // ----- FEJLÉC FELTÖLTÉSE -----
-// Alap implementáció: üres. Leszármazott osztályok felülírják.
+// Alap implementáció: üres. Ágbeli osztályok felülírják.
 // A cím-sávba a típus szerinti szöveg (cím/név/megnevezés), a második sorba a
 // típus-specifikus ikon+szám blokkok kerülnek. Az 1. (közös tudatpont) sort a
-// base már megépítette – a leszármazott CSAK a második sort tölti.
+// base már megépítette – az ágbeli CSAK a második sort tölti.
 // @param {HTMLElement} cimSav     - A .pakli-kartya__fejlec-cim elem (felső sáv)
 // @param {HTMLElement} masodikSor - Az ikon-terület 2. sora (típus-specifikus)
 _fejlecFeltoltese(cimSav, masodikSor) {
@@ -694,7 +694,7 @@ _kozosTudatpontSorFeltoltese(ikonSav) {
   }
   // Entitás saját (közvetlen) tudatpontja – saját rajzolt levél-a-száron SVG-ikon + 🌟
   sor.appendChild(this._sajatTudatpontChip(e.entitasSajatTudatpont, 'Entitás saját tudatpontja'));
-  // Ágazati (hierarchikus) tudatpont: az entitás saját + az összes leszármazottja – 🌿 + 🌟
+  // Ágazati (hierarchikus) tudatpont: az entitás saját + az összes ágbelije – 🌿 + 🌟
   sor.appendChild(this._ikonElem('🌿🌟', e.hierarchikusOsszesPont, 'Ágazati tudatpont (az entitás és az egész ága)'));
 
   ikonSav.appendChild(sor);
@@ -719,14 +719,14 @@ _ikonElem(emoji, ertek, cimke, extraOsztaly = '') {
 // ----- FEJLÉC DÁTUM-ELEM (létrehozás / utolsó módosítás, szín-jelzéssel) -----
 // A `modositva` dátumát mutatja NAP pontossággal (induláskor = létrehozás, később az
 // utolsó tartalmi módosítás — egyetlen mező mindkét esetre). A SZÍN jelzi, elavulhat-e
-// a gyerek a SZÜLŐ utolsó módosításához képest, MÁSODPERC pontossággal összevetve:
-//   • gyerek régebbi → piros (--elavult): a gondolat a szülő módosítása ELŐTTRŐL való;
-//   • gyerek újabb   → zöld  (--friss);
-//   • egyenlő vagy nincs szülő → semleges (nincs plusz osztály).
+// a hajtás a TŐ utolsó módosításához képest, MÁSODPERC pontossággal összevetve:
+//   • hajtás régebbi → piros (--elavult): a gondolat a tő módosítása ELŐTTRŐL való;
+//   • hajtás újabb   → zöld  (--friss);
+//   • egyenlő vagy nincs tő → semleges (nincs plusz osztály).
 // CSAK a gondolat/kategória/gondolattípus kártya hívja (a Javaslat/Egyezmény marad a
 // saját dátumánál). A cím szándékosan NEM jelzi „létrehozás/módosítás" — az a
 // Részletes adatokban derül ki.
-// @param {Object} adatok - a kártya adatai (modositva, szuloModositva)
+// @param {Object} adatok - a kártya adatai (modositva, toveModositva)
 // @returns {HTMLElement|null} a dátum-elem, vagy null ha nincs érvényes dátum
 _datumFejlecElem(adatok) {
   const modositva = adatok?.modositva ? new Date(adatok.modositva) : null;
@@ -735,13 +735,13 @@ _datumFejlecElem(adatok) {
   const el = document.createElement('span');
   el.className = 'pakli-kartya__datum';
 
-  // Szín: a szülő utolsó módosításához hasonlítva, MÁSODPERC pontossággal
-  const szuloModositva = adatok?.szuloModositva ? new Date(adatok.szuloModositva) : null;
-  if (szuloModositva && !Number.isNaN(szuloModositva.getTime())) {
+  // Szín: a tő utolsó módosításához hasonlítva, MÁSODPERC pontossággal
+  const toveModositva = adatok?.toveModositva ? new Date(adatok.toveModositva) : null;
+  if (toveModositva && !Number.isNaN(toveModositva.getTime())) {
     const sajatMp = Math.floor(modositva.getTime() / 1000);
-    const szuloMp = Math.floor(szuloModositva.getTime() / 1000);
-    if (sajatMp < szuloMp)      el.classList.add('pakli-kartya__datum--elavult'); // piros
-    else if (sajatMp > szuloMp) el.classList.add('pakli-kartya__datum--friss');   // zöld
+    const toveMp = Math.floor(toveModositva.getTime() / 1000);
+    if (sajatMp < toveMp)      el.classList.add('pakli-kartya__datum--elavult'); // piros
+    else if (sajatMp > toveMp) el.classList.add('pakli-kartya__datum--friss');   // zöld
     // egyenlő → semleges
   }
 
@@ -817,7 +817,7 @@ _szazalekElem(emoji, ertek, cimke) {
   return el;
 }
 
-// ----- DINAMIKUS CÍMMÉRET? (leszármazott felülírhatja) -----
+// ----- DINAMIKUS CÍMMÉRET? (ágbeli felülírhatja) -----
 // Alapból NEM: a legtöbb kártyatípus címe FIX méretű (a CSS adja). Csak a
 // GondolatKartya írja felül igazra, mert a gondolat címe tetszőleges hosszú lehet,
 // ezért ott a betűméretet a szöveg hosszához / a rendelkezésre álló helyhez igazítjuk.
@@ -840,19 +840,19 @@ _cimBetumeretBecsles(cimSav) {
 
   // A státusz (ha van) NEM számít bele a hosszba és NEM méretezzük dinamikusan –
   // csak a cím/név/megnevezés szövege.
-  const cimGyerekek = [...cimSav.children].filter(
+  const cimHajtasok = [...cimSav.children].filter(
     (el) => !el.classList.contains('pakli-kartya__cim-statusz')
   );
 
-  const hossz = cimGyerekek.reduce((ossz, el) => ossz + (el.textContent ?? '').trim().length, 0);
+  const hossz = cimHajtasok.reduce((ossz, el) => ossz + (el.textContent ?? '').trim().length, 0);
 
   // Lépcsős betűméret a karakterszám függvényében (px), a KÖZÖS skálából (a
   // Struktúra nézet csomópont-címei is ezt használják). A maximum 24, mint eddig.
   const meret = dinamikusCimBetumeret(hossz);
 
-  // Minden cím-gyerekre (pl. egyezménynél a 🤝 jelző + a szöveg is)
-  for (const gyerek of cimGyerekek) {
-    gyerek.style.fontSize = `${meret}px`;
+  // Minden cím-hajtásra (pl. egyezménynél a 🤝 jelző + a szöveg is)
+  for (const hajtas of cimHajtasok) {
+    hajtas.style.fontSize = `${meret}px`;
   }
 
   console.log('Kartya._cimBetumeretBecsles - VÉGE', { hossz, meret });
@@ -869,10 +869,10 @@ _cimBetumeretBecsles(cimSav) {
 // nem egyetlen sorra zsugorítjuk (mint korábban), hanem a 3-soros helyet használjuk.
 //
 // Módszer (EGYETLEN méréssel, ciklus nélkül):
-//  1. A cím-gyerekekre a MAX betűméretet állítjuk, és a MÉRÉS idejére IDEIGLENESEN
+//  1. A cím-hajtásokra a MAX betűméretet állítjuk, és a MÉRÉS idejére IDEIGLENESEN
 //     egy sorba kényszerítjük (white-space: nowrap), hogy a szöveg TERMÉSZETES,
 //     tördeletlen szélességét kapjuk (a scrollWidth a teljes, nem vágott szélesség).
-//  2. Természetes szélesség = a gyerekek scrollWidth-jeinek összege + a rések (gap).
+//  2. Természetes szélesség = a hajtások scrollWidth-jeinek összege + a rések (gap).
 //     A mérés után visszaengedjük a tördelést a megjelenítéshez.
 //  3. Elérhető szélesség = a cím-sáv clientWidth-je, a jobbra kilógó státusz-badge
 //     helyét és egy kis biztonsági rést levonva.
@@ -890,10 +890,10 @@ cimBetumeretHozzaigazitasa() {
 
   // A cím/név/megnevezés szöveg(ek); a státusz-badge KIZÁRVA (abszolút pozicionált,
   // saját megjelenésű – nem méretezzük vele).
-  const cimGyerekek = [...cimSav.children].filter(
+  const cimHajtasok = [...cimSav.children].filter(
     (el) => !el.classList.contains('pakli-kartya__cim-statusz')
   );
-  if (cimGyerekek.length === 0) return;
+  if (cimHajtasok.length === 0) return;
 
   const MIN_MERET        = 8;   // px – ez alatt a CSS ellipszise vágja a maradékot
   const MAX_MERET        = 24;  // px – rövid cím maximális mérete
@@ -903,24 +903,24 @@ cimBetumeretHozzaigazitasa() {
   // 1. LÉPÉS – MAX méret + ideiglenes egy-soros mérés (a természetes szélességhez).
   //    A megjelenítéskor a cím -webkit-box (line-clamp) – a méréshez viszont
   //    inline-block + nowrap kell, hogy a scrollWidth a tiszta szövegszélességet adja.
-  for (const gyerek of cimGyerekek) {
-    gyerek.style.fontSize   = `${MAX_MERET}px`;
-    gyerek.style.display    = 'inline-block';
-    gyerek.style.whiteSpace = 'nowrap';
+  for (const hajtas of cimHajtasok) {
+    hajtas.style.fontSize   = `${MAX_MERET}px`;
+    hajtas.style.display    = 'inline-block';
+    hajtas.style.whiteSpace = 'nowrap';
   }
 
   // 2. LÉPÉS – természetes (tördeletlen) szövegszélesség, majd a mérési stílusok
   //    visszavonása (vissza a CSS szerinti -webkit-box tördelésre).
   const resPx = parseFloat(getComputedStyle(cimSav).columnGap) || 0;
   let termeszetesSzelesseg = 0;
-  for (const gyerek of cimGyerekek) {
-    termeszetesSzelesseg += gyerek.scrollWidth;
+  for (const hajtas of cimHajtasok) {
+    termeszetesSzelesseg += hajtas.scrollWidth;
   }
-  termeszetesSzelesseg += resPx * (cimGyerekek.length - 1);
+  termeszetesSzelesseg += resPx * (cimHajtasok.length - 1);
 
-  for (const gyerek of cimGyerekek) {
-    gyerek.style.display    = '';
-    gyerek.style.whiteSpace = '';
+  for (const hajtas of cimHajtasok) {
+    hajtas.style.display    = '';
+    hajtas.style.whiteSpace = '';
   }
 
   if (termeszetesSzelesseg <= 0) return; // üres cím – nincs mit méretezni
@@ -939,8 +939,8 @@ cimBetumeretHozzaigazitasa() {
   let celMeret = Math.floor(MAX_MERET * arany);
   celMeret     = Math.max(MIN_MERET, Math.min(MAX_MERET, celMeret));
 
-  for (const gyerek of cimGyerekek) {
-    gyerek.style.fontSize = `${celMeret}px`;
+  for (const hajtas of cimHajtasok) {
+    hajtas.style.fontSize = `${celMeret}px`;
   }
 
   console.log('Kartya.cimBetumeretHozzaigazitasa - VÉGE', {
@@ -952,7 +952,7 @@ cimBetumeretHozzaigazitasa() {
 }
 
 // ----- BODY FELTÖLTÉSE -----
-// Alap implementáció: üres. Leszármazott osztályok felülírják.
+// Alap implementáció: üres. Ágbeli osztályok felülírják.
 // @param {HTMLElement} body - A .pakli-kartya__body elem
 _bodyFeltoltese(body) {
   console.log('Kartya._bodyFeltoltese - KEZDÉS alap (felülírás szükséges)');
@@ -1056,9 +1056,9 @@ _kibovitöGombFrissitese() {
     return false;  // még nem nyúlik túl (lehet, hogy az elrendezés még nem állt be)
   };
 
-  // 1) TÖBB KÉPKOCKÁS PRÓBÁLKOZÁS: a kiválasztott kártya body-ja renderelés/testvér-
+  // 1) TÖBB KÉPKOCKÁS PRÓBÁLKOZÁS: a kiválasztott kártya body-ja renderelés/szomszéd-
   //    váltás után csak néhány képkockával később áll a VÉGLEGES magasságára. Ezért
-  //    nem elég egyetlen mérés (emiatt nem jelent meg a „..." testvér-váltáskor,
+  //    nem elég egyetlen mérés (emiatt nem jelent meg a „..." szomszéd-váltáskor,
   //    amíg ki-be nem kattintottál). Legfeljebb ~8 képkockán át újramérünk, amíg a
   //    túlnyúlás ki nem derül vagy le nem telik a keret.
   let proba = 0;
@@ -1101,7 +1101,7 @@ _kibovitoGombLetrehozasa() {
 // ----- TÚLNYÚLIK-E A BODY? -----
 // Igaz, ha a gondolat magasabb, mint a látható (klampolt) body — tehát van értelme a
 // „..." kibővítésnek. A body scrollHeight-ja mellett a GONDOLAT-elem saját magasságát
-// is nézzük: a body flex-elrendezése miatt a scrollHeight nem mindig tükrözi a gyerek
+// is nézzük: a body flex-elrendezése miatt a scrollHeight nem mindig tükrözi a hajtás
 // magasságát. EGYETLEN forrás, hogy a kezdő mérő-ciklus (_kibovitöGombFrissitese) és a
 // dupla-koppintásos kinyitás (_kibovitesValtasa) PONTOSAN ugyanazt lássa.
 _bodyTulnyulikE() {
@@ -1109,8 +1109,8 @@ _bodyTulnyulikE() {
 
   const bodyClient = this.bodyElem.clientHeight;
 
-  // A body EGYETLEN közvetlen gyereke a teljes gondolat (GondolatKartyánál a
-  // szöveg-megjelenítő, Javaslat/Egyezménynél a fülsáv). Ez a gyerek a TELJES
+  // A body EGYETLEN közvetlen hajtása a teljes gondolat (GondolatKartyánál a
+  // szöveg-megjelenítő, Javaslat/Egyezménynél a fülsáv). Ez a hajtás a TELJES
   // magasságában rendeződik el — a body csak levágja (overflow:hidden) —, ezért a
   // magassága a legmegbízhatóbb jel a túlnyúlásra.
   //
@@ -1118,7 +1118,7 @@ _bodyTulnyulikE() {
   // a fülsávnál az első ilyen elem egy REJTETT (display:none) panelbe ágyazott
   // megjelenítő is lehet, aminek a magassága 0 → a mérés hamisan „nem nyúlik túl"-t
   // adott, főleg MOBILON, ahol a body scrollHeight-ja is megbízhatatlanabb
-  // (overflow:hidden flexnél). A közvetlen gyerek magassága ettől mentes.
+  // (overflow:hidden flexnél). A közvetlen hajtás magassága ettől mentes.
   const tartalomElem = this.bodyElem.firstElementChild;
   const gondolatMagassag = tartalomElem
     ? Math.max(tartalomElem.scrollHeight, tartalomElem.offsetHeight)

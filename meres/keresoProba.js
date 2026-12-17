@@ -82,7 +82,7 @@ proba('⭐⭐ a tőre keresés: ha a cím illik, a kérdés fiókja a cím kulcs
   return mind(ki, 'tőre keresés');
 });
 
-proba('a bejegyzés: csak a címet viselő születés (gondolat, kategória, gondolattípus) — a kulcsai a címéből', () =>
+proba('a bejegyzés: csak a címet viselő létrejötte (gondolat, kategória, gondolattípus) — a kulcsai a címéből', () =>
   bejegyzesKulcsai({ tipus: 'GondolatLetrehozas', adat: { cim: 'Új park' } }).join() === 'p:park'
   && bejegyzesKulcsai({ tipus: 'GondolatLetrehozas', adat: { cim: 'Környezet', tipus: 'Kategoria' } }).join()
     === 'e:környezet,p:körn'

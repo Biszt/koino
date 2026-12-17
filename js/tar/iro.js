@@ -26,7 +26,7 @@
 // ⚠️ WINDOWSON a névvel ellátott cső (`\\.\pipe\…`) a halállal el is tűnik. MÁSHOL (Android,
 // Linux) fájl-foglalat: egy összeomlás után a fájl ott marad — a következő író eltakarítja. ⛔ Ott
 // ezért az író MINDEN hozzáfűzés előtt megnézi, hogy a csatorna tényleg ŐT éri-e el (egy
-// eltakarított, „árva" író különben másodikként írna); ha nem, lemond, és kliens lesz.
+// eltakarított, „gazdátlan" író különben másodikként írna); ha nem, lemond, és kliens lesz.
 //
 // ⭐ AZ ÍRÓ NEM ÍR ALÁ SENKI HELYETT. Csak kész, aláírt eseményt fogad, és ugyanazon a kapun
 // engedi át, mint a hálózatról érkezőt — ezért a csatornához nem kell jelszó: aki rajta beszél,
@@ -164,7 +164,7 @@ export function iroTarNyitasa(belso, { mappa, jelez = () => {} }) {
     return eredmeny;
   };
 
-  /** Tényleg minket ér el a csatorna? (Egy eltakarított, árva író itt veszi észre magát.) */
+  /** Tényleg minket ér el a csatorna? (Egy eltakarított, gazdátlan író itt veszi észre magát.) */
   async function onmagamE() {
     try {
       return (await kerdez(cim, { ki: true }, ONELLENORZES_IDO)).ki === jel;
@@ -198,7 +198,7 @@ export function iroTarNyitasa(belso, { mappa, jelez = () => {} }) {
 
       if (ujSajat) {
         // ⭐ A SAJÁT ÚJ ESEMÉNY CSAK A LÁNC VÉGÉRE: ez zárja ki az elágazást.
-        // ⭐ D118 (⑤b): a koinobeli láncom vége (a nem bekapcsolódó gyermekbeli lánca 1-ről indul; a bekapcsolódásé a lánc-pontja után).
+        // ⭐ D118 (⑤b): a koinobeli láncom vége (a nem bekapcsolódó sarjbeli lánca 1-ről indul; a bekapcsolódásé a lánc-pontja után).
         const veg = await ujSajatHelye(belso, lancKulcsa(esemeny), esemenyKoinoja(esemeny), esemeny.tipus, esemeny.adat);
         if (esemeny.sorszam !== veg.sorszam || (esemeny.elozo ?? null) !== veg.elozo) {
           throw kodosHiba('ELAVULT', 'elavult lánc-vég (a ' + esemeny.sorszam
@@ -302,7 +302,7 @@ export function iroTarNyitasa(belso, { mappa, jelez = () => {} }) {
     // ⭐ D73: a szeletek jegyzéke és egy szelet lenyomata — olvasás, a belső tárból.
     szeletek: () => belso.szeletek(),
     szeletLenyomata: (szelet) => belso.szeletLenyomata(szelet),
-    // ⭐ A C 7. pontja: egy szülő gyerekeinek születése.
+    // ⭐ A C 7. pontja: egy tő hajtásainak létrejötte.
     bejelentesek: (s) => belso.bejelentesek(s),
     szeletValtozata: (szelet) => belso.szeletValtozata(szelet),
     mutatoAllapota: () => belso.mutatoAllapota?.(),

@@ -3,7 +3,7 @@
 // Felelősség: ⭐⭐ AZ ÉRTESÍTÉS-RÉTEG próbái (D101 ⑥, M3/A — `js/allapot/ertesites.js`).
 //
 // A postafiók a készüléken számolódik, két pillanatkép különbségéből. A próbák a tiszta számítást mérik (kitalált
-// entitásokkal — a hálózat és a tár nélkül): a beállítások öröklődését (a legközelebbi nyer, aztán a globális), hogy az
+// entitásokkal — a hálózat és a tár nélkül): a beállítások átszállását (a legközelebbi nyer, aztán a globális), hogy az
 // első kép csak alapvonal, hogy a saját cselekvésem nem jelez, hogy a nem tartott entitás nem jelez (a szigorú (b) — M3/A),
 // a nyolc fajtát, a tudatpont-szűrőt és -küszöböt, és a postafiók korlátait (darab, idő, lap, ág, olvasott). A bekötést
 // (a felület útvonalai, a kártyák számlálója, két készülékkel) a `parancssorProba.js` méri.
@@ -25,11 +25,11 @@ const { proba, futtatas } = probaGyujtemeny('Az értesítés-réteg (D101 ⑥)')
 const EN = 'en'.repeat(10);
 const MAS = 'mas'.repeat(10);
 
-/** Egy kitalált entitás: szülő, típus, szerző, pontok (szerző → pont), küszöbök. */
-const ent = (azonosito, szulo, { tipus = 'Gondolat', szerzo = MAS, pontok = { [MAS]: 10 }, kuszobok = null, cim = azonosito } = {}) => {
+/** Egy kitalált entitás: tő, típus, szerző, pontok (szerző → pont), küszöbök. */
+const ent = (azonosito, tove, { tipus = 'Gondolat', szerzo = MAS, pontok = { [MAS]: 10 }, kuszobok = null, cim = azonosito } = {}) => {
   const hozzajarulok = new Map(Object.entries(pontok).map(([sz, p]) => [sz, { pont: p }]));
   const osszesPont = [...hozzajarulok.values()].reduce((s, x) => s + x.pont, 0);
-  return [azonosito, { azonosito, szulo, tipus, szerzo, hozzajarulok, osszesPont, kuszobok, cim }];
+  return [azonosito, { azonosito, tove, tipus, szerzo, hozzajarulok, osszesPont, kuszobok, cim }];
 };
 
 /** Egy kép a kitalált világból (minden tartott, ha nincs más megadva; az ágazati pont = a saját, egyszerűség kedvéért). */
@@ -43,19 +43,19 @@ const beallitva = (az, tipusok, tobb = {}) => beallitasMentese(uresBeallitasok()
 // 1. A BEÁLLÍTÁSOK
 // ===================================
 
-proba('⭐ a beállítás a felmenőkön öröklődik — a legközelebbi nyer, ha sehol nincs, a globális (és a forrása kimondva)', () => {
+proba('⭐ a beállítás a töveken átszáll — a legközelebbi nyer, ha sehol nincs, a globális (és a forrása kimondva)', () => {
   const m = new Map([ent('R', null), ent('P', 'R'), ent('C', 'P')]);
   let b = beallitasMentese(uresBeallitasok(), 'R', { ertesitesTipusok: ['ujJavaslat'] });
-  b = beallitasMentese(b, 'P', { ertesitesTipusok: ['ujGyerekEntitas', 'nincs-ilyen'] });
+  b = beallitasMentese(b, 'P', { ertesitesTipusok: ['ujHajtasEntitas', 'nincs-ilyen'] });
   b = globalisMentese(b, { ertesitesTipusok: ['kuszobValtozas'] });
   const c = ervenyesBeallitas(b, m, 'C');
   const p = ervenyesBeallitas(b, m, 'P');
   const r = ervenyesBeallitas(b, m, 'R');
-  const arva = ervenyesBeallitas(b, new Map([ent('X', null)]), 'X');
-  return c.forras === 'orokolt' && c.honnan === 'P' && c.ertesitesTipusok.join() === 'ujGyerekEntitas' && !c.vanSajat
+  const toNelkuli = ervenyesBeallitas(b, new Map([ent('X', null)]), 'X');
+  return c.forras === 'atvett' && c.honnan === 'P' && c.ertesitesTipusok.join() === 'ujHajtasEntitas' && !c.vanSajat
     && p.forras === 'sajat' && p.vanSajat && p.beallitasId === 'P'
     && r.ertesitesTipusok.join() === 'ujJavaslat'
-    && arva.forras === 'globalis' && arva.ertesitesTipusok.join() === 'kuszobValtozas';
+    && toNelkuli.forras === 'globalis' && toNelkuli.ertesitesTipusok.join() === 'kuszobValtozas';
 });
 
 proba('⭐ a globális mentése az e-mail mezőt megtartja, ha nem küldik — és a hibás tárolt alak alapértékre esik', () => {
@@ -79,20 +79,20 @@ proba('⭐ a tudatpont-változás négy küszöbe: „VAGY”, és küszöb nél
 // 2. AZ ÚJ ÉRTESÍTÉSEK — két kép különbségéből
 // ===================================
 
-proba('⭐⭐ az első kép csak alapvonal; az új gyerek (másé) jelez az örökölt beállítással — az enyém nem, és a nem tartott sem', () => {
-  const b = beallitva('R', ['ujGyerekEntitas']);
+proba('⭐⭐ az első kép csak alapvonal; az új hajtás (másé) jelez az átvett beállítással — az enyém nem, és a nem tartott sem', () => {
+  const b = beallitva('R', ['ujHajtasEntitas']);
   const m1 = new Map([ent('R', null), ent('P', 'R')]);
   const k1 = kepe(m1);
   const elso = ertesitesekSzamitasa(null, k1, { beallitasok: b, entitasok: m1, en: EN, most: 1000 });
   const m2 = new Map([...m1, ent('C', 'P'), ent('S', 'P', { szerzo: EN }), ent('J', 'R', { tipus: 'Javaslat' })]);
   const k2 = kepe(m2);
   const ujak = ertesitesekSzamitasa(k1, k2, { beallitasok: b, entitasok: m2, en: EN, most: 2000 });
-  // a szigorú (b): ha P-t nem tartom, a gyereke nem jelez (csak most látom — nem „új”)
+  // a szigorú (b): ha P-t nem tartom, a hajtása nem jelez (csak most látom — nem „új”)
   const k1b = kepe(m1, { tartott: (az) => az !== 'P' });
   const k2b = kepe(m2, { tartott: (az) => az !== 'P' });
   const nemTartott = ertesitesekSzamitasa(k1b, k2b, { beallitasok: b, entitasok: m2, en: EN, most: 2000 });
-  return elso.length === 0 && ujak.length === 1 && ujak[0].tipus === 'ujGyerekEntitas' && ujak[0].entitasId === 'P'
-    && ujak[0].adatok.gyerekId === 'C' && ujak[0].osLanc.join() === 'P,R' && ujak[0].olvasva === false
+  return elso.length === 0 && ujak.length === 1 && ujak[0].tipus === 'ujHajtasEntitas' && ujak[0].entitasId === 'P'
+    && ujak[0].adatok.hajtasId === 'C' && ujak[0].toLanc.join() === 'P,R' && ujak[0].olvasva === false
     && typeof ujak[0]._id === 'string' && !Number.isNaN(Date.parse(ujak[0].createdAt))
     && nemTartott.length === 0;
 });
@@ -139,7 +139,7 @@ proba('⛔ a kikapcsolt beállítás és a be nem pipált fajta nem jelez — a 
   const m2 = new Map([ent('R', null), ent('C', 'R')]);
   const k1 = kepe(m1);
   const k2 = kepe(m2);
-  const ki = ertesitesekSzamitasa(k1, k2, { beallitasok: beallitva('R', ['ujGyerekEntitas'], { kikapcsolva: true }), entitasok: m2, en: EN, most: 2 });
+  const ki = ertesitesekSzamitasa(k1, k2, { beallitasok: beallitva('R', ['ujHajtasEntitas'], { kikapcsolva: true }), entitasok: m2, en: EN, most: 2 });
   const masFajta = ertesitesekSzamitasa(k1, k2, { beallitasok: beallitva('R', ['ujJavaslat']), entitasok: m2, en: EN, most: 2 });
   const semmi = ertesitesekSzamitasa(k1, k2, { beallitasok: uresBeallitasok(), entitasok: m2, en: EN, most: 2 });
   return ki.length === 0 && masFajta.length === 0 && semmi.length === 0;
@@ -149,10 +149,10 @@ proba('⛔ a kikapcsolt beállítás és a be nem pipált fajta nem jelez — a 
 // 3. A POSTAFIÓK
 // ===================================
 
-proba('⭐ a postafiók korlátos (darab és idő), lapoz, ág-szűr, olvasottnak jelöl, és a kártyák számlálója az ős-láncból', () => {
+proba('⭐ a postafiók korlátos (darab és idő), lapoz, ág-szűr, olvasottnak jelöl, és a kártyák számlálója a tő-láncból', () => {
   const most = 100 * 86400 * 1000;
   const t = (id, az, lanc, ido = most, olvasva = false) => ({ _id: id, tipus: 'ujJavaslat', entitasId: az, entitasTipus: 'Gondolat',
-    osLanc: lanc, adatok: {}, createdAt: new Date(ido).toISOString(), olvasva, olvasvaIdopont: null });
+    toLanc: lanc, adatok: {}, createdAt: new Date(ido).toISOString(), olvasva, olvasvaIdopont: null });
   const sok = Array.from({ length: POSTAFIOK_KORLAT + 5 }, (_, i) => t('s' + i, 'Z', ['Z'], most - i));
   const bovitett = postafiokBovitese(uresPostafiok(), sok, null, most);
   const regi = postafiokBovitese(uresPostafiok(), [t('r', 'Z', ['Z'], most - POSTAFIOK_ELETTARTAM - 1)], null, most);
@@ -174,7 +174,7 @@ proba('⭐ a postafiók korlátos (darab és idő), lapoz, ág-szűr, olvasottna
 // ===================================
 
 proba('⭐ D103: mit jelez a készülék — kikapcsolva semmit (és nem gyűjt), azonnal legfeljebb öt + „és még”, összefoglaló az időköz után egyszer', () => {
-  const t = (i, az = 'R') => ({ _id: 't' + i, tipus: 'ujGyerekEntitas', entitasId: az });
+  const t = (i, az = 'R') => ({ _id: 't' + i, tipus: 'ujHajtasEntitas', entitasId: az });
   const cime = (az) => (az === 'R' ? 'R figyelt' : null);
   const ki = keszulekErtesitesei([t(1)], { emailErtesites: false }, { utolso: 5, gyujto: 3 }, 100, cime);
   const azonnal = keszulekErtesitesei(Array.from({ length: 8 }, (_, i) => t(i)), { emailErtesites: true, emailMod: 'azonnal' }, null, 100, cime);

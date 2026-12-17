@@ -5,14 +5,14 @@
 // ===== MIÉRT ÍGY =====
 //
 // A prototípusban a szerver írta az értesítést, amikor valami történt (nyolc fajta: új javaslat, elfogadás, elvetés,
-// szavazat, közeledő határidő, tudatpont-változás, új gyerek, küszöbváltozás), az e-ember beállításai szerint (entitásonként,
-// a felmenőkön öröklődve, a legközelebbi nyer; ha sehol nincs, a globális). ⭐ Itt nincs szerver, ami írna: a készülék
+// szavazat, közeledő határidő, tudatpont-változás, új hajtás, küszöbváltozás), az e-ember beállításai szerint (entitásonként,
+// a töveken átszállva, a legközelebbi nyer; ha sehol nincs, a globális). ⭐ Itt nincs szerver, ami írna: a készülék
 // SZÁMOLJA a saját postafiókját — és nem eseményenként, hanem két PILLANATKÉP különbségéből (a tartott entitások saját és
-// ágazati pontja, gyerekei, küszöbei; a javaslatok állapota, határideje, szavazói). Ettől:
+// ágazati pontja, hajtásai, küszöbei; a javaslatok állapota, határideje, szavazói). Ettől:
 //   · a terhe a készülék saját szeleteitől függ (amit tart), nem a koino méretétől (a „végtelen” próbája);
 //   · nem számít, hogyan jött meg a változás (csere, kérelem, kézi út) — a kép a kép;
 //   · és ami közben megváltozott, azt a következő számolás egyszerre látja (nincs elveszett esemény, nincs dupla).
-// ⛔ A szigorú (b) alatt CSAK a részvételi szeletekből (M3/A): egy nem tartott entitás gyerekeit, pontjait nem ismerem —
+// ⛔ A szigorú (b) alatt CSAK a részvételi szeletekből (M3/A): egy nem tartott entitás hajtásait, pontjait nem ismerem —
 // ott semmit nem jelzek (a kérelem hozta adat nem „új” — csak most láttam). Ami a tartott ágon mélyebben, egy nem tartott
 // entitás alatt történik, arról nem tudok (D19 — a felület kimondja).
 //
@@ -25,7 +25,7 @@
 // Használja: `pakli.js` (`ertesitesiKep`), `koino.js` (a postafiók és a beállítások útvonalai).
 
 import { createHash } from 'node:crypto';
-import { gyerekJegyzek } from './osszPont.js';
+import { hajtasJegyzek } from './osszPont.js';
 
 // ===================================
 // ÁLLANDÓK
@@ -33,7 +33,7 @@ import { gyerekJegyzek } from './osszPont.js';
 
 /** A nyolc fajta — a prototípus enumja (`ertesites.js` modell). A `szavazatErkezett` a felületen nem választható (ott sem). */
 export const ERTESITES_TIPUSOK = ['ujJavaslat', 'javaslatElfogadas', 'javaslatElvetve', 'szavazatErkezett',
-  'szavazasiHatarido', 'tudatpontValtozas', 'ujGyerekEntitas', 'kuszobValtozas'];
+  'szavazasiHatarido', 'tudatpontValtozas', 'ujHajtasEntitas', 'kuszobValtozas'];
 /** ⛔ A postafiók felülről korlátos: legfeljebb ennyi tétel, és ennél régebbi nem marad meg (M3/A). */
 export const POSTAFIOK_KORLAT = 500;
 export const POSTAFIOK_ELETTARTAM = 30 * 86400 * 1000;
@@ -41,10 +41,10 @@ export const POSTAFIOK_ELETTARTAM = 30 * 86400 * 1000;
 export const HATARIDO_ELORE = 24 * 3600 * 1000;
 /** Legfeljebb ennyi entitásra lehet saját beállítás (helyi feljegyzés — korlátos). */
 export const BEALLITAS_KORLAT = 1000;
-/** A felmenő-lánc legfeljebb ennyi lépés (mint a pakliban — `FELMENO_KORLAT`). */
+/** A tő-lánc legfeljebb ennyi lépés (mint a pakliban — `TOVE_KORLAT`). */
 const LANC_KORLAT = 64;
-/** Új gyereknek ezek számítanak (a javaslat a saját fajtáival jelez — nem „új gyerek”). */
-const GYEREK_TIPUSOK = new Set(['Gondolat', 'Kategoria', 'GondolatTipus']);
+/** Új hajtásnak ezek számítanak (a javaslat a saját fajtáival jelez — nem „új hajtás”). */
+const HAJTAS_TIPUSOK = new Set(['Gondolat', 'Kategoria', 'GondolatTipus']);
 const KUSZOB_NEVEK = ['sajatDirekt', 'sajatSzazalek', 'osszDirekt', 'osszSzazalek'];
 
 // ===================================
@@ -128,28 +128,28 @@ export function globalisMentese(beallitasok, adat) {
   return ki;
 }
 
-/** Egy entitás felmenő-lánca, önmagától felfelé (≤ 64 lépés, kör-biztos). Ha egy felmenő nincs meg, ott véget ér. */
-export function felmenoLanc(entitasok, az) {
+/** Egy entitás tő-lánca, önmagától felfelé (≤ 64 lépés, kör-biztos). Ha egy tő nincs meg, ott véget ér. */
+export function toveLanc(entitasok, az) {
   const lanc = [];
   const latott = new Set();
   let x = az;
   while (typeof x === 'string' && x && !latott.has(x) && lanc.length < LANC_KORLAT) {
     latott.add(x);
     lanc.push(x);
-    x = entitasok.get(x)?.szulo ?? null;
+    x = entitasok.get(x)?.tove ?? null;
   }
   return lanc;
 }
 
 /**
- * ⭐ Az entitáson ÉPP ÉRVÉNYES beállítás — a felmenőkön felfelé a legközelebbi saját beállítás nyer (teljes felülírás);
- * ha sehol nincs, a globális (a prototípus `ervenyesBeallitasLekereses`-e: `forras` 'sajat' | 'orokolt' | 'globalis').
- * ⚠️ A szigorú (b) alatt a lánc egy nem ismert felmenőnél véget ér — egy fölötte álló beállítás ilyenkor nem látszik (D19).
+ * ⭐ Az entitáson ÉPP ÉRVÉNYES beállítás — a töveken felfelé a legközelebbi saját beállítás nyer (teljes felülírás);
+ * ha sehol nincs, a globális (a prototípus `ervenyesBeallitasLekereses`-e: `forras` 'sajat' | 'atvett' | 'globalis').
+ * ⚠️ A szigorú (b) alatt a lánc egy nem ismert tőnél véget ér — egy fölötte álló beállítás ilyenkor nem látszik (D19).
  */
 export function ervenyesBeallitas(beallitasok, entitasok, az) {
-  for (const x of felmenoLanc(entitasok, az)) {
+  for (const x of toveLanc(entitasok, az)) {
     const b = beallitasok.entitasok[x];
-    if (b) return { ...b, forras: x === az ? 'sajat' : 'orokolt', vanSajat: x === az, beallitasId: x === az ? x : null, honnan: x };
+    if (b) return { ...b, forras: x === az ? 'sajat' : 'atvett', vanSajat: x === az, beallitasId: x === az ? x : null, honnan: x };
   }
   const g = beallitasok.globalis;
   return { ertesitesTipusok: g.ertesitesTipusok, tudatpontKuszobok: g.tudatpontKuszobok, tudatpontSzuro: g.tudatpontSzuro,
@@ -176,7 +176,7 @@ export function tudatpontKuszobTeljesul(kuszobok, adatok = {}) {
 // ===================================
 
 /**
- * ⭐ A pillanatkép: a TARTOTT entitások (saját pont `s`, az én pontom `m`, ágazati `o`, gyerekek `gy`, küszöbök `k`) és a
+ * ⭐ A pillanatkép: a TARTOTT entitások (saját pont `s`, az én pontom `m`, ágazati `o`, hajtások `gy`, küszöbök `k`) és a
  * javaslatok, amelyeknek van tartott érintettje (állapot `st`, lezárás `lz`, érintettek `er`, a MÁSOK szavazóinak száma
  * `sz`, enyém-e `l`, művelet `mu`, a határidő-jelzés megvolt-e `h`).
  * @param {Object} b - { entitasok, javaslatok, agazati (Map), tartott (az → bool), en, szavazatok (Map javaslat → Set
@@ -185,14 +185,14 @@ export function tudatpontKuszobTeljesul(kuszobok, adatok = {}) {
 export function pillanatkep({ entitasok, javaslatok, agazati, tartott, en, szavazatok = new Map(), kuszobKi = (k) => k, most }) {
   const e = {};
   const j = {};
-  const gyerekek = gyerekJegyzek(entitasok);
+  const hajtasok = hajtasJegyzek(entitasok);
   for (const [az, x] of entitasok) {
     if (!tartott(az) || x.tipus === 'Javaslat' || x.pontokIsmeretlenek) continue;
     e[az] = {
       s: x.osszesPont ?? 0,
       m: (en && x.hozzajarulok?.get?.(en)?.pont) || 0,
       o: agazati.get(az) ?? 0,
-      gy: (gyerekek.get(az) ?? []).filter((g) => GYEREK_TIPUSOK.has(entitasok.get(g)?.tipus)),
+      gy: (hajtasok.get(az) ?? []).filter((g) => HAJTAS_TIPUSOK.has(entitasok.get(g)?.tipus)),
       k: x.kuszobok ? kuszobKi(x.kuszobok) : null
     };
   }
@@ -217,15 +217,15 @@ export function pillanatkep({ entitasok, javaslatok, agazati, tartott, en, szava
 // AZ ÚJ ÉRTESÍTÉSEK — két pillanatkép különbségéből
 // ===================================
 
-/** Egy postafiók-tétel — a prototípus alakjában (`_id`, `tipus`, `entitasId`, `entitasTipus`, `osLanc`, `adatok`, …). */
+/** Egy postafiók-tétel — a prototípus alakjában (`_id`, `tipus`, `entitasId`, `entitasTipus`, `toLanc`, `adatok`, …). */
 function tetel(tipus, az, entitasok, adatok, most) {
-  const kulcs = [tipus, az, adatok.javaslatId ?? adatok.gyerekId ?? '', most].join('|');
+  const kulcs = [tipus, az, adatok.javaslatId ?? adatok.hajtasId ?? '', most].join('|');
   return {
     _id: createHash('sha256').update(kulcs).digest('base64url').slice(0, 22),
     tipus,
     entitasId: az,
     entitasTipus: entitasok.get(az)?.tipus ?? 'Gondolat',
-    osLanc: felmenoLanc(entitasok, az),
+    toLanc: toveLanc(entitasok, az),
     adatok,
     createdAt: new Date(most).toISOString(),
     olvasva: false,
@@ -235,7 +235,7 @@ function tetel(tipus, az, entitasok, adatok, most) {
 
 /**
  * ⭐ Az új értesítések a régi és az új pillanatkép különbségéből — az e-ember érvényes beállításai szerint (a tudatpont-
- * szűrő: csak ahol pontom van; a tudatpont-változás küszöbei). Ami az ÉN cselekvésem (az én gyerekem, az én javaslatom,
+ * szűrő: csak ahol pontom van; a tudatpont-változás küszöbei). Ami az ÉN cselekvésem (az én hajtásom, az én javaslatom,
  * az én pontom), arról nem jelez (a prototípus „a cselekvőt nem értesítjük”). A régi kép nélkül (az első számolás) semmit
  * nem jelez — az az alapvonal; és egy entitás, amit eddig nem tartottam, szintén alapvonal (nem „új”, csak most látom).
  * ⚠️ A határidő-jelzés jegyét (`h`) az új képbe írja (egyszer jelez).
@@ -259,7 +259,7 @@ export function ertesitesekSzamitasa(elozo, uj, { beallitasok, entitasok, en, mo
     const regiGy = new Set(regi.gy ?? []);
     for (const g of x.gy) {
       if (!regiGy.has(g) && entitasok.get(g)?.szerzo !== en) {
-        kuld('ujGyerekEntitas', az, { gyerekId: g, gyerekTipus: entitasok.get(g)?.tipus ?? 'Gondolat' });
+        kuld('ujHajtasEntitas', az, { hajtasId: g, hajtasTipus: entitasok.get(g)?.tipus ?? 'Gondolat' });
       }
     }
     // a MÁSOK közvetlen pontja változott (az enyém nem jelez)
@@ -319,7 +319,7 @@ function kezbesitesAlakja(k) {
 /** A tárolt postafiók ellenőrzött alakja (a hibás tétel kimarad). */
 export function postafiokAlakja(nyers) {
   const tetelek = (Array.isArray(nyers?.tetelek) ? nyers.tetelek : []).filter((t) => t && typeof t._id === 'string'
-    && ERTESITES_TIPUSOK.includes(t.tipus) && typeof t.entitasId === 'string' && Array.isArray(t.osLanc)
+    && ERTESITES_TIPUSOK.includes(t.tipus) && typeof t.entitasId === 'string' && Array.isArray(t.toLanc)
     && typeof t.createdAt === 'string').slice(0, POSTAFIOK_KORLAT)
     .map((t) => ({ ...t, olvasva: t.olvasva === true, adatok: t.adatok && typeof t.adatok === 'object' ? t.adatok : {} }));
   const kep = nyers?.kep && typeof nyers.kep === 'object' && nyers.kep.e && nyers.kep.j ? nyers.kep : null;
@@ -335,11 +335,11 @@ export function postafiokBovitese(postafiok, ujak, kep, most = Date.now()) {
   return { tetelek, kep, kezbesites: kezbesitesAlakja(postafiok.kezbesites), frissitve: most };
 }
 
-const agban = (t, agazat) => !agazat || t.entitasId === agazat || t.osLanc.includes(agazat);
+const agban = (t, agazat) => !agazat || t.entitasId === agazat || t.toLanc.includes(agazat);
 
 /**
  * A postafiók egy lapja — a prototípus `postafiokLekereses` alakjában: `{ ertesitesek, osszes, olvasatlan, lapokSzama }`,
- * a legújabb elöl, ág-szűrve (az ős-lánc szerint).
+ * a legújabb elöl, ág-szűrve (a tő-lánc szerint).
  */
 export function postafiokLapja(postafiok, { lap = 1, lapMeret = 20, agazat = null } = {}) {
   const meret = Math.max(1, Math.min(Number.isInteger(lapMeret) ? lapMeret : 20, 100));
@@ -366,12 +366,12 @@ export function olvasottnakJelol(postafiok, { id = null, agazat = null } = {}, m
   return db;
 }
 
-/** A kártyák számlálója: entitásonként az alatta (ős-lánc szerint) olvasatlan tételek száma. */
+/** A kártyák számlálója: entitásonként az alatta (tő-lánc szerint) olvasatlan tételek száma. */
 export function olvasatlanTerkep(postafiok) {
   const ki = new Map();
   for (const t of postafiok.tetelek) {
     if (t.olvasva) continue;
-    for (const az of new Set([t.entitasId, ...t.osLanc])) ki.set(az, (ki.get(az) ?? 0) + 1);
+    for (const az of new Set([t.entitasId, ...t.toLanc])) ki.set(az, (ki.get(az) ?? 0) + 1);
   }
   return ki;
 }
@@ -395,7 +395,7 @@ export const ERTESITES_FELIRAT = {
   szavazatErkezett: 'Új szavazat',
   szavazasiHatarido: 'Szavazási határidő közeleg',
   tudatpontValtozas: 'Tudatpont-változás',
-  ujGyerekEntitas: 'Új gondolat jött létre',
+  ujHajtasEntitas: 'Új gondolat jött létre',
   kuszobValtozas: 'Küszöbváltozás'
 };
 

@@ -62,7 +62,7 @@ ne vágja le a lekerekített kártya overflow: hidden-je. */
 /* ---------------------------------------- */
 
 /* Kiválasztott kártya – fix magasság bekapcsol, vizuálisan nem tér el az alap kártyától.
-A szélesség az alap .pakli-kartya-ról öröklődik. */
+A szélesség az alap .pakli-kartya-ról átszáll. */
 .pakli-kartya--kivalasztott .pakli-kartya__belso {
   cursor: default;                           /* nem mutat pointer kurzort */
   height: var(--kartya-fix-magassag);        /* fix teljes kártyamagasság */
@@ -84,27 +84,27 @@ a :has() detektálja, hogy a body kibővített állapotban van,
 }
 
 /* ---------------------------------------- */
-/* SZÜLŐ-KAPCSOLAT JELZÉSE */
+/* TŐ-KAPCSOLAT JELZÉSE */
 /* ---------------------------------------- */
 
-/* GYEREK KÁRTYA: közvetlenül a saját szülője felett áll a pakliban.
-Alsó sarkok szögletesek, alsó border eltűnik – vizuálisan "összeolvad" a szülővel. */
-.pakli-kartya--szulo-alatta .pakli-kartya__belso {
+/* HAJTÁS KÁRTYA: közvetlenül a saját töve felett áll a pakliban.
+Alsó sarkok szögletesek, alsó border eltűnik – vizuálisan "összeolvad" a tővel. */
+.pakli-kartya--tove-alatta .pakli-kartya__belso {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   border-bottom: none;
 }
 
-/* SZÜLŐ KÁRTYA segéd lap: egy vékony, szögletes sáv a kártya tetején,
+/* TŐ KÁRTYA segéd lap: egy vékony, szögletes sáv a kártya tetején,
 amely kitölti a lekerekített sarok által hagyott rést – azt a hatást keltve,
-mintha a felette lévő lap "becsúszna" a szülő kártya mögé.
+mintha a felette lévő lap "becsúszna" a tő kártya mögé.
 Azért különálló HTML elem és nem ::before, mert a .pakli-kartya__belso
 overflow: hidden-je levágná a pszeudo-elem szögletes sarkait. */
 .pakli-kartya__segedelap {
-  display: none; /* alapból rejtett – csak szülő kapcsolatnál látható */
+  display: none; /* alapból rejtett – csak tő kapcsolatnál látható */
 }
 
-.pakli-kartya--gyerek-felette .pakli-kartya__segedelap {
+.pakli-kartya--hajtas-felette .pakli-kartya__segedelap {
   display: block;
   position: absolute;
   top: 0;
@@ -155,7 +155,7 @@ overflow: hidden-je levágná a pszeudo-elem szögletes sarkait. */
 /* A cím szövege: prominens, BALRA igazítva, LEGFELJEBB 3 SORBA tördelve; ami a
    3. sor után sem fér el, azt a böngésző ellipszissel vágja (line-clamp). A státusz-
    konténert KIZÁRJUK (:not), mert az saját megjelenésű badge. Magasabb specificitás
-   (a __belso ősön át), hogy a típus-specifikus cím-osztályok színét/vastagságát
+   (a __belso tövön át), hogy a típus-specifikus cím-osztályok színét/vastagságát
    EGYSÉGESÍTSE. Az itteni font-size (16px) a FIX méret – ezt a Kartya CSAK a Gondolat
    kártyán írja felül dinamikusan (inline): előbb becslés (_cimBetumeretBecsles), majd
    a DOM-ba illesztés után pontos hozzáigazítás (cimBetumeretHozzaigazitasa) úgy, hogy a
@@ -255,8 +255,8 @@ overflow: hidden-je levágná a pszeudo-elem szögletes sarkait. */
 
 /* ===== FEJLÉC DÁTUM (létrehozás / utolsó módosítás) ===== */
 /* A 2. ikon-sorban jelenik meg (📅 + nap-pontosságú dátum). A SZÍN jelzi, elavulhat-e
-   a gyerek a szülő utolsó módosításához képest: piros = régebbi (elavulhat),
-   zöld = frissebb, alap (semleges) = egyenlő vagy nincs szülő. Lásd Kartya._datumFejlecElem. */
+   a hajtás a tő utolsó módosításához képest: piros = régebbi (elavulhat),
+   zöld = frissebb, alap (semleges) = egyenlő vagy nincs tő. Lásd Kartya._datumFejlecElem. */
 .pakli-kartya__datum {
   display: inline-flex;
   align-items: center;
@@ -267,7 +267,7 @@ overflow: hidden-je levágná a pszeudo-elem szögletes sarkait. */
   white-space: nowrap;
 }
 
-/* A gyerek RÉGEBBI a szülő utolsó módosításánál → a gondolat elavulhat.
+/* A hajtás RÉGEBBI a tő utolsó módosításánál → a gondolat elavulhat.
    Fallbackkel (a --color-danger nincs a token-készletben; a projekt mintája szerint
    fallback-értéket adunk, mint a reszletekModal.css / entitasKeresoMezo.css). */
 .pakli-kartya__datum--elavult {
@@ -275,7 +275,7 @@ overflow: hidden-je levágná a pszeudo-elem szögletes sarkait. */
   font-weight: 600;
 }
 
-/* A gyerek ÚJABB a szülő utolsó módosításánál → friss */
+/* A hajtás ÚJABB a tő utolsó módosításánál → friss */
 .pakli-kartya__datum--friss {
   color: var(--color-success, #2f9e44);
   font-weight: 600;
@@ -301,7 +301,7 @@ overflow: hidden-je levágná a pszeudo-elem szögletes sarkait. */
    függőleges vonal kerül. Így jól látható, meddig tart az egyik adat és hol
    kezdődik a másik – vagyis melyik ikon melyik adathoz tartozik.
    A vonalat CSAK a MÁSODIK és további csoport elé tesszük (az első elé nem),
-   ezért a `* + *` (szomszéd-testvér) szelektor. A meglévő `gap` adja a vonal
+   ezért a `* + *` (szomszéd-szomszéd) szelektor. A meglévő `gap` adja a vonal
    előtti térközt, a `padding-left` a vonal utánit – így a vonal középre esik. */
 .pakli-kartya__ikon-sor > * + * {
   border-left: 1px solid var(--color-divider);

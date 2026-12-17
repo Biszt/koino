@@ -6,7 +6,7 @@
 //
 // ===== MIÉRT KÜLÖN ABLAK =====
 //
-// A szerkesztési javaslat ablaka (az örökölt `JavaslatModal`) a gondolat MEGVÁLTOZTATÁSÁRÓL szól (módosítás, áthelyezés, törlés,
+// A szerkesztési javaslat ablaka (az átvett `JavaslatModal`) a gondolat MEGVÁLTOZTATÁSÁRÓL szól (módosítás, áthelyezés, törlés,
 // egyesítés). Az általános javaslat a közösség ÁLLÁSPONTJA — nem hajtódik végre semmi, saját gépezete van (D134: a kör a gondolat
 // tulajdonosai, saját küszöbök, rögzített szavazási idő, utána élő állás). Egy ablak = egy dolog.
 //

@@ -118,7 +118,7 @@ export async function atmenetiTarNyitasa(koino, mappa, beallitas = {}) {
       let e;
       try { e = JSON.parse(sor); } catch { continue; }
       // ⭐ D118 (⑤a): a koino nevére NEM szűrünk — a fájlba csak a kapun (`beolvasztas` — a koino-szabály szerint) átjutott
-      // esemény kerül, és abban az ős vágás előtti eseménye is lehet (a kérelem válasza). A koino eseményeit az olvasó választja
+      // esemény kerül, és abban a tő vágás előtti eseménye is lehet (a kérelem válasza). A koino eseményeit az olvasó választja
       // ki (`ketTarBemenete`, a szelet halmaza).
       if (alakiHiba(e) || szelet(e) !== kulcs) continue;
       felvesz(e, Buffer.byteLength(sor, 'utf8') + 1);
@@ -363,7 +363,7 @@ export async function atmenetiTarNyitasa(koino, mappa, beallitas = {}) {
  * @returns {Promise<{esemenyek: Array<Object>, csakAtmeneti: Set<string>}>}
  */
 export async function ketTarBemenete(tartos, atmeneti, koino) {
-  // ⭐⭐ D118 (③): a koino-szabály szerint (az ősök vágás előtti eseményei is — a két réteg ebből számol).
+  // ⭐⭐ D118 (③): a koino-szabály szerint (a tövek vágás előtti eseményei is — a két réteg ebből számol).
   const tartosak = await koinoBemenete(tartos, koino);
   if (!atmeneti) return { esemenyek: tartosak, csakAtmeneti: new Set() };
   await atmeneti.frissit?.();

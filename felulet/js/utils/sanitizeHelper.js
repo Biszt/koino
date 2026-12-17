@@ -108,41 +108,41 @@ function _betumeretPxRe(elem) {
 // A FA REKURZÍV, SZŰRT MÁSOLÁSA
 // =============================================
 // @param {Node} forrasElem - A tisztítandó forrás DOM node (rekurzívan bejárva)
-// @param {Node} celElem - A tiszta másolatot befogadó szülő node
+// @param {Node} celElem - A tiszta másolatot befogadó tő node
 // @param {Set<string>} engedelyezettStilusok - Az átmásolható style tulajdonságok
 // @param {boolean} meretPxRe - true beillesztéskor: a font-size valós px-re oldva + 144px plafon
 function _fatMasolasaSzurve(forrasElem, celElem, engedelyezettStilusok, meretPxRe) {
-  forrasElem.childNodes.forEach((gyerek) => {
-    if (gyerek.nodeType === Node.TEXT_NODE) {
-      celElem.appendChild(gyerek.cloneNode(true));
+  forrasElem.childNodes.forEach((hajtas) => {
+    if (hajtas.nodeType === Node.TEXT_NODE) {
+      celElem.appendChild(hajtas.cloneNode(true));
       return;
     }
 
-    if (gyerek.nodeType !== Node.ELEMENT_NODE) {
+    if (hajtas.nodeType !== Node.ELEMENT_NODE) {
       // Kommentek és egyéb node típusok kihagyása
       return;
     }
 
-    if (TELJESEN_ELDOBANDO_TAGEK.has(gyerek.tagName)) {
+    if (TELJESEN_ELDOBANDO_TAGEK.has(hajtas.tagName)) {
       // pl. <style>, <script>, <head> — a TELJES részfát eldobjuk (a CSS/JS szöveg
       // ne szivárogjon be látható szövegként a blokkba)
       return;
     }
 
-    if (!ENGEDELYEZETT_TAGEK.has(gyerek.tagName)) {
+    if (!ENGEDELYEZETT_TAGEK.has(hajtas.tagName)) {
       // Nem engedélyezett tag: a szöveges gondolatát megtartjuk, a taget eldobjuk
-      _fatMasolasaSzurve(gyerek, celElem, engedelyezettStilusok, meretPxRe);
+      _fatMasolasaSzurve(hajtas, celElem, engedelyezettStilusok, meretPxRe);
       return;
     }
 
-    const tisztaElem = document.createElement(gyerek.tagName);
+    const tisztaElem = document.createElement(hajtas.tagName);
 
     // Csak az engedélyezett style tulajdonságokat másoljuk át
-    if (gyerek.style && gyerek.style.length > 0) {
-      for (const tulajdonsag of gyerek.style) {
+    if (hajtas.style && hajtas.style.length > 0) {
+      for (const tulajdonsag of hajtas.style) {
         if (!engedelyezettStilusok.has(tulajdonsag)) continue;
 
-        let ertek = gyerek.style.getPropertyValue(tulajdonsag);
+        let ertek = hajtas.style.getPropertyValue(tulajdonsag);
 
         // Háttérszín: az átlátszót (a forrás alapértéke) eldobjuk
         if (tulajdonsag === 'background-color' && _atlatszoHatterE(ertek)) {
@@ -151,7 +151,7 @@ function _fatMasolasaSzurve(forrasElem, celElem, engedelyezettStilusok, meretPxR
 
         // Betűméret beillesztéskor: valós px-re feloldva + 144px plafon
         if (tulajdonsag === 'font-size' && meretPxRe) {
-          ertek = _betumeretPxRe(gyerek);
+          ertek = _betumeretPxRe(hajtas);
           if (!ertek) continue;
         }
 
@@ -160,14 +160,14 @@ function _fatMasolasaSzurve(forrasElem, celElem, engedelyezettStilusok, meretPxR
     }
 
     // A <font> tag color attribútuma engedélyezett (execCommand foreColor néha ezt hozza létre)
-    if (gyerek.tagName === 'FONT' && gyerek.hasAttribute('color')) {
-      tisztaElem.setAttribute('color', gyerek.getAttribute('color'));
+    if (hajtas.tagName === 'FONT' && hajtas.hasAttribute('color')) {
+      tisztaElem.setAttribute('color', hajtas.getAttribute('color'));
     }
 
     // A <a> tag href-je: csak biztonságos séma esetén, és mindig új lapon,
     // rel="noopener noreferrer" biztonsági beállítással
-    if (gyerek.tagName === 'A') {
-      const biztonsagosHref = _biztonsagosHref(gyerek.getAttribute('href'));
+    if (hajtas.tagName === 'A') {
+      const biztonsagosHref = _biztonsagosHref(hajtas.getAttribute('href'));
       if (biztonsagosHref) {
         tisztaElem.setAttribute('href', biztonsagosHref);
         tisztaElem.setAttribute('target', '_blank');
@@ -175,7 +175,7 @@ function _fatMasolasaSzurve(forrasElem, celElem, engedelyezettStilusok, meretPxR
       }
     }
 
-    _fatMasolasaSzurve(gyerek, tisztaElem, engedelyezettStilusok, meretPxRe);
+    _fatMasolasaSzurve(hajtas, tisztaElem, engedelyezettStilusok, meretPxRe);
     celElem.appendChild(tisztaElem);
   });
 }

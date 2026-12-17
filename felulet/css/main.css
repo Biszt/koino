@@ -13,8 +13,8 @@
 
 /* ===== A KÁRTYA-RÉTEG ===== */
 @import './components/pakli.css';
-/* ⭐ A TESTVÉR-JELZŐ (D100, a ház): a prototípusból, bájtra változatlanul — a `Pakli.js`-szel jött. */
-@import './components/testverJelzo.css';
+/* ⭐ A SZOMSZÉD-JELZŐ (D100, a ház): a prototípusból, bájtra változatlanul — a `Pakli.js`-szel jött. */
+@import './components/szomszedJelzo.css';
 @import './components/hamburgerMenu.css';
 @import './components/fejlesztesreVar.css';
 @import './components/szovegSzerkeszto.css';
@@ -63,7 +63,7 @@
    az infók). */
 @import './components/foOldal.css';
 
-/* ⚠️ A BELÉPŐ TÉR (5.6) — az EGYETLEN nem örökölt CSS: a prototípusban a „koino" mint
+/* ⚠️ A BELÉPŐ TÉR (5.6) — az EGYETLEN nem átvett CSS: a prototípusban a „koino" mint
    fogalom nem létezett, tehát nincs mit átemelni. Csak a meglévő változókra épül. */
 @import './components/koinoKartya.css';
 @import './components/koinoFelderites.css';

@@ -4,7 +4,7 @@
  *
  * Felelősség: Csaba (2026-12-10): „legyen olyan menüpont, ahól törőlni lehet a koino-t teljessen az eszközről, úgy hogy mindent
  * letöről amit fel rakott” — két kör (TE1 (B)):
- *   · AZ EGÉSZ PROGRAM (`egesz`): a program mappája és a testvérei (az előző program, a félbemaradt letöltés, a kipróbált változat,
+ *   · AZ EGÉSZ PROGRAM (`egesz`): a program mappája és a szomszédai (az előző program, a félbemaradt letöltés, a kipróbált változat,
  *     a fejlesztési másolat), az adat-mappa (az azonosság kulcsai, a koinok), az asztali ikon (Windows), a `koino` indító és a
  *     `termux.properties` két sora (Termux);
  *   · EGY KOINO (`koino`): a koino mappája az adat-mappában, a becenevei, az őrjárata naplói és a helyi feljegyzései (a tér, a
@@ -20,7 +20,7 @@
  * koinot, töröl, kimondja, mi történt, és magát is törli. A terv egy szöveg-fájl, soronként `<mi>\t<érték>` — a PowerShell és a
  * POSIX sh is egyszerűen olvassa.
  *
- * Használják: `koino.js` (az `eltavolitas` parancs — a kulcs születése ELŐTT fut —, és a lap `/api/eltavolitas`-a),
+ * Használják: `koino.js` (az `eltavolitas` parancs — a kulcs létrejötte ELŐTT fut —, és a lap `/api/eltavolitas`-a),
  * `meres/eltavolitasProba.js`.
  */
 
@@ -32,8 +32,8 @@ import { FELJEGYZES_FAJL, KOINO_CSOMAGOK, csomagEredete } from './telepitesFelje
 
 // ===== ÁLLANDÓK =====
 
-/** A program mappájának testvérei (`<program><utótag>`) — a frissítés, a csere és a fejlesztés hagyja őket. */
-export const PROGRAM_TESTVEREK = Object.freeze([
+/** A program mappájának szomszédai (`<program><utótag>`) — a frissítés, a csere és a fejlesztés hagyja őket. */
+export const PROGRAM_SZOMSZEDOK = Object.freeze([
   ['-regi', 'az előző program (a visszaúthoz)'],
   ['-uj', 'egy letöltés vagy kiírás maradéka'],
   ['-probalt', 'egy kipróbált programváltozat'],
@@ -88,7 +88,7 @@ export function meretSzovege(bajt) {
 // ===== AZ AZONOSSÁG ÁLLÁSA (TE2) =====
 
 /**
- * Az azonosság ezen a készüléken — a kulcs születése ELŐTT is olvasható (a fájlokból): itt van-e a kulcsa (ez a kezelő), a
+ * Az azonosság ezen a készüléken — a kulcs létrejötte ELŐTT is olvasható (a fájlokból): itt van-e a kulcsa (ez a kezelő), a
  * csere-kulcs fájlja a gépen van-e még, és hány MÁSIK saját készüléket ismer.
  * @param {string} adat - az adat-mappa
  * @returns {Promise<{van: boolean, kezelo: boolean, csereKulcsGepen: boolean, tobbiKeszulek: number}>}
@@ -109,7 +109,7 @@ export async function azonossagAllasa(adat) {
 // ===== A BIZTONSÁG — mit nem törlünk soha =====
 
 /**
- * ⛔ Egy törlendő út ép-e: abszolút, nem egy meghajtó gyökere, nem az otthon (vagy annak szülője), és nem a rendszer mappája.
+ * ⛔ Egy törlendő út ép-e: abszolút, nem egy meghajtó gyökere, nem az otthon (vagy annak töve), és nem a rendszer mappája.
  * A hibás beállítás (pl. `KOINO_ADAT` = az otthon) így nem törölhet el mindent.
  */
 export function biztonsagosUt(ut, otthon) {
@@ -164,7 +164,7 @@ export async function egeszTerve({ program, adat, rendszer, otthon, prefix = nul
   };
 
   await mappa(p, 'a program');
-  for (const [utotag, leiras] of PROGRAM_TESTVEREK) await mappa(p + utotag, leiras);
+  for (const [utotag, leiras] of PROGRAM_SZOMSZEDOK) await mappa(p + utotag, leiras);
   await fajl(p + '.zip', 'egy letöltés maradéka');
   // az adat a program mappáján belül is lehet (a kézi futtatás `koino-adat`-ja) — akkor a programmal megy
   if (!(a === p || a.startsWith(p + sep))) await mappa(a, 'az adat — az azonosságod kulcsai, a koinoid eseményei és fájljai');

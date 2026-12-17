@@ -1,7 +1,7 @@
 // meres/kezikonyvProba.js
 
 // Felelősség: ⭐⭐ D129 (①, 2026-11-19) — A KÉZIKÖNYV MAGJA: a rendszer-entitás neve és azonosítója, a koino kézikönyv-szabálya,
-// a kapu és a bejelentés, a születés nélküli létezés és a D14 kivétele (MA4 (B)), az óvatosabb alap-küszöb (MA8 (B)), és a
+// a kapu és a bejelentés, a létrejötte nélküli létezés és a D14 kivétele (MA4 (B)), az óvatosabb alap-küszöb (MA8 (B)), és a
 // vállalás (mindenki tartja a kézikönyv szeletét).
 //
 // Csaba: „ha létrehozzuk azt, hogy az összes i betü tartalmát, a rendszer létrehozza, strukturában, és az e-emberek javaslatokkal
@@ -16,7 +16,7 @@ import { vallalasSzamitasa } from '../js/allapot/vallalas.js';
 import { alakiHiba, bejelentesHelyei, koinonHelyei, KOINON_KULCS } from '../js/esemeny/esemeny.js';
 import { koinoSzabalyai, teljesSzabalyok, szabalyokAlakiHibaja, kezikonyvesE, KEZIKONYV_ALAP_KUSZOBOK, ALAP_SZABALYOK }
   from '../js/esemeny/koinoSzabalyok.js';
-import { rendszerNevE, rendszerAzonosito, szuloNeve, nevEsFelmenoi, rendszerNevekAlakiHibaja, KEZIKONYV_GYOKER, KOINON, KOINON_PONT,
+import { rendszerNevE, rendszerAzonosito, toveNeve, nevEsTovei, rendszerNevekAlakiHibaja, KEZIKONYV_GYOKER, KOINON, KOINON_PONT,
   KEZIKONYV_GYOKER_AZONOSITO } from '../js/esemeny/rendszerEntitas.js';
 // ⭐⭐ D129 (②): a javaslatok szabályai, a végrehajtás, az alap-tartalom és az új programverzió
 import { szerkesztesiEgyezmenyekAlkalmazasa } from '../js/allapot/szerkesztesiVegrehajtas.js';
@@ -39,19 +39,19 @@ const KEZDET = Date.UTC(2026, 10, 19);
 const KERESES = 'kezikonyv/menu/kereses';
 
 /**
- * Egy koino — a kézikönyv szabályával (az új születés) vagy nélküle (a régi) —, egy e-ember, aki a „menü / Keresés”
+ * Egy koino — a kézikönyv szabályával (az új létrejötte) vagy nélküle (a régi) —, egy e-ember, aki a „menü / Keresés”
  * magyarázatára pontot tesz (a nevével), és egy hétköznapi gondolat.
  */
 async function eset({ kezikonyv = true } = {}) {
   const alapito = await ujEember();
-  const szuletes = await alapito.tesz('KoinoLetrehozas', { nev: 'Kézikönyv-próba', leiras: null, alapitok: [], zart: true,
+  const letrejotte = await alapito.tesz('KoinoLetrehozas', { nev: 'Kézikönyv-próba', leiras: null, alapitok: [], zart: true,
     ...(kezikonyv ? { szabalyok: teljesSzabalyok() } : {}) }, KEZDET);
   const a = await ujEember();
   const K = rendszerAzonosito(KERESES);
   const pontK = await a.tesz('TudatpontRendezes', { entitas: K, pont: 100, szerep: 'aktiv', rendszer: [KERESES] }, KEZDET + 1000);
   const g = await a.tesz('GondolatLetrehozas', { cim: 'Hétköznapi gondolat', meret: 10 }, KEZDET + 2000);
   const pontG = await a.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 50, szerep: 'aktiv' }, KEZDET + 3000);
-  return { alapito, szuletes, a, K, g, esemenyek: [szuletes, pontK, g, pontG] };
+  return { alapito, letrejotte, a, K, g, esemenyek: [letrejotte, pontK, g, pontG] };
 }
 
 const allapotbol = async (esemenyek) => allapotSzamitasa(await tagokkal(esemenyek));
@@ -60,7 +60,7 @@ const allapotbol = async (esemenyek) => allapotSzamitasa(await tagokkal(esemenye
 // 1. A NÉV ÉS AZ AZONOSÍTÓ
 // ===================================
 
-proba('⭐⭐ D129 (①): a kézikönyv-név útvonal (kezikonyv/…), az azonosító a névből (mindenkinél ugyanaz), a szülő az útvonalból',
+proba('⭐⭐ D129 (①): a kézikönyv-név útvonal (kezikonyv/…), az azonosító a névből (mindenkinél ugyanaz), a tő az útvonalból',
   async () => {
     const jo = [KEZIKONYV_GYOKER, 'kezikonyv/menu', KERESES, 'kezikonyv/ablak/keszulekeim/hatar-2'];
     const rossz = ['', 'menu', 'masik/menu', 'kezikonyv/', 'kezikonyv//x', 'kezikonyv/Menu', 'kezikonyv/-x', 'kezikonyv/x-',
@@ -70,8 +70,8 @@ proba('⭐⭐ D129 (①): a kézikönyv-név útvonal (kezikonyv/…), az azonos
       azonos: rendszerAzonosito(KERESES) === rendszerAzonosito(KERESES) && /^[A-Za-z0-9_-]{43}$/.test(rendszerAzonosito(KERESES))
         && rendszerAzonosito(KERESES) !== rendszerAzonosito('kezikonyv/menu'),
       gyoker: KEZIKONYV_GYOKER_AZONOSITO === rendszerAzonosito(KEZIKONYV_GYOKER),
-      szulo: szuloNeve(KERESES) === 'kezikonyv/menu' && szuloNeve(KEZIKONYV_GYOKER) === null,
-      felmenok: nevEsFelmenoi(KERESES).join(',') === 'kezikonyv,kezikonyv/menu,' + KERESES,
+      tove: toveNeve(KERESES) === 'kezikonyv/menu' && toveNeve(KEZIKONYV_GYOKER) === null,
+      tovek: nevEsTovei(KERESES).join(',') === 'kezikonyv,kezikonyv/menu,' + KERESES,
       lista: rendszerNevekAlakiHibaja(undefined) === null && rendszerNevekAlakiHibaja([KERESES]) === null
         && !!rendszerNevekAlakiHibaja([]) && !!rendszerNevekAlakiHibaja([KERESES, KERESES])
         && !!rendszerNevekAlakiHibaja(Array.from({ length: 9 }, (_, i) => 'kezikonyv/x' + i)) && !!rendszerNevekAlakiHibaja('kezikonyv')
@@ -84,16 +84,16 @@ proba('⭐⭐ D129 (①): a kézikönyv-név útvonal (kezikonyv/…), az azonos
 // 2. A KOINO SZABÁLYA
 // ===================================
 
-proba('⭐⭐ D129 (①): a kézikönyv a koino szabálya — az új születésben van (≥ 3 nap), a régiben (mező nélkül) nincs; a kapu az alakját nézi',
+proba('⭐⭐ D129 (①): a kézikönyv a koino szabálya — az új létrejöttében van (≥ 3 nap), a régiben (mező nélkül) nincs; a kapu az alakját nézi',
   async () => {
     const uj = teljesSzabalyok();
-    const { szuletes: ujSz } = await eset();
-    const { szuletes: regiSz } = await eset({ kezikonyv: false });
+    const { letrejotte: ujSz } = await eset();
+    const { letrejotte: regiSz } = await eset({ kezikonyv: false });
     const k = koinoSzabalyai(ujSz);
     const r = {
       uj: uj.kezikonyv?.alapKuszobok?.minimumDontesiIdo === 259200 && KEZIKONYV_ALAP_KUSZOBOK.minimumDontesiIdo === 259200
         && szabalyokAlakiHibaja(uj) === null,
-      // ⛔ a „mai értékek” nem kapják meg — a régi születés kézikönyv nélküli marad
+      // ⛔ a „mai értékek” nem kapják meg — a régi létrejötte kézikönyv nélküli marad
       alap: ALAP_SZABALYOK.kezikonyv === undefined && !kezikonyvesE(ALAP_SZABALYOK),
       ujKoino: kezikonyvesE(k) && k.kezikonyv.alapKuszobok.minimumDontesiIdo === 259200 && Object.isFrozen(k.kezikonyv)
         && Object.isFrozen(k.kezikonyv.alapKuszobok),
@@ -137,7 +137,7 @@ proba('⭐⭐ D129 (①), D130 (③e): a kapu az adat.rendszer alakját nézi; a
 // 4. A LÉTEZÉS ÉS A KOINON
 // ===================================
 
-proba('⭐⭐ D129 (①, MA4 (B), a koinon): a kézikönyv-entitás születés nélkül létezik (a felmenőivel), a koinon 1 passzív pontjával; a közösség pontjainak levétele után sem felejtődik el (a koinoné marad) — a hétköznapi gondolat igen; kézikönyv nélküli koinoban nincs',
+proba('⭐⭐ D129 (①, MA4 (B), a koinon): a kézikönyv-entitás létrejötte nélkül létezik (a töveivel), a koinon 1 passzív pontjával; a közösség pontjainak levétele után sem felejtődik el (a koinoné marad) — a hétköznapi gondolat igen; kézikönyv nélküli koinoban nincs',
   async () => {
     const { a, K, g, esemenyek } = await eset();
     const elotte = await allapotbol(esemenyek);
@@ -155,9 +155,9 @@ proba('⭐⭐ D129 (①, MA4 (B), a koinon): a kézikönyv-entitás születés n
     const r = {
       // a közösség 100 pontja és a koinon 1-e
       letezik: e?.rendszer === KERESES && e.osszesPont === 100 + KOINON_PONT && e.szerzo === null && e.cim === null
-        && e.szulo === rendszerAzonosito('kezikonyv/menu') && koinon(e)?.pont === KOINON_PONT && koinon(e).szerep === 'passziv',
-      felmenok: menu?.rendszer === 'kezikonyv/menu' && menu.szulo === KEZIKONYV_GYOKER_AZONOSITO && gyoker?.rendszer === KEZIKONYV_GYOKER
-        && gyoker.szulo === null && menu.osszesPont === KOINON_PONT && koinon(gyoker)?.pont === KOINON_PONT,
+        && e.tove === rendszerAzonosito('kezikonyv/menu') && koinon(e)?.pont === KOINON_PONT && koinon(e).szerep === 'passziv',
+      tovek: menu?.rendszer === 'kezikonyv/menu' && menu.tove === KEZIKONYV_GYOKER_AZONOSITO && gyoker?.rendszer === KEZIKONYV_GYOKER
+        && gyoker.tove === null && menu.osszesPont === KOINON_PONT && koinon(gyoker)?.pont === KOINON_PONT,
       // ⭐ MA4 (B): a közösség pontjainak levétele után is megvan — a koinon pontjával (a D14 KIVÉTEL NÉLKÜL vonatkozik rá); a
       // hétköznapi gondolatot a D14 elfelejti
       marad: utana.entitasok.get(K)?.osszesPont === KOINON_PONT && utana.entitasok.has(rendszerAzonosito('kezikonyv/menu'))
@@ -242,9 +242,9 @@ proba('⭐⭐ D129 (②a, MA7 (A)): kézikönyv-entitáson a törlés és az egy
     const torol = await javasol([{ entitas: K, muvelet: 'Torles', valtozas: null }], [KERESES], KEZDET + 20000);
     const egyesit = await javasol([{ entitas: K, muvelet: 'Egyesites', valtozas: { cim: 'X' } },
       { entitas: g.azonosito, muvelet: 'Egyesites', valtozas: null }], [KERESES], KEZDET + 20001);
-    const kiG = await javasol([{ entitas: K, muvelet: 'Athelyezes', valtozas: { szulo: g.azonosito } }], [KERESES], KEZDET + 20002);
-    const kiGyoker = await javasol([{ entitas: K, muvelet: 'Athelyezes', valtozas: { szulo: null } }], [KERESES], KEZDET + 20003);
-    const belul = await javasol([{ entitas: K, muvelet: 'Athelyezes', valtozas: { szulo: K2 } }], [KERESES, ABLAK], KEZDET + 20004);
+    const kiG = await javasol([{ entitas: K, muvelet: 'Athelyezes', valtozas: { tove: g.azonosito } }], [KERESES], KEZDET + 20002);
+    const kiGyoker = await javasol([{ entitas: K, muvelet: 'Athelyezes', valtozas: { tove: null } }], [KERESES], KEZDET + 20003);
+    const belul = await javasol([{ entitas: K, muvelet: 'Athelyezes', valtozas: { tove: K2 } }], [KERESES, ABLAK], KEZDET + 20004);
     const modosit = await javasol([{ entitas: K, muvelet: 'Modositas', valtozas: { cim: 'Érthetőbb' } }], [KERESES], KEZDET + 20005);
     const allapot = await allapotbol([...esemenyek, pontK2, torol, egyesit, kiG, kiGyoker, belul, modosit]);
     const kiesett = new Map(allapot.kivetelek.map((k) => [k.azonosito, k.ok ?? k.indok ?? '']));
@@ -315,7 +315,7 @@ proba('⭐⭐ D129 (②): az alap-tartalom alakja (a program fájlja érvényes;
     const hibak = [
       { ...jo, fajta: 'mas' },
       { ...jo, bejegyzesek: jo.bejegyzesek.slice(1) },                               // a gyökér nélkül
-      { ...jo, bejegyzesek: [jo.bejegyzesek[0], jo.bejegyzesek[2], jo.bejegyzesek[1]] },   // a szülő később
+      { ...jo, bejegyzesek: [jo.bejegyzesek[0], jo.bejegyzesek[2], jo.bejegyzesek[1]] },   // a tő később
       { ...jo, bejegyzesek: [...jo.bejegyzesek, jo.bejegyzesek[2]] },                // kétszer
       { ...jo, bejegyzesek: [...jo.bejegyzesek, { nev: 'kezikonyv/menu/x', cim: '', szoveg: '' }] },
       { ...jo, bejegyzesek: [...jo.bejegyzesek, { nev: 'menu/x', cim: 'x', szoveg: '' }] }
@@ -379,9 +379,9 @@ proba('⭐⭐ D129 (③, MA6 (A)): a kézikönyv a pakli képében — a meg nem
     const M = rendszerAzonosito('kezikonyv/menu');
     const G = 'x'.repeat(43);
     const entitasok = new Map([
-      [M, { azonosito: M, rendszer: 'kezikonyv/menu', cim: 'Közösségi menü', szoveg: null, szulo: KEZIKONYV_GYOKER_AZONOSITO }],
-      [G, { azonosito: G, rendszerbol: KERESES, cim: null, szoveg: null, szulo: M }],
-      ['h'.repeat(43), { azonosito: 'h'.repeat(43), cim: 'Hétköznapi', szoveg: null, szulo: null }]
+      [M, { azonosito: M, rendszer: 'kezikonyv/menu', cim: 'Közösségi menü', szoveg: null, tove: KEZIKONYV_GYOKER_AZONOSITO }],
+      [G, { azonosito: G, rendszerbol: KERESES, cim: null, szoveg: null, tove: M }],
+      ['h'.repeat(43), { azonosito: 'h'.repeat(43), cim: 'Hétköznapi', szoveg: null, tove: null }]
     ]);
     const uj = kezikonyvKepbe(entitasok, index);
     const k = entitasok.get(K);
@@ -390,8 +390,8 @@ proba('⭐⭐ D129 (③, MA6 (A)): a kézikönyv a pakli képében — a meg nem
     // ⭐ D129 (④b): a képben a sima szöveg bekezdésenkénti blokk (`bekezdesBlokkok`) — itt a blokkok tartalmát olvassuk vissza
     const blokkSzovege = (sz) => (Array.isArray(sz) && sz.every((b) => b.tipus === 'szoveg') ? sz.map((b) => b.tartalom).join('\n\n') : null);
     const r = {
-      uj: uj === 2 && entitasok.has(KEZIKONYV_GYOKER_AZONOSITO) && entitasok.get(KEZIKONYV_GYOKER_AZONOSITO).szulo === null,
-      virtualis: k?.virtualis === true && k.cim === 'A keresés' && k.szulo === M && k.osszesPont === KOINON_PONT
+      uj: uj === 2 && entitasok.has(KEZIKONYV_GYOKER_AZONOSITO) && entitasok.get(KEZIKONYV_GYOKER_AZONOSITO).tove === null,
+      virtualis: k?.virtualis === true && k.cim === 'A keresés' && k.tove === M && k.osszesPont === KOINON_PONT
         && k.hozzajarulok.get(KOINON)?.szerep === 'passziv' && k.kezikonyv?.forras === 'program'
         && k.hozzajarulok instanceof Map && blokkSzovege(k.szoveg) === 'Így keresel.',
       modositott: m.cim === 'Közösségi menü' && blokkSzovege(m.szoveg) === 'A menü.' && m.kezikonyv?.forras === 'kozosseg',
@@ -417,7 +417,7 @@ proba('⭐⭐ D129 (④b): a szöveg a kártya alakjában — a sima szöveg bek
       const tar = await esemenyTarNyitasa('kb', mappa);
       const a = await ujEember('kb');
       const K = rendszerAzonosito(KERESES);
-      const szuletes = await a.tesz('KoinoLetrehozas', { nev: 'Buborék', leiras: null, alapitok: [], zart: true,
+      const letrejotte = await a.tesz('KoinoLetrehozas', { nev: 'Buborék', leiras: null, alapitok: [], zart: true,
         szabalyok: teljesSzabalyok() }, KEZDET);
       const ertek = await a.tesz('ErtekJavaslat', { entitas: K, rendszer: [KERESES],
         ertekek: { elfogadasiKuszob: 51, reszveteliKuszob: 0, minimumDontesiIdo: 1, maximumDontesiIdo: 604800 } }, KEZDET + 1000);
@@ -427,7 +427,7 @@ proba('⭐⭐ D129 (④b): a szöveg a kártya alakjában — a sima szöveg bek
       const j = await a.tesz('Javaslat', { fajta: 'szerkesztesi', rendszer: [KERESES],
         erintettek: [{ entitas: K, muvelet: 'Modositas', valtozas: { szoveg: hivatkozas } }] }, KEZDET + 2000);
       const sz = await a.szavaz(j, { szavazat: 'Tamogat', kulonvalasIgeny: false }, KEZDET + 3000);
-      for (const e of [szuletes, ertek, pont, j, ...sz]) await esemenyMentese(tar, e);
+      for (const e of [letrejotte, ertek, pont, j, ...sz]) await esemenyMentese(tar, e);
       const kerdes = (nev, darabOlvas) => kezikonyvBejegyzese(tar, 'kb', { nev, most: KEZDET + 8 * NAP, darabOlvas,
         nezet: ujPakliNezet({ tartott: async () => new Set([K]) }) });
       const megvan = await kerdes(KERESES, async (l) => (l === hivatkozas.lenyomat ? bajtok : null));
@@ -461,11 +461,11 @@ proba('⭐⭐ D129 (③): az alsó sáv számai — a kézikönyv nem gondolat (
     try {
       const tar = await esemenyTarNyitasa('kk', mappa);
       const alapito = await ujEember('kk');
-      const szuletes = await alapito.tesz('KoinoLetrehozas', { nev: 'Számok', leiras: null, alapitok: [], zart: true,
+      const letrejotte = await alapito.tesz('KoinoLetrehozas', { nev: 'Számok', leiras: null, alapitok: [], zart: true,
         szabalyok: teljesSzabalyok() }, KEZDET);
       const g = await alapito.tesz('GondolatLetrehozas', { cim: 'Egy gondolat', meret: 10 }, KEZDET + 1000);
       const p = await alapito.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 50 }, KEZDET + 1000);
-      for (const e of [szuletes, g, p]) await esemenyMentese(tar, e);
+      for (const e of [letrejotte, g, p]) await esemenyMentese(tar, e);
       // a gyökér tartója szerint a gyökér alatt 3 entitás van (ebből 1-et ismerek) — a kézikönyv nem része
       const st = await helyiStatisztika(tar, 'kk', { nezet: ujPakliNezet({ tartott: async () => new Set([g.azonosito]) }),
         fejlecTudas: new Map([[GYOKER_KULCS, { gy: 3, ad: 3 }]]) });
@@ -532,7 +532,7 @@ const REGI_MAGYARAZATOK = [
   ['js/koinoCsatlakozas.js', 'A becenévvel indítható'],
   ['js/koinoCsatlakozas.js', 'Egy <strong>független</strong> koino'],
   ['js/koinoCsatlakozas.js', 'Az induló címek: ezeket hívja'],
-  ['js/koinoBekapcsolodas.js', 'A bekapcsolódással egy gyermekébe is belépsz'],
+  ['js/koinoBekapcsolodas.js', 'A bekapcsolódással egy sarjába is belépsz'],
   ['js/koinoMeghivas.js', 'A meghívó egy hónapig érvényes'],
   ['js/koinoMeghivas.js', 'a többiek ezekből ismernek fel'],
   ['js/koinoFelderites.js', 'Egyszeri pillanatkép'],
@@ -541,7 +541,7 @@ const REGI_MAGYARAZATOK = [
   ['js/koinoTelepites.js', 'megoszthatod ebben a koinoban'],
   ['js/koinoNezet.js', 'A közösség feltöltött nézetei ebben a koinoban'],
   ['js/koinoNezet.js', 'Egy nézet egy HTML-fájl'],
-  ['js/koinoVerzio.js', 'A koino-verzió egy gyermek-koino'],
+  ['js/koinoVerzio.js', 'A koino-verzió egy koino-sarj'],
   ['js/koinoVerzio.js', 'Zárt koino: a tartalmát csak a tagjai'],
   // (B) a tippek
   ['js/koinoBelepes.js', 'Akkor tud rád találni'],
@@ -555,7 +555,7 @@ const REGI_MAGYARAZATOK = [
   ['js/koinoVerzio.js', 'vállalóitól jön'],
   ['js/koinoTelepites.js', 'a telepítéshez mind kell'],
   ['js/koinoBekapcsolodas.js', 'paranccsal lehet létrehozni'],
-  ['js/koinoCsatlakozas.js', 'ZART_GYERMEK']
+  ['js/koinoCsatlakozas.js', 'ZART_SARJ']
 ];
 const ATVITT_MONDATOK = [
   ['kezikonyv/menu/nezetek/sikidom', 'húzással mozgatod'],

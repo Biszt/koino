@@ -11,7 +11,7 @@
 // D122).
 //
 // ⚠️ A lánc: a szerző (az azonosság kulcsa) → a horgonya ebben a koinoban (`azonossagHorgonya` mintája — a legkorábbi belépés, a
-// bekapcsolódás, a születés) → a horgony szeletében a SAJÁT legutóbbi Profil eseménye (más nem írhat a nevében — a szerzőre szűrünk) →
+// bekapcsolódás, a létrejötte) → a horgony szeletében a SAJÁT legutóbbi Profil eseménye (más nem írhat a nevében — a szerzőre szűrünk) →
 // a darab. Egy kérésben sok szerző lehet (a hozzájárulók egy oldala): a gyorsítótár folyamatonként tartja a választ (korlátosan —
 // 9. szabály), a meg nem talált nevet rövidebb ideig (a darab a cserével később jöhet meg).
 //

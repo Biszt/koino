@@ -4,15 +4,15 @@
 //
 // Amit mér: (1) a kérdés alakja: csak az ismert fajta, azonosító alakú kulcs (a gyökér csak fejlécre), korlátos n, a
 // mélység (`m`) és a folytatás (`utan`); (2) ⭐ a FEJLÉCEK valódi aláírt eseményekkel: össz-pont szerint rendezve —
-// D102 óta MÉLYEN a tartó maga jár be legjobb-először (a gyerekszámmal, a folytatással) —, a töredék is
+// D102 óta MÉLYEN a tartó maga jár be legjobb-először (a hajtásszámmal, a folytatással) —, a töredék is
 // (a létrehozója a javaslat), és a kérdező a mintákkal ellenőrzi — a becsületes válasz átmegy; (3) ⛔ a hamisítások:
-// más szülőjű tétel, átírt létrehozó, a gyökér összege ≠ a bemondott össz-pont, felfújt részfa-fa — tételenként
+// más tövű tétel, átírt létrehozó, a gyökér összege ≠ a bemondott össz-pont, felfújt részfa-fa — tételenként
 // kimondva; (4) a nem tartott entitás bemondott össz-ponttal, gyökér nélkül jön (`forras`); (5) a törzs
 // lenyomatai.
 
 import { probaGyujtemeny, ujEember, tagokkal, probaKiseroval } from './probaFuttato.js';
 import { allapotSzamitasa } from '../js/allapot/allapotSzamitas.js';
-import { reszfaKarbantarto, OSSZPONT_FA, RESZFA_HOSSZ, reszfaLevelei, osszPontokSzamitasa, gyerekJegyzek } from '../js/allapot/osszPont.js';
+import { reszfaKarbantarto, OSSZPONT_FA, RESZFA_HOSSZ, reszfaLevelei, osszPontokSzamitasa, hajtasJegyzek } from '../js/allapot/osszPont.js';
 import { ujAllapotFa, allapotBeallitas, allapotGyokere } from '../js/esemeny/osszegzoFa.js';
 import { GYOKER_KULCS } from '../js/csere/szeletEgyeztetes.js';
 import { toredekAzonosito } from '../js/allapot/szabalyok.js';
@@ -68,25 +68,25 @@ proba('a kérdés alakja: ismert fajta, azonosító alakú kulcs; a gyökér csa
 // ===================================
 
 /**
- * A fa: két legfelső gondolat (NAGY, KICSI); a NAGY alatt három gyerek (G1 > G2 > G3 össz-pont szerint), a G1 alatt
- * egy unoka; és egy egyesítési javaslat G2 + G3-ra (két töredék, a G2 és a G3 gyerekei).
+ * A fa: két legfelső gondolat (NAGY, KICSI); a NAGY alatt három hajtás (G1 > G2 > G3 össz-pont szerint), a G1 alatt
+ * egy hajtás hajtása; és egy egyesítési javaslat G2 + G3-ra (két töredék, a G2 és a G3 hajtásai).
  */
 async function vilag() {
   const emberek = [];
   for (let i = 0; i < 3; i++) emberek.push(await ujEember('proba'));
   const [anna, bela, cili] = emberek;
   const es = [];
-  const g = async (ki, cim, szulo = null) => { const e = await ki.tesz('GondolatLetrehozas', { cim, meret: 10, ...(szulo ? { szulo } : {}) }); es.push(e); return e.azonosito; };
+  const g = async (ki, cim, tove = null) => { const e = await ki.tesz('GondolatLetrehozas', { cim, meret: 10, ...(tove ? { tove } : {}) }); es.push(e); return e.azonosito; };
   const pont = async (ki, entitas, p) => es.push(await ki.tesz('TudatpontRendezes', { entitas, pont: p }));
   const nagy = await g(anna, 'NAGY');
   const kicsi = await g(bela, 'KICSI');
   const g1 = await g(anna, 'ELSO', nagy);
   const g2 = await g(anna, 'MASIK', nagy);
   const g3 = await g(bela, 'HARMADIK', nagy);
-  const unoka = await g(cili, 'UNOKA', g1);
+  const hajtasHajtasa = await g(cili, 'HAJTÁS HAJTÁSA', g1);
   await pont(anna, nagy, 10); await pont(bela, nagy, 5); await pont(bela, kicsi, 3);
   await pont(anna, g1, 8); await pont(cili, g1, 6); await pont(anna, g2, 4); await pont(bela, g3, 2);
-  await pont(cili, unoka, 7);
+  await pont(cili, hajtasHajtasa, 7);
   // Az egyesítési javaslat (két érintett → két töredék); a javaslattevőnek pontja kell mindkettőn.
   await pont(bela, g2, 1);
   const j = await bela.tesz('Javaslat', { fajta: 'szerkesztesi', indoklas: null,
@@ -97,7 +97,7 @@ async function vilag() {
   await pont(bela, toredekAzonosito(j.azonosito, g3), 1);
   const allapot = await allapotSzamitasa(await tagokkal(es));
   const terkep = new Map(es.map((e) => [e.azonosito, e]));
-  return { allapot, terkep, nagy, kicsi, g1, g2, g3, unoka, j: j.azonosito, es };
+  return { allapot, terkep, nagy, kicsi, g1, g2, g3, hajtasHajtasa, j: j.azonosito, es };
 }
 
 // ⭐⭐ D128: a válaszoló az eseményeket a készülékük tanúsítványával adja (`kiseroAdo` — a próbában `probaKiseroval`).
@@ -111,13 +111,13 @@ proba('⭐ a gyökér fejlécei EGY SZINTEN (m nélkül): a legfelső szintűek 
   const { mintak, esemenyek } = await mintakValasza({ fak, kert, esemenyOlvas: olvaso(v.terkep), letrehozoAz, listazott });
   const e = await fejlecekEllenorzese({ valasz, kert, mintak, esemenyek });
   const sorrend = valasz.lista.map((t) => t.az);
-  // A NAGY ág: 15 + G1 (14 + unoka 7) + G2 (5 + a töredéke 1) + G3 (2 + a töredéke 1) = 45.
+  // A NAGY ág: 15 + G1 (14 + hajtás hajtása 7) + G2 (5 + a töredéke 1) + G3 (2 + a töredéke 1) = 45.
   return sorrend.join() === [v.nagy, v.kicsi].join() && valasz.lista[0].osszPont === 45 && valasz.teljes === true
     && valasz.lista.every((t) => t.sz === null) && valasz.lista[0].gy === 3
     && e.hibas === 0 && e.ellenorzott >= 2 && e.tetelek.get(v.nagy).mintazott === true;
 });
 
-proba('⭐⭐ D102 (J1): MÉLYEN a tartó maga jár be legjobb-először — egy lista össz-pont szerint, minden tétel a szülőjével', async () => {
+proba('⭐⭐ D102 (J1): MÉLYEN a tartó maga jár be legjobb-először — egy lista össz-pont szerint, minden tétel a tövével', async () => {
   const v = await vilag();
   const { valasz, fak, letrehozoAz, listazott } = await fejlecekValasza({ allapot: v.allapot, kulcs: GYOKER_KULCS, n: 10, m: true,
     karbantarto: reszfaKarbantarto(), esemenyOlvas: olvaso(v.terkep) });
@@ -126,14 +126,14 @@ proba('⭐⭐ D102 (J1): MÉLYEN a tartó maga jár be legjobb-először — egy
   const e = await fejlecekEllenorzese({ valasz, kert, mintak, esemenyek });
   const l = valasz.lista;
   const csokken = l.every((t, i) => i === 0 || elobbJon({ p: l[i - 1].osszPont, az: l[i - 1].az }, { p: t.osszPont, az: t.az }));
-  // NAGY 45 → G1 21 → UNOKA 7 → G2 6 → … (a sorrend maga a legjobb-először bejárás)
-  return l[0].az === v.nagy && l[1].az === v.g1 && l[1].sz === v.nagy && l[2].az === v.unoka && l[2].sz === v.g1
+  // NAGY 45 → G1 21 → HAJTÁS HAJTÁSA 7 → G2 6 → … (a sorrend maga a legjobb-először bejárás)
+  return l[0].az === v.nagy && l[1].az === v.g1 && l[1].sz === v.nagy && l[2].az === v.hajtasHajtasa && l[2].sz === v.g1
     && l[3].az === v.g2 && csokken && valasz.m === true && valasz.teljes === true && l.length === 8
     && e.hibas === 0 && e.tetelek.get(v.nagy).mintazott === true && Object.keys(kert)[0] === v.nagy;
 });
 
-// ⭐⭐ D116: a fejléc az alatta lévők számát (`ad`) is hozza, és a gyökere köti (a darab és a gyerekszám); a kérdező a darab-
-// és a gyerek-mintákkal ellenőrzi (a gyerekek születése a listából vagy a mintákkal jön). A kérdezett maga is mondja (a gyökérnél:
+// ⭐⭐ D116: a fejléc az alatta lévők számát (`ad`) is hozza, és a gyökere köti (a darab és a hajtásszám); a kérdező a darab-
+// és a hajtás-mintákkal ellenőrzi (a hajtások létrejötte a listából vagy a mintákkal jön). A kérdezett maga is mondja (a gyökérnél:
 // amit a tartó a koinoból ismer), és ha a tartó nem tartja mind, kimondja (`adb`). Rontás: a gyökértől eltérő darab elbukik.
 proba('⭐⭐ D116: a fejléc az ALATTA lévők számát is hozza — a gyökere köti, a darab-minták ellenőrzik', async () => {
   const v = await vilag();
@@ -143,7 +143,7 @@ proba('⭐⭐ D116: a fejléc az ALATTA lévők számát is hozza — a gyökere
   const { mintak, esemenyek } = await mintakValasza({ fak, kert, esemenyOlvas: olvaso(v.terkep), letrehozoAz, listazott });
   const e = await fejlecekEllenorzese({ valasz, kert, mintak, esemenyek });
   const t = (az) => valasz.lista.find((x) => x.az === az);
-  // A NAGY alatt: G1, G2, G3, az UNOKA és a két töredék = 6; a koinoban összesen 8 (+ a NAGY és a KICSI).
+  // A NAGY alatt: G1, G2, G3, a HAJTÁS HAJTÁSA és a két töredék = 6; a koinoban összesen 8 (+ a NAGY és a KICSI).
   const hamis = { ...valasz, lista: valasz.lista.map((x) => (x.az === v.nagy ? { ...x, ad: x.ad + 5 } : x)) };
   const eh = await fejlecekEllenorzese({ valasz: hamis, kert: {}, mintak: {}, esemenyek: [] });
   const { valasz: reszleges } = await fejlecekValasza({ allapot: v.allapot, kulcs: GYOKER_KULCS, n: 10, m: true,
@@ -164,23 +164,23 @@ proba('⭐⭐ D102: a FOLYTATÁS (`utan`) a sorrend következő elemeit adja —
   const utolso = elso.lista.at(-1);
   const masodik = (await ker(10, { p: utolso.osszPont, az: utolso.az })).valasz;
   const azok = (v2) => v2.lista.map((t) => t.az);
-  // ⚠️ a folytatás szülője egy KORÁBBI oldalon áll — a kérő a saját tudásából illeszti (`ismert`); aki nem ismeri, annak
+  // ⚠️ a folytatás töve egy KORÁBBI oldalon áll — a kérő a saját tudásából illeszti (`ismert`); aki nem ismeri, annak
   // ez nem ellenőrizhető hely (elbukik)
-  const korabbiSzulo = masodik.lista.filter((t) => t.sz !== null && !azok(masodik).includes(t.sz)).length;
+  const korabbiTove = masodik.lista.filter((t) => t.sz !== null && !azok(masodik).includes(t.sz)).length;
   const ismeri = await fejlecekEllenorzese({ valasz: masodik, kert: {}, mintak: {}, esemenyek: [],
     ismert: (az) => azok(elso).includes(az) });
   const nemIsmeri = await fejlecekEllenorzese({ valasz: masodik, kert: {}, mintak: {}, esemenyek: [] });
   return elso.teljes === false && masodik.teljes === true
     && [...azok(elso), ...azok(masodik)].join() === azok(egesz).join()
-    // (aki nem ismeri a korábbi szülőt, annál ezek — és láncban a gyerekeik — buknak; a legfelső szintű átmegy)
-    && korabbiSzulo > 0 && ismeri.hibas === 0 && nemIsmeri.hibas >= korabbiSzulo
+    // (aki nem ismeri a korábbi tövet, annál ezek — és láncban a hajtásaik — buknak; a legfelső szintű átmegy)
+    && korabbiTove > 0 && ismeri.hibas === 0 && nemIsmeri.hibas >= korabbiTove
     && nemIsmeri.tetelek.get(v.kicsi)?.rendben === true && nemIsmeri.tetelek.get(v.g2)?.rendben === false;
 });
 
-// ⭐⭐ D109 (KK1): a kiszolgáló a fejléc-válasz képét (az össz-pontok, a gyerek-jegyzék, a rendezett gyereklisták) EGYSZER
+// ⭐⭐ D109 (KK1): a kiszolgáló a fejléc-válasz képét (az össz-pontok, a hajtás-jegyzék, a rendezett hajtáslisták) EGYSZER
 // számolja, és sok kérésen át újrahasznosítja — a válasz bájtra ugyanaz, mint a friss képpel. Mérjük: a gyökér mélyen, egy
 // belső csomópont egy szinten, és a folytatás, egy közös képpel egymás után — mind egyezik a kép nélküli válasszal; a
-// rendezett lista a második kérésnél ugyanaz a példány (nem számolódik újra). Rontás: a lusta összefésülés testvér-léptetése
+// rendezett lista a második kérésnél ugyanaz a példány (nem számolódik újra). Rontás: a lusta összefésülés szomszéd-léptetése
 // nélkül a mély és a folytatásos válasz megcsonkul (a fenti D102-próbák is buknak).
 proba('⭐⭐ D109 (KK1): a gyorsítótárazott fejléc-kép ugyanazt a választ adja — sok kérésen át, folytatással is', async () => {
   const v = await vilag();
@@ -203,57 +203,57 @@ proba('⭐⭐ D109 (KK1): a gyorsítótárazott fejléc-kép ugyanazt a választ
   return Object.values(ki).every(Boolean);
 });
 
-proba('⭐ D102 (J2): a GYEREKSZÁM csak a tartott csomópontra jár — és mélyen csak a tartott csomópont gyerekei jönnek', async () => {
+proba('⭐ D102 (J2): a HAJTÁSSZÁM csak a tartott csomópontra jár — és mélyen csak a tartott csomópont hajtásai jönnek', async () => {
   const v = await vilag();
   const { valasz } = await fejlecekValasza({ allapot: v.allapot, kulcs: GYOKER_KULCS, n: 10, m: true,
     tartott: (az) => az !== v.g1 && az !== GYOKER_KULCS,
     karbantarto: reszfaKarbantarto(), esemenyOlvas: olvaso(v.terkep) });
   const t = (az) => valasz.lista.find((x) => x.az === az);
-  return t(v.nagy)?.gy === 3 && t(v.g1) && t(v.g1).gy === undefined && !t(v.unoka) && valasz.gy === undefined;
+  return t(v.nagy)?.gy === 3 && t(v.g1) && t(v.g1).gy === undefined && !t(v.hajtasHajtasa) && valasz.gy === undefined;
 });
 
-proba('⛔ D102: a HAMIS sorrend, az idegen szülő és a hibás gyerekszám tételenként elbukik', async () => {
+proba('⛔ D102: a HAMIS sorrend, az idegen tő és a hibás hajtásszám tételenként elbukik', async () => {
   const v = await vilag();
   const { valasz } = await fejlecekValasza({ allapot: v.allapot, kulcs: GYOKER_KULCS, n: 10, m: true,
     karbantarto: reszfaKarbantarto(), esemenyOlvas: olvaso(v.terkep) });
   const l = valasz.lista.map((t) => ({ ...t }));
-  // (1) a sorrend: a harmadik (UNOKA, 7) és a negyedik (G2, 6) felcserélve — az UNOKA a kisebb UTÁN jönne
+  // (1) a sorrend: a harmadik (HAJTÁS HAJTÁSA, 7) és a negyedik (G2, 6) felcserélve — a HAJTÁS HAJTÁSA a kisebb UTÁN jönne
   const csere = [...l];
   [csere[2], csere[3]] = [csere[3], csere[2]];
-  // (2) hibás gyerekszám a G2-n (az eredeti sorrendben)
+  // (2) hibás hajtásszám a G2-n (az eredeti sorrendben)
   const gyHiba = l.map((t) => (t.az === v.g2 ? { ...t, gy: -1 } : t));
-  // (3) a gyerek előbb, mint a szülője: a G1 a NAGY elé kerül (a G1 szülője ekkor még nem ismert)
+  // (3) a hajtás előbb, mint a töve: a G1 a NAGY elé kerül (a G1 töve ekkor még nem ismert)
   const elore = [l[1], l[0], ...l.slice(2)];
   const e = await fejlecekEllenorzese({ valasz: { ...valasz, lista: csere }, kert: {}, mintak: {}, esemenyek: [] });
   const eGy = await fejlecekEllenorzese({ valasz: { ...valasz, lista: gyHiba }, kert: {}, mintak: {}, esemenyek: [] });
   const e3 = await fejlecekEllenorzese({ valasz: { ...valasz, lista: elore }, kert: {}, mintak: {}, esemenyek: [] });
-  // (4) egy szinten (m nélkül) a mély tétel idegen: a szülője nem a kérdezett
+  // (4) egy szinten (m nélkül) a mély tétel idegen: a töve nem a kérdezett
   const e2 = await fejlecekEllenorzese({ valasz: { ...valasz, m: false }, kert: {}, mintak: {}, esemenyek: [] });
   const ok = (ee, az) => ee.tetelek.get(az)?.ok ?? '';
-  return /sorrend nem csökkenő/.test(ok(e, v.unoka)) && /hibás gyerekszám/.test(ok(eGy, v.g2)) && eGy.hibas >= 1
+  return /sorrend nem csökkenő/.test(ok(e, v.hajtasHajtasa)) && /hibás hajtásszám/.test(ok(eGy, v.g2)) && eGy.hibas >= 1
     && e.tetelek.get(v.nagy)?.rendben === true && e.tetelek.get(v.g1)?.rendben === true
-    && /nem a kérdezett entitás gyereke/.test(ok(e3, v.g1))
-    && /nem a kérdezett entitás gyereke/.test(ok(e2, v.g1)) && e2.tetelek.get(v.nagy)?.rendben === true;
+    && /nem a kérdezett entitás hajtása/.test(ok(e3, v.g1))
+    && /nem a kérdezett entitás hajtása/.test(ok(e2, v.g1)) && e2.tetelek.get(v.nagy)?.rendben === true;
 });
 
-proba('⭐ a TÖREDÉK is fejléc (a létrehozója a javaslat, a szülője a saját érintettje) — és átmegy az ellenőrzésen', async () => {
+proba('⭐ a TÖREDÉK is fejléc (a létrehozója a javaslat, a töve a saját érintettje) — és átmegy az ellenőrzésen', async () => {
   const v = await vilag();
-  const toredek = [...v.allapot.entitasok.values()].find((e) => e.toredek && e.szulo === v.g2);
+  const toredek = [...v.allapot.entitasok.values()].find((e) => e.toredek && e.tove === v.g2);
   const { valasz } = await fejlecekValasza({ allapot: v.allapot, kulcs: v.g2, n: 10,
     karbantarto: reszfaKarbantarto(), esemenyOlvas: olvaso(v.terkep) });
   const e = await fejlecekEllenorzese({ valasz, kert: {}, mintak: {}, esemenyek: [] });
   const t = valasz.lista.find((x) => x.az === toredek?.azonosito);
-  // ⚠️ A helyén van: nem „felkerült” (különben a felkerülés menekülőútja elfedné a hibás szülő-levezetést).
+  // ⚠️ A helyén van: nem „felkerült” (különben a felkerülés menekülőútja elfedné a hibás tő-levezetést).
   return !!toredek && !!t && t.letrehozo.azonosito === v.j && e.tetelek.get(toredek.azonosito)?.rendben === true
     && t.felkerult === undefined && e.tetelek.get(toredek.azonosito).felkerult === undefined;
 });
 
-proba('⛔ a HAMIS tételek tételenként elbuknak: más szülőjű, átírt létrehozó, a gyökér összege ≠ össz-pont', async () => {
+proba('⛔ a HAMIS tételek tételenként elbuknak: más tövű, átírt létrehozó, a gyökér összege ≠ össz-pont', async () => {
   const v = await vilag();
   const { valasz } = await fejlecekValasza({ allapot: v.allapot, kulcs: v.nagy, n: 10,
     karbantarto: reszfaKarbantarto(), esemenyOlvas: olvaso(v.terkep) });
   const lista = valasz.lista.map((t) => ({ ...t }));
-  // (1) egy idegen tétel: a KICSI (a gyökér gyereke) a NAGY alá csempészve
+  // (1) egy idegen tétel: a KICSI (a gyökér hajtása) a NAGY alá csempészve
   const kicsi = v.terkep.get(v.kicsi);
   lista.push({ az: v.kicsi, sz: v.nagy, letrehozo: kicsi, osszPont: 3, forras: 'szamolt', bizonytalan: 0, gyoker: null });
   // (2) átírt létrehozó (más cím — az azonosító már nem a lenyomata)
@@ -262,7 +262,7 @@ proba('⛔ a HAMIS tételek tételenként elbuknak: más szülőjű, átírt lé
   lista[1] = { ...lista[1], osszPont: lista[1].osszPont + 100 };
   const e = await fejlecekEllenorzese({ valasz: { ...valasz, lista }, kert: {}, mintak: {}, esemenyek: [] });
   const ok = (az) => e.tetelek.get(az)?.ok ?? '';
-  return /nem a kérdezett entitás gyereke/.test(ok(v.kicsi)) && /nem hiteles/.test(ok(lista[0].az))
+  return /nem a kérdezett entitás hajtása/.test(ok(v.kicsi)) && /nem hiteles/.test(ok(lista[0].az))
     && /nem a bemondott össz-pont/.test(ok(lista[1].az)) && e.hibas === 3
     && [...e.tetelek.values()].filter((x) => x.rendben).length === lista.length - 3;
 });
@@ -274,7 +274,7 @@ proba('⛔ a FELFÚJT részfa-fa (a tartó hamis leveleket tesz bele) a mintáko
     esemenyOlvas: olvaso(v.terkep) });
   // A csaló a NAGY fáját felfújja: a valódi levelek + egy hamis szerző (egy más entitásra szóló eseménnyel).
   const o = osszPontokSzamitasa(v.allapot.entitasok);
-  const levelek = reszfaLevelei(v.nagy, v.allapot, o, gyerekJegyzek(v.allapot.entitasok));
+  const levelek = reszfaLevelei(v.nagy, v.allapot, o, hajtasJegyzek(v.allapot.entitasok));
   const fa = ujAllapotFa(OSSZPONT_FA, RESZFA_HOSSZ);
   for (const l of levelek) await allapotBeallitas(fa, l.kulcs, l.ertek, l.osszegek);
   const idegen = v.es.find((e) => e.tipus === 'TudatpontRendezes' && e.adat.entitas === v.kicsi);
@@ -283,7 +283,7 @@ proba('⛔ a FELFÚJT részfa-fa (a tartó hamis leveleket tesz bele) a mintáko
   fak.set(v.nagy, fa);
   const lista = valasz.lista.map((t) => (t.az === v.nagy ? { ...t, gyoker, osszPont: gyoker.o[0] } : t));
   const hamis = { ...valasz, lista };
-  const kert = mintaKeres(hamis, { kivalasztott: v.nagy, minta: { kivalasztott: 32, testver: 0, testverDb: 0 } });
+  const kert = mintaKeres(hamis, { kivalasztott: v.nagy, minta: { kivalasztott: 32, szomszed: 0, szomszedDb: 0 } });
   const { mintak, esemenyek } = await mintakValasza({ fak, kert, esemenyOlvas: olvaso(v.terkep) });
   const e = await fejlecekEllenorzese({ valasz: hamis, kert, mintak, esemenyek });
   return e.tetelek.get(v.nagy)?.rendben === false && /mást mond/.test(e.tetelek.get(v.nagy).ok);
@@ -301,11 +301,11 @@ proba('a NEM TARTOTT entitás bemondott össz-ponttal, gyökér nélkül jön �
     && e.tetelek.get(v.kicsi).rendben === true && e.tetelek.get(v.kicsi).gyokerVan === false;
 });
 
-proba('a FELKERÜLT gyerek (a szülőjét a D14 elfelejtette) a nagyszülő fejlécei közt jön, és ezt kimondja', async () => {
+proba('a FELKERÜLT hajtás (a tövét a D14 elfelejtette) a tő töve fejlécei közt jön, és ezt kimondja', async () => {
   const anna = await ujEember('proba');
-  const a = await anna.tesz('GondolatLetrehozas', { cim: 'NAGYSZULO', meret: 10 });
-  const b = await anna.tesz('GondolatLetrehozas', { cim: 'ELFELEJTETT', meret: 10, szulo: a.azonosito });
-  const c = await anna.tesz('GondolatLetrehozas', { cim: 'UNOKA', meret: 10, szulo: b.azonosito });
+  const a = await anna.tesz('GondolatLetrehozas', { cim: 'TŐ TÖVE', meret: 10 });
+  const b = await anna.tesz('GondolatLetrehozas', { cim: 'ELFELEJTETT', meret: 10, tove: a.azonosito });
+  const c = await anna.tesz('GondolatLetrehozas', { cim: 'HAJTÁS HAJTÁSA', meret: 10, tove: b.azonosito });
   const es = [a, b, c, await anna.tesz('TudatpontRendezes', { entitas: a.azonosito, pont: 5 }),
     await anna.tesz('TudatpontRendezes', { entitas: c.azonosito, pont: 3 })];
   const allapot = await allapotSzamitasa(await tagokkal(es));
@@ -414,7 +414,7 @@ proba('⭐⭐ D102 (J3): a KÉRELEM-SOROZAT a védett résen — három fejléc-
       mintak: r.mintak, esemenyek: r.esemenyek })));
     return kapott.length === 3 && kapott.every((r) => r.kiszolgalta) && tarto.kerelmekKiszolgalva?.length === 3
       && kapott[0].valasz.kulcs === GYOKER_KULCS && kapott[1].valasz.kulcs === v.nagy && kapott[1].valasz.m === true
-      && kapott[2].valasz.lista[0]?.az === v.unoka && ellenorzesek.every((e) => e.hibas === 0);
+      && kapott[2].valasz.lista[0]?.az === v.hajtasHajtasa && ellenorzesek.every((e) => e.hibas === 0);
   } finally {
     p.bezar();
     await rm(hely, { recursive: true, force: true });
@@ -425,7 +425,7 @@ proba('⭐⭐ D102 (J3): a KÉRELEM-SOROZAT a védett résen — három fejléc-
 // ⭐⭐ AZ ÜTKÖZÉS (a ⑦ terepi próba lelete, 2026-11-01): egy munkában MINDKÉT fél kér a másiktól
 // ===================================
 //
-// A terepen (laptop + telefon, a gyermek koinoban — két „alap” készülék, mindkettő a másiknál lévőt kérte) a két kérő egymás
+// A terepen (laptop + telefon, a koino-sarjban — két „alap” készülék, mindkettő a másiknál lévőt kérte) a két kérő egymás
 // kérelmét átlépte, és mindkettő a tétlenségi óráig várt: fél órán át kétpercenként „a másik fél nem válaszol”. ⭐ Mérve: a
 // két fél ugyanúgy dönt (`vonal.js` `kerelemUtkozes`) — az egyik kérelme lemegy, a másik kérő kiszolgálja (a hívótól kapott
 // `utkozesben`-nel), és a sajátja `utkozes` jellel tér vissza. A tétlenségi órát itt rövidre vesszük (4 mp): a javítás
@@ -1003,16 +1003,16 @@ proba('⭐⭐ D107 L4: a FELAJÁNLÁS a védett résen — a tartó megkapja a b
     const tar = await esemenyTarNyitasa('proba', hely);
     const a = await ujEember('proba');
     const b = await ujEember('proba');
-    const szuletes = await a.tesz('GondolatLetrehozas', { cim: 'Közös park', meret: 10 });
-    const pontEsemenyek = [await a.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 30 }),
-      await b.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 20 })];
-    const bejegyzesek = bejegyzesekEpitese({ szuletes, pontEsemenyek });
+    const letrejotte = await a.tesz('GondolatLetrehozas', { cim: 'Közös park', meret: 10 });
+    const pontEsemenyek = [await a.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 30 }),
+      await b.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 20 })];
+    const bejegyzesek = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
     let kapott = null;
     const kiszolgalo = { async felajanlas(k) { kapott = k; return { felvett: k.bejegyzesek.length, osztodott: [{ k: 'p:park', s: 1 }] }; } };
     const [, r] = await Promise.all([
       tartoResen(p.egyik, p.masikPort, tar, { kerelemKiszolgalo: kiszolgalo }),
       kerelemUdpResen(p.masik, '127.0.0.1', p.egyikPort, 'proba',
-        { fajta: 'felajanlas', kulcs: GYOKER_KULCS, bejegyzesek, kiserok: [szuletes] })
+        { fajta: 'felajanlas', kulcs: GYOKER_KULCS, bejegyzesek, kiserok: [letrejotte] })
     ]);
     return kapott?.bejegyzesek.length === bejegyzesek.length && kapott.kiserok.length === 1 && r.kiszolgalta
       && r.felajanlas?.felvett === bejegyzesek.length && r.felajanlas.osztodott[0]?.k === 'p:park' && r.felajanlas.osztodott[0].s === 1;

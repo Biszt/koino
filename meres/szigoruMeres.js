@@ -3,13 +3,13 @@
 // Felelősség: A 66. MÉRÉS — MEKKORA EGY KÉSZÜLÉK TERHE A SZIGORÚ (b) ALATT? (a B/3 átvizsgálása)
 //
 // A szigorú (b) szerint egy készülék a VÁLLALT szeleteit cseréli és tartja (D75, D86): amire tudatpontot tett, a saját
-// azonosság-szeletét és a koino születését. ⭐ A kérdés: mekkora ez egy átlagos és egy „rossz napos” készüléken, és
+// azonosság-szeletét és a koino létrejöttét. ⭐ A kérdés: mekkora ez egy átlagos és egy „rossz napos” készüléken, és
 // hogyan nő a koino méretével — mert a vállalt szelet MINDEN eseményét tartja (a többi pont-tartóét is), és a
 // szabály-réteg (D93/1) a szerzőik tagságát is kérdezi (tehát a tagsági bizonyítékuk is kell).
 //
 // A modell (szimuláció — darabszám, aláírás nélkül): N tag; mindenki k entitásra tesz pontot (k egyenletes 3..20);
 // az entitást „a gazdag gazdagodik” szabály választja (p eséllyel egy új vagy véletlen entitás, különben a pont-tartók
-// számával arányosan — a népszerűség egyenetlen, mint a valóságban). Egy entitás szelete: a születése + a pont-tartói
+// számával arányosan — a népszerűség egyenetlen, mint a valóságban). Egy entitás szelete: a létrejötte + a pont-tartói
 // pont-eseményei (~0,4 KB eseményenként — 43. mérés; a lánc-gyökérrel ~0,55). A tagsági bizonyíték szerzőnként ~1,2 KB
 // × a meghívási lánc mélysége (63. mérés: ~7–13 lépés).
 //
@@ -84,14 +84,14 @@ for (const N of [1000, 10000, 100000, 1000000]) {
   let nagyotTart = 0;
   for (let s = 0; s < minta; s++) {
     const tag = Math.floor(v() * N);
-    let db = 2, db2 = 2;                          // a saját azonosság-szelet + a koino születése (legalább)
+    let db = 2, db2 = 2;                          // a saját azonosság-szelet + a koino létrejötte (legalább)
     const erintett = [];
     let erintett2 = 0;
     let vanNagy = false;
     for (const e of entitasai[tag]) {
-      db += 1 + tartok[e].length;                 // a születés + a pont-események
+      db += 1 + tartok[e].length;                 // a létrejötte + a pont-események
       for (const t of tartok[e]) if (!jelolo[t]) { jelolo[t] = 1; erintett.push(t); }
-      // két fokú vállalás: a nagy szeletből csak a születés, a saját pontom és a minták
+      // két fokú vállalás: a nagy szeletből csak a létrejötte, a saját pontom és a minták
       if (1 + tartok[e].length > KUSZOB) { db2 += 2 + MINTA; erintett2 += MINTA; vanNagy = true; }
       else { db2 += 1 + tartok[e].length; erintett2 += tartok[e].length; }
     }

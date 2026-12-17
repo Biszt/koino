@@ -202,7 +202,7 @@ function lancElejeivel(minden, resz) {
 }
 
 function ketfele(esemenyek) {
-  // ⭐⭐ D128: a láncok ELSŐ eseményei (a készülékek tanúsítványai — itt a koino születése és a szerzők első eseménye)
+  // ⭐⭐ D128: a láncok ELSŐ eseményei (a készülékek tanúsítványai — itt a koino létrejötte és a szerzők első eseménye)
   // mindkét gépen megvannak, mint a valóságban a tagság (a tagsági kísérő hozza); a többi felváltva oszlik meg. Nélkülük a
   // lánc többi eseménye be sem jutna a kapun.
   const egyike = esemenyek.filter((e, i) => e.tanusitvany || i % 2 === 0);
@@ -378,7 +378,7 @@ proba('⭐ …és ez UGYANAZ, mintha egyik gép mindent tudott volna', async () 
   return await ujjlenyomat(egyik) === igazsag && await ujjlenyomat(masik) === igazsag;
 });
 
-proba('⭐ AZ EGYEZMÉNY mindkét gépen megszületik — ugyanazzal a pillanatképpel', async () => {
+proba('⭐ AZ EGYEZMÉNY mindkét gépen létrejön — ugyanazzal a pillanatképpel', async () => {
   // „Az egyezmény nem esemény, hanem SZÁMÍTÁS eredménye" (D17) — senki nem mondja ki.
   // Ez a próba azt méri, hogy két gép ugyanazt SZÁMOLJA ki, nem azt, hogy megegyeztek.
   const { esemenyek, javaslat } = await teljesEset();
@@ -393,7 +393,7 @@ proba('⭐ AZ EGYEZMÉNY mindkét gépen megszületik — ugyanazzal a pillanatk
 
   return !!a?.egyezmeny && !!b?.egyezmeny
       && a.statusz === b.statusz
-      && a.egyezmeny.megszuletett === b.egyezmeny.megszuletett
+      && a.egyezmeny.letrejott === b.egyezmeny.letrejott
       && a.egyezmeny.pillanatkep.tamogatottsagEzrelek === b.egyezmeny.pillanatkep.tamogatottsagEzrelek;
 });
 

@@ -57,7 +57,7 @@ const ENTITAS_TIPUS_FELIRAT = {
 //  2. Entitástípusonként „címke: érték" sorokban jeleníti meg.
 // Használják: a kártyák „Részletes adatok" menüpontja.
 // ⭐⭐ D140 (Csaba, 2026-12-14: „jelenleg, még a szerkesztőt sem írja ki.” → „Mind a hárommal”): minden típus bővült —
-//   ① a szerkesztők a becenevükkel (a kézikönyvnél a program), a szülő, a gyerekek, a szereped, a kézikönyv szövegének forrása, az
+//   ① a szerkesztők a becenevükkel (a kézikönyvnél a program), a tő, a hajtások, a szereped, a kézikönyv szövegének forrása, az
 //      általános javaslat küszöbei; a javaslatnál a fajtája, a lezárás és a határai, az érintettek címe és változása, részenként a
 //      küszöbök, a tudatpontjai; az általános egyezménynél az élő állás; a két al-ablak (a hozzájárulók, egy küszöb eloszlása) működik;
 //   ② „A készülékeden”: a kártya nálad (őrzöd / átmenetileg / nincs nálad), a mérete, az utolsó esemény rajta;
@@ -250,7 +250,7 @@ class ReszletekModal {
     this._sor(lista, 'Cím',            adatok.cim ?? gondolat.cim ?? '—');
     this._sor(lista, 'Gondolattípus',  this._tipusFelirat(adatok));
     this._sor(lista, 'Kategóriák',     this._kategoriakFelirat(adatok));
-    this._szuloSorok(lista, k);
+    this._toveSorok(lista, k);
     this._szerkesztokSor(lista,        gondolat.szerkesztok);
     this._letrehozasSorok(lista, gondolat, k);
     this._kezikonyvSor(lista, k);
@@ -313,7 +313,7 @@ class ReszletekModal {
     // --- ALAPADATOK ---
     this._sor(lista, 'Név',        adatok.nev ?? entitasObj.nev ?? '—');
     this._sor(lista, 'Típus',      tipusFelirat);
-    this._szuloSorok(lista, k);
+    this._toveSorok(lista, k);
     this._szerkesztokSor(lista,    entitasObj.szerkesztok);
     this._letrehozasSorok(lista, entitasObj, k);
 
@@ -406,8 +406,8 @@ class ReszletekModal {
     this._fajtaSor(lista, kj, true);
     this._sor(lista, 'Művelet', JAVASLAT_TIPUS_FELIRAT[egyezmeny.javaslatTipus] ?? egyezmeny.javaslatTipus ?? '—');
     this._sor(lista, 'Létrehozó',       egyezmeny.letrehozo?.eemberNev ?? '—');
-    // az általános egyezmény nem hajt végre semmit — megszületik (D27)
-    this._sor(lista, altalanos ? 'Megszületett' : 'Végrehajtva', this._datumFelirat(egyezmeny.vegrehajtva));
+    // az általános egyezmény nem hajt végre semmit — létrejön (D27)
+    this._sor(lista, altalanos ? 'Létrejött' : 'Végrehajtva', this._datumFelirat(egyezmeny.vegrehajtva));
 
     // --- ÉRINTETT ENTITÁSOK ---
     this._erintettEntitasokSzakasz(lista, egyezmeny.erintettEntitasok);
@@ -464,7 +464,7 @@ class ReszletekModal {
     const kitolt = (fn) => { varakozas.remove(); fn(); };
     if (kv) {
       apiGet('kod?kartya=' + encodeURIComponent(this.entitasId), this.token).then((a) => kitolt(() => {
-        if (!kv.frissites) this._sor(hely, 'A koino-sarj', rovid(kv.gyermek), 'reszletek-modal__ertek--halvany');
+        if (!kv.frissites) this._sor(hely, 'A koino-sarj', rovid(kv.sarj), 'reszletek-modal__ertek--halvany');
         this._sor(hely, 'A kód neve', rovid(a?.kod?.lenyomat), 'reszletek-modal__ertek--halvany');
         const fajlok = Array.isArray(a?.jegyzek) ? a.jegyzek : null;
         if (fajlok) {
@@ -515,7 +515,7 @@ class ReszletekModal {
       LezarasiOsszegzes: 'lezárási összegzés', KoinonOsszegzes: 'a koinon összegzése'
     };
     const u = k.utolsoEsemeny;
-    const tobbi = [k.letrehozva, k.modositva, k.koinoSzuletese].filter(Number.isFinite);
+    const tobbi = [k.letrehozva, k.modositva, k.koinoLetrejotteEsemenye].filter(Number.isFinite);
     const ido = Math.max(Number.isFinite(u?.ido) ? u.ido : -1, ...tobbi, -1);
     const mi = Number.isFinite(u?.ido) && u.ido >= ido ? (ESEMENY[u.tipus] ?? u.tipus)
       : (ido === k.modositva ? 'módosítás' : 'létrehozás');
@@ -636,11 +636,11 @@ class ReszletekModal {
     this._sor(lista, 'Hierarchikus összes', this._szam(this.entitas?.hierarchikusOsszesPont));
   }
 
-  // ===== ⭐⭐ D140: A SZÜLŐ ÉS AZ ISMERT GYEREKEK =====
-  // A szülő címe gomb: koppintva a pakli odaugrik (a kártya `onEntitasKivalasztas`-a), és az ablak bezárul. Ha a szülő a készüléken
-  // még nem ismert, kimondjuk (D19); ha nincs szülője, a kártya a fa legfelső szintjén áll. A gyerekek: amennyit a készülék ismer.
-  _szuloSorok(lista, k) {
-    const sz = k?.szulo ?? null;
+  // ===== ⭐⭐ D140: A TŐ ÉS AZ ISMERT HAJTÁSOK =====
+  // A tő címe gomb: koppintva a pakli odaugrik (a kártya `onEntitasKivalasztas`-a), és az ablak bezárul. Ha a tő a készüléken
+  // még nem ismert, kimondjuk (D19); ha nincs töve, a kártya a fa legfelső szintjén áll. A hajtások: amennyit a készülék ismer.
+  _toveSorok(lista, k) {
+    const sz = k?.tove ?? null;
     if (!sz) {
       this._sor(lista, 'Töve', '— (a fa legfelső szintjén áll)');
     } else if (!sz.cim) {
@@ -651,18 +651,18 @@ class ReszletekModal {
         this.onEntitasKivalasztas?.(sz.azonosito, sz.tipus);
       });
     }
-    this._sor(lista, 'Hajtásai (ismert)', this._szam(k?.gyerekekSzama));
+    this._sor(lista, 'Hajtásai (ismert)', this._szam(k?.hajtasokSzama));
   }
 
   // ===== ⭐⭐ D140 (RA1): A LÉTREHOZÁS ÉS A MÓDOSÍTÁS =====
-  // A kézikönyv-bejegyzésnek nincs saját születése — a koinoval együtt jött (a koino születésének idejével).
+  // A kézikönyv-bejegyzésnek nincs saját létrejötte — a koinoval együtt jött (a koino létrejöttének idejével).
   _letrehozasSorok(lista, entitasObj, k) {
     const koinoval = !entitasObj?.letrehozva && !!k?.kezikonyv;
     this._sor(lista, 'Létrehozva', koinoval
-      ? 'a koinoval együtt' + (k.koinoSzuletese ? ' — ' + this._datumFelirat(k.koinoSzuletese) : '')
+      ? 'a koinoval együtt' + (k.koinoLetrejotteEsemenye ? ' — ' + this._datumFelirat(k.koinoLetrejotteEsemenye) : '')
       : this._datumFelirat(entitasObj?.letrehozva));
     // Itt (és CSAK itt) jelezzük a különbséget: a kártyán csak egy dátum van.
-    this._sor(lista, 'Módosítva', this._datumFelirat(entitasObj?.modositva ?? entitasObj?.letrehozva ?? k?.koinoSzuletese));
+    this._sor(lista, 'Módosítva', this._datumFelirat(entitasObj?.modositva ?? entitasObj?.letrehozva ?? k?.koinoLetrejotteEsemenye));
   }
 
   // ===== ⭐⭐ D140 (RA1): A KÉZIKÖNYV SZÖVEGÉNEK FORRÁSA =====

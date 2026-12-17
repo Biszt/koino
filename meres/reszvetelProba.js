@@ -1,6 +1,6 @@
 // meres/reszvetelProba.js
 
-// Felelősség: a BEKAPCSOLÁS próbái (D96, D97 — a részvétel a vállalásból): a koino születése mint esemény mindenkihez
+// Felelősség: a BEKAPCSOLÁS próbái (D96, D97 — a részvétel a vállalásból): a koino létrejötte mint esemény mindenkihez
 // eljut (a szelete — az alapító állításaival — nem); a zárt koino korlátozott útja a megengedett szeleteket a saját
 // vállalástól függetlenül szolgálja ki (a meghívás így jut el a még nem taghoz); és aki meghívást kapott, de a saját
 // tagsága nem bizonyítható, magát is megkérdezi (a meghívója összerakja a láncát).
@@ -47,14 +47,14 @@ async function tar(esemenyek) {
 /** A világ: F alapító (meghívja A-t és C-t), A tag; B belépett, A meghívta (a meghívás B szeletében). */
 async function vilag() {
   const f = await ujEember(KOINO), a = await ujEember(KOINO), b = await ujEember(KOINO), c = await ujEember(KOINO);
-  const szuletes = await f.tesz('KoinoLetrehozas', { nev: 'Részvétel', leiras: null, alapitok: [], zart: true });
+  const letrejotte = await f.tesz('KoinoLetrehozas', { nev: 'Részvétel', leiras: null, alapitok: [], zart: true });
   const belepesA = await a.tesz('Belepes', {});
-  const meghivasA = await f.tesz('Meghivas', { kit: a.szerzo, sajatBelepes: szuletes.azonosito }, undefined, { entitas: belepesA.azonosito });
+  const meghivasA = await f.tesz('Meghivas', { kit: a.szerzo, sajatBelepes: letrejotte.azonosito }, undefined, { entitas: belepesA.azonosito });
   const belepesC = await c.tesz('Belepes', {});
-  const meghivasC = await f.tesz('Meghivas', { kit: c.szerzo, sajatBelepes: szuletes.azonosito }, undefined, { entitas: belepesC.azonosito });
+  const meghivasC = await f.tesz('Meghivas', { kit: c.szerzo, sajatBelepes: letrejotte.azonosito }, undefined, { entitas: belepesC.azonosito });
   const belepesB = await b.tesz('Belepes', {});
   const meghivasB = await a.tesz('Meghivas', { kit: b.szerzo, sajatBelepes: belepesA.azonosito }, undefined, { entitas: belepesB.azonosito });
-  return { f, a, b, c, szuletes, belepesA, meghivasA, belepesC, meghivasC, belepesB, meghivasB };
+  return { f, a, b, c, letrejotte, belepesA, meghivasA, belepesC, meghivasC, belepesB, meghivasB };
 }
 
 async function csere(tarA, tarB, bA, bB) {
@@ -69,34 +69,34 @@ async function csere(tarA, tarB, bA, bB) {
 }
 
 // ===================================
-// ⭐ D96: A KOINO SZÜLETÉSE MINT ESEMÉNY
+// ⭐ D96: A KOINO LÉTREJÖTTE MINT ESEMÉNY
 // ===================================
 
-proba('⭐⭐ D96: a koino születése ESEMÉNYKÉNT eljut ahhoz, akinél hiányzik — a szelete (az alapító állításai) nem', async () => {
+proba('⭐⭐ D96: a koino létrejötte ESEMÉNYKÉNT eljut ahhoz, akinél hiányzik — a szelete (az alapító állításai) nem', async () => {
   const v = await vilag();
-  // A mindent tud (az alapító meghívásai a születés szeletébe is bejelentődnek); B semmit, csak a saját belépését.
-  const tarA = await tar([v.szuletes, v.belepesA, v.meghivasA, v.belepesC, v.meghivasC]);
+  // A mindent tud (az alapító meghívásai a létrejötte szeletébe is bejelentődnek); B semmit, csak a saját belépését.
+  const tarA = await tar([v.letrejotte, v.belepesA, v.meghivasA, v.belepesC, v.meghivasC]);
   const tarB = await tar([v.belepesB]);
-  // A szigorú (b): egyik fél sem vesz részt a születés szeletében (nem alapító), csak a sajátjában.
-  const r = await csere(tarA, tarB, { reszvesz: (k) => k === v.belepesA.azonosito, koinoSzuletes: v.szuletes },
+  // A szigorú (b): egyik fél sem vesz részt a létrejötte szeletében (nem alapító), csak a sajátjában.
+  const r = await csere(tarA, tarB, { reszvesz: (k) => k === v.belepesA.azonosito, koinoLetrejotte: v.letrejotte },
     { reszvesz: (k) => k === v.belepesB.azonosito });
-  const vanSzuletes = !!(await tarB.esemeny(v.szuletes.azonosito));
+  const vanLetrejotte = !!(await tarB.esemeny(v.letrejotte.azonosito));
   const vanAllitas = !!(await tarB.esemeny(v.meghivasC.azonosito));
-  // Rontás: a születés átadója nélkül (a hívó nem adja meg) semmi nem jön.
+  // Rontás: a létrejötte átadója nélkül (a hívó nem adja meg) semmi nem jön.
   const tarB2 = await tar([v.belepesB]);
   await csere(tarA, tarB2, { reszvesz: (k) => k === v.belepesA.azonosito }, { reszvesz: (k) => k === v.belepesB.azonosito });
-  return vanSzuletes && !vanAllitas && r.b.uj === 1 && !(await tarB2.esemeny(v.szuletes.azonosito));
+  return vanLetrejotte && !vanAllitas && r.b.uj === 1 && !(await tarB2.esemeny(v.letrejotte.azonosito));
 });
 
-proba('⛔ a koino születésének kulcsán MÁS esemény (vagy más koino létrehozása) nem jön át', async () => {
+proba('⛔ a koino létrejöttének kulcsán MÁS esemény (vagy más koino létrehozása) nem jön át', async () => {
   const v = await vilag();
   const masik = await ujEember('masik');
   const idegen = await masik.tesz('KoinoLetrehozas', { nev: 'Idegen', leiras: null, alapitok: [], zart: true });
-  const tarA = await tar([v.szuletes]);
+  const tarA = await tar([v.letrejotte]);
   const tarB = await tar([]);
-  // A hamis „születést” ad: egy másik koinoét (a vonal a saját koinoja szerint szűr).
-  await csere(tarA, tarB, { reszvesz: () => false, koinoSzuletes: idegen }, { reszvesz: () => false });
-  return !(await tarB.esemeny(idegen.azonosito)) && !(await tarB.esemeny(v.szuletes.azonosito));
+  // A hamis „létrejöttét” ad: egy másik koinoét (a vonal a saját koinoja szerint szűr).
+  await csere(tarA, tarB, { reszvesz: () => false, koinoLetrejotte: idegen }, { reszvesz: () => false });
+  return !(await tarB.esemeny(idegen.azonosito)) && !(await tarB.esemeny(v.letrejotte.azonosito));
 });
 
 // ===================================
@@ -105,14 +105,14 @@ proba('⛔ a koino születésének kulcsán MÁS esemény (vagy más koino létr
 
 proba('⭐⭐ zárt koinoban a tag a NEM TAG azonosság-szeletét a saját vállalásától függetlenül egyezteti — a meghívás eljut', async () => {
   const v = await vilag();
-  const tarA = await tar([v.szuletes, v.belepesA, v.meghivasA, v.belepesB, v.meghivasB]);
+  const tarA = await tar([v.letrejotte, v.belepesA, v.meghivasA, v.belepesB, v.meghivasB]);
   const tarB = await tar([v.belepesB]);
   // A csak a saját azonosság-szeletét vállalja (B-ét nem), és B-t korlátozza (még nem ismeri tagként).
-  const r = await csere(tarA, tarB, { reszvesz: (k) => k === v.belepesA.azonosito, koinoSzuletes: v.szuletes,
+  const r = await csere(tarA, tarB, { reszvesz: (k) => k === v.belepesA.azonosito, koinoLetrejotte: v.letrejotte,
     zartKapu: async () => ({ szabad: false, kell: false, ok: 'próba',
-      szeletek: [v.szuletes.azonosito, v.belepesB.azonosito, v.belepesA.azonosito] }) },
+      szeletek: [v.letrejotte.azonosito, v.belepesB.azonosito, v.belepesA.azonosito] }) },
   { reszvesz: (k) => k === v.belepesB.azonosito });
-  return r.a.tarsKorlatozva && !!(await tarB.esemeny(v.meghivasB.azonosito)) && !!(await tarB.esemeny(v.szuletes.azonosito));
+  return r.a.tarsKorlatozva && !!(await tarB.esemeny(v.meghivasB.azonosito)) && !!(await tarB.esemeny(v.letrejotte.azonosito));
 });
 
 // ===================================
@@ -121,17 +121,17 @@ proba('⭐⭐ zárt koinoban a tag a NEM TAG azonosság-szeletét a saját váll
 
 proba('⭐ aki meghívást kapott, de a saját tagsága nem bizonyítható, MAGÁT is kérdezi — a meghívója összerakja a láncát', async () => {
   const v = await vilag();
-  const tarA = await tar([v.szuletes, v.belepesA, v.meghivasA, v.belepesB, v.meghivasB]);
-  const tarB = await tar([v.szuletes, v.belepesB, v.meghivasB]);     // A belépése és meghívása nincs meg
+  const tarA = await tar([v.letrejotte, v.belepesA, v.meghivasA, v.belepesB, v.meghivasB]);
+  const tarB = await tar([v.letrejotte, v.belepesB, v.meghivasB]);     // A belépése és meghívása nincs meg
   const mappaB = await ujMappa();
   const kerdo = tagsagKerdo({ tar: tarB, koino: KOINO, tarolo: tagsagFuggoTarolo(KOINO, mappaB),
-    koinoSzuletes: async () => v.szuletes, mentes: (l) => beolvasztas(tarB, l, KOINO), sajatSzerzo: v.b.szerzo });
+    koinoLetrejotte: async () => v.letrejotte, mentes: (l) => beolvasztas(tarB, l, KOINO), sajatSzerzo: v.b.szerzo });
   const kert = await kerdo.kerdesek([]);
-  const valasz = await tagsagiKiserok(tarA, KOINO, kert, { koinoSzuletes: v.szuletes });
+  const valasz = await tagsagiKiserok(tarA, KOINO, kert, { koinoLetrejotte: v.letrejotte });
   const r = await kerdo.fogadas(valasz, kert);
   // Rontás: a saját szerző nélkül nem kérdez semmit.
-  const nelkule = await tagsagKerdo({ tar: await tar([v.szuletes, v.belepesB, v.meghivasB]), koino: KOINO,
-    tarolo: tagsagFuggoTarolo(KOINO, await ujMappa()), koinoSzuletes: async () => v.szuletes,
+  const nelkule = await tagsagKerdo({ tar: await tar([v.letrejotte, v.belepesB, v.meghivasB]), koino: KOINO,
+    tarolo: tagsagFuggoTarolo(KOINO, await ujMappa()), koinoLetrejotte: async () => v.letrejotte,
     mentes: async () => ({ uj: 0, ujAzonositok: [] }) }).kerdesek([]);
   return kert.includes(v.b.szerzo) && r.megtudott === 1 && nelkule.length === 0;
 });
@@ -197,10 +197,10 @@ proba('⭐⭐ D75/3: amit csak LÁTTAM (az átmeneti táramban), azt is kiszolg�
     // ⭐⭐ D128: az átmeneti tár a tartós mellett (`<adat>/<koino>/atmeneti`) — a tanúsítvány-jegyzékük a készüléké, közös.
     const hely = await ujMappa();
     const tartos = await esemenyTarNyitasa(KOINO, hely);
-    await esemenyMentese(tartos, v.szuletes);
+    await esemenyMentese(tartos, v.letrejotte);
     const atmeneti = await atmenetiTarNyitasa(KOINO, join(hely, KOINO));
     await esemenyMentese(atmeneti, g, { tanusitvanyok: probaTanusitvanyok([g]) });                       // csak láttam — az átmenetiben
-    const kero = await tar([v.szuletes]);
+    const kero = await tar([v.letrejotte]);
     const p = await udpParos();
     try {
       await Promise.all([
@@ -218,14 +218,14 @@ proba('⭐ a szelet-kérelemmel a szerzők TAGSÁGI KÍSÉRŐI is jönnek (más 
   const v = await vilag();
   const g = await v.f.tesz('GondolatLetrehozas', { cim: 'Kísért', meret: 10 });
   const cPont = await v.c.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 4, szerep: 'aktiv' });
-  const tartos = await tar([v.szuletes, v.belepesC, v.meghivasC, g, cPont]);
-  const kero = await tar([v.szuletes]);
+  const tartos = await tar([v.letrejotte, v.belepesC, v.meghivasC, g, cPont]);
+  const kero = await tar([v.letrejotte]);
   const p = await udpParos();
   try {
     await Promise.all([
       tartoResen(p.egyik, p.masikPort, tartos, { kerelemKiszolgalo: {
         kiserok: async (esemenyek) => tagsagiKiserok(tartos, KOINO, [...new Set(esemenyek.filter((e) => e.tipus === 'TudatpontRendezes')
-          .map((e) => e.szerzo))], { koinoSzuletes: v.szuletes }) } }),
+          .map((e) => e.szerzo))], { koinoLetrejotte: v.letrejotte }) } }),
       szeletUdpResen(p.masik, '127.0.0.1', p.egyikPort, kero, KOINO, g.azonosito)
     ]);
   } finally { p.bezar(); }

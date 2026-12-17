@@ -19,8 +19,8 @@ export const SZEREP_LEIRAS_HTML = '';
 // Felelősség: egyetlen entitásra bekéri a részvételi szerepet (passzív/aktív).
 //  - Alapból 'passziv' van kiválasztva (a tulajdonos döntése: passzív az alapértelmezett).
 //  - A valaszt() egy Promise-t ad vissza: 'passziv' | 'aktiv' | null (ha megszakították).
-// Használják: TudatpontModal — az ELSŐ allokáláskor a fő entitásra, és a felmenők
-// opcionális kitöltésekor felmenőnként (a tulajdonos döntése: „annyiszor nyíljon fel a
+// Használják: TudatpontModal — az ELSŐ allokáláskor a fő entitásra, és a tövek
+// opcionális kitöltésekor tövenként (a tulajdonos döntése: „annyiszor nyíljon fel a
 // modal, ahány entitásra kerül allokáció").
 class SzerepValasztoModal {
 

@@ -39,7 +39,7 @@ async function ujKoino(koino = KOINO) {
 
 /** Egy gondolat + a tudatpontja (enélkül nem is létezne — D14). */
 async function gondolat(tar, ki, cim, pont = 100) {
-  const e = await ki.tesz('GondolatLetrehozas', { cim, meret: 10, szulo: null });
+  const e = await ki.tesz('GondolatLetrehozas', { cim, meret: 10, tove: null });
   await esemenyMentese(tar, e);
   const p = await ki.tesz('TudatpontRendezes', { entitas: e.azonosito, pont });
   await esemenyMentese(tar, p);
@@ -160,7 +160,7 @@ proba('⭐ A SAJÁT LÁNC külön kivihető (a D21 újjáépítési magja)', asy
   const bela = await ujEember(KOINO);
 
   await gondolat(tar, anna, 'Anna gondolata');
-  const belae = await bela.tesz('GondolatLetrehozas', { cim: 'Béla gondolata', meret: 10, szulo: null });
+  const belae = await bela.tesz('GondolatLetrehozas', { cim: 'Béla gondolata', meret: 10, tove: null });
   await esemenyMentese(tar, belae);
 
   const mind = await kivitelSzovege(tar, KOINO);

@@ -25,11 +25,11 @@ const jwk = async (ember) => crypto.subtle.exportKey('jwk', ember.kulcspar.priva
 async function csomag(pontok = [30, 20]) {
   const emberek = [];
   for (let i = 0; i < pontok.length; i++) emberek.push(await ujEember(KOINO));
-  const szuletes = await emberek[0].tesz('GondolatLetrehozas', { cim: 'Közös park a faluban', meret: 10 });
+  const letrejotte = await emberek[0].tesz('GondolatLetrehozas', { cim: 'Közös park a faluban', meret: 10 });
   const pontEsemenyek = [];
-  for (let i = 0; i < pontok.length; i++) pontEsemenyek.push(await emberek[i].tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: pontok[i] }));
-  const bejegyzesek = bejegyzesekEpitese({ szuletes, pontEsemenyek });
-  return { emberek, szuletes, pontEsemenyek, g: szuletes.azonosito, esemenyek: bejegyzesek[0].esemenyek, bejegyzesek };
+  for (let i = 0; i < pontok.length; i++) pontEsemenyek.push(await emberek[i].tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: pontok[i] }));
+  const bejegyzesek = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
+  return { emberek, letrejotte, pontEsemenyek, g: letrejotte.azonosito, esemenyek: bejegyzesek[0].esemenyek, bejegyzesek };
 }
 
 // Rontás: az aláírás ellenőrzése kihagyva → a hamis is átmegy (lent) → bukik; itt: a jó bukik, ha az üzenet nem stabil.
@@ -89,7 +89,7 @@ proba('⭐ a lejárat a bejegyzésből: a megújítás ideje (vagy a csomag legf
 proba('⭐⭐ a soros-rend mindenkinél ugyanaz — az első a 20., a második a 25. napon újít, a többi nem', async () => {
   const c = await csomag([30, 20, 10]);
   // ⚠️ Az építő csak a két legtöbb pontú tulajdonost veszi a csomagba — itt mindhárom pont-esemény kell.
-  const t = csomagTulajdonosai([c.szuletes, ...c.pontEsemenyek], c.g);
+  const t = csomagTulajdonosai([c.letrejotte, ...c.pontEsemenyek], c.g);
   const rend = sorosRend(c.g, t);
   const rend2 = sorosRend(c.g, [...t].reverse());
   const ut = 1_000_000_000_000;

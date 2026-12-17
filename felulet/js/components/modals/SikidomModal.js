@@ -6,15 +6,15 @@ import { LapNezetKeret } from '../../koinoNezetKeret.js';
 import { apiGet } from '../../utils/apiHelper.js';
 import { tokenLekerese } from '../../utils/authHelper.js';
 import { debugFogantyu } from '../../utils/debugFogantyu.js'; // Dev-only konzol-fogantyú
-import { gyerekRelativSugar, gyokerRelativSugar,
-         gyerekPontKuszob, gyokerPontKuszob, SZINT_OSZTO }
+import { hajtasRelativSugar, gyokerRelativSugar,
+         hajtasPontKuszob, gyokerPontKuszob, SZINT_OSZTO }
   from '../../utils/sikidomMeret.js';
 import { pakolas, pakolasiSorrend, frissebbElol } from '../../utils/sikidomPakolas.js';
-import { szuloKeretben, horgonyValtasNezet, kepernyore, horgonyValtasSzukseges,
+import { toveKeretben, horgonyValtasNezet, kepernyore, horgonyValtasSzukseges,
          keretbenCsomopont }
   from '../../utils/sikidomHorgony.js';
 import { SikidomRajzolo, TOVABBI_FELIRAT_MIN_SUGAR } from '../../utils/sikidomRajzolo.js';
-import { visszaszedes, osSopres, visszahozatal, takaritas,
+import { visszaszedes, toSopres, visszahozatal, takaritas,
          reszfaTorlese, meretekUjramerese }
   from '../../utils/sikidomTar.js';
 import { gorgoSzorzo, kifeleHatarolas, befeleHatarolas, gesztusAllapot, ZOOM_LEPES }
@@ -41,13 +41,13 @@ const KERES_PLAFON = 150;
 // Miért így: egy néhány képpontos folt nem hordoz információt (nincs rajta
 // felirat, nem lehet rákoppintani), viszont zsúfolttá teszi a képet és
 // fölöslegesen terheli a rajzolást. Ami ez alatt van, azért kell BENAGYÍTANI —
-// és mivel a gyerek mindig kisebb a szülőjénél ÉS a szülőn belül van, a küszöb
+// és mivel a hajtás mindig kisebb a tövénél ÉS a tövön belül van, a küszöb
 // alá esett síkidom teljes részfája is levágható.
 //
 // ⚠️ 2026-08-09 ÓTA EZ MÁR NEM A LÁTHATÓSÁG KAPUJA. A megjelenést az ÜRES MAG
 // dönti el (`MAG_ATMERO_ARANY`), mert a méret-küszöb versenyfutást okozott a
 // nagyítással. Ez a szám mostantól KIZÁRÓLAG a LETÖLTÉST vezérli: `_pontKuszob`
-// ebből számolja, mekkora tudatpont fölött érdemes egy testvért lehozni egy
+// ebből számolja, mekkora tudatpont fölött érdemes egy szomszédot lehozni egy
 // nem-fókusz csomópontnál. (A fókusz küszöb nélkül tölt — lásd ELORETOLTES_DARAB.)
 const MIN_KEP_ATMERO = 24;
 
@@ -62,7 +62,7 @@ const MAX_RAJZOLT = 30000;
 // Ennyi szinttel a horgony FÖLÖTT kezdjük a bejárást (hogy a környezet is látsszon)
 //
 // ⚠️ ÖSSZE VAN KÖTVE A `sikidomTar.FOLYOSO_SZINT`-tel: `FOLYOSO_SZINT > FELFELE_SZINTEK`.
-// Az ős-söprés helyessége azon áll, hogy amit elenged, az NEM LÁTSZIK. Ha ez a szám
+// A tő-söprés helyessége azon áll, hogy amit elenged, az NEM LÁTSZIK. Ha ez a szám
 // eléri vagy meghaladja a folyosót, a söprés a képernyőn lévő síkidomokat törölné, a
 // szint azonnal újratöltendő állapotba állna, a következő képkocka letöltené, a
 // söprés megint törölné — letöltés–törlés hurok. Ha ezt emeled, a folyosót is emeld.
@@ -102,7 +102,7 @@ const LATOMEZO_TARTALEK = 0.5;
 // ===== A LETÖLTÉS VÉGE IS A KAPACITÁS =====
 // A képernyő kapacitása eddig CSAK a lerakást korlátozta, a letöltést nem: azt
 // egyedül a tudatpont-küszöb vezérelte. Mély nagyításnál viszont a küszöb annyira
-// lesüllyed, hogy — a saját mérésünk szerint — akár 739 909 testvér kerül fölé, és
+// lesüllyed, hogy — a saját mérésünk szerint — akár 739 909 szomszéd kerül fölé, és
 // a nézet mindet letöltötte, 150-esével (kb. 4900 kérés), majd mind ott ült a
 // várólistán. A jelölt-gyűjtés és a rendezés onnantól több százezer elemen futott
 // képernyőnyi eredményért.
@@ -127,7 +127,7 @@ const BETOLTESI_TARTALEK = 2;
 // a folyton növő üres magot."
 //
 // Mostantól a letöltési küszöböt a láthatósági küszöb ENNYIED részéből számoljuk.
-// Mivel a küszöb a méret NÉGYZETÉVEL arányos, a 4-es osztó 16-szor több testvért
+// Mivel a küszöb a méret NÉGYZETÉVEL arányos, a 4-es osztó 16-szor több szomszédot
 // enged be — a farok jóval a láthatóvá válás ELŐTT megérkezik és helyet kap,
 // tehát a `T_hátra` (és vele a mag) magától lefogy.
 //
@@ -169,7 +169,7 @@ const MAG_MIN_ATMERO = 10;
 // ===== RÉSZLETESSÉGI FOKOZAT: A POZICIONÁLÁSI KERET (Csaba, 2026-08-11) =====
 // „Az egyszerre pozicionált síkidomokat is 1/20-ára kell venni az eggyel lejjebbi
 // hierarchia szinten." Vagyis a keret ugyanazzal a hányaddal fogy lefelé, amivel a
-// terület: a horgony 5 000 gyereket rak le, egy szinttel lejjebb 250, két szinttel
+// terület: a horgony 5 000 hajtást rak le, egy szinttel lejjebb 250, két szinttel
 // lejjebb 12, azon túl semmit.
 //
 // SZÁNDÉKOSAN LEVEZETETT, nem beírt szám: ha az adag (`ELORETOLTES_DARAB`) változik,
@@ -177,16 +177,16 @@ const MAG_MIN_ATMERO = 10;
 //
 // MELYIK 250-ET (Csaba döntése): a LEGNAGYOBBAKAT, mert azok számítanak — nem a
 // kanonikus sorrend elejét. Ennek ára, hogy szintváltáskor, amikor a keret 5 000-re
-// bővül, ezek ELMOZDULNAK: hiányzott alóluk az összes kisebb testvér. Ez tervezett.
+// bővül, ezek ELMOZDULNAK: hiányzott alóluk az összes kisebb szomszéd. Ez tervezett.
 // Csaba szava: „nem tudjuk megúszni az újrapakolást, csak ritkítani" — végtelen
-// testvérrel másképp nem is lehet.
+// szomszéddal másképp nem is lehet.
 //
 // ===== AZ ALAP A CSOMÓPONT SAJÁT PLAFONJA (Csaba mérése, 2026-08-12) =====
 // Az alap eddig a fix `ELORETOLTES_DARAB` volt, és ettől A LAPOZÁS NEM MŰKÖDÖTT:
 // a horgony szintjén a keret (5 000/20⁰ = 5 000) PONT ugyanaz a szám, mint a kezdő
 // `betoltesiPlafon`. A „további gondolatok" koppintás 10 000-re emelte a plafont, a
 // `Math.min(plafon, keret)` viszont azonnal visszanyomta 5 000-re — tehát a
-// koppintás után SEMMI nem történt. (Csaba a gyökér-testvéreknél vette észre, de
+// koppintás után SEMMI nem történt. (Csaba a gyökér-szomszédoknál vette észre, de
 // minden szinten így volt.)
 //
 // A keret mostantól a csomópont SAJÁT plafonjából számol. Így a koppintás EGYÜTT
@@ -195,7 +195,7 @@ const MAG_MIN_ATMERO = 10;
 //
 // @param {number} melyseg   - a csomópont mélysége a HORGONYHOZ képest
 // @param {number} alapDarab - a csomópont `betoltesiPlafon`-ja (a lapozás adagja)
-// @returns {number} ennyi testvér kaphat helyet ezen a szinten
+// @returns {number} ennyi szomszéd kaphat helyet ezen a szinten
 function pozicionalasiKeret(melyseg, alapDarab = ELORETOLTES_DARAB) {
   if (!(melyseg >= 0)) return alapDarab;                  // a horgony fölött nincs szűkítés
   return Math.floor(alapDarab / Math.pow(SZINT_OSZTO, melyseg));
@@ -205,12 +205,12 @@ function pozicionalasiKeret(melyseg, alapDarab = ELORETOLTES_DARAB) {
 // Csaba mérése: a 49. szinten állva a tár 5 094 csomópont volt, és ebből 5 040 a
 // GYÖKÉR — a tár 99%-a olyan síkidom, ami 49 szinttel a látómezőn kívül van. A
 // VILÁG-nál a visszaszedés 60 elemnél megállt, mert a `_visszaszedes` csak a
-// horgony SZÜLŐJÉNÉL dolgozik: amint a horgony lelépett a 0. szintről, a VILÁG
-// már nem volt „a horgony szülője", és ott soha többé nem takarított senki.
+// horgony TÖVÉNÉL dolgozik: amint a horgony lelépett a 0. szintről, a VILÁG
+// már nem volt „a horgony töve", és ott soha többé nem takarított senki.
 //
 // A KOINO_1.0 MEGOLDÁSA (`calculators.populateProcessedContents`, hierarchikus ág):
-// a munkakészletet szintváltáskor egy FOLYOSÓRA szűkíti — nagyszülő (testvérek
-// nélkül), a nagyszülő gyerekei, az aktív csomópont testvérei és azok gyerekei,
+// a munkakészletet szintváltáskor egy FOLYOSÓRA szűkíti — tő töve (szomszédok
+// nélkül), a tő töve hajtásai, az aktív csomópont szomszédai és azok hajtásai,
 // plusz az aktív ág 3 szint mélyen. Minden más kimarad.
 //
 // ⚠️ KÉT TENGELY, KÉT KÜLÖN SZABÁLY. Csaba szava: „az 1.1-nek se méret szerint kell
@@ -218,17 +218,17 @@ function pozicionalasiKeret(melyseg, alapDarab = ELORETOLTES_DARAB) {
 // figyelembe véve." Pontosan így:
 //   - MÉLYSÉG (ez az állandó) — mely SZINTEK maradnak egyáltalán. A folyosón kívül
 //     minden megy, mérettől függetlenül.
-//   - MÉRET (`VISSZASZEDES_ATMERO_ARANY`) — egy szinten BELÜL hány testvér marad.
-//     Ezt nem váltja ki a mélység: egy szülő alatt 5 000 (távlatilag több millió)
-//     testvér lehet, azok mind ugyanolyan mélyen vannak. A koino_1.0-ban ez nem volt
-//     kérdés, mert ott a folyosón belül MINDEN testvér megmaradt.
+//   - MÉRET (`VISSZASZEDES_ATMERO_ARANY`) — egy szinten BELÜL hány szomszéd marad.
+//     Ezt nem váltja ki a mélység: egy tő alatt 5 000 (távlatilag több millió)
+//     szomszéd lehet, azok mind ugyanolyan mélyen vannak. A koino_1.0-ban ez nem volt
+//     kérdés, mert ott a folyosón belül MINDEN szomszéd megmaradt.
 //
-// MIÉRT 6 ÉS NEM 2 (Csaba választása): a koino_1.0 folyosója a nagyszülőig ér, ami
+// MIÉRT 6 ÉS NEM 2 (Csaba választása): a koino_1.0 folyosója a tő tövéig ér, ami
 // a legnagyobb memória-nyereséget adja, de minden egyes kifelé lépésnél
 // visszaállítást kíván. Hat szinttel a szokásos ki-be nagyítgatás a folyosón belül
 // marad, a nyereség viszont gyakorlatilag ugyanaz (5 040 → néhány száz).
 //
-// MAGA A FOLYOSÓ-SZÁM (`FOLYOSO_SZINT`) és a hozzá tartozó ős-söprés a
+// MAGA A FOLYOSÓ-SZÁM (`FOLYOSO_SZINT`) és a hozzá tartozó tő-söprés a
 // `sikidomTar.js`-ben van — ez a fájl csak megrendeli a munkát.
 
 // Ennyi képkockánként takarítunk (a látómezőn kívülre került ágak elengedése)
@@ -245,14 +245,14 @@ const TAKARITAS_KEPKOCKANKENT = 180;
 //   2. PAKOLÁSI MAG (ez itt) — VALÓDI lyuk az adat-térben: a pakoló üresen hagyja a
 //      közepet. NEM zsugorodik nagyításkor, tehát bármilyen mélységben üres marad.
 //      Ez ad tiszta helyet a „további gondolatok" feliratnak, és önmagában is jelzi,
-//      hogy van még le nem töltött testvér.
+//      hogy van még le nem töltött szomszéd.
 //
 // MIÉRT NEM A HÁTRALÉVŐ TUDATPONTBÓL MÉRETEZZÜK (Csaba, 2026-08-10):
-// a 2026-08-08-i modell a mag sugarát a még hely nélküli testvérekből számolta
-// (`_magSugar`: c = √(T_hátra / (20 · P_szülő · σ))). Az FOGLALÁS volt: helyet
+// a 2026-08-08-i modell a mag sugarát a még hely nélküli szomszédokból számolta
+// (`_magSugar`: c = √(T_hátra / (20 · P_tő · σ))). Az FOGLALÁS volt: helyet
 // tartott fenn, hogy a később érkezők ne szorítsák kifelé a már lerakottakat.
 // Két okból esik el:
-//   - VÉGTELEN testvérnél `T_hátra` sem korlátos, tehát a mag sem — vagyis épp
+//   - VÉGTELEN szomszédnál `T_hátra` sem korlátos, tehát a mag sem — vagyis épp
 //     abban az esetben mond csődöt, amiért az egészet csináljuk;
 //   - a foglalás egyetlen célja a már lerakottak védelme volt. Mivel a következő
 //     adag betöltésekor MINDENT újrapakolunk, nincs mit megvédeni.
@@ -262,21 +262,21 @@ const TAKARITAS_KEPKOCKANKENT = 180;
 // belezsugorodott ebbe a lyukba (vagyis már egyetlen síkidomot sem takar el).
 // NAGYOBB lyuk = hamarabb ajánl, kevesebb nagyítás után; KISEBB = mélyebbre kell menni érte.
 //
-// A MÉRTÉKEGYSÉG a LEGKISEBB lerakandó testvér sugara — így a lyuk azzal együtt
+// A MÉRTÉKEGYSÉG a LEGKISEBB lerakandó szomszéd sugara — így a lyuk azzal együtt
 // skálázódik, amit épp nézel, és nem függ attól, hány szinttel vagyunk lejjebb.
 // HANGOLÁS: ez az ELSŐ beállítás; a böngészős teszten dől el, nagyobb kell-e.
 const PAKOLASI_MAG_ARANY = 6;
 
-// ===== HÁNY TESTVÉR POZÍCIÓJÁT SZÁMOLJUK KI ELŐRE (Csaba, 2026-08-09) =====
+// ===== HÁNY SZOMSZÉD POZÍCIÓJÁT SZÁMOLJUK KI ELŐRE (Csaba, 2026-08-09) =====
 // „csak a pozíciók kiszámítása legyen meg előre, mondjuk 10000, de a megjelenítés
 // ugyanúgy használja a min területet, és a maximum területet."
 //
-// A pozíció-számítás tehát MÉLYEBBRE megy, mint a rajzolás: egy szülő alatt ennyi
-// testvér helyét számoljuk ki, függetlenül attól, hogy közülük hány látszik.
+// A pozíció-számítás tehát MÉLYEBBRE megy, mint a rajzolás: egy tő alatt ennyi
+// szomszéd helyét számoljuk ki, függetlenül attól, hogy közülük hány látszik.
 //
 // MIÉRT PONT ENNYI (mérve, 2026-08-09):
 //   - a pakolás nem korlát: 10 000 síkidom ~70 ms, 128 000 ~850 ms (~145 000/s);
-//   - a LETÖLTÉS a szűk keresztmetszet: ~12 600 testvér/s meleg dev adatbázison,
+//   - a LETÖLTÉS a szűk keresztmetszet: ~12 600 szomszéd/s meleg dev adatbázison,
 //     hálózat nélkül — interneten reálisan ~6 500/s. 10 000 tehát nagyjából
 //     másfél-két másodperc hálózat, ami belefér a 3 másodperces megnyitási keretbe.
 //
@@ -371,10 +371,10 @@ const ILLESZTESI_ARANY = 0.45;
 
 // ===== A FÓKUSZÁLT (KÁRTYA-MENÜS) INDÍTÁS MÉRETE =====
 // Kártya-menüből indítva a kiválasztott entitást NEM a világ-ként mutatjuk (nem ő
-// tölti ki a teret), hanem NORMÁL síkidomként a SZÜLŐJE terében, rá központozva —
-// így látszik a környezete (a testvérei) is. Ez a szám mondja meg, mekkora legyen a
+// tölti ki a teret), hanem NORMÁL síkidomként a TÖVE terében, rá központozva —
+// így látszik a környezete (a szomszédai) is. Ez a szám mondja meg, mekkora legyen a
 // kiválasztott a képernyőn: az ÁTMÉRŐJE a kisebbik képernyő-oldal ennyiszerese.
-// 0,5 → a kiválasztott a fél képernyőt tölti be, körülötte a szülő tere. Ez az
+// 0,5 → a kiválasztott a fél képernyőt tölti be, körülötte a tő tere. Ez az
 // „optimális távolság" (Csaba, 2026-08-17) — ízlés szerint hangolható.
 const FOKUSZ_ATMERO_ARANY = 0.5;
 
@@ -404,7 +404,7 @@ const DUPLA_KOPPINTAS_TAVOLSAG = 30;
 
 // ===== SÍKIDOM NÉZET MODAL =====
 // Felelősség: a Síkidom nézet — minden entitás egy síkidom, a TERÜLETE arányos a
-// hierarchikus össztudatpontjával, a leszármazottak a szülőn BELÜL helyezkednek el.
+// hierarchikus össztudatpontjával, az ágbeliek a tövön BELÜL helyezkednek el.
 //
 // A három SZÁMÍTÓ tartóoszlop (mind külön, DOM-független modulban):
 //   - sikidomMeret.js    → tudatpont → sugár (terület-arányosan, szintenként /20)
@@ -418,12 +418,12 @@ const DUPLA_KOPPINTAS_TAVOLSAG = 30;
 // nézet állapotát és a vezérlést. Ami tiszta számítás vagy tiszta rajzolás, az
 // nem itt a helye.
 //
-// A BETÖLTÉS KÉPERNYŐ-VEZÉRELT, nem a fa bejárása vezérli: egy síkidom gyerekeit
+// A BETÖLTÉS KÉPERNYŐ-VEZÉRELT, nem a fa bejárása vezérli: egy síkidom hajtásait
 // akkor kérjük le, amikor a KÉPERNYŐN elég nagyra nőtt. Ami a látómezőn (+50%)
 // kívülre kerül, azt elengedjük. Így soha nem töltünk le többet, mint ami látszik.
 //
 // A LETÖLTÉS ÉS A LERAKÁS KÜLÖN LÉPÉS (2026-08-05 óta):
-//   - a letöltött, de még le nem rakott testvérek a csomópont `varolista`-ján
+//   - a letöltött, de még le nem rakott szomszédok a csomópont `varolista`-ján
 //     várakoznak (csökkenő tudatpont szerint);
 //   - az elrendezésről a NAGYÍTÁS VÉGÉN futó `_ujrapakolas` dönt.
 //
@@ -435,12 +435,12 @@ const DUPLA_KOPPINTAS_TAVOLSAG = 30;
 //      érkezőknek — enélkül kifelé szorulnának, és felborulna a rend.
 // Ebből következik a nézet képe: a legkisebbek a mag körül, a nagyobbak kifelé.
 //
-// Miért fér el mindig minden: a gyerekek együttes területe legfeljebb a szülő
+// Miért fér el mindig minden: a hajtások együttes területe legfeljebb a tő
 // területének 1/20-a (a hierarchikus össztudatpont miatt), tehát hússzoros a
-// tartalék — egy tömör újrapakolás sosem ütközhet a szülő peremébe.
+// tartalék — egy tömör újrapakolás sosem ütközhet a tő peremébe.
 //
 // A hatókör azért szűkül a látómezőre, hogy a munka KORLÁTOS legyen: mérve
-// egyszerre legfeljebb ~600 testvér látszik, akár 600, akár 12 000 van összesen.
+// egyszerre legfeljebb ~600 szomszéd látszik, akár 600, akár 12 000 van összesen.
 // Ami nem fér be, az a várólistán MARAD — a modell soha nem zsugorít, tehát
 // entitás nem tud némán elveszni (a régi, mag-becslős modellben ez volt a hiba).
 //
@@ -476,8 +476,8 @@ class SikidomModal {
 
     // ===== ÁG-GYÖKÉRTŐL INDÍTÁS (2026-08-17) =====
     // Ha meg van adva, a nézet NEM a VILÁG-tól indul, hanem erre az entitásra
-    // HORGONYOZVA nyílik: a horgony fölé felfűzzük az ős-láncot (a szülők, a
-    // környezet látszik), és a horgony gyerekeit töltjük le. A kártya-menüs
+    // HORGONYOZVA nyílik: a horgony fölé felfűzzük a tő-láncot (a tövek, a
+    // környezet látszik), és a horgony hajtásait töltjük le. A kártya-menüs
     // „Síkidom nézet" adja át. Lásd `_megnyitasHorgonnyal`.
     this.horgonyEntitasId = beallitasok.horgonyEntitasId
       ? beallitasok.horgonyEntitasId.toString()
@@ -529,7 +529,7 @@ class SikidomModal {
     });
 
     // ----- ADAT -----
-    // Csomópont-tár: id → csomópont. Minden csomópont a SZÜLŐJÉHEZ képest tárolja
+    // Csomópont-tár: id → csomópont. Minden csomópont a TÖVÉHEZ képest tárolja
     // a helyét és a méretét (relX, relY, relR) — ez teszi lehetővé a korlátlan
     // nagyítást (lásd sikidomHorgony.js).
     this._tar = new Map();
@@ -543,10 +543,10 @@ class SikidomModal {
     this._illesztesHorgony = VILAG;
 
     // ===== A KEZDŐ FÓKUSZ (kártya-menüs indítás) =====
-    // Ha meg van adva ({ szuloId, id }), a kezdő fázis NEM a horgony teljes
-    // kiterjedésére illeszt, hanem az `id` entitásra KÖZPONTOZ (a `szuloId`
+    // Ha meg van adva ({ toveId, id }), a kezdő fázis NEM a horgony teljes
+    // kiterjedésére illeszt, hanem az `id` entitásra KÖZPONTOZ (a `toveId`
     // horgonyként), `FOKUSZ_ATMERO_ARANY` méretben — így a kiválasztott normál
-    // síkidomként látszik a szülője terében. A kezdő fázis lezárásakor törlődik.
+    // síkidomként látszik a töve terében. A kezdő fázis lezárásakor törlődik.
     this._kezdoFokusz = null;
 
     // ===== A PONTOS KAMERA (visszaállítás közben) =====
@@ -720,17 +720,17 @@ class SikidomModal {
       }
     }));
 
-    // A virtuális világ-csomópont: a gyökér-entitások szülője. MINDIG létrejön —
-    // ág-indításnál is ő a lánc teteje (a legfelső ős az ő gyereke).
+    // A virtuális világ-csomópont: a gyökér-entitások töve. MINDIG létrejön —
+    // ág-indításnál is ő a lánc teteje (a legfelső tő az ő hajtása).
     this._tar.clear();
     this._tar.set(VILAG, this._ujCsomopont({
-      id: VILAG, szuloId: null, relX: 0, relY: 0, relR: 1, pont: 0, vanGyereke: true
+      id: VILAG, toveId: null, relX: 0, relY: 0, relR: 1, pont: 0, vanHajtasa: true
     }));
     this._horgony = VILAG;
     this._illesztesHorgony = VILAG;
 
     // ===== ÁG-GYÖKÉRTŐL vagy a VILÁG-tól? =====
-    // Ág-indításnál felfűzzük az ős-láncot és a horgonyt az entitásra állítjuk;
+    // Ág-indításnál felfűzzük a tő-láncot és a horgonyt az entitásra állítjuk;
     // egyébként a szokásos módon a gyökereket töltjük.
     let kezdoCsomopont;
     if (this.kezdoKamera) {
@@ -741,7 +741,7 @@ class SikidomModal {
         this._horgony = VILAG;
         this._illesztesHorgony = VILAG;
         this._kamera = null;
-        await this._gyerekekBetoltese(VILAG, 0);
+        await this._hajtasokBetoltese(VILAG, 0);
         kezdoCsomopont = this._tar.get(VILAG);
       }
     } else if (this.horgonyEntitasId) {
@@ -751,12 +751,12 @@ class SikidomModal {
         console.warn('SikidomModal.megnyitas - ág-indítás nem sikerült, VILÁG-nézet');
         this._horgony = VILAG;
         this._illesztesHorgony = VILAG;
-        await this._gyerekekBetoltese(VILAG, 0);
+        await this._hajtasokBetoltese(VILAG, 0);
         kezdoCsomopont = this._tar.get(VILAG);
       }
     } else {
       // Az első adag: még nincs képernyő-méret, ezért küszöb nélkül (a darab-plafonig)
-      await this._gyerekekBetoltese(VILAG, 0);
+      await this._hajtasokBetoltese(VILAG, 0);
       kezdoCsomopont = this._tar.get(VILAG);
     }
 
@@ -768,9 +768,9 @@ class SikidomModal {
     }
 
     // „Nincs adat" csak a VILÁG-nézetnél értelmes — ág-indításnál a horgony maga a
-    // gondolat (lehet levél is, gyerekek nélkül; a szülei akkor is látszanak).
+    // gondolat (lehet levél is, hajtások nélkül; a tövei akkor is látszanak).
     const uresVilag = this._illesztesHorgony === VILAG
-      && !kezdoCsomopont.varolista.length && !kezdoCsomopont.gyerekIdk.length;
+      && !kezdoCsomopont.varolista.length && !kezdoCsomopont.hajtasIdk.length;
     if (uresVilag) {
       const szoveg = document.getElementById('sikidom-betoltes-szoveg');
       if (szoveg) szoveg.textContent = 'Még nincs megjeleníthető entitás.';
@@ -836,17 +836,17 @@ class SikidomModal {
   }
 
   // ===== A GERINC FELFŰZÉSE (ág-gyökértől indítás, 2026-08-17) =====
-  // A horgony-entitás ős-láncát lehozza a backendtől, és felfűzi a VILÁG alá:
-  //   VILÁG → gyökér → … → szülő → HORGONY.
-  // Minden láncszem a szülőjében KÖZÉPRE kerül (relX=0, relY=0), a méretét a pontból
-  // számoljuk (`_relSugar`). Ez a hideg ugrás állapota: az ősöknek (még) csak a
-  // gerinc-gyerekük van lerakva; a testvéreik akkor töltődnek be, amikor kizoomolsz
-  // és az ős fókuszba kerül (a `_gyerekekBetoltese` a szokásos úton lehozza őket).
+  // A horgony-entitás tő-láncát lehozza a backendtől, és felfűzi a VILÁG alá:
+  //   VILÁG → gyökér → … → tő → HORGONY.
+  // Minden láncszem a tövében KÖZÉPRE kerül (relX=0, relY=0), a méretét a pontból
+  // számoljuk (`_relSugar`). Ez a hideg ugrás állapota: a töveknek (még) csak a
+  // gerinc-hajtásuk van lerakva; a szomszédaik akkor töltődnek be, amikor kizoomolsz
+  // és a tő fókuszba kerül (a `_hajtasokBetoltese` a szokásos úton lehozza őket).
   //
-  // MIÉRT KÖZÉPRE: hideg ugráskor nincs meg az ősök testvér-elrendezése (nem
-  // navigáltunk rajtuk keresztül), ezért a gerinc-gyerek a szülője közepén ül. Ez
-  // egybevág az ős-söprés utáni állapottal is: ott a folyosón kívüli ősnek szintén
-  // egyetlen (középre kerülő) gyereke marad.
+  // MIÉRT KÖZÉPRE: hideg ugráskor nincs meg a tövek szomszéd-elrendezése (nem
+  // navigáltunk rajtuk keresztül), ezért a gerinc-hajtás a töve közepén ül. Ez
+  // egybevág a tő-söprés utáni állapottal is: ott a folyosón kívüli tőnek szintén
+  // egyetlen (középre kerülő) hajtása marad.
   //
   // @returns {Promise<Object|null>} a horgony csomópontja, vagy null hiba esetén
   async _gerincFelfuzese() {
@@ -854,109 +854,109 @@ class SikidomModal {
 
     const eredmeny = await this._osLancFelfuzese(this.horgonyEntitasId);
     if (!eredmeny) return null;
-    const { cel: kivalasztott, szulo: kivalasztottSzulo } = eredmeny;
+    const { cel: kivalasztott, tove: kivalasztottTove } = eredmeny;
 
-    // ===== A HORGONY A KIVÁLASZTOTT SZÜLŐJE, A FÓKUSZ MAGA A KIVÁLASZTOTT =====
+    // ===== A HORGONY A KIVÁLASZTOTT TÖVE, A FÓKUSZ MAGA A KIVÁLASZTOTT =====
     // A kiválasztottat NEM világ-ként mutatjuk (nem ő tölti ki a teret), hanem
-    // normál síkidomként a SZÜLŐJE terében, rá központozva (Csaba, 2026-08-17). Ha a
-    // kiválasztott gyökér, a szülője a VILÁG. A tényleges központozást a kezdő fázis
+    // normál síkidomként a TÖVE terében, rá központozva (Csaba, 2026-08-17). Ha a
+    // kiválasztott gyökér, a töve a VILÁG. A tényleges központozást a kezdő fázis
     // végzi a `_kezdoFokusz` alapján (lásd `_alaphelyzet`).
-    this._horgony = kivalasztottSzulo.id;
-    this._illesztesHorgony = kivalasztottSzulo.id;
-    this._kezdoFokusz = { szuloId: kivalasztottSzulo.id, id: kivalasztott.id };
+    this._horgony = kivalasztottTove.id;
+    this._illesztesHorgony = kivalasztottTove.id;
+    this._kezdoFokusz = { toveId: kivalasztottTove.id, id: kivalasztott.id };
 
-    // A SZÜLŐ gyerekei (a kiválasztott TESTVÉREI, a környezet) ÉS a kiválasztott
-    // saját gyerekei (hogy legyen mit mutatnia belül) — küszöb nélkül, mint a
+    // A TŐ hajtásai (a kiválasztott SZOMSZÉDAI, a környezet) ÉS a kiválasztott
+    // saját hajtásai (hogy legyen mit mutatnia belül) — küszöb nélkül, mint a
     // VILÁG első adagja.
-    await this._gyerekekBetoltese(kivalasztottSzulo.id, 0);
-    await this._gyerekekBetoltese(kivalasztott.id, 0);
+    await this._hajtasokBetoltese(kivalasztottTove.id, 0);
+    await this._hajtasokBetoltese(kivalasztott.id, 0);
 
     console.log('SikidomModal._gerincFelfuzese - VÉGE', {
       horgony: this._horgony, fokusz: kivalasztott.id
     });
 
-    // A kezdő nézet-becsléshez a horgonyt (szülőt) adjuk vissza
-    return kivalasztottSzulo;
+    // A kezdő nézet-becsléshez a horgonyt (tövet) adjuk vissza
+    return kivalasztottTove;
   }
 
-  // ===== KÖZÖS: AZ ŐS-LÁNC FELFŰZÉSE A VILÁG ALÁ =====
-  // Lehozza `celId` ős-láncát a backendtől, és felfűzi: VILÁG → gyökér → … → celId.
-  // Minden láncszem a szülőjében KÖZÉPRE kerül (relX=0, relY=0), a méretét a pontból
+  // ===== KÖZÖS: A TŐ-LÁNC FELFŰZÉSE A VILÁG ALÁ =====
+  // Lehozza `celId` tő-láncát a backendtől, és felfűzi: VILÁG → gyökér → … → celId.
+  // Minden láncszem a tövében KÖZÉPRE kerül (relX=0, relY=0), a méretét a pontból
   // számoljuk. Használja a fókuszált indítás (`_gerincFelfuzese`) ÉS a pontos
   // kamera-visszaállítás (`_kameraVisszaallitas`) is.
   // @param {string} celId - a lánc alsó vége (a kért entitás)
-  // @returns {Promise<{cel:Object, szulo:Object}|null>} a cél és a szülő csomópontja
+  // @returns {Promise<{cel:Object, tove:Object}|null>} a cél és a tő csomópontja
   async _osLancFelfuzese(celId) {
     let valasz;
     try {
-      valasz = await apiGet(`sikidom/oslanc?entitas=${encodeURIComponent(celId)}`, this.token);
+      valasz = await apiGet(`sikidom/tolanc?entitas=${encodeURIComponent(celId)}`, this.token);
     } catch (hiba) {
       console.error('SikidomModal._osLancFelfuzese - HIBA', { hiba: hiba.message });
       return null;
     }
 
     // A lánc ELÖL a cél, VÉGÉN a gyökér. Felfűzni fentről lefelé kell → megfordítjuk.
-    const lanc = valasz?.oslanc ?? [];
+    const lanc = valasz?.tolanc ?? [];
     if (!lanc.length) {
       console.warn('SikidomModal._osLancFelfuzese - üres lánc', { celId });
       return null;
     }
     const gyokertolLefele = [...lanc].reverse();
 
-    // A legfelső ős (a gyökér) méretét a VILÁG-hoz a legerősebb gyökér adja.
+    // A legfelső tő (a gyökér) méretét a VILÁG-hoz a legerősebb gyökér adja.
     const vilag = this._tar.get(VILAG);
-    vilag.legerosebbGyerekPont = valasz.legerosebbGyokerPont || 0;
+    vilag.legerosebbHajtasPont = valasz.legerosebbGyokerPont || 0;
 
-    let szulo = vilag;
+    let tove = vilag;
     let cel = null;
-    let celSzulo = vilag;
+    let celTove = vilag;
 
     for (const elem of gyokertolLefele) {
       const id = elem.entitasId.toString();
       const pont = elem.hierarchikusOsszesPont ?? 0;
-      const relR = this._relSugar(szulo, pont);
+      const relR = this._relSugar(tove, pont);
 
       const csomopont = this._ujCsomopont({
         id, entitasTipus: elem.entitasTipus, cim: elem.cim, pont,
-        vanGyereke: elem.vanGyereke, szuloId: szulo.id,
-        relX: 0, relY: 0, relR,          // KÖZÉPRE a szülőben
+        vanHajtasa: elem.vanHajtasa, toveId: tove.id,
+        relX: 0, relY: 0, relR,          // KÖZÉPRE a tőben
         letrehozva: elem.letrehozva, kategoriaIkonok: elem.kategoriaIkonok,
         tipusIkon: elem.tipusIkon, javaslatTipus: elem.javaslatTipus
       });
 
       this._tar.set(id, csomopont);
-      if (!szulo.gyerekIdk.includes(id)) szulo.gyerekIdk.push(id);
-      szulo.betoltottGyerekPont += pont;
+      if (!tove.hajtasIdk.includes(id)) tove.hajtasIdk.push(id);
+      tove.betoltottHajtasPont += pont;
 
-      celSzulo = szulo;   // az ELŐZŐ szülő a mostani elem szülője
-      szulo = csomopont;
+      celTove = tove;   // az ELŐZŐ tő a mostani elem töve
+      tove = csomopont;
       cel = csomopont;
     }
 
-    return { cel, szulo: celSzulo };
+    return { cel, tove: celTove };
   }
 
   // ===== A PONTOS KAMERA VISSZAÁLLÍTÁSA (történet-vissza) =====
   // A mentett kamera (`this.kezdoKamera` = { horgony, skala, eltolasX, eltolasY })
   // alapján felépíti a tárat, és a horgonyt a mentett horgonyra állítja. A tényleges
   // nézetet (nezet) a `megnyitas` állítja pontosan a mentett értékre; itt csak a
-  // gondolatot építjük fel. Ha a mentett horgony a VILÁG, nincs ős-lánc — csak a
+  // gondolatot építjük fel. Ha a mentett horgony a VILÁG, nincs tő-lánc — csak a
   // gyökereket töltjük.
   // @returns {Promise<Object|null>} a horgony csomópontja, vagy null hiba esetén
   async _kameraVisszaallitas() {
     const k = this.kezdoKamera;
     console.log('SikidomModal._kameraVisszaallitas - KEZDÉS', { horgony: k?.horgony });
 
-    // VILÁG-kamera: nincs ős-lánc, csak a gyökereket töltjük
+    // VILÁG-kamera: nincs tő-lánc, csak a gyökereket töltjük
     if (!k.horgony || k.horgony === VILAG) {
       this._horgony = VILAG;
       this._illesztesHorgony = VILAG;
-      await this._gyerekekBetoltese(VILAG, 0);
+      await this._hajtasokBetoltese(VILAG, 0);
       this._kamera = { horgony: VILAG, skala: k.skala, eltolasX: k.eltolasX, eltolasY: k.eltolasY };
       return this._tar.get(VILAG);
     }
 
-    // Entitás-horgony: felfűzzük az ős-láncot, a horgony maga a mentett entitás
+    // Entitás-horgony: felfűzzük a tő-láncot, a horgony maga a mentett entitás
     const eredmeny = await this._osLancFelfuzese(k.horgony);
     if (!eredmeny) return null;
     const { cel } = eredmeny;
@@ -965,7 +965,7 @@ class SikidomModal {
     this._illesztesHorgony = cel.id;
     this._kamera = { horgony: cel.id, skala: k.skala, eltolasX: k.eltolasX, eltolasY: k.eltolasY };
 
-    await this._gyerekekBetoltese(cel.id, 0);
+    await this._hajtasokBetoltese(cel.id, 0);
 
     console.log('SikidomModal._kameraVisszaallitas - VÉGE', { horgony: this._horgony });
     return cel;
@@ -1031,8 +1031,8 @@ class SikidomModal {
       entitasTipus: adatok.entitasTipus ?? null,
       cim: adatok.cim ?? null,
       pont: adatok.pont ?? 0,
-      vanGyereke: adatok.vanGyereke ?? false,
-      szuloId: adatok.szuloId ?? null,
+      vanHajtasa: adatok.vanHajtasa ?? false,
+      toveId: adatok.toveId ?? null,
 
       // HOLTVERSENY-DÖNTŐ: azonos méretnél a frissebb a „kisebb" (`frissebbElol`).
       // A lerakott csomópontnak is tudnia kell, mert minden újrapakolásnál újra
@@ -1046,34 +1046,34 @@ class SikidomModal {
       tipusIkon: adatok.tipusIkon ?? null,
       javaslatTipus: adatok.javaslatTipus ?? null,
 
-      // A SZÜLŐ sugarának egységében
+      // A TŐ sugarának egységében
       relX: adatok.relX ?? 0,
       relY: adatok.relY ?? 0,
       relR: adatok.relR ?? 1,
 
-      // A LERAKOTT gyerekek (van helyük, rajzolhatók)
-      gyerekIdk: [],
+      // A LERAKOTT hajtások (van helyük, rajzolhatók)
+      hajtasIdk: [],
 
-      // A LETÖLTÖTT, de még LE NEM RAKOTT testvérek, csökkenő tudatpont szerint.
+      // A LETÖLTÖTT, de még LE NEM RAKOTT szomszédok, csökkenő tudatpont szerint.
       // Innen veszünk, amikor a nagyítás helyet szabadít fel a lyukban. Ami itt
       // várakozik, az nem veszett el — csak még nincs akkora hely, ahol látszana.
       varolista: [],
 
-      // A várólistán álló testvérek együttes RELATÍV területe: Σ π·relR².
+      // A várólistán álló szomszédok együttes RELATÍV területe: Σ π·relR².
       // Egyetlen szorzással megadja, mennyi képernyő-terület vár lerakásra
       // (`× kepSugar²`). A letöltés fékjeként 2026-08-09 óta NEM használjuk (azt
       // az `ELORETOLTES_DARAB` végzi), de a képernyőnkénti visszaszedéshez kell.
       //
-      // A kapacitás-vágás által VISSZADOBOTT testvérek szándékosan NEM számítanak
+      // A kapacitás-vágás által VISSZADOBOTT szomszédok szándékosan NEM számítanak
       // bele: azok a sor VÉGÉRŐL estek le (túl nagyok), és ha beszámítanának,
       // örökre elzárnák a még hiányzó KICSIK letöltését.
       varolistaRelTerulet: 0,
 
       // A középső üresség MÉRT sugara a saját keretében (a pakoló adja vissza).
-      // Amíg nincs lerakott gyerek, végtelen = „az egész belseje üres".
+      // Amíg nincs lerakott hajtás, végtelen = „az egész belseje üres".
       magSugarRel: Infinity,
 
-      // A legkülső gyerek pereme a saját keretében (a `_meretekUjramerese` méri).
+      // A legkülső hajtás pereme a saját keretében (a `_meretekUjramerese` méri).
       // A beágyazási invariáns ellenőrzéséhez és a kezdő nagyításhoz kell.
       kulsoSugar: 0,
 
@@ -1082,12 +1082,12 @@ class SikidomModal {
       helyezettIdk: new Set(),
       helyezettPont: 0,
 
-      betoltottGyerekPont: 0,     // a már LETÖLTÖTT gyerekek össz-pontja
+      betoltottHajtasPont: 0,     // a már LETÖLTÖTT hajtások össz-pontja
       // Meddig töltöttünk le: a legutóbb kért tudatpont-küszöb, és a kurzor
       // (hol tartunk a rangsorban). Nincs lap és nincs „hányadik oldal".
       betoltottKuszob: Infinity,
 
-      // A VISSZASZEDETT testvérek: van adatuk (pont, cím), de nincs HELYÜK és
+      // A VISSZASZEDETT szomszédok: van adatuk (pont, cím), de nincs HELYÜK és
       // nincs részfájuk. A kanonikus sorrend végéről kerültek le, ezért
       // visszatéréskor az előtag-stabilitás miatt pontosan a régi helyükre állnak
       // vissza. Csökkenő méret szerint áll (a legelöl a legnagyobb: ő ment el
@@ -1099,7 +1099,7 @@ class SikidomModal {
       utolsoKeret: -1,
       utolsoVarolistaDarab: -1,
 
-      // MINDEN gyerek letöltve? A `betoltottGyerekPont >= osszesGyerekPont`
+      // MINDEN hajtás letöltve? A `betoltottHajtasPont >= osszesHajtasPont`
       // összehasonlítás lebegőpontos összegekre épül, tehát sosem szabad rá
       // egyedül bízni: ha egy hajszállal alatta ragad, a fókusz-csomópont (aminek
       // a küszöbe 0) VÉGTELEN sok üres kérést indítana. Ezt a jelzőt a backend
@@ -1107,9 +1107,9 @@ class SikidomModal {
       mindenLetoltve: false,
 
       // ===== A LAPOZÁS PLAFONJA (Csaba, 2026-08-11) =====
-      // Ennyi testvért töltünk le ELŐRE, kérés nélkül. A „további gondolatok"
+      // Ennyi szomszédot töltünk le ELŐRE, kérés nélkül. A „további gondolatok"
       // koppintás EMELI ezt egy újabb adaggal — így jelenítünk meg tetszőlegesen
-      // sok testvért anélkül, hogy az első megnyitás lassú lenne.
+      // sok szomszédot anélkül, hogy az első megnyitás lassú lenne.
       betoltesiPlafon: ELORETOLTES_DARAB,
       // Az e-ember KÉRTE a következő adagot: onnantól úgy töltünk, mint a
       // horgonynak (küszöb nélkül, a rangsor elejétől a kurzoron át).
@@ -1125,28 +1125,28 @@ class SikidomModal {
 
       kurzorPont: null,
       kurzorId: null,
-      osszesGyerekPont: 0,        // a backend adja: az ÖSSZES gyerek együttes pontja
+      osszesHajtasPont: 0,        // a backend adja: az ÖSSZES hajtás együttes pontja
       betoltesFut: false,
-      legerosebbGyerekPont: 0,    // a gyökér-szint mértékegységéhez
+      legerosebbHajtasPont: 0,    // a gyökér-szint mértékegységéhez
       utoljaraLatva: 0
     };
   }
 
-  // ===== EGY GYEREK RELATÍV SUGARA (a szülő sugara = 1) =====
+  // ===== EGY HAJTÁS RELATÍV SUGARA (a tő sugara = 1) =====
   // EGY helyen, mert két külön ponton is kell: a várólistára fűzéskor (ott
   // rögzítjük az elem `relR`-jét) és az újrapakoláskor (ott áll össze a méret
   // szerinti sor). A kettőnek BIZTOSAN ugyanazt kell adnia, különben a sor
   // sorrendje és a lerakás sorrendje elválna egymástól.
   //
-  // A gyökér-szinten nincs közös szülő, ezért a LEGERŐSEBB gyökérhez viszonyítunk
+  // A gyökér-szinten nincs közös tő, ezért a LEGERŐSEBB gyökérhez viszonyítunk
   // (és nincs /20, mert a gyökerek nem egy szinttel lejjebb vannak).
   _relSugar(cs, pont) {
     return cs.id === VILAG
-      ? gyokerRelativSugar(pont, cs.legerosebbGyerekPont)
-      : gyerekRelativSugar(pont, cs.pont);
+      ? gyokerRelativSugar(pont, cs.legerosebbHajtasPont)
+      : hajtasRelativSugar(pont, cs.pont);
   }
 
-  // ===== VAN MÉG LE NEM TÖLTÖTT TESTVÉR? =====
+  // ===== VAN MÉG LE NEM TÖLTÖTT SZOMSZÉD? =====
   // EGY helyen, mert két külön kérdés függ tőle: kell-e még betöltés (`_rajzolas`),
   // és kell-e pakolási mag (`_pakolasiMagSugar`). A kettőnek BIZTOSAN ugyanazt kell
   // mondania — különben a lyuk akkor is ott maradna, amikor már mindenki megérkezett,
@@ -1154,17 +1154,17 @@ class SikidomModal {
   //
   // A `mindenLetoltve` a backend egyértelmű válaszából jön (`vanTovabb === false`);
   // a pont-összehasonlítás lebegőpontos összegekre épül, ezért önmagában sosem elég.
-  // ===== A LEGNAGYOBB GYEREK RELATÍV SUGARA =====
-  // A szülő sugarának egységében, a MÁR LERAKOTTAK és a VÁRÓLISTÁN állók közül.
+  // ===== A LEGNAGYOBB HAJTÁS RELATÍV SUGARA =====
+  // A tő sugarának egységében, a MÁR LERAKOTTAK és a VÁRÓLISTÁN állók közül.
   // Ebből dől el, hogy egy szint egyáltalán elkezdjen-e pozicionálni (lásd a
-  // `pakolandok` melletti magyarázatot): ha a legnagyobb testvér sem érné el a
+  // `pakolandok` melletti magyarázatot): ha a legnagyobb szomszéd sem érné el a
   // minimum méretet, fölösleges helyet számolni bárkinek.
   //
   // CIKLUSSAL, nem `Math.max(...tomb)`-bel: ötezres sornál a szórás-operátor
   // túlcsordítaná a hívási vermet.
-  _legnagyobbGyerekRelR(cs) {
+  _legnagyobbHajtasRelR(cs) {
     let legnagyobb = 0;
-    for (const gid of cs.gyerekIdk) {
+    for (const gid of cs.hajtasIdk) {
       const gy = this._tar.get(gid);
       if (gy && gy.relR > legnagyobb) legnagyobb = gy.relR;
     }
@@ -1175,22 +1175,22 @@ class SikidomModal {
     return legnagyobb;
   }
 
-  // ===== VAN MÉG NEM POZICIONÁLT TESTVÉR? =====
+  // ===== VAN MÉG NEM POZICIONÁLT SZOMSZÉD? =====
   // Csaba, 2026-08-11: „a pakolási üres mag és a képernyő-fix üres mag más, de
   // ezeknek csak EGYSZERRE kell létezniük, mert ugyanaz a feltételük: legyen még
   // nem pozicionált testvér. Ha már pozicionálva van az utolsó testvér is, akkor
   // használjuk a minimum méretet."
   //
-  // ⚠️ EZ TÁGABB, MINT A „NINCS MÉG LETÖLTVE". Egy testvér lehet letöltve, mégis
+  // ⚠️ EZ TÁGABB, MINT A „NINCS MÉG LETÖLTVE". Egy szomszéd lehet letöltve, mégis
   // pozicionálatlan — három okból:
   //   - a VÁRÓLISTÁN áll (megjött, de még nem kapott helyet);
   //   - VISSZASZEDTÜK vagy PARKOL (van adata, de nincs helye);
   //   - a POZICIONÁLÁSI KERETEN kívülre esett (lásd `pozicionalasiKeret`).
   // A várólista és a visszaszedettek mindhárom esetet lefedik.
   //
-  // @param {Object} cs - a szülő csomópont
+  // @param {Object} cs - a tő csomópont
   // @returns {boolean}
-  _vanNemPozicionaltTestver(cs) {
+  _vanNemPozicionaltSzomszed(cs) {
     if (!cs) return false;
     if (cs.varolista.length > 0) return true;
     if (cs.visszaszedettek.length > 0) return true;
@@ -1199,34 +1199,34 @@ class SikidomModal {
 
   _vanMegBetoltetlen(cs) {
     if (cs.mindenLetoltve) return false;
-    return cs.osszesGyerekPont === 0 || cs.betoltottGyerekPont < cs.osszesGyerekPont;
+    return cs.osszesHajtasPont === 0 || cs.betoltottHajtasPont < cs.osszesHajtasPont;
   }
 
   // ===== A PAKOLÁSI MAG SUGARA =====
   // Lásd `PAKOLASI_MAG_ARANY`. NEM foglalás: nem a hátralévő tudatpontból számol,
-  // hanem a legkisebb lerakandó testvér sugarának állandó többszöröse.
+  // hanem a legkisebb lerakandó szomszéd sugarának állandó többszöröse.
   //
-  // Ha MINDEN testvér letöltve, 0-t ad — ilyenkor a pakoló a legkisebb síkidomot a
+  // Ha MINDEN szomszéd letöltve, 0-t ad — ilyenkor a pakoló a legkisebb síkidomot a
   // KÖZÉPPONTBA teszi (lásd `sikidomPakolas.pakolas`), és a közép üressége megszűnik:
   // ez maga az üzenet, hogy nincs több gondolat.
   //
-  // @param {Object} cs - a szülő csomópont
+  // @param {Object} cs - a tő csomópont
   // @param {Array} mind - a most lerakandó teljes sor [{ id, sugar }]
-  // @returns {number} a lyuk sugara a szülő sugarának egységében
-  // @param {boolean} maradKivul - marad-e testvér a mostani pakolás UTÁN is elhelyezetlenül
+  // @returns {number} a lyuk sugara a tő sugarának egységében
+  // @param {boolean} maradKivul - marad-e szomszéd a mostani pakolás UTÁN is elhelyezetlenül
   _pakolasiMagSugar(cs, mind, maradKivul = false) {
     // ===== MEGMUTATNIVALÓ, NEM LETÖLTENIVALÓ — DE CSAK A NÉZETT SZINTEN =====
-    // A NÉZETT szinten (`melyseg === 0`) a mag akkor is jár, ha a testvérek adata már
+    // A NÉZETT szinten (`melyseg === 0`) a mag akkor is jár, ha a szomszédok adata már
     // itt van, csak a VÁRÓLISTÁN vár lerakásra — enélkül a lapozás visszalépése után
     // nem jött volna vissza a „további gondolatok" mag (Csaba kérése, 2026-08-16).
     //
     // ⚠️ MÉLYEBBEN MARAD A RÉGI SZABÁLY. Ott a pozicionálási keret eleve szűk (1 szinttel
-    // lejjebb 250, 2-vel lejjebb 12), tehát MINDIG van kereten kívüli testvér — a lyuk
+    // lejjebb 250, 2-vel lejjebb 12), tehát MINDIG van kereten kívüli szomszéd — a lyuk
     // állandóan ki lett volna foglalva, felirat viszont nem járt hozzá (az csak akkor jön,
     // ha a kijelző-mag már senkit nem takar). Csaba ezt üres, felirat nélküli magként
     // látta meg a mérésben; korábban ott egyáltalán nem volt lyuk.
     // ⚠️ A PAKOLÁS UTÁNI ÁLLAPOT SZÁMÍT, NEM A MOSTANI (Csaba mérése, 2026-08-16).
-    // Itt előbb `_vanNemPozicionaltTestver` állt, az viszont a MOSTANI várólistát nézi —
+    // Itt előbb `_vanNemPozicionaltSzomszed` állt, az viszont a MOSTANI várólistát nézi —
     // csakhogy ez a metódus a pakolás KÖZBEN fut, amikor a várólista még tele van azokkal,
     // akiket épp most rakunk le. Emiatt akkor is 140 képpontos lyukat foglalt, amikor a
     // pakolás végére nem maradt senki: üres mag, felirat nélkül.
@@ -1250,20 +1250,20 @@ class SikidomModal {
     // A VILÁG virtuális: nincs valódi pereme, oda bármekkora lyuk fér.
     if (cs.id === VILAG) return sugar;
 
-    // Máshol a BEÁGYAZÁS nem sérülhet: a lyuk peremén ülő LEGNAGYOBB gyerek
-    // `mag + 2·sugár`-ig ér, és ennek a szülőn belül kell maradnia. (Az `_ujrapakolas`
+    // Máshol a BEÁGYAZÁS nem sérülhet: a lyuk peremén ülő LEGNAGYOBB hajtás
+    // `mag + 2·sugár`-ig ér, és ennek a tövön belül kell maradnia. (Az `_ujrapakolas`
     // külön ellenőrzi is — ez a felső határ épp azt a hibát előzi meg.)
     return Math.min(sugar, Math.max(0, 1 - 2 * legnagyobb));
   }
 
-  // ===== EGY GYEREK FELVÉTELE A TÁRBA, ADOTT HELYRE =====
-  // Egy helyen, mert két útvonalon is történik: frissen lepakolt testvérnél és a
+  // ===== EGY HAJTÁS FELVÉTELE A TÁRBA, ADOTT HELYRE =====
+  // Egy helyen, mert két útvonalon is történik: frissen lepakolt szomszédnál és a
   // kapacitás-vágásból visszatérőnél (ő a MEGJEGYZETT helyére kerül vissza).
   //
-  // Itt könyveljük a `helyezettPont`-ot is: egy testvér pontja CSAK ELŐSZÖR
+  // Itt könyveljük a `helyezettPont`-ot is: egy szomszéd pontja CSAK ELŐSZÖR
   // számít bele, mert a hely azután is az övé marad, ha a kapacitás épp leveszi
   // a képernyőről.
-  _gyerekFelvetele(cs, v, relX, relY, relR) {
+  _hajtasFelvetele(cs, v, relX, relY, relR) {
     if (!cs.helyezettIdk.has(v.id)) {
       cs.helyezettIdk.add(v.id);
       cs.helyezettPont += v.pont ?? 0;
@@ -1275,121 +1275,121 @@ class SikidomModal {
       cim: v.cim,
       pont: v.pont,
       letrehozva: v.letrehozva ?? null,
-      vanGyereke: v.vanGyereke,
+      vanHajtasa: v.vanHajtasa,
       kategoriaIkonok: v.kategoriaIkonok,
       tipusIkon: v.tipusIkon,
       javaslatTipus: v.javaslatTipus,
-      szuloId: cs.id,
+      toveId: cs.id,
       relX, relY, relR
     }));
-    cs.gyerekIdk.push(v.id);
+    cs.hajtasIdk.push(v.id);
   }
 
-  // MEGJEGYZÉS: itt állt a `_vedettIdk()` — a horgonyt és őseit védte a
+  // MEGJEGYZÉS: itt állt a `_vedettIdk()` — a horgonyt és töveit védte a
   // kapacitás-vágástól, mert az kitörölte a csomópontokat a tárból, és ha a
   // horgony esett ki, a vászon kiürült. A vágás 2026-08-09 óta CSAK a rajzolást
   // korlátozza, tárból nem töröl semmit, ezért a védelemre nincs többé szükség.
   // (Ha valaha visszakerül olyan lépés, ami csomópontot töröl, ezt vissza kell hozni.)
 
   // ===== A BETÖLTÉSI KÜSZÖB TUDATPONTBAN =====
-  // A méret-képlet megfordítása. Egy gyerek képernyő-átmérője:
-  //     2 · szülőKépernyőSugár · √( gyerekPont / (20 · szülőPont) )
+  // A méret-képlet megfordítása. Egy hajtás képernyő-átmérője:
+  //     2 · tőKépernyőSugár · √( hajtasPont / (20 · tőPont) )
   // Ez akkor éri el a `d` átmérőt, ha
-  //     gyerekPont ≥ 20 · szülőPont · ( d / (2 · szülőKépernyőSugár) )²
+  //     hajtasPont ≥ 20 · tőPont · ( d / (2 · tőKépernyőSugár) )²
   //
   // A `d` NEM a láthatósági küszöb, hanem annak `BETOLTESI_MELYSEG`-ed része:
   // mélyebbre töltünk, mint amit rajzolunk, hogy a farok a láthatóvá válás ELŐTT
   // megérkezzen és helyet kapjon (különben a fenntartott mag nem tud lefogyni).
   //
   // Ez a nézet betöltésének EGYETLEN szabálya: nem „a következő 60"-at kérjük,
-  // hanem pontosan azt, ami elér eddig a méretig. A gyökér-szinten nincs szülő-pont,
+  // hanem pontosan azt, ami elér eddig a méretig. A gyökér-szinten nincs tő-pont,
   // ott a LEGERŐSEBB gyökér a mértékegység (és nincs /20, mert a gyökerek nem egy
   // szinttel lejjebb vannak).
   //
-  // @param {Object} cs - a szülő csomópont
-  // @param {number} kepSugar - a szülő pillanatnyi képernyő-sugara
+  // @param {Object} cs - a tő csomópont
+  // @param {number} kepSugar - a tő pillanatnyi képernyő-sugara
   // @returns {number} a szükséges minimum tudatpont
   _pontKuszob(cs, kepSugar) {
     if (!(kepSugar > 0)) return Infinity;
 
     // MÉLYEBBRE TÖLTÜNK, MINT AMIT RAJZOLUNK (lásd BETOLTESI_MELYSEG): a
-    // legkisebb ÉRDEMES méret a szülő sugarának arányában.
+    // legkisebb ÉRDEMES méret a tő sugarának arányában.
     const relSugar = (MIN_KEP_ATMERO / BETOLTESI_MELYSEG) / (2 * kepSugar);
 
     // A méret-modul megfordítása — így a két irány sosem csúszhat el egymástól
     return cs.id === VILAG
-      ? gyokerPontKuszob(relSugar, cs.legerosebbGyerekPont || 0)
-      : gyerekPontKuszob(relSugar, cs.pont || 0);
+      ? gyokerPontKuszob(relSugar, cs.legerosebbHajtasPont || 0)
+      : hajtasPontKuszob(relSugar, cs.pont || 0);
   }
 
-  // ===== GYEREKEK BETÖLTÉSE EGY KÜSZÖBIG =====
-  // Lekéri azokat a gyerekeket, amelyek elérik a küszöböt és még nincsenek meg
+  // ===== HAJTÁSOK BETÖLTÉSE EGY KÜSZÖBIG =====
+  // Lekéri azokat a hajtásokat, amelyek elérik a küszöböt és még nincsenek meg
   // (a kurzor mondja meg, hol tartunk), és a VÁRÓLISTÁRA teszi őket.
   //
   // Ez a metódus CSAK LETÖLT — nem helyez el semmit. A lerakás külön lépés
   // (`_ujrapakolas`), ami a nagyítás végén fut. A kettő szétválasztása azért
   // kell, mert a letöltés a tudatpont-küszöbtől függ, a lerakás viszont a
   // középső lyuk pillanatnyi képernyő-méretétől — más ütemben mozognak.
-  async _gyerekekBetoltese(szuloId, pontKuszob) {
-    const szulo = this._tar.get(szuloId);
-    if (!szulo || szulo.betoltesFut) return;
+  async _hajtasokBetoltese(toveId, pontKuszob) {
+    const tove = this._tar.get(toveId);
+    if (!tove || tove.betoltesFut) return;
     if (this._futoBetoltesek >= EGYIDEJU_BETOLTES) return;
 
-    console.log('SikidomModal._gyerekekBetoltese - KEZDÉS', {
-      szuloId, pontKuszob: Math.round(pontKuszob)
+    console.log('SikidomModal._hajtasokBetoltese - KEZDÉS', {
+      toveId, pontKuszob: Math.round(pontKuszob)
     });
 
-    szulo.betoltesFut = true;
+    tove.betoltesFut = true;
     this._futoBetoltesek++;
     this._folyamatJelzo(true);
 
     try {
       const reszek = [];
-      if (szuloId !== VILAG) reszek.push(`szulo=${encodeURIComponent(szuloId)}`);
+      if (toveId !== VILAG) reszek.push(`tove=${encodeURIComponent(toveId)}`);
       reszek.push(`minPont=${Math.max(0, pontKuszob)}`);
-      if (szulo.kurzorPont != null && szulo.kurzorId) {
-        reszek.push(`kurzorPont=${szulo.kurzorPont}`);
-        reszek.push(`kurzorId=${encodeURIComponent(szulo.kurzorId)}`);
+      if (tove.kurzorPont != null && tove.kurzorId) {
+        reszek.push(`kurzorPont=${tove.kurzorPont}`);
+        reszek.push(`kurzorId=${encodeURIComponent(tove.kurzorId)}`);
       }
       reszek.push(`darab=${KERES_PLAFON}`);
 
-      // Az ÖSSZES gyerek együttes pontját CSAK az ELSŐ kérésnél kérjük el. A
-      // backendnek ehhez a szülő minden gyerekét össze kell adnia (aggregáció),
+      // Az ÖSSZES hajtás együttes pontját CSAK az ELSŐ kérésnél kérjük el. A
+      // backendnek ehhez a tő minden hajtását össze kell adnia (aggregáció),
       // ami egy milliós ágnál kérésenként végigolvasná az egészet. Az érték egy
       // munkamenet alatt gyakorlatilag állandó — elég egyszer megkérdezni.
-      if (szulo.osszesGyerekPont > 0) reszek.push('osszesKell=0');
+      if (tove.osszesHajtasPont > 0) reszek.push('osszesKell=0');
 
-      const valasz = await apiGet(`sikidom/gyerekek?${reszek.join('&')}`, this.token);
+      const valasz = await apiGet(`sikidom/hajtasok?${reszek.join('&')}`, this.token);
 
-      const gyerekek = valasz?.gyerekek ?? [];
-      szulo.osszesGyerekPont = valasz?.osszesGyerekPont ?? szulo.osszesGyerekPont ?? 0;
+      const hajtasok = valasz?.hajtasok ?? [];
+      tove.osszesHajtasPont = valasz?.osszesHajtasPont ?? tove.osszesHajtasPont ?? 0;
 
       if (valasz?.kurzor) {
-        szulo.kurzorPont = valasz.kurzor.pont;
-        szulo.kurzorId = valasz.kurzor.id;
+        tove.kurzorPont = valasz.kurzor.pont;
+        tove.kurzorId = valasz.kurzor.id;
       }
 
       // A küszöböt csak akkor jegyezzük be teljesítettként, ha az adag NEM
       // vágódott le a darab-plafonon — különben a küszöbig még van hátra, és a
       // következő képkockán a kurzortól folytatjuk.
       if (!valasz?.vanTovabb) {
-        szulo.betoltottKuszob = Math.max(0, pontKuszob);
+        tove.betoltottKuszob = Math.max(0, pontKuszob);
         // Nulla küszöbnél a „nincs több" azt jelenti: EGYÁLTALÁN nincs több
-        if (pontKuszob <= 0) szulo.mindenLetoltve = true;
+        if (pontKuszob <= 0) tove.mindenLetoltve = true;
       }
 
-      if (gyerekek.length > 0) this._varolistaraFuzes(szulo, gyerekek);
+      if (hajtasok.length > 0) this._varolistaraFuzes(tove, hajtasok);
 
-      console.log('SikidomModal._gyerekekBetoltese - VÉGE', {
-        szuloId, kapott: gyerekek.length, vanTovabb: !!valasz?.vanTovabb,
-        varolista: szulo.varolista.length
+      console.log('SikidomModal._hajtasokBetoltese - VÉGE', {
+        toveId, kapott: hajtasok.length, vanTovabb: !!valasz?.vanTovabb,
+        varolista: tove.varolista.length
       });
     } catch (hiba) {
-      console.error('SikidomModal._gyerekekBetoltese - HIBA', { szuloId, hiba: hiba.message });
+      console.error('SikidomModal._hajtasokBetoltese - HIBA', { toveId, hiba: hiba.message });
       // Ne próbálkozzunk vég nélkül ugyanezzel a küszöbbel
-      szulo.betoltottKuszob = Math.max(0, pontKuszob);
+      tove.betoltottKuszob = Math.max(0, pontKuszob);
     } finally {
-      szulo.betoltesFut = false;
+      tove.betoltesFut = false;
       this._futoBetoltesek--;
       // A kezdő fázisban végig látszik a jelző — ott a zárolás miatt fontos, hogy
       // az e-ember lássa: dolgozunk, nem fagyott meg.
@@ -1403,29 +1403,29 @@ class SikidomModal {
   }
 
   // ===== A LETÖLTÖTT ADAG A VÁRÓLISTÁRA =====
-  // Csak eltárol; a lerakásról az `_ujrapakolas` dönt. A `betoltottGyerekPont`
+  // Csak eltárol; a lerakásról az `_ujrapakolas` dönt. A `betoltottHajtasPont`
   // a LETÖLTÖTT (nem a lerakott) mennyiséget követi — ebből tudjuk, kell-e még
   // kérni a backendtől.
-  _varolistaraFuzes(szulo, gyerekek) {
-    // A gyökér-szintnek nincs szülő-pontja, ezért a LEGERŐSEBB gyökérhez
+  _varolistaraFuzes(tove, hajtasok) {
+    // A gyökér-szintnek nincs tő-pontja, ezért a LEGERŐSEBB gyökérhez
     // viszonyítunk. Az az első adag 0. eleme — a rangsor eleje sosem változik,
     // tehát a mértékegység sem mozdul a további adagok betöltésekor.
-    if (szulo.id === VILAG && !szulo.legerosebbGyerekPont && gyerekek.length) {
-      szulo.legerosebbGyerekPont = gyerekek[0].hierarchikusOsszesPont ?? 0;
+    if (tove.id === VILAG && !tove.legerosebbHajtasPont && hajtasok.length) {
+      tove.legerosebbHajtasPont = hajtasok[0].hierarchikusOsszesPont ?? 0;
     }
 
-    // ===== DEDUP: MÁR LERAKOTT VAGY VÁRÓLISTÁN LÉVŐ TESTVÉR KIHAGYÁSA =====
+    // ===== DEDUP: MÁR LERAKOTT VAGY VÁRÓLISTÁN LÉVŐ SZOMSZÉD KIHAGYÁSA =====
     // Rendes betöltésnél nincs átfedés (kurzoros lapozás), de az ÁG-INDÍTÁS
-    // előre lerakja a gerinc-gyereket a szülő `gyerekIdk`-jába (lásd
-    // `_gerincFelfuzese`). Amikor az az ős később betölti a saját gyerekeit
-    // (kizoomoláskor), a gerinc-gyerek MEGINT megjönne a válaszban — ez a kapu
+    // előre lerakja a gerinc-hajtást a tő `hajtasIdk`-jába (lásd
+    // `_gerincFelfuzese`). Amikor az a tő később betölti a saját hajtásait
+    // (kizoomoláskor), a gerinc-hajtás MEGINT megjönne a válaszban — ez a kapu
     // hagyja ki, hogy ne kerüljön be kétszer.
     const marMegvan = new Set([
-      ...szulo.gyerekIdk,
-      ...szulo.varolista.map(v => v.id)
+      ...tove.hajtasIdk,
+      ...tove.varolista.map(v => v.id)
     ]);
 
-    for (const gy of gyerekek) {
+    for (const gy of hajtasok) {
       const gyId = gy.entitasId.toString();
       if (marMegvan.has(gyId)) continue;
 
@@ -1434,9 +1434,9 @@ class SikidomModal {
       // A relatív sugarat MOST számoljuk ki, egyszer: nagyítás-független érték,
       // és így a letöltési puffer mérőszáma (`varolistaRelTerulet`) is
       // karbantartható anélkül, hogy képkockánként végigolvasnánk a listát.
-      const relR = this._relSugar(szulo, pont);
+      const relR = this._relSugar(tove, pont);
 
-      szulo.varolista.push({
+      tove.varolista.push({
         id: gy.entitasId.toString(),
         entitasTipus: gy.entitasTipus,
         cim: gy.cim,
@@ -1445,14 +1445,14 @@ class SikidomModal {
         // A HOLTVERSENY-DÖNTŐ (Csaba, 2026-08-11): azonos méretnél a frissebb a
         // „kisebb", tehát ő kerül beljebb. Lásd `frissebbElol` a pakolóban.
         letrehozva: gy.letrehozva ?? null,
-        vanGyereke: gy.vanGyereke,
+        vanHajtasa: gy.vanHajtasa,
         kategoriaIkonok: gy.kategoriaIkonok ?? [],
         tipusIkon: gy.tipusIkon ?? null,
         javaslatTipus: gy.javaslatTipus ?? null
       });
 
-      szulo.betoltottGyerekPont += pont;
-      szulo.varolistaRelTerulet += Math.PI * relR * relR;
+      tove.betoltottHajtasPont += pont;
+      tove.varolistaRelTerulet += Math.PI * relR * relR;
     }
 
     // A backend csökkenő pont szerint ad, a kurzor pedig folytatólagos — az
@@ -1463,7 +1463,7 @@ class SikidomModal {
     // holtversenynél a RÉGEBBI előrébb (a `frissebbElol` fordítottja) — így a
     // legfrissebb érkezik utoljára, és ő kerül a legbeljebb. Ez a nézet
     // alapszabálya: ami később érkezik, az beljebb való.
-    szulo.varolista.sort((a, b) => (b.pont - a.pont) || frissebbElol(b, a));
+    tove.varolista.sort((a, b) => (b.pont - a.pont) || frissebbElol(b, a));
   }
 
   // ===== A LERAKÁS =====
@@ -1472,14 +1472,14 @@ class SikidomModal {
   //
   // MIÉRT ÍGY:
   //   - A pakolás sorrend-érzékeny (növekvő méret szerint, a legkisebb középre).
-  //     Ha mindent újrapakolnánk, egyetlen új — az eddigieknél kisebb — testvér a
+  //     Ha mindent újrapakolnánk, egyetlen új — az eddigieknél kisebb — szomszéd a
   //     sor ELEJÉRE kerülne, és onnantól minden utána következő síkidom új helyre
   //     ugrana. Emiatt volt lehetetlen ráközelíteni egy szélső síkidomra.
   //   - A helyet a MAG tartja fenn a később érkezőknek (`_magSugar`), a hátralévő
   //     tudatpontból. A kapacitás-vágásból visszatérő síkidom pedig a MEGJEGYZETT
   //     helyére kerül vissza — nem újként, a mag peremére.
-  //   - A szülő nem tud „megtelni": a gyerekek együttes területe legfeljebb a
-  //     szülő 1/20-a (a hierarchikus össztudatpont miatt), tehát hússzoros a tartalék.
+  //   - A tő nem tud „megtelni": a hajtások együttes területe legfeljebb a
+  //     tő 1/20-a (a hierarchikus össztudatpont miatt), tehát hússzoros a tartalék.
   //
   // Mérve (2026-08-09): 2 000 síkidom 15–20 ms, 10 000 kb. 70 ms, 128 000 kb.
   // 850 ms — nagyjából lineárisan, nulla átfedéssel.
@@ -1495,11 +1495,11 @@ class SikidomModal {
     if (!cs || !(kepSugar > 0)) return false;
 
     // (Itt korábban egy `parkolt` őrszem állt: a parkolt szint készlete a sorrend
-    // közepén is hiányos volt, tehát pakolni tilos volt rajta. Az ős-söprés
+    // közepén is hiányos volt, tehát pakolni tilos volt rajta. A tő-söprés
     // 2026-08-12 óta TÖRÖL parkoltatás helyett, így hiányos készlet nem áll elő.)
 
     const vilagSzint = cs.id === VILAG;
-    if (!((vilagSzint ? cs.legerosebbGyerekPont : cs.pont) > 0)) return false;
+    if (!((vilagSzint ? cs.legerosebbHajtasPont : cs.pont) > 0)) return false;
 
 
     const relSugar = (pont) => this._relSugar(cs, pont);
@@ -1517,7 +1517,7 @@ class SikidomModal {
     //
     // AZ ÚJ SZABÁLY: a kapacitás azt dönti el, mit RAJZOLUNK KI — nem azt, ki kap
     // helyet. Egy hely kiosztása néhány szám, nem kerül rajzolási időbe. Így:
-    //   - minden letöltött testvér AZONNAL helyet kap;
+    //   - minden letöltött szomszéd AZONNAL helyet kap;
     //   - a `T_hátra` már csak a LE NEM TÖLTÖTTEKET jelenti;
     //   - közelítéskor a tudatpont-küszöb süllyed → több töltődik le → mind helyet
     //     kap → a MAG MAGÁTÓL ZSUGORODIK. A közelítés fogyasztja a magot, nem növeli.
@@ -1531,7 +1531,7 @@ class SikidomModal {
 
     // ===== 2026-08-09 ÓTA: EGYETLEN, TELJES PAKOLÁS, BENTRŐL KIFELÉ =====
     // Csaba modellje. Nincs mag és nincs befagyasztott környezet: MINDEN ismert
-    // testvért (a már lerakottakat ÉS a várólistát) egyetlen menetben, növekvő
+    // szomszédot (a már lerakottakat ÉS a várólistát) egyetlen menetben, növekvő
     // méret szerint rakunk le — a legkisebb a középpontba, onnan kifelé.
     //
     // MIÉRT LEHET EZT: mert a kifelé építkezés az ív-számítással GYORS. Mérve
@@ -1540,12 +1540,12 @@ class SikidomModal {
     // Nem kell tehát a helyeket „megőrizni": olcsóbb újraszámolni.
     //
     // MIT ADUNK FEL: a „lerakott síkidom soha nem mozdul" ígéretet. Ha új, az
-    // eddigieknél KISEBB testvér érkezik, az a sor elejére kerül, és a kép
-    // átrendeződik. Ezt az `ELORETOLTES_DARAB` teszi ritkává: 5 000 testvér
+    // eddigieknél KISEBB szomszéd érkezik, az a sor elejére kerül, és a kép
+    // átrendeződik. Ezt az `ELORETOLTES_DARAB` teszi ritkává: 5 000 szomszéd
     // helyét előre kiszámoljuk, tehát a nagyítás sokáig nem hoz újat.
     //
     // MIÉRT NEM TARTHATJUK MEG MÉGIS A RÉGI HELYEKET: mert akkor az új, kisebb
-    // testvéreknek a KÖZÉPPONT kellene, ami már foglalt — kifelé szorulnának.
+    // szomszédoknak a KÖZÉPPONT kellene, ami már foglalt — kifelé szorulnának.
     // Mérve pontosan ez történt: a méret-tizedek 2,59 · 2,46 · 2,32 · … lettek,
     // vagyis a legkisebbek kerültek legkívülre.
 
@@ -1553,7 +1553,7 @@ class SikidomModal {
     // Ez a nézet STABILITÁSÁNAK alapja (Csaba, 2026-08-08). Korábban minden
     // újrapakolásnál MINDENT újrarendeztünk, és mivel a pakolás sorrend-érzékeny
     // (növekvő méret szerint, a legkisebb középre), egyetlen új — az eddigieknél
-    // KISEBB — testvér a sor ELEJÉRE került, és onnantól minden utána következő
+    // KISEBB — szomszéd a sor ELEJÉRE került, és onnantól minden utána következő
     // síkidom új helyre ugrott.
     //
     // A tünet: befelé közelítve a kép átrendeződött, és egy szélső síkidomra
@@ -1563,12 +1563,12 @@ class SikidomModal {
     // pakolandóként — így a helyük NEM változik. Csak az újakat rakjuk le, a mag
     // pereme mentén. Pontosan erre való a pakoló `kornyezet` és `magSugar`
     // paramétere — eddig üresen hagytuk mindkettőt.
-    // MINDEN ISMERT TESTVÉR egy listába: a már lerakottak (őket ÁTHELYEZZÜK) és a
+    // MINDEN ISMERT SZOMSZÉD egy listába: a már lerakottak (őket ÁTHELYEZZÜK) és a
     // várólistán állók (ők most kapnak helyet). A pakoló rendezi őket növekvő
     // méret szerint — a sorrendet nem itt döntjük el.
     const mind = [];
 
-    for (const gid of cs.gyerekIdk) {
+    for (const gid of cs.hajtasIdk) {
       const gy = this._tar.get(gid);
       if (!gy) continue;
       mind.push({ id: gy.id, sugar: gy.relR, letrehozva: gy.letrehozva ?? null, csomopont: gy });
@@ -1590,7 +1590,7 @@ class SikidomModal {
     // 250-et, két szinttel lejjebb 12-t — a keret ugyanazzal a hányaddal fogy,
     // amivel a terület.
     //
-    // ⚠️ A KERETEN KÍVÜLIEK VISSZAKERÜLNEK A VÁRÓLISTÁRA, és a `gyerekIdk`-ból is
+    // ⚠️ A KERETEN KÍVÜLIEK VISSZAKERÜLNEK A VÁRÓLISTÁRA, és a `hajtasIdk`-ból is
     // kiesnek. Ez azért kötelező, mert a pakolás a kiválasztott halmazt EGÉSZKÉNT
     // kezeli: ha a keretből kimaradókat a régi helyükön hagynánk, a most lerakottak
     // ÁTFEDNÉNEK velük. Így viszont a keret bővülésekor (szintváltáskor) a
@@ -1632,10 +1632,10 @@ class SikidomModal {
 
     // ===== A PAKOLÁSI MAG: JELZÉS, HOGY VAN MÉG =====
     // Lásd `PAKOLASI_MAG_ARANY`. Ez NEM a régi, foglalásos mag: nem a hátralévő
-    // tudatpontból méretezzük (az végtelen testvérnél végtelen lenne), hanem a
-    // legkisebb lerakandó testvér sugarának állandó többszöröse.
+    // tudatpontból méretezzük (az végtelen szomszédnál végtelen lenne), hanem a
+    // legkisebb lerakandó szomszéd sugarának állandó többszöröse.
     //
-    // Ha már minden testvér letöltve, 0 — ilyenkor a pakoló a legkisebbet a
+    // Ha már minden szomszéd letöltve, 0 — ilyenkor a pakoló a legkisebbet a
     // KÖZÉPPONTBA teszi, és a közép nem üres többé: ez maga az üzenet, hogy
     // nincs több gondolat.
     //
@@ -1649,35 +1649,35 @@ class SikidomModal {
     );
 
     // --- AZ EREDMÉNY BEKÖTÉSE ---
-    // A már meglévő csomópontnak CSAK a helyét írjuk át (a leszármazottai a
-    // SZÜLŐJÜKHÖZ képest vannak tárolva, tehát a teljes részfa vele mozog — nem
+    // A már meglévő csomópontnak CSAK a helyét írjuk át (az ágbelijei a
+    // TÖVÜKHÖZ képest vannak tárolva, tehát a teljes részfa vele mozog — nem
     // kell hozzányúlni). Az újakat felvesszük a tárba.
     const terkep = new Map(pakolando.map(m => [m.id, m]));
     let athelyezett = 0;
     let ujonnan = 0;
 
     // ===== FOLYTONOSSÁG: A NÉZETT GONDOLAT MARADJON A HELYÉN (2026-08-17) =====
-    // A pakolás minden gyereknek ÚJ relX/relY-t ad (üres lapra épít, `kornyezet: []`).
+    // A pakolás minden hajtásnak ÚJ relX/relY-t ad (üres lapra épít, `kornyezet: []`).
     // A rendes nézetnél ez rejtve marad — a teljes klaszterre illesztünk —, de
-    // ág-indítás után KIZOOMOLÁSKOR a nézet EGY gyerekre (a gerincre) van
+    // ág-indítás után KIZOOMOLÁSKOR a nézet EGY hajtásra (a gerincre) van
     // központozva: ha az a pakoláskor elmozdul, a kép elugrik. Ezért a HORGONY
-    // szintjén megjegyezzük a képernyő közepéhez legközelebbi lerakott gyerek
+    // szintjén megjegyezzük a képernyő közepéhez legközelebbi lerakott hajtás
     // képernyő-helyét, és a pakolás UTÁN tiszta ELTOLÁSSAL visszaállítjuk a nézetet
-    // úgy, hogy az a gyerek ott maradjon, ahol volt. A méretet (skálát) a pakolás
+    // úgy, hogy az a hajtás ott maradjon, ahol volt. A méretet (skálát) a pakolás
     // nem érinti, ezért az eltolás elég. A kezdő fázisban NEM tesszük: ott az
     // `_alaphelyzet` illeszt, azzal nem szabad ütközni.
-    let fokuszGyerek = null;
+    let fokuszHajtas = null;
     if (!this._kezdoFazis && cs.id === this._horgony) {
       const kx = (this._szelesseg || 0) / 2, ky = (this._magassag || 0) / 2;
       let legkozelebb = Infinity;
-      for (const gid of cs.gyerekIdk) {
+      for (const gid of cs.hajtasIdk) {
         const gy = this._tar.get(gid);
         if (!gy) continue;
         const sp = kepernyore(this._nezet, { x: gy.relX, y: gy.relY, r: gy.relR });
         const tav = Math.hypot(sp.kepX - kx, sp.kepY - ky);
         if (tav < legkozelebb) {
           legkozelebb = tav;
-          fokuszGyerek = { id: gid, kepX: sp.kepX, kepY: sp.kepY };
+          fokuszHajtas = { id: gid, kepX: sp.kepX, kepY: sp.kepY };
         }
       }
     }
@@ -1691,7 +1691,7 @@ class SikidomModal {
         m.csomopont.relY = hely.y;
         athelyezett++;
       } else if (m.varo) {
-        this._gyerekFelvetele(cs, m.varo, hely.x, hely.y, m.sugar);
+        this._hajtasFelvetele(cs, m.varo, hely.x, hely.y, m.sugar);
         ujonnan++;
       }
     }
@@ -1712,7 +1712,7 @@ class SikidomModal {
         cs.helyezettPont = Math.max(0, cs.helyezettPont - (gy.pont ?? 0));
         varolistaraVissza.push({
           id: gy.id, entitasTipus: gy.entitasTipus, cim: gy.cim, pont: gy.pont,
-          relR: gy.relR, letrehozva: gy.letrehozva, vanGyereke: gy.vanGyereke,
+          relR: gy.relR, letrehozva: gy.letrehozva, vanHajtasa: gy.vanHajtasa,
           kategoriaIkonok: gy.kategoriaIkonok, tipusIkon: gy.tipusIkon,
           javaslatTipus: gy.javaslatTipus
         });
@@ -1722,7 +1722,7 @@ class SikidomModal {
     }
 
     if (keretbolKiesett > 0) {
-      cs.gyerekIdk = cs.gyerekIdk.filter(id => this._tar.has(id));
+      cs.hajtasIdk = cs.hajtasIdk.filter(id => this._tar.has(id));
     }
 
     // A várólistán marad, amit a pakoló nem tudott lerakni, ÉS ami a kereten kívülre
@@ -1733,14 +1733,14 @@ class SikidomModal {
     if (varolistaraVissza.length > 0) cs.varolista.push(...varolistaraVissza);
 
     // ===== A FOLYTONOSSÁG HELYREÁLLÍTÁSA (lásd fentebb) =====
-    // A megjegyzett gyerek maradjon a képernyőn ugyanott. Ha a pakolás kilökte a
+    // A megjegyzett hajtás maradjon a képernyőn ugyanott. Ha a pakolás kilökte a
     // keretből (törlődött), nincs mit visszaállítani — akkor a nézet a szokásos
     // módon áll be.
-    if (fokuszGyerek && this._tar.has(fokuszGyerek.id)) {
-      const gy = this._tar.get(fokuszGyerek.id);
+    if (fokuszHajtas && this._tar.has(fokuszHajtas.id)) {
+      const gy = this._tar.get(fokuszHajtas.id);
       const sp = kepernyore(this._nezet, { x: gy.relX, y: gy.relY, r: gy.relR });
-      this._nezet.eltolasX += fokuszGyerek.kepX - sp.kepX;
-      this._nezet.eltolasY += fokuszGyerek.kepY - sp.kepY;
+      this._nezet.eltolasX += fokuszHajtas.kepX - sp.kepX;
+      this._nezet.eltolasY += fokuszHajtas.kepY - sp.kepY;
     }
 
     // Az őrszem állapota: mivel dolgoztunk most (lásd fentebb)
@@ -1764,10 +1764,10 @@ class SikidomModal {
     });
 
     // A beágyazási invariánst ITT is őrizzük: a konzolban azonnal látszódjon, ha
-    // egy gyerek a szülőjén kívülre kerül. (Ez a hiba 2026-08-06-án épp egy
+    // egy hajtás a tövén kívülre kerül. (Ez a hiba 2026-08-06-án épp egy
     // konzolos képernyőképről derült ki — ne kelljen legközelebb kitalálni.)
     if (!vilagSzint && cs.kulsoSugar > 1.000001) {
-      console.error('SikidomModal._ujrapakolas - BEÁGYAZÁS SÉRÜL: gyerek a szülőn kívül', {
+      console.error('SikidomModal._ujrapakolas - BEÁGYAZÁS SÉRÜL: hajtás a tövön kívül', {
         csomopont: cs.id, kulsoSugar: cs.kulsoSugar, magSugar, kepSugar
       });
     }
@@ -1782,7 +1782,7 @@ class SikidomModal {
   // hagyni — ők hordozzák a nézet összes méréssel szerzett szabályát. Egy átjáró
   // olcsóbb, mint hozzájuk nyúlni.
 
-  // A mag és a külső perem ÚJRAMÉRÉSE a gyerekekből. Nem vezetjük görgetve
+  // A mag és a külső perem ÚJRAMÉRÉSE a hajtásokból. Nem vezetjük görgetve
   // (a kerekítési hibák halmozódnának) — mindig a tényleges helyekből számoljuk.
   _meretekUjramerese(cs) {
     meretekUjramerese(this._tar, cs);
@@ -1830,8 +1830,8 @@ class SikidomModal {
   // pedig néhány nagy síkidom ugyanennyi helyet foglal. A terület magától
   // igazodik a méret-keverékhez.
   //
-  // FONTOS: ez a KÉPERNYŐ méretétől függ, NEM a testvérek számától. Millió vagy
-  // milliárd testvérnél ugyanannyi — ez teszi kezelhetővé a nagy állományt.
+  // FONTOS: ez a KÉPERNYŐ méretétől függ, NEM a szomszédok számától. Millió vagy
+  // milliárd szomszédnál ugyanannyi — ez teszi kezelhetővé a nagy állományt.
   // HASZNÁLATON KÍVÜL 2026-08-09 óta (a letöltést a darabszám fékezi) — de ez a
   // MEGJELENÍTÉS korlátjának alapja lesz: „a darabszám (képernyőnkénti) korlátos
   // visszaszedés" (Csaba, 2026-08-09).
@@ -1848,7 +1848,7 @@ class SikidomModal {
   // fölfelé lépteti, a képernyő-kép közben változatlan marad.
   //
   // Ez a metódus teszi a tudást KIOLVASHATÓVÁ: hányadik szinten állunk a
-  // gyökerektől számolva (a VILÁG = -1, a gyökerek = 0, a gyerekeik = 1 …).
+  // gyökerektől számolva (a VILÁG = -1, a gyökerek = 0, a hajtásaik = 1 …).
   // Erre épülhet később a szint kiírása vagy a szinthez kötött viselkedés.
   _horgonySzint() {
     let szint = 0;
@@ -1857,8 +1857,8 @@ class SikidomModal {
     for (let lepes = 0; lepes < 64; lepes++) {
       if (id === VILAG) return szint - 1;
       const cs = this._tar.get(id);
-      if (!cs || !cs.szuloId) return szint;
-      id = cs.szuloId;
+      if (!cs || !cs.toveId) return szint;
+      id = cs.toveId;
       szint++;
     }
     return szint;
@@ -1873,13 +1873,13 @@ class SikidomModal {
   // legyen mihez viszonyítania a lyuk képpont-méretét.
   _kezdoNezetBecslese(csomopont) {
     // A VILÁG-nál a gyökerek együttes területe a legerősebb gyökér egységében adja a
-    // becslést. Ág-indításnál a horgony gyerekei a horgony KERETÉN belül (sugár ≤ 1)
+    // becslést. Ág-indításnál a horgony hajtásai a horgony KERETÉN belül (sugár ≤ 1)
     // pakolódnak, ezért ott a keret sugara (1) a jó kiinduló becslés — a `_alaphelyzet`
     // úgyis a MÉRT `kulsoSugar`-ra igazít utána.
     let becsultKiterjedes;
     if (csomopont.id === VILAG) {
       const osszes = csomopont.varolista.reduce((s, v) => s + v.pont, 0);
-      const egyseg = csomopont.legerosebbGyerekPont || 1;
+      const egyseg = csomopont.legerosebbHajtasPont || 1;
       becsultKiterjedes = Math.max(1, Math.sqrt(osszes / egyseg / 0.5));
     } else {
       becsultKiterjedes = 1;
@@ -1908,13 +1908,13 @@ class SikidomModal {
     // ===== FÓKUSZ-MÓD: A KIVÁLASZTOTTRA KÖZPONTOZUNK (kártya-menüs indítás) =====
     // Fókusz-módban NEM a horgony teljes kiterjedésére illesztünk, hanem a
     // kiválasztott entitást állítjuk a képernyő közepére, FOKUSZ_ATMERO_ARANY
-    // méretben. A horgony ilyenkor a kiválasztott szülője, tehát a környezete
-    // (testvérek) körben látszik.
+    // méretben. A horgony ilyenkor a kiválasztott töve, tehát a környezete
+    // (szomszédok) körben látszik.
     let cel;
     const fokuszCel = this._kezdoFokusz ? this._fokuszNezet(this._kezdoFokusz) : null;
 
     if (fokuszCel) {
-      this._horgony = this._kezdoFokusz.szuloId;
+      this._horgony = this._kezdoFokusz.toveId;
       cel = fokuszCel;
     } else {
       this._horgony = this._illesztesHorgony;
@@ -1946,12 +1946,12 @@ class SikidomModal {
 
   // ===== A FÓKUSZ-NÉZET SZÁMÍTÁSA =====
   // A kiválasztott entitást (`id`) a képernyő közepére, FOKUSZ_ATMERO_ARANY
-  // átmérőben, a szülőt (`szuloId`) horgonyként. A `_fokuszAMegjeloltre` képletének
-  // testvére, de EGYSZER használatos állapot nélkül (a kezdő fázis többször hívja).
-  // @param {{szuloId:string, id:string}} fokusz
+  // átmérőben, a tövet (`toveId`) horgonyként. A `_fokuszAMegjeloltre` képletének
+  // szomszédja, de EGYSZER használatos állapot nélkül (a kezdő fázis többször hívja).
+  // @param {{toveId:string, id:string}} fokusz
   // @returns {{skala:number, eltolasX:number, eltolasY:number}|null}
-  _fokuszNezet({ szuloId, id }) {
-    const keret = keretbenCsomopont(this._tar, szuloId, id);
+  _fokuszNezet({ toveId, id }) {
+    const keret = keretbenCsomopont(this._tar, toveId, id);
     if (!keret || !(keret.r > 0)) return null;
 
     // A kiválasztott képernyő-SUGARA legyen a kisebbik oldal FOKUSZ_ATMERO_ARANY-ának
@@ -2035,7 +2035,7 @@ class SikidomModal {
 
     const vilag = this._tar.get(VILAG);
     console.log('SikidomModal - KEZDŐ FÁZIS LEZÁRVA', {
-      lerakott: vilag?.gyerekIdk.length ?? 0,
+      lerakott: vilag?.hajtasIdk.length ?? 0,
       kiterjedes: (vilag?.kulsoSugar ?? 0).toFixed(4),
       skala: this._nezet.skala.toFixed(4),
       kepernyoMeret: Math.round(this._kepernyoMeret())
@@ -2103,15 +2103,15 @@ class SikidomModal {
       const cs = this._tar.get(this._horgony);
       if (!cs) break;
 
-      const gyerekKeretek = cs.gyerekIdk
+      const hajtasKeretek = cs.hajtasIdk
         .map(gid => this._tar.get(gid))
         .filter(Boolean)
         .map(gy => ({ id: gy.id, keret: { x: gy.relX, y: gy.relY, r: gy.relR } }));
 
-      const vanSzulo = !!(cs.szuloId && this._tar.has(cs.szuloId));
+      const vanTove = !!(cs.toveId && this._tar.has(cs.toveId));
 
       // A KÉPERNYŐ KÖZEPE — a lefelé váltás második feltételéhez (lásd
-      // `horgonyValtasSzukseges`): csak abba a gyerekbe lépünk le, amelyiken
+      // `horgonyValtasSzukseges`): csak abba a hajtásba lépünk le, amelyiken
       // a képernyő közepe RAJTA van, vagyis amelyikbe tényleg belenagyítottak.
       const kepKozep = {
         x: (this._szelesseg || 0) / 2,
@@ -2119,27 +2119,27 @@ class SikidomModal {
       };
 
       const dontes = horgonyValtasSzukseges(
-        this._nezet, this._kepernyoMeret(), gyerekKeretek, vanSzulo, kepKozep
+        this._nezet, this._kepernyoMeret(), hajtasKeretek, vanTove, kepKozep
       );
       if (!dontes) break;
 
       if (dontes.irany === 'le') {
-        const gy = this._tar.get(dontes.gyerekId);
+        const gy = this._tar.get(dontes.hajtasId);
         this._nezet = horgonyValtasNezet(this._nezet, { x: gy.relX, y: gy.relY, r: gy.relR });
         this._horgony = gy.id;
       } else {
-        const szKeret = szuloKeretben(this._tar, this._horgony);
+        const szKeret = toveKeretben(this._tar, this._horgony);
         if (!szKeret) break;
         this._nezet = horgonyValtasNezet(this._nezet, szKeret);
-        this._horgony = cs.szuloId;
+        this._horgony = cs.toveId;
       }
     }
   }
 
   // ===== LÁTHATÓ CSOMÓPONTOK =====
   // Bejárás a horgony fölött néhány szinttel kezdve, lefelé. A vágás KÉTSZERESEN
-  // is helyes: a gyerek mindig kisebb a szülőjénél ÉS a szülőn belül van, ezért ha
-  // a szülő túl kicsi vagy a látómezőn kívül esik, a leszármazottai is — a részfa
+  // is helyes: a hajtás mindig kisebb a tövénél ÉS a tövön belül van, ezért ha
+  // a tő túl kicsi vagy a látómezőn kívül esik, az ágbelijei is — a részfa
   // ott bátran levágható.
   _lathatoLista() {
     // 1. Kiindulás: néhány szinttel a horgony fölött (hogy a környezet is látsszon)
@@ -2153,15 +2153,15 @@ class SikidomModal {
 
     for (let i = 0; i < FELFELE_SZINTEK; i++) {
       const cs = this._tar.get(kiindulo);
-      if (!cs || !cs.szuloId || !this._tar.has(cs.szuloId)) break;
-      const sz = szuloKeretben(this._tar, kiindulo);
+      if (!cs || !cs.toveId || !this._tar.has(cs.toveId)) break;
+      const sz = toveKeretben(this._tar, kiindulo);
       if (!sz) break;
       keret = {
         x: keret.x + keret.r * sz.x,
         y: keret.y + keret.r * sz.y,
         r: keret.r * sz.r
       };
-      kiindulo = cs.szuloId;
+      kiindulo = cs.toveId;
       felfeleLepes++;
     }
 
@@ -2194,7 +2194,7 @@ class SikidomModal {
         cs.utoljaraLatva = this._kepkocka;
       }
 
-      // --- GYEREKEK ÁTVIZSGÁLÁSA: AZ ÜRES MAG DÖNT, NEM A MÉRET ---
+      // --- HAJTÁSOK ÁTVIZSGÁLÁSA: AZ ÜRES MAG DÖNT, NEM A MÉRET ---
       // Csaba modellje (2026-08-09). Korábban itt egy MÉRET-küszöb állt: egy
       // síkidom akkor látszott, ha a képernyőn elért 24 képpontot. Ezzel az volt a
       // baj, hogy nagyításkor VERSENYFUTÁS indult — a középső üresség azonnal
@@ -2202,7 +2202,7 @@ class SikidomModal {
       // ezt a versenyt a nagyítás nyerte. Csaba szava: „a nagyítás gyorsabban
       // történik, mint ahogy betöltenék az űrt az előbukkanó síkidomok."
       //
-      // MOSTANTÓL a HELY dönt: a szülő közepén van egy KÉPPONTBAN ÁLLANDÓ üres mag,
+      // MOSTANTÓL a HELY dönt: a tő közepén van egy KÉPPONTBAN ÁLLANDÓ üres mag,
       // és ami azon kívülre esik, az látszik — MÉRETTŐL FÜGGETLENÜL. Mivel a mag
       // képpontban nem változik, nagyításkor sem tud tágulni: nincs miért futni.
       //
@@ -2216,11 +2216,11 @@ class SikidomModal {
       // ha a közepén ül. Enélkül a legbelső síkidom — ami épp a középpontban van —
       // sosem bukkanna elő, akármekkorára nő.
       // A mag mérete ANNAK a szintnek szól, amelyik épp a képernyőt uralja: a
-      // horgony gyerekeinél a teljes méret (31 px), egy szinttel lejjebb ennek
-      // √20-ad része. Ezért a SZÜLŐ mélységével számolunk, nem a gyerekekével.
+      // horgony hajtásainál a teljes méret (31 px), egy szinttel lejjebb ennek
+      // √20-ad része. Ezért a TŐ mélységével számolunk, nem a hajtásokéval.
       const magSugarPx = this._magSugarKeppontban(elem.melyseg);
-      let magonKivuli = 0;              // hány gyerek látszik a magon kívül
-      let magbanRejtett = 0;            // hány gyereket TAKAR EL a kijelző-mag
+      let magonKivuli = 0;              // hány hajtás látszik a magon kívül
+      let magbanRejtett = 0;            // hány hajtást TAKAR EL a kijelző-mag
 
       // ===== A VALÓDI ÜRESSÉG KÉPPONTBAN (nem a kijelző-mag!) =====
       // Csaba, 2026-08-11: „a képernyő-fix mag zsugorodása ne legyen hatással a
@@ -2245,34 +2245,34 @@ class SikidomModal {
       // lesz nála."
       //
       // Igaza volt. A rejtési szabály eddig FELTÉTEL NÉLKÜL futott: sosem kérdezte
-      // meg, maradt-e még le nem töltött testvér. Egy láncszemnél viszont az
-      // egyetlen gyerek a szülő PONTOS középpontjába kerül (nincs pakolási lyuk,
+      // meg, maradt-e még le nem töltött szomszéd. Egy láncszemnél viszont az
+      // egyetlen hajtás a tő PONTOS középpontjába kerül (nincs pakolási lyuk,
       // mert nincs mire várni), tehát `tavolsagPx = 0` — és így a kijelző-mag
       // elrejtette, amíg túl nem nőtte a ~31 képpontos kört. Fölösleges késleltetés.
       //
       // MIÉRT VAN EGYÁLTALÁN A KIJELZŐ-MAG (2026-08-09): hogy nagyításkor ne legyen
       // VERSENYFUTÁS — a középső üresség ne tudjon gyorsabban tágulni, mint ahogy az
-      // előbukkanó síkidomok kitöltik. Ha viszont MÁR MINDEN testvér lent van, nincs
+      // előbukkanó síkidomok kitöltik. Ha viszont MÁR MINDEN szomszéd lent van, nincs
       // mivel versenyezni: nem jön több síkidom, tehát nincs mit elrejteni.
       //
       // Ez egyben helyreállítja a 2026-08-10-i modell ígéretét is: „ha nincs több
-      // le nem töltött testvér → nincs lyuk, és a legkisebb síkidom a középpontban,
+      // le nem töltött szomszéd → nincs lyuk, és a legkisebb síkidom a középpontban,
       // LÁTHATÓAN. Ez maga az üzenet, hogy nincs több gondolat." Eddig ezt a
       // pakolás teljesítette, a rajzolás viszont elrontotta.
       //
       // (Csaba felvetése, hogy a gyökereknél maradt betöltetlen gondolat „öröklődött
       // volna tovább a többi horgonyon": ez nem így van — a feltétel csomópontonként
-      // külön dől el, nincs átöröklés. Az ok kizárólag az volt, hogy a rejtési
+      // külön dől el, nincs átvétel. Az ok kizárólag az volt, hogy a rejtési
       // szabály meg sem kérdezte.)
       //
       // ===== KÉT ÜZEMMÓD (Csaba, 2026-08-11) =====
-      //   A) VAN még nem pozicionált testvér → van pakolási lyuk ÉS van kijelző-mag,
+      //   A) VAN még nem pozicionált szomszéd → van pakolási lyuk ÉS van kijelző-mag,
       //      és a MAG dönti el, mi látszik (a középpont beleesik-e).
       //   B) MINDEN pozicionálva → nincs egyik mag sem, és a MINIMUM MÉRET dönt.
       // A kettő együtt jön és együtt megy: ugyanaz a feltételük.
-      const magnakVanDolga = this._vanNemPozicionaltTestver(cs);
+      const magnakVanDolga = this._vanNemPozicionaltSzomszed(cs);
 
-      for (const gid of cs.gyerekIdk) {
+      for (const gid of cs.hajtasIdk) {
         const gy = this._tar.get(gid);
         if (!gy) continue;
 
@@ -2282,17 +2282,17 @@ class SikidomModal {
           r: elem.keret.r * gy.relR
         };
 
-        // A gyerek helye és mérete a SZÜLŐ középpontjához mérve, képpontban
+        // A hajtás helye és mérete a TŐ középpontjához mérve, képpontban
         const tavolsagPx = this._nezet.skala * elem.keret.r * Math.hypot(gy.relX, gy.relY);
-        const gyerekSugarPx = this._nezet.skala * gyKeret.r;
+        const hajtasSugarPx = this._nezet.skala * gyKeret.r;
 
         // A magban ülő, a magnál kisebb síkidomot nem rajzoljuk — és a részfáját
-        // sem járjuk be (a gyerekei nála is kisebbek, és rajta belül vannak)
+        // sem járjuk be (a hajtásai nála is kisebbek, és rajta belül vannak)
         //
         // ⚠️ EGY KIVÉTEL: A MEGJELÖLT MINDIG LÁTSZIK (Csaba, 2026-08-11).
         // A lapozás után a megjelöltet a képernyő KÖZEPÉRE állítjuk — ha közben az
         // utolsó adag is megérkezett, akkor nincs több pakolási lyuk, tehát a
-        // megjelölt a szülő PONTOS középpontjába kerül. Ott viszont pont rajta ül a
+        // megjelölt a tő PONTOS középpontjába kerül. Ott viszont pont rajta ül a
         // kijelző-mag, és elrejtené: az e-ember egy fehér foltot látna a megjelölt és
         // a határjelölő gyűrű helyén. Mérve 2026-08-11-én: kijelző-mag 27,7 px,
         // a megjelölt 7,4 px — biztosan elrejtve.
@@ -2302,7 +2302,7 @@ class SikidomModal {
         if (magnakVanDolga) {
           // --- A) A MAG DÖNT ---
           if (gid !== this._jeloltId &&
-              tavolsagPx < magSugarPx && gyerekSugarPx <= magSugarPx) {
+              tavolsagPx < magSugarPx && hajtasSugarPx <= magSugarPx) {
             magbanRejtett++;
             continue;
           }
@@ -2316,15 +2316,15 @@ class SikidomModal {
           // ⚠️ A HORGONY SZINTJÉN NEM SZŰRÜNK (Csaba, 2026-08-11, böngészős próba
           // után): „a horgony szintjén még se használjuk a minimum méret korlátot a
           // megjelenítéshez." Ez az a szint, ami a képernyőt uralja — ott MINDEN
-          // testvér látszik, akármilyen apró. A minimum méret csak a MÉLYEBB
+          // szomszéd látszik, akármilyen apró. A minimum méret csak a MÉLYEBB
           // szinteken szűr, ahol amúgy is csak ízelítőt mutatunk (250, majd 12).
           //
-          // Enélkül a horgony gyenge testvérei eltűnnének, pedig épp azt a szintet
+          // Enélkül a horgony gyenge szomszédai eltűnnének, pedig épp azt a szintet
           // nézed — és a mai adatban a gyökerek nagy része egypontos, tehát szinte
           // az egész mező eltűnt volna.
           const minMeretSzur = elem.melyseg > 0;
           if (minMeretSzur && gid !== this._jeloltId &&
-              2 * gyerekSugarPx < MIN_KEP_ATMERO) continue;
+              2 * hajtasSugarPx < MIN_KEP_ATMERO) continue;
         }
 
         magonKivuli++;
@@ -2338,10 +2338,10 @@ class SikidomModal {
       // síkidomot. Így amit az e-ember lát, pontosan az, ami a szabály — nem egy
       // külön számított, esetleg eltérő kör.
       //
-      // Csak akkor rajzoljuk ki, ha a szülőnek VAN a magon kívül eső gyereke:
+      // Csak akkor rajzoljuk ki, ha a tőnek VAN a magon kívül eső hajtása:
       // különben egy üres csomópont közepére is odakerülne a szaggatott kör.
       // A SZAGGATOTT KÖR IS CSAK AKKOR, HA VÁRUNK MÉG VALAMIRE (Csaba, 2026-08-11).
-      // Ugyanaz az indok, mint a rejtésnél: ha minden testvér lent van, a közép nem
+      // Ugyanaz az indok, mint a rejtésnél: ha minden szomszéd lent van, a közép nem
       // „üres, mert még jön valami", hanem egyszerűen ott ül a legkisebb síkidom.
       // Ilyenkor a szaggatott kör félrevezető — azt ígérné, hogy van még mit várni.
       if (magonKivuli > 0 && magnakVanDolga) {
@@ -2366,7 +2366,7 @@ class SikidomModal {
           // arra a lyukra mutat. Ha a kettő szétcsúszna, vagy felirat nélküli üres mag
           // lenne, vagy koppinthatatlan felirat.
           const vanMegMutatnivalo = elem.melyseg === 0
-            ? this._vanNemPozicionaltTestver(cs)
+            ? this._vanNemPozicionaltSzomszed(cs)
             : this._vanMegBetoltetlen(cs);
           const tovabbiTartalom = magbanRejtett === 0 && vanMegMutatnivalo;
 
@@ -2378,9 +2378,9 @@ class SikidomModal {
             tovabbiTartalom,
             uresSugarPx: uresSugarPx,
             // A koppintáshoz: melyik csomópont ajánlata ez, és mekkora a csomópont
-            // képernyő-sugara (ebből számoljuk a megjelölt testvér látszó méretét).
+            // képernyő-sugara (ebből számoljuk a megjelölt szomszéd látszó méretét).
             csomopontId: cs.id,
-            szuloKepSugar: this._nezet.skala * elem.keret.r
+            toveKepSugar: this._nezet.skala * elem.keret.r
           });
         }
       }
@@ -2390,23 +2390,23 @@ class SikidomModal {
       // mondjuk 10000, de a megjelenítés ugyanúgy használja a min területet."
       // Vagyis a POZÍCIÓ-SZÁMÍTÁS nem függhet a láthatóságtól — az csak rajzolási
       // kérdés. Ha a letöltést a láthatósági küszöb vezérli, akkor adagokban
-      // érkezik minden, és minden adagnál újrapakolunk: mérve 3000 testvérnél az
+      // érkezik minden, és minden adagnál újrapakolunk: mérve 3000 szomszédnál az
       // első körben 73 jött le 3000 helyett, és 10-szer rendeződött át a kép.
       //
       // MIÉRT NEM KAP MINDENKI MÉLY ELŐRETÖLTÉST: mert egyszerre sok csomópont
-      // látszik. Ha mindegyiknek 10 000 gyereket kérnénk le, 100 látható
+      // látszik. Ha mindegyiknek 10 000 hajtást kérnénk le, 100 látható
       // csomópontnál egymillió sor lenne — miközben egy 24 képpontos síkidom
-      // gyerekei úgyis 5 képpont alatt maradnának, tehát láthatatlanok.
+      // hajtásai úgyis 5 képpont alatt maradnának, tehát láthatatlanok.
       //
       // A SZABÁLY: a HORGONY — az a csomópont, amibe épp belenagyítottál, és ami
       // a képernyőt kitölti — a küszöbtől függetlenül megkapja az `ELORETOLTES_DARAB`
-      // testvérét, egyben. Mindenki más marad a küszöb-vezérelt betöltésnél, ami
+      // szomszédját, egyben. Mindenki más marad a küszöb-vezérelt betöltésnél, ami
       // magától a mérethez skálázódik.
       //
       // A LERAKÁS-IGÉNY IS ITT DŐL EL: csak akkor pakolunk, ha a gyűjtés VÉGE.
       let kellBetoltes = false;
 
-      if (cs.vanGyereke && !cs.betoltesFut) {
+      if (cs.vanHajtasa && !cs.betoltesFut) {
         // A KÉRÉSRE töltő csomópont ugyanúgy viselkedik, mint a horgony: küszöb
         // nélkül, a kurzortól folytatva kapja a következő adagot (Csaba, 2026-08-11).
         // ===== A KERET VEZÉRLI A BETÖLTÉST IS (Csaba, 2026-08-11) =====
@@ -2421,13 +2421,13 @@ class SikidomModal {
         // újrapakolta az egész csomópontot. A keret sosem telt be — a szám nem
         // korlátozott, a csordogálás viszont folyamatosan újrarendezett.
         //
-        // A SZABÁLY MÁSIK FELE tehát: a keretnyi testvért EGYSZERRE kell megszerezni.
-        // Egy szint, amint a legnagyobb testvére elérné a minimum méretet, küszöb
-        // NÉLKÜL kéri le a keretnyi testvért — pontosan úgy, ahogy a horgony teszi —,
+        // A SZABÁLY MÁSIK FELE tehát: a keretnyi szomszédot EGYSZERRE kell megszerezni.
+        // Egy szint, amint a legnagyobb szomszédja elérné a minimum méretet, küszöb
+        // NÉLKÜL kéri le a keretnyi szomszédot — pontosan úgy, ahogy a horgony teszi —,
         // és utána nem tölt többet, amíg a horgony nem vált. Egy szint életében így
         // egy betöltés és egy pakolás van, nem tucatnyi.
         const keretnyiKell = elem.melyseg > 0 &&
-          2 * kep.kepSugar * this._legnagyobbGyerekRelR(cs) >= MIN_KEP_ATMERO;
+          2 * kep.kepSugar * this._legnagyobbHajtasRelR(cs) >= MIN_KEP_ATMERO;
 
         const fokuszban = cs.id === this._horgony || cs.tovabbiKert || keretnyiKell;
 
@@ -2445,7 +2445,7 @@ class SikidomModal {
         // többet. Az új modellben ez ÁRTANA — ha a fék megállítaná a gyűjtést, a
         // lerakás-igény azonnal teljesülne, és RÉSZLEGESEN pakolnánk. Mérve épp ez
         // borítja fel a rendet (a méret-tizedek 2,59 · 2,46 · 2,32 · … lesznek).
-        const mennyiVanMar = cs.gyerekIdk.length + cs.varolista.length;
+        const mennyiVanMar = cs.hajtasIdk.length + cs.varolista.length;
 
         // A PLAFON = A KERET (2026-08-12). Fölösleges 5 000-et letölteni oda, ahol
         // úgyis csak 250 (vagy 12) kap helyet — ezért a letöltés korlátja maga a
@@ -2465,12 +2465,12 @@ class SikidomModal {
         // magától lapozna tovább — pedig ez az e-ember döntése.
         //
         // A KERETHEZ mérünk, nem a nyers plafonhoz: egy mélyebb szinten a keret a
-        // kisebb szám, oda a nyers plafonnyi testvér SOSEM érkezne meg, tehát a
+        // kisebb szám, oda a nyers plafonnyi szomszéd SOSEM érkezne meg, tehát a
         // kérés-mód örökre nyitva maradna.
         //
         // ⚠️ A MÁSODIK MÓD, AHOGY A KÉRÉS TELJESÜL (Csaba mérése, 2026-08-17): ELFOGYOTT
         // A GONDOLAT. A fenti feltétel csak azt az esetet ismerte, amikor a kért adag
-        // hiánytalanul MEGÉRKEZIK. Ha a csomópontnak kevesebb gyereke van, mint a
+        // hiánytalanul MEGÉRKEZIK. Ha a csomópontnak kevesebb hajtása van, mint a
         // megemelt plafon (10 407 gyökér a 15 000-es plafonhoz), a `mennyiVanMar` SOHA
         // nem éri el a plafont → a `tovabbiKert` ÖRÖKRE igaz marad. Márpedig a lapozás
         // lépcsője kihagyja a kérés alatt álló szinteket, tehát a második lapozás után
@@ -2503,7 +2503,7 @@ class SikidomModal {
       // ugyanez az adat 0,094 · 0,179 · 0,267 · … — tökéletesen monoton.
       //
       // A `betoltesFut` is kizáró ok: egy éppen úton lévő adag pont az a „kisebb
-      // testvér", akinek a középpont kellene.
+      // szomszéd", akinek a középpont kellene.
       // --- VISSZAHOZATAL: kicsinyítéskor a visszaszedettek újra beférnek ---
       // A várólistára kerülnek, tehát a lentebbi lerakás-igény veszi fel őket.
       if (cs.visszaszedettek.length > 0) this._visszahozatal(cs, kep.kepSugar);
@@ -2516,8 +2516,8 @@ class SikidomModal {
       //
       // A HORGONY (és a fölötte lévők) KIVÉTEL: ott mindig pakolunk, mert az a
       // szint tölti ki a képernyőt.
-      const legnagyobbGyerekPx = 2 * kep.kepSugar * this._legnagyobbGyerekRelR(cs);
-      const eleriAMinimumot = elem.melyseg <= 0 || legnagyobbGyerekPx >= MIN_KEP_ATMERO;
+      const legnagyobbHajtasPx = 2 * kep.kepSugar * this._legnagyobbHajtasRelR(cs);
+      const eleriAMinimumot = elem.melyseg <= 0 || legnagyobbHajtasPx >= MIN_KEP_ATMERO;
 
       // ===== A NYESÉS MINDIG FUTHAT (Csaba, 2026-08-12) =====
       // A fenti „csak ha már látszana" szabály a FÖLÖSLEGES MUNKA ellen való: ne
@@ -2526,9 +2526,9 @@ class SikidomModal {
       // tőle, nem több. Ezért a nyesésre nem vonatkozik sem a minimum-méret
       // feltétel, sem az, hogy van-e várólista.
       //
-      // Enélkül a kizoomolás után az 5 000 lerakott gyerek OTT MARADNA azon a
+      // Enélkül a kizoomolás után az 5 000 lerakott hajtás OTT MARADNA azon a
       // szinten, amelyiknek már csak 250 jár: a csomópont épp azért nem kerülne a
-      // pakolandók közé, mert kifelé jövet a gyerekei a minimum méret alá estek.
+      // pakolandók közé, mert kifelé jövet a hajtásai a minimum méret alá estek.
       const keretSzukult = pozicionalasiKeret(elem.melyseg, cs.betoltesiPlafon) < cs.utolsoKeret;
 
       const pakolasKell = keretSzukult || (cs.varolista.length > 0 && eleriAMinimumot);
@@ -2645,31 +2645,31 @@ class SikidomModal {
     // A horgony képernyő-sugara: a kerete 1 sugarú, tehát ez maga a skála
     const kepSugar = this._nezet.skala;
 
-    const osszes = cs.osszesGyerekPont || 0;
+    const osszes = cs.osszesHajtasPont || 0;
     const helyezett = cs.helyezettPont || 0;
     const hatra = Math.max(0, osszes - helyezett);
 
-    // Hány gyereke van lerakva, és ezek közül hányat rajzolunk ki ténylegesen?
+    // Hány hajtása van lerakva, és ezek közül hányat rajzolunk ki ténylegesen?
     let rajzolt = 0;
-    for (const gid of cs.gyerekIdk) {
+    for (const gid of cs.hajtasIdk) {
       const gy = this._tar.get(gid);
       if (!gy) continue;
       // AZ ÚJ SZABÁLY SZERINT: a magon kívül esik-e (a horgony kerete 1 sugarú,
-      // tehát a szülő képernyő-sugara maga a skála)
+      // tehát a tő képernyő-sugara maga a skála)
       const tavolsagPx = kepSugar * Math.hypot(gy.relX, gy.relY);
-      const gyerekSugarPx = kepSugar * gy.relR;
+      const hajtasSugarPx = kepSugar * gy.relR;
       const magSugarPx = this._magSugarKeppontban();
-      if (!(tavolsagPx < magSugarPx && gyerekSugarPx <= magSugarPx)) rajzolt++;
+      if (!(tavolsagPx < magSugarPx && hajtasSugarPx <= magSugarPx)) rajzolt++;
     }
 
     // A KÖVETKEZŐ lerakásnál érvényes PAKOLÁSI MAG. Ugyanazt a segédet hívjuk, mint
     // az `_ujrapakolas` — így a napló nem egy külön képlet szerint számol, hanem
     // pontosan azt mutatja, ami a lerakáskor történni fog.
     //
-    // A sort a már lerakott gyerekekből ÉS a várólistán állókból rakjuk össze,
+    // A sort a már lerakott hajtásokból ÉS a várólistán állókból rakjuk össze,
     // ugyanúgy, ahogy az `_ujrapakolas` teszi.
     const soruk = [];
-    for (const gid of cs.gyerekIdk) {
+    for (const gid of cs.hajtasIdk) {
       const gy = this._tar.get(gid);
       if (gy) soruk.push({ id: gid, sugar: gy.relR });
     }
@@ -2682,7 +2682,7 @@ class SikidomModal {
 
     console.log('SikidomModal - ÁLLAPOT', {
       csomopont: cs.id,
-      lerakott: cs.gyerekIdk.length,
+      lerakott: cs.hajtasIdk.length,
       rajzolt,                                   // ha << lerakott: túl kicsik
       varolistan: cs.varolista.length,           // ha > 0: a lerakás akadt el
       hatraPont: Math.round(hatra),              // ha nagy: még nincs letöltve
@@ -2775,7 +2775,7 @@ class SikidomModal {
         ujPlafon: cs.betoltesiPlafon,
         kizoomolas: valtozas.toFixed(3),
         hatar: PLAFON_VISSZALEPES_ARANY,
-        lerakott: cs.gyerekIdk.length
+        lerakott: cs.hajtasIdk.length
       });
     }
 
@@ -2820,7 +2820,7 @@ class SikidomModal {
       sorok.push({
         csomopont: cs.id,
         plafon: cs.betoltesiPlafon,
-        lerakott: cs.gyerekIdk.length,
+        lerakott: cs.hajtasIdk.length,
         varolista: cs.varolista.length,
         mindenLetoltve: cs.mindenLetoltve,
         kizoomolas: valtozas != null ? Number(valtozas.toFixed(3)) : null,
@@ -2846,8 +2846,8 @@ class SikidomModal {
   _tennivalokFeldolgozasa() {
     if (!this.kontextus || !this._szelesseg) return;
 
-    // (Itt korábban a KIPARKOLÁS állt: a folyosóba visszakerült parkolt ős
-    // készletét adta vissza egyben. Az ős-söprés 2026-08-12 óta törli az adatot
+    // (Itt korábban a KIPARKOLÁS állt: a folyosóba visszakerült parkolt tő
+    // készletét adta vissza egyben. A tő-söprés 2026-08-12 óta törli az adatot
     // parkoltatás helyett, tehát nincs mit visszaadni — a szint a szokásos úton,
     // FRISSEN töltődik újra.)
     let valtozott = false;
@@ -2859,7 +2859,7 @@ class SikidomModal {
       if (this._ujrapakolas(this._tar.get(p.id), p.kep, p.melyseg)) valtozott = true;
     }
 
-    // VISSZASZEDÉS a nagyítás végén: a túlnőtt testvéreket a sorrend végéről
+    // VISSZASZEDÉS a nagyítás végén: a túlnőtt szomszédokat a sorrend végéről
     // elengedjük (részfástul). Ez a lerakás UTÁN fut, hogy a most érkezettek is
     // benne legyenek a mérlegelésben.
     if (visszaszedes({
@@ -2869,9 +2869,9 @@ class SikidomModal {
       kepernyoMeret: this._kepernyoMeret()
     })) valtozott = true;
 
-    // ŐS-SÖPRÉS: a folyosón kívüli szintek elengedése, MÉLYSÉG szerint. A
+    // TŐ-SÖPRÉS: a folyosón kívüli szintek elengedése, MÉLYSÉG szerint. A
     // visszaszedés UTÁN fut, hogy a két szabály ne dolgozzon ugyanazon a szinten.
-    if (osSopres({
+    if (toSopres({
       tar: this._tar,
       horgonyId: this._horgony,
       alapPlafon: ELORETOLTES_DARAB
@@ -2879,7 +2879,7 @@ class SikidomModal {
 
     // A LAPOZÁS LÉPCSŐJE VISSZAFELÉ: ha egy szintről kizoomoltak, egy adaggal
     // visszalépünk. A két fenti takarítás UTÁN fut, hogy a plafon-változás már a
-    // megtisztított állapotra hasson (az ős-söprés maga is állít plafont).
+    // megtisztított állapotra hasson (a tő-söprés maga is állít plafont).
     if (this._plafonLepcsoVisszafele()) valtozott = true;
 
     // ===== A KEZDŐ FÁZIS LEZÁRÁSA =====
@@ -2920,36 +2920,36 @@ class SikidomModal {
     // „a teljes spirálon kívülre kerültem."
     //
     // A feltételt SZÁNDÉKOSAN a lapozott csomópontra szűkítjük, nem globális
-    // csendet várunk: más csomópontok (pl. a látható gyökerek gyerekei) folyamatosan
+    // csendet várunk: más csomópontok (pl. a látható gyökerek hajtásai) folyamatosan
     // kérhetnek adatot, és akkor a fókusz sosem következne be.
     //
     // Három dolog kell, mind a LAPOZOTT csomópontra: nem fut rajta letöltés, nem is
     // várunk rá továbbit, és a várólistája üres (minden megérkezett ÉS le van rakva).
     if (this._jeloltHelyzet) {
-      const szuloId = this._jeloltHelyzet.szuloId;
-      const szulo = this._tar.get(szuloId);
-      const varMegRa = betoltendok.some(b => b.id === szuloId);
+      const toveId = this._jeloltHelyzet.toveId;
+      const tove = this._tar.get(toveId);
+      const varMegRa = betoltendok.some(b => b.id === toveId);
 
       // ===== „A KÉRT ADAG LE VAN RAKVA" — NEM „SEMMI NEM VÁR" (Csaba mérése, 2026-08-16) =====
-      // Itt eddig CSAK `szulo.varolista.length === 0` állt, és ettől a fókusz a mérésben
+      // Itt eddig CSAK `tove.varolista.length === 0` állt, és ettől a fókusz a mérésben
       // az első két koppintásra egyszer sem futott le, csak a harmadikra.
       //
       // AZ OK: a pozicionálási keret SZÁNDÉKOSAN hagy maradékot a várólistán, valahányszor
-      // több a testvér, mint amennyi a keretbe fér. 10 407 gyökérnél a 10 000-es keret
+      // több a szomszéd, mint amennyi a keretbe fér. 10 407 gyökérnél a 10 000-es keret
       // mellett 407 mindig ott marad — az üres-várólista feltétel tehát SOHA nem teljesül.
       // Csak a 15 000-es plafonnál ürült ki, mert akkor a keret nagyobb lett a készletnél.
-      // Éles adaton (milliós testvér) ez azt jelentené, hogy a fókusz soha nem fut le.
+      // Éles adaton (milliós szomszéd) ez azt jelentené, hogy a fókusz soha nem fut le.
       //
       // A HELYES KÉRDÉS: megérkezett és le van-e rakva, amit a keret befogad. Két úton
       // teljesülhet, és a második pontosan a régi feltétel — így ami eddig működött, az
       // ezután is működik:
       //   1. a lerakott darabszám elérte a keretet (a maradék a várólistán TERVEZETT), VAGY
-      //   2. a várólista kiürült (kevesebb a testvér, mint a keret).
-      const keret = szulo?.utolsoKeret ?? 0;
-      const adagLerakva = (keret > 0 && szulo.gyerekIdk.length >= keret)
-        || szulo?.varolista.length === 0;
+      //   2. a várólista kiürült (kevesebb a szomszéd, mint a keret).
+      const keret = tove?.utolsoKeret ?? 0;
+      const adagLerakva = (keret > 0 && tove.hajtasIdk.length >= keret)
+        || tove?.varolista.length === 0;
 
-      if (szulo && !szulo.betoltesFut && !varMegRa && adagLerakva) {
+      if (tove && !tove.betoltesFut && !varMegRa && adagLerakva) {
         this._fokuszAMegjeloltre();
       }
     }
@@ -2958,7 +2958,7 @@ class SikidomModal {
     betoltendok.sort((a, b) => b.suly - a.suly);
     for (const b of betoltendok) {
       if (this._futoBetoltesek >= EGYIDEJU_BETOLTES) break;
-      this._gyerekekBetoltese(b.id, b.kuszob);
+      this._hajtasokBetoltese(b.id, b.kuszob);
     }
 
     if (valtozott) this._rajzolasKerese();
@@ -2974,10 +2974,10 @@ class SikidomModal {
   // következő képkockán tovább lép, az sem baj: a horgonyváltás definíció szerint
   // nem mozdítja a képernyő-képet.)
   _fokuszAMegjeloltre() {
-    const { szuloId, id, kepSugarPx } = this._jeloltHelyzet;
+    const { toveId, id, kepSugarPx } = this._jeloltHelyzet;
     this._jeloltHelyzet = null;          // egyszer használatos: csak a kért adagra
 
-    this._horgony = szuloId;
+    this._horgony = toveId;
     const keret = keretbenCsomopont(this._tar, this._horgony, id);
     if (!keret || !(keret.r > 0) || !(kepSugarPx > 0)) return;
 
@@ -3172,12 +3172,12 @@ class SikidomModal {
   // (lásd `BEFELE_HATAR` a nagyítás-modulban). A választ csak innen lehet
   // megadni: ehhez a csomópont-tárat kell ismerni.
   //
-  // @returns {boolean} igaz, ha a horgonynak van BETÖLTÖTT gyereke
+  // @returns {boolean} igaz, ha a horgonynak van BETÖLTÖTT hajtása
   _vanHovaLelepni() {
     const cs = this._tar.get(this._horgony);
     if (!cs) return true;                        // ismeretlen horgony: nem korlátozunk
 
-    for (const gid of cs.gyerekIdk) {
+    for (const gid of cs.hajtasIdk) {
       if (this._tar.has(gid)) return true;
     }
     return false;
@@ -3222,7 +3222,7 @@ class SikidomModal {
     // Ugyanaz a rendezés, mint a pakolóé (növekvő sugár, holtversenynél azonosító),
     // hogy pontosan az legyen megjelölve, amelyik most a legbelső.
     let jelolt = null;
-    for (const gid of cs.gyerekIdk) {
+    for (const gid of cs.hajtasIdk) {
       const gy = this._tar.get(gid);
       if (!gy) continue;
       const jobb = !jelolt || pakolasiSorrend(
@@ -3235,11 +3235,11 @@ class SikidomModal {
     if (jelolt) {
       this._jeloltId = jelolt.id;
       this._jeloltHelyzet = {
-        szuloId: cs.id,
+        toveId: cs.id,
         id: jelolt.id,
         // A látszó SUGARA most — ezt kell visszaállítani az újrapakolás után.
         // (A terület a sugár négyzetével arányos, tehát a sugár rögzítése ugyanaz.)
-        kepSugarPx: talalat.szuloKepSugar * jelolt.relR
+        kepSugarPx: talalat.toveKepSugar * jelolt.relR
       };
     }
 
@@ -3251,7 +3251,7 @@ class SikidomModal {
 
     // MEDDIG ÉRVÉNYES EZ AZ ADAG: a mércét MOST vesszük fel, a koppintás pillanatában.
     //
-    // ⚠️ MÉRVE (Csaba, 2026-08-16): itt korábban `talalat.szuloKepSugar` állt, és ettől a
+    // ⚠️ MÉRVE (Csaba, 2026-08-16): itt korábban `talalat.toveKepSugar` állt, és ettől a
     // lapozás megette önmagát. A koppintás után a `_fokuszAMegjeloltre` átállítja a
     // nagyítást, a világ képernyő-sugara a felére esik — a lépcső ezt kizoomolásnak hitte,
     // és három másodperccel a koppintás után visszavette az adagot (10 000 → 5 000).
@@ -3264,7 +3264,7 @@ class SikidomModal {
     console.log('SikidomModal._ajanlatKoppintas', {
       csomopont: cs.id,
       ujPlafon: cs.betoltesiPlafon,
-      megvan: cs.gyerekIdk.length,
+      megvan: cs.hajtasIdk.length,
       jelolt: this._jeloltId,
       jeloltKepSugar: this._jeloltHelyzet?.kepSugarPx?.toFixed(1)
     });
@@ -3334,7 +3334,7 @@ class SikidomModal {
 
   // ===== TALÁLAT KERESÉSE (közös) =====
   // A találatot számítással keressük (nincs elemenkénti DOM). A LEGKISEBB találat
-  // nyer: a beágyazott gyerek van fölül, azt akarta az e-ember.
+  // nyer: a beágyazott hajtás van fölül, azt akarta az e-ember.
   _talalatKeresese(kepX, kepY) {
     const lathatoak = this._utolsoLathatoak ?? [];
     let talalat = null;
@@ -3352,7 +3352,7 @@ class SikidomModal {
   // síkidomban MARADUNK (nem zárjuk be, a pakli nem vált).
   //
   // AZONNAL állítjuk be a nézetet (nem animálunk), pontosan mint a
-  // `_fokuszAMegjeloltre`: a horgony a szülő lesz, és a három nézet-szám ebből a
+  // `_fokuszAMegjeloltre`: a horgony a tő lesz, és a három nézet-szám ebből a
   // keretből értendő. Így egyetlen konzisztens képkockában áll be; a horgonyváltás
   // (ami minden képkockán fut) utána finomít, elcsúszás nélkül. (Az átmenet-animáció
   // itt szándékosan kimarad: azt a minden képkockán futó horgonyváltás elcsúsztatná.)
@@ -3366,26 +3366,26 @@ class SikidomModal {
 
     const cs = talalat.cs;
 
-    // Kell a szülő (ő lesz a horgony). A látható listában sosincs benne a VILÁG,
-    // de a gyökér szülője a VILÁG, ami a tárban ott van — arra viszont nem
-    // fókuszálunk (az a teljes nézet), ezért ha nincs valódi szülő, kilépünk.
-    if (!cs.szuloId || !this._tar.has(cs.szuloId)) return;
+    // Kell a tő (ő lesz a horgony). A látható listában sosincs benne a VILÁG,
+    // de a gyökér töve a VILÁG, ami a tárban ott van — arra viszont nem
+    // fókuszálunk (az a teljes nézet), ezért ha nincs valódi tő, kilépünk.
+    if (!cs.toveId || !this._tar.has(cs.toveId)) return;
 
-    const cel = this._fokuszNezet({ szuloId: cs.szuloId, id: cs.id });
+    const cel = this._fokuszNezet({ toveId: cs.toveId, id: cs.id });
     if (!cel) return;
 
     console.log('SikidomModal._egyszeresKoppintas - fókusz', {
       entitasId: cs.id, entitasTipus: cs.entitasTipus
     });
 
-    // A horgony a szülő — a nézet ebből a keretből számol (mint _fokuszAMegjeloltre)
-    this._horgony = cs.szuloId;
+    // A horgony a tő — a nézet ebből a keretből számol (mint _fokuszAMegjeloltre)
+    this._horgony = cs.toveId;
     this._nezet = cel;
 
-    // Ha a megkoppintott entitásnak VAN gyereke, de még egy sincs lerakva, hozzuk
+    // Ha a megkoppintott entitásnak VAN hajtása, de még egy sincs lerakva, hozzuk
     // le — hogy legyen mit mutatnia, amikor belenagyítasz.
-    if (cs.vanGyereke && cs.gyerekIdk.length === 0) {
-      this._gyerekekBetoltese(cs.id, 0);
+    if (cs.vanHajtasa && cs.hajtasIdk.length === 0) {
+      this._hajtasokBetoltese(cs.id, 0);
     }
 
     this._rajzolasKerese();

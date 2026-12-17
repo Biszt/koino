@@ -31,7 +31,7 @@ const naplo = await naploGyokere(NAPLO_FAJTA, await Promise.all(
 
 const alap = { koino: 'meres', entitasSorszam: 3, elozo: azon(1, 'Z'), sorszam: 1001 };
 const gondolat = (lancGyoker) => esemenyLetrehozasa({ ...alap, tipus: 'GondolatLetrehozas', entitas: null,
-  adat: { tipus: 'Gondolat', cim: 'Egy átlagos cím', szoveg: { lenyomat: azon(7, 'S'), bajt: 420 }, szulo: azon(8, 'P'),
+  adat: { tipus: 'Gondolat', cim: 'Egy átlagos cím', szoveg: { lenyomat: azon(7, 'S'), bajt: 420 }, tove: azon(8, 'P'),
     gondolatTipus: null, kategoriak: [], meret: 180 }, lancGyoker }, kulcspar);
 const pont = (lancGyoker, bizonyitek) => esemenyLetrehozasa({ ...alap, tipus: 'TudatpontRendezes', entitas: azon(3),
   adat: { entitas: azon(3), pont: 40, szerep: 'aktiv', kiosztva: 400, ...(bizonyitek ? { bizonyitek } : {}) },
@@ -68,7 +68,7 @@ for (const n of [10, 100, 1000, 10000]) {
   for (let j = 0; j < minta; j++) {
     const b = await allapotBizonyitek(fa, azon((j * 7919) % n));
     osszeg += bajt(await pont(lancGyoker, b));
-    lepes += b.testverek.length;
+    lepes += b.szomszedok.length;
   }
   // ⭐ 54.: a szavazat két bizonyítékkal (a gondolatéval és a javaslatéval) — szintén átlag.
   let szOsszeg = 0;

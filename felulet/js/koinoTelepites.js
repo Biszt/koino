@@ -126,10 +126,10 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
 
   // ⭐⭐ D132 (④d — KV7 (A)): „📦 PROGRAMFRISSÍTÉS” — ha a futó program magja a koinoéval egyezik, de a program más
   const frissitesHtml = (v) => {
-    // ⚠️ egy független koino születése a programot nem nevezi meg (az \`egyezik\` null) — ott is felkínáljuk (csak a mag számít)
+    // ⚠️ egy független koino létrejötte a programot nem nevezi meg (az \`egyezik\` null) — ott is felkínáljuk (csak a mag számít)
     if (!v || v.magEgyezik !== true || v.egyezik === true) return '';
     let h = '<h3 class="koino-telepites__alcim">📦 Programfrissítés</h3><p class="koino-telepites__leiras">A futó program más, mint a '
-      + 'koino születésének programja, de a számítás magja ugyanaz.</p>';   // (a teendő az ⓘ-ben — D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz)
+      + 'koino létrejöttének programja, de a számítás magja ugyanaz.</p>';   // (a teendő az ⓘ-ben — D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz)
     if (!frissitesUrlap) {
       return h + '<div class="koino-telepites__gombok"><button type="button" class="koino-telepites__gomb" data-muvelet="frissites-urlap">'
         + '📦 Programfrissítés…</button></div>';
@@ -226,10 +226,10 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
         + ' program: ' + html(hely.regi) + (futoProba ? ' (a próbák között megmarad).' : ' (a következő cseréig megmarad).') + '</p>'
       : '';
     // ⭐ (2026-12-02 — a ④ kézi próbájának lelete): a megosztás útja a maggal együtt — azonos maggal a programfrissítés (KV7 (A),
-    // gyermek nélkül — a ④d óta), más maggal az új koino-verzió; a sáv korábban csak az utóbbit mondta
+    // sarj nélkül — a ④d óta), más maggal az új koino-verzió; a sáv korábban csak az utóbbit mondta
     const v = el.verzio;
     const megosztas = v?.magEgyezik === true && v.egyezik === true
-      ? 'ez ugyanaz, mint a koino születésének programja — nincs mit megosztani'
+      ? 'ez ugyanaz, mint a koino létrejöttének programja — nincs mit megosztani'
       : v?.magEgyezik === true
         ? 'a számítás magja ugyanaz, ezért ebben a koinoban, sarj nélkül — lent a „📦 Programfrissítés…”'
         : v?.magEgyezik === false
@@ -271,7 +271,7 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     }
     // ⭐ TK3: a más mag koinonként
     if (el.mas?.length) {
-      h += '<p class="koino-kod__mas">⚠ Ezekben a koinoidban MÁS SZÁMÍTÁSSAL futnál (más maggal születtek — ott a koino képe eltérhet a '
+      h += '<p class="koino-kod__mas">⚠ Ezekben a koinoidban MÁS SZÁMÍTÁSSAL futnál (más maggal létrejöttek — ott a koino képe eltérhet a '
         + 'többiekétől; ha ott maradsz, a régit futtasd): ' + el.mas.map((x) => '<strong>' + html(x.nev ?? rovid(x.koino)) + '</strong>').join(', ')
         + '</p>';
     }

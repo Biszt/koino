@@ -5,10 +5,10 @@
 // ===== A SZABÁLY (a skálázási terv 4.6, a B1 műszaki terve 3.) =====
 //
 //   · a KIS szeletet egészében tartom (minden eseményét — a csere halmazként egyezteti);
-//   · a NAGY szeletből (a küszöb — `KETFOK_KUSZOB` esemény — fölött) csak a születést, a saját eseményeimet, a szelet
+//   · a NAGY szeletből (a küszöb — `KETFOK_KUSZOB` esemény — fölött) csak a létrejöttét, a saját eseményeimet, a szelet
 //     összegzését (a gyökér és ellenőrzött minták) és a rá vonatkozó lezárási összegzéseket tartom (`lezarasiOsszegzes.js`);
 //   · visszalépés csak `KETFOK_VISSZA` alatt — hogy egy a küszöb körül ingadozó szelet ne billegjen;
-//   · az azonosság-szeletem és a koino születése mindig teljes (kicsik, és a sajátom);
+//   · az azonosság-szeletem és a koino létrejötte mindig teljes (kicsik, és a sajátom);
 //   · a „mindent” beállítású készülék (D83/2 — helyi, készülékenként) mindent teljesen tart: ő az önkéntes, aki a nagy
 //     szelet teljes halmazát a többinek összegzi.
 //
@@ -25,7 +25,7 @@ export const KETFOK_VISSZA = 800;
  * A vállalt szeletek foka.
  * @param {Object} b
  * @param {Set<string>} b.szeletek - a vállalt szeletek (`vallalasSzamitasa`)
- * @param {Array<string>} [b.mindigTeljes] - az azonosság-szeletem és a koino születése
+ * @param {Array<string>} [b.mindigTeljes] - az azonosság-szeletem és a koino létrejötte
  * @param {Map<string, number>} b.meretek - szelet → az ismert méret (eseményszám, ill. az összegzés darabja)
  * @param {Map<string, string>} [b.elozo] - szelet → az előző fok ('teljes' | 'osszegzo')
  * @param {boolean} [b.mindent] - a „mindent” beállítás (D83/2)

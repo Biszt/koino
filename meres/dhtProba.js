@@ -129,7 +129,7 @@ proba('A tömör címek (BEP 5) oda-vissza', () => {
 // ⚠️ Két magyarázatomat előtte a mérés megcáfolta: nem a terhelés (5/30 üres gépen is), és
 // nem a kérdés-óra (400 ms → 0/12, 1500 ms → 1/12 — a tágabb óra nem segített).
 //
-// ⭐ A MEGKÖTÉS TRÜKKJE: az azonosító a CÉLHOZ képest születik (`cel XOR előtag`), ezért a
+// ⭐ A MEGKÖTÉS TRÜKKJE: az azonosító a CÉLHOZ képest létrejön (`cel XOR előtag`), ezért a
 // TÁVOLSÁGOK pontosan az előtagok — vagyis a magtól függenek, nem a véletlen kulcstól.
 // *Így nem kell befagyasztott kulcspár: a topológia akkor is determinisztikus, ha a
 // bejegyzés kulcsa minden futásban új.*
@@ -320,7 +320,7 @@ proba('⛔ NÉMA gépek (a háló fele) és egy HALOTT belépő sem akasztja meg
         && g.kereses.ok !== 'idokorlat' && p.kereses.ok !== 'idokorlat';
 
       // ⚠️ ÉS HA BUKIK, MEGNEVEZI MAGÁT (D19) — e nélkül a fenti három mérés meg sem
-      // születhetett volna: egy puszta „BUKOTT" nem mondja meg, melyik magyarázat igaz.
+      // létrejöhetett volna: egy puszta „BUKOTT" nem mondja meg, melyik magyarázat igaz.
       if (!rendben) {
         throw new Error('a dht-keresés nem úgy zárult, ahogy vártuk — mag: ' + mag + ' · '
           + 'eltelt: ' + (Date.now() - kezdet) + ' ms (a keresés kerete ' + GYORS.keresesIdo

@@ -27,7 +27,7 @@ import { osszegzesAlakja } from './osszegzoFa.js';
 import { szovegHivatkozasE } from './szovegDarab.js';
 // ⭐⭐ D128: a készülék-tanúsítvány (az azonosság kulcsa írja alá — koinok fölött).
 import { tanusitvanyAlakiHibaja, tanusitvanyEllenorzese, kizarasAlakiHibaja } from '../kulcs/keszulek.js';
-import { szuletesAlakiHibaja, lancBejegyzesAlakiHibaja, KULCSCSERE_KORLAT, helyreallitasJavaslatAlakiHibaja, HELYREALLITAS_BEJEGYZES }
+import { letrejotteAlakiHibaja, lancBejegyzesAlakiHibaja, KULCSCSERE_KORLAT, helyreallitasJavaslatAlakiHibaja, HELYREALLITAS_BEJEGYZES }
   from '../kulcs/azonossag.js';
 // ⭐⭐ D129: a rendszer-entitások (a kézikönyv) nevei — a kapu az alakjukat nézi; ⭐⭐ D130 (③e): a bejelentés a koinon kulcsához viszi,
 // a darabot a nevük azonosítója adja.
@@ -105,8 +105,8 @@ const ALGORITMUS = 'Ed25519';
 //   tanusitvany — a készülék-tanúsítvány (`kulcs/keszulek.js`): az azonosság kulcsa aláírja, hogy a készülék az
 //                 övé. ⭐ CSAK a lánc ELSŐ eseményén áll (`tanusitvanyKell`), máshol `null` — a kapu onnan ismeri
 //                 meg, és a többi eseményt a tárban lévőhöz méri (KU2 (A): a tanúsítvány nem utazik minden eseményben).
-//   lanc        — ⭐⭐ D128 (①d, 9.10): CSAK a folytatott láncon — az örökös a kizárt készülék láncát folytatja a vágás után; a
-//                 mező a folytatott lánc kulcsa (`lancKulcsa`), az aláírás az örökösé. Máshol nincs (a lenyomat így a régi).
+//   lanc        — ⭐⭐ D128 (①d, 9.10): CSAK a folytatott láncon — az átvevő a kizárt készülék láncát folytatja a vágás után; a
+//                 mező a folytatott lánc kulcsa (`lancKulcsa`), az aláírás az átvevőé. Máshol nincs (a lenyomat így a régi).
 const TARTALOM_MEZOK = [
   'koino', 'tipus', 'szerzo', 'keszulek', 'lanc', 'elozo', 'sorszam', 'ido',
   'entitas', 'entitasSorszam', 'latott', 'lancGyoker', 'tanusitvany',
@@ -122,7 +122,7 @@ const TARTALOM_MEZOK = [
  * @returns {string}
  */
 export function lancKulcsa(e) {
-  // ⭐⭐ D128 (①d, 9.10): a folytatott láncon (az örökös a kizárt készülék láncát viszi tovább) a `lanc` mező.
+  // ⭐⭐ D128 (①d, 9.10): a folytatott láncon (az átvevő a kizárt készülék láncát viszi tovább) a `lanc` mező.
   return e?.lanc ?? e?.keszulek;
 }
 
@@ -144,14 +144,14 @@ export function kesobbiAllitas(a, b) {
 
 /**
  * ⭐⭐ D128: hozza-e az esemény a készülék tanúsítványát? — a lánc ELSŐ eseménye: az 1. sorszám, a bekapcsolódás
- * (a szülőbeli láncot folytatja a gyermekben) és a gyermek születése (a létrehozó szülőbeli láncát folytatja). EGY
+ * (a tőbeli láncot folytatja a sarjban) és a sarj létrejötte (a létrehozó tőbeli láncát folytatja). EGY
  * szabály az aláírásnak és a kapunak.
  * @param {{sorszam: number, tipus: string, adat?: Object}} e
  * @returns {boolean}
  */
 export function tanusitvanyKell(e) {
   return e?.sorszam === 1 || e?.tipus === 'Bekapcsolodas'
-    || (e?.tipus === 'KoinoLetrehozas' && e?.adat?.szulo !== undefined);
+    || (e?.tipus === 'KoinoLetrehozas' && e?.adat?.tove !== undefined);
 }
 
 /**
@@ -168,31 +168,31 @@ export function szelet(esemeny) {
 }
 
 /**
- * ⭐ EGY SZÜLETÉS SZÜLŐJE (a C 7. pontja, a gyerek-bejelentés): a `GondolatLetrehozas` `szulo`-ja,
- * vagy '' (a gyökér), ha legfelső szintű. Minden más eseménynél null — az nem születés.
+ * ⭐ EGY LÉTREJÖTTE TÖVE (a C 7. pontja, a hajtás-bejelentés): a `GondolatLetrehozas` `tove`-ja,
+ * vagy '' (a gyökér), ha legfelső szintű. Minden más eseménynél null — az nem létrejötte.
  *
- * ⭐ A szülő köre ebből tudja meg, hogy új gondolat született: a születés a SZÜLŐ egyeztetett
- * halmazában is benne van (a szöveg nélkül — D72). ⚠️ Csak a születés: az áthelyezés (egyezmény)
- * az új szülőnél még nem hangzik el.
+ * ⭐ A tő köre ebből tudja meg, hogy új gondolat létrejött: a létrejötte a TŐ egyeztetett
+ * halmazában is benne van (a szöveg nélkül — D72). ⚠️ Csak a létrejötte: az áthelyezés (egyezmény)
+ * az új tőnél még nem hangzik el.
  *
  * Használják: tar/fajlTar.js (a mutató), csere/szeletEgyeztetes.js.
  *
  * @param {Object} e
  * @returns {string|null}
  */
-export function szuleteseSzuloje(e) {
+export function letrejotteTove(e) {
   if (e?.tipus !== 'GondolatLetrehozas') return null;
-  return typeof e.adat?.szulo === 'string' ? e.adat.szulo : '';
+  return typeof e.adat?.tove === 'string' ? e.adat.tove : '';
 }
 
 /**
  * ⭐⭐ D85/1, D85/3 (Csaba, 2026-10-02): HOVA JELENTJÜK BE AZ ESEMÉNYT — a saját szeletén KÍVÜL.
  *
- * A gyerek-bejelentés (a C 7. pontja) általánosítása. Egy szelet egyeztetett halmazában a saját
+ * A hajtás-bejelentés (a C 7. pontja) általánosítása. Egy szelet egyeztetett halmazában a saját
  * eseményei mellett ott van minden, ami az ő entitásáról DÖNT vagy róla hír — így a tartói akkor is
  * mindent tudnak, ha a hír egy másik szeletben lakik:
  *
- *   · `GondolatLetrehozas` → a szülőjénél ('' = a gyökér) — „új gyereke született";
+ *   · `GondolatLetrehozas` → a tövénél ('' = a gyökér) — „új hajtása létrejött";
  *   · `Javaslat` → MINDEN érintettjénél — a javaslat a saját szeletében él (D85/1), de az érintett
  *     gondolat nem szavazó tartóinak is ki kell tudniuk számolni, megváltozik-e (D17, D85/3);
  *   · `Szavazat` → azokban a szeletekben, amelyekre a jogának bizonyítékát hozza (D85/2, T2: az érintett
@@ -205,7 +205,7 @@ export function szuleteseSzuloje(e) {
  *     szerző saját állításait számolja (egy idegen horgonyra mutató bejelentés nem hamisít semmit).
  *   · ⭐ D95/1: a `LezarasiOsszegzes` → az érintettjénél (`adat.entitas`).
  *   · ⭐⭐ D130 (③c): a `KoinonOsszegzes` → a KOINON kulcsánál is (`KOINON_KULCS`): a koinon darabjai innen szűrik a
- *     magukét (`szeletEgyeztetes.js`), mint a gyökér-darabok a gyökérhez bejelentett születésekből. (⭐⭐ D134: az
+ *     magukét (`szeletEgyeztetes.js`), mint a gyökér-darabok a gyökérhez bejelentett létrejöttekből. (⭐⭐ D134: az
  *     `Allasfoglalas` megszűnt — a csatlakozás és a tiltakozás szavazat.)
  *
  * ⛔ Csak azonosító alakú kulcs (D77: amit nem lehet a vonalon kimondani, az megakasztaná a cserét), és a
@@ -259,7 +259,7 @@ export function bejelentesHelyei(e) {
     if (k === '' || (typeof k === 'string' && AZONOSITO_MINTA.test(k) && k !== sajat)) helyek.add(k);
   };
   if (e?.tipus === 'GondolatLetrehozas') {
-    hozza(szuleteseSzuloje(e));
+    hozza(letrejotteTove(e));
   } else if (e?.tipus === 'Javaslat') {
     const lista = Array.isArray(e.adat?.erintettek) ? e.adat.erintettek.map((r) => r?.entitas)
       : [e.adat?.erintett];
@@ -348,7 +348,7 @@ export async function esemenyLetrehozasa(leiras, kulcspar) {
     tipus: leiras.tipus,
     szerzo,
     keszulek,
-    // ⭐⭐ D128 (①d, 9.10): a folytatott lánc (csak ha az örökös a kizárt készülék láncát viszi tovább — és ha más, mint az enyém).
+    // ⭐⭐ D128 (①d, 9.10): a folytatott lánc (csak ha az átvevő a kizárt készülék láncát viszi tovább — és ha más, mint az enyém).
     ...(typeof leiras.lanc === 'string' && leiras.lanc !== keszulek ? { lanc: leiras.lanc } : {}),
     elozo: leiras.elozo ?? null,
     sorszam: leiras.sorszam,
@@ -543,41 +543,41 @@ export const AZONOSITO_MINTA = /^[A-Za-z0-9_-]{43}$/;
 export const azonositoAlaku = (x) => typeof x === 'string' && AZONOSITO_MINTA.test(x);
 
 // ===================================
-// ⭐⭐ D118/2: MELYIK KOINOÉ EGY ESEMÉNY — A KOINO NEVE A SZÜLETÉSE LENYOMATA
+// ⭐⭐ D118/2: MELYIK KOINOÉ EGY ESEMÉNY — A KOINO NEVE A LÉTREJÖTTE LENYOMATA
 // ===================================
 //
-// ⛔ A LELET (2026-10-24, mérve — `docs/koltozes_atvizsgalas.md` 3.): a koino neve szabad szöveg volt, és a születését
+// ⛔ A LELET (2026-10-24, mérve — `docs/koltozes_atvizsgalas.md` 3.): a koino neve szabad szöveg volt, és a létrejöttét
 // három hely háromféleképp választotta (az állapot az utolsót, a tagság az elsőt, a kapu a saját láncból) — egy kívülálló
 // egyetlen, azonos nevű `KoinoLetrehozas`-szal az alapító (és így minden tag) döntéseit „nem ellenőrizhetővé” tette.
 //
-// ⭐ Az új alak: a születés koino-mezője ÜRES (önmagát nem nevezheti meg — a lenyomata a tartalmából jön), és a koino
-// neve a születés AZONOSÍTÓJA; minden más esemény ezt a nevet viszi. Egy második születés így MÁSIK koino — nincs mit
-// választani. ⚠️ A régi alak (szabad név, a születés koino-mezője maga a név) csak a próbák kedvéért él: lenyomat-alakú
+// ⭐ Az új alak: a létrejötte koino-mezője ÜRES (önmagát nem nevezheti meg — a lenyomata a tartalmából jön), és a koino
+// neve a létrejötte AZONOSÍTÓJA; minden más esemény ezt a nevet viszi. Egy második létrejötte így MÁSIK koino — nincs mit
+// választani. ⚠️ A régi alak (szabad név, a létrejötte koino-mezője maga a név) csak a próbák kedvéért él: lenyomat-alakú
 // névre soha nem vonatkozik, és a program új koinot csak az új alakban hoz létre.
 
-/** Melyik koinoé az esemény? Az új alakú születésé a saját azonosítója, mindenki másé a koino-mezője. */
+/** Melyik koinoé az esemény? Az új alakú létrejötté a saját azonosítója, mindenki másé a koino-mezője. */
 export function esemenyKoinoja(e) {
   if (!e || typeof e !== 'object') return undefined;
   if (e.koino === '' && e.tipus === 'KoinoLetrehozas') return e.azonosito;
   return e.koino;
 }
 
-/** A koino születése-e ez az esemény? Lenyomat-nevű koinonál CSAK az, amelyiknek az azonosítója maga a név. */
-export function koinoSzuleteseE(e, koino) {
+/** A koino létrejötte-e ez az esemény? Lenyomat-nevű koinonál CSAK az, amelyiknek az azonosítója maga a név. */
+export function koinoLetrejotteE(e, koino) {
   if (!e || typeof e !== 'object' || e.tipus !== 'KoinoLetrehozas') return false;
   if (azonositoAlaku(koino)) return e.koino === '' && e.azonosito === koino;
   return e.koino === koino && !azonositoAlaku(e.koino);   // a régi alak (szabad név) — csak a próbákban
 }
 
 // ===================================
-// ⭐⭐ D119 (①a): A KOINO-VERZIÓ — A GYERMEK SZÜLETÉSE A SZÜLŐBEN, A KÓDDAL
+// ⭐⭐ D119 (①a): A KOINO-VERZIÓ — A SARJ LÉTREJÖTTE A TŐBEN, A KÓDDAL
 // ===================================
 //
-// Csaba ötlete (CS3, 2026-10-25): minden gyermek a szülőben egy KOINO-VERZIÓ entitással születik — a `kormanyzas.md` 2.
+// Csaba ötlete (CS3, 2026-10-25): minden sarj a tőben egy KOINO-VERZIÓ entitással létrejön — a `kormanyzas.md` 2.
 // szintje (a koino-verzió entitása). Egy legfelső szintű entitás (`GondolatLetrehozas`, `tipus: 'KoinoVerzio'` — a
-// kategória és a gondolattípus mintájára: új esemény-fajta nélkül), a címe a gyermek neve, a gyermek ALÁÍRT születését
-// magába ágyazza, és a kódot (a kód-csomag jegyzékét) is megnevezi. Ettől a szülő rendes cseréje (a gyökér darabjai) és a
-// kézi út a gyermek HÍRÉT is viszi, és a „Kód” fülön a teljes program ellenőrizhető. A feltöltő a gyermek létrehozója; a
+// kategória és a gondolattípus mintájára: új esemény-fajta nélkül), a címe a sarj neve, a sarj ALÁÍRT létrejöttét
+// magába ágyazza, és a kódot (a kód-csomag jegyzékét) is megnevezi. Ettől a tő rendes cseréje (a gyökér darabjai) és a
+// kézi út a sarj HÍRÉT is viszi, és a „Kód” fülön a teljes program ellenőrizhető. A feltöltő a sarj létrehozója; a
 // pontot ugyanúgy rendeli hozzá, mint bármihez (D14 — pont nélkül nincs).
 
 /** A koino-verzió entitás típusa. */
@@ -589,19 +589,19 @@ export function koinoVerzioE(e) {
 }
 
 /**
- * A koino születése egy eseménylistából — EGY szabály minden helyen (az állapot, a tagság, a kapu, a belépő tér).
- * Koino nélkül: az első új alakú születésé, ha van ilyen, különben a régi alaké. ⚠️ A régi alaknál több is lehet
+ * A koino létrejötte egy eseménylistából — EGY szabály minden helyen (az állapot, a tagság, a kapu, a belépő tér).
+ * Koino nélkül: az első új alakú létrejötté, ha van ilyen, különben a régi alaké. ⚠️ A régi alaknál több is lehet
  * (ezért volt a lelet): ott a legkisebb azonosító — determinisztikus, de hamisítható; az új alaknál egy lehet.
  * @param {Array<Object>} esemenyek
  * @param {string|null} [koino]
  * @returns {Object|null}
  */
-export function koinoSzuleteseListabol(esemenyek, koino = null) {
+export function koinoLetrejotteListabol(esemenyek, koino = null) {
   let legjobb = null;
   let ujAlaku = false;
   for (const e of esemenyek ?? []) {
     if (!e || e.tipus !== 'KoinoLetrehozas') continue;
-    if (koino !== null ? !koinoSzuleteseE(e, koino) : azonositoAlaku(e.koino)) continue;
+    if (koino !== null ? !koinoLetrejotteE(e, koino) : azonositoAlaku(e.koino)) continue;
     const uj = e.koino === '';
     if (koino === null && ujAlaku && !uj) continue;
     if (!legjobb || (uj && !ujAlaku) || e.azonosito < legjobb.azonosito) legjobb = e;
@@ -637,7 +637,7 @@ export const PONT_TIPUSOK = new Set(['TudatpontRendezes', 'KeretAtadas']);
  * aláírás) elvégzi. ⭐ A CSERE viszont a SAJÁT tárát nézi, amit egyszer már egy kapu
  * beengedett — ott az aláírás nem változhatott, csak a SZABÁLY: egy régebbi programmal
  * tárolt esemény ma alakilag érvénytelen lehet (a 2026-08-31-i három új mező előtti alak, vagy
- * a D77 előtti, nem azonosító alakú `entitas` / `szulo`). Az ilyet a csere ne hirdesse és ne
+ * a D77 előtti, nem azonosító alakú `entitas` / `tove`). Az ilyet a csere ne hirdesse és ne
  * küldje: *amit egyetlen mai kapu sem enged be, az a mai protokoll számára nem létezik.* Egy
  * szabály, két hívó — különben elcsúszhatnának.
  *
@@ -665,7 +665,7 @@ export function alakiHiba(esemeny) {
   if (!azonositoAlaku(esemeny.szerzo) || !azonositoAlaku(esemeny.keszulek)) return 'a szerző és a készülék egy-egy nyilvános kulcs';
   if (esemeny.keszulek === esemeny.szerzo) return 'a készülék kulcsa nem lehet az azonosság kulcsa (D128)';
   // ⭐⭐ D128 (①d, 9.10): a folytatott lánc egy MÁSIK készülék kulcsa (a kizárté) — hogy a kizárás valóban ide engedi-e (az
-  // örökös, a vágás után), azt a kapu nézi a koino kizárásával.
+  // átvevő, a vágás után), azt a kapu nézi a koino kizárásával.
   if (esemeny.lanc !== undefined && (!azonositoAlaku(esemeny.lanc) || esemeny.lanc === esemeny.keszulek
       || esemeny.lanc === esemeny.szerzo)) {
     return 'a folytatott lánc egy MÁSIK készülék kulcsa';
@@ -683,76 +683,76 @@ export function alakiHiba(esemeny) {
   }
 
   // ----- ⭐⭐ D118/2: A KOINO NEVE -----
-  // Az üres koino-név csak az új alakú születésé (annak a neve a saját lenyomata); és születés nem nevezhet meg
-  // lenyomat-alakú koinot — az egy létező koino második, hamis születése lenne (a lelet).
+  // Az üres koino-név csak az új alakú létrejötté (annak a neve a saját lenyomata); és létrejötte nem nevezhet meg
+  // lenyomat-alakú koinot — az egy létező koino második, hamis létrejötte lenne (a lelet).
   if (typeof esemeny.koino !== 'string') return 'a koino csak szöveg lehet';
-  if (esemeny.koino === '' && esemeny.tipus !== 'KoinoLetrehozas') return 'üres koino-név csak a koino születésén állhat';
+  if (esemeny.koino === '' && esemeny.tipus !== 'KoinoLetrehozas') return 'üres koino-név csak a koino létrejöttén állhat';
   if (esemeny.tipus === 'KoinoLetrehozas' && azonositoAlaku(esemeny.koino)) {
-    return 'a koino születése nem nevezhet meg koinot: a koino neve a születés saját lenyomata';
+    return 'a koino létrejötte nem nevezhet meg koinot: a koino neve a létrejötte saját lenyomata';
   }
-  // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a születésben — csak ismert kulcsok, a határokon belül (`koinoSzabalyok.js`).
+  // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a létrejöttében — csak ismert kulcsok, a határokon belül (`koinoSzabalyok.js`).
   if (esemeny.tipus === 'KoinoLetrehozas') {
     const hiba = szabalyokAlakiHibaja(esemeny.adat?.szabalyok);
     if (hiba) return hiba;
-    // ⭐⭐ D118 (②a): a GYERMEK születése a szülő nevét (a születése lenyomatát) és a létrehozó tagsági bizonyítékát hozza
-    // — csak új alakban. Itt az alak; a bizonyítékot a kapu a szülő születésével együtt ellenőrzi (`koinoLanc.js`).
-    const sz = esemeny.adat?.szulo;
-    const t = esemeny.adat?.szuloTagsag;
+    // ⭐⭐ D118 (②a): a SARJ létrejötte a tő nevét (a létrejötte lenyomatát) és a létrehozó tagsági bizonyítékát hozza
+    // — csak új alakban. Itt az alak; a bizonyítékot a kapu a tő létrejöttével együtt ellenőrzi (`koinoLanc.js`).
+    const sz = esemeny.adat?.tove;
+    const t = esemeny.adat?.toveTagsag;
     if (sz !== undefined) {
-      if (esemeny.koino !== '' || !azonositoAlaku(sz)) return 'a szülő csak egy új alakú születés neve lehet (a lenyomata)';
+      if (esemeny.koino !== '' || !azonositoAlaku(sz)) return 'a tő csak egy új alakú létrejötte neve lehet (a lenyomata)';
       if (!t || typeof t !== 'object' || Array.isArray(t) || !azonositoAlaku(t.horgony) || !Array.isArray(t.lanc)
           || t.lanc.length > 1024) {
-        return 'a gyermek születése a létrehozó tagsági bizonyítékát hozza ({ horgony, lanc })';
+        return 'a sarj létrejötte a létrehozó tagsági bizonyítékát hozza ({ horgony, lanc })';
       }
-      // ⭐⭐ D119 (Csaba: „(A) Nem költözik”): a létrehozó a születésével bekapcsolódik, és a bekapcsolódáshoz hasonlóan elhagyhat
-      // (KZ3 (A)) — a program a koino-verzió kártyáira tett pontjait magától elhagyja (a kártya a szülő ügye).
+      // ⭐⭐ D119 (Csaba: „(A) Nem költözik”): a létrehozó a létrejöttével bekapcsolódik, és a bekapcsolódáshoz hasonlóan elhagyhat
+      // (KZ3 (A)) — a program a koino-verzió kártyáira tett pontjait magától elhagyja (a kártya a tő ügye).
       const el = esemeny.adat?.elhagy;
       if (el !== undefined && (!Array.isArray(el) || el.length > 1024 || !el.every(azonositoAlaku))) {
         return 'az elhagyott pontok listája entitás-azonosítók listája';
       }
     } else if (t !== undefined) {
-      return 'tagsági bizonyíték csak a szülőt megnevező születésen állhat';
+      return 'tagsági bizonyíték csak a tövet megnevező létrejöttén állhat';
     } else if (esemeny.adat?.elhagy !== undefined) {
-      return 'elhagyott pont csak a gyermek születésén állhat (a létrehozó a születésével bekapcsolódik)';
+      return 'elhagyott pont csak a sarj létrejöttén állhat (a létrehozó a létrejöttével bekapcsolódik)';
     }
     // ⭐⭐ D119 (①a): a koino PROGRAMJA — a kód-csomag jegyzékének hivatkozása (a kód neve); csak új alakban.
     const pr = esemeny.adat?.program;
     if (pr !== undefined && (esemeny.koino !== '' || !szovegHivatkozasE(pr))) {
-      return 'a koino programja a kód-csomag hivatkozása ({ lenyomat, bajt }) — csak új alakú születésen';
+      return 'a koino programja a kód-csomag hivatkozása ({ lenyomat, bajt }) — csak új alakú létrejöttén';
     }
     // ⭐⭐ D123 (PR1): a koino MAGJA — a számítás magjának (a kép és a kapu import-zárványa, `tar/kodCsomag.js` `magJegyzeke`)
     // hivatkozása: ennek kell egy koino-n belül mindenkinél azonosnak lennie; a többi réteg szabadon változhat.
     const mg = esemeny.adat?.mag;
     if (mg !== undefined && (esemeny.koino !== '' || !szovegHivatkozasE(mg) || mg.torzs !== undefined)) {
-      return 'a koino magja a mag-jegyzék hivatkozása ({ lenyomat, bajt }) — csak új alakú születésen';
+      return 'a koino magja a mag-jegyzék hivatkozása ({ lenyomat, bajt }) — csak új alakú létrejöttén';
     }
   }
-  // ⭐⭐ D118 (a költözés alakja) → ⭐⭐ D127 (a bekapcsolódás: a szülőben megmaradsz): EGY esemény, a gyermekben — az alakja (a
-  // bizonyítékot a kapu nézi, a koino és a szülő születésével). A szülőben nem írunk semmit (D127/KÖ4 (A)): a bekapcsolódó ott marad
+  // ⭐⭐ D118 (a költözés alakja) → ⭐⭐ D127 (a bekapcsolódás: a tőben megmaradsz): EGY esemény, a sarjban — az alakja (a
+  // bizonyítékot a kapu nézi, a koino és a tő létrejöttével). A tőben nem írunk semmit (D127/KÖ4 (A)): a bekapcsolódó ott marad
   // a teljes súlyával, és tovább dolgozhat — a két koino párhuzamos.
   if (esemeny.tipus === 'Bekapcsolodas') {
     const a = esemeny.adat ?? {};
-    if (esemeny.entitas !== null) return 'a bekapcsolódás a saját szeletét nyitja (ez a horgonyom a gyermekben)';
-    if (!azonositoAlaku(a.szulo)) return 'a bekapcsolódás a szülőt nevezi meg';
-    // ⭐⭐ D132 (KV1 (A)): a `lanc: null` is jó — akinek a vágás előtt nincs eseménye a szülőben, az lánc-pont nélkül kapcsolódik
-    // be (a gyermekbeli lánca elölről indul — a kapu nézi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
+    if (esemeny.entitas !== null) return 'a bekapcsolódás a saját szeletét nyitja (ez a horgonyom a sarjban)';
+    if (!azonositoAlaku(a.tove)) return 'a bekapcsolódás a tövet nevezi meg';
+    // ⭐⭐ D132 (KV1 (A)): a `lanc: null` is jó — akinek a vágás előtt nincs eseménye a tőben, az lánc-pont nélkül kapcsolódik
+    // be (a sarjbeli lánca elölről indul — a kapu nézi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
     if (a.lanc !== null && (!a.lanc || typeof a.lanc !== 'object' || !Number.isSafeInteger(a.lanc.sorszam) || a.lanc.sorszam < 1
         || !azonositoAlaku(a.lanc.azonosito))) {
-      return 'a bekapcsolódás a szülőbeli láncom vágás előtti utolsó eseményét nevezi meg ({ sorszam, azonosito }), vagy null';
+      return 'a bekapcsolódás a tőbeli láncom vágás előtti utolsó eseményét nevezi meg ({ sorszam, azonosito }), vagy null';
     }
-    const t = a.szuloTagsag;
+    const t = a.toveTagsag;
     if (!t || typeof t !== 'object' || Array.isArray(t) || !azonositoAlaku(t.horgony) || !Array.isArray(t.lanc)
         || t.lanc.length > 1024) {
-      return 'a bekapcsolódás a tagsági bizonyítékomat hozza a szülőből ({ horgony, lanc })';
+      return 'a bekapcsolódás a tagsági bizonyítékomat hozza a tőből ({ horgony, lanc })';
     }
     if (a.elhagy !== undefined && (!Array.isArray(a.elhagy) || a.elhagy.length > 1024 || !a.elhagy.every(azonositoAlaku))) {
       return 'az elhagyott pontok listája entitás-azonosítók listája';
     }
-    // ⭐⭐ D132 (KV8 (A)): a szülő kötelező profil-mezői (a szülő születéséből — a kapu nézi, `koinoLanc.js`): ha a gyermek
-    // profilt kér, ezek fedik-e (a szülőbeli tagság ezekkel tanúsított), vagy egy gyermekbeli tag tanúsítása kell (`tagsag.js`).
-    if (a.szuloProfil !== undefined && (!Array.isArray(a.szuloProfil) || a.szuloProfil.length > 8
-        || !a.szuloProfil.every((m) => typeof m === 'string' && /^[a-z]{1,32}$/.test(m)))) {
-      return 'a szülő profil-mezői: legfeljebb 8 kisbetűs név';
+    // ⭐⭐ D132 (KV8 (A)): a tő kötelező profil-mezői (a tő létrejöttéből — a kapu nézi, `koinoLanc.js`): ha a sarj
+    // profilt kér, ezek fedik-e (a tőbeli tagság ezekkel tanúsított), vagy egy sarjbeli tag tanúsítása kell (`tagsag.js`).
+    if (a.toveProfil !== undefined && (!Array.isArray(a.toveProfil) || a.toveProfil.length > 8
+        || !a.toveProfil.every((m) => typeof m === 'string' && /^[a-z]{1,32}$/.test(m)))) {
+      return 'a tő profil-mezői: legfeljebb 8 kisbetűs név';
     }
   }
 
@@ -776,9 +776,9 @@ export function alakiHiba(esemeny) {
     return 'a lancGyoker csak a három gyökér (napló, kiosztás, kapott) vagy null lehet';
   }
 
-  // ----- ⛔ D77: A SZÜLETÉS SZÜLŐJE — mert az is szelet-kulcs lesz -----
-  // A gyerek-bejelentés (a C 7. pontja) a születést a SZÜLŐ körében is kimondja (`szuleteseSzuloje`):
-  // a szülő tehát ugyanúgy kulcs a vonalon, mint az `entitas`. Hiányzó vagy `null` szülő: legfelső
+  // ----- ⛔ D77: A LÉTREJÖTTE TÖVE — mert az is szelet-kulcs lesz -----
+  // A hajtás-bejelentés (a C 7. pontja) a létrejöttét a TŐ körében is kimondja (`letrejotteTove`):
+  // a tő tehát ugyanúgy kulcs a vonalon, mint az `entitas`. Hiányzó vagy `null` tő: legfelső
   // szintű gondolat.
   // ⭐ D89/2: a koino zártsága csak igaz/hamis lehet (hiányozhat — a régi koino: zárt).
   if (esemeny.tipus === 'KoinoLetrehozas' && esemeny.adat?.zart !== undefined
@@ -786,9 +786,9 @@ export function alakiHiba(esemeny) {
     return 'a koino zart mezője csak igaz vagy hamis lehet';
   }
   if (esemeny.tipus === 'GondolatLetrehozas') {
-    const szulo = esemeny.adat?.szulo;
-    if (szulo !== undefined && szulo !== null && !azonositoAlaku(szulo)) {
-      return 'a gondolat szulo-ja csak azonosító vagy null lehet';
+    const tove = esemeny.adat?.tove;
+    if (tove !== undefined && tove !== null && !azonositoAlaku(tove)) {
+      return 'a gondolat tove-ja csak azonosító vagy null lehet';
     }
   }
   // ----- ⭐⭐ D129: A RENDSZER-ENTITÁSOK NEVEI — bármely esemény hozhatja (ami kézikönyv-entitásra mutat) -----
@@ -797,26 +797,26 @@ export function alakiHiba(esemeny) {
     const hiba = rendszerNevekAlakiHibaja(esemeny.adat?.rendszer);
     if (hiba) return hiba;
   }
-  // ----- ⭐⭐ D119 (①a): A KOINO-VERZIÓ — legfelső szintű, a gyermek születését és a kódját hozza -----
-  // Itt az alak (a beágyazott születésé is); az aláírást és a tagsági bizonyítékot a kapu nézi, a szülő születésével
+  // ----- ⭐⭐ D119 (①a): A KOINO-VERZIÓ — legfelső szintű, a sarj létrejöttét és a kódját hozza -----
+  // Itt az alak (a beágyazott létrejötté is); az aláírást és a tagsági bizonyítékot a kapu nézi, a tő létrejöttével
   // (`koinoLanc.js` `koinoVerzioEllenorzese`).
   if (koinoVerzioE(esemeny)) {
     const a = esemeny.adat;
-    const sz = a.szuletes;
-    if (a.szulo !== undefined && a.szulo !== null) return 'a koino-verzió legfelső szintű entitás (nincs szülője)';
+    const sz = a.letrejotte;
+    if (a.tove !== undefined && a.tove !== null) return 'a koino-verzió legfelső szintű entitás (nincs töve)';
     if (esemeny.entitas !== null) return 'a koino-verzió a saját szeletét nyitja';
-    if (!azonositoAlaku(a.gyermek) || !szovegHivatkozasE(a.kod)) return 'a koino-verzió a gyermek nevét és a kódját nevezi meg';
+    if (!azonositoAlaku(a.sarj) || !szovegHivatkozasE(a.kod)) return 'a koino-verzió a sarj nevét és a kódját nevezi meg';
     if (!sz || typeof sz !== 'object' || Array.isArray(sz) || sz.tipus !== 'KoinoLetrehozas' || sz.koino !== ''
-        || sz.azonosito !== a.gyermek || sz.adat?.szulo !== esemeny.koino || sz.szerzo !== esemeny.szerzo) {
-      return 'a koino-verzió a gyermek születését hozza (ennek a koinonak a gyermeke, a feltöltő hozta létre)';
+        || sz.azonosito !== a.sarj || sz.adat?.tove !== esemeny.koino || sz.szerzo !== esemeny.szerzo) {
+      return 'a koino-verzió a sarj létrejöttét hozza (ennek a koinonak a sarja, a feltöltő hozta létre)';
     }
     const pr = sz.adat.program;
     if (!szovegHivatkozasE(pr) || pr.lenyomat !== a.kod.lenyomat || pr.bajt !== a.kod.bajt || pr.torzs !== a.kod.torzs) {
-      return 'a koino-verzió kódja a gyermek születésének programja';
+      return 'a koino-verzió kódja a sarj létrejöttének programja';
     }
-    if (a.cim !== sz.adat.nev) return 'a koino-verzió címe a gyermek neve';
+    if (a.cim !== sz.adat.nev) return 'a koino-verzió címe a sarj neve';
     const h = alakiHiba(sz);
-    if (h) return 'a koino-verzió születése: ' + h;
+    if (h) return 'a koino-verzió létrejötte: ' + h;
   }
   // ----- ⭐ D93/5: A PROFIL — a koino kötelező mezői, a Profil esemény, a meghívás tanúsítása -----
   if (esemeny.tipus === 'KoinoLetrehozas' && esemeny.adat?.profil !== undefined) {
@@ -860,16 +860,16 @@ export function alakiHiba(esemeny) {
       ? kizarasAlakiHibaja(a.kizaras) : 'a kizárás eseménye a kizárás-tanúsítványt hozza ({ kizaras })';
     if (h) return 'a kizárás eseménye: ' + h;
   }
-  // ⭐⭐ D128 (②b): a KULCSCSERE — az eseménye a születést és a cserék láncát hozza; a láncot a kapu ellenőrzi. ⭐⭐ (②e2) Ha a
+  // ⭐⭐ D128 (②b): a KULCSCSERE — az eseménye a létrejöttét és a cserék láncát hozza; a láncot a kapu ellenőrzi. ⭐⭐ (②e2) Ha a
   // láncban a segítők HELYREÁLLÍTÁSA áll, mindegyikének a BIZONYÍTÉKA is (`bizonyitekok`: jel → bizonyíték — pontosan ezek); a
   // bizonyítékot a kapu ellenőrzi (`allapot/helyreallitas.js`).
   if (esemeny.tipus === 'Kulcscsere') {
     const a = esemeny.adat;
     const cs = a?.cserek;
     const kulcsok = a && typeof a === 'object' && !Array.isArray(a) ? Object.keys(a).sort().join(',') : '';
-    let h = kulcsok !== 'cserek,szuletes' && kulcsok !== 'bizonyitekok,cserek,szuletes'
-      ? 'a kulcscsere eseménye a születést és a cserék láncát hozza ({ szuletes, cserek[, bizonyitekok] })'
-      : szuletesAlakiHibaja(a.szuletes)
+    let h = kulcsok !== 'cserek,letrejotte' && kulcsok !== 'bizonyitekok,cserek,letrejotte'
+      ? 'a kulcscsere eseménye a létrejöttét és a cserék láncát hozza ({ letrejotte, cserek[, bizonyitekok] })'
+      : letrejotteAlakiHibaja(a.letrejotte)
         ?? (!Array.isArray(cs) || !cs.length || cs.length > KULCSCSERE_KORLAT ? 'a cserék lánca 1–' + KULCSCSERE_KORLAT + ' csere'
           : cs.map(lancBejegyzesAlakiHibaja).find((x) => x) ?? null);
     if (!h) {

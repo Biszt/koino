@@ -6,7 +6,7 @@
 // A szabály (`identitas.js`): 2. LÉPCSŐS, akinek 3 tanúsítása van KÜLÖNBÖZŐ, felhatalmazott tanúsítóktól; TANÚSÍTHAT,
 // aki 2. lépcsős ÉS N felhatalmazása van különböző 2. lépcsősöktől (emberenként egyet adhat — D57/b, D60); a tanúsítás
 // BEMONDJA, mely felhatalmazásokra támaszkodott (D47). A gyökér az alapító kör. ⭐ Tehát a bizonyíték nem egy lánc (mint a
-// tagságé — 63. mérés), hanem egy ŐS-HÁLÓ zárványa: X 3 tanúsítása → a tanúsítók N–N felhatalmazása → a felhatalmazók
+// tagságé — 63. mérés), hanem egy TŐ-HÁLÓ zárványa: X 3 tanúsítása → a tanúsítók N–N felhatalmazása → a felhatalmazók
 // tanúsításai → … az alapítókig (a tanúsító SAJÁT 2. lépcsője nem kell — D47). Itt nincs választás: minden lépcsőn
 // pontosan a szükséges számú állítás van.
 //

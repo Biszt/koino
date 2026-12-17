@@ -11,7 +11,7 @@
 // ===== A KEZELÉS-JEGYZÉK =====
 //
 // A készülék egy HELYI feljegyzésben (`kezeles.json` — nem esemény, nem terjed; mint a társ-lista) gyűjti, amit az azonossága
-// kezeléséről BÁRHOL lát: a legerősebb kulcscsere-láncot (a születésével és a benne álló helyreállítások bizonyítékaival) és a
+// kezeléséről BÁRHOL lát: a legerősebb kulcscsere-láncot (a létrejöttével és a benne álló helyreállítások bizonyítékaival) és a
 // kizárásokat. Minden koinojában, ahol az azonosságnak szelete van, beviszi, ami onnan hiányzik — a parancsok elején és az őrjárat
 // minden körében (az éppen futó koinoba), a kezelő parancsok után (a kulcscsere, a kizárás, a papír visszavonása, a helyreállítás
 // befejezése) minden koinojába. Két koino így a készüléken át ér egyet: amit az egyikben lát, azt a másikba is beviszi.
@@ -29,7 +29,7 @@
 //
 // Használják: muveletek.js (`kezelesGondozasa`), koino.js (a parancsok eleje, az őrjárat köre, a kezelő parancsok), a próbák.
 
-import { lancErosebbE, lancBejegyzesAlakiHibaja, bejegyzesJele, szuletesAlakiHibaja, KULCSCSERE_KORLAT,
+import { lancErosebbE, lancBejegyzesAlakiHibaja, bejegyzesJele, letrejotteAlakiHibaja, KULCSCSERE_KORLAT,
   HELYREALLITAS_BEJEGYZES } from '../kulcs/azonossag.js';
 import { kizarasAlakiHibaja } from '../kulcs/keszulek.js';
 
@@ -55,10 +55,10 @@ function helyreallitasJelei(cserek) {
   return (cserek ?? []).filter((c) => c?.tipus === HELYREALLITAS_BEJEGYZES).map((c) => c.jel);
 }
 
-/** Egy jegyzékbeli lánc alakja: a születés, 1–16 bejegyzés (ennek az azonosságnak), a bizonyítékok objektuma. */
+/** Egy jegyzékbeli lánc alakja: a létrejötte, 1–16 bejegyzés (ennek az azonosságnak), a bizonyítékok objektuma. */
 function lancAlakiHibaja(l, azonossag) {
   if (!l || typeof l !== 'object' || Array.isArray(l)) return 'a lánc egy objektum';
-  if (szuletesAlakiHibaja(l.szuletes)) return 'a lánc születése hibás';
+  if (letrejotteAlakiHibaja(l.letrejotte)) return 'a lánc létrejötte hibás';
   if (!Array.isArray(l.cserek) || !l.cserek.length || l.cserek.length > KULCSCSERE_KORLAT) return 'a lánc 1–16 bejegyzés';
   if (l.cserek.some((c) => lancBejegyzesAlakiHibaja(c))) return 'a lánc egy bejegyzése hibás';
   if (l.cserek[0].azonossag !== azonossag) return 'a lánc egy másik azonosságé';
@@ -97,11 +97,11 @@ export function kezelesJegyzekBetoltese(leiras, azonossag) {
 
 /**
  * Amit egy TÁR tud az azonosság kezeléséről: a `Kulcscsere` események láncai közül a legerősebb (`lancErosebbE` — nem a hosszabb),
- * a születésével és a benne álló helyreállítások bizonyítékaival (amelyik esemény hozta), és a kizárások (aláírásonként egyszer).
+ * a létrejöttével és a benne álló helyreállítások bizonyítékaival (amelyik esemény hozta), és a kizárások (aláírásonként egyszer).
  * ⚠️ A tárban lévőt hiszi el — oda csak kapun át kerül esemény.
  * @param {Object} tar
  * @param {string} azonossag
- * @returns {Promise<{lanc: {szuletes: Object, cserek: Array<Object>, bizonyitekok: Object}|null, kizarasok: Array<Object>}>}
+ * @returns {Promise<{lanc: {letrejotte: Object, cserek: Array<Object>, bizonyitekok: Object}|null, kizarasok: Array<Object>}>}
  */
 export async function tarKezelese(tar, azonossag) {
   const esemenyek = typeof tar?.kezelesEsemenyei === 'function' ? await tar.kezelesEsemenyei(azonossag)
@@ -114,7 +114,7 @@ export async function tarKezelese(tar, azonossag) {
       const cs = e.adat?.cserek;
       if (!Array.isArray(cs) || !cs.length || cs.some((c) => lancBejegyzesAlakiHibaja(c)) || cs[0].azonossag !== azonossag) continue;
       for (const [jel, b] of Object.entries(e.adat?.bizonyitekok ?? {})) bizonyitekok[jel] ??= b;
-      if (!lanc || lancErosebbE(cs, lanc.cserek)) lanc = { szuletes: e.adat.szuletes, cserek: cs };
+      if (!lanc || lancErosebbE(cs, lanc.cserek)) lanc = { letrejotte: e.adat.letrejotte, cserek: cs };
     } else if (e?.tipus === 'Kizaras') {
       const k = e.adat?.kizaras;
       if (!kizarasAlakiHibaja(k) && k.azonossag === azonossag && !kizarasok.has(k.alairas)) kizarasok.set(k.alairas, k);
@@ -143,7 +143,7 @@ export function jegyzekbe(jegyzek, { lanc = null, kizarasok = [], sajatKizarasok
     const kell = helyreallitasJelei(hozott.cserek);
     const sajat = (bizonyitekok) => Object.fromEntries(kell.filter((j) => bizonyitekok?.[j]).map((j) => [j, bizonyitekok[j]]));
     if (!ujLanc || lancErosebbE(hozott.cserek, ujLanc.cserek)) {
-      ujLanc = { szuletes: hozott.szuletes, cserek: hozott.cserek, bizonyitekok: sajat(hozott.bizonyitekok) };
+      ujLanc = { letrejotte: hozott.letrejotte, cserek: hozott.cserek, bizonyitekok: sajat(hozott.bizonyitekok) };
       valtozott = true;
     } else if (ugyanazALanc(hozott.cserek, ujLanc.cserek)) {
       const hianyzok = kell.filter((j) => !ujLanc.bizonyitekok[j] && hozott.bizonyitekok[j]);

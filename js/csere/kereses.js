@@ -16,7 +16,7 @@
 //
 // A tartó szava nem bizonyíték: a kérdező minden találatot maga ellenőriz — az alakját és a tartalmát (`bejegyzesTartalma`: a
 // fiók a cím kulcsa, két tulajdonos, a megújítás, a lejárat), a szűrőt (`cimIllik`), és a csomag aláírásait a kapun (a hívó
-// teszi a saját tárába). A cím forrása kimondva: a születés címe, vagy egy JAVASOLT cím (K9 — a tartó az elfogadást nem
+// teszi a saját tárába). A cím forrása kimondva: a létrejötte címe, vagy egy JAVASOLT cím (K9 — a tartó az elfogadást nem
 // ellenőrizheti; a kérdező a gondolat valódi, számított címével szűr, amint ismeri).
 //
 // Használják: koino.js (a kiszolgáló `kereses`-e, a `kereso keres` parancs), a próbák (`keresesProba.js`).
@@ -75,13 +75,13 @@ export function osztottMinta(s, veletlen = Math.random) {
  * ⭐ A TARTÓ válasza egy helyre: az INDEXELT bejegyzések közül a kérdésre illők (a teljes kérdésre szűrve), a legfrissebbek
  * elöl, legfeljebb `n`; a hely mérete (az indexeltek száma), és ha a cél fölött van, az osztódás mélysége.
  * @param {Array<Object>} bejegyzesek - a tartó indexelt bejegyzései ezen a helyen
- * @param {{kerdes: string, n?: number, koino: string, most?: number, osok?: Set<string>}} b - ⭐ D118 (⑤a): `osok` — a koino
- *        őseinek nevei (a hozott entitás bejegyzése az ős eseményeit hordozza)
+ * @param {{kerdes: string, n?: number, koino: string, most?: number, tovek?: Set<string>}} b - ⭐ D118 (⑤a): `tovek` — a koino
+ *        töveinek nevei (a hozott entitás bejegyzése a tő eseményeit hordozza)
  */
-export function helyTalalatai(bejegyzesek, { kerdes, n = KERESES_TALALAT_KORLAT, koino, most = Date.now(), osok = null }) {
+export function helyTalalatai(bejegyzesek, { kerdes, n = KERESES_TALALAT_KORLAT, koino, most = Date.now(), tovek = null }) {
   const illok = [];
   for (const b of bejegyzesek) {
-    const t = bejegyzesTartalma(b, koino, most, osok);   // ⭐ D118 (⑤a): a hozott entitásé is
+    const t = bejegyzesTartalma(b, koino, most, tovek);   // ⭐ D118 (⑤a): a hozott entitásé is
     if (t.rendben && cimIllik(t.cim, kerdes)) illok.push({ b, frissesseg: t.frissesseg });
   }
   illok.sort((x, y) => y.frissesseg - x.frissesseg);
@@ -115,19 +115,19 @@ export function keresesValaszAlakja(u) {
  * ⭐ A KÉRDEZŐ ELLENŐRZÉSE: a találatok közül, ami alakra és tartalomra jó, a kérdezett helyre esik, és a kérdésre illik —
  * gondolatonként egyszer (a frissebb), a cím forrásával. A csomag aláírásait a hívó ellenőrzi (a kapun).
  * @param {Array<*>} talalatok
- * @param {{kerdes: string, koino: string, hely?: bigint|null, most?: number, osok?: Set<string>}} b - ⭐ D118 (⑤a): `osok`
+ * @param {{kerdes: string, koino: string, hely?: bigint|null, most?: number, tovek?: Set<string>}} b - ⭐ D118 (⑤a): `tovek`
  *        mint a `helyTalalatai`-nál
- * @returns {Array<{g: string, cim: string, cimForrasa: 'szuletes'|'javaslat', frissesseg: number, b: Object}>}
+ * @returns {Array<{g: string, cim: string, cimForrasa: 'letrejotte'|'javaslat', frissesseg: number, b: Object}>}
  */
-export function talalatokEllenorzese(talalatok, { kerdes, koino, hely = null, most = Date.now(), osok = null }) {
+export function talalatokEllenorzese(talalatok, { kerdes, koino, hely = null, most = Date.now(), tovek = null }) {
   const ki = new Map();
   for (const nyers of talalatok ?? []) {
     const b = bejegyzesAlakja(nyers);
     if (!b) continue;
-    const t = bejegyzesTartalma(b, koino, most, osok);   // ⭐ D118 (⑤a): a hozott entitásé is
+    const t = bejegyzesTartalma(b, koino, most, tovek);   // ⭐ D118 (⑤a): a hozott entitásé is
     if (!t.rendben || !cimIllik(t.cim, kerdes)) continue;
     if (hely !== null && t.hely !== hely) continue;
-    const forras = b.esemenyek.some((e) => e.tipus === 'Javaslat') ? 'javaslat' : 'szuletes';
+    const forras = b.esemenyek.some((e) => e.tipus === 'Javaslat') ? 'javaslat' : 'letrejotte';
     const regi = ki.get(b.g);
     if (regi && regi.frissesseg >= t.frissesseg) continue;
     ki.set(b.g, { g: b.g, cim: t.cim, cimForrasa: forras, frissesseg: t.frissesseg, b });

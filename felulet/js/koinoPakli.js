@@ -1,11 +1,11 @@
 // felulet/js/koinoPakli.js
 
-// Felelősség: az örökölt `Pakli.js` a koinoban — és CSAK az, amit a prototípus nem tudhatott (D100, a ház).
+// Felelősség: az átvett `Pakli.js` a koinoban — és CSAK az, amit a prototípus nem tudhatott (D100, a ház).
 //
 // ===== ⭐ MIÉRT ALOSZTÁLY =====
 //
 // A `components/Pakli.js` a prototípusból **bájtra változatlanul** jött át (H3/A), mint a kártyák az 5.3-ban: a
-// láncos-testvéres nézet (felmenők, a kiválasztott, a bogár, a testvérek a kacsacsőrökkel), a lapos rendezés, a
+// láncos-szomszédos nézet (tövek, a kiválasztott, a bogár, a szomszédok a kacsacsőrökkel), a lapos rendezés, a
 // húzás, a görgetés — mind az övé. Az útvonalai a lapon fordulnak a program útvonalaira (`kartyaAdat.js`,
 // `apiHelper.js`). Amit a koino TÖBBET mond, mint a prototípus szervere, az ide kerül, a meglévő metódusok KÖRÉ
 // (előtte/utána), nem beléjük:
@@ -17,9 +17,9 @@
 //      a nem tartott kártya kerete szaggatott — a kártyák bájtra a prototípuséi, a jelölés a kirajzolás UTÁN kerül rájuk.
 //   3. ⭐ **A LAPOS NÉZET LAPOZÁSA (9. szabály):** a program egy oldalnyit ad, nem az egész paklit — a „További
 //      kártyák” a kurzorral kéri a következőt, és a lista végére fűzi.
-//   4. ⭐ **A FELDERÍTETLEN RÉSZ (D116):** a kártyán a leszármazottak (▾) és a testvérek (↔) ismert száma, és mellettük
-//      halványan, ami még nincs meg (a tartója szerint — „+N”); ha a kiválasztottnak van nem ismert testvére, a testvér-jelző
-//      mellett „+N testvér” — a számok a programtól (`koinoFelderitetlen.js`).
+//   4. ⭐ **A FELDERÍTETLEN RÉSZ (D116):** a kártyán az ágbeliek (▾) és a szomszédok (↔) ismert száma, és mellettük
+//      halványan, ami még nincs meg (a tartója szerint — „+N”); ha a kiválasztottnak van nem ismert szomszédja, a szomszéd-jelző
+//      mellett „+N szomszéd” — a számok a programtól (`koinoFelderitetlen.js`).
 //
 // ⚠️ A lap itt sem számol: minden szám és jel a programtól jön; ez a fájl csak megmutatja és újrakérdez.
 //
@@ -29,7 +29,7 @@ import Pakli from './components/Pakli.js';
 import { apiGet } from './utils/apiHelper.js';
 import { eemberMentese, aktivEntitasMentese, aktivEntitasLekerese } from './utils/authHelper.js';
 import { oldalAdatta, LAPOS_OLDAL } from './kartyaAdat.js';
-import { kartyaSzamokJelolese, testverHianyJelzo, testverHianyEltavolitasa } from './koinoFelderitetlen.js';
+import { kartyaSzamokJelolese, szomszedHianyJelzo, szomszedHianyEltavolitasa } from './koinoFelderitetlen.js';
 import { torzsMeretJelolese } from './koinoTorzs.js';   // ⭐ D120: a törzs mérete a kártyán
 import { JEL_OSZTALY as MAGYARAZAT_JEL } from './koinoMagyarazat.js';   // az állapot-sor ⓘ-je (az átíráskor marad)
 
@@ -167,7 +167,7 @@ export class KoinoPakli extends Pakli {
 
   /** A „Frissítés” gomb: elfelejtjük a fa-szeleteket, és a mostani kártyától újra. */
   async frissites() {
-    this.allapot.paklikEsTestverek = {};
+    this.allapot.paklikEsSzomszedok = {};
     const most = this.aktualisEntitas() ?? aktivEntitasLekerese();
     if (this.rendezesMod === 'hierarchikus') await this.init(most?.entitasId ?? null, most?.entitasTipus ?? null);
     else await this.init();
@@ -179,7 +179,7 @@ export class KoinoPakli extends Pakli {
    */
   async ujKoino() {
     console.log('KoinoPakli.ujKoino - KEZDÉS');
-    this.allapot.paklikEsTestverek = {};
+    this.allapot.paklikEsSzomszedok = {};
     this.feljegyzesek.clear();
     aktivEntitasMentese(null, null);
     await this.init();
@@ -190,13 +190,13 @@ export class KoinoPakli extends Pakli {
    * ⭐ AZ ALSÓ SÁV (Csaba, 2026-10-15): egy csere új eseményt hozott — csendben újra, a kiválasztás helyén (mint a H1
    * újrakérdezése: villogás nélkül, csak ha a fa-szelet tényleg változott). A többi fa-szelet gyorsítótára elavult: azt
    * elfelejtjük (a következő lépés frissen kéri). Ha a kiválasztott eltűnt (pl. egy egyezményről mindenki levette a
-   * pontját — D14), a szülőjére lépünk, ha az sincs, a legerősebb gyökérre.
-   * ⚠️ Betöltés és testvérváltás közben nem nyúlunk hozzá (a hívó később újra próbálja).
+   * pontját — D14), a tövére lépünk, ha az sincs, a legerősebb gyökérre.
+   * ⚠️ Betöltés és szomszédváltás közben nem nyúlunk hozzá (a hívó később újra próbálja).
    * @returns {Promise<boolean>} megtörtént-e (false: most nem lehetett)
    */
   async kulsoValtozas() {
     console.log('KoinoPakli.kulsoValtozas - KEZDÉS', { mod: this.rendezesMod });
-    if (this.testverBetoltesAlatt || this.allapot.betoltesFolyamatban) return false;
+    if (this.szomszedBetoltesAlatt || this.allapot.betoltesFolyamatban) return false;
     if (this.rendezesMod !== 'hierarchikus') {
       await this._laposUjrakerdezes();
       return true;
@@ -208,30 +208,30 @@ export class KoinoPakli extends Pakli {
     }
     const kartya = this.kartyaPeldanyok[this.kivalasztottIndex]?.entitas;
     const tipus = kartya?.entitasId?.toString() === kulcs ? kartya.entitasTipus : null;
-    const szulo = kartya?.entitasId?.toString() === kulcs ? kartya.szuloId ?? null : null;
+    const tove = kartya?.entitasId?.toString() === kulcs ? kartya.toveId ?? null : null;
     const elotte = this._szeletLenyomata(kulcs);
-    const megtartott = this.allapot.paklikEsTestverek[kulcs];
-    this.allapot.paklikEsTestverek = megtartott ? { [kulcs]: megtartott } : {};
+    const megtartott = this.allapot.paklikEsSzomszedok[kulcs];
+    this.allapot.paklikEsSzomszedok = megtartott ? { [kulcs]: megtartott } : {};
     await this.pakliLekerese(kulcs, tipus, true);
     if (this.feljegyzesek.get(kulcs)?.nemTalalt) {
-      // Eltűnt: a szülője (ha a program azt sem ismeri, az `init` a gyökértől indul). A `Pakli.js` csak típussal együtt
-      // kérdez entitásra — a szülő a kirajzolt láncban áll (a felmenők közt), onnan a típusa.
-      const szuloTipus = (megtartott?.pakli ?? []).find((e) => e.entitasId === szulo)?.entitasTipus ?? 'Gondolat';
-      if (szulo) aktivEntitasMentese(szulo, szuloTipus);
+      // Eltűnt: a töve (ha a program azt sem ismeri, az `init` a gyökértől indul). A `Pakli.js` csak típussal együtt
+      // kérdez entitásra — a tő a kirajzolt láncban áll (a tövek közt), onnan a típusa.
+      const toveTipus = (megtartott?.pakli ?? []).find((e) => e.entitasId === tove)?.entitasTipus ?? 'Gondolat';
+      if (tove) aktivEntitasMentese(tove, toveTipus);
       else aktivEntitasMentese(null, null);
-      const rendben = szulo ? await this.init(szulo, szuloTipus) : await this.init();
-      console.log('KoinoPakli.kulsoValtozas - VÉGE (a kiválasztott eltűnt)', { szulo, rendben });
+      const rendben = tove ? await this.init(tove, toveTipus) : await this.init();
+      console.log('KoinoPakli.kulsoValtozas - VÉGE (a kiválasztott eltűnt)', { tove, rendben });
       return true;
     }
     if (this._szeletLenyomata(kulcs) === elotte) {
-      this.testverJelzoFrissitese();
+      this.szomszedJelzoFrissitese();
       this._allapotSor();
       console.log('KoinoPakli.kulsoValtozas - VÉGE (nem változott)');
       return true;
     }
     // Változott: újra, a kiválasztás helyén. Ha a néző a kirajzolt láncon belül egy másik kártyát nyitott ki, annak a
     // láncát rajzoljuk (mint egy újratöltés ugyanott).
-    const pakli = this.allapot.paklikEsTestverek[kulcs]?.pakli ?? [];
+    const pakli = this.allapot.paklikEsSzomszedok[kulcs]?.pakli ?? [];
     const hol = pakli.findIndex((e) => e.entitasId === kulcs);
     this.kivalasztottIndex = hol >= 0 ? hol : 0;
     await this.kivalasztottSzovegFrissitese();
@@ -254,7 +254,7 @@ export class KoinoPakli extends Pakli {
 
   uresAllapotMegjelenites() {
     super.uresAllapotMegjelenites();
-    testverHianyEltavolitasa();
+    szomszedHianyEltavolitasa();
     this.megjelenitettKulcs = null;
     this._allapotSor();
     // ⭐ Az üres koino is lehet „még nem jött meg” (egy friss tag a szigorú (b) alatt) — várjunk rá.
@@ -263,7 +263,7 @@ export class KoinoPakli extends Pakli {
 
   async lapositottRendel() {
     this._ujrakerdezesLeallitasa();
-    testverHianyEltavolitasa();
+    szomszedHianyEltavolitasa();
     await super.lapositottRendel();
     this.megjelenitettKulcs = null;
     this._allapotSor();
@@ -371,8 +371,8 @@ export class KoinoPakli extends Pakli {
     // A kért entitás, ha a program (még) nem ismeri: a legerősebb gyökeret kaptuk helyette — ezt is megjegyezzük.
     if (jel.kert && jel.kert !== jel.kivalasztott) tegyuk(jel.kert, { ...jel, nemTalalt: true });
     // ⭐ A láncon belül kinyitott kártya fa-szelete a háttérben jön (a `Pakli.kartyaKivalasztasa`): ha annak hiányzik
-    // valamije (a szövege, a gyerekei), és az újrakérdezés már leállt, újraindul.
-    // (A rendes betöltés — `init`, testvérváltás — alatt nem: ott a kirajzolás ütemez.)
+    // valamije (a szövege, a hajtásai), és az újrakérdezés már leállt, újraindul.
+    // (A rendes betöltés — `init`, szomszédváltás — alatt nem: ott a kirajzolás ütemez.)
     // ⛔ (Csaba, 2026-11-21: „5 másodpercenként, rángatozik egyet a felület”): a csendes újrakérdezés SAJÁT válasza alatt sem — az
     // időzítő akkor épp üres (lefutott), és ez a jelzés a kezdő 4 mp-re állította vissza az ütemet: a várakozás sosem nőtt, a lap
     // örökké 6 mp-enként kérdezett (mérve a lapon). Az újrakérdezés maga ütemez tovább, a növekvő közzel.
@@ -415,7 +415,7 @@ export class KoinoPakli extends Pakli {
   async _ujrakerdezes() {
     this.ujrakerdezesIdozito = null;
     if (this.rendezesMod !== 'hierarchikus') return;
-    if (this.testverBetoltesAlatt) { this._ujrakerdezesUtemezese(); return; }
+    if (this.szomszedBetoltesAlatt) { this._ujrakerdezesUtemezese(); return; }
     const v = this._varakozas();
     console.log('KoinoPakli._ujrakerdezes - KEZDÉS', { mire: v.fajta, kulcs: v.kulcs });
 
@@ -451,7 +451,7 @@ export class KoinoPakli extends Pakli {
 
       if (valtozott && v.kulcs === this.megjelenitettKulcs && this.allapot.kivalasztottEntitasId === v.kulcs) {
         // A kirajzolt fa-szelet változott: újra, a kiválasztás helyén (a `paklitRendel` újra ütemez).
-        const pakli = this.allapot.paklikEsTestverek[v.kulcs]?.pakli ?? [];
+        const pakli = this.allapot.paklikEsSzomszedok[v.kulcs]?.pakli ?? [];
         const hol = pakli.findIndex((e) => e.entitasId === v.kulcs);
         this.kivalasztottIndex = hol >= 0 ? hol : 0;
         await this.kivalasztottSzovegFrissitese();
@@ -468,7 +468,7 @@ export class KoinoPakli extends Pakli {
           if (szoveg && kartya === this.kartyaPeldanyok[this.kivalasztottIndex]) kartya.bodyFrissitese(szoveg);
         }
       }
-      this.testverJelzoFrissitese();
+      this.szomszedJelzoFrissitese();
       this._allapotSor();
       this._ujrakerdezesUtemezese();
       console.log('KoinoPakli._ujrakerdezes - VÉGE', { valtozott });
@@ -482,11 +482,11 @@ export class KoinoPakli extends Pakli {
 
   /** Egy fa-szelet lenyomata (azonosítók, számok, jelek) — ebből látszik, hogy az újrakérdezés hozott-e valamit. */
   _szeletLenyomata(kulcs) {
-    const adat = this.allapot.paklikEsTestverek[kulcs];
+    const adat = this.allapot.paklikEsSzomszedok[kulcs];
     if (!adat) return '';
     const elem = (e) => [e.entitasId, e.adatok?.cim, e.hierarchikusOsszesPont, e.entitasSajatTudatpont,
       e.koinoForras?.osszPontForras, e.koinoForras?.tartom, JSON.stringify(e.koinoSzamok ?? null)];
-    return JSON.stringify([(adat.pakli ?? []).map(elem), (adat.testverek ?? []).map(elem)]);
+    return JSON.stringify([(adat.pakli ?? []).map(elem), (adat.szomszedok ?? []).map(elem)]);
   }
 
   // ===================================
@@ -494,39 +494,39 @@ export class KoinoPakli extends Pakli {
   // ===================================
 
   /**
-   * ⭐ D116: a testvér-jelző mellé a nem ismert testvérek száma (a kiválasztott fa-szeletének válaszából — `testverHiany`).
-   * A `TestverJelzo` bájtra a prototípusé; a többlet a frissítése UTÁN jön.
+   * ⭐ D116: a szomszéd-jelző mellé a nem ismert szomszédok száma (a kiválasztott fa-szeletének válaszából — `szomszedHiany`).
+   * A `SzomszedJelzo` bájtra a prototípusé; a többlet a frissítése UTÁN jön.
    */
-  testverJelzoFrissitese() {
-    // ⭐⭐ D138 ③: amíg a tér látszik, a háttérben dolgozó pakli nem rak ki jelet (a „+? testvér” a tér fölött lebegett) — a
+  szomszedJelzoFrissitese() {
+    // ⭐⭐ D138 ③: amíg a tér látszik, a háttérben dolgozó pakli nem rak ki jelet (a „+? szomszéd” a tér fölött lebegett) — a
     // kacsacsőröket sem (azok is a lap aljára kerülnek, nem a pakliba)
     if (terLathato()) {
-      this.testverJelzo?.eltavolitas?.();
-      testverHianyEltavolitasa();
+      this.szomszedJelzo?.eltavolitas?.();
+      szomszedHianyEltavolitasa();
       return;
     }
-    super.testverJelzoFrissitese();
+    super.szomszedJelzoFrissitese();
     const kulcs = this.allapot.kivalasztottEntitasId ?? null;
     const kartya = this.kartyaPeldanyok[this.kivalasztottIndex]?.entitas;
     if (this.rendezesMod !== 'hierarchikus' || !kulcs || kartya?.entitasId?.toString() !== kulcs) {
-      testverHianyEltavolitasa();
+      szomszedHianyEltavolitasa();
       return;
     }
-    testverHianyJelzo(this.feljegyzesek.get(kulcs)?.testverHiany ?? null);
+    szomszedHianyJelzo(this.feljegyzesek.get(kulcs)?.szomszedHiany ?? null);
   }
 
   /** A kirajzolt kártyák ágazati pontja mellé a forrás jele; a nem tartott kártya kerete szaggatott. */
   _forrasJelolese() {
     this.kartyaPeldanyok.forEach((kartya, i) => {
       const dom = this.kartyadomElemek[i];
-      // ⭐ D116: a leszármazottak és a testvérek száma, és ami még nincs meg (a forrás-jeltől függetlenül — a tartott kártya
+      // ⭐ D116: az ágbeliek és a szomszédok száma, és ami még nincs meg (a forrás-jeltől függetlenül — a tartott kártya
       // alatt is lehet még nem ismert)
       if (dom) kartyaSzamokJelolese(dom, kartya?.entitas?.koinoSzamok ?? null);
       if (dom) torzsMeretJelolese(dom, kartya?.entitas?.koinoTorzsMeret ?? null);   // ⭐ D120
       const forras = kartya?.entitas?.koinoForras;
       if (!dom || !forras) return;
       dom.classList.toggle('pakli-kartya--nem-tartott', !forras.tartom);
-      // A saját pont és a hozzájárulók: ha a pontjait sem láttuk (csak a születését), a 0 „nem tudom” — jel áll helyette.
+      // A saját pont és a hozzájárulók: ha a pontjait sem láttuk (csak a létrejöttét), a 0 „nem tudom” — jel áll helyette.
       if (forras.pontokIsmeretlenek) {
         for (const cimke of ['Hozzájárulók száma', 'Entitás saját tudatpontja']) {
           const e = dom.querySelector('.pakli-kartya__ikon-sor--tudatpont .pakli-kartya__ikon-elem[aria-label="' + cimke + '"]');
@@ -589,7 +589,7 @@ export class KoinoPakli extends Pakli {
     const v = this._varakozas();
     const f = this.feljegyzesek.get(this.megjelenitettKulcs ?? '') ?? v.feljegyzes;
     let szoveg = this.megjelenitettKulcs && f
-      ? f.pakli + ' kártya a láncban · ' + f.testverek + ' szomszéd'
+      ? f.pakli + ' kártya a láncban · ' + f.szomszedok + ' szomszéd'
       : 'Ebben a koinoban még nem ismerek gondolatot';
     if (v.fajta === 'kert') szoveg += ' · a keresett gondolat még nincs meg nálam';
     // ⭐ Ha van kitől kérni, az őrjárat elhozza; ha nincs (se társ, se ismert tartó), a kérelem csak a címjegyzékben

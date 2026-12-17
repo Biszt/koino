@@ -217,7 +217,7 @@ const FOGADO_KORLAT = 256;
  * @param {Function} b.halmazkent - async (szelet) → igaz, ha a szeletet halmazként egyeztetem (ott nem kell felajánlani)
  * @param {Function} [b.kezbesitett] - async () → Set: a már kézbesített saját eseményeim azonosítói
  * @param {Function} [b.kulcsai] - (esemény) → mely kulcsok alatt ajánlható fel (alapból a szelete; D95/4: a legfelső szintű
- *   születés a gyökér-darabja alatt is)
+ *   létrejötte a gyökér-darabja alatt is)
  * @param {Function} [b.most]
  */
 export function sajatKuldo({ tar, koino, szerzo, halmazkent, kezbesitett = async () => new Set(),

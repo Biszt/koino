@@ -1,21 +1,21 @@
 // js/allapot/ketReteg.js
 
-// Felelősség: ⭐⭐ D118 (a bekapcsolódás ③, 2026-10-24) — A KOINO KÉPE KÉT RÉTEGBEN: a múlt az ős szabályaival, a jelen a
+// Felelősség: ⭐⭐ D118 (a bekapcsolódás ③, 2026-10-24) — A KOINO KÉPE KÉT RÉTEGBEN: a múlt a tő szabályaival, a jelen a
 // koinoéval.
 //
 // A számítás három fázis (`allapotSzamitasa` → `javaslatokSzamitasa` → `szerkesztesiEgyezmenyekAlkalmazasa`). Egy
-// szülőre épülő koinonál a bemenet (a koino-szabály szerint — `koinoLanc.js`, ②b) az ősök vágás előtti eseményeit is
+// tőre épülő koinonál a bemenet (a koino-szabály szerint — `koinoLanc.js`, ②b) a tövek vágás előtti eseményeit is
 // hordozza; ez a modul két rétegre bontja:
 //
-//   · A MÚLT (a talaj): nemzedékenként, a gyökértől lefelé — az ős eseményei az ŐS szabályaival (a születéséből), a vágás
-//     pillanatára számolva, és az ős saját múltjával (rekurzívan). Ebből a gyermekbe a LEZÁRT döntések kerülnek át,
-//     rögzítve (D118/3: mindenki szavazatával, a szülő küszöbeivel — nem fordulhatnak meg).
-//   · A JELEN: a koino saját eseményei, és az ősökéből a szerkezet (mindenkié) és a súly (csak a bekapcsolódóké, a
+//   · A MÚLT (a talaj): szintenként, a gyökértől lefelé — a tő eseményei a TŐ szabályaival (a létrejöttéből), a vágás
+//     pillanatára számolva, és a tő saját múltjával (rekurzívan). Ebből a sarjba a LEZÁRT döntések kerülnek át,
+//     rögzítve (D118/3: mindenki szavazatával, a tő küszöbeivel — nem fordulhatnak meg).
+//   · A JELEN: a koino saját eseményei, és a tövekéből a szerkezet (mindenkié) és a súly (csak a bekapcsolódóké, a
 //     lánc-pontjukig — `jelenbenSzamit`), a koino szabályaival; a D14 itt ítél.
 //   · A VÉGREHAJTÁS: a múlt rögzített és a jelen elfogadott egyezményei egy sorban (a lejárat szerint, ugyanazzal a kóddal) —
 //     az entitások a vágáskori alakjukat kapják, és a jelen változásai arra épülnek.
 //
-// ⭐ Szülő nélküli koinonál (és a régi alaknál) a kép UGYANAZ, mint eddig: a bemenet egyetlen réteg.
+// ⭐ Tő nélküli koinonál (és a régi alaknál) a kép UGYANAZ, mint eddig: a bemenet egyetlen réteg.
 //
 // ⚠️ A múlt nem változik, csak bővül (a csere hozza a késve érkezőt) — a múlt képe gyorsítótárban, a bemenete szerint.
 //
@@ -26,35 +26,35 @@ import { javaslatokSzamitasa } from './javaslatSzamitas.js';
 import { szerkesztesiEgyezmenyekAlkalmazasa } from './szerkesztesiVegrehajtas.js';
 import { lancBekapcsolodoi, jelenbenSzamit, lancbanVan } from './koinoLanc.js';
 import { javaslatEntitasai } from './szabalyok.js';
-import { esemenyKoinoja, azonositoAlaku, koinoSzuleteseE, lancKulcsa } from '../esemeny/esemeny.js';
+import { esemenyKoinoja, azonositoAlaku, koinoLetrejotteE, lancKulcsa } from '../esemeny/esemeny.js';
 import { ALAP_SZABALYOK } from '../esemeny/koinoSzabalyok.js';
 import { lenyomatSzinkron } from '../esemeny/kanonikusAlak.js';
 
 // ===================================
-// A SZÜLETÉSEK LÁNCA A BEMENETBŐL
+// A LÉTREJÖTTEK LÁNCA A BEMENETBŐL
 // ===================================
 
 /**
- * A koino születéseinek lánca a bemenetből (a gyermektől a gyökér felé) — a bemenet a koino-szabály szerint a lánc
- * születéseit is hordozza (②b). Ahol egy születés hiányzik, ott véget ér.
+ * A koino létrejötteinek lánca a bemenetből (a sarjtól a gyökér felé) — a bemenet a koino-szabály szerint a lánc
+ * létrejötteit is hordozza (②b). Ahol egy létrejötte hiányzik, ott véget ér.
  * @param {Array<Object>} esemenyek
  * @param {string} koino
  * @returns {Array<Object>}
  */
 export function lancBemenetbol(esemenyek, koino) {
-  const szuletesek = new Map();
+  const letrejottek = new Map();
   for (const e of esemenyek) {
-    if (e?.tipus === 'KoinoLetrehozas' && e.koino === '' && azonositoAlaku(e.azonosito)) szuletesek.set(e.azonosito, e);
+    if (e?.tipus === 'KoinoLetrehozas' && e.koino === '' && azonositoAlaku(e.azonosito)) letrejottek.set(e.azonosito, e);
   }
   const lanc = [];
   const lattuk = new Set();
   let nev = koino;
   while (azonositoAlaku(nev) && !lattuk.has(nev)) {
     lattuk.add(nev);
-    const e = szuletesek.get(nev);
-    if (!e || !koinoSzuleteseE(e, nev)) break;
+    const e = letrejottek.get(nev);
+    if (!e || !koinoLetrejotteE(e, nev)) break;
     lanc.push(e);
-    nev = typeof e.adat?.szulo === 'string' ? e.adat.szulo : null;
+    nev = typeof e.adat?.tove === 'string' ? e.adat.tove : null;
   }
   return lanc;
 }
@@ -64,7 +64,7 @@ export function lancBemenetbol(esemenyek, koino) {
 // ===================================
 
 /**
- * ⭐⭐ A KOINO KÉPE — a három fázis, szülőre épülő koinonál két rétegben.
+ * ⭐⭐ A KOINO KÉPE — a három fázis, tőre épülő koinonál két rétegben.
  * @param {Array<Object>} esemenyek - a koino bemenete (a koino-szabály szerint — `koinoBemenete`)
  * @param {Object} beallitas
  * @param {string} [beallitas.koino] - a koino neve (ha nincs, egy réteg)
@@ -75,20 +75,20 @@ export function lancBemenetbol(esemenyek, koino) {
  * @param {number} [beallitas.koinoLetszam] - ⭐⭐ D134 (K5–K6): a koino létszáma a koinonra kerüléshez (az ET-8 hozza; nélküle egy
  *   általános egyezmény sem kerül a koinonra)
  * @param {Map<string, number>} [beallitas.bekapcsolodok] - a legfelső bekapcsolódás további bekapcsolódói — lánc (⭐⭐ D128: készülék) → pont (a ③ próbáinak; a ④-ig)
- * @returns {Promise<{allapot: Object, javaslatok: Map, mult: Object|null}>} a `mult`: a szülő vágáskori képe (ha van)
+ * @returns {Promise<{allapot: Object, javaslatok: Map, mult: Object|null}>} a `mult`: a tő vágáskori képe (ha van)
  */
 export async function koinoKepe(esemenyek, beallitas = {}) {
   const koino = beallitas.koino ?? null;
   const most = beallitas.most ?? Date.now();
   const lanc = koino ? lancBemenetbol(esemenyek, koino) : [];
   if (lanc.length < 2) return { ...(await haromFazis(esemenyek, koino, most, beallitas, null)), mult: null };
-  // ⭐ A bekapcsolódók nemzedékenként: a létrehozó (a születésével) és a bekapcsolódók (a bemenet bekapcsolódásaiból — ④a).
+  // ⭐ A bekapcsolódók szintenként: a létrehozó (a létrejöttével) és a bekapcsolódók (a bemenet bekapcsolódásaiból — ④a).
   const bekapcsolodok = lancBekapcsolodoi(lanc, beallitas.bekapcsolodok instanceof Map ? beallitas.bekapcsolodok : null, esemenyek);
-  return nemzedekKepe(esemenyek, lanc, bekapcsolodok, 0, most, beallitas);
+  return szintKepe(esemenyek, lanc, bekapcsolodok, 0, most, beallitas);
 }
 
 /** A `lanc[i]` koino képe `most`-kor: a múltja (ha van) a vágásakor, rögzítve; a jelene. */
-async function nemzedekKepe(esemenyek, lanc, bekapcsolodok, i, most, beallitas) {
+async function szintKepe(esemenyek, lanc, bekapcsolodok, i, most, beallitas) {
   let mult = null;
   let rogzitettek = null;
   if (i + 1 < lanc.length) {
@@ -98,9 +98,9 @@ async function nemzedekKepe(esemenyek, lanc, bekapcsolodok, i, most, beallitas) 
     rogzitettek = new Map([...mult.javaslatok].filter(([, j]) => j.statusz !== 'folyamatban'));
   }
   const bemenet = esemenyek.filter((e) => jelenbenSzamit(e, lanc, i, bekapcsolodok));
-  // ⭐⭐ D118 (⑤b): a szerzők LÁNCA ebben a nemzedékben (`lancbanVan`) — a láncon kívüli ős-esemény (a nem bekapcsolódó múltja) külön
-  // ág: nem elágazás és nem idő-visszalépés a gyermekbeli láncához képest; és a láncon lévő, de a jelenből kizárt esemény (a
-  // tagsági csomag, az ős születése, az elhagyott pont) ismert sorszám, nem hézag — különben a bekapcsolódó hazug bemondása csak
+  // ⭐⭐ D118 (⑤b): a szerzők LÁNCA ebben a szinten (`lancbanVan`) — a láncon kívüli tő-esemény (a nem bekapcsolódó múltja) külön
+  // ág: nem elágazás és nem idő-visszalépés a sarjbeli láncához képest; és a láncon lévő, de a jelenből kizárt esemény (a
+  // tagsági csomag, a tő létrejötte, az elhagyott pont) ismert sorszám, nem hézag — különben a bekapcsolódó hazug bemondása csak
   // jelzés volna (mérve).
   // ⭐⭐ D128: a lánc a készüléké (`lancKulcsa`).
   const lancAga = (e) => (lancbanVan(e, lanc, i, bekapcsolodok) ? lancKulcsa(e) : lancKulcsa(e) + '|' + esemenyKoinoja(e));
@@ -122,14 +122,14 @@ async function nemzedekKepe(esemenyek, lanc, bekapcsolodok, i, most, beallitas) 
 const multGyorsitotar = new Map();
 const MULT_EMLEK = 8;
 
-/** Egy ős (`lanc[i]`) képe a vágáskor (`vagas`) — gyorsítótárból, ha a múlt bemenete azóta nem változott. */
+/** Egy tő (`lanc[i]`) képe a vágáskor (`vagas`) — gyorsítótárból, ha a múlt bemenete azóta nem változott. */
 async function multKepe(esemenyek, lanc, bekapcsolodok, i, vagas, beallitas) {
   const nevek = new Set(lanc.slice(i).map((sz) => sz.azonosito));
   const azonositok = esemenyek.filter((e) => nevek.has(esemenyKoinoja(e))).map((e) => e.azonosito).sort();
   const kulcs = lanc[i].azonosito + '|' + vagas + '|' + lenyomatSzinkron(azonositok);
   const kesz = multGyorsitotar.get(kulcs);
   if (kesz) return kesz;
-  const kep = await nemzedekKepe(esemenyek, lanc, bekapcsolodok, i, vagas, { csakAtmeneti: beallitas.csakAtmeneti,
+  const kep = await szintKepe(esemenyek, lanc, bekapcsolodok, i, vagas, { csakAtmeneti: beallitas.csakAtmeneti,
     nemTartott: beallitas.nemTartott });
   if (multGyorsitotar.size >= MULT_EMLEK) multGyorsitotar.delete(multGyorsitotar.keys().next().value);
   multGyorsitotar.set(kulcs, kep);
@@ -182,8 +182,8 @@ function koinonosEgyezmenyek(javaslatok, szamitok, letszam = null, arany = ALAP_
  *
  * ⚠️ A SORREND CSAPDÁJA: a D14 (a 0 pontú entitás elfelejtése) az ELSŐ fázisban fut, a döntés a MÁSODIKBAN — a koinon pontja
  * pedig a döntésből következik. Ha egy elfogadott általános egyezményről mindenki levette a pontját, az első fázis már elfelejtette
- * (és a gyerekeit a felmenőjéhez tette). ⭐ Ilyenkor az első két fázis ÚJRA fut, a halmazzal (`koinonEgyezmenyek` — a pontja a D14
- * előtt kerül rá): az egyezmény a helyén marad, a gyerekeivel. A döntések ugyanazok (a koinon nem szavaz, a nevezőbe nem számít,
+ * (és a hajtásait a tövéhez tette). ⭐ Ilyenkor az első két fázis ÚJRA fut, a halmazzal (`koinonEgyezmenyek` — a pontja a D14
+ * előtt kerül rá): az egyezmény a helyén marad, a hajtásaival. A döntések ugyanazok (a koinon nem szavaz, a nevezőbe nem számít,
  * a lezárt döntés a lezárásakor rögzült). Ha egyiket sem felejtette el, a pont helyben kerül rá (ugyanazzal a függvénnyel) —
  * kétszeres számolás csak a ritka esetben.
  */

@@ -44,7 +44,7 @@ const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
 // ===================================
 
 /**
- * A programmal jött nézetek (D135 1.–2.: egyenrangúak a kártyáról bekapcsoltakkal; a programmal jönnek, nem a koino születésével).
+ * A programmal jött nézetek (D135 1.–2.: egyenrangúak a kártyáról bekapcsoltakkal; a programmal jönnek, nem a koino létrejöttével).
  * `kesz: false` — a lista megmutatja, de még nem nyitható és nem lehet alapértelmezett (a világtérkép: az első szélesebb körben
  * terjesztett koino előtt — 6.).
  */

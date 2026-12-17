@@ -13,13 +13,13 @@
 // erős entitás elnyomná az összes többit.)
 //
 // A HIERARCHIA: minden szinttel a terület a SZINT_OSZTO-ad részére csökken —
-// ez az, ami a beágyazást (containment) biztosítja. A gyereket nem kell abszolút
-// mérettel számolni, elég a szülőjéhez viszonyítva:
+// ez az, ami a beágyazást (containment) biztosítja. A hajtást nem kell abszolút
+// mérettel számolni, elég a tövéhez viszonyítva:
 //
-//   gyerekSugár / szülőSugár = √( gyerekPont / (20 × szülőPont) )
+//   hajtásSugár / tőSugár = √( hajtasPont / (20 × tőPont) )
 //
-// Mivel a hierarchikus össztudatpont halmozott (a szülőé tartalmazza a
-// leszármazottaiét), a gyerek pontja SOSEM nagyobb a szülőénél — így ez az arány
+// Mivel a hierarchikus össztudatpont halmozott (a tőé tartalmazza a
+// ágbelijeiét), a hajtás pontja SOSEM nagyobb a tőénél — így ez az arány
 // mindig legfeljebb 1/√20 ≈ 0,2236. A beágyazás tehát magától teljesül, nem kell
 // külön ellenőrizni.
 //
@@ -32,31 +32,31 @@
 // a terület (a koino_1.0 és a koino_1.1 backend `effektivMeret`-je is ezzel számol)
 export const SZINT_OSZTO = 20;
 
-// Ebből adódik a legnagyobb lehetséges gyerek/szülő sugár-arány: 1/√20 ≈ 0,2236
-export const LEGNAGYOBB_GYEREK_ARANY = 1 / Math.sqrt(SZINT_OSZTO);
+// Ebből adódik a legnagyobb lehetséges hajtás/tő sugár-arány: 1/√20 ≈ 0,2236
+export const LEGNAGYOBB_HAJTAS_ARANY = 1 / Math.sqrt(SZINT_OSZTO);
 
-// ===== GYEREK RELATÍV SUGARA =====
-// Egy al-entitás sugara a SZÜLŐJE sugarához viszonyítva (a szülő sugara = 1).
+// ===== HAJTÁS RELATÍV SUGARA =====
+// Egy al-entitás sugara a TÖVE sugarához viszonyítva (a tő sugara = 1).
 // Pontosan ezt az alakot várja a horgony-modul (`relR`).
 //
-// @param {number} gyerekPont - a gyerek hierarchikus össztudatpontja
-// @param {number} szuloPont - a szülő hierarchikus össztudatpontja
+// @param {number} hajtasPont - a hajtás hierarchikus össztudatpontja
+// @param {number} tovePont - a tő hierarchikus össztudatpontja
 // @returns {number} 0 és 1/√20 közötti arány
-export function gyerekRelativSugar(gyerekPont, szuloPont) {
-  // Védelem: 0 vagy hiányzó szülő-pont esetén nincs értelmes arány.
+export function hajtasRelativSugar(hajtasPont, tovePont) {
+  // Védelem: 0 vagy hiányzó tő-pont esetén nincs értelmes arány.
   // (A koino domain-szabálya szerint 0 tudatpontos entitás nem létezik — az
   // ilyet a rendszer törli —, de a rajzoló ettől még nem eshet szét.)
-  if (!(szuloPont > 0)) return 0;
+  if (!(tovePont > 0)) return 0;
 
-  const arany = Math.max(0, gyerekPont ?? 0) / (SZINT_OSZTO * szuloPont);
+  const arany = Math.max(0, hajtasPont ?? 0) / (SZINT_OSZTO * tovePont);
 
-  // A felső vágás elvileg sosem lép életbe (a gyerek pontja ≤ a szülőé), de ha
-  // az adat mégis inkonzisztens lenne, a gyerek akkor sem lóghat ki a szülőből
-  return Math.min(Math.sqrt(arany), LEGNAGYOBB_GYEREK_ARANY);
+  // A felső vágás elvileg sosem lép életbe (a hajtás pontja ≤ a tőé), de ha
+  // az adat mégis inkonzisztens lenne, a hajtás akkor sem lóghat ki a tőből
+  return Math.min(Math.sqrt(arany), LEGNAGYOBB_HAJTAS_ARANY);
 }
 
 // ===== GYÖKÉR RELATÍV SUGARA =====
-// A legfelső szinten nincs közös szülő, ezért a LEGERŐSEBB gyökérhez viszonyítunk:
+// A legfelső szinten nincs közös tő, ezért a LEGERŐSEBB gyökérhez viszonyítunk:
 // az kapja az 1-es sugarat, a többi ehhez képest kisebb (terület-arányosan).
 // Ez a „világ-keret" mértékegysége, amihez a horgony-modul legfelső szintje igazodik.
 //
@@ -75,17 +75,17 @@ export function gyokerRelativSugar(pont, legerosebbPont) {
 // ===== A MEGFORDÍTÁSUK: MEKKORA PONT KELL EGY ADOTT MÉRETHEZ? =====
 // A nézet nem csak azt kérdezi, „mekkora legyen ez az entitás" — a BETÖLTÉSNÉL a
 // fordítottját is: „mekkora tudatpont fölött érdemes egyáltalán lehozni egy
-// testvért, ha ekkora méret alatt úgysem látszana?" (Lásd `SikidomModal._pontKuszob`.)
+// szomszédot, ha ekkora méret alatt úgysem látszana?" (Lásd `SikidomModal._pontKuszob`.)
 //
 // Ez pontosan a fenti két függvény megfordítása, ezért van itt a helyük: ha a
 // méret-modell valaha változik, a két irány EGYÜTT változik. Külön leírva némán
 // elcsúszhatnának egymástól.
 //
-// @param {number} relSugar - a kívánt sugár a SZÜLŐ sugarának arányában
-// @param {number} szuloPont - a szülő hierarchikus össztudatpontja
+// @param {number} relSugar - a kívánt sugár a TŐ sugarának arányában
+// @param {number} tovePont - a tő hierarchikus össztudatpontja
 // @returns {number} ekkora pont adja pontosan ezt a relatív sugarat
-export function gyerekPontKuszob(relSugar, szuloPont) {
-  return SZINT_OSZTO * Math.max(0, szuloPont ?? 0) * relSugar * relSugar;
+export function hajtasPontKuszob(relSugar, tovePont) {
+  return SZINT_OSZTO * Math.max(0, tovePont ?? 0) * relSugar * relSugar;
 }
 
 // Ugyanaz a gyökér-szintre: ott a LEGERŐSEBB gyökérhez viszonyítunk (sugara = 1).
@@ -99,23 +99,23 @@ export function gyokerPontKuszob(relSugar, legerosebbPont) {
 
 // ===== A KÖZÉPSŐ LYUKAT MÁR NEM ITT SZÁMOLJUK =====
 // Korábban itt állt a `PAKOLASI_SURUSEG`, a `magSugarBecsles` és a
-// `gyokerMagSugar`: a még be nem töltött testvéreknek fenntartott üres mag
+// `gyokerMagSugar`: a még be nem töltött szomszédoknak fenntartott üres mag
 // méretét a tudatpontból BECSÜLTÜK, egy feltételezett kör-pakolási sűrűséggel.
 //
 // A becslés megbukott. Csak TERÜLETTEL számolt, pedig egy `w` szélességű gyűrűbe
 // egy `r > w/2` sugarú kör semennyi területtel sem fér be — a pakolás pedig épp
 // a legnagyobb kört teszi legkívülre. Ilyenkor a pakoló a magot felezve
 // „javított", akár nullára, és onnantól minden további adag némán elveszett
-// (600 gyerekes próbán 60-as adagokkal csak 180 jelent meg).
+// (600 hajtásos próbán 60-as adagokkal csak 180 jelent meg).
 //
 // AZ ELSŐ JAVÍTÁSI KÍSÉRLET (2026-08-05) a lyukat a KÉPERNYŐHÖZ horgonyozta: állandó
 // cél-átmérő képpontban. Ez is megbukott (2026-08-08): állandó képpont-méret mellett
-// a mag adat-térben zsugorodik, függetlenül attól, hány testvér van még hátra — a
+// a mag adat-térben zsugorodik, függetlenül attól, hány szomszéd van még hátra — a
 // később érkezőknek így nem maradt hely, és kifelé fűződő „kígyó" lett belőle.
 //
 // AZ ÉRVÉNYES MODELL (Csaba, 2026-08-08): a mag a HÁTRALÉVŐ TUDATPONTBÓL számolódik
 // (`SikidomModal._magSugar` és `MAG_SURUSEG`) — annyi helyet tartunk fenn, amennyi a
-// még hely nélküli testvéreknek kell.
+// még hely nélküli szomszédoknak kell.
 //
 // A pakolás utáni tényleges lyukat a `sikidomPakolas.pakolas` MÉRI és adja vissza.
 
@@ -132,7 +132,7 @@ export function abszolutSugar(pont, teruletFaktor = 1) {
 }
 
 export default {
-  gyerekRelativSugar, gyokerRelativSugar,
-  gyerekPontKuszob, gyokerPontKuszob, abszolutSugar,
-  SZINT_OSZTO, LEGNAGYOBB_GYEREK_ARANY
+  hajtasRelativSugar, gyokerRelativSugar,
+  hajtasPontKuszob, gyokerPontKuszob, abszolutSugar,
+  SZINT_OSZTO, LEGNAGYOBB_HAJTAS_ARANY
 };

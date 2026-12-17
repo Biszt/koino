@@ -44,7 +44,7 @@
 //
 // Használják: `koino.js` (a `ter` parancs és a `GET /api/ter` végpont).
 
-import { koinoSzuleteseListabol } from '../esemeny/esemeny.js';
+import { koinoLetrejotteListabol } from '../esemeny/esemeny.js';
 import { esemenyTarNyitasa, ismertKoinok, terJegyzekTarolo, alapHely } from '../tar/fajlTar.js';
 import { koinoEsemenyei } from '../tar/esemenyTar.js';
 import { tagE, ujIdentitasNezet } from './identitas.js';
@@ -94,27 +94,27 @@ export async function koinoKartyaja(hely, koino, beallitas = {}) {
 
   // ----- A LÉTREHOZÓ ESEMÉNY -----
   // ⚠️ HIÁNYOZHAT, ÉS AZ NEM HIBA (D19). Ha az eseményeket fájlból hoztam be, vagy a csere
-  // még nem ért ide, lehet, hogy a koino gondolatait ismerem, a SZÜLETÉSÉT nem. Olyankor
+  // még nem ért ide, lehet, hogy a koino gondolatait ismerem, a LÉTREJÖTTÉT nem. Olyankor
   // a kártya megmondja, hogy nem tudja — nem talál ki nevet.
-  // ⭐ D118/2: EGY szabállyal (`koinoSzuleteseListabol`) — a mappa neve a koino neve.
-  const alapitas = koinoSzuleteseListabol(esemenyek, koino);
+  // ⭐ D118/2: EGY szabállyal (`koinoLetrejotteListabol`) — a mappa neve a koino neve.
+  const alapitas = koinoLetrejotteListabol(esemenyek, koino);
 
   // ----- A HORGONYOK: ki lépett be ebbe a koinoba? -----
   // Szerzőnként EGY horgony számít (az elsője); a `Belepes` és a `KoinoLetrehozas`
   // ugyanúgy horgony (D56 — az alapító a rekurzió alapesete).
-  // ⭐ D118 (⑥): a BEKAPCSOLÓDÁS is horgony (a bekapcsolódóé a gyermekben — `tagsag.js` `HORGONY_TIPUSOK`); eddig a gyermek-koino
+  // ⭐ D118 (⑥): a BEKAPCSOLÓDÁS is horgony (a bekapcsolódóé a sarjban — `tagsag.js` `HORGONY_TIPUSOK`); eddig a koino-sarj
   // kártyája a bekapcsolódókat nem számolta, és a bekapcsolódó a sajátján „nem léptem be”-t látott.
   const horgonyok = new Map();                       // szerző → a horgony azonosítója
   for (const e of esemenyek) {
     if (!HORGONY_TIPUSOK.has(e.tipus)) continue;
-    if (e.tipus === 'KoinoLetrehozas' && e !== alapitas) continue;   // csak a koino születése horgony
+    if (e.tipus === 'KoinoLetrehozas' && e !== alapitas) continue;   // csak a koino létrejötte horgony
     if (!horgonyok.has(e.szerzo)) horgonyok.set(e.szerzo, e.azonosito);
   }
 
   // ----- ⭐ A HÁROM SZÁM (lásd a fejlécet) -----
   //
   // ⚠️ A NÉZET KÖZÖS a horgonyokra, és ez nem kényelem: enélkül a meghívási lánc
-  // bejárása szerzőnként újrakezdődne (3^mélység helyett az ős-halmaz — `identitas.js`).
+  // bejárása szerzőnként újrakezdődne (3^mélység helyett a tő-halmaz — `identitas.js`).
   const nezet = ujIdentitasNezet();
   let tagok = 0, nemEllenorizhetok = 0;
   for (const horgony of horgonyok.values()) {
@@ -139,7 +139,7 @@ export async function koinoKartyaja(hely, koino, beallitas = {}) {
     // ⚠️ A SZERZŐ ÓRÁJA — állítás, nem mért idő. A kártya ezért mutatja mellette az
     // `eloszorLattam`-ot is, ami a SAJÁT megfigyelésem.
     letrehozva: alapitas?.ido ?? null,
-    ismeremASzuleteset: !!alapitas,
+    ismeremALetrejottet: !!alapitas,
 
     // ⭐ A HÁROM SZÁM — a létszám súlya a különbségükben van.
     belepok: horgonyok.size,
@@ -153,10 +153,10 @@ export async function koinoKartyaja(hely, koino, beallitas = {}) {
     miert: en?.ok ?? 'nem léptem be ebbe a koinoba',
     enAlapitottam: !!alapitas && alapitas.szerzo === beallitas.szerzo,
 
-    // ⭐⭐ D118 (⑥): A CSALÁDFA — a szülője (a születéséből; a neve és a gyermekek a tér egészéből — `terKartyai`), és ⭐ D127:
-    // ide bekapcsolódtam-e (a horgonyom itt a bekapcsolódásom). Hogy innen hova kapcsolódtam be, azt a gyermekek kártyái mondják
-    // (`terKartyai` — a szülőben nem írunk semmit, KÖ4 (A)).
-    szulo: typeof alapitas?.adat?.szulo === 'string' ? alapitas.adat.szulo : null,
+    // ⭐⭐ D118 (⑥): AZ ERDŐ — a töve (a létrejöttéből; a neve és a sarjak a tér egészéből — `terKartyai`), és ⭐ D127:
+    // ide bekapcsolódtam-e (a horgonyom itt a bekapcsolódásom). Hogy innen hova kapcsolódtam be, azt a sarjak kártyái mondják
+    // (`terKartyai` — a tőben nem írunk semmit, KÖ4 (A)).
+    tove: typeof alapitas?.adat?.tove === 'string' ? alapitas.adat.tove : null,
     enBekapcsolodtam: enHorgonyEsemenye?.tipus === 'Bekapcsolodas'
   };
 
@@ -229,19 +229,19 @@ export async function terKartyai(hely = alapHely(), beallitas = {}) {
     kartyak.push(kartya);
   }
 
-  // ----- ⭐⭐ D118 (⑥): A CSALÁDFA — a szülő neve és a gyermekek (csak a készüléken ismert koinok közül: a tér hatóköre) -----
+  // ----- ⭐⭐ D118 (⑥): AZ ERDŐ — a tő neve és a sarjak (csak a készüléken ismert koinok közül: a tér hatóköre) -----
   const nevSzerint = new Map(kartyak.map((k) => [k.azonosito, k.nev]));
   for (const k of kartyak) {
-    k.szuloIsmert = !!k.szulo && nevSzerint.has(k.szulo);
-    k.szuloNev = k.szuloIsmert ? nevSzerint.get(k.szulo) : null;
-    k.gyermekek = kartyak.filter((g) => g.szulo === k.azonosito).map((g) => ({ azonosito: g.azonosito, nev: g.nev }));
-    // ⭐ D127: innen hova kapcsolódtam be — a gyermekek kártyáiból (ahol a horgonyom a bekapcsolódásom); itt közben megmaradtam
-    k.bekapcsolodtam = kartyak.filter((g) => g.szulo === k.azonosito && g.enBekapcsolodtam).map((g) => g.azonosito);
-    // ⭐⭐ D119 (①b): és a koino-verzió kártyákról ismert gyermekek — a tárukat a készülék még nem ismeri (a kártya a szülő
-    // cseréjével jön); a hívó adja (`kartyaGyermekek`: koino → [{ azonosito, nev }]).
-    for (const g of beallitas.kartyaGyermekek?.get?.(k.azonosito) ?? []) {
-      if (!k.gyermekek.some((x) => x.azonosito === g.azonosito)) {
-        k.gyermekek.push({ azonosito: g.azonosito, nev: g.nev ?? null, kartyarol: true, zart: g.zart ?? null });
+    k.toveIsmert = !!k.tove && nevSzerint.has(k.tove);
+    k.toveNev = k.toveIsmert ? nevSzerint.get(k.tove) : null;
+    k.sarjak = kartyak.filter((g) => g.tove === k.azonosito).map((g) => ({ azonosito: g.azonosito, nev: g.nev }));
+    // ⭐ D127: innen hova kapcsolódtam be — a sarjak kártyáiból (ahol a horgonyom a bekapcsolódásom); itt közben megmaradtam
+    k.bekapcsolodtam = kartyak.filter((g) => g.tove === k.azonosito && g.enBekapcsolodtam).map((g) => g.azonosito);
+    // ⭐⭐ D119 (①b): és a koino-verzió kártyákról ismert sarjak — a tárukat a készülék még nem ismeri (a kártya a tő
+    // cseréjével jön); a hívó adja (`kartyaSarjak`: koino → [{ azonosito, nev }]).
+    for (const g of beallitas.kartyaSarjak?.get?.(k.azonosito) ?? []) {
+      if (!k.sarjak.some((x) => x.azonosito === g.azonosito)) {
+        k.sarjak.push({ azonosito: g.azonosito, nev: g.nev ?? null, kartyarol: true, zart: g.zart ?? null });
       }
     }
   }
@@ -251,7 +251,7 @@ export async function terKartyai(hely = alapHely(), beallitas = {}) {
     const ae = ertekhez(a, rendezes, jegyzet);
     const be = ertekhez(b, rendezes, jegyzet);
 
-    // ⚠️ A HIÁNYZÓ ÉRTÉK MINDIG HÁTRA. Amelyik koinonak nem ismerem a születését, annak
+    // ⚠️ A HIÁNYZÓ ÉRTÉK MINDIG HÁTRA. Amelyik koinonak nem ismerem a létrejöttét, annak
     // nincs létrehozási ideje — az ilyen a lista VÉGÉRE kerül, akármelyik irányba
     // rendezünk. Különben megfordításkor épp a legkevésbé ismert koinok ugranának előre.
     if (ae === null && be === null) return a.azonosito < b.azonosito ? -1 : 1;

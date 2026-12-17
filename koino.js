@@ -10,7 +10,7 @@
 //
 // ⚠️ EZ NEM A KOINO FELÜLETE. Ez fejlesztői eszköz, ugyanúgy, ahogy a korábbi böngészős
 // nézet is az volt: a modell kipróbálására való. A valódi felület a prototípus
-// pakli-nézetéből öröklődik (D22, docs/felulet_terv.md), amikor a modell megállapodott.
+// pakli-nézetét veszi át (D22, docs/felulet_terv.md), amikor a modell megállapodott.
 //
 // Használat:
 //   node koino.js                          — mi az állapot
@@ -194,7 +194,7 @@ import { kiseroAdo, osszesHelyreallitasFelvetele } from './js/tar/esemenyTar.js'
 import { helyreallitasokAllapota, helyreallitasBizonyitekEllenorzese, javaslatKerelembol } from './js/allapot/helyreallitas.js';   // ⭐⭐ D128   // ⭐⭐ D128 (②e2): a helyreállítások
 // ⭐ B/2: a szelet-kulcs (az előléptetéshez).
 import {
-  szelet, esemenyEllenorzese, tanusitvanyKereso, bejelentesHelyei, azonositoAlaku, esemenyKoinoja, koinoSzuleteseE, koinoSzuleteseListabol,
+  szelet, esemenyEllenorzese, tanusitvanyKereso, bejelentesHelyei, azonositoAlaku, esemenyKoinoja, koinoLetrejotteE, koinoLetrejotteListabol,
   KOINO_VERZIO, koinoVerzioE, lancKulcsa, KOINON_KULCS, KOINON_TIPUSOK, koinonHelyei
 } from './js/esemeny/esemeny.js';
 // ⭐⭐ D119 (①a): a kód-csomag — a futó program kódja a koino-verzió kártyájára, és a koino programjával összevetve.
@@ -208,7 +208,7 @@ import { szabalyokAlakiHibaja, ALAP_SZABALYOK, koinoSzabalyai, teljesSzabalyok, 
 // ⭐⭐ D129: a kézikönyv — a nevek (a mag része) és az alap-tartalom (NEM a mag része: a szövegek a programé)
 import { rendszerNevE, rendszerAzonosito, esemenyRendszerNevei, KOINON } from './js/esemeny/rendszerEntitas.js';
 import { programAlapTartalma, kezikonyvSzovege, programJavaslatai } from './js/kezikonyv/kezikonyv.js';
-import { szuletesLanc, szuloTagsagaEpitese, bekapcsolodasokEllenorzese, koinoNezete, lancNezete } from './js/allapot/koinoLanc.js';
+import { letrejotteLanc, toveTagsagaEpitese, bekapcsolodasokEllenorzese, koinoNezete, lancNezete } from './js/allapot/koinoLanc.js';
 import { koinoKepe, koinonraKerul } from './js/allapot/ketReteg.js';
 // ⭐⭐ D134 (K6 (A)): a koino létszáma — ma ismeretlen (az ET-8 hozza); a koinonra kerülés bemenete
 import { koinoLetszama } from './js/allapot/koinoLetszam.js';
@@ -243,7 +243,7 @@ import {
   KOINON_JELOLT_KORLAT, KOINON_POTLAS_KOZ, potlasSorsolasa, veletlenDarab, potlasJeloltjei, nyitasTerhe, potlasValasztasa,
   potlasDonthet, teherSzazalek, potlasEredmenySzovege, potlasIndulasSzovege,
   // ⭐⭐ D130 (④c4 — KO18 (C)): a kettéválás és az átadás
-  kettevalasSzerepei, orokoltEllenorzese, KOINON_ATADAS_SOR, kettevalasSzovege,
+  kettevalasSzerepei, atvettEllenorzese, KOINON_ATADAS_SOR, kettevalasSzovege,
   // ⭐⭐ D130 (④d3): a kopogtató út csak kevés közvetlen válasz után
   kopogtatoUtKell, KOINON_KOZVETLEN_KOROK,
   // ⭐⭐ D130 (⑤a): a látott címek (a terep számlálás-naplójához — egy forrásból a számlálással)
@@ -307,7 +307,7 @@ import {
   lezarasiOsszegzesKiadasa,
   // ⭐⭐ D130 (③a): a döntés tömör alakja (KoinonOsszegzes)
   koinonOsszegzesKiadasa,
-  // ⭐⭐ D119 (①a): a koino-verzió — a gyermek születése a szülőben, a kóddal; és a szabad pontjaim (az előzetes vizsgálathoz).
+  // ⭐⭐ D119 (①a): a koino-verzió — a sarj létrejötte a tőben, a kóddal; és a szabad pontjaim (az előzetes vizsgálathoz).
   koinoVerzioLetrehozasa, szabadTudatpontjaim,
   // ⭐⭐ D126 (PR4): a nézet-kártya (a kód a szövegében, egy csatolt HTML-fájl)
   nezetLetrehozasa,
@@ -322,7 +322,7 @@ import { NEZET_TIPUS, NEZET_LISTA_KORLAT, nezetKodja, kodSzovege, kodNeve, nezet
   modulBekapcsolasa, modulKikapcsolasa, modulMindenholKi, bekapcsoltModul, konyvtarAlakja, modulFelvetele, modulTorlese, kartyaAllasa
 } from './js/allapot/nezetKartya.js';
 import { NEZET_FELULET, NEZET_KIMONDAS, nezetKeretTartalma, nezetEntitasa, nezetKerdesAlakja, nezetNyilatkozata, NEZET_KERDES_SZOVEGE,
-  gyerekKurzor } from './js/felulet/nezetFelulet.js';
+  hajtasKurzor } from './js/felulet/nezetFelulet.js';
 import { tagE, tanusithatE, lepcso2E, ujIdentitasNezet, tagsagiEsemenyekGyujtese } from './js/allapot/identitas.js';
 // ⭐ D93/3: a zárt koino kapuja — a tagság tiszta számítása és a tagsági csomag ellenőrzése.
 import { tagsagiIndex, szerzoTagsaga, tagsagiCsomagEllenorzese, TAGSAGI_CSOMAG, LANC_TIPUSOK } from './js/allapot/tagsag.js';
@@ -399,7 +399,7 @@ import {
   // ⭐⭐ D140 (RA3): a Részletes adatok két al-ablaka (a hozzájárulók egy oldala, egy küszöb eloszlása)
   entitasHozzajarului, entitasErtekEloszlasa,
   kuszobokBefele, kuszobokKifele,
-  hianyzoFelmenok,
+  hianyzoTovek,
   // ⭐ A ház (D100): a hierarchikus pakli.
   pakliHierarchia,
   // ⭐⭐ D129 (③): egy kézikönyv-bejegyzés (az ⓘ buborékja)
@@ -411,7 +411,7 @@ import {
   // ⭐ D112 ③: a felderítés állása (a Struktúra sorrendje a háttérben).
   felderitesAllasa,
   // ⭐ D101 ④: a Síkidom nézet.
-  sikidomGyerekek, sikidomOslanc,
+  sikidomHajtasok, sikidomTolanc,
   // ⭐ D101 ⑤: a Keresés (a helyi alja).
   keresesHelyben,
   // ⭐ D101 ⑥: az értesítések pillanatképe.
@@ -425,8 +425,8 @@ import {
   csereUdpResen, fajlRandevu, szeletUdpResen, kezfogasUdpResen, kerelemUdpResen, kerelemSorozatUdpResen, valaszUdpResen,
   UTOLAGOS_KEZFOGAS_IDO
 } from './js/csere/udpVonal.js';
-// ⭐⭐ D119 (③): a családi csere — a család a nyitásban (`cs`), és a család másik koinojának szóló kérés átadása.
-import { parbeszed, CSALAD_KORLAT } from './js/csere/vonal.js';
+// ⭐⭐ D119 (③): az erdőbeli csere — az erdő a nyitásban (`cs`), és az erdő másik koinojának szóló kérés átadása.
+import { parbeszed, ERDO_KORLAT } from './js/csere/vonal.js';
 // ⭐⭐ D92: a kérelem (az alapkérdések) és az össz-pont.
 import {
   fejlecekValasza, fejlecKepe, mintakValasza, mintaKeres, fejlecekEllenorzese, torzsLenyomatai, kerelemAlakja, tovabbiUgras, UGRAS_MAX,
@@ -449,10 +449,10 @@ import {
 
 // ===== ÁLLANDÓK =====
 
-// ⭐⭐ D118/2 (Csaba, 2026-10-24): a koino neve a SZÜLETÉSE LENYOMATA — a `KOINO_AZONOSITO` ezen a készüléken csak helyi
+// ⭐⭐ D118/2 (Csaba, 2026-10-24): a koino neve a LÉTREJÖTTE LENYOMATA — a `KOINO_AZONOSITO` ezen a készüléken csak helyi
 // BECENÉV (alapból `sajat`), és a `becenevek.json` mondja meg, melyik koinoé (a `koino` parancs, a `csatlakoz` és a `behoz`
-// jegyzi). A lenyomat-alakú becenév maga a név. ⚠️ A nem jegyzett szabad becenév a RÉGI alak (a neve nincs a születéséhez
-// kötve — `docs/koltozes_atvizsgalas.md` 3.): a régi adat így olvasható marad, de új koino csak az új alakban születik.
+// jegyzi). A lenyomat-alakú becenév maga a név. ⚠️ A nem jegyzett szabad becenév a RÉGI alak (a neve nincs a létrejöttéhez
+// kötve — `docs/koltozes_atvizsgalas.md` 3.): a régi adat így olvasható marad, de új koino csak az új alakban létrejön.
 const KOINO_BECENEV = process.env.KOINO_AZONOSITO ?? 'sajat';
 const KOINO = await koinoBecenevFeloldasa(KOINO_BECENEV);
 const KEZDO_PONT = 100;
@@ -524,7 +524,7 @@ const tarolo = kulcsTarolo();
 // meg akar előzni. Ugyanaz a csapda, mint az `Allaspont`-nál és a `fajlok` feliratánál —
 // *ahol a szöveg mást mond, mint a szándék, ott valaki a szöveget hiszi el.*
 //
-// Ezért a visszatöltés a kulcs SZÜLETÉSE ELŐTT dől el, és utána kilépünk: ez a parancs
+// Ezért a visszatöltés a kulcs LÉTREJÖTTE ELŐTT dől el, és utána kilépünk: ez a parancs
 // nem a koinoval dolgozik, hanem magával a személyazonossággal.
 const [parancs, ...ervek] = process.argv.slice(2);
 
@@ -566,7 +566,7 @@ if (parancs === 'visszatolt') {
 // ===================================
 //
 // A telepítők hívják (`telepites feljegyez rendszer=windows|termux [node=koino|elotte] [ikon=<út>]`), még az indítás előtt: egy friss
-// gépen itt még nincs azonosság, és nem is születhet — különben a párosítás (`keszulek csatlakoz`) egy meglévő azonosságot találna.
+// gépen itt még nincs azonosság, és nem is jöhet létre — különben a párosítás (`keszulek csatlakoz`) egy meglévő azonosságot találna.
 // Argumentum nélkül kiírja a feljegyzést. A feljegyzés hibája a telepítést nem állítja meg (a telepítő nem várja a sikerét).
 if (parancs === 'telepites') {
   try {
@@ -813,7 +813,7 @@ if (parancs === 'helyreallitas') {
       // ⭐⭐ D128 (③b): a lánc a BIZONYÍTÉKOKKAL a kezelés-jegyzékbe — a kulcsfájl a bizonyítékokat nem őrzi, a jegyzékből viszi be a
       // készülék a koinoiba, ahol még nincs (a következő parancsok elején).
       await kezelesTarolo(dirname(tarolo.fajl)).modosit(async (leiras) => jegyzekbe(kezelesJegyzekBetoltese(leiras, r.nev),
-        { lanc: { szuletes: esemeny.adat.szuletes, cserek: esemeny.adat.cserek, bizonyitekok: esemeny.adat.bizonyitekok ?? {} } }).jegyzek);
+        { lanc: { letrejotte: esemeny.adat.letrejotte, cserek: esemeny.adat.cserek, bizonyitekok: esemeny.adat.bizonyitekok ?? {} } }).jegyzek);
       kiir(SZIN.jo + 'Visszakaptad az azonosságodat — a neved ugyanaz: ' + rovidAzonosito(r.nev) + SZIN.vege);
       if (r.elhagyott) kiir(SZIN.nem + '  ⚠ A korábbi azonosság ezen a készüléken ELVESZETT: ' + rovidAzonosito(r.elhagyott) + SZIN.vege);
       kiir(r.papir ? '  Az új papírod a csere-kulcs.json-ban — papírra: node koino.js papir'
@@ -832,7 +832,7 @@ if (parancs === 'helyreallitas') {
   }
 }
 // ===================================
-// ⭐⭐ D128 (④a — KF1 (A)): AZ ÚJ KÉSZÜLÉK PÁROSÍTÁSA — a kulcs-biztosítás ELŐTT (különben új azonosság születne)
+// ⭐⭐ D128 (④a — KF1 (A)): AZ ÚJ KÉSZÜLÉK PÁROSÍTÁSA — a kulcs-biztosítás ELŐTT (különben új azonosság létrejönne)
 // ===================================
 //
 // `keszulek csatlakoz <a párosító kód> [nev=<a készülék neve>] [felulir]` — a kezelő (a laptop: `keszulek felvesz`) kiírta a kódot és
@@ -874,7 +874,7 @@ if (parancs === 'keszulek' && ervek[0] === 'csatlakoz') {
     if (!(await tanusitvanyEllenorzese(t)).rendben || t.keszulek !== keszulek || t.azonossag !== kod.n) {
       throw new Error('A kapott tanúsítvány nem hiteles (vagy nem ennek a készüléknek, ennek az azonosságnak szól).');
     }
-    const nevem = await kezeloNelkuliAzonossagMentese(tarolo, { szuletes: eredmeny.azonossag.szuletes,
+    const nevem = await kezeloNelkuliAzonossagMentese(tarolo, { letrejotte: eredmeny.azonossag.letrejotte,
       cserek: Array.isArray(eredmeny.azonossag.cserek) ? eredmeny.azonossag.cserek : [] });
     if (nevem !== kod.n) throw new Error('A kapott azonosság nem a kódban lévő.');
     await keszulekTarolo().ir({ mi: 'koino-keszulek', valtozat: 1, kulcs: await kulcsparLeirasa(ujKulcspar), tanusitvany: t });
@@ -919,9 +919,9 @@ if (existsSync(HELYREALLITAS_KERELEM_FAJL) && !(await tarolo.olvas())) {
 // ⭐⭐ D128 (ET-3 — a kulcs: több készülék és a helyreállítás): KÉT KULCS. Az AZONOSSÁG kulcsa (a régi kulcs — a nevem, a
 // `kulcs.json`) csak kezel: tanúsítja a készülékkulcsot; a mindennapi aláírás a KÉSZÜLÉKÉ (`keszulek.json`), a saját láncán.
 // ⚠️ A készülék neve a láncra kerül (a tanúsítványban) — ezért nem a gép neve (D6: személyes adat soha a láncra), csak a fajtája.
-const { kulcspar: azonossagKulcspar, ujE, csere: ujCsereKulcs, szuletettE } = await kulcsparBiztositasa(tarolo);
-// ⭐⭐ D128 (②a — KC1 (A)): a NEVEM a születésem lenyomata (az első kulcs, a csere-kulcs lenyomata, a fizetési kulcs együtt).
-const szerzo = await azonossagNeve(azonossagKulcspar.szuletes);
+const { kulcspar: azonossagKulcspar, ujE, csere: ujCsereKulcs, letrejottE } = await kulcsparBiztositasa(tarolo);
+// ⭐⭐ D128 (②a — KC1 (A)): a NEVEM a létrejöttöm lenyomata (az első kulcs, a csere-kulcs lenyomata, a fizetési kulcs együtt).
+const szerzo = await azonossagNeve(azonossagKulcspar.letrejotte);
 // ⭐⭐ D128 (②a — KC3 (A)): a CSERE-KULCS a gépen nem maradhat — kiírjuk egy fájlba, és amíg ott van, minden induláskor szólunk:
 // vidd el (papírra vagy pendrive-ra), és töröld. ⭐⭐ (②c) A papír: `papir` — 14 betűcsoport és a QR; a `papir kesz <kód>` a leírt
 // kódot összeveti a fájléval, és ha egyezik, a fájlt törli.
@@ -975,7 +975,7 @@ const kezelesJegyzekTar = kezelesTarolo(dirname(tarolo.fajl));
 /** A saját kulcsfájlom tudása a kezelésről: a lánca, ha volt csere (a helyreállítás bizonyítékait a befejezés a jegyzékbe tette). */
 function sajatKezelesTudasa() {
   const cs = azonossagKulcspar.cserek;
-  return Array.isArray(cs) && cs.length ? { lanc: { szuletes: azonossagKulcspar.szuletes, cserek: cs, bizonyitekok: {} } } : {};
+  return Array.isArray(cs) && cs.length ? { lanc: { letrejotte: azonossagKulcspar.letrejotte, cserek: cs, bizonyitekok: {} } } : {};
 }
 
 /**
@@ -1001,7 +1001,7 @@ async function kezelesGondozasaItt(kk, { tudas = null } = {}) {
 }
 
 /**
- * Az azonosságom kezelése MINDEN koinomba, amit a készülék ismer (a tér koinoi, amelyeknek a születése megvan) — a kezelő parancsok
+ * Az azonosságom kezelése MINDEN koinomba, amit a készülék ismer (a tér koinoi, amelyeknek a létrejötte megvan) — a kezelő parancsok
  * után. ⚠️ Egy koino hibája nem akasztja meg a többit.
  * @param {{tudas?: Object}} [b]
  * @returns {Promise<Array<{koino: string, nev: string|null, lanc: Object|null, kizarasok: Array<Object>, hibak: Array<string>}>>}
@@ -1013,7 +1013,7 @@ async function kezelesMindenKoinomba({ tudas = null } = {}) {
     try {
       const ktar = k === KOINO ? tar : await koinoTaraEgyszer(k);
       const sz = azonositoAlaku(k) ? await ktar.esemeny(k) : null;
-      if (azonositoAlaku(k) && !sz) continue;   // a születése még nincs a készüléken
+      if (azonositoAlaku(k) && !sz) continue;   // a létrejötte még nincs a készüléken
       nev = sz?.adat?.nev ?? null;
       const kk = k === KOINO ? kornyezet
         : { koino: k, kulcspar, szerzo, tar: ktar, darabTar: fajlBlobTarolo(k), lancTarolo: lancTarolo(k) };
@@ -1098,7 +1098,7 @@ function koinoListaAlakja(kl) {
 }
 
 /**
- * A SAJÁT koino-listám (a saját készülékemnek): a készülékem ismert koinoi (amelyeknek a születése megvan), és ott a láncom vége.
+ * A SAJÁT koino-listám (a saját készülékemnek): a készülékem ismert koinoi (amelyeknek a létrejötte megvan), és ott a láncom vége.
  * Tíz percig emlékszik rá (a cserék gyakoriak, a láncok vége nem kell percre pontosan).
  */
 async function sajatKoinoListam() {
@@ -1108,7 +1108,7 @@ async function sajatKoinoListam() {
     if (!azonositoAlaku(k) || lista.length >= KOINO_LISTA_KORLAT) continue;
     try {
       const ktar = await koinoTaraEgyszer(k);
-      if (!(await ktar.esemeny(k))) continue;   // a születése még nincs meg
+      if (!(await ktar.esemeny(k))) continue;   // a létrejötte még nincs meg
       lista.push({ k, n: (await lancVege(ktar, KESZULEK)).sorszam - 1 });
     } catch { /* egy koino hibája nem akasztja meg a listát */ }
   }
@@ -1163,7 +1163,7 @@ async function keszulekeim() {
   const koinoNevek = new Map();
   // ⭐⭐ (③f) csak a mostani kulccsal aláírt kizárás számít (a saját láncom szerint)
   const sajatCserek = Array.isArray(azonossagKulcspar.cserek) ? azonossagKulcspar.cserek : [];
-  const sajatKorszak = kulcsKorszak(azonossagKulcspar.szuletes?.kulcs, sajatCserek).korszak;
+  const sajatKorszak = kulcsKorszak(azonossagKulcspar.letrejotte?.kulcs, sajatCserek).korszak;
   const sajatLancom = sajatCserek.length
     ? new Map([[szerzo, { korszak: sajatKorszak, alairasok: sajatCserek.map(bejegyzesJele) }]]) : null;
   const kizartak = new Set(kezelesJegyzekBetoltese(await kezelesJegyzekTar.olvas(), szerzo).kizarasok
@@ -1242,34 +1242,34 @@ async function keszulekekKiirasa() {
         + ' esemény (ezen a készüléken ' + (koinoNevek.has(x.k) ? 'nincs láncrésze' : 'nem ismert koino') + ')' + SZIN.vege);
     }
   }
-  kiir(SZIN.halvany + '  Kizárni: node koino.js kizar <készülék — a neve vagy a kulcsa eleje> [orokos <készülék>]' + SZIN.vege);
+  kiir(SZIN.halvany + '  Kizárni: node koino.js kizar <készülék — a neve vagy a kulcsa eleje> [atvevo <készülék>]' + SZIN.vege);
 }
 
 /**
  * ⭐⭐ D128 (③b, ③d, ④b): EGY KÉSZÜLÉKEM KIZÁRÁSA — koinonként a VÁGÁS (a kizárt lánc vége, ameddig ez a készülék ismeri, és amit a
- * koino-listájában mondott — a nagyobbik), az ÖRÖKÖS (alapból ez a készülék), a kizárás minden koinomba, és a csatlakozás oda, ahol
+ * koino-listájában mondott — a nagyobbik), az ÁTVEVŐ (alapból ez a készülék), a kizárás minden koinomba, és a csatlakozás oda, ahol
  * csak a kizárt volt tag (KH2 (A)).
  * @param {string} kizartErv - a kizárt készülék (a neve vagy a kulcsa eleje)
- * @param {string|null} [orokosErv] - az örökös (null: ez a készülék)
+ * @param {string|null} [atvevoErv] - az átvevő (null: ez a készülék)
  * @returns {Promise<{kizart: string, nev: string|null, kizaras: Object, koinoNevek: Map, csatlakozasok: Array, eredmenyek: Array}>}
  */
-async function keszulekKizarasaItt(kizartErv, orokosErv = null) {
+async function keszulekKizarasaItt(kizartErv, atvevoErv = null) {
   if (azonossagKulcspar.kezeloNelkul) {
     throw new Error('A kizárás az azonosság kulcsával megy — a kezelő készülékeden (ez a készülék csak a tanúsítványát kapta).');
   }
   const { keszulekek, koinoNevek } = await keszulekeim();
   const kizart = keszulekFeloldasa(kizartErv, keszulekek);
-  const orokos = orokosErv === null ? KESZULEK : keszulekFeloldasa(orokosErv, keszulekek);
+  const atvevo = atvevoErv === null ? KESZULEK : keszulekFeloldasa(atvevoErv, keszulekek);
   if (kizart === KESZULEK) throw new Error('Ezt a készüléket innen nem zárhatod ki — egy másik készülékedről (vagy a kulcscserével).');
-  if (orokos === kizart) throw new Error('Az örökös egy MÁSIK készüléked.');
-  if (!keszulekek.has(orokos) || keszulekek.get(orokos).kizarva) throw new Error('Az örökös a te (ki nem zárt) készüléked legyen.');
+  if (atvevo === kizart) throw new Error('Az átvevő egy MÁSIK készüléked.');
+  if (!keszulekek.has(atvevo) || keszulekek.get(atvevo).kizarva) throw new Error('Az átvevő a te (ki nem zárt) készüléked legyen.');
   if (keszulekek.get(kizart)?.kizarva) throw new Error('Ezt a készüléket már kizártad.');
   // ⭐⭐ D128 (③d): a kizárt készülék koino-listájából (amit a legutóbbi találkozáskor mondott) azok a koinok is, ahol én nem vagyok
   // tag — a vágás ott a listáé; ahol mindkettő ismert, a nagyobbik (a listán lehet olyan esemény, ami még nem jutott el hozzám).
   const latott = keszulekek.get(kizart)?.koinok ?? new Map();
   const listaja = new Map((koinoListaAlakja((await sajatKeszulekekOlvasasa())[kizart]?.koinok) ?? []).map((x) => [x.k, x.n]));
   const koinok = [...new Set([...latott.keys(), ...listaja.keys()])].slice(0, KOINO_LISTA_KORLAT)
-    .map((koino) => ({ koino, vagas: Math.max(latott.get(koino) ?? 0, listaja.get(koino) ?? 0), orokos }));
+    .map((koino) => ({ koino, vagas: Math.max(latott.get(koino) ?? 0, listaja.get(koino) ?? 0), atvevo }));
   const kizaras = await kizarasKeszitese(azonossagKulcspar, kizart, koinok);
   // ⭐⭐ D128 (③d — KH2 (A)): ahová a kizárt készülék listájából tudok, de itt nincs — csatlakozom (csak a bevitelhez)
   const csatlakozasok = await listakKoinoiCsatlakozasa([kizart]);
@@ -1329,7 +1329,7 @@ async function parositasInditasa({ varakozas = PAROSITAS_ELETTARTAM } = {}) {
     // ⭐ az őrjáratom portja (ha feljegyeztem — különben az alap): a telefon ide kopog a párosítás után
     const kapuPort = Number(await kapuPortja().catch(() => null)) || ALAP_PORT;
     return { tanusitvany: await tanusitvanyKeszitese(azonossagKulcspar, uj, nev),
-      azonossag: { szuletes: azonossagKulcspar.szuletes, ...(azonossagKulcspar.cserek?.length ? { cserek: azonossagKulcspar.cserek } : {}) },
+      azonossag: { letrejotte: azonossagKulcspar.letrejotte, ...(azonossagKulcspar.cserek?.length ? { cserek: azonossagKulcspar.cserek } : {}) },
       koinok, kapuPort };
   };
   const munka = async (halo, tars) => {
@@ -1458,17 +1458,17 @@ async function koinoTaraNyitasa(koino) {
 }
 
 // ⭐ D118 (⑥), D119 (②): egy koino tára folyamatonként EGYSZER nyílik — a koino-példány, a felület aktív koinoja és a bekapcsolódás
-// gyermeke ugyanazt a tárat kapja (két példány ugyanarra a mappára két mutatót és két író-jelöltet jelentene).
+// sarja ugyanazt a tárat kapja (két példány ugyanarra a mappára két mutatót és két író-jelöltet jelentene).
 const nyitottKoinoTarak = new Map();
 function koinoTaraEgyszer(koino) {
   if (!nyitottKoinoTarak.has(koino)) nyitottKoinoTarak.set(koino, koinoTaraNyitasa(koino));
   return nyitottKoinoTarak.get(koino);
 }
 
-// ⭐⭐ D119 (③): A CSALÁD PÉLDÁNYAI ebben a folyamatban — koino → példány (a fő, és amit a hálózati parancs megnyitott a családból).
-const csaladPeldanyok = new Map();
+// ⭐⭐ D119 (③): AZ ERDŐ PÉLDÁNYAI ebben a folyamatban — koino → példány (a fő, és amit a hálózati parancs megnyitott az erdőből).
+const erdoPeldanyok = new Map();
 
-// ⭐⭐ FL1 (Csaba, 2026-10-31: (B)): EGY KOINO PÉLDÁNYA folyamatonként EGYSZER — a fő, a család (`csaladMegnyitasa`) és a felület
+// ⭐⭐ FL1 (Csaba, 2026-10-31: (B)): EGY KOINO PÉLDÁNYA folyamatonként EGYSZER — a fő, az erdő (`erdoMegnyitasa`) és a felület
 // belépett koinoja ugyanazt kapja (két példány ugyanarra a koinora két átmeneti tárat és két gyorsítótárat jelentene).
 const nyitottPeldanyok = new Map();
 function koinoPeldanyEgyszer(koino) {
@@ -1480,27 +1480,27 @@ function koinoPeldanyEgyszer(koino) {
   return nyitottPeldanyok.get(koino);
 }
 
-// ⭐⭐ D119 (④a): A KÉSZÜLÉK KÖZÖS ÁLLAPOTA a családban — ami a készülék munkája, az egy: a kiszolgálási keret (a készülék
+// ⭐⭐ D119 (④a): A KÉSZÜLÉK KÖZÖS ÁLLAPOTA az erdőben — ami a készülék munkája, az egy: a kiszolgálási keret (a készülék
 // munkája MÁSOKNAK — koinonként külön a koinok száma szorozná; D109) és a „később”-t mondó társak (a társ kerete a készülékre
 // szól). Koinonként marad a fájl-munkák jegyzéke (a fájl-tár koinonként külön mappa) és az utolsó csere ideje.
 const kesobbTarsak = new Map();     // 'cím:port' → meddig ne hívjuk
 let kiszolgalasiKeretPeldany = null;
-let csaladFo = null;                 // a fő példány (a keret határa és feljegyzése az övé — a gyár után kap értéket)
+let erdoFo = null;                 // a fő példány (a keret határa és feljegyzése az övé — a gyár után kap értéket)
 // ⭐⭐ D141 (KÜ2): A GYORS KÖVETÉS közös állapota — a folyamaté (egy kapu, egy kör), nem egy koino-példányé: az őrjárat állítja be
 // (a kapuja kopogását és hogy a kör menete fut-e), a példányok követése (`kovetesKerese` — a gyárban) ezt használja. Más folyamatban
 // (a felület, egy parancs) a kopogó null: a követés csendben elmarad.
 let kovetoKopogo = null;
 let korMenetFut = false;
 const keretKiirva = new Map();      // társ → mikor írtuk ki utoljára, hogy „később” (a napló ne teljen meg)
-// ⭐ D119 (④a): a D99 a családra — tábla-aláíró → a vele legutóbb cserélt koinok (a családi munkából)
-const csaladKozosTarssal = new Map();
-// ⭐ D119 (④b–④d): a család többi példányának munka-állapota (koino → állapot: a kopogtatóik, a próbált kérelmeik, a raj-körük,
+// ⭐ D119 (④a): a D99 az erdőre — tábla-aláíró → a vele legutóbb cserélt koinok (az erdőbeli munkából)
+const erdoKozosTarssal = new Map();
+// ⭐ D119 (④b–④d): az erdő többi példányának munka-állapota (koino → állapot: a kopogtatóik, a próbált kérelmeik, a raj-körük,
 // a címjegyzék-hirdetésük) — a fő koinoé a hívóé (az őrjárat `res`-e). Készülék-szintű: a kapu munkája is olvassa.
-const csaladAllapotok = new Map();
+const erdoAllapotok = new Map();
 
 /**
  * ⭐⭐ D124 ③: akivel nem értjük egymást (`<adat>/nyelvek.json`, `nyelvEmlekezet.js`) — készülék-szintű: a nyelv a programé, a
- * család minden koinoja ugyanazon a kapun beszél. Folyamatonként egy tároló (a módosítások sorban mennek) — a gyár előtt.
+ * erdő minden koinoja ugyanazon a kapun beszél. Folyamatonként egy tároló (a módosítások sorban mennek) — a gyár előtt.
  */
 let nyelvJegyzekPeldany = null;
 function nyelvJegyzek() {
@@ -1710,7 +1710,7 @@ async function gyorsProbaInditasa({ megvar = false } = {}) {
     const ideiglenes = await mkdtemp(join(tmpdir(), 'koino-gyors-'));
     const { ki, kilepes } = await new Promise((kesz) => {
       let szoveg = '';
-      // ⛔ a próbák névszűrője (`KOINO_PROBA`) nem öröklődhet: a gyors válogatás mindig az egészet futtatja (a próba mérte — a hívó
+      // ⛔ a próbák névszűrője (`KOINO_PROBA`) nem szállhat át: a gyors válogatás mindig az egészet futtatja (a próba mérte — a hívó
       // szűrője 0 próbát hagyott)
       const env = { ...process.env, KOINO_ADAT: ideiglenes, KOINO_NAPLO: '' };
       delete env.KOINO_PROBA;
@@ -1816,7 +1816,7 @@ async function frissitesTakaritasa() {
 
 /**
  * Egy letöltött program összevetése a futóval: ugyanaz-e, rétegenként mi változik (mint a kártyánál — `valtozasRetegei`), a mag
- * más-e, és ⭐ FR3: a készülék koinoi a születésük magjával — melyikben futnál az új programmal más számítással. Semmit nem ír.
+ * más-e, és ⭐ FR3: a készülék koinoi a létrejöttük magjával — melyikben futnál az új programmal más számítással. Semmit nem ír.
  * @param {string} mappa - a kibontott program
  * @param {Object} uj - a kód-csomagja (`kodCsomagKeszitese`)
  */
@@ -1891,7 +1891,7 @@ async function frissites({ kod = null, mag = false, port = null } = {}) {
   if (!el.hely.lehet) throw new Error('A csere ezen a készüléken nem megy: ' + el.hely.ok);
   if (!el.mag.egyezik && !mag) {
     throw new Error('A frissítés a számítás MAGJÁT is változtatja' + (el.mas.length ? ' — ' + el.mas.length + ' koinodban más számítással'
-      + ' futnál, mint amivel született' : '') + '. Csak külön megerősítéssel (a lapon a jelölő; a parancsban: telepit frissites igen mag).');
+      + ' futnál, mint amivel létrejött' : '') + '. Csak külön megerősítéssel (a lapon a jelölő; a parancsban: telepit frissites igen mag).');
   }
   const hely = await telepitesHelye(PROGRAM_GYOKER);
   await kodKiirasa(uj.hivatkozas, uj.jegyzek, async (x) => uj.tartalmak.get(x) ?? null, hely.uj);
@@ -1980,7 +1980,7 @@ function telepitesElonezetKiirasa(el) {
       + db(el.retegek.mag) + ' · a felületen ' + db(el.retegek.felulet) + ' · máshol ' + db(el.retegek.tobbi));
   }
   if (el.mas.length) {
-    kiir(SZIN.nem + '  ⚠ ezekben a koinoidban MÁS SZÁMÍTÁSSAL futnál (más maggal születtek — ha ott maradsz, a régit futtasd): '
+    kiir(SZIN.nem + '  ⚠ ezekben a koinoidban MÁS SZÁMÍTÁSSAL futnál (más maggal létrejöttek — ha ott maradsz, a régit futtasd): '
       + el.mas.map((k) => '„' + (k.nev ?? r(k.koino)) + '”').join(', ') + SZIN.vege);
   }
   if (!el.hely.lehet) kiir(SZIN.nem + '  ⚠ a csere ezen a készüléken nem megy: ' + el.hely.ok + SZIN.vege);
@@ -1991,7 +1991,7 @@ function telepitesElonezetKiirasa(el) {
 // ⭐⭐ D119 (②): A KOINO-PÉLDÁNY — a koino-szintű rész egy gyárban
 // ===================================
 //
-// A családi őrjárat (D119 — CS1, CS4 (A)) egy folyamatban a család minden koinojával dolgozik: ehhez a koino-szintű rész (a tár,
+// Az erdőbeli őrjárat (D119 — CS1, CS4 (A)) egy folyamatban az erdő minden koinojával dolgozik: ehhez a koino-szintű rész (a tár,
 // az átmeneti és a kereső-tár, a művelet-környezet, a gyorsítótárak, a csere munkája, a kiszolgálás) egy GYÁRBA került — a
 // `KOINO` a gyár paramétere (bezárt változó), minden más a mai kód, változatlanul. A parancsok egy példánnyal futnak (a
 // becenév koinojával), mint eddig: a gyár a nevükön adja vissza, amit használnak (lent, a parancsok előtt).
@@ -2004,66 +2004,66 @@ const tar = await koinoTaraEgyszer(KOINO);
 await osszesHelyreallitasFelvetele(tar);
 
 // ⭐⭐ D119 (①a): A PROGRAM MAPPÁJA — a kód-csomag gyökere (a koino-verzió kártya „Kód” fülének forrása, és a futó program
-// kódja, amit a koino születésének programjával vetünk össze).
+// kódja, amit a koino létrejöttének programjával vetünk össze).
 const PROGRAM_GYOKER = dirname(fileURLToPath(import.meta.url));
-// ⭐ Egy koino gyermekei közül ennyit nézünk a kártyáikból (a legtöbb pontút) — 9. szabály: a terhe a koino ÉLŐ gyermekeivel
+// ⭐ Egy koino sarjai közül ennyit nézünk a kártyáikból (a legtöbb pontút) — 9. szabály: a terhe a koino ÉLŐ sarjaival
 // nő, nem a történetével, és a „Bekapcsolódás…” ablak is korlátos.
-const GYERMEK_KARTYA_KORLAT = 64;
+const SARJ_KARTYA_KORLAT = 64;
 
 /**
- * ⭐⭐ D119 (①a): A MOSTANI KOINO GYERMEKEI A KOINO-VERZIÓ KÁRTYÁKBÓL — az élő koino-verziók (a képből — D14: amire senki nem
- * tett pontot, az nincs) és a beágyazott, a kapun ellenőrzött születésük. Ettől a „Bekapcsolódás…” a kártyából tudja, hogy van
- * gyermek: a nevét nem kell begépelni, és a tárának sem kell még a készüléken lennie (a kézi próba 2. lelete).
+ * ⭐⭐ D119 (①a): A MOSTANI KOINO SARJAI A KOINO-VERZIÓ KÁRTYÁKBÓL — az élő koino-verziók (a képből — D14: amire senki nem
+ * tett pontot, az nincs) és a beágyazott, a kapun ellenőrzött létrejöttük. Ettől a „Bekapcsolódás…” a kártyából tudja, hogy van
+ * sarj: a nevét nem kell begépelni, és a tárának sem kell még a készüléken lennie (a kézi próba 2. lelete).
  * @param {Object} [allapot] - a mostani koino képe (ha a hívónál már megvan)
- * @returns {Promise<Map<string, {szuletes: Object, kartya: string, osszesPont: number}>>} a gyermek neve → …
+ * @returns {Promise<Map<string, {letrejotte: Object, kartya: string, osszesPont: number}>>} a sarj neve → …
  */
-async function gyermekKartyai(allapot = null) {
+async function sarjKartyai(allapot = null) {
   const ki = new Map();
   if (!azonositoAlaku(KOINO)) return ki;
   const kep = allapot ?? (await kepetKeszit()).allapot;
-  const kvk = [...kep.entitasok.values()].filter((e) => e.tipus === KOINO_VERZIO && azonositoAlaku(e.koinoVerzio?.gyermek))
-    .sort((a, b) => (b.osszesPont - a.osszesPont) || (a.azonosito < b.azonosito ? -1 : 1)).slice(0, GYERMEK_KARTYA_KORLAT);
+  const kvk = [...kep.entitasok.values()].filter((e) => e.tipus === KOINO_VERZIO && azonositoAlaku(e.koinoVerzio?.sarj))
+    .sort((a, b) => (b.osszesPont - a.osszesPont) || (a.azonosito < b.azonosito ? -1 : 1)).slice(0, SARJ_KARTYA_KORLAT);
   for (const e of kvk) {
     const kv = (await tar.esemeny(e.azonosito)) ?? (await atmeneti.esemeny(e.azonosito)) ?? null;
-    const sz = koinoVerzioE(kv) ? kv.adat.szuletes : null;
-    if (!sz || sz.azonosito !== e.koinoVerzio.gyermek || sz.adat?.szulo !== KOINO || ki.has(sz.azonosito)) continue;
-    ki.set(sz.azonosito, { szuletes: sz, kartya: e.azonosito, osszesPont: e.osszesPont });
+    const sz = koinoVerzioE(kv) ? kv.adat.letrejotte : null;
+    if (!sz || sz.azonosito !== e.koinoVerzio.sarj || sz.adat?.tove !== KOINO || ki.has(sz.azonosito)) continue;
+    ki.set(sz.azonosito, { letrejotte: sz, kartya: e.azonosito, osszesPont: e.osszesPont });
   }
   return ki;
 }
 
 /**
- * ⭐⭐ D119 (①a): EGY GYERMEK TÁRA a koino-verzió kártyájából — ha még nincs benne a születése: a születések lánca a
- * gyökértől (a mostani koinoé, ebből a tárból) és a gyermek születése, a gyermek kapuján (mint a létrehozónál). Csak ha a
+ * ⭐⭐ D119 (①a): EGY SARJ TÁRA a koino-verzió kártyájából — ha még nincs benne a létrejötte: a létrejöttek lánca a
+ * gyökértől (a mostani koinoé, ebből a tárból) és a sarj létrejötte, a sarj kapuján (mint a létrehozónál). Csak ha a
  * készülék foglalkozik vele (a bekapcsolódás) — nem minden kártyára.
  * @param {string} K
- * @param {Object} szuletes - a gyermek születése (a kártyából)
+ * @param {Object} letrejotte - a sarj létrejötte (a kártyából)
  */
-async function gyermekMegnyitasa(K, szuletes) {
+async function sarjMegnyitasa(K, letrejotte) {
   const ktar = await koinoTaraEgyszer(K);
   if (await ktar.esemeny(K)) return ktar;
-  const { lanc, teljes } = await szuletesLanc(tar, KOINO);
-  if (!teljes) throw new Error('A koino születés-lánca nincs meg teljesen ezen a készüléken — a sarj tára nem nyitható.');
+  const { lanc, teljes } = await letrejotteLanc(tar, KOINO);
+  if (!teljes) throw new Error('A koino létrejötte-lánca nincs meg teljesen ezen a készüléken — a sarj tára nem nyitható.');
   for (const e of [...lanc].reverse()) {
     const m = await esemenyMentese(ktar, e);
-    if (!m.mentve) throw new Error('A születés-lánc nem menthető a sarjba: ' + m.ok);
+    if (!m.mentve) throw new Error('A létrejötte-lánc nem menthető a sarjba: ' + m.ok);
   }
-  const m = await esemenyMentese(ktar, szuletes);
-  if (!m.mentve) throw new Error('A sarj születése nem menthető: ' + m.ok);
+  const m = await esemenyMentese(ktar, letrejotte);
+  if (!m.mentve) throw new Error('A sarj létrejötte nem menthető: ' + m.ok);
   return ktar;
 }
 
 /**
  * ⭐⭐ D119 (⑥): CSATLAKOZÁS EGY KOINOHOZ — a parancs (`csatlakoz`) és a lap („Csatlakozás egy koinohoz…”) ugyanezt hívja. A
- * koino ettől ismert a készüléken: a tára megnyílik (a téren látszik — „a születése még nem jött meg”), a becenév (ha van) az
- * övé lesz, és ha egy koino-verzió kártyáról ismert gyermek, a születése a kártyából a tárába kerül — így a család őrjárata a
+ * koino ettől ismert a készüléken: a tára megnyílik (a téren látszik — „a létrejötte még nem jött meg”), a becenév (ha van) az
+ * övé lesz, és ha egy koino-verzió kártyáról ismert sarj, a létrejötte a kártyából a tárába kerül — így az erdő őrjárata a
  * következő körében felveszi (a nevét nem kell begépelni, és külön őrjárat sem kell). A többit a csere hozza (vagy egy fájl).
  * ⚠️ Egy másik koinoé becenevet csak kimondva írunk felül (`felulir`).
- * @param {string} k - a koino neve (a születése lenyomata)
+ * @param {string} k - a koino neve (a létrejötte lenyomata)
  * @param {{becenev?: string|null, felulir?: boolean}} [b]
  */
 async function koinoCsatlakozas(k, { becenev = null, felulir = false } = {}) {
-  if (!azonositoAlaku(k)) throw new Error('A koino neve egy 43 jeles lenyomat (a koino születésének neve).');
+  if (!azonositoAlaku(k)) throw new Error('A koino neve egy 43 jeles lenyomat (a koino létrejöttének neve).');
   if (becenev != null) {
     if (azonositoAlaku(becenev)) throw new Error('A becenév nem lehet maga egy koino neve — válassz rövidebbet.');
     const mostani = await koinoBecenevFeloldasa(becenev);
@@ -2074,54 +2074,54 @@ async function koinoCsatlakozas(k, { becenev = null, felulir = false } = {}) {
   const ktar = await koinoTaraEgyszer(k);
   let kartyarol = false;
   if (!(await ktar.esemeny(k))) {
-    const g = (await gyermekKartyai().catch(() => new Map())).get(k);
-    if (g) { await gyermekMegnyitasa(k, g.szuletes); kartyarol = true; }
+    const g = (await sarjKartyai().catch(() => new Map())).get(k);
+    if (g) { await sarjMegnyitasa(k, g.letrejotte); kartyarol = true; }
   }
-  // a tér az esemény-fájllal ismeri a koinot (`ismertKoinok`) — egy üres is elég, amíg a születése meg nem jön
+  // a tér az esemény-fájllal ismeri a koinot (`ismertKoinok`) — egy üres is elég, amíg a létrejötte nem jön
   await mkdir(join(alapHely(), k), { recursive: true });
   await writeFile(join(alapHely(), k, 'esemenyek.jsonl'), '', { flag: 'a' });
   if (becenev != null) await koinoBecenevKijelolese(becenev, k);
   const sz = await ktar.esemeny(k);
   return { koino: k, nev: sz?.adat?.nev ?? null, ismert: !!sz, kartyarol, becenev, zart: sz ? true : null,
-    csalad: sz ? await koinoCsaladGyokere(k) : null };
+    erdo: sz ? await koinoErdoGyokere(k) : null };
 }
 
 /**
- * ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy gyermek születése a SZÜLŐBEN (CS3, Csaba ötlete): a futó program kód-csomagja a szülő
- * fájl-tárába (a kártya törzse), a gyermek születése a kód nevével (`program` — a kód köti a gyermeket), a koino-verzió
- * entitás a szülőben (a gyermek aláírt születésével — ez a gyermek híre) és a pont rá (D14). A létrehozó a születésével
- * bekapcsolódik (D118 ③). A parancs (`koinoverzio`, és a `koino … szulo=`) és a felület ugyanezt hívja.
- * ⚠️ A szabad pontot előre nézzük: a gyermek születése után már nem volna mit visszacsinálni.
- * @param {string} szuloErv - a szülő neve vagy becenéve
+ * ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy sarj létrejötte a TŐBEN (CS3, Csaba ötlete): a futó program kód-csomagja a tő
+ * fájl-tárába (a kártya törzse), a sarj létrejötte a kód nevével (`program` — a kód köti a sarjat), a koino-verzió
+ * entitás a tőben (a sarj aláírt létrejöttével — ez a sarj híre) és a pont rá (D14). A létrehozó a létrejöttével
+ * bekapcsolódik (D118 ③). A parancs (`koinoverzio`, és a `koino … tove=`) és a felület ugyanezt hívja.
+ * ⚠️ A szabad pontot előre nézzük: a sarj létrejötte után már nem volna mit visszacsinálni.
+ * @param {string} toveErv - a tő neve vagy becenéve
  * @param {{nev: string, leiras?: string|null, nyilt?: boolean, profil?: Array<string>, szabalyok?: Object, pont?: number}} b
  */
-async function koinoVerzioKeszitese(szuloErv, { nev, leiras = null, profil = [], szabalyok = {}, pont = KEZDO_PONT }) {
+async function koinoVerzioKeszitese(toveErv, { nev, leiras = null, profil = [], szabalyok = {}, pont = KEZDO_PONT }) {
   if (!nev) throw new Error('Mi legyen a sarj (a koino-verzió) neve?');
   if (!Number.isSafeInteger(pont) || pont < 1) throw new Error('A koino-verzióhoz tudatpontot kell rendelned (D14) — legalább 1-et.');
-  const gyermek = await gyermekSzuletesElokeszitese(szuloErv, { szabalyok });
-  const P = gyermek.szulo;
+  const sarj = await sarjLetrejotteElokeszitese(toveErv, { szabalyok });
+  const P = sarj.tove;
   const kornyezetP = P === KOINO ? kornyezet
     : { koino: P, kulcspar, szerzo, tar: await koinoTaraEgyszer(P), darabTar: fajlBlobTarolo(P), lancTarolo: lancTarolo(P) };
   const szabad = await szabadTudatpontjaim(kornyezetP);
   if (pont > szabad) {
     throw new Error('A koino-verzióhoz ' + pont + ' tudatpontot rendelnél, de a tőben csak ' + szabad + ' szabad (pont=<kevesebb>).');
   }
-  // ----- 1. a kód-csomag a szülő fájl-tárába (a koino-verzió törzse — a vállalóktól jön, D84/1) -----
+  // ----- 1. a kód-csomag a tő fájl-tárába (a koino-verzió törzse — a vállalóktól jön, D84/1) -----
   const csomag = await sajatKodCsomag(PROGRAM_GYOKER);
   const kod = await kodCsomagTarolasa(csomag, fajlBlobTarolo(P));
   const kodBajt = csomag.jegyzekBajtok.length + csomag.jegyzek.fajlok.reduce((s, f) => s + f[2], 0);
-  // ----- 2. a gyermek születése a programmal (a létrehozó szülőbeli láncát folytatja — ②a) -----
-  const szuletes = await ujKoinoSzuletese(nev, leiras, { zart: gyermek.zart, profil, szabalyok: gyermek.szabalyok,
-    szulo: P, szuloTagsag: gyermek.szuloTagsag, program: kod, elhagy: gyermek.elhagy }, gyermek.osSzuletesek, gyermek.lancVeg,
-  gyermek.kitoltes, gyermek.lancEleje);
-  // ----- 3. a koino-verzió a szülőben, és a pont rá -----
-  const kv = await koinoVerzioLetrehozasa(kornyezetP, { szuletes, leiras, kodBajt });
+  // ----- 2. a sarj létrejötte a programmal (a létrehozó tőbeli láncát folytatja — ②a) -----
+  const letrejotte = await ujKoinoLetrejotte(nev, leiras, { zart: sarj.zart, profil, szabalyok: sarj.szabalyok,
+    tove: P, toveTagsag: sarj.toveTagsag, program: kod, elhagy: sarj.elhagy }, sarj.toLetrejottek, sarj.lancVeg,
+  sarj.kitoltes, sarj.lancEleje);
+  // ----- 3. a koino-verzió a tőben, és a pont rá -----
+  const kv = await koinoVerzioLetrehozasa(kornyezetP, { letrejotte, leiras, kodBajt });
   await tudatpontRendezese(kornyezetP, kv.azonosito, pont, 'aktiv');
-  return { ...gyermek, szuletes, kv, kod, kodFajlok: csomag.jegyzek.fajlok.length, kodBajt, pont };
+  return { ...sarj, letrejotte, kv, kod, kodFajlok: csomag.jegyzek.fajlok.length, kodBajt, pont };
 }
 
 /**
- * ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — a FUTÓ program kódja egy kártyára a MOSTANI koinoban, gyermek nélkül: a többiek a
+ * ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — a FUTÓ program kódja egy kártyára a MOSTANI koinoban, sarj nélkül: a többiek a
  * kártyáról telepítenek (D125), és a koinoban maradnak. ⛔ Csak ha a futó program MAGJA ugyanaz, mint a koinoé (más magú kód új
  * számítás — az csak koino-verzió lehet). A kód-csomag a fájl-tárba, a kártya, és a pont rá (④ (A): mint a koino-verzió kártyánál —
  * D14; a szabad pontot előre nézzük: a kártya aláírt esemény). A parancs (`programfrissites`) és a lap ugyanezt hívja.
@@ -2132,13 +2132,13 @@ async function programFrissitesFeltoltese({ cim, leiras = null, pont = KEZDO_PON
   if (!Number.isSafeInteger(pont) || pont < 1) throw new Error('A programfrissítéshez tudatpontot kell rendelned (D14) — legalább 1-et.');
   const v = await programVerzioja();
   if (v.mag.koinoe === null) {
-    throw new Error('Ennek a koinonak a születése nem nevez meg magot — a programfrissítés nem ellenőrizhető (koino-verzióval megy).');
+    throw new Error('Ennek a koinonak a létrejötte nem nevez meg magot — a programfrissítés nem ellenőrizhető (koino-verzióval megy).');
   }
   if (v.mag.egyezik !== true) {
     throw new Error('A futó program magja más, mint ennek a koinonak — ez új számítás: megosztani csak új koino-verzióként lehet'
       + ' (🧬 Új koino-verzió).');
   }
-  if (v.egyezik === true) throw new Error('A futó program ugyanaz, mint a koino születésének programja — nincs mit megosztani.');
+  if (v.egyezik === true) throw new Error('A futó program ugyanaz, mint a koino létrejöttének programja — nincs mit megosztani.');
   const szabad = await szabadTudatpontjaim(kornyezet);
   if (pont > szabad) throw new Error('A programfrissítéshez ' + pont + ' tudatpontot rendelnél, de csak ' + szabad + ' szabad (pont=<kevesebb>).');
   const csomag = await sajatKodCsomag(PROGRAM_GYOKER);
@@ -2150,10 +2150,10 @@ async function programFrissitesFeltoltese({ cim, leiras = null, pont = KEZDO_PON
 }
 
 /**
- * ⭐⭐ D119 (Csaba: „(A) Nem költözik”): a KOINO-VERZIÓ KÁRTYÁK a megadott entitások közül — a rájuk tett pont a szülő ügye,
- * nem bekapcsolódik: a gyermek születése (a létrehozóé) és a bekapcsolódás magától elhagyja őket (KZ3 (A) alakjában, aláírva — a
+ * ⭐⭐ D119 (Csaba: „(A) Nem költözik”): a KOINO-VERZIÓ KÁRTYÁK a megadott entitások közül — a rájuk tett pont a tő ügye,
+ * nem bekapcsolódik: a sarj létrejötte (a létrehozóé) és a bekapcsolódás magától elhagyja őket (KZ3 (A) alakjában, aláírva — a
  * számítás így mindenhol ugyanazt a listát olvassa; a kártya létrehozó eseményét nem minden készülék ismeri).
- * @param {Object} ptar - a szülő tára
+ * @param {Object} ptar - a tő tára
  * @param {Iterable<string>} azonositok
  * @returns {Promise<Set<string>>}
  */
@@ -2168,72 +2168,72 @@ async function koinoVerzioKartyak(ptar, azonositok) {
 }
 
 /**
- * ⭐⭐ D119 (①b): AZ ÚJ KOINO-VERZIÓ ELŐNÉZETE — az űrlap kiindulása: a szülő (a mostani koino) neve, szabályai, zártsága, a
+ * ⭐⭐ D119 (①b): AZ ÚJ KOINO-VERZIÓ ELŐNÉZETE — az űrlap kiindulása: a tő (a mostani koino) neve, szabályai, zártsága, a
  * szabad pontom, a futó program kód-csomagja, és hogy létrehozhatok-e (ha nem, miért — az előkészítés kimondott oka; ugyanaz,
  * mint a parancsé). Semmit nem ír.
  */
 async function koinoVerzioElonezete() {
-  const sz = await koinoSzuletese();
+  const sz = await koinoLetrejotteEsemenye();
   let ok = azonositoAlaku(KOINO) ? null : 'Ez a koino régi alakú — koino-verziója (sarja) nem lehet.';
   if (!ok) {
-    try { await gyermekSzuletesElokeszitese(KOINO, { szabalyok: {} }); } catch (hiba) { ok = hiba.message; }
+    try { await sarjLetrejotteElokeszitese(KOINO, { szabalyok: {} }); } catch (hiba) { ok = hiba.message; }
   }
   const csomag = await sajatKodCsomag(PROGRAM_GYOKER);
   return { koino: KOINO, nev: sz?.adat?.nev ?? null, zart: true, szabalyok: koinoSzabalyai(sz),
     szabadPont: await szabadTudatpontjaim(kornyezet), kezdoPont: KEZDO_PONT, lehet: ok === null, ok,
     program: { ...csomag.hivatkozas, fajlok: csomag.jegyzek.fajlok.length,
       osszBajt: csomag.jegyzekBajtok.length + csomag.jegyzek.fajlok.reduce((s, f) => s + f[2], 0) },
-    // ⭐⭐ D123 (PR1): a gyermek születése ezt a magot nevezi meg (a futó programé)
+    // ⭐⭐ D123 (PR1): a sarj létrejötte ezt a magot nevezi meg (a futó programé)
     mag: (await sajatMag(PROGRAM_GYOKER)).hivatkozas };
 }
 
 /**
- * ⭐⭐ D119 (①b): a tér gyermekei a koino-verzió kártyákból — a mostani koinoé (a tára még nincs a készüléken: a kártya a
- * szülő cseréjével jön). A tér a készüléken ismert tárakból számol; ez a hiányt pótolja.
+ * ⭐⭐ D119 (①b): a tér sarjai a koino-verzió kártyákból — a mostani koinoé (a tára még nincs a készüléken: a kártya a
+ * tő cseréjével jön). A tér a készüléken ismert tárakból számol; ez a hiányt pótolja.
  * @returns {Promise<Map<string, Array<{azonosito: string, nev: string|null}>>>}
  */
-async function terKartyaGyermekei() {
+async function terKartyaSarjai() {
   if (!azonositoAlaku(KOINO)) return new Map();
-  const k = await gyermekKartyai().catch(() => new Map());
-  return new Map([[KOINO, [...k.values()].map((x) => ({ azonosito: x.szuletes.azonosito, nev: x.szuletes.adat?.nev ?? null,
+  const k = await sarjKartyai().catch(() => new Map());
+  return new Map([[KOINO, [...k.values()].map((x) => ({ azonosito: x.letrejotte.azonosito, nev: x.letrejotte.adat?.nev ?? null,
     zart: true }))]]);   // ⛔ D131: minden koino zárt
 }
 
-/** ⭐ D119 (①a): a koino-verzió (a gyermek) kiírása — a parancsé és a `koino … szulo=`-é. */
+/** ⭐ D119 (①a): a koino-verzió (a sarj) kiírása — a parancsé és a `koino … tove=`-é. */
 function koinoVerzioKiirasa(v, becenev = null) {
-  kiir('A sarj létrejött: „' + v.szuletes.adat.nev + '” — a tőben egy koino-verzió kártyával ('
+  kiir('A sarj létrejött: „' + v.letrejotte.adat.nev + '” — a tőben egy koino-verzió kártyával ('
     + rovidAzonosito(v.kv.azonosito) + ', ' + v.pont + ' tudatpontod rajta).');
-  kiir('  A sarj neve: ' + v.szuletes.azonosito + (becenev ? ' (becenév ezen a készüléken: ' + becenev + ')' : ''));
-  kiir('  A töve: ' + v.szulo + ' („' + (v.szuloSzuletes.adat?.nev ?? '?') + '”) — a vágás a születés pillanata; a'
-    + ' születéseddel bekapcsolódtál (a hozott pontjaid: ' + v.hozottOsszeg + ', a sarjba vitt múlt: ' + v.kitoltes.length
+  kiir('  A sarj neve: ' + v.letrejotte.azonosito + (becenev ? ' (becenév ezen a készüléken: ' + becenev + ')' : ''));
+  kiir('  A töve: ' + v.tove + ' („' + (v.toveLetrejotte.adat?.nev ?? '?') + '”) — a vágás a létrejötte pillanata; a'
+    + ' létrehozásával bekapcsolódtál (a hozott pontjaid: ' + v.hozottOsszeg + ', a sarjba vitt múlt: ' + v.kitoltes.length
     + ' esemény); a többiek: bekapcsolodas <ez a sarj>');
   kiir('  A programja (a kód-csomag): ' + v.kod.lenyomat + ' — ' + v.kodFajlok + ' fájl, ' + (v.kodBajt / 1024).toFixed(1)
     + ' KB (a kártya „Kód” fülén ellenőrizhető)');
-  if (v.szuletes.adat.mag) {
-    kiir('  A számítás magja: ' + v.szuletes.adat.mag.lenyomat + ' — ez köti a sarjat (a többi réteg szabadon változhat)');
+  if (v.letrejotte.adat.mag) {
+    kiir('  A számítás magja: ' + v.letrejotte.adat.mag.lenyomat + ' — ez köti a sarjat (a többi réteg szabadon változhat)');
   }
-  kiir('  A szabályai: ' + szabalyokSzovege(v.szuletes.adat.szabalyok));
+  kiir('  A szabályai: ' + szabalyokSzovege(v.letrejotte.adat.szabalyok));
 }
 
 /**
- * ⭐⭐ D119 (①a), D123 (PR3): A KOINO PROGRAMJA ÉS A FUTÓ PROGRAM — KÉT SZINTEN. A MAG (a születés `mag`-ja — a számítás magja)
+ * ⭐⭐ D119 (①a), D123 (PR3): A KOINO PROGRAMJA ÉS A FUTÓ PROGRAM — KÉT SZINTEN. A MAG (a létrejötte `mag`-ja — a számítás magja)
  * dönt: ha eltér, ezen a készüléken a koino képe más lehet, mint a többieké (`szint: 'mag'` — piros). A teljes program (a
- * születés `program`-ja — a koino-verzió kártyán utazó kód) csak tájékoztat: ha csak az tér el, a számítás ugyanaz, a felület,
+ * létrejötte `program`-ja — a koino-verzió kártyán utazó kód) csak tájékoztat: ha csak az tér el, a számítás ugyanaz, a felület,
  * a protokoll vagy a helyi viselkedés más (`szint: 'program'`). CS3: egyiket sem tiltjuk, kimondjuk. A magot nem nevező
- * (a D123 előtti) születésnél a mag szintje null — ott a régi, egyszintű összevetés marad.
+ * (a D123 előtti) létrejötténél a mag szintje null — ott a régi, egyszintű összevetés marad.
  * @returns {Promise<{koinoe: Object|null, sajat: Object, egyezik: boolean|null,
  *   mag: {koinoe: Object|null, sajat: Object, egyezik: boolean|null}, szint: 'mag'|'program'|null}>} a felső szint mezői
  *   (`koinoe`, `sajat`, `egyezik`) a teljes programé (a D119 alakja)
  */
 async function programVerzioja() {
-  const sz = await koinoSzuletese();
+  const sz = await koinoLetrejotteEsemenye();
   const koinoe = szovegHivatkozasE(sz?.adat?.program) ? sz.adat.program : null;
   const sajat = (await sajatKodCsomag(PROGRAM_GYOKER)).hivatkozas;
   const egyezik = koinoe ? koinoe.lenyomat === sajat.lenyomat : null;
   const magKoinoe = szovegHivatkozasE(sz?.adat?.mag) ? sz.adat.mag : null;
   const magSajat = (await sajatMag(PROGRAM_GYOKER)).hivatkozas;
   const magEgyezik = magKoinoe ? magKoinoe.lenyomat === magSajat.lenyomat : null;
-  // A szint: a mag eltérése dönt; ha a születés nem nevez meg magot, a teljes program eltérése a régi (D119) jelzés.
+  // A szint: a mag eltérése dönt; ha a létrejötte nem nevez meg magot, a teljes program eltérése a régi (D119) jelzés.
   const szint = magEgyezik === false ? 'mag' : (magEgyezik === null && egyezik === false) ? 'mag'
     : egyezik === false ? 'program' : null;
   return { koinoe, sajat, egyezik, mag: { koinoe: magKoinoe, sajat: magSajat, egyezik: magEgyezik }, szint };
@@ -2246,7 +2246,7 @@ async function programVerzioja() {
 /**
  * ⭐⭐ D125 (TK2–TK4): A TELEPÍTÉS ELŐNÉZETE egy koino-verzió kártyára — ki tette fel, hány pont van rajta, megvan-e minden fájlja,
  * rétegenként mi változik a futó programhoz képest (`valtozasRetegei`), és ⚠️ melyik koinoban lesz „más számítás” (a készülék
- * koinoi közül azok, amelyek más maggal születtek, mint a kártya kódjáé — TK3: kimondva, nem tiltva). Semmit nem ír.
+ * koinoi közül azok, amelyek más maggal létrejöttek, mint a kártya kódjáé — TK3: kimondva, nem tiltva). Semmit nem ír.
  * @param {string} kartyaAz - a koino-verzió kártya azonosítója
  */
 async function telepitesElonezete(kartyaAz) {
@@ -2263,7 +2263,7 @@ async function telepitesElonezete(kartyaAz) {
   const kartyaMag = jegyzek ? await kodJegyzekMagja(jegyzek, blob) : null;
   const retegek = jegyzek ? valtozasRetegei(jegyzek, sajatCs.jegyzek,
     [...(kartyaMag?.utak ?? []), ...sajatMagja.jegyzek.fajlok.map((f) => f[0])]) : null;
-  // ⭐ TK3: a készülék koinoi, és a születésük magja a kártya kódjáéhoz képest
+  // ⭐ TK3: a készülék koinoi, és a létrejöttük magja a kártya kódjáéhoz képest
   const koinok = [];
   if (kartyaMag) {
     for (const k of await ismertKoinok(alapHely())) {
@@ -2578,7 +2578,7 @@ function koinoErvei(tobbi) {
   const profil = profilErv ? profilErv.slice(7).split(',').map((m) => m.trim()).filter(Boolean) : [];
   const pontErv = tobbi.find((x) => /^pont=/.test(x));
   const becenevErv = tobbi.find((x) => x.startsWith('becenev='));
-  // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a születésben — `kulcs=egész` (pl. tudatpontKeret=500 elfogadasiKuszob=66);
+  // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a létrejöttében — `kulcs=egész` (pl. tudatpontKeret=500 elfogadasiKuszob=66);
   // a küszöbök nevei az alapértékekhez kerülnek. Ami nincs megadva, az a mai érték.
   const szabalyok = {};
   for (const x of tobbi) {
@@ -2595,19 +2595,19 @@ function koinoErvei(tobbi) {
 }
 
 /**
- * ⭐⭐ D118/2: EGY ÚJ KOINO SZÜLETÉSE az új alakban — a koino-mezője üres, és a koino neve a születés lenyomata. A
- * születést egy ÜRES, ideiglenes tárban írjuk alá (a mappa neve csak az aláírás után derül ki — a lenyomat), aztán a saját
+ * ⭐⭐ D118/2: EGY ÚJ KOINO LÉTREJÖTTE az új alakban — a koino-mezője üres, és a koino neve a létrejötte lenyomata. A
+ * létrejöttét egy ÜRES, ideiglenes tárban írjuk alá (a mappa neve csak az aláírás után derül ki — a lenyomat), aztán a saját
  * mappájába mentjük, ugyanazon a kapun. Ugyanaz a művelet (`koinoLetrehozasa`), csak a koino-mezője üres.
- * @returns {Promise<Object>} a születés eseménye (`azonosito` = a koino neve)
+ * @returns {Promise<Object>} a létrejötte eseménye (`azonosito` = a koino neve)
  */
-async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancVeg = null, kitoltes = [], lancEleje = null) {
-  const ideiglenes = await mkdtemp(join(tmpdir(), 'koino-szuletes-'));
+async function ujKoinoLetrejotte(nev, leiras, beallitas, toLetrejottek = [], lancVeg = null, kitoltes = [], lancEleje = null) {
+  const ideiglenes = await mkdtemp(join(tmpdir(), 'koino-letrejotte-'));
   try {
     const ures = await esemenyTarNyitasa('uj', ideiglenes);
-    // ⭐ D118 (②a): a gyermek születését a kapu csak a szülőével ellenőrizheti — a lánc a gyökértől előre megy.
-    for (const e of osSzuletesek) await esemenyMentese(ures, e);
-    // ⭐⭐ D118 (②a, 4.5): a gyermek születése a létrehozó SZÜLŐBELI láncát folytatja (a vágás előtti utolsó eseménye után)
-    // — a lánca a vágásig közös. ⛔ Új lánc (1-es sorszám) a szülőbeli 1-essel ütközne, amint a múltja a gyermekbe ér
+    // ⭐ D118 (②a): a sarj létrejöttét a kapu csak a tőével ellenőrizheti — a lánc a gyökértől előre megy.
+    for (const e of toLetrejottek) await esemenyMentese(ures, e);
+    // ⭐⭐ D118 (②a, 4.5): a sarj létrejötte a létrehozó TŐBELI láncát folytatja (a vágás előtti utolsó eseménye után)
+    // — a lánca a vágásig közös. ⛔ Új lánc (1-es sorszám) a tőbeli 1-essel ütközne, amint a múltja a sarjba ér
     // (elágazás — a saját becsületes láncát vádolná).
     if (lancVeg) {
       // ⭐⭐ D128: a lánc vége csak a készülék tanúsítványával megy át a kapun — azt a lánc első eseménye hozza.
@@ -2618,19 +2618,19 @@ async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancV
       const mv = await esemenyMentese(ures, lancVeg);
       if (!mv.mentve) throw new Error('A tőbeli láncod vége nem olvasható be: ' + mv.ok);
     }
-    // ⭐⭐ D123 (PR1): minden új születés a futó program MAGJÁT nevezi meg (a gyökéré is — a számítás ott is a magé).
+    // ⭐⭐ D123 (PR1): minden új létrejötte a futó program MAGJÁT nevezi meg (a gyökéré is — a számítás ott is a magé).
     const mag = (await sajatMag(PROGRAM_GYOKER)).hivatkozas;
-    const szuletes = await koinoLetrehozasa({ koino: '', kulcspar, szerzo, tar: ures }, nev, leiras, undefined, { ...beallitas, mag });
-    const cel = await koinoTaraEgyszer(szuletes.azonosito);
-    for (const e of osSzuletesek) {
+    const letrejotte = await koinoLetrehozasa({ koino: '', kulcspar, szerzo, tar: ures }, nev, leiras, undefined, { ...beallitas, mag });
+    const cel = await koinoTaraEgyszer(letrejotte.azonosito);
+    for (const e of toLetrejottek) {
       const mo = await esemenyMentese(cel, e);
-      if (!mo.mentve) throw new Error('A tő születés-lánca nem menthető: ' + mo.ok);
+      if (!mo.mentve) throw new Error('A tő létrejötte-lánca nem menthető: ' + mo.ok);
     }
-    const m = await esemenyMentese(cel, szuletes);
-    if (!m.mentve) throw new Error('A koino születése nem menthető: ' + m.ok);
-    // ⭐⭐ D118 (④b): a létrehozó hozott múltja a gyermek kapuján (a koino-szabály szerint).
-    if (kitoltes.length) await beolvasztas(cel, kitoltes, szuletes.azonosito);
-    return szuletes;
+    const m = await esemenyMentese(cel, letrejotte);
+    if (!m.mentve) throw new Error('A koino létrejötte nem menthető: ' + m.ok);
+    // ⭐⭐ D118 (④b): a létrehozó hozott múltja a sarj kapuján (a koino-szabály szerint).
+    if (kitoltes.length) await beolvasztas(cel, kitoltes, letrejotte.azonosito);
+    return letrejotte;
   } finally {
     await rm(ideiglenes, { recursive: true, force: true });
   }
@@ -2638,15 +2638,15 @@ async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancV
 
 /**
  * ⭐⭐ D118 (④b): A BEKAPCSOLÓDÓ HOZOTT MÚLTJA (a létrehozóé és a bekapcsolódóé — egy szabály): a láncom a lánc-pontomig, és a hozott
- * szeleteim (amin a lánc-pontig pozitív pontom van, az elhagyottak nélkül) múltja a szülő tárából — ez az első kitöltés (a
- * terhe a vállalásommal arányos); és a KZ3: a hozott pontjaim összege a gyermek keretébe kell férjen.
- * @param {Object} ptar - a szülő tára
- * @param {string} P - a szülő neve
- * @param {Array<Object>} lancom - a láncom a szülő tárában (sorszám szerint)
+ * szeleteim (amin a lánc-pontig pozitív pontom van, az elhagyottak nélkül) múltja a tő tárából — ez az első kitöltés (a
+ * terhe a vállalásommal arányos); és a KZ3: a hozott pontjaim összege a sarj keretébe kell férjen.
+ * @param {Object} ptar - a tő tára
+ * @param {string} P - a tő neve
+ * @param {Array<Object>} lancom - a láncom a tő tárában (sorszám szerint)
  * @param {Object|null} c - a lánc-pontom (a vágás előtti utolsó eseményem) — ⭐ D132 (KV1 (A)): null, ha a vágás előtt nincs
- *   eseményem a szülőben (akkor a láncomból semmi nem jön)
+ *   eseményem a tőben (akkor a láncomból semmi nem jön)
  * @param {Array<string>} elhagy - amit elhagyok (KZ3 (A))
- * @param {number} keret - a gyermek tudatpont-kerete
+ * @param {number} keret - a sarj tudatpont-kerete
  */
 async function hozottMult(ptar, P, lancom, c, elhagy, keret) {
   const { pontjaim, hozott, hozottOsszeg } = hozottPontjaim(lancom, c, elhagy);
@@ -2660,7 +2660,7 @@ async function hozottMult(ptar, P, lancom, c, elhagy, keret) {
 
 /**
  * Az ELSŐ KITÖLTÉS (a létrehozóé és a bekapcsolódóé — egy szabály): a láncom a lánc-pontig, és a hozott entitások szeleteinek múltja
- * a szülő tárából (a gyermek kapuja — a koino-szabály — a születés utánit úgyis kiszűri).
+ * a tő tárából (a sarj kapuja — a koino-szabály — a létrejötte utánit úgyis kiszűri).
  * @returns {Promise<Array<Object>>}
  */
 async function elsoKitoltes(ptar, P, lancom, c, entitasok) {
@@ -2685,25 +2685,25 @@ function mostaniPontjaim(lancom) {
 
 /**
  * ⭐⭐ D132 (KV2 (A) — Csaba: „az elágazást, e-emberek belépésekkor kéne kezelni, e-emberenként”): A BEKAPCSOLÓDÓ KIOSZTÁSA — a
- * MOSTANI pontjaim, de csak a gyermek születése előtti entitásokon (amelyiknek a létrehozása a gyermekhez tartozik — a
- * koino-szabály, a nagyszülőé is); a születés utániak a szülőé. A szavazataim és a gondolataim a születésig jönnek (a lánc-pont).
- * @returns {Promise<{szuleteskori: Map<string, number>, mostani: Map<string, {pont: number, szerep: string}>}>}
+ * MOSTANI pontjaim, de csak a sarj létrejötte előtti entitásokon (amelyiknek a létrehozása a sarjhoz tartozik — a
+ * koino-szabály, a tő tövéé is); a létrejötte utániak a tőé. A szavazataim és a gondolataim a létrejöttéig jönnek (a lánc-pont).
+ * @returns {Promise<{letrejottekori: Map<string, number>, mostani: Map<string, {pont: number, szerep: string}>}>}
  */
 async function bekapcsolodoKiosztasa(lancom, c, K, ksz) {
-  const szuleteskori = hozottPontjaim(lancom, c, []).pontjaim;   // a lánc-pontig — ezt számolja a mag
+  const letrejottekori = hozottPontjaim(lancom, c, []).pontjaim;   // a lánc-pontig — ezt számolja a mag
   const nezetK = await koinoNezete(tar, K, new Map([[K, ksz]]));
   const mostani = new Map();
   for (const [az, x] of mostaniPontjaim(lancom)) {
     if (!(x.pont > 0)) continue;
-    // a születéskori pont csak születés előtti entitáson lehet; a többinél a létrehozása dönt
-    let jo = szuleteskori.has(az);
+    // a létrejöttekori pont csak létrejötte előtti entitáson lehet; a többinél a létrehozása dönt
+    let jo = letrejottekori.has(az);
     if (!jo) {
       const e = (await tar.esemeny(az)) ?? (await atmeneti.esemeny?.(az)) ?? null;
       jo = !!e && nezetK.tartozik(e);
     }
     if (jo) mostani.set(az, x);
   }
-  return { szuleteskori, mostani };
+  return { letrejottekori, mostani };
 }
 
 /** ⭐ D118 (④b, ⑥): a hozott pontjaim — a lánc-pontig (`c`) entitásonként az utolsó pontom; a pozitívak, az elhagyottak nélkül. */
@@ -2718,77 +2718,77 @@ function hozottPontjaim(lancom, c, elhagy) {
 }
 
 /**
- * ⭐⭐ D132 (KV8 (A)): a gyermek kötelező profil-mezői közül azok, amiket a szülő NEM kér — ha van ilyen, a bekapcsolódó
- * szülőbeli tanúsítása nem fedi, és a gyermekben egy tagnak tanúsítania kell (egy meghívással a bekapcsolódására).
+ * ⭐⭐ D132 (KV8 (A)): a sarj kötelező profil-mezői közül azok, amiket a tő NEM kér — ha van ilyen, a bekapcsolódó
+ * tőbeli tanúsítása nem fedi, és a sarjban egy tagnak tanúsítania kell (egy meghívással a bekapcsolódására).
  * @returns {Array<string>}
  */
-function hianyzoProfilMezok(gyermekSzuletes, szuloSzuletes) {
-  const k = Array.isArray(gyermekSzuletes?.adat?.profil) ? gyermekSzuletes.adat.profil : [];
-  const p = Array.isArray(szuloSzuletes?.adat?.profil) ? szuloSzuletes.adat.profil : [];
+function hianyzoProfilMezok(sarjLetrejotte, toveLetrejotte) {
+  const k = Array.isArray(sarjLetrejotte?.adat?.profil) ? sarjLetrejotte.adat.profil : [];
+  const p = Array.isArray(toveLetrejotte?.adat?.profil) ? toveLetrejotte.adat.profil : [];
   return k.filter((m) => !p.includes(m));
 }
 
 /**
- * ⭐⭐ D118 (④b, ⑥), D127: A BEKAPCSOLÓDÁS ELŐKÉSZÍTÉSE — a szülő a mostani koino (`KOINO`), a gyermek a neve vagy egy becenév. Semmit nem
+ * ⭐⭐ D118 (④b, ⑥), D127: A BEKAPCSOLÓDÁS ELŐKÉSZÍTÉSE — a tő a mostani koino (`KOINO`), a sarj a neve vagy egy becenév. Semmit nem
  * ír: a parancs (`bekapcsolodas`), a felület előnézete és a végrehajtás ugyanezt hívja. Ha nem lehet, kivételt dob, a kimondott
- * okkal (a gyermek nincs meg; nem ennek a gyermeke; a létrehozója vagy; már bekapcsolódtál; ⛔ ⑤b: a gyermekben már nem
- * bekapcsolódóként élsz; nem vagy (bizonyíthatóan) a szülő tagja). ⭐⭐ D132 (KV1 (A)): a szülő MINDEN tagja bekapcsolódhat — aki a
- * vágás után lépett be (a vágás előtt nincs eseménye), az lánc-pont nélkül (`c: null`: a gyermekbeli lánca elölről indul). ⭐ Az `elonezet` nem dob a KZ3 miatt (a felület
+ * okkal (a sarj nincs meg; nem ennek a sarja; a létrehozója vagy; már bekapcsolódtál; ⛔ ⑤b: a sarjban már nem
+ * bekapcsolódóként élsz; nem vagy (bizonyíthatóan) a tő tagja). ⭐⭐ D132 (KV1 (A)): a tő MINDEN tagja bekapcsolódhat — aki a
+ * vágás után lépett be (a vágás előtt nincs eseménye), az lánc-pont nélkül (`c: null`: a sarjbeli lánca elölről indul). ⭐ Az `elonezet` nem dob a KZ3 miatt (a felület
  * így mutatja, mennyit kell elhagyni) — a végrehajtás igen (`hozottMult`).
  * @param {string} cel
- * @param {Array<string>} [elhagyToredekek] - a gyermekbe NEM hozott entitások (azonosító vagy az eleje — KZ3)
+ * @param {Array<string>} [elhagyToredekek] - a sarjba NEM hozott entitások (azonosító vagy az eleje — KZ3)
  * @param {{elonezet?: boolean}} [b]
  */
 async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet = false, allapot = null } = {}) {
   if (!cel) throw new Error('Melyik sarjba? node koino.js bekapcsolodas <a sarj neve vagy becenéve> [elhagy=<az>,…] [fájl]');
   const K = azonositoAlaku(cel) ? cel : await koinoBecenevFeloldasa(cel);
   if (!azonositoAlaku(K) || K === KOINO) throw new Error('A sarj egy új alakú koino neve vagy becenéve: ' + cel);
-  // ⭐⭐ D119 (①a): a gyermek születése a tárából — vagy, ha a tára még nincs ezen a készüléken, a koino-verzió kártyájából
-  // (a szülőben); a tárát a bekapcsolódás nyitja meg (`gyermekMegnyitasa`), az előnézet nem.
+  // ⭐⭐ D119 (①a): a sarj létrejötte a tárából — vagy, ha a tára még nincs ezen a készüléken, a koino-verzió kártyájából
+  // (a tőben); a tárát a bekapcsolódás nyitja meg (`sarjMegnyitasa`), az előnézet nem.
   const ktar = (await ismertKoinok(alapHely())).includes(K) ? await koinoTaraEgyszer(K) : null;
-  const ksz = (ktar ? await ktar.esemeny(K) : null) ?? (await gyermekKartyai(allapot)).get(K)?.szuletes ?? null;
-  if (!ksz || !koinoSzuleteseE(ksz, K)) {
-    throw new Error('A sarj (' + rovidAzonosito(K) + ') születése nincs meg ezen a készüléken — sem a tárában, sem egy'
+  const ksz = (ktar ? await ktar.esemeny(K) : null) ?? (await sarjKartyai(allapot)).get(K)?.letrejotte ?? null;
+  if (!ksz || !koinoLetrejotteE(ksz, K)) {
+    throw new Error('A sarj (' + rovidAzonosito(K) + ') létrejötte nincs meg ezen a készüléken — sem a tárában, sem egy'
       + ' koino-verzió kártyán (a tő cseréje hozza; vagy csatlakozz hozzá más becenévvel: KOINO_AZONOSITO=<becenév>'
       + ' node koino.js csatlakoz <név> — és cserélj, vagy hozd be).');
   }
-  if (ksz.adat?.szulo !== KOINO) throw new Error('A(z) ' + rovidAzonosito(K) + ' nem ennek a koinonak a sarja.');
-  if (ksz.szerzo === szerzo) throw new Error('A sarj létrehozója vagy: a születéseddel már bekapcsolódtál.');
-  const gyermekbeliLancom = ktar ? (await sajatLancEsemenyei(ktar, KESZULEK)).filter((e) => esemenyKoinoja(e) === K) : [];
-  if (gyermekbeliLancom.some((e) => e.tipus === 'Bekapcsolodas')) throw new Error('Már bekapcsolódtál ebbe a sarjba.');
-  // ⛔ D118 (⑤b): a bekapcsolódás a gyermekbeli láncom ELSŐ eseménye (4.5) — aki ott már nem bekapcsolódóként él (meghívással), az
+  if (ksz.adat?.tove !== KOINO) throw new Error('A(z) ' + rovidAzonosito(K) + ' nem ennek a koinonak a sarja.');
+  if (ksz.szerzo === szerzo) throw new Error('A sarj létrehozója vagy: a létrehozásával már bekapcsolódtál.');
+  const sarjbeliLancom = ktar ? (await sajatLancEsemenyei(ktar, KESZULEK)).filter((e) => esemenyKoinoja(e) === K) : [];
+  if (sarjbeliLancom.some((e) => e.tipus === 'Bekapcsolodas')) throw new Error('Már bekapcsolódtál ebbe a sarjba.');
+  // ⛔ D118 (⑤b): a bekapcsolódás a sarjbeli láncom ELSŐ eseménye (4.5) — aki ott már nem bekapcsolódóként él (meghívással), az
   // nem bekapcsolódhat: a két lánc elágazna. ⚠️ Mielőtt bármi íródna, kimondjuk.
-  if (gyermekbeliLancom.length) {
-    throw new Error('A sarjban már van saját láncod (nem bekapcsolódóként léptél be: ' + gyermekbeliLancom.length
+  if (sarjbeliLancom.length) {
+    throw new Error('A sarjban már van saját láncod (nem bekapcsolódóként léptél be: ' + sarjbeliLancom.length
       + ' eseményed) — a bekapcsolódás a sarjbeli láncod első eseménye lenne, ezért bekapcsolódni már nem lehet.');
   }
   const vagas = ksz.ido;
-  // ----- a lánc-pontom: a vágás előtti utolsó eseményem (a szülő tárában) — ⭐ D132: ha nincs, null (elölről indulok) -----
+  // ----- a lánc-pontom: a vágás előtti utolsó eseményem (a tő tárában) — ⭐ D132: ha nincs, null (elölről indulok) -----
   const lancom = await sajatLancEsemenyei(tar, KESZULEK);
   let c = null;
   for (const e of lancom) { if (!(Number.isSafeInteger(e.ido) && e.ido <= vagas)) break; c = e; }
-  // ----- a tagságom a szülőben (⭐ D132: bármikori — nem csak a vágáskori) -----
+  // ----- a tagságom a tőben (⭐ D132: bármikori — nem csak a vágáskori) -----
   const horgony = await sajatHorgonyom();
-  const pszul = await koinoSzuletese();
+  const pszul = await koinoLetrejotteEsemenye();
   const bizonyitek = horgony && pszul
-    ? szuloTagsagaEpitese([pszul, ...await tagsagiEsemenyekGyujtese(tar, KOINO, horgony)], KOINO, horgony) : null;
+    ? toveTagsagaEpitese([pszul, ...await tagsagiEsemenyekGyujtese(tar, KOINO, horgony)], KOINO, horgony) : null;
   if (!bizonyitek) throw new Error('Bekapcsolódni a tő tagja tud — a tagságod itt nem bizonyítható (tagsag).');
-  // ----- ⭐⭐ D132 (KV2 (A)): a hozott kiosztás — a MOSTANI pontjaim a születés előtti entitásokon -----
-  const { szuleteskori, mostani } = await bekapcsolodoKiosztasa(lancom, c, K, ksz);
-  const sajatPontok = new Set([...szuleteskori.keys(), ...mostani.keys()]);
-  // ⭐⭐ D119 (A): a koino-verzió kártyáira tett pontom a szülőben marad — magától elhagyva (a bekapcsolódás `elhagy`-ában)
+  // ----- ⭐⭐ D132 (KV2 (A)): a hozott kiosztás — a MOSTANI pontjaim a létrejötte előtti entitásokon -----
+  const { letrejottekori, mostani } = await bekapcsolodoKiosztasa(lancom, c, K, ksz);
+  const sajatPontok = new Set([...letrejottekori.keys(), ...mostani.keys()]);
+  // ⭐⭐ D119 (A): a koino-verzió kártyáira tett pontom a tőben marad — magától elhagyva (a bekapcsolódás `elhagy`-ában)
   const kartyak = await koinoVerzioKartyak(tar, sajatPontok);
   const elhagy = [...new Set([...elhagyToredekek.map((x) => feloldas(x, sajatPontok)), ...kartyak])];
   const keret = koinoSzabalyai(ksz).tudatpontKeret;
   const pontjaim = new Map([...mostani].map(([az, x]) => [az, x.pont]));
   const hozott = [...mostani].filter(([az]) => !elhagy.includes(az)).map(([az, x]) => [az, x.pont]);
   const hozottOsszeg = hozott.reduce((s, [, p]) => s + p, 0);
-  // ⭐ Ahol a mostani pont a születéskoritól eltér: a születéskorit a bekapcsolódás elhagyja (a mag nem számolja), a mostanit a
-  // program utána a gyermekben pontrendezéssel állítja be (`ujraRendezes` — csak növel a születéskori alaphoz képest, tehát a
+  // ⭐ Ahol a mostani pont a létrejöttekoritól eltér: a létrejöttekorit a bekapcsolódás elhagyja (a mag nem számolja), a mostanit a
+  // program utána a sarjban pontrendezéssel állítja be (`ujraRendezes` — csak növel a létrejöttekori alaphoz képest, tehát a
   // köztes összeg sem lépheti át a végsőt, ami a keretbe fér).
-  const valtozott = [...szuleteskori].filter(([az, p]) => p > 0 && !elhagy.includes(az) && (mostani.get(az)?.pont ?? 0) !== p)
+  const valtozott = [...letrejottekori].filter(([az, p]) => p > 0 && !elhagy.includes(az) && (mostani.get(az)?.pont ?? 0) !== p)
     .map(([az]) => az);
-  const ujraRendezes = [...mostani].filter(([az, x]) => !elhagy.includes(az) && (szuleteskori.get(az) ?? 0) !== x.pont);
+  const ujraRendezes = [...mostani].filter(([az, x]) => !elhagy.includes(az) && (letrejottekori.get(az) ?? 0) !== x.pont);
   if (!elonezet && hozottOsszeg > keret) {
     throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a sarj keretébe (' + keret + ') — hagyj el'
       + ' néhányat: elhagy=<az>,… (KZ3)\n  a pontjaid: ' + hozott.map(([az, p]) => rovidAzonosito(az) + '=' + p).join(' '));
@@ -2799,8 +2799,8 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
 }
 
 /**
- * ⭐⭐ D127 (a bekapcsolódás: a szülőben megmaradsz): A BEKAPCSOLÓDÁS — az első kitöltés (a láncom a lánc-pontig és a hozott
- * szeleteim múltja, a gyermek kapuján), a bekapcsolódás a gyermekben, és (ha kérik) a kézi út fájlja. ⭐ A szülőben NEM írunk
+ * ⭐⭐ D127 (a bekapcsolódás: a tőben megmaradsz): A BEKAPCSOLÓDÁS — az első kitöltés (a láncom a lánc-pontig és a hozott
+ * szeleteim múltja, a sarj kapuján), a bekapcsolódás a sarjban, és (ha kérik) a kézi út fájlja. ⭐ A tőben NEM írunk
  * semmit (KÖ4 (A)): itt a teljes súlyommal megmaradok, és tovább dolgozhatok — a két koino párhuzamos. A parancs és a felület
  * ugyanezt hívja.
  * @param {string} cel
@@ -2809,116 +2809,116 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
  */
 async function bekapcsolodasVegrehajtasa(cel, elhagyToredekek = [], fajl = null) {
   const k0 = await bekapcsolodasElokeszitese(cel, elhagyToredekek);
-  // ----- 0. ⭐ D119 (①a): a gyermek tára — ha még nincs, a kártyából (a születések lánca és a gyermek születése) -----
-  const k = { ...k0, ktar: await gyermekMegnyitasa(k0.K, k0.ksz) };
-  // ----- 1. az első kitöltés — a gyermek kapuján (a koino-szabály szerint) -----
+  // ----- 0. ⭐ D119 (①a): a sarj tára — ha még nincs, a kártyából (a létrejöttek lánca és a sarj létrejötte) -----
+  const k = { ...k0, ktar: await sarjMegnyitasa(k0.K, k0.ksz) };
+  // ----- 1. az első kitöltés — a sarj kapuján (a koino-szabály szerint) -----
   const be = await beolvasztas(k.ktar, k.vitt, k.K);
-  // ----- 2. a bekapcsolódás a gyermekben — a láncom vége ott most a lánc-pontom -----
+  // ----- 2. a bekapcsolódás a sarjban — a láncom vége ott most a lánc-pontom -----
   const veg = await lancVege(k.ktar, KESZULEK);
   if (veg.elozo !== (k.c?.azonosito ?? null)) {
     throw new Error('A sarj tárában a láncom vége nem a lánc-pontom (' + (k.c ? rovidAzonosito(k.c.azonosito) : 'az eleje')
       + ') — a bekapcsolódás nem folytatható (próbáld újra).');
   }
   const kornyezetK = { koino: k.K, kulcspar, szerzo, tar: k.ktar, darabTar: fajlBlobTarolo(k.K), lancTarolo: lancTarolo(k.K) };
-  // ⭐⭐ D132 (KV8 (A)): a szülő kötelező profil-mezői a bekapcsolódásba — ha a gyermek is ezeket (vagy kevesebbet) kér, a szülőbeli
-  // tanúsításom fedi; ha többet, a gyermekben egy tag tanúsítása kell (a kapu a szülő születésével nézi, hogy nem mondok többet).
-  const szuloMezok = Array.isArray((await koinoSzuletese())?.adat?.profil) ? (await koinoSzuletese()).adat.profil : [];
-  // ⭐⭐ D132 (KV2 (A)): ahol a mostani pont a születéskoritól eltér, az is elhagyva (a mostanit lent a pontrendezés hozza)
+  // ⭐⭐ D132 (KV8 (A)): a tő kötelező profil-mezői a bekapcsolódásba — ha a sarj is ezeket (vagy kevesebbet) kér, a tőbeli
+  // tanúsításom fedi; ha többet, a sarjban egy tag tanúsítása kell (a kapu a tő létrejöttével nézi, hogy nem mondok többet).
+  const toveMezok = Array.isArray((await koinoLetrejotteEsemenye())?.adat?.profil) ? (await koinoLetrejotteEsemenye()).adat.profil : [];
+  // ⭐⭐ D132 (KV2 (A)): ahol a mostani pont a létrejöttekoritól eltér, az is elhagyva (a mostanit lent a pontrendezés hozza)
   const elhagyott = [...new Set([...k.elhagy, ...k.valtozott])];
-  const bek = await bekapcsolodas(kornyezetK, { szulo: KOINO,
-    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, szuloTagsag: k.bizonyitek, ...(elhagyott.length ? { elhagy: elhagyott } : {}),
-    ...(szuloMezok.length ? { szuloProfil: [...szuloMezok] } : {}) });
-  // ----- 2b. ⭐⭐ D132 (KV2 (A)): a mostani pontjaim a gyermekben — közönséges pontrendezés (mintha kézzel tenném) -----
+  const bek = await bekapcsolodas(kornyezetK, { tove: KOINO,
+    lanc: k.c ? { sorszam: k.c.sorszam, azonosito: k.c.azonosito } : null, toveTagsag: k.bizonyitek, ...(elhagyott.length ? { elhagy: elhagyott } : {}),
+    ...(toveMezok.length ? { toveProfil: [...toveMezok] } : {}) });
+  // ----- 2b. ⭐⭐ D132 (KV2 (A)): a mostani pontjaim a sarjban — közönséges pontrendezés (mintha kézzel tenném) -----
   for (const [az, x] of k.ujraRendezes) await tudatpontRendezese(kornyezetK, az, x.pont, x.szerep);
-  // ----- 3. a kézi út: a gyermek születés-lánca, a kitöltés és a bekapcsolódás fájlba -----
+  // ----- 3. a kézi út: a sarj létrejötte-lánca, a kitöltés és a bekapcsolódás fájlba -----
   if (fajl) {
-    const szuletesek = [...(await szuletesLanc(k.ktar, k.K)).lanc].reverse();
-    await writeFile(fajl, [...szuletesek, ...k.vitt, bek].map((e) => JSON.stringify(e)).join('\n') + '\n', 'utf8');
+    const letrejottek = [...(await letrejotteLanc(k.ktar, k.K)).lanc].reverse();
+    await writeFile(fajl, [...letrejottek, ...k.vitt, bek].map((e) => JSON.stringify(e)).join('\n') + '\n', 'utf8');
   }
   return { ...k, be, bek };
 }
 
 /**
- * ⭐ D118 (⑥), D127: A BEKAPCSOLÓDÁS ELŐNÉZETE a felületnek — a mostani koino ismert gyermekei (ezen a készüléken), mindegyiknél:
- * bekapcsolódhatok-e (és ha nem, miért — az előkészítés kimondott oka), a gyermek kerete, a hozott pontjaim (entitásonként, a
- * címmel) és az összegük. Semmit nem ír. ⚠️ Csak amit a készülék ismer (a gyermek születése a cserén vagy fájlban jön).
+ * ⭐ D118 (⑥), D127: A BEKAPCSOLÓDÁS ELŐNÉZETE a felületnek — a mostani koino ismert sarjai (ezen a készüléken), mindegyiknél:
+ * bekapcsolódhatok-e (és ha nem, miért — az előkészítés kimondott oka), a sarj kerete, a hozott pontjaim (entitásonként, a
+ * címmel) és az összegük. Semmit nem ír. ⚠️ Csak amit a készülék ismer (a sarj létrejötte a cserén vagy fájlban jön).
  */
 async function bekapcsolodasElonezete() {
   const { allapot } = await kepetKeszit();
-  // ⭐⭐ D119 (①a): a gyermekek a koino-verzió kártyákból (a szülőben) — és a készüléken ismert tárakból (a D119 előtt
-  // születettek, és amihez kártya nélkül csatlakoztunk)
-  const kartyak = await gyermekKartyai(allapot);
-  const jeloltek = new Map([...kartyak].map(([k, x]) => [k, x.szuletes]));
+  // ⭐⭐ D119 (①a): a sarjak a koino-verzió kártyákból (a tőben) — és a készüléken ismert tárakból (a D119 előtt
+  // létrejöttek, és amihez kártya nélkül csatlakoztunk)
+  const kartyak = await sarjKartyai(allapot);
+  const jeloltek = new Map([...kartyak].map(([k, x]) => [k, x.letrejotte]));
   for (const k of await ismertKoinok(alapHely())) {
     if (k === KOINO || !azonositoAlaku(k) || jeloltek.has(k)) continue;
     const ksz = (await (await koinoTaraEgyszer(k)).esemeny(k)) ?? null;
-    if (ksz && koinoSzuleteseE(ksz, k) && ksz.adat?.szulo === KOINO) jeloltek.set(k, ksz);
+    if (ksz && koinoLetrejotteE(ksz, k) && ksz.adat?.tove === KOINO) jeloltek.set(k, ksz);
   }
-  const gyermekek = [];
+  const sarjak = [];
   for (const [k, ksz] of jeloltek) {
     let elo = null;
     let ok = null;
     try { elo = await bekapcsolodasElokeszitese(k, [], { elonezet: true, allapot }); } catch (hiba) { ok = hiba.message; }
-    // ⭐ D119 (A): a koino-verzió kártyáira tett pontom nem bekapcsolódik — külön mondjuk ki (a szülőben marad), nem választható
+    // ⭐ D119 (A): a koino-verzió kártyáira tett pontom nem bekapcsolódik — külön mondjuk ki (a tőben marad), nem választható
     const pontok = elo ? [...elo.pontjaim].filter(([az, p]) => p > 0 && !elo.kartyak.has(az))
       .map(([az, p]) => ({ azonosito: az, pont: p, cim: allapot.entitasok.get(az)?.cim ?? null })) : [];
     const kartyaPontok = elo ? [...elo.pontjaim].filter(([az, p]) => p > 0 && elo.kartyak.has(az))
       .map(([az, p]) => ({ azonosito: az, pont: p, cim: allapot.entitasok.get(az)?.cim ?? null })) : [];
-    gyermekek.push({ azonosito: k, nev: ksz.adat?.nev ?? null, letrehozva: ksz.ido, keret: koinoSzabalyai(ksz).tudatpontKeret,
+    sarjak.push({ azonosito: k, nev: ksz.adat?.nev ?? null, letrehozva: ksz.ido, keret: koinoSzabalyai(ksz).tudatpontKeret,
       kartya: kartyak.get(k)?.kartya ?? null, program: szovegHivatkozasE(ksz.adat?.program) ? ksz.adat.program : null,
       lehet: !!elo, ok, lancPont: elo?.c?.sorszam ?? null, hozottOsszeg: elo?.hozottOsszeg ?? 0, pontok, kartyaPontok,
-      // ⭐ D132 (KV8): ha nem üres, a bekapcsolódás után egy gyermekbeli tagnak tanúsítania kell (a lap előre kimondja)
-      hianyzoMezok: hianyzoProfilMezok(ksz, await koinoSzuletese()) });
+      // ⭐ D132 (KV8): ha nem üres, a bekapcsolódás után egy sarjbeli tagnak tanúsítania kell (a lap előre kimondja)
+      hianyzoMezok: hianyzoProfilMezok(ksz, await koinoLetrejotteEsemenye()) });
   }
-  gyermekek.sort((a, b) => (b.letrehozva ?? 0) - (a.letrehozva ?? 0));
-  return { koino: KOINO, gyermekek, csakAmitIsmerunk: true };
+  sarjak.sort((a, b) => (b.letrehozva ?? 0) - (a.letrehozva ?? 0));
+  return { koino: KOINO, sarjak, csakAmitIsmerunk: true };
 }
 
 /**
- * ⭐⭐ D118 (②a): EGY GYERMEK SZÜLETÉSÉNEK ELŐKÉSZÍTÉSE ezen a készüléken — a szülő a neve vagy egy becenév. KZ2: a
- * létrehozó a szülő (bizonyítható) tagja — a tagsági lánca a szülő tárából (`szuloTagsagaEpitese`); D118/5: zárt szülőnek
- * csak zárt gyermeke; ⭐ a szabályok a szülőéi, amit a hívó nem változtat (a bekapcsolódás jellemzően egy szabályért születik).
- * @returns {Promise<{szulo: string, szuloSzuletes: Object, szuloTagsag: Object, szabalyok: Object, zart: boolean,
- *   osSzuletesek: Array<Object>}>} az `osSzuletesek` a szülő lánca a gyökértől
+ * ⭐⭐ D118 (②a): EGY SARJ LÉTREJÖTTÉNEK ELŐKÉSZÍTÉSE ezen a készüléken — a tő a neve vagy egy becenév. KZ2: a
+ * létrehozó a tő (bizonyítható) tagja — a tagsági lánca a tő tárából (`toveTagsagaEpitese`); D118/5: zárt tőnek
+ * csak zárt sarja; ⭐ a szabályok a tőéi, amit a hívó nem változtat (a bekapcsolódás jellemzően egy szabályért létrejön).
+ * @returns {Promise<{tove: string, toveLetrejotte: Object, toveTagsag: Object, szabalyok: Object, zart: boolean,
+ *   toLetrejottek: Array<Object>}>} az `toLetrejottek` a tő lánca a gyökértől
  */
-async function gyermekSzuletesElokeszitese(szuloErv, { szabalyok }) {
-  const P = azonositoAlaku(szuloErv) ? szuloErv : await koinoBecenevFeloldasa(szuloErv);
+async function sarjLetrejotteElokeszitese(toveErv, { szabalyok }) {
+  const P = azonositoAlaku(toveErv) ? toveErv : await koinoBecenevFeloldasa(toveErv);
   if (!azonositoAlaku(P)) {
-    throw new Error('A tő egy új alakú koino neve (vagy a beceneve) lehet: ' + szuloErv);
+    throw new Error('A tő egy új alakú koino neve (vagy a beceneve) lehet: ' + toveErv);
   }
   const ptar = await esemenyTarNyitasa(P);
-  const pszuletes = (await ptar.esemeny(P)) ?? null;
-  if (!pszuletes || !koinoSzuleteseE(pszuletes, P)) {
-    throw new Error('A tő (' + rovidAzonosito(P) + ') születése nincs meg ezen a készüléken — előbb csatlakozz hozzá.');
+  const pLetrejotte = (await ptar.esemeny(P)) ?? null;
+  if (!pLetrejotte || !koinoLetrejotteE(pLetrejotte, P)) {
+    throw new Error('A tő (' + rovidAzonosito(P) + ') létrejötte nincs meg ezen a készüléken — előbb csatlakozz hozzá.');
   }
   // ⭐⭐ D128: a horgony az azonosságé (bármelyik készülékem írhatta) — a legkorábbi idő szerint.
   const lanc = (await azonossagEsemenyei(ptar, szerzo)).filter((e) => esemenyKoinoja(e) === P)
     .sort((a, b) => (a.ido - b.ido) || (a.azonosito < b.azonosito ? -1 : 1));
   const horgony = lanc.find((e) => e.tipus === 'Belepes')?.azonosito
-    ?? lanc.find((e) => e.tipus === 'Bekapcsolodas')?.azonosito   // ⭐ ④a: a szülőbe bekapcsolódtam
-    ?? (pszuletes.szerzo === szerzo ? P : null);
-  const szuloTagsag = horgony
-    ? szuloTagsagaEpitese([pszuletes, ...await tagsagiEsemenyekGyujtese(ptar, P, horgony)], P, horgony) : null;
-  if (!szuloTagsag) {
+    ?? lanc.find((e) => e.tipus === 'Bekapcsolodas')?.azonosito   // ⭐ ④a: a tőbe bekapcsolódtam
+    ?? (pLetrejotte.szerzo === szerzo ? P : null);
+  const toveTagsag = horgony
+    ? toveTagsagaEpitese([pLetrejotte, ...await tagsagiEsemenyekGyujtese(ptar, P, horgony)], P, horgony) : null;
+  if (!toveTagsag) {
     throw new Error('Sarjat a tő tagja hozhat létre (KZ2) — a tagságod a tőben ezen a készüléken nem'
       + ' bizonyítható (tagsag, belep, meghiv).');
   }
-  // ⛔ D131: minden koino zárt — a gyermek is (a D118/5 — a zártság öröklődik — ezzel tárgytalan; a mag őre marad).
-  const sz = koinoSzabalyai(pszuletes);
+  // ⛔ D131: minden koino zárt — a sarj is (a D118/5 — a zártság átszáll — ezzel tárgytalan; a mag őre marad).
+  const sz = koinoSzabalyai(pLetrejotte);
   const egyesitett = { ...sz, ...szabalyok, alapKuszobok: { ...sz.alapKuszobok, ...(szabalyok.alapKuszobok ?? {}) } };
-  const { lanc: osok, teljes } = await szuletesLanc(ptar, P);
-  if (!teljes) throw new Error('A tő születés-lánca nincs meg teljesen ezen a készüléken.');
-  // ⭐ a létrehozó lánca a szülő tárában — a vége (a gyermek születése ezt folytatja: a lánc-pontja)
+  const { lanc: tovek, teljes } = await letrejotteLanc(ptar, P);
+  if (!teljes) throw new Error('A tő létrejötte-lánca nincs meg teljesen ezen a készüléken.');
+  // ⭐ a létrehozó lánca a tő tárában — a vége (a sarj létrejötte ezt folytatja: a lánc-pontja)
   const sajatLanc = await sajatLancEsemenyei(ptar, KESZULEK);
   const lancVeg = sajatLanc.at(-1) ?? null;
-  // ⭐⭐ ④b: a létrehozó is a születésével bekapcsolódik — a hozott múltja (az első kitöltés) és a KZ3 (a gyermek kerete)
-  // ⭐⭐ D119 (A): a koino-verzió kártyáira tett pontja a szülőben marad — a születés `elhagy`-ában (a számítás ebből tudja)
+  // ⭐⭐ ④b: a létrehozó is a létrejöttével bekapcsolódik — a hozott múltja (az első kitöltés) és a KZ3 (a sarj kerete)
+  // ⭐⭐ D119 (A): a koino-verzió kártyáira tett pontja a tőben marad — a létrejötte `elhagy`-ában (a számítás ebből tudja)
   const elhagy = lancVeg ? [...await koinoVerzioKartyak(ptar, hozottPontjaim(sajatLanc, lancVeg, []).pontjaim.keys())] : [];
   const mult = lancVeg ? await hozottMult(ptar, P, sajatLanc, lancVeg, elhagy, teljesSzabalyok(egyesitett).tudatpontKeret)
     : { vitt: [], hozottOsszeg: 0 };
-  return { szulo: P, szuloSzuletes: pszuletes, szuloTagsag, szabalyok: egyesitett, zart: true,
-    osSzuletesek: [...osok].reverse(), lancVeg, kitoltes: mult.vitt, hozottOsszeg: mult.hozottOsszeg, elhagy,
-    // ⭐⭐ D128: a láncom első eseménye — a készülékem tanúsítványát hozza (a születés ideiglenes tárában kell).
+  return { tove: P, toveLetrejotte: pLetrejotte, toveTagsag, szabalyok: egyesitett, zart: true,
+    toLetrejottek: [...tovek].reverse(), lancVeg, kitoltes: mult.vitt, hozottOsszeg: mult.hozottOsszeg, elhagy,
+    // ⭐⭐ D128: a láncom első eseménye — a készülékem tanúsítványát hozza (a létrejötte ideiglenes tárában kell).
     lancEleje: sajatLanc.find((e) => e.tanusitvany) ?? null };
 }
 
@@ -2934,11 +2934,11 @@ function szabalyokSzovege(sz) {
 
 /**
  * ⭐ D118/2: melyik (lenyomat-nevű) koinoé egy behozandó fájl — ha EGYÉRTELMŰ: minden esemény koinoja ugyanaz (a
- * születésé a saját lenyomata). Ha nincs benne lenyomat-nevű koino, vagy több is van: null.
+ * létrejötté a saját lenyomata). Ha nincs benne lenyomat-nevű koino, vagy több is van: null.
  */
 function behozandoKoinoja(szoveg) {
   const koinok = new Set();
-  const szulok = new Map();   // ⭐ D118 (②a): születés → a szülője (a lánc ős-születései más koino-nevűek)
+  const tovekTerkepe = new Map();   // ⭐ D118 (②a): létrejötte → a töve (a lánc tő-létrejöttei más koino-nevűek)
   for (const sor of String(szoveg).split('\n')) {
     if (!sor.trim()) continue;
     let e;
@@ -2946,40 +2946,40 @@ function behozandoKoinoja(szoveg) {
     if (!e || typeof e !== 'object' || typeof e.tipus !== 'string' || typeof e.koino !== 'string') continue;
     const k = esemenyKoinoja(e);
     if (azonositoAlaku(k)) koinok.add(k);
-    if (e.tipus === 'KoinoLetrehozas' && e.koino === '' && azonositoAlaku(e.azonosito)) szulok.set(e.azonosito, e.adat?.szulo ?? null);
+    if (e.tipus === 'KoinoLetrehozas' && e.koino === '' && azonositoAlaku(e.azonosito)) tovekTerkepe.set(e.azonosito, e.adat?.tove ?? null);
   }
   if (koinok.size === 1) return [...koinok][0];
-  // ⭐ D118 (②a): egy születés-lánc a fájlban — a koino a lánc legfiatalabbja (akit senki nem nevez szülőnek), ha minden
-  // más koino-név az ő ősei közt van.
-  const szuloNevek = new Set([...szulok.values()].filter(Boolean));
-  const fiatalok = [...koinok].filter((k) => szulok.has(k) && !szuloNevek.has(k));
+  // ⭐ D118 (②a): egy létrejötte-lánc a fájlban — a koino a lánc legfiatalabbja (akit senki nem nevez tőnek), ha minden
+  // más koino-név az ő tövei közt van.
+  const toveNevek = new Set([...tovekTerkepe.values()].filter(Boolean));
+  const fiatalok = [...koinok].filter((k) => tovekTerkepe.has(k) && !toveNevek.has(k));
   if (fiatalok.length !== 1) return null;
-  const osok = new Set();
-  for (let k = fiatalok[0]; k && !osok.has(k); k = szulok.get(k) ?? null) osok.add(k);
-  return [...koinok].every((k) => osok.has(k)) ? fiatalok[0] : null;
+  const tovek = new Set();
+  for (let k = fiatalok[0]; k && !tovek.has(k); k = tovekTerkepe.get(k) ?? null) tovek.add(k);
+  return [...koinok].every((k) => tovek.has(k)) ? fiatalok[0] : null;
 }
 // ⭐⭐ B/2 (D75): AZ ÁTMENETI TÁR — amit csak láttam (a `hozd` válasza): eldobható, a legrégebben megnézett megy.
 const atmeneti = await atmenetiTarNyitasa(KOINO, join(alapHely(), KOINO));
-// ⭐ D118 (⑤a): a koino őseinek nevei (a születések láncából — a kereső-réteg ellenőrzéseihez); frissül, ahogy a lánc megjön.
-let koinoOseiEmlek = new Set();
-async function koinoOsei() {
-  if (!azonositoAlaku(KOINO)) return koinoOseiEmlek;
+// ⭐ D118 (⑤a): a koino töveinek nevei (a létrejöttek láncából — a kereső-réteg ellenőrzéseihez); frissül, ahogy a lánc megjön.
+let koinoToveiEmlek = new Set();
+async function koinoTovei() {
+  if (!azonositoAlaku(KOINO)) return koinoToveiEmlek;
   const { lanc } = await koinoNezete(tar, KOINO);
-  koinoOseiEmlek = new Set(lanc.slice(1).map((e) => e.azonosito));
-  return koinoOseiEmlek;
+  koinoToveiEmlek = new Set(lanc.slice(1).map((e) => e.azonosito));
+  return koinoToveiEmlek;
 }
-await koinoOsei().catch(() => null);
+await koinoTovei().catch(() => null);
 // ⭐⭐ D107 L1 (a kereső-réteg ③): A KERESŐ-TÁR — a régióm bejegyzései; puha állapot, a koino állapotába NEM számít
 // (a csomagok pont-eseményei más gondolatokról szólnak — `keresoTar.js`).
 // ⭐ ④b (K3): a tagság-ellenőrző a tagsági kérdező (lent) — a nem tudott szerző a függő tagság-kérdések közé is felkerül, és a
 // következő csere tagsági köre elhozza a csomagját (D95/2).
 const keresoTar = await keresoTarNyitasa(KOINO, join(alapHely(), KOINO), { tagE: (sz) => tagsagKerdes.tagE(sz),
-  // ⭐ D118 (⑤a): a hozott entitás bejegyzése az ős eseményeit hordozza (a születését, a bekapcsolódók pontjait)
-  osok: () => koinoOseiEmlek });
+  // ⭐ D118 (⑤a): a hozott entitás bejegyzése a tő eseményeit hordozza (a létrejöttét, a bekapcsolódók pontjait)
+  tovek: () => koinoToveiEmlek });
 
 /**
  * ⭐ Az ÁTMENETI tár mint cél (a `hozd`, a függő szelet-kérelem): ami a TARTÓS táramban már megvan (pl. a szelettel jött
- * tagsági kísérő — a koino születése, egy lánc), azt nem mentjük oda még egyszer. Ugyanaz a három művelet, amit az
+ * tagsági kísérő — a koino létrejötte, egy lánc), azt nem mentjük oda még egyszer. Ugyanaz a három művelet, amit az
  * `esemenyMentese` kér (`esemeny`, `sorszamSzerint`, `hozzafuz`) — a „megvan-e?” mindkét tárból.
  */
 const atmenetiCel = {
@@ -3053,8 +3053,8 @@ async function sajatBejegyzesek(allapot) {
   const ki = [];
   for (const [g, p] of v.pontok) {
     if (!(p > 0)) continue;
-    const szuletes = await esemenyIde(g);
-    if (szuletes?.tipus !== 'GondolatLetrehozas') continue;
+    const letrejotte = await esemenyIde(g);
+    if (letrejotte?.tipus !== 'GondolatLetrehozas') continue;
     const pontEsemenyek = [];
     for (const az of pontjai.get(g) ?? []) {
       const e = await esemenyIde(az);
@@ -3062,7 +3062,7 @@ async function sajatBejegyzesek(allapot) {
     }
     let javaslat = null;
     const maiCim = allapot.entitasok.get(g)?.cim;
-    if (typeof maiCim === 'string' && maiCim !== szuletes.adat?.cim) {
+    if (typeof maiCim === 'string' && maiCim !== letrejotte.adat?.cim) {
       javaslat = (await tar.bejelentesek(g)).find((e) => e.tipus === 'Javaslat' && Array.isArray(e.adat?.erintettek)
         && e.adat.erintettek.some((x) => x?.entitas === g && x?.valtozas?.cim === maiCim)) ?? null;
       if (!javaslat) continue;
@@ -3082,7 +3082,7 @@ async function sajatBejegyzesek(allapot) {
     const ad = kiseroAdo(atmenetiCel, { minden: true });
     const kiserovel = [];
     for (const e of pontEsemenyek) kiserovel.push(await ad(e));
-    ki.push(...bejegyzesekEpitese({ szuletes: await ad(szuletes), javaslat: javaslat ? await ad(javaslat) : null,
+    ki.push(...bejegyzesekEpitese({ letrejotte: await ad(letrejotte), javaslat: javaslat ? await ad(javaslat) : null,
       pontEsemenyek: kiserovel, megujitas }));
   }
   if (jegyzekValtozott) await felajanlasJegyzekIrasa(jegyzek);
@@ -3107,7 +3107,7 @@ async function keresesValaszFeldolgozasa(kerdes, hely, v) {
   const kiseroBe = (v.kiserok ?? []).filter((e) => e && typeof e === 'object' && esemenyKoinoja(e) === KOINO
     && (e.tipus === TAGSAGI_CSOMAG || LANC_TIPUSOK.has(e.tipus)));
   if (kiseroBe.length) await beolvasztas(tar, kiseroBe, KOINO);
-  const ellenorzott = talalatokEllenorzese(v.talalatok, { kerdes, koino: KOINO, hely, osok: await koinoOsei() });
+  const ellenorzott = talalatokEllenorzese(v.talalatok, { kerdes, koino: KOINO, hely, tovek: await koinoTovei() });
   const jok = [];
   let tagsagNelkul = 0;
   for (const t of ellenorzott) {
@@ -3116,7 +3116,7 @@ async function keresesValaszFeldolgozasa(kerdes, hely, v) {
     if (!mind) { tagsagNelkul++; continue; }
     const r = await beolvasztas(atmenetiCel, t.b.esemenyek, KOINO);
     if (r.elutasitva?.length) continue;          // egy csomag-esemény nem ment át a kapun — a találat nem áll meg
-    // ⭐ D111 (K11): a tartó-tipp — a felajánló készülék(ek) tábla-aláírója; a gondolat többi részét (szöveg, gyerekek) a
+    // ⭐ D111 (K11): a tartó-tipp — a felajánló készülék(ek) tábla-aláírója; a gondolat többi részét (szöveg, hajtások) a
     // függő kérelem ezen keresztül kéri (a készülék kopogtató témáján — `fuggoKerelemFelvetele`).
     const tippek = Array.isArray(v.tippek?.[t.g]) ? v.tippek[t.g] : [];
     if (tippek.length) { t.tippek = tippek; await tartoTippekFeljegyzese(t.g, tippek); }
@@ -3129,7 +3129,7 @@ async function keresesValaszFeldolgozasa(kerdes, hely, v) {
 // ⭐⭐ D111 (K11): A KÉRDEZŐ TARTÓ-TIPPJEI — a keresésből jött „ki tartja” (cím nélkül)
 // ===================================
 //
-// A keresés a gondolat bejegyzését hozza (a születés, a tulajdonosok pontjai); a többi részéhez (a szöveg, a gyerekek) a
+// A keresés a gondolat bejegyzését hozza (a létrejötte, a tulajdonosok pontjai); a többi részéhez (a szöveg, a hajtások) a
 // SZELETÉNEK tartója kell, és alapbeállítással semmi nem adja meg (a szelet DHT-hirdetése a D91/3 szerint alapból 0). A
 // kereső tartó ezért a találattal azt is megmondja, melyik KÉSZÜLÉK ajánlotta fel (a tábla-aláírója — a felajánló a
 // tulajdonos, tehát a szeletet vállalásból tartja). Helyi feljegyzés, nem terjed — ⛔ a raj-jegyzékbe NEM kerül (ott a
@@ -3324,7 +3324,7 @@ async function felajanlasJegyzekIrasa(j) {
 /** A bejegyzések szerzőinek tagsági kísérői (a felajánlás terhe — a tartó ezekből ellenőrzi a tagságot, K3). */
 async function bejegyzesekKiseroi(lista) {
   const szerzok = [...new Set(lista.flatMap((b) => bejegyzesSzerzoi(b)))];
-  return szerzok.length ? tagsagiKiserok(tar, KOINO, szerzok, { koinoSzuletes: await koinoSzuletese(), szerzoKorlat: 256 }) : [];
+  return szerzok.length ? tagsagiKiserok(tar, KOINO, szerzok, { koinoLetrejotte: await koinoLetrejotteEsemenye(), szerzoKorlat: 256 }) : [];
 }
 
 /**
@@ -3407,21 +3407,21 @@ async function keresoTarTomoritese() {
 
 /**
  * ⭐ B/1 (D75, D86, D90): A VÁLLALÁSOM — mely szeleteket tartom tartósan (a saját láncomból: a tudatpontos
- * szeleteim, az azonosság-szeletem, és a koino születése).
+ * szeleteim, az azonosság-szeletem, és a koino létrejötte).
  */
 async function sajatVallalasa(allapot) {
   const { lanc, szamit } = await sajatLancomNezete();
   // ⭐⭐ D128 (⑤ — a terep lelete): az azonosságom horgonya (bármelyik készülékem írta) a vállalásom része
   const horgony = await sajatHorgonyom();
   const szabalyok = await koinomSzabalyai(kornyezet);
-  return vallalasSzamitasa(lanc, { koinoSzuletes: allapot?.koino?.azonosito ?? null, ...kifutasBeallitas(),
+  return vallalasSzamitasa(lanc, { koinoLetrejotte: allapot?.koino?.azonosito ?? null, ...kifutasBeallitas(),
     azonossagHorgonyai: horgony ? [horgony] : [],
     tudatpontKeret: szabalyok.tudatpontKeret, koino: KOINO, szamit });   // ⭐ D118/2: a koino kerete
 }
 
 /**
  * ⭐⭐ D118 (⑤a, ⑤b): a SAJÁT LÁNCOM a koinoban (`lancNezete` — ugyanaz a szabály, mint a lánc-végé és a lánc-gyökéré): a koino
- * eseményei, és ha bekapcsolódtam (vagy én hoztam létre), az ős láncomból hozott előtag a lánc-pontomig; a `szamit` a jelen réteg
+ * eseményei, és ha bekapcsolódtam (vagy én hoztam létre), a tő láncomból hozott előtag a lánc-pontomig; a `szamit` a jelen réteg
  * (ugyanaz, mint a koino képében). A vállalás ebből: a hozott entitásaimat is tartom (különben a szigorú (b) alatt nem is
  * cserélném őket).
  */
@@ -3474,7 +3474,7 @@ const kornyezet = { koino: KOINO, kulcspar, szerzo, tar, darabTar: fajlBlobTarol
 //
 // Csaba (2026-11-20): „legyen a (B)”. Az új gondolat, kategória és gondolattípus ablaka a négy küszöböt kitöltve küldi; eddig a
 // program ezt MINDIG a létrehozó érték javaslataként mentette — és mert a lap a prototípus alapértékeit töltötte be (51 %, 51 %,
-// 0 mp, 1 év), a felületről írt gondolat nem a koino születési szabályát (`alapKuszobok`) követte, hanem azokat. ⭐ Most a lap a
+// 0 mp, 1 év), a felületről írt gondolat nem a koino létrejöttekori szabályát (`alapKuszobok`) követte, hanem azokat. ⭐ Most a lap a
 // koino saját alapértékeit mutatja (`/api/koino/alapkuszobok`, `koinoModalok.js`), és ha a létrehozó nem változtatott rajtuk, NINCS
 // érték javaslat: a gondolat a koino alapját követi, amíg valaki nem mond mást — a mediánba csak az számít, aki tényleg mondott
 // valamit (`javaslatSzamitas.js` `kuszobokItt`).
@@ -3484,7 +3484,7 @@ const kornyezet = { koino: KOINO, kulcspar, szerzo, tar, darabTar: fajlBlobTarol
 /**
  * @param {string} entitas
  * @param {Object|null} ertekek - a koino nevein (`kuszobokBefele`), null: hiányos — nincs javaslat
- * @returns {Promise<boolean>} született-e érték javaslat
+ * @returns {Promise<boolean>} létrejött-e érték javaslat
  */
 async function letrehozoKuszobJavaslata(entitas, ertekek) {
   if (!ertekek) return false;
@@ -3742,14 +3742,14 @@ async function meghivoKiadasa({ nev, nyilatkozat }) {
     ? [{ hoszt: kor.kulso.cim, port: kor.kulso.port }] : [];
   const cimek = [...(await helyiCimeim()).map((hoszt) => ({ hoszt, port })), ...kulso];
   const alairo = (await tablaKulcsBiztositasa()).alairoNyilvanos;
-  const szuletes = await koinoSzuletese();
-  const profilMezok = Array.isArray(szuletes?.adat?.profil) ? szuletes.adat.profil : [];
+  const letrejotte = await koinoLetrejotteEsemenye();
+  const profilMezok = Array.isArray(letrejotte?.adat?.profil) ? letrejotte.adat.profil : [];
   const { azonosito, titok } = ujMeghivoJelei();
   const most = Date.now();
   const lejarat = most + MEGHIVO_ELETTARTAM;
-  // ⭐⭐ D132 (①c (A)): ha ez a koino egy gyermek, a meghívó a szülőjét is megnevezi — a szülő tagja így bekapcsolódhat
-  const szulo = typeof szuletes?.adat?.szulo === 'string' ? szuletes.adat.szulo : null;
-  const meghivo = meghivoKeszitese({ koino: KOINO, alairo, cimek, azonosito, titok, meghivottNev, lejarat, profilMezok, szulo });
+  // ⭐⭐ D132 (①c (A)): ha ez a koino egy sarj, a meghívó a tövét is megnevezi — a tő tagja így bekapcsolódhat
+  const tove = typeof letrejotte?.adat?.tove === 'string' ? letrejotte.adat.tove : null;
+  const meghivo = meghivoKeszitese({ koino: KOINO, alairo, cimek, azonosito, titok, meghivottNev, lejarat, profilMezok, tove });
   const szoveg = telepitoSorMeghivoval(meghivo);
   await kiadottMeghivokModositasa((lista) => [...lista, { i: azonosito, s: titok, nev: meghivottNev, nyilatkozat: true,
     letrehozva: most, lejar: lejarat, allapot: 'aktiv', szoveg }]);
@@ -4051,7 +4051,7 @@ async function belepesKapcsolatFeljegyzese(alairo) {
 /**
  * ⭐ M7: egy függő kérelem munkája lement (kiszolgálva, elutasítva vagy ütközve — a társ felelt). A kérelem útján a társ
  * tábla-kulcsát nem kapjuk meg, ezért a meghívóm készülékét másképp ismerjük fel: a jelentkezésem kérelme (MH6 — a koino
- * születése, a meghívó készülékének kopogtatójával; ezt csak a jelentkezésemre visszakopogó társnál választja a munka), vagy a
+ * létrejötte, a meghívó készülékének kopogtatójával; ezt csak a jelentkezésemre visszakopogó társnál választja a munka), vagy a
  * társ címe a meghívó címei közül való (a böngésző-próbán az első munka a lap kérése volt: a zárt kapu elutasította, de a meghívó
  * gépe felelt, és a kérelem `TAGSAG` körében megkapta a bizonyítékomat).
  * @param {Object} fk - a függő kérelem
@@ -4120,22 +4120,22 @@ async function belepoRekeszKiirasa(kliens, { kulso = null, kapuPort = null } = {
  * @returns {Promise<boolean>} tag lett-e most
  */
 /**
- * ⭐⭐ D132 (①c (A)): A HALASZTOTT BEKAPCSOLÓDÁS — ha a meghívóm a szülő tagjaként bekapcsolódásra szólt, de a gyermek születése a
- * beillesztéskor még nem volt meg: amint megjött (az első csere hozza), a szülő példányán át bekapcsolódom (a múltam és a pontjaim
+ * ⭐⭐ D132 (①c (A)): A HALASZTOTT BEKAPCSOLÓDÁS — ha a meghívóm a tő tagjaként bekapcsolódásra szólt, de a sarj létrejötte a
+ * beillesztéskor még nem volt meg: amint megjött (az első csere hozza), a tő példányán át bekapcsolódom (a múltam és a pontjaim
  * jönnek); a horgonyom ettől a bekapcsolódás, és a meghívóm bizonyítéka arra szól. Ha nem megy (pl. a pontjaim nem férnek — KZ3),
- * kimondja, és nem próbálja újra (a szülőben, a gyermek koinó-kártyájának „🌿 Bekapcsolódom ide…” pontjával intézhető — D138 ④). Az őrjárat körében, a belépés követése előtt.
+ * kimondja, és nem próbálja újra (a tőben, a sarj koinó-kártyájának „🌿 Bekapcsolódom ide…” pontjával intézhető — D138 ④). Az őrjárat körében, a belépés követése előtt.
  * @returns {Promise<boolean>} most kapcsolódtam-e be
  */
 async function halasztottBekapcsolodas(jel = '') {
   const m = await meghivomOlvasasa();
-  const P = m?.bekapcsolodas?.szulo;
+  const P = m?.bekapcsolodas?.tove;
   if (!azonositoAlaku(P) || m.bekapcsolodas.hiba || m.bekapcsolodas.kesz) return false;
   if (await sajatHorgonyom()) return false;
-  if (!(await koinoSzuletese())) return false;   // a gyermek születése még nincs meg — a következő körben újra
+  if (!(await koinoLetrejotteEsemenye())) return false;   // a sarj létrejötte még nincs meg — a következő körben újra
   try {
     const k = await (await koinoPeldanyEgyszer(P)).bekapcsolodasVegrehajtasa(KOINO);
     await writeFile(meghivomFajl(), JSON.stringify({ ...m, bekapcsolodas: { ...m.bekapcsolodas, kesz: Date.now() } }), 'utf8');
-    kiir(SZIN.jo + '  ✅ ' + ora() + ' ' + jel + 'a meghívóm koinojának születése megjött — bekapcsolódtam (a tőből: a hozott pontjaim '
+    kiir(SZIN.jo + '  ✅ ' + ora() + ' ' + jel + 'a meghívóm koinojának létrejötte megjött — bekapcsolódtam (a tőből: a hozott pontjaim '
       + k.hozottOsszeg + ')' + SZIN.vege);
     return true;
   } catch (hiba) {
@@ -4228,8 +4228,8 @@ async function tagsagAllapotom() {
 async function profilomAllapota() {
   await tar.frissit?.();
   const h = await sajatHorgonyom();
-  const szuletes = await koinoSzuletese();
-  const kotelezo = Array.isArray(szuletes?.adat?.profil) ? szuletes.adat.profil : [];
+  const letrejotte = await koinoLetrejotteEsemenye();
+  const kotelezo = Array.isArray(letrejotte?.adat?.profil) ? letrejotte.adat.profil : [];
   const m = await meghivomOlvasasa();
   let mezok = null;
   if (h) {
@@ -4540,7 +4540,7 @@ async function torzsElemKerese(entitas, elem = null) {
 
 // ⚠️ ITT ÁLLT 2026-09-26-IG A `fajlokElhozasa` ÉS A `fajlAtvitelKiirasa`: a kör UTÁN, TCP-n
 // hozták el a hiányzó fájlokat, több forrásból egyszerre (D68). ⛔ A D69/2 óta nincs TCP a
-// készülékek között — a fájl a résen jön, a randevún (`csaladMunkaKeszito`); a több forrás a D114 óta ott (lent).
+// készülékek között — a fájl a résen jön, a randevún (`erdoMunkaKeszito`); a több forrás a D114 óta ott (lent).
 
 // ⭐⭐ D114 (T1): A KÖZÖS MUNKA-JEGYZÉK — a folyamat minden fájl-hozatala (a randevú, a kérelem törzse) ezen át: ugyanaz a
 // fájl két tartótól egy munkamegosztáson jön (a 79. mérés: e nélkül minden szelet kétszer, ×1,0), és itt áll a „3 egyidejű
@@ -4648,7 +4648,7 @@ async function kepetKeszit(napokMulva = 0, melyikTar = tar, melyikKoino = KOINO)
   // ⭐ D95/1: a nagy szeletű részek döntése az ellenőrzött lezárási összegzésekből (az összegző tartónál).
   const osszegzesek = melyikTar === tar ? await ellenorzottOsszegzesek() : new Map();
   // ⭐ A HÁROM FÁZIS (az állapot, a döntések, az elfogadott szerkesztési egyezmények rávezetése — 2026-09-06) — ⭐⭐ D118
-  // (③) óta a koino képe (`ketReteg.js`): szülőre épülő koinonál két rétegben (a múlt az ős szabályaival, rögzítve; a
+  // (③) óta a koino képe (`ketReteg.js`): tőre épülő koinonál két rétegben (a múlt a tő szabályaival, rögzítve; a
   // jelen a koinoéval, a súly csak a bekapcsolódóké). A `pakli.js` ugyanezt hívja — így a parancssor és a lap ugyanazt mondja.
   // ⭐⭐ D134 (K5–K6): a koino létszáma a koinonra kerüléshez (ma ismeretlen — az ET-8 hozza)
   const koinoLetszam = koinoLetszama();
@@ -4718,7 +4718,7 @@ async function elakadtPontokFelszabaditasa(hangos = false, kellBuli = MEGULEPEDE
 // ===================================
 
 // ⚠️ A `parancs` és az `ervek` FELJEBB dől el (az indulásnál), mert a `visszatolt`-nak a
-// kulcs születése ELŐTT kell döntenie — lásd az ottani indoklást.
+// kulcs létrejötte ELŐTT kell döntenie — lásd az ottani indoklást.
 
 /** Ezrelék → olvasható százalék. */
 const szazalek = (ezrelek) => (ezrelek / 10).toFixed(1).replace('.0', '') + '%';
@@ -4806,7 +4806,7 @@ async function udpCimeketTanul(jegyzekTarolo, kapott, elevules = UDP_CIM_ELEVULE
 // ===================================
 
 /**
- * A készülék tábla-kulcsa — ha még nincs, most születik.
+ * A készülék tábla-kulcsa — ha még nincs, most létrejön.
  *
  * ⛔⛔ EZ NEM AZ AZONOSSÁGOD (D6). A `kulcs.json` azt mondja meg, KI vagy; ez azt, hogy
  * hol érhető el ez a KÉSZÜLÉK. *Aki a hirdetőtáblát figyeli, ne tudja a címeidet a
@@ -4821,7 +4821,7 @@ async function tablaKulcsBiztositasa() {
   // (a próbák a verseny ablakát kitágíthatják — `KOINO_TABLA_KESLELTETES`, ms)
   const kesleltetes = Number.parseInt(process.env.KOINO_TABLA_KESLELTETES ?? '', 10);
   if (kesleltetes > 0) await new Promise((t) => setTimeout(t, kesleltetes));
-  // ⛔ D119 (⑤): kizárólagosan — ha közben egy másik folyamat (a másik család őrjárata) létrehozta, az övé a készülék kulcsa;
+  // ⛔ D119 (⑤): kizárólagosan — ha közben egy másik folyamat (a másik erdő őrjárata) létrehozta, az övé a készülék kulcsa;
   // a rövid várakozás arra az esetre, ha még íródik.
   if (await tarolo.irHaNincs(uj)) return uj;
   for (let i = 0; i < 40; i++) {
@@ -4851,25 +4851,25 @@ async function sajatTablaAlairoja() {
   return sajatTablaAlairo;
 }
 
-// ⭐⭐ D119 (⑤c, Csaba: „elfogadom a javaslatodat”): A KÖTÉS-JEGYZÉK A CSALÁDÉ — két független család (két őrjárat, két port)
-// egy készüléken a közös jegyzékben egymás társait szorította ki (K = 3, legfeljebb 5); most családonként külön
-// (`fajlTar.js` `kotesTarolo` — a fájl a család gyökere szerint), és a tábla rekesze is (`tabla.js` — a só része). A család
-// egy példányai (a szülő és a gyermek — ③) ugyanazt a jegyzéket írják. ⚠️ A gyökér csak akkor végleges, ha a koino születése a
-// készüléken van (a kapu a gyermek születését a szülőével együtt veszi be — a lánca így teljes); előtte a koino maga.
-let csaladomKulcsaVegleges = null;
-async function csaladomKulcsa() {
-  if (csaladomKulcsaVegleges) return csaladomKulcsaVegleges;
-  const gy = await koinoCsaladGyokere(KOINO);
-  if (!azonositoAlaku(KOINO) || await tar.esemeny(KOINO)) csaladomKulcsaVegleges = gy;
+// ⭐⭐ D119 (⑤c, Csaba: „elfogadom a javaslatodat”): A KÖTÉS-JEGYZÉK AZ ERDŐÉ — két független erdő (két őrjárat, két port)
+// egy készüléken a közös jegyzékben egymás társait szorította ki (K = 3, legfeljebb 5); most erdőnként külön
+// (`fajlTar.js` `kotesTarolo` — a fájl az erdő gyökere szerint), és a tábla rekesze is (`tabla.js` — a só része). Az erdő
+// egy példányai (a tő és a sarj — ③) ugyanazt a jegyzéket írják. ⚠️ A gyökér csak akkor végleges, ha a koino létrejötte a
+// készüléken van (a kapu a sarj létrejöttét a tőével együtt veszi be — a lánca így teljes); előtte a koino maga.
+let erdomKulcsaVegleges = null;
+async function erdomKulcsa() {
+  if (erdomKulcsaVegleges) return erdomKulcsaVegleges;
+  const gy = await koinoErdoGyokere(KOINO);
+  if (!azonositoAlaku(KOINO) || await tar.esemeny(KOINO)) erdomKulcsaVegleges = gy;
   return gy;
 }
 
 /**
- * A családom kötés-jegyzéke — minden művelet a család kulcsát azon nyomban kérdezi (egy hosszan futó őrjárat a koino
- * születésének megérkezése után a végleges helyre ír).
+ * Az erdőm kötés-jegyzéke — minden művelet az erdő kulcsát azon nyomban kérdezi (egy hosszan futó őrjárat a koino
+ * létrejöttének megérkezése után a végleges helyre ír).
  */
 function kotesTaram() {
-  const t = async () => kotesTarolo(alapHely(), await csaladomKulcsa());
+  const t = async () => kotesTarolo(alapHely(), await erdomKulcsa());
   return {
     async olvas() { return (await t()).olvas(); },
     async ir(jegyzek) { return (await t()).ir(jegyzek); },
@@ -4996,8 +4996,8 @@ async function gyokerMelysegem() {
   const alairo = (await tablaKulcsBiztositasa()).alairoNyilvanos;
   const valtozat = tar.szeletValtozata('') + '|' + alairo;
   if (gyokerBecslesEmlek?.valtozat === valtozat) return gyokerMelysegTanulva(gyokerBecslesEmlek.b);
-  const szuletesek = (await tar.bejelentesek('')).filter((e) => esemenyKoinoja(e) === KOINO).map((e) => gyokerLenyomata(e.azonosito));
-  const { melyseg, becsles } = gyokerMelysegBecslese(szuletesek, gyokerLenyomata('keszulek|' + alairo), GYOKER_CEL);
+  const letrejottek = (await tar.bejelentesek('')).filter((e) => esemenyKoinoja(e) === KOINO).map((e) => gyokerLenyomata(e.azonosito));
+  const { melyseg, becsles } = gyokerMelysegBecslese(letrejottek, gyokerLenyomata('keszulek|' + alairo), GYOKER_CEL);
   const b = { melyseg, becsles, alairo, darabok: new Set(gyokerDarabKulcsai(alairo, melyseg)) };
   gyokerBecslesEmlek = { valtozat, b };
   return gyokerMelysegTanulva(b);
@@ -5015,18 +5015,18 @@ async function gyokerMelysegTanulva(b) {
 }
 
 // ⭐⭐ D130 (③c — KO2 (A), KO4, KO6 (A), a 95. mérés): A KOINON MÉLYSÉGE — az ISMERT TAGOK számából (a horgonyaik szerzői: a
-// koino születése, a belépések, a bekapcsolódások — a tömörítés ezeket mindig megtartja, és a tagsági kísérőkkel terjednek).
+// koino létrejötte, a belépések, a bekapcsolódások — a tömörítés ezeket mindig megtartja, és a tagsági kísérőkkel terjednek).
 // EGY forrás a cserének (a darab-részvétel), a tömörítésnek (mit tartok meg) és a csak küldő útnak (melyik darab alá ajánlom
 // fel a sajátomat). ⚠️ Alulbecslés: a koino a tagjaimnál csak nagyobb lehet — az csak terhet hoz (sekélyebb mélység,
 // nagyobb darab), tartót nem vesz el (95. mérés). A tár eseményszáma szerint gyorsítótárazva.
-// ⭐⭐ D130 (③f, KO4 (A)): az `r` (a példányszám — egy darab ennyi tartója) a koino SZÜLETÉSÉBŐL (`koinoSzabalyok.js`
-// `koinonPeldany`; a mező nélküli születésé 20, mint a ③f előtt). ⛔ A ③c–③e próbák környezeti kapcsolója
-// (`KOINO_KOINON_PELDANY`) megszűnt: a próba is a születésbe írja (a valódi úton), nem kerüli meg.
+// ⭐⭐ D130 (③f, KO4 (A)): az `r` (a példányszám — egy darab ennyi tartója) a koino LÉTREJÖTTÉBŐL (`koinoSzabalyok.js`
+// `koinonPeldany`; a mező nélküli létrejötté 20, mint a ③f előtt). ⛔ A ③c–③e próbák környezeti kapcsolója
+// (`KOINO_KOINON_PELDANY`) megszűnt: a próba is a létrejöttébe írja (a valódi úton), nem kerüli meg.
 let koinonBecslesEmlek = null;
 
 /**
  * @returns {Promise<{melyseg: number, tagok: number, r: number, alairo: string, darab: string, reszvetel: Set<string>,
- *   tartja: Function}>} `r`: a koino példányszáma (a születéséből); `darab`: a saját darabom kulcsa; `reszvetel`: a
+ *   tartja: Function}>} `r`: a koino példányszáma (a létrejöttéből); `darab`: a saját darabom kulcsa; `reszvetel`: a
  *   darab-kulcsok, amelyekben a cserében részt veszek (a darabom és a két fele); `tartja(e)`: a koinon kulcsához bejelentett
  *   esemény a darabomba esik-e
  */
@@ -5039,7 +5039,7 @@ async function koinonMelysegem() {
   if (koinonBecslesEmlek?.valtozat === valtozat) return koinonBecslesEmlek.b;
   const tagok = new Set((await koinoEsemenyei(tar, KOINO))
     .filter((e) => e.tipus === 'Belepes' || e.tipus === 'KoinoLetrehozas' || e.tipus === 'Bekapcsolodas').map((e) => e.szerzo)).size;
-  // ⚠️ A születés még nem érkezett meg (csak csatlakoztam): az alapérték — a születés egy esemény, a megérkezése a gyorsítótárat is
+  // ⚠️ A létrejötte még nem érkezett meg (csak csatlakoztam): az alapérték — a létrejötte egy esemény, a megérkezése a gyorsítótárat is
   // frissíti (az eseményszám a kulcsa).
   const r = (await koinomSzabalyai(kornyezet)).koinonPeldany;
   const melyseg = koinonMelysege(tagok, r);
@@ -5080,9 +5080,9 @@ async function koinonMelysegem() {
 
 /**
  * ⭐⭐ D130 (④c4 — KO18 (C), `koinon_atvizsgalas.md` 12.): A KETTÉVÁLÁS FELJEGYZÉSE — a mélységem a legutóbb látotthoz képest változott.
- * Ha pontosan EGGYEL nőtt, a régi saját kosaram másik fele és a segítő kosaraim felei ÖRÖKÖLT szerepek lesznek — de csak az a fél,
+ * Ha pontosan EGGYEL nőtt, a régi saját kosaram másik fele és a segítő kosaraim felei ÁTVETT szerepek lesznek — de csak az a fél,
  * amelyben tényleg van eseményem (`kettevalasSzerepei`); a jel határán (32) a legújabb esik ki. Az első látáskor, csökkenéskor és
- * több szint ugrásakor csak az új mélységet jegyzem fel (az utóbbinál a kettéválás is feljegyződik, örökölt szerep nélkül).
+ * több szint ugrásakor csak az új mélységet jegyzem fel (az utóbbinál a kettéválás is feljegyződik, átvett szerep nélkül).
  * @returns {Promise<Object>} a szerep-jegyzék (már az új mélységgel)
  */
 async function kettevalasFeljegyzese(szerepek, sz, { melyseg, darab, alairo }) {
@@ -5107,7 +5107,7 @@ async function kettevalasFeljegyzese(szerepek, sz, { melyseg, darab, alairo }) {
       kulcsok.sort((a, b) => (j.segito[b]?.ido ?? 0) - (j.segito[a]?.ido ?? 0));
       for (const kk of kulcsok.slice(0, kulcsok.length - KOINON_KOSAR_JEL_KORLAT)) { delete j.segito[kk]; levagott.push(kk); }
     }
-    j.kettevalas = { ido: Date.now(), regi, uj: melyseg, orokolt: k.orokolt.filter((x) => !levagott.includes(x)), elengedett: k.elengedett,
+    j.kettevalas = { ido: Date.now(), regi, uj: melyseg, atvett: k.atvett.filter((x) => !levagott.includes(x)), elengedett: k.elengedett,
       levagott };
   }
   try { await szerepek.ir(j); } catch (hiba) { console.warn('a kettéválás nem íródott', { ok: hiba.message }); }
@@ -5214,7 +5214,7 @@ async function temaKeresesElerve(kliens, temak) {
 /**
  * ⭐⭐ D130 (④c2): A FÜGGŐ FELKÉRÉSEK MEGNÉZÉSE — a címjegyzék-körben (a nyitott DHT-klienssel), a legrégebbitől: ami elévült vagy
  * amit már tartok, kiesik; óránként legfeljebb egy új szerep (a többi vár); a keretem fölött nem vállalok; és a HIÁNYT MAGAM IS
- * MEGNÉZEM: a kosár témáján (és ha kevés, a szülőén) a látott tartók — magam nélkül, hiszen még nem vagyok tartó. Ha a látott cél
+ * MEGNÉZEM: a kosár témáján (és ha kevés, a tőén) a látott tartók — magam nélkül, hiszen még nem vagyok tartó. Ha a látott cél
  * alatt van, vállalom (a szerep a helyi jegyzékbe), és elkérem a kosarat: a felkérőtől (ő tartja) és a kosár témáin. Ha nem, nem
  * vállalom (nincs hiány). Ha egyetlen DHT-gép sem felelt, vár (a szám semmit nem mondana).
  * @param {Object} kliens - a nyitott DHT-kliens
@@ -5246,12 +5246,12 @@ async function koinonFelkeresekFeldolgozasa(kliens, { kulso = null } = {}) {
     const t = await temaKeresesElerve(kliens, temaValtozatai((n) => cimjegyzekTema(KOINO, 'szelet', kulcs, n)));
     if (!t.elerte) { ki.push({ kulcs, eredmeny: 'var', ok: 'a DHT most nem felelt' }); continue; }
     let latott = koinonLatottTartok({ tarsak: t.tarsak, sajatCimek, sajatIs: false });
-    // a szülő, és ha vele együtt is kevés, a nagyszülő (⭐⭐ ④c4 — KO19 (A))
+    // a tágabb kosár, és ha vele együtt is kevés, a kettővel tágabb kosár (⭐⭐ ④c4 — KO19 (A))
     const fole = [];
     for (const f of koinonKeresoKulcsai(kulcs).slice(1)) {
       if (latott >= cel) break;
       fole.push(...(await temaKeresesElerve(kliens, temaValtozatai((n) => cimjegyzekTema(KOINO, 'szelet', f, n)))).tarsak);
-      latott = koinonLatottTartok({ tarsak: t.tarsak, szuloTarsak: fole, sajatCimek, sajatIs: false });
+      latott = koinonLatottTartok({ tarsak: t.tarsak, tagabbTarsak: fole, sajatCimek, sajatIs: false });
     }
     delete j.fuggo[kulcs];
     if (latott >= cel) { ki.push({ kulcs, eredmeny: 'elutasitottam', ok: 'nincs hiány', latott, cel }); continue; }
@@ -5260,7 +5260,7 @@ async function koinonFelkeresekFeldolgozasa(kliens, { kulso = null } = {}) {
     ki.push({ kulcs, eredmeny: 'vallaltam', latott, cel, honnan: x?.honnan ?? null });
   }
   await tarolo.ir(j);
-  // a vállalt kosár elkérése — a felkérőtől (ő tartja), a kosár és a szülője témáin (a kopogtató úton), és a kötéseimtől
+  // a vállalt kosár elkérése — a felkérőtől (ő tartja), a kosár és a töve témáin (a kopogtató úton), és a kötéseimtől
   for (const v of ki.filter((y) => y.eredmeny === 'vallaltam')) {
     const cimek = v.honnan?.cim && Number.isInteger(Number(v.honnan.port)) ? [{ hoszt: v.honnan.cim, port: Number(v.honnan.port) }] : [];
     try { await fuggoKerelemFelvetele({ fajta: 'szelet', kulcs: v.kulcs }, { cimek, dht: false }); }
@@ -5591,17 +5591,17 @@ async function kezikonyvBejegyzeseim() {
 }
 
 /**
- * ⭐ D95/4: a csak küldő út kulcsai — a saját legfelső szintű gondolatom születése a gyökér-darabja alatt is felajánlható
+ * ⭐ D95/4: a csak küldő út kulcsai — a saját legfelső szintű gondolatom létrejötte a gyökér-darabja alatt is felajánlható
  * (a mélységem szerint): ha nem a saját darabomba esik, csak így jut el a darab tartóihoz.
- * ⛔ D101 ⑥ (lelet — az értesítések bekötés-próbája mérte): és a BEJELENTÉSI HELYEIN is (`bejelentesHelyei`: a születés a
- * szülőnél, a javaslat az érintettjeinél, a szavazat a bizonyítéka kulcsainál). Eddig csak a saját szeletén ment: ha valaki
- * egy olyan gondolat alá írt, amelynek a szeletét nem tartja, a gyerek születése a szülő tartójához soha nem ért el (a
- * szülő szeletében, ahová bejelentődik, nem vett részt) — a szigorú (b) alatt egy válasz nem jutott el ahhoz, akinek szólt.
+ * ⛔ D101 ⑥ (lelet — az értesítések bekötés-próbája mérte): és a BEJELENTÉSI HELYEIN is (`bejelentesHelyei`: a létrejötte a
+ * tőnél, a javaslat az érintettjeinél, a szavazat a bizonyítéka kulcsainál). Eddig csak a saját szeletén ment: ha valaki
+ * egy olyan gondolat alá írt, amelynek a szeletét nem tartja, a hajtás létrejötte a tő tartójához soha nem ért el (a
+ * tő szeletében, ahová bejelentődik, nem vett részt) — a szigorú (b) alatt egy válasz nem jutott el ahhoz, akinek szólt.
  */
 function kuldoKulcsai(gy, kn = null) {
   return (e) => {
     const ki = [e.entitas ?? e.azonosito];
-    if (e.tipus === 'GondolatLetrehozas' && !e.adat?.szulo) ki.push(gyokerDarabKulcsa(gy.melyseg, gyokerDarabja(e.azonosito, gy.melyseg)));
+    if (e.tipus === 'GondolatLetrehozas' && !e.adat?.tove) ki.push(gyokerDarabKulcsa(gy.melyseg, gyokerDarabja(e.azonosito, gy.melyseg)));
     // ⭐⭐ D130 (③c): a koinon eseménye (a döntés tömör alakja, az állásfoglalás) az egyezménye koinon-darabja alatt is (a
     // mélységem szerint) — ha nem a saját darabomba esik, csak így jut el a darab tartóihoz.
     // ⭐⭐ D130 (③e): a kézikönyv-esemény a bejegyzése(i) darabja alatt (`koinonHelyei`)
@@ -5642,7 +5642,7 @@ async function sajatHirdetendoTemak() {
 /**
  * ⭐⭐ D130 (④b — KO14 (A), KO17 (A)): A KOSARAIM TARTÓINAK SZÁMLÁLÁSA — a hirdetés saját keresésének találatából (`eredmeny[].tarsak`,
  * többlet-forgalom nélkül): kosaranként a látott tartók (`koinonLatottTartok` — címenként egyszer, a saját címeim helyett egyszer
- * én), és ha a látott cél (`koinonLatottCel` — a `koinonPeldany` 1,25-szöröse) alatt van, egy MÁSODIK PILLANTÁS a szülő-kosár témájára
+ * én), és ha a látott cél (`koinonLatottCel` — a `koinonPeldany` 1,25-szöröse) alatt van, egy MÁSODIK PILLANTÁS a tágabb kosár témájára
  * (egy keresés, csak hiány esetén — a sekélyebb tartó az enyémet is egészében tartja). Az eredmény a helyi jegyzékbe
  * (`koinonTartokTarolo` — a `vallalas` ebből mondja ki; a ④c pótlása ebből indul). ⚠️ A szám tájékoztató, nem bizonyíték (3. szabály).
  * ⭐⭐ D130 KO22 (A) (Csaba, 2026-12-06 — a 100. mérés után): a szám most a MEGERŐSÍTETT tartóké — én + a készülékek, amelyek egy
@@ -5653,7 +5653,7 @@ async function sajatHirdetendoTemak() {
  * @param {Object} kliens - a nyitott DHT-kliens
  * @param {Array<{fajta: string, kulcs: string, tarsak?: Array}>} eredmeny - a hirdetés eredménye témánként
  * @param {{kulso?: {cim: string}|null}} [b] - a mért külső címem (az is a sajátom)
- * @returns {Promise<Array<{kulcs: string, latott: number, cel: number, szulovel: boolean, ido: number}>>}
+ * @returns {Promise<Array<{kulcs: string, latott: number, cel: number, tagabbal: boolean, ido: number}>>}
  */
 async function kosaraimSzamlalasa(kliens, eredmeny, { kulso = null } = {}) {
   const kosarak = eredmeny.filter((e) => e.fajta === 'szelet' && koinonDarabBol(e.kulcs));
@@ -5662,8 +5662,8 @@ async function kosaraimSzamlalasa(kliens, eredmeny, { kulso = null } = {}) {
   const sajatCimek = [...(await sajatOsszesCim()), ...(kulso?.cim ? [kulso.cim] : [])];
   const tarolo = koinonTartokTarolo(KOINO);
   const regi = (await tarolo.olvas()).kosarak;
-  // ⭐⭐ D130 (④c4 — KO18 (C)): az örökölt kosaraim (a kettéválásból) — ezeknél az ellenőrzés sora is (átadom, ha nélkülem is megvan)
-  const orokoltek = new Set(Object.entries((await koinonSzerepTarolo(KOINO).olvas()).segito).filter(([, y]) => y?.orokolt).map(([k]) => k));
+  // ⭐⭐ D130 (④c4 — KO18 (C)): az átvett kosaraim (a kettéválásból) — ezeknél az ellenőrzés sora is (átadom, ha nélkülem is megvan)
+  const atvettek = new Set(Object.entries((await koinonSzerepTarolo(KOINO).olvas()).segito).filter(([, y]) => y?.atvett).map(([k]) => k));
   const jegyzek = {};
   const ki = [];
   const terepSzamlalasok = [];
@@ -5686,44 +5686,44 @@ async function kosaraimSzamlalasa(kliens, eredmeny, { kulso = null } = {}) {
     if (!(e.probalt > 0)) { if (regi[e.kulcs]) jegyzek[e.kulcs] = regi[e.kulcs]; continue; }
     // a régi, cím szerinti szám csak az átmenethez és a naplóhoz; a szám a megerősítésekből (KO22 (A))
     const szamol = (fole) => koinonMegerositettSzamlalas({ jegyzek: mj, kulcs: e.kulcs, most, sajatAlairo, varas: KOINON_VARAS,
-      regiLatott: koinonLatottTartok({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek }) });
+      regiLatott: koinonLatottTartok({ tarsak: e.tarsak, tagabbTarsak: fole, sajatCimek }) });
     let sz = szamol([]);
     let latott = sz.latott;
-    let szulovel = false, nagyszulovel = false;
-    const orokolt = orokoltek.has(e.kulcs);
-    // az örökölt kosárnál a „nélkülem” számít: a pillantás addig, amíg nélkülem is el nem éri a célt
-    const hatar = orokolt ? cel + 1 : cel;
-    const [, szulo, nagyszulo] = koinonKeresoKulcsai(e.kulcs);
+    let tagabbal = false, kettovelTagabbal = false;
+    const atvett = atvettek.has(e.kulcs);
+    // az átvett kosárnál a „nélkülem” számít: a pillantás addig, amíg nélkülem is el nem éri a célt
+    const hatar = atvett ? cel + 1 : cel;
+    const [, tagabb, kettovelTagabb] = koinonKeresoKulcsai(e.kulcs);
     const fole = [];
     try {
-      if (latott < hatar && szulo) {
-        fole.push(...await tarsai(szulo));
+      if (latott < hatar && tagabb) {
+        fole.push(...await tarsai(tagabb));
         sz = szamol(fole);
         latott = sz.latott;
-        szulovel = true;
+        tagabbal = true;
       }
-      // ⭐⭐ D130 (④c4 — KO19 (A)): ha a szülővel együtt is kevés, a NAGYSZÜLŐ is (egy keresés — a kettéválás átmenetében a durvább
+      // ⭐⭐ D130 (④c4 — KO19 (A)): ha a tővel együtt is kevés, a KETTŐVEL TÁGABB KOSÁR is (egy keresés — a kettéválás átmenetében a durvább
       // szerepek ott vannak)
-      if (latott < hatar && nagyszulo) {
-        fole.push(...await tarsai(nagyszulo));
+      if (latott < hatar && kettovelTagabb) {
+        fole.push(...await tarsai(kettovelTagabb));
         sz = szamol(fole);
         latott = sz.latott;
-        nagyszulovel = true;
+        kettovelTagabbal = true;
       }
     } catch { /* a DHT segédeszköz — az eddigi szám marad */ }
     // ⭐⭐ KO22 (A): a kérdés — a kötéseim előbb, aztán a kosár (és a fölötte lévők) DHT-hirdetői; a saját cím:portjaim, a nemrég
     // kérdezettek és a néma címek (a zaj) nélkül
     const celok = kerdezendoCimek({ jegyzek: mj, jeloltek: [...kotesJeloltek, ...(e.tarsak ?? []), ...fole], sajat: sajatCimPortok, most });
     if (celok.length) { kerdesek.push({ kulcs: e.kulcs, celok }); mj = kerdesFeljegyzese(mj, { kulcs: e.kulcs, celok, most }); }
-    const x = { kulcs: e.kulcs, latott, cel, szulovel, ...(nagyszulovel ? { nagyszulovel } : {}), megerositett: sz.megerositett.size,
+    const x = { kulcs: e.kulcs, latott, cel, tagabbal, ...(kettovelTagabbal ? { kettovelTagabbal } : {}), megerositett: sz.megerositett.size,
       ...(sz.atmenet ? { atmenet: true } : {}), kerdezett: celok.length, ido: Date.now() };
-    if (orokolt) Object.assign(x, { orokolt: true, ...orokoltEllenorzese({ sor: regi[e.kulcs]?.sor, sorIdo: regi[e.kulcs]?.sorIdo, latott, cel }) });
+    if (atvett) Object.assign(x, { atvett: true, ...atvettEllenorzese({ sor: regi[e.kulcs]?.sor, sorIdo: regi[e.kulcs]?.sorIdo, latott, cel }) });
     jegyzek[e.kulcs] = x;
     ki.push(x);
     // ⭐⭐ D130 (⑤a): a terep számlálás-naplójába — ugyanazok a címek, amiket a számlálás számolt (`koinonLatottCimek`), lenyomatként
     const d = koinonDarabBol(e.kulcs);
-    terepSzamlalasok.push(szamlalasBejegyzes({ most: x.ido, jel: d.melyseg + ':' + d.darab, latott, cel, szulovel, nagyszulovel,
-      cimek: koinonLatottCimek({ tarsak: e.tarsak, szuloTarsak: fole, sajatCimek }), koino: KOINO,
+    terepSzamlalasok.push(szamlalasBejegyzes({ most: x.ido, jel: d.melyseg + ':' + d.darab, latott, cel, tagabbal, kettovelTagabbal,
+      cimek: koinonLatottCimek({ tarsak: e.tarsak, tagabbTarsak: fole, sajatCimek }), koino: KOINO,
       megerositett: [...sz.megerositett], kerdezett: celok.length }));
   }
   // ⭐⭐ KO22 (A): a kérdések — a jegyzékbe (újraolvasva, a zár alatt: a válaszok közben is íródhatnak) és függő kérelemként
@@ -5753,19 +5753,19 @@ async function kosaraimSzamlalasa(kliens, eredmeny, { kulso = null } = {}) {
 }
 
 /**
- * ⭐⭐ D130 (④c4 — KO18 (C)): AZ ÁTADÁS — az örökölt kosaraim közül azok, amelyeknél nélkülem is megvolt a látott cél
- * `KOINON_ATADAS_SOR` egymás utáni ellenőrzésen (`orokoltEllenorzese` — a számlálás jelölte): a szerepet leadom (nem hirdetem tovább,
- * a tömörítés elengedi). Csaba szabályának („leadni csak a megtelt készülék ad le”) egyetlen kivétele: az örökölt fél nem az enyém
+ * ⭐⭐ D130 (④c4 — KO18 (C)): AZ ÁTADÁS — az átvett kosaraim közül azok, amelyeknél nélkülem is megvolt a látott cél
+ * `KOINON_ATADAS_SOR` egymás utáni ellenőrzésen (`atvettEllenorzese` — a számlálás jelölte): a szerepet leadom (nem hirdetem tovább,
+ * a tömörítés elengedi). Csaba szabályának („leadni csak a megtelt készülék ad le”) egyetlen kivétele: az átvett fél nem az enyém
  * volt, csak a kettéválás hagyta nálam.
  * @param {Array<Object>} kosarak - a számlálás eredménye
  * @returns {Promise<Array<Object>>} az átadottak (a számlálásukkal)
  */
 async function koinonAtadasok(kosarak) {
-  const atadando = kosarak.filter((x) => x.orokolt && x.atad);
+  const atadando = kosarak.filter((x) => x.atvett && x.atad);
   if (!atadando.length) return [];
   const t = koinonSzerepTarolo(KOINO);
   const j = await t.olvas();
-  const ki = atadando.filter((x) => j.segito[x.kulcs]?.orokolt);
+  const ki = atadando.filter((x) => j.segito[x.kulcs]?.atvett);
   for (const x of ki) delete j.segito[x.kulcs];
   if (ki.length) await t.ir(j);
   return ki;
@@ -5781,7 +5781,7 @@ async function cimjegyzekHirdetese(port) {
       const be = await temakBejelentese(kliens, t.temak, port);
       eredmeny.push({ fajta: t.fajta, kulcs: t.kulcs, tarolta: be.tarolta, probalt: be.probalt, tarsak: be.tarsak });
     }
-    // ⭐⭐ D130 (④b): a kosaraim tartói (a hirdetés találatából); ⭐⭐ ④c4 (KO18 (C)): és az örökölt kosarak átadása
+    // ⭐⭐ D130 (④b): a kosaraim tartói (a hirdetés találatából); ⭐⭐ ④c4 (KO18 (C)): és az átvett kosarak átadása
     const kosarak = await kosaraimSzamlalasa(kliens, eredmeny);
     const atadott = await koinonAtadasok(kosarak);
     await dhtIsmertekMentese(kliens);
@@ -5816,14 +5816,14 @@ async function cimjegyzekKor(port, { kulso = null, kapuPort = null } = {}) {
       const be = await temakBejelentese(kliens, t.temak, port);
       eredmeny.push({ fajta: t.fajta, kulcs: t.kulcs, tarolta: be.tarolta, probalt: be.probalt, tarsak: be.tarsak });
     }
-    // ⭐⭐ D130 (④b): a kosaraim tartói — a hirdetés találatából (és hiány esetén a szülő-kosáréból)
+    // ⭐⭐ D130 (④b): a kosaraim tartói — a hirdetés találatából (és hiány esetén a tágabb kosáréból)
     let kosarak = [];
     try { kosarak = await kosaraimSzamlalasa(kliens, eredmeny, { kulso }); }
     catch (hiba) { console.warn('a kosaraim tartóit most nem számoltam', { ok: hiba.message }); }
-    // ⭐⭐ D130 (④c4 — KO18 (C)): az örökölt kosarak átadása (ha nélkülem is megvolt 12 egymás utáni ellenőrzésen), és az utolsó kettéválás
+    // ⭐⭐ D130 (④c4 — KO18 (C)): az átvett kosarak átadása (ha nélkülem is megvolt 12 egymás utáni ellenőrzésen), és az utolsó kettéválás
     let atadott = [], kettevalas = null;
     try { atadott = await koinonAtadasok(kosarak); kettevalas = (await koinonSzerepTarolo(KOINO).olvas()).kettevalas ?? null; }
-    catch (hiba) { console.warn('az örökölt kosarakat most nem néztem meg', { ok: hiba.message }); }
+    catch (hiba) { console.warn('az átvett kosarakat most nem néztem meg', { ok: hiba.message }); }
     // ⭐⭐ D130 (④c2): a keret fölött a legújabb segítő szerepeim leadása, és a függő felkérések megnézése (a hiány a DHT-n)
     let leadott = [], felkeresek = [];
     try { leadott = await koinonLeadasKeretSzerint(); }
@@ -5920,7 +5920,7 @@ async function tablaraKiiras(sajatKulcs, kotesJegyzek, cim, naplo = () => {}) {
       for (const n of valtozatok) {
         try {
           const bejegyzes = await cimBejegyzes(sajatKulcs,
-            { alairo: k.alairo, titkosito: k.titkosito }, cim, Date.now(), await csaladomKulcsa(), n);
+            { alairo: k.alairo, titkosito: k.titkosito }, cim, Date.now(), await erdomKulcsa(), n);
           const e = await kliens.kozzetesz(bejegyzes);
           sikeres++;
           ennek += e.tarolta ?? 0;
@@ -5963,7 +5963,7 @@ async function tablarolOlvasas(sajatKulcs, nemak, naplo = () => {}) {
       try {
         let cim = null, valtozat = null, kerdes = 0, valasz = 0, olvashatatlan = false;
         for (const n of valtozatok) {
-          const rekesz = await tarsRekesze(sajatKulcs, { alairo: k.alairo, titkosito: k.titkosito }, await csaladomKulcsa(), n);
+          const rekesz = await tarsRekesze(sajatKulcs, { alairo: k.alairo, titkosito: k.titkosito }, await erdomKulcsa(), n);
           const e = await kliens.keres(rekesz.kulcs, rekesz.so);
           kerdes += e.kereses?.kerdes ?? 0;
           valasz += e.kereses?.valasz ?? 0;
@@ -6145,7 +6145,7 @@ async function sajatOsszesCim() {
  *
  * ⛔⛔ ÉS A TÜKÖR CÍM+PORT PÁRKÉNT SZŰR (2026-09-22, Csaba döntése — a „B" út). Korábban
  * a tükör-címet beolvasztottuk a gép saját címei közé, és ott a port nem számított — így
- * **minden velünk egy NAT-on lévő társ kiesett**: a testvér-telefon (D22) és CGNAT alatt
+ * **minden velünk egy NAT-on lévő társ kiesett**: a szomszéd-telefon (D22) és CGNAT alatt
  * egy vadidegen társ is, akinek a helyi felfedezés nem tartalék útja. *A NAT mögött a
  * címen osztozunk; csak a port mondja meg, ki kicsoda.*
  *
@@ -6331,7 +6331,7 @@ async function fuggoKerelemFelvetele(k, { cimek = null, dht = false, kopogtatok:
     for (const a of await tartoTippjei(k.kulcs)) {
       if (a !== sajatTabla && !kopogtatok.some((x) => x.fajta === 'keszulek' && x.kulcs === a)) kopogtatok.push({ fajta: 'keszulek', kulcs: a });
     }
-    // ⭐⭐ D130 (④a): egy koinon-darab kérelme a SZÜLŐ-darab témáján is (a sekélyebb tartó az egészet tartja — `koinonKeresoKulcsai`);
+    // ⭐⭐ D130 (④a): egy koinon-darab kérelme a TŐ-darab témáján is (a sekélyebb tartó az egészet tartja — `koinonKeresoKulcsai`);
     // minden más kulcs a saját témáján.
     const keresoKulcsok = koinonDarabBol(k.kulcs) ? koinonKeresoKulcsai(k.kulcs) : [k.kulcs];
     for (const kk of keresoKulcsok) kopogtatok.push({ fajta: 'szelet', kulcs: kk });
@@ -6389,7 +6389,7 @@ async function fuggoKerelemFelvetele(k, { cimek = null, dht = false, kopogtatok:
 
 /**
  * ⭐ D102 (J4): X tartói közül ki mennyit tart X ÁGÁBÓL — a raj-jegyzék szerint, az ág ismert szeletein (X és a helyben
- * ismert leszármazottai, legfeljebb `AG_SZAMLALAS_KORLAT` — a 9. szabály: a terhe korlátos).
+ * ismert ágbelijei, legfeljebb `AG_SZAMLALAS_KORLAT` — a 9. szabály: a terhe korlátos).
  * @returns {Promise<Map<string, number>>} tábla-aláíró → hány ág-szeletnél tartóként jegyezve
  */
 const AG_SZAMLALAS_KORLAT = 500;
@@ -6399,17 +6399,17 @@ async function agSzeleteiTartonkent(jegyzek, kulcs, tartoi) {
   if (!keresett.size) return ki;
   let entitasok;
   try { entitasok = (await kepetKeszit()).allapot.entitasok; } catch { return ki; }
-  const gyerekek = new Map();
+  const hajtasok = new Map();
   for (const e of entitasok.values()) {
-    if (!e.szulo) continue;
-    if (!gyerekek.has(e.szulo)) gyerekek.set(e.szulo, []);
-    gyerekek.get(e.szulo).push(e.azonosito);
+    if (!e.tove) continue;
+    if (!hajtasok.has(e.tove)) hajtasok.set(e.tove, []);
+    hajtasok.get(e.tove).push(e.azonosito);
   }
   const sor = [kulcs];
   const latott = new Set(sor);
   for (let i = 0; i < sor.length && i < AG_SZAMLALAS_KORLAT; i++) {
     for (const c of szeletCimei(jegyzek, sor[i])) if (c.alairo && keresett.has(c.alairo)) ki.set(c.alairo, (ki.get(c.alairo) ?? 0) + 1);
-    for (const g of gyerekek.get(sor[i]) ?? []) if (!latott.has(g)) { latott.add(g); sor.push(g); }
+    for (const g of hajtasok.get(sor[i]) ?? []) if (!latott.has(g)) { latott.add(g); sor.push(g); }
   }
   return ki;
 }
@@ -6436,12 +6436,12 @@ const LAP_KERES_KORLAT = 16;
  */
 /**
  * ⭐ D101 ④: a Síkidom megjegyzése — EGY mondat a nézet egészéről (nem síkidomonként: a lap a vászon tetejére írja). A
- * gyerekek válaszán: mire épül a nézet, és ha kérés úton van a hiányzóért, hogy magától megjelenik; az ős-lánc válaszán:
- * ha egy felmenő nincs meg (D19, M2).
+ * hajtások válaszán: mire épül a nézet, és ha kérés úton van a hiányzóért, hogy magától megjelenik; a tő-lánc válaszán:
+ * ha egy tő nincs meg (D19, M2).
  */
 function sikidomMegjegyzes(r, allas) {
-  if (Array.isArray(r.oslanc)) {
-    return r.oslanc.length && !r.teljesLanc
+  if (Array.isArray(r.tolanc)) {
+    return r.tolanc.length && !r.teljesLanc
       ? 'A tövei közül nem ismerek mindet — elkértem; addig a gyökérhez legközelebbi ismert tövétől látszik.' : null;
   }
   if (r.mindentTart && allas.fuggo === 0) return null;
@@ -6634,7 +6634,7 @@ async function felderitesKor() {
       hianyzik: a.hianyzik.length, agIsmert: a.agIsmert, bajt, torzsHianyzik, agOsszes: a.agOsszes,
       agOsszesLegalabb: a.agOsszesLegalabb }, most);
     const db = Math.min(kerj, hely);
-    // ⚠️ Ha az ág gyökere még nem ismert, a bejáró csak a GYEREKEIT kéri (a fejléc-kérdés X alatt felel) — magát az ágat a
+    // ⚠️ Ha az ág gyökere még nem ismert, a bejáró csak a HAJTÁSAIT kéri (a fejléc-kérdés X alatt felel) — magát az ágat a
     // szelete hozza (különben a felderítés soha nem lenne kész).
     const kerendok = uj.fazis === 'torzs' ? torzsKerendo
       : (a.agIsmert ? a.hianyzik : [{ fajta: 'szelet', kulcs: f.ag }, ...a.hianyzik]);
@@ -6808,7 +6808,7 @@ function kezikonyvMegjegyzes(nemTartom, keres) {
   return 'Ennek a bejegyzésnek a közösségi módosításait nem a készüléked őrzi — amit látsz, a tartójától nemrég elkért másolat.';
 }
 
-// ⭐ Amit a kérelem nemrég elhozott, azt ennyi ideig nem kérjük újra (a nem tartott ág gyerekeit a lekérdezés soha nem
+// ⭐ Amit a kérelem nemrég elhozott, azt ennyi ideig nem kérjük újra (a nem tartott ág hajtásait a lekérdezés soha nem
 // tekinti BIZTOSNAK — e nélkül a lap minden lekérésnél újra kérne, és örökké „betöltés”-t mutatna; próba mérte).
 const LAP_FRISSESSEG = 10 * 60 * 1000;
 async function lapHianyzoinakElkerese(hianyzik, { korlat = LAP_KERES_KORLAT, hatter = false } = {}) {
@@ -7004,7 +7004,7 @@ async function kerelmekIrasa(ny) {
  * @returns {Promise<{e: Object, tetelek: Array, jok: number, bevett: number}>}
  */
 async function fejlecValaszFeldolgozasa(r) {
-  // ⭐ D102: a folytatás tételeinek szülője egy KORÁBBI oldalon állhat — amit a két tárban már ismerek, oda illesztem.
+  // ⭐ D102: a folytatás tételeinek töve egy KORÁBBI oldalon állhat — amit a két tárban már ismerek, oda illesztem.
   let ismertek = new Map();
   try { ismertek = (await kepetKeszit()).allapot.entitasok; } catch { /* a kép nélkül csak a válaszon belül illeszt */ }
   const e = await fejlecekEllenorzese({ valasz: r.valasz, kert: r.kert, mintak: r.mintak, esemenyek: r.esemenyek,
@@ -7013,7 +7013,7 @@ async function fejlecValaszFeldolgozasa(r) {
   const ujBemondasok = new Map();
   const ujTudas = new Map();
   // ⭐ D102: A LEVÁGÁS HATÁRA. Ha a lista kifogyott (`teljes`), a válaszoló tartott csomópontjainak (és a kérdezettnek, ha
-  // tartja) minden gyereke benne van; ha nem, a kimaradtak mind az utolsó (rendben lévő) tétel UTÁN jönnének a sorrendben.
+  // tartja) minden hajtása benne van; ha nem, a kimaradtak mind az utolsó (rendben lévő) tétel UTÁN jönnének a sorrendben.
   const rendben = tetelek.filter((t) => e.tetelek.get(t.az)?.rendben);
   const utolso = rendben.at(-1);
   const levag = r.valasz?.teljes === true && rendben.length === tetelek.length ? 'teljes'
@@ -7028,13 +7028,13 @@ async function fejlecValaszFeldolgozasa(r) {
     ujBemondasok.set(t.az, { osszPont: t.osszPont, ido: Date.now(), ellenorzott: ered.mintazott ? ered.minta.ellenorzott : 0,
       ...(Number.isSafeInteger(ered.ad) ? { alatta: ered.ad, ...(ered.adb ? { alattaBizonytalan: ered.adb } : {}),
         ...(ered.mintazott && ered.minta.darabEllenorzott ? { alattaEllenorzott: ered.minta.darabEllenorzott } : {}) } : {}) });
-    // ⭐ J2: a gyerekszám (csak ha a válaszoló tartja), és vele a levágás — ⚠️ a levágás a tétel gyerekeire CSAK mély
-    // válaszban igaz (ott a válaszoló a tartott tételek gyerekeit is bejárta); egy szinten csak a kérdezettre.
+    // ⭐ J2: a hajtásszám (csak ha a válaszoló tartja), és vele a levágás — ⚠️ a levágás a tétel hajtásaira CSAK mély
+    // válaszban igaz (ott a válaszoló a tartott tételek hajtásait is bejárta); egy szinten csak a kérdezettre.
     if (Number.isSafeInteger(ered.gy)) {
       ujTudas.set(t.az, { gy: ered.gy, ...(levag && r.valasz?.m === true ? { levag } : {}), ido: Date.now() });
     }
   }
-  // A kérdezett maga: a gyerekszáma (ha a válaszoló tartja) és a levágás — a folytatás innen tudja, hol tart.
+  // A kérdezett maga: a hajtásszáma (ha a válaszoló tartja) és a levágás — a folytatás innen tudja, hol tart.
   const kulcs = r.valasz?.kulcs;
   if (typeof kulcs === 'string' && (Number.isSafeInteger(r.valasz?.gy) || levag) && rendben.length === tetelek.length) {
     // ⭐ D116: és a kérdezett alatt lévők száma (a gyökérnél: a koino, amennyit a tartó ismer) — a felderítés „N / összes”-éhez.
@@ -7043,9 +7043,9 @@ async function fejlecValaszFeldolgozasa(r) {
       ...(ad !== null ? { ad, ...(Number.isSafeInteger(r.valasz.adb) && r.valasz.adb > 0 ? { adb: r.valasz.adb } : {}) } : {}),
       m: r.valasz.m === true, ido: Date.now() });
   }
-  // ⛔ D116: csak a pont-események — a darab-minták gyerekeinek születése BIZONYÍTÉK, nem tudás: ha a tárba kerülne, a gyerek
+  // ⛔ D116: csak a pont-események — a darab-minták hajtásainak létrejötte BIZONYÍTÉK, nem tudás: ha a tárba kerülne, a hajtás
   // „ismert” lenne pont és fejléc nélkül (a felderítetlen rész kisebbnek látszana, és a bejáró egy csomópontot teljesnek
-  // venne, aminek a gyerekei össz-pontját nem ismeri — a D102 biztos előtagja hibásan nőne). A bekötés-próba mérte.
+  // venne, aminek a hajtásai össz-pontját nem ismeri — a D102 biztos előtagja hibásan nőne). A bekötés-próba mérte.
   for (const pe of r.esemenyek) {
     if (pe?.tipus !== 'TudatpontRendezes') continue;
     const m = await esemenyMentese(atmeneti, pe);
@@ -7057,12 +7057,12 @@ async function fejlecValaszFeldolgozasa(r) {
 }
 
 // ===================================
-// ⭐ D102: A FEJLÉC-TUDÁS — mit tudok egy csomópont gyerekeiről (a gyerekszám és a levágás határa)
+// ⭐ D102: A FEJLÉC-TUDÁS — mit tudok egy csomópont hajtásairól (a hajtásszám és a levágás határa)
 // ===================================
 //
 // Helyi feljegyzés (nem esemény, nem terjed — 3. szabály), mint a bemondott össz-pontok: a bejáró (`pakli.js`) ebből tudja,
-// mikor ismeri egy csomópont összes gyerekét (a helyben ismert gyerekek száma ≥ a bemondott gyerekszám), és ha nem,
-// mekkora lehet egy még nem ismert gyerek (a levágás határa). Korlátos, mint a bemondások.
+// mikor ismeri egy csomópont összes hajtását (a helyben ismert hajtások száma ≥ a bemondott hajtásszám), és ha nem,
+// mekkora lehet egy még nem ismert hajtás (a levágás határa). Korlátos, mint a bemondások.
 function fejlecTudasFajl() {
   return join(alapHely(), KOINO, 'fejlectudas.json');
 }
@@ -7215,7 +7215,7 @@ async function fuggoEredmenyFeldolgozasa(fk, r, tars) {
   }
   else if (fk.fajta === 'fejlecek' && r.kiszolgalta) {
     const f = await fejlecValaszFeldolgozasa(r);
-    // ⭐ A ház (D100): az ÜRES, de kiszolgált válasz is válasz — az entitásnak nincs (ismert) gyereke. ⛔ Ha jöttek tételek,
+    // ⭐ A ház (D100): az ÜRES, de kiszolgált válasz is válasz — az entitásnak nincs (ismert) hajtása. ⛔ Ha jöttek tételek,
     // de egy sem állta ki az ellenőrzést, az nem siker (a következő tartó próbálkozik).
     siker = f.jok > 0 || f.tetelek.length === 0; uj = f.bevett; osszegzes = f.jok + ' fejléc';
   } else if (fk.fajta === 'torzs' && r.kiszolgalta) {
@@ -7411,7 +7411,7 @@ function kesobbHivando(cim, port) {
 // környezetből szűkíthetik (`KOINO_KERET` = „bájt,kérés”). Az osztály (KK4): a KÖTÉSEM (a tábla-kulcsa a kötés-jegyzékemben
 // — a saját cserém, nem kerül a keret alá), egy bizonyított TAG (zárt koinoban), különben IDEGEN.
 
-// (a keret példánya és a kiírás jegyzéke készülék-szintű — a gyár előtt, D119 ④a: a családban egy keret)
+// (a keret példánya és a kiírás jegyzéke készülék-szintű — a gyár előtt, D119 ④a: az erdőben egy keret)
 
 async function kiszolgalasiKeretHatara() {
   const k = String(process.env.KOINO_KERET ?? '').split(',').map((x) => Number.parseInt(x, 10));
@@ -7444,11 +7444,11 @@ async function keretAllasIrasa(keret) {
   }
 }
 
-// ⭐ D119 (④a): a családban EGY keret, EGY határral és EGY feljegyzéssel — a fő koinoé (a készülék kiszolgálója az ő nevén fut,
+// ⭐ D119 (④a): az erdőben EGY keret, EGY határral és EGY feljegyzéssel — a fő koinoé (a készülék kiszolgálója az ő nevén fut,
 // a `kiszolgalas keret` is azt állítja, és a `kiszolgalas` az ő `keret.json`-jét olvassa). ⛔ Különben a határt mindig az a
-// családtag szabná meg, amelyik épp kérdez: a gyermek kiinduló kerete a szülőre beállított szűk keretet felülírná.
+// erdőbeli koino szabná meg, amelyik épp kérdez: a sarj kiinduló kerete a tőre beállított szűk keretet felülírná.
 async function kiszolgalasiKeretem() {
-  const hatar = await (csaladFo?.kiszolgalasiKeretHatara ?? kiszolgalasiKeretHatara)();
+  const hatar = await (erdoFo?.kiszolgalasiKeretHatara ?? kiszolgalasiKeretHatara)();
   if (!kiszolgalasiKeretPeldany) kiszolgalasiKeretPeldany = ujKeret(hatar);
   else keretHatara(kiszolgalasiKeretPeldany, hatar);
   return kiszolgalasiKeretPeldany;
@@ -7480,9 +7480,9 @@ async function keretOsztalya({ tabla = null, tag = false }) {
  * kérelem a személy, a csere a tábla-kulcs alatt számolna, és ugyanaz a társ két külön keretet kapna — mérve).
  */
 async function keretTarsa(t) {
-  const szuletes = await koinoSzuletese();
-  // ⛔ D131: minden koino zárt (a régi, `zart: false` születésű is) — a társ kulcsa a személy, ha ismert.
-  const zart = !!szuletes;
+  const letrejotte = await koinoLetrejotteEsemenye();
+  // ⛔ D131: minden koino zárt (a régi, `zart: false` alakú is) — a társ kulcsa a személy, ha ismert.
+  const zart = !!letrejotte;
   let szemely = null;
   if (zart) {
     szemely = t.szemely ?? null;
@@ -7513,7 +7513,7 @@ function kiszolgalasiKeretKapcsolo() {
     async feljegyez(t) {
       const keret = await kiszolgalasiKeretem();
       keretFeljegyzes(keret, { tars: await keretTarsa(t), osztaly: await keretOsztalya(t), bajt: t.bajt ?? 0, keres: t.keres ?? 0 });
-      await (csaladFo?.keretAllasIrasa ?? keretAllasIrasa)(keret);
+      await (erdoFo?.keretAllasIrasa ?? keretAllasIrasa)(keret);
     }
   };
 }
@@ -7523,7 +7523,7 @@ function kiszolgalasiKeretKapcsolo() {
 // ===================================
 //
 // A 76. mérés: minden fejléc-kérelem a TELJES állapotot újraszámolta (`kepetKeszit`), és a válasz maga is a teljes
-// entitás-halmazon számolt össz-pontot és gyerek-jegyzéket — egy „mindent” tartónál 125 000 eseménynél ~1,1 s CPU
+// entitás-halmazon számolt össz-pontot és hajtás-jegyzéket — egy „mindent” tartónál 125 000 eseménynél ~1,1 s CPU
 // kérésenként. ⭐ Itt egyszer számol: a kép (az állapot, a tartott-kérdés, a bemondások, és a fejléc-válasz képe —
 // `fejlecKepe`) addig él, amíg a tár állása, az átmeneti tár változása, a vállalás és a bemondások nem változnak, és
 // legfeljebb `KISZOLGALO_KEP_ELETTARTAM`-ig (a döntés lezárása idő kérdése — egy lejárt határidő a képet is elavítja).
@@ -7556,9 +7556,9 @@ async function kiszolgaloKepe() {
     return kiszolgaloKepEmlek;
   }
   const { allapot } = await kepetKeszit();
-  // ⭐ A ház (D100): tartom-e az entitást (akkor a gyerekeit teljesen ismerem — az üres lista is válasz). A gyökeret csak
+  // ⭐ A ház (D100): tartom-e az entitást (akkor a hajtásait teljesen ismerem — az üres lista is válasz). A gyökeret csak
   // „mindent” módban tartom egészében. ⭐ D102: ugyanez dönti el, hol jár be mélyen a válasz (J1), és kinek mondom be a
-  // gyerekszámát (J2).
+  // hajtásszámát (J2).
   const tartott = (az) => (az === GYOKER_KULCS ? !tartottak : (tartottak ? tartottak.has(az) : allapot.entitasok.has(az)));
   const fejlec = fejlecKepe(allapot, osszPontokSzamitasa(allapot.entitasok, bem, (az) => tartott(az)));
   kiszolgaloKepEmlek = { jel, ido: most, allapot, tartott, bemondasok: bem, fejlec };
@@ -7574,7 +7574,7 @@ function kerelemKiszolgaloja() {
     /** ⭐ D95/2: a szelet döntési eseményei szerzőinek tagsági kísérői (a `hozd` és a kérelem kérőjének). */
     async kiserok(esemenyek) {
       return tagsagiKiserok(tar, KOINO, [...new Set(esemenyek.filter((e) => TAGSAG_KELL.has(e.tipus)).map((e) => e.szerzo))],
-        { koinoSzuletes: await koinoSzuletese(), szerzoKorlat: 64, korlat: 1024 });
+        { koinoLetrejotte: await koinoLetrejotteEsemenye(), szerzoKorlat: 64, korlat: 1024 });
     },
     /**
      * ⭐⭐ D107 L4 (④c): A FELAJÁNLÁS — a tulajdonos bejegyzései a régióimba: előbb a szerzők tagsági kísérői (csak a lánc-típusú
@@ -7590,7 +7590,7 @@ function kerelemKiszolgaloja() {
       await keresoTar.frissit();
       const hely = kerdesHelye(k.k, k.s, BigInt('0x' + k.darab));
       const talalatok = helyTalalatai(keresoTar.helyBejegyzesei(hely), { kerdes: k.kerdes, n: k.n, koino: KOINO,
-        osok: await koinoOsei() });
+        tovek: await koinoTovei() });
       const meret = keresoTar.helyMerete(hely);
       const cel = Number(process.env.KOINO_KERESO_FIOK_CEL) > 0 ? Number(process.env.KOINO_KERESO_FIOK_CEL) : KERESO_FIOK_CEL;
       const t = osztodasMelysege(meret, cel);
@@ -7761,8 +7761,8 @@ async function kiszolgalasBeallitas() {
 // ===================================
 //
 // A szigorú (b): a csere csak abban vesz részt, amit vállalok — a pozitív pontú szeleteimben (a javaslatok és a töredékek
-// is), az azonosság-szeletemben; ⛔ a koino születésének SZELETÉBEN csak az alapító (D96 — az esemény mindenkihez eljut a
-// vonal születés-kulcsán); az összegzett nagy szeletben nem (a két fokú vállalás); és a töredék-részvétel (D85 T3): a
+// is), az azonosság-szeletemben; ⛔ a koino létrejöttének SZELETÉBEN csak az alapító (D96 — az esemény mindenkihez eljut a
+// vonal létrejötte-kulcsán); az összegzett nagy szeletben nem (a két fokú vállalás); és a töredék-részvétel (D85 T3): a
 // töredék-szelet, amelyik érintettjét vállalom, és amelyik saját része valamikor igent mondott. A gyökér a darabjaival
 // megy (D95/4). A „mindent” beállítás (D83/2) részvétele „minden” (null) — a mai mód. A tár eseményszáma szerint
 // gyorsítótárazva (a töredék-részvételhez a javaslatok állapota kell).
@@ -7777,14 +7777,14 @@ async function reszvetelHalmazom(kf) {
   const p = new Set();
   for (const k of kf.vallalas.szeletek) {
     if (kf.fokok.get(k) === 'osszegzo') continue;
-    if (k === kf.vallalas.koinoSzuletes && !kf.vallalas.azonossag.includes(k)) continue;
+    if (k === kf.vallalas.koinoLetrejotte && !kf.vallalas.azonossag.includes(k)) continue;
     p.add(k);
   }
-  // ⭐ A töredék-részvétel (D85 T3): a töredékek a javaslatok számított entitásai, a saját érintettjük gyerekei.
+  // ⭐ A töredék-részvétel (D85 T3): a töredékek a javaslatok számított entitásai, a saját érintettjük hajtásai.
   const { allapot, javaslatok } = await kepetKeszit();
   for (const e of allapot.entitasok.values()) {
-    if (!e.toredek?.csoport || !e.szulo || !p.has(e.szulo)) continue;
-    const resz = javaslatok.get(e.toredek.csoport)?.reszek?.find((r) => r.entitas === e.szulo);
+    if (!e.toredek?.csoport || !e.tove || !p.has(e.tove)) continue;
+    const resz = javaslatok.get(e.toredek.csoport)?.reszek?.find((r) => r.entitas === e.tove);
     if (resz?.valahaTeljesult) p.add(e.azonosito);
   }
   reszvetelEmlek = { valtozat, p };
@@ -7793,13 +7793,13 @@ async function reszvetelHalmazom(kf) {
 
 /** A vállalt szeletek foka (a változást a tárolóba írja), és a jegyzék (szelet → az ismert eseményszám). */
 async function ketFokAllapota(allapot = null) {
-  // ⚠️ A teljes állapot nélkül (a csere minden munkájában fut): a koino születését a tagsági láncom adja.
-  const szuletes = allapot?.koino?.azonosito ?? (await koinoSzuletese())?.azonosito ?? null;
+  // ⚠️ A teljes állapot nélkül (a csere minden munkájában fut): a koino létrejöttét a tagsági láncom adja.
+  const letrejotte = allapot?.koino?.azonosito ?? (await koinoLetrejotteEsemenye())?.azonosito ?? null;
   const sajatLancom = await sajatLancomNezete();
   const horgony = await sajatHorgonyom();   // ⭐⭐ D128 (⑤): az azonosságom horgonya (bármelyik készülékem írta)
   const szabalyok = await koinomSzabalyai(kornyezet);
   const vallalas = vallalasSzamitasa(sajatLancom.lanc,
-    { koinoSzuletes: szuletes, ...kifutasBeallitas(), tudatpontKeret: szabalyok.tudatpontKeret,
+    { koinoLetrejotte: letrejotte, ...kifutasBeallitas(), tudatpontKeret: szabalyok.tudatpontKeret,
       azonossagHorgonyai: horgony ? [horgony] : [],
       koino: KOINO, szamit: sajatLancom.szamit });   // ⭐ D118 (⑤a): a hozott pontjaimmal
   const tarolo = osszegzesTarolo(KOINO);
@@ -7810,7 +7810,7 @@ async function ketFokAllapota(allapot = null) {
     meretek.set(k, Math.max(jegyzek.get(k) ?? 0, t.szeletek[k]?.fok === 'osszegzo' ? (t.szeletek[k].darab ?? 0) : 0));
   }
   const fokok = szeletFokai({ szeletek: vallalas.szeletek, meretek,
-    mindigTeljes: [...vallalas.azonossag, vallalas.koinoSzuletes].filter(Boolean),
+    mindigTeljes: [...vallalas.azonossag, vallalas.koinoLetrejotte].filter(Boolean),
     elozo: new Map(Object.entries(t.szeletek).map(([k, x]) => [k, x?.fok])),
     mindent: (await kiszolgalasBeallitas()).mindent, kuszob: KETFOK.kuszob, vissza: KETFOK.vissza });
   let valtozott = false;
@@ -7827,8 +7827,8 @@ async function ketFokAllapota(allapot = null) {
 //
 // A szigorú (b) alatt a tartós tár a vállalásomat tartja; ami kiesett belőle (a visszavont pontú szelet, az összegezve
 // tartott nagy szelet idegen eseményei), az az ÁTMENETI tárba kerül — a tartós tár ritka újraírásával (mint a `git gc`;
-// `fajlTar.js` `ujrairas`, csak az író). MARAD: a saját eseményeim (D86/2), a koino születése, a részvételi halmazom
-// szeleteinek eseményei és a hozzájuk bejelentettek, a vállalt szeletek születése, a gyökér-darabjaim születései, a
+// `fajlTar.js` `ujrairas`, csak az író). MARAD: a saját eseményeim (D86/2), a koino létrejötte, a részvételi halmazom
+// szeleteinek eseményei és a hozzájuk bejelentettek, a vállalt szeletek létrejötte, a gyökér-darabjaim létrejöttei, a
 // tagsági láncok (a kísérők), a lezárási összegzések a javaslataikkal, és ⭐⭐ D130 (③c) a koinon-darabom eseményei (a döntés
 // tömör alakja és az állásfoglalások — KO6 (A): csak a saját mélységemen). ⛔ Az összegzett szeletből csak akkor veszünk
 // ki, ha az ellenőrzött gyökere megvan — különben a két fokú vállalás mérete leesne, a szelet teljesre váltana, és a csere
@@ -7845,7 +7845,7 @@ async function tomoritesSzabalya() {
   const gy = await gyokerMelysegem();
   const darabok = [...gy.darabok].map(gyokerDarabBol).filter(Boolean);
   const kn = await koinonMelysegem();
-  const szuletes = await koinoSzuletese();
+  const letrejotte = await koinoLetrejotteEsemenye();
   const t = await osszegzesTarolo(KOINO).olvas();
   const lezarasJavaslatok = new Set(Object.keys(t.lezarasok).map((k) => k.split('|')[0]));
   // ⭐⭐ D130 (③d): a koinon ellenőrzött tömör alakjainak javaslatai (a tárba mentve — a képem ezekből ismeri az egyezményt)
@@ -7853,7 +7853,7 @@ async function tomoritesSzabalya() {
   const osszegzettKesz = (k) => t.szeletek[k]?.fok === 'osszegzo' && !!t.szeletek[k]?.gyoker;
   return (e) => {
     if (esemenyKoinoja(e) !== KOINO || e.szerzo === szerzo) return true;
-    if (szuletes && e.azonosito === szuletes.azonosito) return true;
+    if (letrejotte && e.azonosito === letrejotte.azonosito) return true;
     const s = szelet(e);
     if (p.has(s) || kf.vallalas.szeletek.has(e.azonosito)) return true;
     if (kf.vallalas.szeletek.has(s) && !osszegzettKesz(s)) return true;
@@ -7995,10 +7995,10 @@ async function ketFokBeallitasai(allapot = null) {
     lancValasz: (kerdesek) => lancKiszolgaloja().valasz(kerdesek),
     lancFogadas: (kerdesek, valaszok) => lancValaszokFogadasa(kerdesek, valaszok),
     lancTars: (alairo, sz) => lancTarsFeljegyzese(lancEllenorzesTarolo(KOINO), alairo, sz),
-    // ⭐ D96: a koino születése mint ESEMÉNY — mindenkihez eljut (a szelete csak az alapítóé).
-    koinoSzuletes: await koinoSzuletese(),
-    // ⭐⭐ D118 (②a): …és a születések LÁNCA a gyökértől (a gyermek kapuja a szülőjét csak így ellenőrizheti).
-    koinoSzuletesLanc: await koinoSzuletesLanca(),
+    // ⭐ D96: a koino létrejötte mint ESEMÉNY — mindenkihez eljut (a szelete csak az alapítóé).
+    koinoLetrejotte: await koinoLetrejotteEsemenye(),
+    // ⭐⭐ D118 (②a): …és a létrejöttek LÁNCA a gyökértől (a sarj kapuja a tövét csak így ellenőrizheti).
+    koinoLetrejotteLanc: await koinoLetrejotteLanca(),
     osszegzoSzeletek: kerdo.lista, osszegzesMintaKerdesek: kerdo.mintaKerdesek, osszegzesFogadas: kerdo.fogadas,
     osszegzesValasz: tarto.valasz, osszegzesMintak: tarto.mintak,
     kuldoSzeletek: (szabad) => kuldo.lista(szabad), kuldoKerem: fogado.kerem
@@ -8054,7 +8054,7 @@ async function lezarasiOsszegzesekKiadasa() {
 /**
  * ⭐⭐ D130 (③b, KO8 (A) — Csaba: „elfogadom, a javaslataidat”): A DÖNTÉS TÖMÖR ALAKJÁNAK KIADÁSA (`KoinonOsszegzes`) — az
  * elfogadott ÁLTALÁNOS egyezményekről (a jelen rétegből), bárki adja ki, aki a döntés TELJES bemenetét tartja: a javaslat szeletét és
- * minden érintettjéét egészében (a vállalásomban, nem csak összegezve — ⛔ egy hiányzó szavazattal hamis összegzés születne, és azt a
+ * minden érintettjéét egészében (a vállalásomban, nem csak összegezve — ⛔ egy hiányzó szavazattal hamis összegzés létrejönne, és azt a
  * minta nem mindig veszi észre). Kihagyja, ahol már én kiadtam, vagy ahol a javaslat szeletében már van ÉRVÉNYES (bárkitől — a
  * tartalmuk úgyis ugyanaz). A kiadás előtt a saját csomagját is ellenőrzi (ha a tárból egy minta-esemény hiányzik, nem ad ki).
  * @returns {Promise<number>} hányat adott ki
@@ -8073,7 +8073,7 @@ async function koinonOsszegzesekKiadasa() {
     .filter((e) => esemenyKoinoja(e) === KOINO && e.tipus === KOINON_OSSZEGZES).map((e) => e.adat?.javaslat));
   const ad = kiseroAdo(tar, { minden: true });
   const olvas = async (az) => ad(await esemenyLekerese(tar, az));
-  // ⭐ D118/2: a koino születésének alap-küszöbei (a tartóéval EGY forrásból — `koinonEllenorzesKuszobei`)
+  // ⭐ D118/2: a koino létrejöttének alap-küszöbei (a tartóéval EGY forrásból — `koinonEllenorzesKuszobei`)
   const alapKuszobok = await koinonEllenorzesKuszobei();
   let db = 0;
   for (const [az, j] of jelolt) {
@@ -8100,11 +8100,11 @@ async function koinonOsszegzesekKiadasa() {
 const koinonOsszegzettek = new Set();
 
 /**
- * ⭐ D130 (③b, ③d), D118/2: A TÖMÖR ALAK ELLENŐRZÉSÉNEK ALAP-KÜSZÖBEI — a koino SZÜLETÉSÉBŐL (ahol egy gondolatnak nincs érték
+ * ⭐ D130 (③b, ③d), D118/2: A TÖMÖR ALAK ELLENŐRZÉSÉNEK ALAP-KÜSZÖBEI — a koino LÉTREJÖTTÉBŐL (ahol egy gondolatnak nincs érték
  * javaslata, a lezárás ezekkel számolt). EGY forrás a kiadónak (a saját csomagja és a tárban lévő), a tartónak (a kapott) és a
  * `koinon` parancsnak. ⛔ 2026-11-28-ig csak a tartó adta át: a kiadó a program alapértékével (1 mp – 7 nap) ellenőrzött, és egy
- * koino, aminek a születése más döntési időt adott, soha nem adott ki tömör alakot („egy rész: üres naplóhoz nem alapérték” — a
- * ⑤b próba-futása, a menüből született terep-gyermekben).
+ * koino, aminek a létrejötte más döntési időt adott, soha nem adott ki tömör alakot („egy rész: üres naplóhoz nem alapérték” — a
+ * ⑤b próba-futása, a menüből létrejött terep-sarjban).
  * @returns {Promise<Object>} a `koinoSzabalyok.js` `alapKuszobok`-ja
  */
 async function koinonEllenorzesKuszobei() {
@@ -8115,7 +8115,7 @@ async function koinonEllenorzesKuszobei() {
  * ⭐⭐ D130 (③d): A TARTÓ DÖNTÉSE — a tárban lévő (a koinon-darabomból kapott, vagy a saját) `KoinonOsszegzes` események
  * ellenőrzése (önmagukból — a beágyazott táblákból), és ha rendben: a javaslat eseménye a tárba (a képem így ismeri), a részek
  * döntése a jegyzékbe (`koinonTarolo`) — onnan a döntés kapja (`ellenorzottOsszegzesek`): elfogadva → a koinon pontja (D130 ①) →
- * az általános egyezmény él a tartónál is, a helye nélkül is (a sosem látott szülőt a számítás nem bántja — D19). Az
+ * az általános egyezmény él a tartónál is, a helye nélkül is (a sosem látott tövet a számítás nem bántja — D19). Az
  * állásfoglalások jogát a tartó nem ítéli meg, ha a helyet nem ismeri: „nem ellenőrizhető” (KO10 (A) — `szabalyok.js`).
  * Körönként legfeljebb 16 új (az ellenőrzés a minták aláírásait nézi).
  * @returns {Promise<number>} hányat ellenőrzött
@@ -8151,7 +8151,7 @@ async function koinonOsszegzesekFelvetele() {
 // A zárt koino tartalmát a készülék csak (ellenőrzött) tagnak adja ki. A tag a kézfogásban bizonyítja magát: a
 // SZEMÉLYES kulcsával aláírja a kézfogás átiratát (a koinoval együtt) és megnevezi a horgonyát; ha nálunk nem
 // ellenőrizhető, a tagsági csomagját is küldi (D93/2 — a lánca az alapítóig, önmagában ellenőrizhető). Aki nem tag (vagy
-// nem ellenőrizhető), annak csak a koino születése, a SAJÁT azonosság-szelete és a MIÉNK jár — a belépéshez ennyi kell (a
+// nem ellenőrizhető), annak csak a koino létrejötte, a SAJÁT azonosság-szelete és a MIÉNK jár — a belépéshez ennyi kell (a
 // meghívása az ő szeletébe kerül; a mi láncunkat a bizonyításhoz úgyis odaadjuk). Nyílt koinoban nincs kapu.
 // ⭐ A tábla-kulcs és a személy kötését megjegyezzük: akit egyszer így láttunk, a következő cserén nem kell újra
 // bizonyítania — a hétköznapi csere nem drágul (6. szabály). ⚠️ Helyi feljegyzés, nem terjed, és korlátos.
@@ -8164,7 +8164,7 @@ const AZONOSSAG_KORLAT = 256;
 const azonossagFajl = () => join(alapHely(), KOINO, 'azonossagok.json');
 /** Akit a folyamat életében tagnak láttunk (szerző → igaz) — a tagság nem vész el. */
 const tagEmlek = new Map();
-let koinoSzuletesEmlek = null;
+let koinoLetrejotteEmlek = null;
 
 async function azonossagokOlvasasa() {
   try {
@@ -8210,48 +8210,48 @@ async function azonossagKotese(alairo, sz, h, k = null) {
 }
 
 /**
- * A koino születése (`KoinoLetrehozas`) — a kapu ebből tudja, zárt-e, és ez a megengedett szeletek egyike. A saját
+ * A koino létrejötte (`KoinoLetrehozas`) — a kapu ebből tudja, zárt-e, és ez a megengedett szeletek egyike. A saját
  * tagsági láncom végén van (a terhe a láncom hossza, nem a koino mérete); ha még nem vagyok tag, a táramban keresem
- * (a nem tag készülék tára kicsi: a zárt koino csak a születést és az azonosság-szeleteket adja neki).
+ * (a nem tag készülék tára kicsi: a zárt koino csak a létrejöttét és az azonosság-szeleteket adja neki).
  */
-async function koinoSzuletese() {
-  if (koinoSzuletesEmlek?.esemeny) return koinoSzuletesEmlek.esemeny;
-  // ⭐ D118/2: a lenyomat-nevű koino születése egy kérdés — az azonosítója maga a név.
+async function koinoLetrejotteEsemenye() {
+  if (koinoLetrejotteEmlek?.esemeny) return koinoLetrejotteEmlek.esemeny;
+  // ⭐ D118/2: a lenyomat-nevű koino létrejötte egy kérdés — az azonosítója maga a név.
   if (azonositoAlaku(KOINO)) {
     const e = (await tar.esemeny(KOINO)) ?? null;
-    if (e && koinoSzuleteseE(e, KOINO)) {
-      koinoSzuletesEmlek = { esemeny: e, ido: Date.now(), n: tar.allas?.()?.n ?? null };
+    if (e && koinoLetrejotteE(e, KOINO)) {
+      koinoLetrejotteEmlek = { esemeny: e, ido: Date.now(), n: tar.allas?.()?.n ?? null };
       return e;
     }
   }
-  // ⚠️ A „nincs” is emlék (10 percig): a táras keresés drága, és a születés ritkán érkezik. ⛔ DE CSAK AMÍG A TÁR NEM
-  // VÁLTOZOTT (2026-10-09, a 72. mérés terepen): a hosszan futó őrjárat különben a cserében megkapott születést 10 percig
+  // ⚠️ A „nincs” is emlék (10 percig): a táras keresés drága, és a létrejötte ritkán érkezik. ⛔ DE CSAK AMÍG A TÁR NEM
+  // VÁLTOZOTT (2026-10-09, a 72. mérés terepen): a hosszan futó őrjárat különben a cserében megkapott létrejöttét 10 percig
   // nem vette figyelembe — a társ minden körben újraküldte (~6 KB körönként).
   const most = tar.allas?.()?.n ?? null;
-  if (koinoSzuletesEmlek && Date.now() - koinoSzuletesEmlek.ido < 600_000 && koinoSzuletesEmlek.n === most) return null;
+  if (koinoLetrejotteEmlek && Date.now() - koinoLetrejotteEmlek.ido < 600_000 && koinoLetrejotteEmlek.n === most) return null;
   let k = null;
   const h = await sajatHorgonyom();
   if (h) {
     const lanc = await tagsagiEsemenyekGyujtese(tar, KOINO, h);
-    // ⭐ D118/2: EGY szabállyal (`koinoSzuleteseE` / `koinoSzuleteseListabol`) — lenyomat-nevű koinonál csak az az
+    // ⭐ D118/2: EGY szabállyal (`koinoLetrejotteE` / `koinoLetrejotteListabol`) — lenyomat-nevű koinonál csak az az
     // esemény, amelyiknek az azonosítója maga a név.
-    k = lanc.find((e) => koinoSzuleteseE(e, KOINO))
+    k = lanc.find((e) => koinoLetrejotteE(e, KOINO))
       ?? lanc.flatMap((e) => (e.tipus === TAGSAGI_CSOMAG && Array.isArray(e.adat?.lanc) ? e.adat.lanc : []))
-        .find((e) => koinoSzuleteseE(e, KOINO))
+        .find((e) => koinoLetrejotteE(e, KOINO))
       ?? null;
   }
-  if (!k) k = koinoSzuleteseListabol(await koinoEsemenyei(tar, KOINO), KOINO);
-  koinoSzuletesEmlek = { esemeny: k, ido: Date.now(), n: tar.allas?.()?.n ?? null };
+  if (!k) k = koinoLetrejotteListabol(await koinoEsemenyei(tar, KOINO), KOINO);
+  koinoLetrejotteEmlek = { esemeny: k, ido: Date.now(), n: tar.allas?.()?.n ?? null };
   return k;
 }
 
-/** ⭐⭐ D118 (②a): a koino születéseinek lánca a GYÖKÉRTŐL a koinoig (a tárból; ami még hiányzik, az nincs benne). */
-async function koinoSzuletesLanca() {
+/** ⭐⭐ D118 (②a): a koino létrejötteinek lánca a GYÖKÉRTŐL a koinoig (a tárból; ami még hiányzik, az nincs benne). */
+async function koinoLetrejotteLanca() {
   if (!azonositoAlaku(KOINO)) {
-    const k = await koinoSzuletese();
+    const k = await koinoLetrejotteEsemenye();
     return k ? [k] : [];
   }
-  return [...(await szuletesLanc(tar, KOINO)).lanc].reverse();
+  return [...(await letrejotteLanc(tar, KOINO)).lanc].reverse();
 }
 
 /**
@@ -8275,13 +8275,13 @@ async function tarsKapuja({ tabla = null, ki = null, csomag = null, meghivo = nu
 
 /** A kapu ítélete a meghívó igazolása UTÁN (a `tarsKapuja` törzse). */
 async function tarsKapujaItelete({ tabla = null, ki = null, csomag = null } = {}) {
-  const szuletes = await koinoSzuletese();
-  // ⚠️ Ha a koino születését nem ismerjük, nincs mit betartatnunk: egy tag mindig ismeri (a tagsági lánca végén van), tehát
-  // ilyenkor a készülék vagy még nem tag (a saját belépésén kívül nincs mit adnia), vagy egy születés nélküli, régi koinot tart —
+  const letrejotte = await koinoLetrejotteEsemenye();
+  // ⚠️ Ha a koino létrejöttét nem ismerjük, nincs mit betartatnunk: egy tag mindig ismeri (a tagsági lánca végén van), tehát
+  // ilyenkor a készülék vagy még nem tag (a saját belépésén kívül nincs mit adnia), vagy egy létrejötte nélküli, régi koinot tart —
   // azt nem zárhatjuk be utólag úgy, hogy senki ne kaphasson belőle.
-  if (!szuletes) return { szabad: true, ok: 'a koino születése ismeretlen' };
+  if (!letrejotte) return { szabad: true, ok: 'a koino létrejötte ismeretlen' };
   // ⛔⛔ D131 (Csaba, 2026-11-28: „hadjuk el a nyitottat”): MINDEN KOINO ZÁRT — a nyílt ág (a D109 KK5 és a D121 MH7 nyílt kapuja)
-  // megszűnt. Egy régi, `zart: false` születésű koinot is zártként kezelünk (D131/3: a zártság csak azt dönti el, kinek adja ki a
+  // megszűnt. Egy régi, `zart: false` alakú koinot is zártként kezelünk (D131/3: a zártság csak azt dönti el, kinek adja ki a
   // készülék a tartalmat — a számítás nem használja).
   // A társ személye: a most bizonyított, vagy a tábla-kulcsához kötött.
   let szemely = ki;
@@ -8293,7 +8293,7 @@ async function tarsKapujaItelete({ tabla = null, ki = null, csomag = null } = {}
     }
   }
   const sajatH = await sajatHorgonyom();
-  const szeletek = [...new Set([szuletes?.azonosito, szemely?.h, sajatH].filter((x) => typeof x === 'string'))];
+  const szeletek = [...new Set([letrejotte?.azonosito, szemely?.h, sajatH].filter((x) => typeof x === 'string'))];
   if (!szemely) return { szabad: false, kell: true, szeletek, ok: 'ismeretlen társ' };
   if (ki && typeof tabla?.alairo === 'string') await azonossagKotese(tabla.alairo, ki.sz, ki.h ?? null, ki.k ?? null);
   await sajatKeszulekTanusitvanya(ki);
@@ -8305,7 +8305,7 @@ async function tarsKapujaItelete({ tabla = null, ki = null, csomag = null } = {}
 
 /**
  * Tag-e a társ (a személye, a horgonyával)? A láncát a táramból gyűjtöm (a horgonyától), és ha hozott csomagot, azzal együtt.
- * ⛔ A koino születése (a MIÉNK) az első: egy hamis koino-létrehozás a csomagban így nem ad tagságot; és a szerző horgonyai
+ * ⛔ A koino létrejötte (a MIÉNK) az első: egy hamis koino-létrehozás a csomagban így nem ad tagságot; és a szerző horgonyai
  * közül csak az számít, amit ő maga írt alá (`szerzoTagsaga`) — más horgonyát megnevezni nem elég. Az igazolt tagot
  * megjegyzi (`tagEmlek`).
  * @returns {Promise<{igen: boolean, ok: string}>}
@@ -8313,8 +8313,8 @@ async function tarsKapujaItelete({ tabla = null, ki = null, csomag = null } = {}
 async function tagsagItelete(szemely, csomag = null) {
   if (!szemely || typeof szemely.sz !== 'string') return { igen: false, ok: 'nincs személy' };
   if (tagEmlek.has(szemely.sz)) return { igen: true, ok: 'tag' };
-  const szuletes = await koinoSzuletese();
-  const lista = szuletes ? [szuletes] : [];
+  const letrejotte = await koinoLetrejotteEsemenye();
+  const lista = letrejotte ? [letrejotte] : [];
   if (typeof szemely.h === 'string') lista.push(...await tagsagiEsemenyekGyujtese(tar, KOINO, szemely.h));
   // ⭐⭐ D128: a csomag a lánca és a saját készülékének tanúsítványát is hozza (`tanusitvanyok`), a tár is tudhatja.
   const csomagKereso = async () => tanusitvanyKereso(Array.isArray(csomag?.adat?.lanc) ? csomag.adat.lanc : [], tar,
@@ -8326,8 +8326,8 @@ async function tagsagItelete(szemely, csomag = null) {
     lista.push(csomag);
   }
   // ⭐ D118 (a kézi próba 4. lelete): a bekapcsolódó a BEKAPCSOLÓDÁSÁT mutatja fel (a horgonya — csomagot nem ad ki) — ugyanaz az
-  // ellenőrzés, mint a csomagban utazóé: hiteles, az övé, ennek a koinonak a bekapcsolódása, és a koino és a szülő születésével
-  // igazolt (a tagsága a szülőben — D132: bármikori).
+  // ellenőrzés, mint a csomagban utazóé: hiteles, az övé, ennek a koinonak a bekapcsolódása, és a koino és a tő létrejöttével
+  // igazolt (a tagsága a tőben — D132: bármikori).
   if (csomag && csomag.tipus === 'Bekapcsolodas' && csomag.szerzo === szemely.sz && csomag.azonosito === szemely.h
     && esemenyKoinoja(csomag) === KOINO && (await esemenyEllenorzese(csomag, { tanusitvany: (k) => tar.tanusitvany(k) })).rendben
     && (await bekapcsolodasokEllenorzese([csomag], tar)).rendben) {
@@ -8345,8 +8345,8 @@ async function sajatTagsagiCsomagja() {
   const r = await tagsagiCsomagKiadasa(kornyezet).catch(() => null);
   if (r?.esemeny) return r.esemeny;
   // ⭐ D118 (a kézi próba 4. lelete, 2026-10-25): a BEKAPCSOLÓDÓ nem ad ki tagsági csomagot (a horgonya maga a bizonyíték) — a
-  // kapunak a BEKAPCSOLÓDÁSÁT mutatja fel, a társ a koino és a szülő születésével ellenőrzi (`tagsagItelete`). Különben a zárt
-  // gyermek kapuja a bekapcsolódás utáni első cserén nem tagnak látta (a bekapcsolódás épp abban a cserében érkezett), és csak az
+  // kapunak a BEKAPCSOLÓDÁSÁT mutatja fel, a társ a koino és a tő létrejöttével ellenőrzi (`tagsagItelete`). Különben a zárt
+  // sarj kapuja a bekapcsolódás utáni első cserén nem tagnak látta (a bekapcsolódás épp abban a cserében érkezett), és csak az
   // azonosság-szelete ment át — a hozott gondolatai a következő cserén.
   const horgonyEsemeny = await tar.esemeny(h);
   if (horgonyEsemeny?.tipus === 'Bekapcsolodas' && horgonyEsemeny.szerzo === szerzo) return horgonyEsemeny;
@@ -8388,7 +8388,7 @@ async function azonossagBeallitasa() {
  * (`tagsagKisero.js`); a kapott csomag ugyanazon a kapun megy be. A jegyzék (`tagsagfuggo.json`) helyi, korlátos, lejár.
  * ⭐ Az `ismert` a kapu tag-emléke: amit az egyik bizonyított, azt a másik is tudja.
  */
-const tagsagKerdes = tagsagKerdo({ tar, koino: KOINO, tarolo: tagsagFuggoTarolo(KOINO), koinoSzuletes: koinoSzuletese,
+const tagsagKerdes = tagsagKerdo({ tar, koino: KOINO, tarolo: tagsagFuggoTarolo(KOINO), koinoLetrejotte: koinoLetrejotteEsemenye,
   mentes: (lista) => beolvasztas(tar, lista, KOINO), ismert: tagEmlek, sajatSzerzo: szerzo });
 
 /** A csere beállításai a tagsági kísérőkhöz (a `parbeszed` hívja őket). */
@@ -8396,7 +8396,7 @@ function tagsagBeallitasai() {
   return {
     tagsagFuggo: () => tagsagKerdes.fuggoDarab(),
     tagsagKerdesek: (ujak) => tagsagKerdes.kerdesek(ujak),
-    tagsagValasz: async (szerzok) => tagsagiKiserok(tar, KOINO, szerzok, { koinoSzuletes: await koinoSzuletese() }),
+    tagsagValasz: async (szerzok) => tagsagiKiserok(tar, KOINO, szerzok, { koinoLetrejotte: await koinoLetrejotteEsemenye() }),
     tagsagFogadas: (esemenyek, kert) => tagsagKerdes.fogadas(esemenyek, kert)
   };
 }
@@ -8432,7 +8432,7 @@ async function csereKihagyhato(alairo, felKor) {
 }
 
 /**
- * ⭐ A FÜGGŐ KÉRELEM választása egy társhoz — a munka elején (`resMunka`; D119 ④c óta külön függvény: a család közös koinoinak
+ * ⭐ A FÜGGŐ KÉRELEM választása egy társhoz — a munka elején (`resMunka`; D119 ④c óta külön függvény: az erdő közös koinoinak
  * munkája is ezzel kezd, a saját állapotával). Semmit nem ír.
  * @returns {Promise<{fk?: Object, sorozat?: Array<Object>}|null>}
  */
@@ -8488,7 +8488,7 @@ async function tarsKotese(tars) {
 
 /**
  * ⭐⭐ D119 (④b): A KÖR KOINO-SZINTŰ CÉLJAI — a raj (D97/2), a befejezetlen fájlok további tartói (D114), a függő kérelmek
- * céljai és a kopogtatók (D92/1), a továbbított kérelmek válaszának címzettjei (D92/1 (c)). A családi őrjárat a család minden
+ * céljai és a kopogtatók (D92/1), a továbbított kérelmek válaszának címzettjei (D92/1 (c)). Az erdőbeli őrjárat az erdő minden
  * példányától elkéri (a készülék-szintű célok — a kötések, a friss és az induló címek — egyszer, az őrjáratban).
  * @param {Object} allapot - a példány munka-állapota
  * @param {Array<{hoszt: string, port: number, alairo: string|null}>} celok - a kör eddigi céljai (a fájl-források korlátjához)
@@ -8531,7 +8531,7 @@ async function korCeljaim(allapot, celok) {
 /**
  * ⭐⭐ D119 (④d): A KOINO HÁZTARTÁSA az őrjárat háttér-munkájában — a címjegyzék-kör (a hirdetés, a kopogtatók), a
  * felszabadítás, az előléptetés, a csomagok, a tömörítés, a kereső-tár, a felderítés, a fájl-tár és a postafiók. A
- * családi őrjárat a család minden példányára sorban lefuttatja (a saját munka-állapotával — a kopogtatói ott élnek).
+ * erdőbeli őrjárat az erdő minden példányára sorban lefuttatja (a saját munka-állapotával — a kopogtatói ott élnek).
  * @param {Object} allapot - a példány munka-állapota (a fő koinoé az őrjárat `res`-e)
  * @param {{port: number, sikeres: number}} kor - a kapu portja és a kör eredménye (a felszabadításhoz)
  */
@@ -8594,14 +8594,14 @@ async function orjaratHazimunkaja(allapot, { port, sikeres }) {
         }
         // ⭐⭐ D130 (④d1): a még nem hirdetett segítő kosaraim — a házimunka figyeli, mikor jön meg az adatuk
         allapot.varoKosarak = h.varoKosarak ?? [];
-        // ⭐⭐ D130 (④c4 — KO18 (C)): a kettéválás (egyszer mondja ki) és az örökölt kosarak átadása
+        // ⭐⭐ D130 (④c4 — KO18 (C)): a kettéválás (egyszer mondja ki) és az átvett kosarak átadása
         if (h.kettevalas && h.kettevalas.ido > (allapot.kimondottKettevalas ?? 0) && Date.now() - h.kettevalas.ido < 24 * 3600 * 1000) {
           allapot.kimondottKettevalas = h.kettevalas.ido;
           kiir(SZIN.halvany + '  🧺 ' + ora() + ' ' + kk + kettevalasSzovege(h.kettevalas) + SZIN.vege);
         }
         for (const x of h.atadott ?? []) {
           const d = koinonDarabBol(x.kulcs);
-          kiir(SZIN.halvany + '  🧺 ' + ora() + ' ' + kk + 'az örökölt ' + d.melyseg + ':' + d.darab + ' kosarat átadtam: nélkülem is a cél'
+          kiir(SZIN.halvany + '  🧺 ' + ora() + ' ' + kk + 'az átvett ' + d.melyseg + ':' + d.darab + ' kosarat átadtam: nélkülem is a cél'
             + ' látszott ' + KOINON_ATADAS_SOR + ' egymás utáni ellenőrzésen (most ' + kosarSzamlalasSzovege(x) + '; KO18 (C))' + SZIN.vege);
         }
         // ⭐⭐ D130 (④c2): a leadott szerepek (a keret fölött) és a felkérések sorsa
@@ -8683,7 +8683,7 @@ async function orjaratHazimunkaja(allapot, { port, sikeres }) {
   try { await meghivoRekeszekKore(allapot, port, kk); }
   catch (hiba) { kiir(SZIN.halvany + '  ⚠ ' + kk + 'a meghívóim rekeszét most nem néztem meg: ' + hiba.message + SZIN.vege); }
 
-  // ⭐⭐ D132 (①c (A)): a halasztott bekapcsolódás — ha a meghívóm bekapcsolódásra szólt, és a gyermek születése azóta megjött.
+  // ⭐⭐ D132 (①c (A)): a halasztott bekapcsolódás — ha a meghívóm bekapcsolódásra szólt, és a sarj létrejötte azóta megjött.
   try { await halasztottBekapcsolodas(kk); }
   catch (hiba) { kiir(SZIN.halvany + '  ⚠ ' + kk + 'a halasztott bekapcsolódás most nem ment: ' + hiba.message + SZIN.vege); }
 
@@ -8724,7 +8724,7 @@ async function orjaratHazimunkaja(allapot, { port, sikeres }) {
   } catch (hiba) {
     kiir(SZIN.halvany + '  ⚠ a keret átvétele most nem sikerült: ' + hiba.message + SZIN.vege);
   }
-  // ⭐⭐ D128 (③b — 9.12): az azonosságom kezelése (a kulcscsere, a kizárások) ebbe a koinoba — körönként (a családi őrjárat a család
+  // ⭐⭐ D128 (③b — 9.12): az azonosságom kezelése (a kulcscsere, a kizárások) ebbe a koinoba — körönként (az erdőbeli őrjárat az erdő
   // minden koinojába; amit egy másik koinoban látott, azt a kezelés-jegyzékből hozza).
   try {
     const r = await kezelesGondozasaItt(kornyezet);
@@ -8802,20 +8802,20 @@ async function orjaratHazimunkaja(allapot, { port, sikeres }) {
   }
 }
 
-// ⭐ D119 (③): a munka-készítő a családi (`csaladMunkaKeszito`, a gyár után): a kézfogás munkánként egy (D89/1 — a csere és a
-// randevú ugyanazon a VÉDETT résen megy, az egyszeri kulcs a munka végén elvész), és a fő példány munkája után a család közös
+// ⭐ D119 (③): a munka-készítő az erdőbeli (`erdoMunkaKeszito`, a gyár után): a kézfogás munkánként egy (D89/1 — a csere és a
+// randevú ugyanazon a VÉDETT résen megy, az egyszeri kulcs a munka végén elvész), és a fő példány munkája után az erdő közös
 // koinoié jön, ugyanazon a résen.
 
 /**
- * ⭐⭐ D119 (③): a családom TÖBBI koinoja ebben a folyamatban (a nyitás `cs` jele) — a megnyitott példányok, ennek a koinonak a
+ * ⭐⭐ D119 (③): az erdőm TÖBBI koinoja ebben a folyamatban (a nyitás `cs` jele) — a megnyitott példányok, ennek a koinonak a
  * nélkül, rendezve, korlátosan. A társ ebből (és a nyitott koinomból) tudja, mely koinoink közösek.
  */
-function csaladTobbiKoinoja() {
-  return [...csaladPeldanyok.keys()].filter((k) => k !== KOINO).sort().slice(0, CSALAD_KORLAT);
+function erdoTobbiKoinoja() {
+  return [...erdoPeldanyok.keys()].filter((k) => k !== KOINO).sort().slice(0, ERDO_KORLAT);
 }
 
 /**
- * ⭐⭐ D119 (③): A CSALÁD MÁSIK KOINOJÁNAK SZÓLÓ KÉRÉS ÁTVÉTELE — egy másik példány cseréje olvasta el az első üzenetet (a
+ * ⭐⭐ D119 (③): AZ ERDŐ MÁSIK KOINOJÁNAK SZÓLÓ KÉRÉS ÁTVÉTELE — egy másik példány cseréje olvasta el az első üzenetet (a
  * kérelmet vagy egy továbbadott kérelem válaszát, ennek a koinonak a nevével), és átadja: ugyanazon a kapcsolaton, az
  * üzenetsorával, ennek a koinonak a tárából és beállításaival szolgáljuk ki (a kézfogás hitelesítése is erre a koinora).
  * @param {Object} u - az első üzenet
@@ -8857,7 +8857,7 @@ const KOVETES_KORLAT = 3;
 /** A követés-számláló ablaka (ms) — a kör alapütemével egyezik. */
 const KOVETES_ABLAK = 5 * 60 * 1000;
 
-// (a `kovetoKopogo` és a `korMenetFut` a modul szintjén — a folyamaté, nem a koino-példányé: lásd a `csaladFo` mellett)
+// (a `kovetoKopogo` és a `korMenetFut` a modul szintjén — a folyamaté, nem a koino-példányé: lásd a `erdoFo` mellett)
 const kovetesek = new Map();   // 'cím:port' → { cim, port, ablak, db, okok: Set, var }
 let kovetesIdozito = null;
 
@@ -8911,7 +8911,7 @@ async function kovetesFuttatasa() {
  * ⭐⭐ D121 MH7 (A), D122: A BELÉPŐ ÚTJA — ha a társ ebben a munkában bizonyította a személyét (a cserében VAGY egy kérelem
  * `KELL` → `TAGSAG` körében), és nem tag: a belépését elkérem (ha még nincs nálam — a következő munka hozza, az átmeneti
  * tárba), és az igazolt meghívók belépőit meghívom (ha a belépésük már nálam van). A munka (`resMunka`) és a kiszolgálás közös
- * útja (`kerelemAtvetele` — a családi átadás és az ütközés, M5) hívja.
+ * útja (`kerelemAtvetele` — az erdőbeli átadás és az ütközés, M5) hívja.
  * @param {{h?: string}|null} tarsAzonossaga - a társ bizonyított személye (a horgonyával)
  * @param {{cim?: string, port?: number}} tars
  */
@@ -8931,14 +8931,14 @@ async function belepoUtjaFuttatasa(tarsAzonossaga, tars, jel = '') {
 
 /**
  * ⭐ A ⑦ terepi próba lelete (2026-11-01 — `vonal.js` `kerelemUtkozes`): ha egy munkában a társ is KÉRELEMMEL nyit, és az övé
- * megy elöl, ugyanazon a kapcsolaton kiszolgáljuk — a kérelem koinojának példányával (ez a koino, vagy a családom másik koinoja:
- * a családi átadás útja). Ismeretlen koinonál null (a kérő `KESZ`-t mond, a társ nem vár).
+ * megy elöl, ugyanazon a kapcsolaton kiszolgáljuk — a kérelem koinojának példányával (ez a koino, vagy az erdőm másik koinoja:
+ * az erdőbeli átadás útja). Ismeretlen koinonál null (a kérő `KESZ`-t mond, a társ nem vár).
  */
 function utkozesKiszolgaloja() {
   return (u, x) => (u?.koino === KOINO ? kerelemAtvetele(u, x) : kerelemAtadasa()(u, x));
 }
 
-/** A munka a VÉDETT résen (`csaladMunkaKeszito` — koinonként): csere, kötés, tanulás, randevú. */
+/** A munka a VÉDETT résen (`erdoMunkaKeszito` — koinonként): csere, kötés, tanulás, randevú. */
 function resMunka(allapot, halo, tars) {
   return (async () => {
     // ⛔⛔ ÉS A TÁR IS FRISS (2026-09-26, 43. mérés): amit a futás közben MÁSIK folyamat írt
@@ -9043,9 +9043,9 @@ function resMunka(allapot, halo, tars) {
       keresoTar,
       keresoMelyseg: keresoMelysegem,
       valaszFogado: valaszFogadasa,
-      // ⭐⭐ D119 (③): a családom többi koinoja (a nyitás `cs` jele — a társ ebből tudja, mi közös), és a családom másik
+      // ⭐⭐ D119 (③): az erdőm többi koinoja (a nyitás `cs` jele — a társ ebből tudja, mi közös), és az erdőm másik
       // koinojának szóló kérés átadása annak a példányának.
-      csalad: csaladTobbiKoinoja(),
+      erdo: erdoTobbiKoinoja(),
       atadas: kerelemAtadasa(),
       fajlKerelem: fajlok.kerelem,
       fajlValasz: async (kertek) => {
@@ -9083,11 +9083,11 @@ function resMunka(allapot, halo, tars) {
     const alap = { uj: csere.uj ?? 0, kuldott: csere.kuldott ?? 0, korok: csere.korok ?? 0,
       bajt, masKoino: csere.masKoino ?? null, kivulrolIgyLatszom: csere.kivulrolIgyLatszom ?? null,
       szeletKiszolgalva: csere.szeletKiszolgalva ?? null, alairo,
-      // ⭐ D124 ④ (⑦): a csere közös nyelve (a családi munka-készítő ebből jegyzi, ha a társ csak a régit beszéli)
+      // ⭐ D124 ④ (⑦): a csere közös nyelve (az erdőbeli munka-készítő ebből jegyzi, ha a társ csak a régit beszéli)
       nyelv: Number.isSafeInteger(csere.nyelv) ? csere.nyelv : null,
-      // ⭐⭐ D119 (③): a társ családja (a nyitásából) — a családi munka ebből számolja a közös koinokat (csak a lement vagy a
+      // ⭐⭐ D119 (③): a társ erdeje (a nyitásából) — az erdőbeli munka ebből számolja a közös koinokat (csak a lement vagy a
       // MÁSIK koinos nyitásnál; a „később” és a kérelem nem hozza — a két fél így ugyanott áll meg).
-      tarsCsalad: csere.tarsCsalad ?? null };
+      tarsErdo: csere.tarsErdo ?? null };
 
     // ⭐⭐ D121 MH7 (A), D122: A BELÉPŐ ÚTJA — ha a társ ebben a munkában bizonyította a személyét (a cserében VAGY egy kérelem
     // `KELL` → `TAGSAG` körében), és nem tag: a belépését elkérem (ha még nincs nálam — a következő munka hozza, az átmeneti
@@ -9193,7 +9193,7 @@ function resMunka(allapot, halo, tars) {
       valtozottFeljegyzese(allapot.rajKor, szeletek);
     }
 
-    // ⭐⭐ ÉS ITT SZÜLETIK A KÖTÉS: akivel összeértünk, azt feljegyezzük a tábla-kulcsa
+    // ⭐⭐ ÉS ITT JÖN LÉTRE A KÖTÉS: akivel összeértünk, azt feljegyezzük a tábla-kulcsa
     // alatt — a cím változhat, ez nem. *A kötés nem megállapodás, hanem tény.*
     await kotesFeljegyzese(allapot.kotesTar, csere.kapottTablaKulcs,
       { hoszt: tars.cim, port: tars.port });
@@ -9404,16 +9404,16 @@ async function keziKapuNyitasa(munka) {
 
 /**
  * ⭐ KÉZI CSERE A KAPUN (D69/2) — a `csere` és a `tukor` közös útja: kapu a parancs idejére,
- * kopogás a célokra, a munka a közös gépezet (`csaladMunkaKeszito`), a végén zárás.
+ * kopogás a célokra, a munka a közös gépezet (`erdoMunkaKeszito`), a végén zárás.
  *
  * @param {Array<{hoszt: string, port: number}>} celok
  * @returns {Promise<{kor: Object, allando: boolean, kapuPort: number}>}
  */
 async function keziCsere(celok) {
   const res = await resAllapotKeszites();
-  // ⭐⭐ D119 (③): a kézi csere a CSALÁDOT cseréli — a család koinoi ezen a készüléken (példányként), egy munkában társanként.
-  await csaladMegnyitasa();
-  const { kapu, allando } = await keziKapuNyitasa(csaladMunkaKeszito(res));
+  // ⭐⭐ D119 (③): a kézi csere az ERDŐT cseréli — az erdő koinoi ezen a készüléken (példányként), egy munkában társanként.
+  await erdoMegnyitasa();
+  const { kapu, allando } = await keziKapuNyitasa(erdoMunkaKeszito(res));
   res.allando = allando;
   try {
     // ⭐ EGYSZER állítjuk össze a fájl-kérelmet, és minden társnak ugyanazt adjuk.
@@ -9613,7 +9613,7 @@ async function allapotKiirasa(napokMulva) {
       + ' · a tiéd: ' + sajat + ' · hozzájárulók: ' + e.hozzajarulok.size
       // ⭐ B/1–B/2 (D75/4): amit nem vállalok, az „nem tartod”; ami csak az átmenetiben van, és a pontjait
       // nem ismerem, az nem tűnt el (a D14 csak a tartósra vonatkozik) — kimondjuk.
-      + (e.pontokIsmeretlenek ? ' · ⚠ a pontjai ismeretlenek (nem tartom a szeletét — csak a születését láttam)' : '')
+      + (e.pontokIsmeretlenek ? ' · ⚠ a pontjai ismeretlenek (nem tartom a szeletét — csak a létrejöttét láttam)' : '')
       + (vallalas.szeletek.has(e.azonosito) ? '' : ' · nem tartod') + SZIN.vege);
     if (e.szoveg) {
       // ⭐ D72: a szöveg külön darab lehet — a fájl-tárból oldjuk fel; ha még nincs meg, kimondjuk.
@@ -9728,7 +9728,7 @@ async function allapotKiirasa(napokMulva) {
             ?? (allapot.elfelejtettek.includes(r.entitas) ? '— már nincs —' : '?')) + '"').join(' + ')
         : muveletNeve(e.muvelet) + ': „' + (e.valtozas?.cim ?? '—') + '"') + SZIN.vege);
     kiir('      ' + SZIN.halvany + j.azonosito.slice(0, 8)
-      + ' · megszületett: ' + new Date(e.megszuletett).toLocaleString('hu-HU')
+      + ' · létrejött: ' + new Date(e.letrejott).toLocaleString('hu-HU')
       // ⭐ D134 (ET-2/6): a támogatottság az állást foglalók (igen + nem) között — a tartózkodó külön, a részvételben számít
       + ' · ' + p.tamogatok + '/' + (p.tamogatok + p.ellenzok) + ' támogató (' + szazalek(p.tamogatottsagEzrelek) + ')'
       + (p.tartozkodok ? ' · ' + p.tartozkodok + ' tartózkodó' : '')
@@ -9758,7 +9758,7 @@ async function allapotKiirasa(napokMulva) {
   kiir();
   kiir(SZIN.vastag + 'SZERKESZTÉSI EGYEZMÉNYEK' + SZIN.vege);
   if (!szerkesztesiEgyezmenyek.length) {
-    kiir(SZIN.halvany + '  (még nincs — akkor születik, ha egy szerkesztési javaslatot elfogadnak)' + SZIN.vege);
+    kiir(SZIN.halvany + '  (még nincs — akkor jön létre, ha egy szerkesztési javaslatot elfogadnak)' + SZIN.vege);
   }
   for (const j of szerkesztesiEgyezmenyek) egyezmenyKiirasa(j);
 
@@ -9786,14 +9786,14 @@ return {
   feljegyzettKapuPort, kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
   keresesFuggoAllasa, keresesMegjegyzes, keresoRegioim, keresoTar, keresoTarTomoritese, keretFajl, kesobbHivando,
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
-  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
+  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoLetrejotteEsemenye, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
   koinoVerzioKiirasa, bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, kopogtatoTemaBuffer, kornyezet, kornyezetSzam, kotesFeljegyzese,
   kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, koinonEllenorzesKuszobei, meghivottProfilja, ora,
   orjaratErtesitesei, postafiokFrissitese, postafiokMegjegyzes, postafiokModositasa, programVerzioja, rajKorCeljaim,
   resAllapotKeszites, reszvetelHalmazom, sajatBejegyzesek, sajatHirdetendoTemak, sajatHorgonyom,
   sajatOsszesCim, sajatVallalasa, sikidomMegjegyzes, strukturaMegjegyzes, szabalyokSzovege, szovegKepeiKeresre,
   szovegOlvasoKeszites, tablaKliens, tablaKulcsBiztositasa, tablaraKiiras, tablarolOlvasas, tagsagFigyelmeztetes, tagsagKerdes,
-  tar, tartottSzeleteim, terKartyaGyermekei, tomoritesEsedekesE, tomoritesFuttatasa, torzsElvartja, torzsElemKerese, torzsKerhetoi, torzsHatarBeallitasa,
+  tar, tartottSzeleteim, terKartyaSarjai, tomoritesEsedekesE, tomoritesFuttatasa, torzsElvartja, torzsElemKerese, torzsKerhetoi, torzsHatarBeallitasa,
   korCeljaim, orjaratHazimunkaja, kotesTaram, koinoCsatlakozas,
   // ⭐⭐ D121: a meghívás a lapon
   belepesHaNincs, meghivomOlvasasa, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, meghivasVegrehajtasa, tagsagAllapotom, helyiCimeim,
@@ -9807,8 +9807,8 @@ return {
   // ⭐⭐ D137 ②: a nézetek könyvtára
   modulBekapcsolasaKeszuleken, sajatNezetFelvetele, modulTorleseKeszuleken, konyvtarKepe, modulKepe,
   tovabbitasok,
-  tovabbitasokTakaritasa, tukorBeallitas, ujKoinoSzuletese,
-  // ⭐ D119 (③): a családi munkának (a parancsok nem használják)
+  tovabbitasokTakaritasa, tukorBeallitas, ujKoinoLetrejotte,
+  // ⭐ D119 (③): az erdőbeli munkának (a parancsok nem használják)
   resMunka, kerelemAtvetele,
   // ⭐⭐ D129 MA9 (B): a létrehozó küszöb-javaslata (a lap új gondolat / kategória / gondolattípus ablaka)
   letrehozoKuszobJavaslata
@@ -9816,10 +9816,10 @@ return {
 }
 
 // ⭐⭐ D119 (②): a FŐ PÉLDÁNY — a becenév koinoja; a parancsok ennek a nevein futnak (mint a gyár előtt a modul-szintű nevein).
-// ⭐ D119 (③): és a család első példánya (a hálózati parancsok a család többi koinoját is megnyitják — `csaladMegnyitasa`).
+// ⭐ D119 (③): és az erdő első példánya (a hálózati parancsok az erdő többi koinoját is megnyitják — `erdoMegnyitasa`).
 const foPeldany = await koinoPeldanyEgyszer(KOINO);
-csaladPeldanyok.set(KOINO, foPeldany);
-csaladFo = foPeldany;
+erdoPeldanyok.set(KOINO, foPeldany);
+erdoFo = foPeldany;
 const {
   ABLAK_KESES_TURES, BEKOPOGO_KORLAT, FAJL_TAKARITAS_KOZ, KERESO_TOMORITES_KOZ, KETFOK, KEZI_KOPOGAS_MS, KOPOGAS_ARA_KORONKENT,
   keziKeresKopogasa,   // ⭐⭐ D141 (KÜ1): a kézi kérés ütközés utáni ismétlése
@@ -9835,14 +9835,14 @@ const {
   feljegyzettKapuPort, kapuJelzesKiiro, kapuPortja, kapuPortjaFeljegyzese, kartyaKodjanakKiirasa, kepetKeszit, kerelmekIrasa, kerelmekOlvasasa, kereses,
   keresesFuggoAllasa, keresesMegjegyzes, keresoRegioim, keresoTar, keresoTarTomoritese, keretFajl, kesobbHivando,
   ketFokAllapota, keziCsere, keziHibaSzovege, keziKapuNyitasa, kiszolgalasBeallitas, kiszolgalasFajl, kiszolgalasiKeretHatara,
-  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoSzuletese, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
+  keretAllasIrasa, kiszolgalasiKeretKapcsolo, kodOlvasoKeszites, koinoErvei, koinoLetrejotteEsemenye, koinoVerzioElonezete, koinoVerzioKeszitese, programFrissitesFeltoltese,
   koinoVerzioKiirasa, bekapcsolodasElonezete, bekapcsolodasVegrehajtasa, kopogtatoTemaBuffer, kornyezet, kornyezetSzam, kotesFeljegyzese,
   kuldoKulcsai, lapHianyzoinakElkerese, laposMegjegyzes, lezarasiOsszegzesekKiadasa, koinonOsszegzesekKiadasa, koinonOsszegzesekFelvetele, koinonEllenorzesKuszobei, meghivottProfilja, ora,
   orjaratErtesitesei, postafiokFrissitese, postafiokMegjegyzes, postafiokModositasa, programVerzioja, rajKorCeljaim,
   resAllapotKeszites, reszvetelHalmazom, sajatBejegyzesek, sajatHirdetendoTemak, sajatHorgonyom,
   sajatOsszesCim, sajatVallalasa, sikidomMegjegyzes, strukturaMegjegyzes, szabalyokSzovege, szovegKepeiKeresre,
   szovegOlvasoKeszites, tablaKliens, tablaKulcsBiztositasa, tablaraKiiras, tablarolOlvasas, tagsagFigyelmeztetes, tagsagKerdes,
-  tar, tartottSzeleteim, terKartyaGyermekei, tomoritesEsedekesE, tomoritesFuttatasa, torzsElvartja, torzsElemKerese, torzsKerhetoi, torzsHatarBeallitasa,
+  tar, tartottSzeleteim, terKartyaSarjai, tomoritesEsedekesE, tomoritesFuttatasa, torzsElvartja, torzsElemKerese, torzsKerhetoi, torzsHatarBeallitasa,
   korCeljaim, orjaratHazimunkaja, kotesTaram, koinoCsatlakozas,
   // ⭐⭐ D121: a meghívás a lapon
   belepesHaNincs, meghivomOlvasasa, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, meghivasVegrehajtasa, tagsagAllapotom, helyiCimeim,
@@ -9856,73 +9856,73 @@ const {
   // ⭐⭐ D137 ②: a nézetek könyvtára
   modulBekapcsolasaKeszuleken, sajatNezetFelvetele, modulTorleseKeszuleken, konyvtarKepe, modulKepe,
   tovabbitasok,
-  tovabbitasokTakaritasa, tukorBeallitas, ujKoinoSzuletese
+  tovabbitasokTakaritasa, tukorBeallitas, ujKoinoLetrejotte
 } = foPeldany;
 
 // ===================================
-// ⭐⭐ D119 (③): A CSALÁDI MUNKA — egy társsal EGY munka (CS2 (A)), a közös koinok sorban ugyanazon a védett résen
+// ⭐⭐ D119 (③): AZ ERDŐBELI MUNKA — egy társsal EGY munka (CS2 (A)), a közös koinok sorban ugyanazon a védett résen
 // ===================================
 //
-// A csere nyitása a családomat is viszi (`cs`): a két fél a nyitott koinoja és a társáé alapján ugyanazt a közös listát számolja
+// A csere nyitása az erdőmet is viszi (`cs`): a két fél a nyitott koinoja és a társáé alapján ugyanazt a közös listát számolja
 // (rendezve — a két oldal sorrendje így ugyanaz). Ha a két nyitott koino egyezik, az a csere lement, utána a többi közös; ha
 // nem („MÁSIK koino”), mind sorban. A más koinonak szóló kérést a fő példány átadja (`kerelemAtadasa`). A régi program nem
-// küldi a családját — akkor csak a nyitott koino cseréje fut (mint eddig).
+// küldi az erdejét — akkor csak a nyitott koino cseréje fut (mint eddig).
 
-// Egy folyamatban legfeljebb ennyi családtag-példány (a terhe a készülék koinoival nő, amiket ő választott — 9. szabály).
-const CSALAD_PELDANY_KORLAT = 16;
+// Egy folyamatban legfeljebb ennyi erdőbeli koino-példány (a terhe a készülék koinoival nő, amiket ő választott — 9. szabály).
+const ERDO_PELDANY_KORLAT = 16;
 
-/** Egy koino családja: a születések láncának legfelső eleme (a gyökér); régi alakú koinonál maga a koino. */
-async function koinoCsaladGyokere(k) {
+/** Egy koino erdeje: a létrejöttek láncának legfelső eleme (a gyökér); régi alakú koinonál maga a koino. */
+async function koinoErdoGyokere(k) {
   if (!azonositoAlaku(k)) return k;
-  const { lanc } = await szuletesLanc(await koinoTaraEgyszer(k), k);
+  const { lanc } = await letrejotteLanc(await koinoTaraEgyszer(k), k);
   return lanc.at(-1)?.azonosito ?? k;
 }
 
 /**
- * ⭐⭐ D119 (③): A CSALÁD MEGNYITÁSA — a készüléken ismert koinok közül, amelyik a fő koino családjába tartozik (közös gyökér —
+ * ⭐⭐ D119 (③): AZ ERDŐ MEGNYITÁSA — a készüléken ismert koinok közül, amelyik a fő koino erdejébe tartozik (közös gyökér —
  * CS1), példányként (korlátosan). A hálózati parancsok hívják (a kézi csere, a postaláda, az őrjárat). Az `iro`: a hosszan futó
- * folyamat a család tárainak írója is lesz (mint a fő koinoénak).
+ * folyamat az erdő tárainak írója is lesz (mint a fő koinoénak).
  */
-async function csaladMegnyitasa({ iro = false } = {}) {
-  if (!azonositoAlaku(KOINO)) return csaladPeldanyok;
-  const gyoker = await koinoCsaladGyokere(KOINO);
+async function erdoMegnyitasa({ iro = false } = {}) {
+  if (!azonositoAlaku(KOINO)) return erdoPeldanyok;
+  const gyoker = await koinoErdoGyokere(KOINO);
   for (const k of await ismertKoinok(alapHely())) {
-    if (csaladPeldanyok.size >= CSALAD_PELDANY_KORLAT) break;
-    if (csaladPeldanyok.has(k) || !azonositoAlaku(k)) continue;
+    if (erdoPeldanyok.size >= ERDO_PELDANY_KORLAT) break;
+    if (erdoPeldanyok.has(k) || !azonositoAlaku(k)) continue;
     try {
-      if (!(await (await koinoTaraEgyszer(k)).esemeny(k))) continue;   // a születése még nincs a készüléken
-      if ((await koinoCsaladGyokere(k)) !== gyoker) continue;           // független család (CS4 — másik őrjárat)
+      if (!(await (await koinoTaraEgyszer(k)).esemeny(k))) continue;   // a létrejötte még nincs a készüléken
+      if ((await koinoErdoGyokere(k)) !== gyoker) continue;           // független erdő (CS4 — másik őrjárat)
       const p = await koinoPeldanyEgyszer(k);   // ⭐ FL1: ha a felület már megnyitotta, ugyanaz
       if (iro) await p.tar.iroLeszek?.();
-      csaladPeldanyok.set(k, p);
+      erdoPeldanyok.set(k, p);
     } catch (hiba) {
       kiir(SZIN.halvany + '  · az erdő egy koinoja nem nyitható (' + rovidAzonosito(k) + '): ' + hiba.message + SZIN.vege);
     }
   }
-  return csaladPeldanyok;
+  return erdoPeldanyok;
 }
 
 /**
- * ⭐⭐ D119 (⑥): A CSALÁD ÚJ KOINOI egy hosszan futó folyamatban — az őrjárat minden körében (a postaláda percenként) újra
- * megnyitja a családot: ami közben született (egy koino-verzió a lapról), bekapcsolódott (a bekapcsolódás) vagy csatlakozott (a
+ * ⭐⭐ D119 (⑥): AZ ERDŐ ÚJ KOINOI egy hosszan futó folyamatban — az őrjárat minden körében (a postaláda percenként) újra
+ * megnyitja az erdőt: ami közben létrejött (egy koino-verzió a lapról), bekapcsolódott (a bekapcsolódás) vagy csatlakozott (a
  * kártyáról), azt felveszi — újraindítás nélkül. A terhe a készülék koinoival nő, amiket ő választott (9. szabály).
  * @returns {Promise<Array<string>>} az újonnan felvett koinok
  */
-async function csaladUjKoinoi() {
-  const elotte = new Set(csaladPeldanyok.keys());
-  await csaladMegnyitasa({ iro: true });
-  const ujak = [...csaladPeldanyok.keys()].filter((k) => !elotte.has(k));
+async function erdoUjKoinoi() {
+  const elotte = new Set(erdoPeldanyok.keys());
+  await erdoMegnyitasa({ iro: true });
+  const ujak = [...erdoPeldanyok.keys()].filter((k) => !elotte.has(k));
   for (const k of ujak) {
-    const sz = await csaladPeldanyok.get(k).tar.esemeny(k).catch(() => null);
+    const sz = await erdoPeldanyok.get(k).tar.esemeny(k).catch(() => null);
     kiir(SZIN.halvany + '  · az erdőből új koino: ' + rovidAzonosito(k) + (sz?.adat?.nev ? ' („' + sz.adat.nev + '”)' : '')
       + ' — mostantól ez az őrjárat cseréli' + SZIN.vege);
   }
   return ujak;
 }
 
-/** ⭐ D119 (⑥): az őrjárat köre a CSALÁD minden koinojának feljegyzésébe (`<koino>/csere.json`) — a lap koinonként látja, fut-e. */
-async function csaladKorFeljegyzese(fn) {
-  await Promise.all([...csaladPeldanyok.values()].map((p) => p.csereAllapota().modosit(fn)));
+/** ⭐ D119 (⑥): az őrjárat köre az ERDŐ minden koinojának feljegyzésébe (`<koino>/csere.json`) — a lap koinonként látja, fut-e. */
+async function erdoKorFeljegyzese(fn) {
+  await Promise.all([...erdoPeldanyok.values()].map((p) => p.csereAllapota().modosit(fn)));
 }
 
 // ⭐ D119 (⑥): ennyi portot nézünk végig egy új őrjárat portjának (a 7373-tól kettesével — a páratlan a régi kézi próbáké).
@@ -9961,10 +9961,10 @@ async function orjaratInditoParancsa(k, port, perc) {
 
 /**
  * ⭐⭐ D119 (⑥): A KOINOK ŐRJÁRATAI (CS5 (A): a lap kimondja, ha egy koinonak nincs futó őrjárata) — koinonként: fut-e (a saját
- * feljegyzéséből: a családi őrjárat a családja minden koinojába írja a körét), és ha még nem írt bele, a családjának fut-e
- * őrjárata (az a következő körében felveszi — `csaladUjKoinoi`); ha egyik sem, az indító parancs egy szabad porttal.
+ * feljegyzéséből: az erdőbeli őrjárat az erdeje minden koinojába írja a körét), és ha még nem írt bele, az erdejének fut-e
+ * őrjárata (az a következő körében felveszi — `erdoUjKoinoi`); ha egyik sem, az indító parancs egy szabad porttal.
  * @param {Array<string>} koinok
- * @returns {Promise<Map<string, {fut: boolean, port: number|null, perc: number|null, csaladbol: boolean, parancs: string|null}>>}
+ * @returns {Promise<Map<string, {fut: boolean, port: number|null, perc: number|null, erdobol: boolean, parancs: string|null}>>}
  */
 async function koinokOrjaratai(koinok) {
   const most = Date.now();
@@ -9973,38 +9973,38 @@ async function koinokOrjaratai(koinok) {
     const a = await csereAllapota(k).olvas();
     const kep = csereAllapotKepe(a, most, { el: folyamatEl });
     allas.set(k, { fut: kep.orjarat.fut, port: a.kor?.port ?? null, perc: kep.orjarat.perc,
-      csalad: await koinoCsaladGyokere(k).catch(() => k) });
+      erdo: await koinoErdoGyokere(k).catch(() => k) });
   }
   const futok = [...allas.values()].filter((x) => x.fut);
   const foglalt = new Set(futok.map((x) => x.port).filter(Boolean));
-  // ⭐ CS4 (A): családonként EGY őrjárat — a család minden koinoja ugyanazt a parancsot kapja (a fő koinoé, ha a családban van;
+  // ⭐ CS4 (A): erdőnként EGY őrjárat — az erdő minden koinoja ugyanazt a parancsot kapja (a fő koinoé, ha az erdőben van;
   // különben a gyökéré, ha a készüléken van; különben az elsőé), egy porttal.
-  const csaladParancsa = new Map();
+  const erdoParancsa = new Map();
   const ki = new Map();
-  // ⚠️ (D138 ④ — a próba lelete): a szabad portot ÁLLANDÓ sorrendben osztjuk ki (a család, majd a koino azonosítója szerint), nem a hívóéban — a
+  // ⚠️ (D138 ④ — a próba lelete): a szabad portot ÁLLANDÓ sorrendben osztjuk ki (az erdő, majd a koino azonosítója szerint), nem a hívóéban — a
   // tér a koinókat a rendezése szerint adja, és a rendezés így átírta, melyik koino melyik portot kapja a javasolt parancsban (aki két
   // sorrendben másolt parancsot, két őrjáratot ugyanarra a portra indíthatott volna)
-  const sorrendben = [...allas].sort(([ka, a], [kb, b]) => (a.csalad < b.csalad ? -1 : a.csalad > b.csalad ? 1 : ka < kb ? -1 : ka > kb ? 1 : 0));
+  const sorrendben = [...allas].sort(([ka, a], [kb, b]) => (a.erdo < b.erdo ? -1 : a.erdo > b.erdo ? 1 : ka < kb ? -1 : ka > kb ? 1 : 0));
   for (const [k, x] of sorrendben) {
-    const csaladi = x.fut ? null : futok.find((y) => y.csalad === x.csalad) ?? null;
+    const erdobeli = x.fut ? null : futok.find((y) => y.erdo === x.erdo) ?? null;
     let parancs = null;
-    if (!x.fut && !csaladi) {
-      if (!csaladParancsa.has(x.csalad)) {
-        const tagok = [...allas.keys()].filter((m) => allas.get(m).csalad === x.csalad).sort();   // (a sorrend itt sem a hívóé)
-        const kepviselo = tagok.includes(KOINO) ? KOINO : tagok.includes(x.csalad) ? x.csalad : tagok[0];
+    if (!x.fut && !erdobeli) {
+      if (!erdoParancsa.has(x.erdo)) {
+        const tagok = [...allas.keys()].filter((m) => allas.get(m).erdo === x.erdo).sort();   // (a sorrend itt sem a hívóé)
+        const kepviselo = tagok.includes(KOINO) ? KOINO : tagok.includes(x.erdo) ? x.erdo : tagok[0];
         const kx = allas.get(kepviselo);
         let port = kx.port && !foglalt.has(kx.port) ? kx.port : null;
         for (let i = 0; port == null && i < ORJARAT_PORT_KERESES; i++) if (!foglalt.has(ORJARAT_KERESES_KEZDETE + 2 * i)) port = ORJARAT_KERESES_KEZDETE + 2 * i;
         foglalt.add(port);
         const perc = futok[0]?.perc ?? kx.perc ?? 5;
-        csaladParancsa.set(x.csalad, { parancs: await orjaratInditoParancsa(kepviselo, port, perc), indito: { koino: kepviselo, port, perc } });
+        erdoParancsa.set(x.erdo, { parancs: await orjaratInditoParancsa(kepviselo, port, perc), indito: { koino: kepviselo, port, perc } });
       }
-      parancs = csaladParancsa.get(x.csalad).parancs;
+      parancs = erdoParancsa.get(x.erdo).parancs;
     }
-    ki.set(k, { fut: x.fut || !!csaladi, port: x.fut ? x.port : csaladi?.port ?? null, perc: x.fut ? x.perc : csaladi?.perc ?? null,
-      csaladbol: !!csaladi, parancs, csalad: x.csalad,
-      // ⭐⭐ D132 (③a — KV5): a felület folyamatában a nem futó család őrjáratát a felület maga indítja (a lap ezt mondja ki)
-      ...(parancs ? { indito: csaladParancsa.get(x.csalad).indito, feluletInditja: feluletIndult !== null } : {}) });
+    ki.set(k, { fut: x.fut || !!erdobeli, port: x.fut ? x.port : erdobeli?.port ?? null, perc: x.fut ? x.perc : erdobeli?.perc ?? null,
+      erdobol: !!erdobeli, parancs, erdo: x.erdo,
+      // ⭐⭐ D132 (③a — KV5): a felület folyamatában a nem futó erdő őrjáratát a felület maga indítja (a lap ezt mondja ki)
+      ...(parancs ? { indito: erdoParancsa.get(x.erdo).indito, feluletInditja: feluletIndult !== null } : {}) });
   }
   return ki;
 }
@@ -10014,12 +10014,12 @@ async function koinokOrjaratai(koinok) {
 // ===================================
 //
 // Csaba (2026-11-30, a ③ ajánlásai): a felület MAGÁTÓL indítja — az indulása után (egy várakozással: a telefonos és a windowsos
-// indító a fő őrjáratot a felület UTÁN indítja, és két őrjárat ugyanarra a családra két porton duplán cserélne) és egy új koino
-// vagy csatlakozás után —, minden családnak, amelyiknek nincs futó őrjárata (az életjel szerint: `koinokOrjaratai`); amit indított,
-// az vele együtt áll le (a PID-jét az őrjárat figyeli — egy „kemény” leállítás után is), és ha a családjának közben egy másik
+// indító a fő őrjáratot a felület UTÁN indítja, és két őrjárat ugyanarra az erdőre két porton duplán cserélne) és egy új koino
+// vagy csatlakozás után —, minden erdőnek, amelyiknek nincs futó őrjárata (az életjel szerint: `koinokOrjaratai`); amit indított,
+// az vele együtt áll le (a PID-jét az őrjárat figyeli — egy „kemény” leállítás után is), és ha az erdejének közben egy másik
 // őrjárata is fut, a sajátját leállítja. ⚠️ Kimondott határ: minden további őrjárat egy újabb folyamat a készüléken (akku, adat).
 
-/** család (gyökér) → { folyamat, koino, port, becenev, indult } — amit ez a felület indított. */
+/** erdő (gyökér) → { folyamat, koino, port, becenev, indult } — amit ez a felület indított. */
 const feluletOrjaratai = new Map();
 /** A felület indulásának ideje (null: ez a folyamat nem felület). */
 let feluletIndult = null;
@@ -10037,7 +10037,7 @@ async function orjaratBecenevee(k) {
 
 let orjaratNezesFut = null;
 /**
- * ⭐⭐ D132 (③a): A HIÁNYZÓ ŐRJÁRATOK — a fölöslegessé vált sajátot leállítja, a hiányzót elindítja (családonként egyet).
+ * ⭐⭐ D132 (③a): A HIÁNYZÓ ŐRJÁRATOK — a fölöslegessé vált sajátot leállítja, a hiányzót elindítja (erdőnként egyet).
  * @returns {Promise<Array<{becenev: string, port: number, pid: number}>>} amit most indított
  */
 function hianyzoOrjaratokInditasa() {
@@ -10047,22 +10047,22 @@ function hianyzoOrjaratokInditasa() {
 async function hianyzoOrjaratok() {
   if (feluletIndult === null || Date.now() - feluletIndult < ORJARAT_INDITAS_KESES) return [];
   const allas = await koinokOrjaratai((await ismertKoinok(alapHely())).filter(azonositoAlaku));
-  // ----- 1. a sajátom, ha fölösleges: a családjának egy MÁSIK porton is fut őrjárata (pl. a halasztott bekapcsolódás után) -----
+  // ----- 1. a sajátom, ha fölösleges: az erdejének egy MÁSIK porton is fut őrjárata (pl. a halasztott bekapcsolódás után) -----
   for (const [gy, x] of feluletOrjaratai) {
     if (x.folyamat.exitCode !== null) { feluletOrjaratai.delete(gy); continue; }
-    const csalad = await koinoCsaladGyokere(x.koino).catch(() => x.koino);
-    const masik = [...allas.values()].some((y) => y.csalad === csalad && y.fut && !y.csaladbol && y.port && y.port !== x.port);
+    const erdo = await koinoErdoGyokere(x.koino).catch(() => x.koino);
+    const masik = [...allas.values()].some((y) => y.erdo === erdo && y.fut && !y.erdobol && y.port && y.port !== x.port);
     if (masik) {
       try { x.folyamat.kill(); } catch { /* már nem fut */ }
       feluletOrjaratai.delete(gy);
       kiir(SZIN.halvany + '↻ ' + ora() + ' a(z) „' + x.becenev + '” őrjáratát leállítottam — az erdejének egy másik őrjárata fut' + SZIN.vege);
     }
   }
-  // ----- 2. a hiányzók: családonként egy -----
+  // ----- 2. a hiányzók: erdőnként egy -----
   const indult = [];
   const foglalt = new Set([...allas.values()].map((y) => y.port).filter(Boolean));
   for (const y of allas.values()) {
-    if (y.fut || !y.indito || feluletOrjaratai.has(y.csalad)) continue;
+    if (y.fut || !y.indito || feluletOrjaratai.has(y.erdo)) continue;
     const { koino, perc } = y.indito;
     // ⛔ A port a készüléken MÁS adat-mappa folyamatáé is lehet (a laptopon a terep őrjáratai a 7373-on és a 7375-ön) — a
     // `koinokOrjaratai` csak ezt a mappát látja; ha a port foglalt, az őrjárat el sem indulna, és a felület percenként újrapróbálná.
@@ -10087,8 +10087,8 @@ async function hianyzoOrjaratok() {
       closeSync(fd);
     }
     const bejegyzes = { folyamat, koino, port, becenev, indult: Date.now() };
-    feluletOrjaratai.set(y.csalad, bejegyzes);
-    folyamat.on('exit', () => { if (feluletOrjaratai.get(y.csalad) === bejegyzes) feluletOrjaratai.delete(y.csalad); });
+    feluletOrjaratai.set(y.erdo, bejegyzes);
+    folyamat.on('exit', () => { if (feluletOrjaratai.get(y.erdo) === bejegyzes) feluletOrjaratai.delete(y.erdo); });
     kiir(SZIN.halvany + '↻ ' + ora() + ' elindítottam a(z) „' + becenev + '” őrjáratát (' + port + '-es port, pid ' + folyamat.pid
       + ', a naplója: ' + naplo + ')' + SZIN.vege);
     indult.push({ becenev, port, pid: folyamat.pid });
@@ -10190,19 +10190,19 @@ function ugyanazKerdesSzovege(e) {
  * @param {{becenev?: string|null, felulir?: boolean, peldany?: Object}} [b]
  */
 /**
- * ⭐⭐ D132 (①c (A) — Csaba, 2026-11-30: „bekapcsolódjon”): a meghívó egy GYERMEK koinoé (a szülőjét megnevezi), és én a szülő tagja
- * vagyok, a gyermekben pedig még nincs horgonyom — akkor belépés helyett bekapcsolódom (a szülőbeli múltam és a pontjaim jönnek).
+ * ⭐⭐ D132 (①c (A) — Csaba, 2026-11-30: „bekapcsolódjon”): a meghívó egy KOINO-SARJÉ (a tövét megnevezi), és én a tő tagja
+ * vagyok, a sarjban pedig még nincs horgonyom — akkor belépés helyett bekapcsolódom (a tőbeli múltam és a pontjaim jönnek).
  * Különben null (a mai út: belépés — vagy ha már van horgonyom, a meghívó arra szól).
- * @returns {Promise<{szulo: string, szuloNev: string|null}|null>}
+ * @returns {Promise<{tove: string, toveNev: string|null}|null>}
  */
 async function meghivoBekapcsolodasa(m) {
-  if (!azonositoAlaku(m?.szulo)) return null;
+  if (!azonositoAlaku(m?.tove)) return null;
   const ismert = await ismertKoinok(alapHely());
-  if (!ismert.includes(m.szulo)) return null;
+  if (!ismert.includes(m.tove)) return null;
   if (ismert.includes(m.koino) && (await (await koinoPeldanyEgyszer(m.koino)).tagsagAllapotom()).horgony) return null;
-  const Pp = await koinoPeldanyEgyszer(m.szulo);
+  const Pp = await koinoPeldanyEgyszer(m.tove);
   if (!(await Pp.tagsagAllapotom()).tag) return null;
-  return { szulo: m.szulo, szuloNev: (await Pp.koinoSzuletese())?.adat?.nev ?? null };
+  return { tove: m.tove, toveNev: (await Pp.koinoLetrejotteEsemenye())?.adat?.nev ?? null };
 }
 
 async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peldany = foPeldany, bekapcsolodas = null,
@@ -10222,11 +10222,11 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
   if (elozo && ugyanaz !== true) {
     return { kerdes: 'ugyanaz', koino: m.koino, nev: elozo.nev, regiMeghivottNev: elozo.regiMeghivottNev, meghivottNev: m.meghivottNev };
   }
-  // ⭐⭐ D132 (①c (A)): a szülő tagja — előbb a kérdés (a lap kimondja és megkérdezi; a parancs `bekapcsolodas: true`-val hív),
+  // ⭐⭐ D132 (①c (A)): a tő tagja — előbb a kérdés (a lap kimondja és megkérdezi; a parancs `bekapcsolodas: true`-val hív),
   // és amíg nincs igen, semmi nem íródik (a csatlakozás sem)
   const bk = await meghivoBekapcsolodasa(m);
   if (bk && bekapcsolodas !== true) {
-    return { kerdes: 'bekapcsolodas', koino: m.koino, szulo: bk.szulo, szuloNev: bk.szuloNev, meghivottNev: m.meghivottNev };
+    return { kerdes: 'bekapcsolodas', koino: m.koino, tove: bk.tove, toveNev: bk.toveNev, meghivottNev: m.meghivottNev };
   }
   const cs = await peldany.koinoCsatlakozas(m.koino, { becenev, felulir });
   const tarsak = [];
@@ -10235,13 +10235,13 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
     tarsak.push({ ...c, ...(t.sajat ? { sajat: true } : {}) });
   }
   const p = await koinoPeldanyEgyszer(m.koino);
-  // ⭐⭐ D132 (①c (A)): bekapcsolódás a belépés helyett — ha a gyermek születése megvan (a tárában vagy a szülő kártyáján), most;
+  // ⭐⭐ D132 (①c (A)): bekapcsolódás a belépés helyett — ha a sarj létrejötte megvan (a tárában vagy a tő kártyáján), most;
   // ha még nincs, a bekapcsolódás megvárja (az első csere hozza — `halasztottBekapcsolodas`), és addig belépés sem íródik
   let b;
   let bekapcsolodasa = null;
   if (bk) {
-    const Pp = await koinoPeldanyEgyszer(bk.szulo);
-    const g = (await Pp.bekapcsolodasElonezete()).gyermekek.find((x) => x.azonosito === m.koino) ?? null;
+    const Pp = await koinoPeldanyEgyszer(bk.tove);
+    const g = (await Pp.bekapcsolodasElonezete()).sarjak.find((x) => x.azonosito === m.koino) ?? null;
     if (g && !g.lehet) {
       throw new Error('A bekapcsolódás nem megy: ' + g.ok + ' — a tőben, a téren a sarj kártyájának ☰ „🌿 Bekapcsolódom ide…”'
         + ' pontjával (vagy a bekapcsolodas paranccsal) intézd el; utána a meghívód a bekapcsolódásodra szól.');
@@ -10263,12 +10263,12 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
   await writeFile(join(alapHely(), m.koino, 'meghivom.json'), JSON.stringify({ i: m.azonosito, s: m.titok, nev: m.meghivottNev,
     alairo: m.alairo, lejar: m.lejarat, profilMezok: m.profilMezok, ido: elfogadva,
     cimek: m.cimek.map((c) => c.hoszt + ':' + c.port),
-    ...(bekapcsolodasa ? { bekapcsolodas: { szulo: bekapcsolodasa.szulo, ...(bekapcsolodasa.halasztva ? {} : { kesz: elfogadva }) } } : {}) }),
+    ...(bekapcsolodasa ? { bekapcsolodas: { tove: bekapcsolodasa.tove, ...(bekapcsolodasa.halasztva ? {} : { kesz: elfogadva }) } } : {}) }),
     'utf8');
   // ⭐ M7: a belépés útja innen indul — a lap sávja azonnal kimondja (az őrjárat még el sem indult)
   try { await p.csereAllapota().modosit((a) => belepesKezdete(a, { elfogadva, lejar: m.lejarat ?? null })); }
   catch (hiba) { console.warn('meghivoElfogadasa - a belépés feljegyzése nem ment', { ok: hiba.message }); }
-  // ⭐⭐ D121 MH6 (A): A JELENTKEZÉS KÉT HÁLÓZAT KÖZÖTT — függő kérelem a koino születésére, CÉL NÉLKÜL, csak a meghívó
+  // ⭐⭐ D121 MH6 (A): A JELENTKEZÉS KÉT HÁLÓZAT KÖZÖTT — függő kérelem a koino létrejöttére, CÉL NÉLKÜL, csak a meghívó
   // készülékének kopogtatójával: az őrjáratom a DHT-n jelentkezik a meghívó készülék-témáján (D92/1), a meghívó őrjárata
   // visszakopog, és a rés megnyílik. Ugyanazon a wifin nem zavar: ott a csere a felvett címen megy (a cél nélküli kérelmet a
   // munka csak egy ismeretlen bekopogónál választja — amikor épp kopogtatunk).
@@ -10285,43 +10285,43 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
     profilMezok: m.profilMezok, csatlakozas: cs, jelentkezes, bekapcsolodas: bekapcsolodasa };
 }
 
-/** ⭐⭐ D119 (③): a családom másik koinojának szóló kérés átadása annak a példányának (null, ha nincs ilyen példány). */
+/** ⭐⭐ D119 (③): az erdőm másik koinojának szóló kérés átadása annak a példányának (null, ha nincs ilyen példány). */
 function kerelemAtadasa() {
   return async (u, x) => {
-    const p = csaladPeldanyok.get(u?.koino);
+    const p = erdoPeldanyok.get(u?.koino);
     return p ? p.kerelemAtvetele(u, x) : null;
   };
 }
 
 /**
- * ⭐⭐ D119 (④a): A D99 A CSALÁDRA — a társ akkor hagyható ki ebben a körben, ha a VELE legutóbb közösen cserélt koinok
- * mindegyikében (a családi munka jegyzi — `csaladKozosTarssal`; ha még nem cseréltünk, a fő koino) nincs mondanivalóm.
+ * ⭐⭐ D119 (④a): A D99 AZ ERDŐRE — a társ akkor hagyható ki ebben a körben, ha a VELE legutóbb közösen cserélt koinok
+ * mindegyikében (az erdőbeli munka jegyzi — `erdoKozosTarssal`; ha még nem cseréltünk, a fő koino) nincs mondanivalóm.
  * @param {string|null} alairo
  * @param {number} felKor - ms
  */
-async function csaladCsereKihagyhato(alairo, felKor) {
+async function erdoCsereKihagyhato(alairo, felKor) {
   if (typeof alairo !== 'string') return false;
-  const koinok = csaladKozosTarssal.get(alairo) ?? [KOINO];
+  const koinok = erdoKozosTarssal.get(alairo) ?? [KOINO];
   if (!koinok.length) return false;
   for (const k of koinok) {
-    const p = csaladPeldanyok.get(k);
+    const p = erdoPeldanyok.get(k);
     if (!p || !(await p.csereKihagyhato(alairo, felKor))) return false;
   }
   return true;
 }
 
 /**
- * ⭐ D119 (④b): egy családi koino munka-állapota — a fő koinoé a megadott (`fo`); a többié egyszer készül
+ * ⭐ D119 (④b): egy erdőbeli koino munka-állapota — a fő koinoé a megadott (`fo`); a többié egyszer készül
  * (`resAllapotKeszites`), és a készülék-szintű tudást (a friss címek, a saját külső cím) a fő állapotból veszi át.
  */
-async function csaladAllapota(k, fo) {
+async function erdoAllapota(k, fo) {
   if (k === KOINO) return fo;
-  if (!csaladAllapotok.has(k)) {
-    const a = await csaladPeldanyok.get(k).resAllapotKeszites({ udpElevules: fo.udpElevules });
+  if (!erdoAllapotok.has(k)) {
+    const a = await erdoPeldanyok.get(k).resAllapotKeszites({ udpElevules: fo.udpElevules });
     a.koinoJel = '[' + rovidAzonosito(k) + '] ';
-    csaladAllapotok.set(k, a);
+    erdoAllapotok.set(k, a);
   }
-  const a = csaladAllapotok.get(k);
+  const a = erdoAllapotok.get(k);
   a.frissUdp = fo.frissUdp;
   a.sajatKulsoUdp = fo.sajatKulsoUdp;
   a.allando = fo.allando;
@@ -10329,24 +10329,24 @@ async function csaladAllapota(k, fo) {
   return a;
 }
 
-/** ⭐⭐ D119 (③): a családi munka eredménye — az első (a nyitott koino) és a többi közös koino munkája együtt. */
-function csaladEredmenye(elso, tobbi, kozos) {
+/** ⭐⭐ D119 (③): az erdőbeli munka eredménye — az első (a nyitott koino) és a többi közös koino munkája együtt. */
+function erdoEredmenye(elso, tobbi, kozos) {
   if (!tobbi.length) return elso;
   const osszeg = (m) => [elso, ...tobbi].reduce((s, r) => s + (Number.isFinite(r?.[m]) ? r[m] : 0), 0);
   return { ...elso, uj: osszeg('uj'), kuldott: osszeg('kuldott'), bajt: osszeg('bajt'), korok: osszeg('korok'),
-    // ⭐ ha a nyitott koinoink eltértek, de a család közös koinoi lementek, az elérés — nem „MÁSIK koino”
-    masKoino: null, alairo: elso.alairo ?? tobbi.find((r) => r?.alairo)?.alairo ?? null, csaladKoinok: kozos };
+    // ⭐ ha a nyitott koinoink eltértek, de az erdő közös koinoi lementek, az elérés — nem „MÁSIK koino”
+    masKoino: null, alairo: elso.alairo ?? tobbi.find((r) => r?.alairo)?.alairo ?? null, erdoKoinok: kozos };
 }
 
 /**
- * ⭐⭐ D119 (③): A CSALÁDI MUNKA-KÉSZÍTŐ — a kapu munkája (a kézi csere, a postaláda, az őrjárat): egy kézfogás, a fő példány
- * munkája (a nyitásban a családommal), aztán a társsal KÖZÖS többi koino munkája sorban, ugyanazon a védett résen.
+ * ⭐⭐ D119 (③): AZ ERDŐBELI MUNKA-KÉSZÍTŐ — a kapu munkája (a kézi csere, a postaláda, az őrjárat): egy kézfogás, a fő példány
+ * munkája (a nyitásban az erdőmmel), aztán a társsal KÖZÖS többi koino munkája sorban, ugyanazon a védett résen.
  */
-function csaladMunkaKeszito(allapot) {
+function erdoMunkaKeszito(allapot) {
   return async (nyersHalo, tars) => {
-    // ⭐ D119 (④c): a család másik koinojának FÜGGŐ KÉRELME nem kíván külön utat — a közös koino munkája (lent) a saját
+    // ⭐ D119 (④c): az erdő másik koinojának FÜGGŐ KÉRELME nem kíván külön utat — a közös koino munkája (lent) a saját
     // állapotával fut, és a munka eleje ott is megnézi, van-e kérelme ehhez a társhoz (`fuggoKerelemValasztasa`). Mérve (a
-    // D119 ④ parancssor-próbája): a gyermek kérelme így lemegy — egy külön választás a munka előtt fölösleges volt.
+    // D119 ④ parancssor-próbája): a sarj kérelme így lemegy — egy külön választás a munka előtt fölösleges volt.
     const halo = await kezfogasUdpResen(nyersHalo, tars.cim, tars.port);
     let elso;
     try {
@@ -10357,11 +10357,11 @@ function csaladMunkaKeszito(allapot) {
     // ⭐⭐ D124 ③: a munka lement — közös a szállításunk és a nyelvünk; ha a társat „nem értettük”, már értjük (a bekopogó is törli:
     // ha ő frissített, és ő kopog be, nem kell kivárnunk a szünetünket).
     await ertjukEgymast(elso?.alairo ?? null, tars, { nyelv: elso?.nyelv ?? null, szallitas: tars?.szallitas ?? null });
-    // ⭐ D119 (⑤): ha a társ egy MÁSIK koino-n felelt, és közös koinonk sincs vele (egy független család kapuja, vagy a régi
+    // ⭐ D119 (⑤): ha a társ egy MÁSIK koino-n felelt, és közös koinonk sincs vele (egy független erdő kapuja, vagy a régi
     // program), ez a címe nem az, ahol keressük — a kör nem veszi elértnek (`masutt`), és a társ többi címét hívja.
-    if (!Array.isArray(elso?.tarsCsalad)) return elso?.masKoino ? { ...elso, masutt: true } : elso;
+    if (!Array.isArray(elso?.tarsErdo)) return elso?.masKoino ? { ...elso, masutt: true } : elso;
     const kesz = elso.masKoino ? null : KOINO;
-    const kozos = elso.tarsCsalad.filter((k) => k !== kesz && csaladPeldanyok.has(k)).sort();
+    const kozos = elso.tarsErdo.filter((k) => k !== kesz && erdoPeldanyok.has(k)).sort();
     const tobbi = [], lement = [];
     let bukas = null;
     for (const k of kozos) {
@@ -10374,8 +10374,8 @@ function csaladMunkaKeszito(allapot) {
         const haloK = await kezfogasUdpResen(nyersHalo, tars.cim, tars.port, { varakozasiIdo: UTOLAGOS_KEZFOGAS_IDO });
         try {
           // ⚠️ A koino saját fájl-része (nem a fő koinoé) — a kör egyszer összeállított fájl-kérelme a fő koinoé.
-          // ⭐ D119 (④b): a koino a SAJÁT munka-állapotával (a kopogtatói, a raj-köre, a próbált kérelmei — `csaladAllapota`)
-          tobbi.push(await csaladPeldanyok.get(k).resMunka(await csaladAllapota(k, allapot), haloK, tars));
+          // ⭐ D119 (④b): a koino a SAJÁT munka-állapotával (a kopogtatói, a raj-köre, a próbált kérelmei — `erdoAllapota`)
+          tobbi.push(await erdoPeldanyok.get(k).resMunka(await erdoAllapota(k, allapot), haloK, tars));
           lement.push(k);
         } finally {
           haloK.zar();
@@ -10394,21 +10394,21 @@ function csaladMunkaKeszito(allapot) {
       kiir(SZIN.halvany + '  · ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — az erdő ' + rovidAzonosito(bukas.koino)
         + ' koinojának cseréje elmaradt: ' + bukas.ok + SZIN.vege);
     }
-    // ⭐ D119 (④a): a D99 a családra — mely koinoink mentek le ezzel a társsal (a következő kör ebből dönt a kihagyásról)
+    // ⭐ D119 (④a): a D99 az erdőre — mely koinoink mentek le ezzel a társsal (a következő kör ebből dönt a kihagyásról)
     const alairo = elso.alairo ?? tobbi.find((r) => r?.alairo)?.alairo ?? null;
     if (alairo) {
-      csaladKozosTarssal.delete(alairo);
-      csaladKozosTarssal.set(alairo, [...(elso.masKoino ? [] : [KOINO]), ...lement]);
-      while (csaladKozosTarssal.size > 512) csaladKozosTarssal.delete(csaladKozosTarssal.keys().next().value);
+      erdoKozosTarssal.delete(alairo);
+      erdoKozosTarssal.set(alairo, [...(elso.masKoino ? [] : [KOINO]), ...lement]);
+      while (erdoKozosTarssal.size > 512) erdoKozosTarssal.delete(erdoKozosTarssal.keys().next().value);
     }
-    return { ...csaladEredmenye(elso, tobbi, lement), ...(bukas ? { csaladBukas: bukas } : {}),
+    return { ...erdoEredmenye(elso, tobbi, lement), ...(bukas ? { erdoBukas: bukas } : {}),
       ...(elso.masKoino && !lement.length ? { masutt: true } : {}) };
   };
 }
 
-if (ujE || szuletettE) {
+if (ujE || letrejottE) {
   kiir(SZIN.vastag + (ujE ? 'Új kulcs készült — ez mostantól a személyazonosságod.'
-    : 'A kulcsod születést kapott (D128) — a neved ezzel új.') + SZIN.vege);
+    : 'A kulcsod létrejöttét kapott (D128) — a neved ezzel új.') + SZIN.vege);
   kiir('  ' + rovidAzonosito(szerzo));
   kiir(SZIN.halvany + '  A kulcs helye: ' + tarolo.fajl + SZIN.vege);
   kiir(SZIN.halvany + '  Mentsd el: node koino.js mentes <fájl>' + SZIN.vege);
@@ -10509,7 +10509,7 @@ try {
       // ⭐⭐ D128 (③d — KH2 (A)): a fel nem sorolt készülékeim listáinak koinoi, amelyek itt nincsenek — csatlakozom (a bevitelhez)
       const kcsCsatlakozasok = await listakKoinoiCsatlakozasa(Object.keys(await sajatKeszulekekOlvasasa())
         .filter((k) => !r.kulcscsere.keszulekek.includes(k)));
-      kezelesEredmenyKiirasa(await kezelesMindenKoinomba({ tudas: { lanc: { szuletes: r.kulcspar.szuletes, cserek: r.cserek, bizonyitekok: {} },
+      kezelesEredmenyKiirasa(await kezelesMindenKoinomba({ tudas: { lanc: { letrejotte: r.kulcspar.letrejotte, cserek: r.cserek, bizonyitekok: {} },
         kizarasok: ujraAlairt, sajatKizarasok: ujraAlairt.map((k) => k.alairas) } }), (x) => x.lanc);
       listakCsatlakozasaKiirasa(kcsCsatlakozasok);
       break;
@@ -10521,7 +10521,7 @@ try {
     case 'kezikonyv': {
       const { allapot, javaslatok, esemenyek } = await kepetKeszit();
       if (!kezikonyvesE(allapot.koino.szabalyok)) {
-        kiir('Ennek a koinonak nincs kézikönyve (a születése előtti programmal jött létre — D129).');
+        kiir('Ennek a koinonak nincs kézikönyve (a létrejötte előtti programmal jött létre — D129).');
         break;
       }
       const index = programAlapTartalma();
@@ -10574,20 +10574,20 @@ try {
     }
 
     // ⭐⭐ D128 (③b — 9.12, KU7 (A)): A KÉSZÜLÉK KIZÁRÁSA. `kizar` — a készülékeim, ahogy a koinoimban látszanak (koinonként a láncuk
-    // vége); `kizar <készülék> [orokos <készülék>]` — a kizárás: koinonként a VÁGÁS a kizárt lánc vége, ameddig ez a készülék ismeri (ami
-    // utána jön, nem számít), az ÖRÖKÖS ez a készülék (vagy a megnevezett — az folytatja a kizárt láncát); a fel nem sorolt koinokban a
+    // vége); `kizar <készülék> [atvevo <készülék>]` — a kizárás: koinonként a VÁGÁS a kizárt lánc vége, ameddig ez a készülék ismeri (ami
+    // utána jön, nem számít), az ÁTVEVŐ ez a készülék (vagy a megnevezett — az folytatja a kizárt láncát); a fel nem sorolt koinokban a
     // kizárt minden eseménye kiesik. A kizárás minden koinomba bekerül, ahol az azonosságomnak szelete van.
     case 'kizar': {
       if (!ervek[0]) {
         await keszulekekKiirasa();
         break;
       }
-      const oi = ervek.indexOf('orokos');
+      const oi = ervek.indexOf('atvevo');
       const r = await keszulekKizarasaItt(ervek[0], oi >= 0 ? (ervek[oi + 1] ?? '') : null);
       kiir(SZIN.jo + 'A készüléket kizártad: ' + rovidAzonosito(r.kizart) + (r.nev ? ' (' + r.nev + ')' : '') + SZIN.vege);
       for (const x of r.kizaras.koinok) {
         kiir('  ' + koinoFelirata(x.koino, r.koinoNevek.get(x.koino)) + ': a láncából ' + x.vagas + ' esemény marad (ami utána jön, nem számít),'
-          + ' a folytatása: ' + rovidAzonosito(x.orokos) + (x.orokos === KESZULEK ? ' (ez a készülék)' : ''));
+          + ' a folytatása: ' + rovidAzonosito(x.atvevo) + (x.atvevo === KESZULEK ? ' (ez a készülék)' : ''));
       }
       kiir(SZIN.halvany + '  A többi koinoban a kizárt készülék egyetlen eseménye sem számít.' + SZIN.vege);
       kezelesEredmenyKiirasa(r.eredmenyek, (x) => x.kizarasok.some((e) => e.adat?.kizaras?.alairas === r.kizaras.alairas));
@@ -10748,7 +10748,7 @@ try {
           + SZIN.vege);
         kiir('  A papírt megsemmisítheted: már semmit nem ér.');
         // ⭐⭐ D128 (③b): MINDEN koinomba (a kezelés-jegyzéken át)
-        kezelesEredmenyKiirasa(await kezelesMindenKoinomba({ tudas: { lanc: { szuletes: r.kulcspar.szuletes, cserek: r.cserek, bizonyitekok: {} } } }),
+        kezelesEredmenyKiirasa(await kezelesMindenKoinomba({ tudas: { lanc: { letrejotte: r.kulcspar.letrejotte, cserek: r.cserek, bizonyitekok: {} } } }),
           (x) => x.lanc);
         break;
       }
@@ -10826,7 +10826,7 @@ try {
           // 4. szabály): a túloldalon a pontjaik és szavazataik csak így számítanak.
           kiserok: async (esemenyek) => tagsagiKiserok(tar, KOINO,
             [...new Set(esemenyek.filter((e) => TAGSAG_KELL.has(e.tipus)).map((e) => e.szerzo))],
-            { koinoSzuletes: await koinoSzuletese(), szerzoKorlat: 256, korlat: 4096, bajtKorlat: Infinity })
+            { koinoLetrejotte: await koinoLetrejotteEsemenye(), szerzoKorlat: 256, korlat: 4096, bajtKorlat: Infinity })
         });
 
       if (darab === 0) {
@@ -10974,7 +10974,7 @@ try {
       const sorokba = async (lista, tippForras) => {
         const szerzok = [...new Set(lista.flatMap((b) => bejegyzesSzerzoi(b)))];
         const kiserok = szerzok.length ? await tagsagiKiserok(tar, KOINO, szerzok,
-          { koinoSzuletes: await koinoSzuletese(), szerzoKorlat: 256, korlat: 4096, bajtKorlat: Infinity }) : [];
+          { koinoLetrejotte: await koinoLetrejotteEsemenye(), szerzoKorlat: 256, korlat: 4096, bajtKorlat: Infinity }) : [];
         const tippSorok = [];
         for (const g of new Set(lista.map((b) => b.g))) {
           const t = await tippForras(g);
@@ -11316,8 +11316,8 @@ try {
             if (!j.segito[kulcs] && Object.keys(j.segito).length >= KOINON_KOSAR_JEL_KORLAT) {
               throw new Error('Már ' + KOINON_KOSAR_JEL_KORLAT + ' segítő kosaram van — ennél többet a nyitó jel nem visz (9. szabály).');
             }
-            // ⭐⭐ D130 (④c4): egy örökölt szerepet a `segit` véglegesít (nem adom át magától)
-            j.segito[kulcs] = j.segito[kulcs]?.orokolt ? { ido: j.segito[kulcs].ido ?? Date.now(), ok: 'kézzel' }
+            // ⭐⭐ D130 (④c4): egy átvett szerepet a `segit` véglegesít (nem adom át magától)
+            j.segito[kulcs] = j.segito[kulcs]?.atvett ? { ido: j.segito[kulcs].ido ?? Date.now(), ok: 'kézzel' }
               : j.segito[kulcs] ?? { ido: Date.now(), ok: 'kézzel' };
           } else {
             if (!j.segito[kulcs]) throw new Error('A ' + melyseg + ':' + darab + ' kosárnak nem vagyok segítő tartója.');
@@ -11337,8 +11337,8 @@ try {
           const d = koinonDarabBol(k);
           const x = szamlalt[k];
           kiir('  ' + d.melyseg + ':' + d.darab + SZIN.halvany + '  · ' + (k === kn.darab ? 'a sajátom (a tábla-aláírásomból)'
-            // ⭐⭐ D130 (④c4 — KO18 (C)): az örökölt szerep (a kettéválásból) — átadom, ha nélkülem is megvan
-            : sz.segito[k]?.orokolt ? 'örökölt (a kettéválásból — átadom, ha nélkülem is megvan: ' + (x?.sor ?? 0) + '/' + KOINON_ATADAS_SOR
+            // ⭐⭐ D130 (④c4 — KO18 (C)): az átvett szerep (a kettéválásból) — átadom, ha nélkülem is megvan
+            : sz.segito[k]?.atvett ? 'átvett (a kettéválásból — átadom, ha nélkülem is megvan: ' + (x?.sor ?? 0) + '/' + KOINON_ATADAS_SOR
               + ' ellenőrzés)'
             : 'segítő' + (sz.segito[k]?.ok ? ' (' + sz.segito[k].ok + ')' : ''))
             + (x && Number.isFinite(x.latott) ? ' · ' + kosarSzamlalasSzovege(x) : '') + SZIN.vege);
@@ -11390,7 +11390,7 @@ try {
         kiir(SZIN.halvany + '  A koinonra az az általános egyezmény kerül, amelyet a koino létszámának legalább ' + arany
           + '%-a támogat — a létszámot még semmi nem mondja ki (az ET-8 napi köre hozza), ezért ma egy sem.' + SZIN.vege);
       }
-      const alapKuszobok = await koinonEllenorzesKuszobei();   // ⭐ D118/2: a koino születéséből (mint a kiadónál és a tartónál)
+      const alapKuszobok = await koinonEllenorzesKuszobei();   // ⭐ D118/2: a koino létrejöttéből (mint a kiadónál és a tartónál)
       for (const [az, j] of egyezmenyek) {
         let ervenyes = 0;
         for (const e of (await tar.szeletEsemenyei(az)).filter((x) => x.tipus === KOINON_OSSZEGZES && x.adat?.javaslat === az)) {
@@ -11517,16 +11517,16 @@ try {
             + ' csatlakozás: csatlakoz <a koino neve>');
         } else {
           kiir('A koino neve (ezt add meg annak, aki csatlakozik): ' + KOINO);
-          // ⭐ D118 (②a): a szülő (ha van) — a születések láncából
-          const { lanc: osok } = await szuletesLanc(tar, KOINO);
-          if (osok[0]?.adat?.szulo) {
-            const p = osok[1];
-            kiir('A töve: ' + osok[0].adat.szulo + (p ? ' („' + (p.adat?.nev ?? '?') + '”)' : ' (a születése még nem jött meg)')
-              + ' · nemzedék: ' + osok.length);
+          // ⭐ D118 (②a): a tő (ha van) — a létrejöttek láncából
+          const { lanc: tovek } = await letrejotteLanc(tar, KOINO);
+          if (tovek[0]?.adat?.tove) {
+            const p = tovek[1];
+            kiir('A töve: ' + tovek[0].adat.tove + (p ? ' („' + (p.adat?.nev ?? '?') + '”)' : ' (a létrejötte még nem jött meg)')
+              + ' · szint: ' + tovek.length);
           }
-          // ⭐ D118/2 (①b): a szabályai a születéséből (ha még nem jött meg, a mai értékek)
+          // ⭐ D118/2 (①b): a szabályai a létrejöttéből (ha még nem jött meg, a mai értékek)
           kiir('A szabályai: ' + szabalyokSzovege(await koinomSzabalyai(kornyezet)));
-          // ⭐⭐ D119 (①a): a programja (a születésből) és a futó program — ha eltér, kimondjuk (nem tiltjuk)
+          // ⭐⭐ D119 (①a): a programja (a létrejöttéből) és a futó program — ha eltér, kimondjuk (nem tiltjuk)
           const pv = await programVerzioja();
           // ⭐⭐ D123 (PR3): két szinten — a mag (a számítás) dönt, a teljes program csak tájékoztat
           if (pv.mag.koinoe) {
@@ -11534,7 +11534,7 @@ try {
               : SZIN.nem + ' — ⚠ ezen a készüléken MÁS SZÁMÍTÁS fut: ' + pv.mag.sajat.lenyomat + ' (a koino képe itt eltérhet a'
                 + ' többiekétől)' + SZIN.vege));
           } else {
-            kiir(SZIN.halvany + 'A születése nem nevez meg magot (a D123 előtti) · ezen a készüléken a mag: ' + pv.mag.sajat.lenyomat
+            kiir(SZIN.halvany + 'A létrejötte nem nevez meg magot (a D123 előtti) · ezen a készüléken a mag: ' + pv.mag.sajat.lenyomat
               + SZIN.vege);
           }
           if (pv.koinoe) {
@@ -11543,7 +11543,7 @@ try {
                 + ' helyi viselkedés eltér): ' + pv.sajat.lenyomat + SZIN.vege
                 : SZIN.nem + ' — ⚠ ezen a készüléken MÁS verzió fut: ' + pv.sajat.lenyomat + SZIN.vege));
           } else {
-            kiir(SZIN.halvany + 'A születése nem nevez meg teljes programot (gyökér-koino, vagy a D119 előtti) · ezen a készüléken: '
+            kiir(SZIN.halvany + 'A létrejötte nem nevez meg teljes programot (gyökér-koino, vagy a D119 előtti) · ezen a készüléken: '
               + pv.sajat.lenyomat + SZIN.vege);
           }
           // ⭐⭐ D124 ③: a protokoll — a készülék nyelve és szállítása, és akivel nem értjük egymást (a teendővel)
@@ -11567,39 +11567,39 @@ try {
       // ⭐ D89/2, ⛔ D131: minden koino ZÁRT (a „nyilt” szót a `koinoErvei` kimondott hibával utasítja el)
       const tobbi = ervek.slice(1);
       const { profil, szabalyok, leiras, pont } = koinoErvei(tobbi);
-      // ⭐⭐ D118 (②a), D119 (①a): szulo=<a szülő neve vagy becenéve> — a GYERMEK születése (a szülő szabályaival,
-      // zártságával), a szülőben egy koino-verzió kártyával (a kódjával) — ugyanaz, mint a szülőben a `koinoverzio`.
-      const szuloErv = tobbi.find((x) => x.startsWith('szulo='));
-      if (szuloErv) {
-        const v = await koinoVerzioKeszitese(szuloErv.slice(6), { nev, leiras, profil, szabalyok, pont });
-        await koinoBecenevKijelolese(KOINO_BECENEV, v.szuletes.azonosito);
+      // ⭐⭐ D118 (②a), D119 (①a): tove=<a tő neve vagy becenéve> — a SARJ létrejötte (a tő szabályaival,
+      // zártságával), a tőben egy koino-verzió kártyával (a kódjával) — ugyanaz, mint a tőben a `koinoverzio`.
+      const toveErv = tobbi.find((x) => x.startsWith('tove='));
+      if (toveErv) {
+        const v = await koinoVerzioKeszitese(toveErv.slice('tove='.length), { nev, leiras, profil, szabalyok, pont });
+        await koinoBecenevKijelolese(KOINO_BECENEV, v.letrejotte.azonosito);
         if (profil.length) kiir(SZIN.halvany + 'Kötelező profil-mezők: ' + profil.join(', ') + ' (a meghívó tanúsítja — D28/2)' + SZIN.vege);
         koinoVerzioKiirasa(v, KOINO_BECENEV);
         break;
       }
-      const szuletes = await ujKoinoSzuletese(nev, leiras, { zart: true, profil, szabalyok });
-      await koinoBecenevKijelolese(KOINO_BECENEV, szuletes.azonosito);
+      const letrejotte = await ujKoinoLetrejotte(nev, leiras, { zart: true, profil, szabalyok });
+      await koinoBecenevKijelolese(KOINO_BECENEV, letrejotte.azonosito);
       if (profil.length) kiir(SZIN.halvany + 'Kötelező profil-mezők: ' + profil.join(', ') + ' (a meghívó tanúsítja — D28/2)' + SZIN.vege);
       kiir('A koino létrejött: ' + nev + ' (ZÁRT — a tartalmát csak tagnak adjuk ki; D131: minden koino zárt)');
-      kiir('  A koino neve: ' + szuletes.azonosito);
-      kiir('  A szabályai: ' + szabalyokSzovege(szuletes.adat.szabalyok));
+      kiir('  A koino neve: ' + letrejotte.azonosito);
+      kiir('  A szabályai: ' + szabalyokSzovege(letrejotte.adat.szabalyok));
       // ⭐⭐ D123 (PR1): a számítás magja — ezt kell a koino minden tagjának futtatnia
-      kiir(SZIN.halvany + '  A számítás magja: ' + szuletes.adat.mag?.lenyomat + SZIN.vege);
+      kiir(SZIN.halvany + '  A számítás magja: ' + letrejotte.adat.mag?.lenyomat + SZIN.vege);
       kiir(SZIN.halvany + '  Ezen a készüléken a „' + KOINO_BECENEV + '” becenév; a másik készüléken: csatlakoz '
-        + szuletes.azonosito + SZIN.vege);
+        + letrejotte.azonosito + SZIN.vege);
       break;
     }
 
-    // ⭐⭐ D118/2: CSATLAKOZÁS egy koinohoz a nevével (a lenyomatával) — a becenév mostantól azé; a születését és a
+    // ⭐⭐ D118/2: CSATLAKOZÁS egy koinohoz a nevével (a lenyomatával) — a becenév mostantól azé; a létrejöttét és a
     // többit a következő csere hozza (vagy a `behoz`). ⚠️ Egy már jegyzett becenevet csak kimondva írunk felül.
-    // ⭐⭐ D127 (a bekapcsolódás: a szülőben megmaradsz): A BEKAPCSOLÓDÁS — ebből a koinoból (a szülő) a gyermekébe is: itt
-    // megmaradok a teljes súlyommal (itt semmi nem íródik), a gyermekben a bekapcsolódás, és közben a láncom a vágás előtti utolsó eseményemig és a hozott szeleteim múltja a gyermek tárába (az első kitöltés — a terhe a
-    // vállalásommal arányos). A szülőbeli tagság kell (D132: bármikori — aki a vágás után lépett be, annak a gyermekbeli lánca
-    // elölről indul); ha a hozott pontjaim nem férnek a gyermek keretébe, el kell
-    // hagynom belőlük (KZ3 (A): `elhagy=<az>,…`). A kézi út: a gyermekbe vitt események fájlba is.
-    // ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy gyermek születése a MOSTANI koinoban (a szülőben): a futó program kódja a kártyára,
-    // a gyermek születése a kód nevével, a kártya és a pont rá (a feltöltő a születésével bekapcsolódik). A `becenev=` a gyermek
-    // helyi beceneve ezen a készüléken (nem kötelező — a gyermek mappája a neve).
+    // ⭐⭐ D127 (a bekapcsolódás: a tőben megmaradsz): A BEKAPCSOLÓDÁS — ebből a koinoból (a tő) a sarjába is: itt
+    // megmaradok a teljes súlyommal (itt semmi nem íródik), a sarjban a bekapcsolódás, és közben a láncom a vágás előtti utolsó eseményemig és a hozott szeleteim múltja a sarj tárába (az első kitöltés — a terhe a
+    // vállalásommal arányos). A tőbeli tagság kell (D132: bármikori — aki a vágás után lépett be, annak a sarjbeli lánca
+    // elölről indul); ha a hozott pontjaim nem férnek a sarj keretébe, el kell
+    // hagynom belőlük (KZ3 (A): `elhagy=<az>,…`). A kézi út: a sarjba vitt események fájlba is.
+    // ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy sarj létrejötte a MOSTANI koinoban (a tőben): a futó program kódja a kártyára,
+    // a sarj létrejötte a kód nevével, a kártya és a pont rá (a feltöltő a létrejöttével bekapcsolódik). A `becenev=` a sarj
+    // helyi beceneve ezen a készüléken (nem kötelező — a sarj mappája a neve).
     case 'koinoverzio': {
       const nev = ervek[0];
       if (!nev) {
@@ -11612,12 +11612,12 @@ try {
         throw new Error('A „' + e.becenev + '” becenév már egy koinoé (vagy maga egy koino neve) — válassz másikat.');
       }
       const v = await koinoVerzioKeszitese(KOINO, { nev, ...e });
-      if (e.becenev) await koinoBecenevKijelolese(e.becenev, v.szuletes.azonosito);
+      if (e.becenev) await koinoBecenevKijelolese(e.becenev, v.letrejotte.azonosito);
       koinoVerzioKiirasa(v, e.becenev);
       break;
     }
 
-    // ===== ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — a futó program kódja egy kártyára, gyermek nélkül (ha a mag ugyanaz) =====
+    // ===== ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS — a futó program kódja egy kártyára, sarj nélkül (ha a mag ugyanaz) =====
     //   programfrissites "<cím>" [leírás] [pont=N]
     case 'programfrissites': {
       const cim = ervek[0];
@@ -11890,7 +11890,7 @@ try {
           + ' fájl (' + el.retegek.ugyanaz + ' változatlan)');
         if (!el.mag.egyezik) {
           for (const k of el.mas) kiir(SZIN.nem + '  ⚠ „' + (k.nev ?? rovidAzonosito(k.koino)) + '”: ebben más számítással futnál, mint amivel'
-            + ' született — ott a többiek mást láthatnak' + SZIN.vege);
+            + ' létrejött — ott a többiek mást láthatnak' + SZIN.vege);
           kiir(SZIN.halvany + '  Az új számításnak a helye egy új koino-verzió (🧬): oda a tagok a pontjaikkal átléphetnek.' + SZIN.vege);
         }
         if (!el.hely.lehet) { kiir(SZIN.nem + '  ⚠ a csere ezen a készüléken nem megy: ' + el.hely.ok + SZIN.vege); break; }
@@ -11954,13 +11954,13 @@ try {
       const k = await bekapcsolodasVegrehajtasa(ervek[0], elhagy, fajl);
       kiir('Bekapcsolódtál a sarjába (' + rovidAzonosito(k.K) + ' — „' + (k.ksz.adat?.nev ?? '?') + '”) — ebben a koinoban is'
         + ' megmaradsz, a teljes súlyoddal: a kettő párhuzamos.');
-      kiir('  a lánc-pontod: ' + (k.c ? 'a ' + k.c.sorszam + '. eseményed (a sarj születése előtti utolsó)'
-        : 'nincs (a sarj születése után léptél a tőbe — a sarjbeli láncod elölről indul)') + ' · a hozott pontjaid: ' + k.hozottOsszeg
+      kiir('  a lánc-pontod: ' + (k.c ? 'a ' + k.c.sorszam + '. eseményed (a sarj létrejötte előtti utolsó)'
+        : 'nincs (a sarj létrejötte után léptél a tőbe — a sarjbeli láncod elölről indul)') + ' · a hozott pontjaid: ' + k.hozottOsszeg
         + ' (' + k.hozott.length + ' entitáson' + (k.elhagy.length ? ', elhagyva ' + k.elhagy.length : '') + ')'
-        + (k.ujraRendezes.length ? ' — a mostaniak (D132: ' + k.ujraRendezes.length + ' entitáson a sarj születése óta változott)' : '')
+        + (k.ujraRendezes.length ? ' — a mostaniak (D132: ' + k.ujraRendezes.length + ' entitáson a sarj létrejötte óta változott)' : '')
         + ' · a sarjba vitt múlt: ' + k.be.uj + ' új esemény');
       if (fajl) kiir(SZIN.halvany + '  A sarjba vitt események fájlban is: ' + fajl + ' (a másik készüléken: behoz <fájl>)' + SZIN.vege);
-      // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit a szülő nem, a tagsághoz egy gyermekbeli tag tanúsítása kell
+      // ⭐⭐ D132 (KV8 (A)): ha a sarj olyan profil-mezőt kér, amit a tő nem, a tagsághoz egy sarjbeli tag tanúsítása kell
       if (k.hianyzoMezok.length) {
         kiir(SZIN.nem + '⚠️ A sarj profilt kér (' + k.hianyzoMezok.join(', ') + '), amit a tő nem — a tagságodhoz egy sarjbeli'
           + ' tagnak tanúsítania kell.' + SZIN.vege);
@@ -11976,7 +11976,7 @@ try {
       // ⭐⭐ D121 (②): MEGHÍVÓVAL — a csatlakozás, a meghívó társnak, a belépés; és az ellenőrző kód (ezt mondd be a meghívódnak).
       if (meghivoE(cel)) {
         const becenevM = ervek.find((x) => typeof x === 'string' && x.startsWith('becenev='))?.slice(8) || KOINO_BECENEV;
-        // ⭐⭐ D132 (①c (A)): ha a szülő tagja vagyok, a parancs a bekapcsolódást választja (kimondja; a lap előbb megkérdezi)
+        // ⭐⭐ D132 (①c (A)): ha a tő tagja vagyok, a parancs a bekapcsolódást választja (kimondja; a lap előbb megkérdezi)
         let e = await meghivoElfogadasa(cel, { becenev: becenevM, felulir: ervek.includes('felulir'), bekapcsolodas: true,
           ugyanaz: ervek.includes('en-voltam') });
         // ⭐ (2026-12-10): ezen a készüléken ebben a koinoban már van e-ember — tag: nem használtuk fel; még vár: a kérdés (a
@@ -12001,9 +12001,9 @@ try {
         kiir('Csatlakoztál — a meghívó neked szól: „' + e.meghivottNev + '” (a koino: ' + rovidAzonosito(e.koino)
           + ', a becenév: „' + becenevM + '”)');
         if (e.bekapcsolodas) {
-          kiir(SZIN.vastag + 'Ez a koino a(z) „' + (e.bekapcsolodas.szuloNev ?? rovidAzonosito(e.bekapcsolodas.szulo)) + '” sarja, aminek'
+          kiir(SZIN.vastag + 'Ez a koino a(z) „' + (e.bekapcsolodas.toveNev ?? rovidAzonosito(e.bekapcsolodas.tove)) + '” sarja, aminek'
             + ' tagja vagy — belépés helyett ' + (e.bekapcsolodas.halasztva
-              ? 'bekapcsolódsz: a sarj születése még nincs meg ezen a készüléken — az első csere hozza, utána az őrjárat magától'
+              ? 'bekapcsolódsz: a sarj létrejötte még nincs meg ezen a készüléken — az első csere hozza, utána az őrjárat magától'
                 + ' bekapcsolódik (addig belépés sem íródik).'
               : 'bekapcsolódtál (a tőbeli múltad és a pontjaid jönnek: ' + e.bekapcsolodas.hozottOsszeg + ' pont).') + SZIN.vege);
           if ((e.bekapcsolodas.hianyzoMezok ?? []).length) {
@@ -12024,7 +12024,7 @@ try {
         break;
       }
       // ⭐ D119 (⑥): `becenev=<b>` — a lap alakja: a mostani becenév marad a mostani koinoé, az új koino a megadott becenevet
-      // kapja (a mostani koino kártyáiról ismert gyermek így a kártyából nyílik meg, és a család őrjárata felveszi).
+      // kapja (a mostani koino kártyáiról ismert sarj így a kártyából nyílik meg, és az erdő őrjárata felveszi).
       const becenevErv = ervek.find((x) => typeof x === 'string' && x.startsWith('becenev='))?.slice(8) || null;
       const felulir = ervek.includes('felulir');
       const becenev = becenevErv ?? KOINO_BECENEV;
@@ -12036,15 +12036,15 @@ try {
         throw new Error('A „' + KOINO_BECENEV + '” becenév már egy másik koinoé (' + rovidAzonosito(KOINO) + ') — ha mégis:'
           + ' csatlakoz <név> felulir (vagy más becenév: csatlakoz <név> becenev=<b>)');
       }
-      // ⭐ D119 (⑥): a lap („Csatlakozás egy koinohoz…”) ugyanezt hívja — a kártyáról ismert gyermek születése is a tárába kerül.
+      // ⭐ D119 (⑥): a lap („Csatlakozás egy koinohoz…”) ugyanezt hívja — a kártyáról ismert sarj létrejötte is a tárába kerül.
       const cs = await koinoCsatlakozas(cel, { becenev, felulir });
       kiir('Csatlakoztál: a „' + becenev + '” becenév mostantól ennek a koinonak a neve ezen a készüléken: '
         + rovidAzonosito(cel) + (cs.nev ? ' („' + cs.nev + '”)' : ''));
       if (cs.kartyarol) {
-        kiir(SZIN.halvany + 'A születése a koino-verzió kártyájáról megvan — az erdőd őrjárata a következő körében felveszi'
+        kiir(SZIN.halvany + 'A létrejötte a koino-verzió kártyájáról megvan — az erdőd őrjárata a következő körében felveszi'
           + ' (külön őrjárat nem kell).' + SZIN.vege);
       } else {
-        kiir(SZIN.halvany + 'A koino születését és a többit a következő csere hozza (tars <cím> [port] · csere), vagy egy'
+        kiir(SZIN.halvany + 'A koino létrejöttét és a többit a következő csere hozza (tars <cím> [port] · csere), vagy egy'
           + ' fájl (behoz <fájl>). Utána: belep — és add meg a horgonyodat annak, aki meghív.' + SZIN.vege);
       }
       break;
@@ -12167,7 +12167,7 @@ try {
       if (mit === 'olvas') {
         if (!jegyzek.length) {
           kiir(SZIN.halvany + 'Nincs kötésem — nincs kinek a rekeszét megnézni.' + SZIN.vege);
-          kiir(SZIN.halvany + 'A kötés a bulin születik: `orjarat`.' + SZIN.vege);
+          kiir(SZIN.halvany + 'A kötés a bulin létrejön: `orjarat`.' + SZIN.vege);
           break;
         }
         // ⭐ D124 ⑤: az átmenet alatt (több élő tábla-változat) azt is kimondjuk, melyik rekeszben találtuk
@@ -12213,7 +12213,7 @@ try {
           + SZIN.vege);
       }
       if (!jegyzek.length) {
-        kiir(SZIN.halvany + '  (még nincs kötés — a bulin születik: `orjarat`)' + SZIN.vege);
+        kiir(SZIN.halvany + '  (még nincs kötés — a bulin létrejön: `orjarat`)' + SZIN.vege);
       }
       kiir();
       kiir(SZIN.halvany + 'Kiírás:  node koino.js tabla kiir [cím] [port]' + SZIN.vege);
@@ -12322,7 +12322,7 @@ try {
         szerzo,
         rendezes: ervek[0] || undefined,
         irany: ervek[1] || undefined,
-        kartyaGyermekek: await terKartyaGyermekei()   // ⭐ D119 (①b)
+        kartyaSarjak: await terKartyaSarjai()   // ⭐ D119 (①b)
       });
 
       kiir(SZIN.vastag + 'A BELÉPŐ TÉR' + SZIN.vege + '  (' + koinok + ' koino)');
@@ -12340,8 +12340,8 @@ try {
       const orjaratok = await koinokOrjaratai(kartyak.map((k) => k.azonosito));
       for (const k of kartyak) {
         // ⚠️ A név hiányozhat: ha az eseményeket fájlból hoztam be, lehet, hogy a koino
-        // gondolatait ismerem, a SZÜLETÉSÉT nem. Nem találunk ki nevet (D19).
-        const nev = k.nev ?? SZIN.halvany + '(nem ismerem a születését)' + SZIN.vege;
+        // gondolatait ismerem, a LÉTREJÖTTÉT nem. Nem találunk ki nevet (D19).
+        const nev = k.nev ?? SZIN.halvany + '(nem ismerem a létrejöttét)' + SZIN.vege;
         const jel = k.enTagVagyok ? SZIN.jo + '✔' : SZIN.halvany + '·';
         kiir('  ' + jel + SZIN.vege + ' ' + nev
           + SZIN.halvany + '   [' + k.azonosito + ']' + SZIN.vege);
@@ -12363,7 +12363,7 @@ try {
         }
         const o = orjaratok.get(k.azonosito);
         if (o?.fut) {
-          kiir(SZIN.halvany + '      ↻ az őrjárata fut (' + o.port + '-es port' + (o.csaladbol
+          kiir(SZIN.halvany + '      ↻ az őrjárata fut (' + o.port + '-es port' + (o.erdobol
             ? ', az erdejéé — a következő körében felveszi' : '') + ')' + SZIN.vege);
         } else if (o?.parancs) {
           kiir(SZIN.halvany + '      ⚠ nem fut őrjárata — indítás: ' + o.parancs + SZIN.vege);
@@ -12614,8 +12614,8 @@ try {
     //
     // ⛔ A HELY KÖTELEZŐ, és ez nem szigor, hanem a D27/4: **a hely határozza meg a
     // hatókört** — az foglalhat állást, akinek tudatpontja van azon az entitáson, ami alatt
-    // az egyezmény áll, vagy annak bármely leszármazottján. Hely nélkül nem lenne kör, aki
-    // dönt róla; a javaslat szülője amúgy is az érintett entitás.
+    // az egyezmény áll, vagy annak bármely ágbelijén. Hely nélkül nem lenne kör, aki
+    // dönt róla; a javaslat töve amúgy is az érintett entitás.
     case 'altalanos': {
       const { allapot } = await kepetKeszit();
       const cim = ervek[0];
@@ -12723,12 +12723,12 @@ try {
         if (hiba) throw new Error('A besorolás nem javasolható: ' + hiba);
         indoklas = tobbi.join(' ') || null;
       } else {
-        // ⭐ A „gyoker" szó a gyökérre helyezést jelenti — a `null` szülőt a parancssorban
+        // ⭐ A „gyoker" szó a gyökérre helyezést jelenti — a `null` tövet a parancssorban
         // nem lehet leírni, és az üres érv félreérthető lenne.
         const hova = ervek[1];
         if (!hova) throw new Error('Hova helyezzük? (azonosító vagy „gyoker")');
         muvelet = 'Athelyezes';
-        valtozas = { szulo: hova === 'gyoker' ? null : feloldas(hova, allapot.entitasok.keys()) };
+        valtozas = { tove: hova === 'gyoker' ? null : feloldas(hova, allapot.entitasok.keys()) };
         indoklas = ervek[2] ?? null;
       }
 
@@ -13036,7 +13036,7 @@ try {
       // ha ÁTVESZI, ELTÁROLJA, és a következő beszélgetésnél TOVÁBBADJA.
       //
       // ⭐ A KAPU A RÉGI TCP-KAPU HELYÉN: bármikor felel a kopogásra, a bekopogóra visszakopog,
-      // és vele ugyanazt a munkát végzi, mint az őrjárat (`csaladMunkaKeszito`). ⚠️ Ő maga nem
+      // és vele ugyanazt a munkát végzi, mint az őrjárat (`erdoMunkaKeszito`). ⚠️ Ő maga nem
       // kopog senkire — ezért kívülről csak az éri el, aki átjut a portásán: a wifin bárki,
       // nyilvános címen bárki, NAT mögött az, akire ő is kiszólt (vagy akinek a `kapu`
       // paranccsal állandó szabályt kért a routertől).
@@ -13044,11 +13044,11 @@ try {
       // ⭐ D70: a postaláda a futása végéig tartja az író-szerepet, ha most senki nem író —
       // a kézi parancsok ilyenkor NEKI adják át az eseményt, és a lánc vége egy helyen dől el.
       await tar.iroLeszek();
-      // ⭐⭐ D119 (③): a postaláda a CSALÁDOT szolgálja — a család koinoi ezen a készüléken (példányként, az író-szereppel is).
-      await csaladMegnyitasa({ iro: true });
+      // ⭐⭐ D119 (③): a postaláda az ERDŐT szolgálja — az erdő koinoi ezen a készüléken (példányként, az író-szereppel is).
+      await erdoMegnyitasa({ iro: true });
       const res = await resAllapotKeszites();
       const kapu = await udpKapuNyitasa({
-        port, munka: csaladMunkaKeszito(res), bekopogoKorlat: BEKOPOGO_KORLAT,
+        port, munka: erdoMunkaKeszito(res), bekopogoKorlat: BEKOPOGO_KORLAT,
         jelez: kapuJelzesKiiro()
       });
       await kapuPortjaFeljegyzese(kapu.port);
@@ -13057,8 +13057,8 @@ try {
       // futtatja, cím beírása nélkül megtalál minket. ⚠️ Nem kiáltunk magunktól, csak
       // válaszolunk — és ha nem megy, a postaláda ettől még dolgozik.
       const valaszolo = await felfedezoValaszolo({ koino: KOINO, sajatPort: kapu.port });
-      // ⭐⭐ D119 (⑥): a család új koinoi a postaládának is (percenként — körei nincsenek).
-      setInterval(() => { csaladUjKoinoi().catch(() => {}); }, 60 * 1000);
+      // ⭐⭐ D119 (⑥): az erdő új koinoi a postaládának is (percenként — körei nincsenek).
+      setInterval(() => { erdoUjKoinoi().catch(() => {}); }, 60 * 1000);
 
       kiir(SZIN.vastag + 'POSTALÁDA' + SZIN.vege + SZIN.halvany
         + '   (a UDP-kapu nyitva a ' + kapu.port + '-es porton)' + SZIN.vege);
@@ -13109,16 +13109,16 @@ try {
           const kd = e.fajta === 'szelet' ? koinonDarabBol(e.kulcs) : null;
           // ⭐⭐ D130 (④b): a kosár látott tartói (a hirdetés találatából)
           const ksz = kd ? (h.kosarak ?? []).find((x) => x.kulcs === e.kulcs) : null;
-          // ⭐⭐ D130 (④c4): az örökölt kosárnál az átadás sora is
+          // ⭐⭐ D130 (④c4): az átvett kosárnál az átadás sora is
           kiir('  ' + (e.tarolta > 0 ? SZIN.jo + '✓' : SZIN.nem + '✗') + SZIN.vege + ' '
             + (kd ? 'koinon-kosár ' + kd.melyseg + ':' + kd.darab + (ksz ? ' (' + kosarSzamlalasSzovege(ksz)
-              + (ksz.orokolt ? '; örökölt — nélkülem is megvolt ' + ksz.sor + '/' + KOINON_ATADAS_SOR + ' ellenőrzésen' : '') + ')' : '')
+              + (ksz.atvett ? '; átvett — nélkülem is megvolt ' + ksz.sor + '/' + KOINON_ATADAS_SOR + ' ellenőrzésen' : '') + ')' : '')
               : e.fajta + ' ' + (e.fajta === 'szelet' ? e.kulcs.slice(0, 12) + '…' : e.kulcs)) + SZIN.halvany + '  · ' + e.tarolta
             + '/' + e.probalt + ' gép tárolta' + SZIN.vege);
         }
         for (const x of h.atadott ?? []) {
           const d = koinonDarabBol(x.kulcs);
-          kiir(SZIN.jo + '  🧺 az örökölt ' + d.melyseg + ':' + d.darab + ' kosarat átadtam: nélkülem is a cél látszott ' + KOINON_ATADAS_SOR
+          kiir(SZIN.jo + '  🧺 az átvett ' + d.melyseg + ':' + d.darab + ' kosarat átadtam: nélkülem is a cél látszott ' + KOINON_ATADAS_SOR
             + ' egymás utáni ellenőrzésen (KO18 (C))' + SZIN.vege);
         }
         if (!h.eredmeny.some((e) => e.probalt > 0)) {
@@ -13307,7 +13307,7 @@ try {
       const sor = (t, behuz) => {
         const ered = e.tetelek.get(t.az);
         const jel = !ered?.rendben ? SZIN.nem + '✗ ' + (ered?.ok ?? 'hibás') + SZIN.vege
-          // ⭐ D116: az ellenőrzött minták a pont-eseményesek ÉS a darab-minták (a gyerek születésével) együtt
+          // ⭐ D116: az ellenőrzött minták a pont-eseményesek ÉS a darab-minták (a hajtás létrejöttével) együtt
           : ered.mintazott ? SZIN.jo + '✓ ellenőrizve (' + (ered.minta.ellenorzott + (ered.minta.darabEllenorzott ?? 0))
             + ' minta)' + SZIN.vege
             : SZIN.halvany + (t.forras === 'bemondott' ? 'bemondás (a tartója sem tartja)' : 'bemondás') + SZIN.vege;
@@ -13317,7 +13317,7 @@ try {
           + (Number.isSafeInteger(t.ad) ? ' · alatta ' + t.ad + (t.adb ? '+' : '') : '')
           + (t.felkerult ? ' · felkerült' : '') + SZIN.vege + '  ' + jel);
       };
-      // ⭐ D102: egy lista, össz-pont szerint csökkenően; a mélyebb tételt a szülője alá húzzuk be.
+      // ⭐ D102: egy lista, össz-pont szerint csökkenően; a mélyebb tételt a töve alá húzzuk be.
       const melyseg = new Map([[kulcs, 0]]);
       for (const t of r.valasz?.lista ?? []) {
         const mm = (melyseg.get(t.sz ?? GYOKER_KULCS) ?? 0) + 1;
@@ -13357,10 +13357,10 @@ try {
       // ===== ⭐⭐ D93: A TAGSÁGOM — a láncom mélysége, és a tagsági csomag kiadása (a saját azonosság-szeletembe) =====
       const h = await sajatHorgonyom();
       const hb = h ? null : (await meghivomOlvasasa())?.bekapcsolodas;
-      if (azonositoAlaku(hb?.szulo)) {
-        // ⭐⭐ D132 (①c (A)): a meghívóm bekapcsolódásra szól — a koino születésére vár (vagy nem ment: kimondva)
+      if (azonositoAlaku(hb?.tove)) {
+        // ⭐⭐ D132 (①c (A)): a meghívóm bekapcsolódásra szól — a koino létrejöttére vár (vagy nem ment: kimondva)
         kiir(hb.hiba ? SZIN.nem + 'A bekapcsolódás nem ment: ' + hb.hiba + SZIN.vege
-          : SZIN.halvany + 'A bekapcsolódásod a koino születésére vár — az első csere hozza, utána az őrjárat magától bekapcsolódik.' + SZIN.vege);
+          : SZIN.halvany + 'A bekapcsolódásod a koino létrejöttére vár — az első csere hozza, utána az őrjárat magától bekapcsolódik.' + SZIN.vege);
         break;
       }
       if (!h) { kiir(SZIN.nem + 'Még nincs belépésed: node koino.js belep' + SZIN.vege); break; }
@@ -13442,7 +13442,7 @@ try {
       const reszvetel = await reszvetelHalmazom(kf);
       kiir(SZIN.vastag + 'VÁLLALOM (tartós tár): ' + v.szeletek.size + ' szelet' + SZIN.vege);
       kiir(SZIN.halvany + '  ' + pontosak.length + ' tudatpontos · ' + v.azonossag.length + ' azonosság-szelet'
-        + (v.koinoSzuletes ? ' · a koino születése' : '')
+        + (v.koinoLetrejotte ? ' · a koino létrejötte' : '')
         + (v.kifuto.size ? ' · ' + v.kifuto.size + ' kifutó (a pontomat levettem, de még követem — D104)' : '')
         + ' · ' + osszegzoDb + ' összegezve (nagy, a küszöb: '
         + KETFOK.kuszob + ' esemény)' + ((await kiszolgalasBeallitas()).mindent ? ' · „mindent” beállítás (D83/2)' : '')
@@ -13452,7 +13452,7 @@ try {
       // ⭐⭐ D130 (③c): a koinon darabom — a mélysége az ismert tagokból, és amit belőle tartok.
       const knV = await koinonMelysegem();
       const koinonbol = (await tar.bejelentesek(KOINON_KULCS)).filter((e) => esemenyKoinoja(e) === KOINO && knV.tartja(e));
-      // ⭐⭐ D130 (③f): az `r` a koino születéséből (a szabályai között: koinonPeldany)
+      // ⭐⭐ D130 (③f): az `r` a koino létrejöttéből (a szabályai között: koinonPeldany)
       kiir(SZIN.halvany + '  a koinon darabja: ' + knV.melyseg + '. mélység (' + knV.tagok + ' ismert tag, r = ' + knV.r
         + (knV.melyseg ? ' — 2^' + knV.melyseg + ' darabból egy' : ' — egy darab: az egész koinon') + ') · '
         + new Set(koinonbol.filter((e) => KOINON_TIPUSOK.has(e.tipus)).map((e) => szelet(e))).size + ' általános egyezmény, '
@@ -13477,7 +13477,7 @@ try {
         for (const t of knHirdetes) {
           const d = koinonDarabBol(t.kulcs);
           const x = szamlalt[t.kulcs];
-          kiir(SZIN.halvany + '    ' + d.melyseg + ':' + d.darab + (t.kulcs === knV.darab ? '' : x?.orokolt ? ' (örökölt — D130 ④c4)'
+          kiir(SZIN.halvany + '    ' + d.melyseg + ':' + d.darab + (t.kulcs === knV.darab ? '' : x?.atvett ? ' (átvett — D130 ④c4)'
             : ' (segítő — D130 ④c1)') + ': ' + (x && Number.isFinite(x.latott) && Number.isFinite(x.cel)
             ? kosarSzamlalasSzovege(x) + ' (' + Math.max(0, Math.round((Date.now() - (x.ido ?? 0)) / 60000)) + ' perce számoltam; D130 ④b)'
             : 'a tartóit még nem számoltam — az őrjárat címjegyzék-köre számolja (D130 ④b)') + SZIN.vege);
@@ -13641,7 +13641,7 @@ try {
       // bulit kér, a cím 2 percig érdekes. *Nincs varázsszám (9. szabály): a határ abból
       // következik, ami amúgy is adott.*
       const udpElevules = Math.max(60000, Math.round(perc * 60 * 1000));
-      // ⭐ A RÉSEN VÉGZETT MUNKA ÁLLAPOTA — a kör frissíti, a munka olvassa (`csaladMunkaKeszito`).
+      // ⭐ A RÉSEN VÉGZETT MUNKA ÁLLAPOTA — a kör frissíti, a munka olvassa (`erdoMunkaKeszito`).
       // Benne a tábla-kulcs (⛔ nem az azonosságunk, D6), a kötések és a friss UDP-címek.
       const res = await resAllapotKeszites({ udpElevules });
       const kotesTar = res.kotesTar;
@@ -13672,12 +13672,12 @@ try {
       // ⭐ D70: az őrjárat a futása végéig tartja az író-szerepet, ha most senki nem író —
       // a kézi parancsok ilyenkor NEKI adják át az eseményt, és a lánc vége egy helyen dől el.
       await tar.iroLeszek();
-      // ⭐⭐ D119 (③): az őrjárat munkája a CSALÁDOT cseréli (a közös koinok egy munkában, társanként) — a kör céljai még a fő
-      // koinoéi (a ④ teszi a családra).
-      await csaladMegnyitasa({ iro: true });
+      // ⭐⭐ D119 (③): az őrjárat munkája az ERDŐT cseréli (a közös koinok egy munkában, társanként) — a kör céljai még a fő
+      // koinoéi (a ④ teszi az erdőre).
+      await erdoMegnyitasa({ iro: true });
       const kapu = await udpKapuNyitasa({
         port,
-        munka: csaladMunkaKeszito(res),
+        munka: erdoMunkaKeszito(res),
         bekopogoKorlat: BEKOPOGO_KORLAT,
         jelez: kapuJelzesKiiro()
       });
@@ -13720,14 +13720,14 @@ try {
       // Vég nélküli kör. Az induló címeket MINDEN körben újraolvassuk, hogy egy közben
       // felvett társ azonnal beleférjen (a `tars` parancs egy másik ablakban futhat).
       for (;;) {
-        // ⭐⭐ D119 (⑥): a család új koinoi (a lapról született gyermek, egy bekapcsolódás, egy csatlakozás) — újraindítás nélkül.
-        await csaladUjKoinoi();
+        // ⭐⭐ D119 (⑥): az erdő új koinoi (a lapról létrejött sarj, egy bekapcsolódás, egy csatlakozás) — újraindítás nélkül.
+        await erdoUjKoinoi();
         const induloLista = await tarolo.olvas();
         let sikeresEbbenAKorben = 0;    // ⭐ hányan feleltek — ettől lesz a körből BULI
         // ⭐ Az alsó sáv (2026-10-15): a kör eredménye a lapnak (hány címre kopogtunk, hány új esemény jött).
-        // ⭐ D119 (⑥): a család minden koinojába — a lap koinonként látja, fut-e az őrjárata (CS5 (A)).
+        // ⭐ D119 (⑥): az erdő minden koinojába — a lap koinonként látja, fut-e az őrjárata (CS5 (A)).
         let korCelok = 0, korUj = 0;
-        await csaladKorFeljegyzese((a) => korKezdete(a, { perc, port: kapu.port, most: Date.now(), pid: process.pid }));
+        await erdoKorFeljegyzese((a) => korKezdete(a, { perc, port: kapu.port, most: Date.now(), pid: process.pid }));
 
         // ⭐⭐⭐ AZ ABLAK VÉGE: ebből jön a menetek korlátja ÉS a kopogásé is (30. mérés).
         const kozMs = Math.max(1, Math.round(perc * 60 * 1000));
@@ -13763,12 +13763,12 @@ try {
         };
         for (const c of kopogasCeljai(kotesJegyzek, res.frissUdp)) felvesz(c.cim, c.port, c.alairo);
         // ⭐⭐ D119 (④b): a KOINO-SZINTŰ célok (a raj, a befejezetlen fájlok forrásai, a függő kérelmek, a továbbítások, a
-        // kopogtatók) a család minden példányából (a fő elöl), a saját munka-állapotukkal — címre és tábla-kulcsra összefésülve
+        // kopogtatók) az erdő minden példányából (a fő elöl), a saját munka-állapotukkal — címre és tábla-kulcsra összefésülve
         // (egy társnak egy munka: a kapu az azonos aláírójú címeket egy csoportként hívja).
         const fajlForrasCelok = new Set();
-        for (const [k, pk] of csaladPeldanyok) {
+        for (const [k, pk] of erdoPeldanyok) {
           try {
-            const kc = await pk.korCeljaim(await csaladAllapota(k, res), celok);
+            const kc = await pk.korCeljaim(await erdoAllapota(k, res), celok);
             for (const c of kc.celok) felvesz(c.hoszt, c.port, c.alairo ?? null);
             for (const a of kc.fajlForrasok) fajlForrasCelok.add(a);
           } catch (hiba) {
@@ -13783,7 +13783,7 @@ try {
         for (let i = celok.length - 1; i >= 0; i--) {
           // ⚠️ D114: a fájl-forrást a fájl miatt hívjuk, nem az újdonságért — a D99 kihagyása rá nem vonatkozik.
           if (fajlForrasCelok.has(celok[i].alairo)) continue;
-          if (await csaladCsereKihagyhato(celok[i].alairo, kozMs / 2)) { celok.splice(i, 1); kihagyott++; }   // ⭐ D119 (④a)
+          if (await erdoCsereKihagyhato(celok[i].alairo, kozMs / 2)) { celok.splice(i, 1); kihagyott++; }   // ⭐ D119 (④a)
         }
         if (kihagyott) {
           kiir(SZIN.halvany + '  · ' + ora() + ' ' + kihagyott + ' társat most nem hívok — ebben a fél körben már cseréltünk, és'
@@ -13853,7 +13853,7 @@ try {
           //
           // ⛔ MIÉRT: egy menet alatt a hír **egy lépést** tesz a láncban — amit az egyik
           // társtól kaptam, arról a többi még nem tud. ⭐ Ha újra kopogunk azokra, akikkel a
-          // munka sikerült, a tudás az ablakon belül **nemzedékenként** terjed.
+          // munka sikerült, a tudás az ablakon belül **hullámonként** terjed.
           //
           // ⭐⭐ MÉRVE (30. mérés): **az ismétlés ÖNMAGÁBAN semmit nem ér** (8,9 → 8,6 perc), az
           // **igazítással együtt viszont ×30** (8,9 → 0,3 perc), ritka gráfon pedig a működés
@@ -13899,12 +13899,12 @@ try {
           korCelok = elso.celok;
           korUj = osszesUj;
 
-          // ⭐⭐ M3 (a): A KOPOGTATÓK KUDARC-SZÁMLÁLÓJA — az első menet eredményei a család minden példányának kopogtatóira (a
+          // ⭐⭐ M3 (a): A KOPOGTATÓK KUDARC-SZÁMLÁLÓJA — az első menet eredményei az erdő minden példányának kopogtatóira (a
           // sikeres nulláz, a sikertelen nő; 3 egymás utáni kudarc után 6 órára tiltott — a DHT zaja). A rekesz címe kivétel.
           try {
             let tiltott = 0;
-            for (const [k] of csaladPeldanyok) {
-              const a = await csaladAllapota(k, res);
+            for (const [k] of erdoPeldanyok) {
+              const a = await erdoAllapota(k, res);
               if (!a.kopogtatok?.size) continue;
               a.kopogtatoTiltott ??= new Map();
               tiltott += kopogtatoEredmenyek(a.kopogtatok, a.kopogtatoTiltott, elso.eredmenyek, Date.now()).length;
@@ -13968,7 +13968,7 @@ try {
           const korUtan = Date.now() + (Number.parseInt(process.env.KOINO_ORAELTOLAS ?? '0', 10) || 0);
           const kovetkezo = Math.ceil((korUtan + 1) / kozMs) * kozMs - (korUtan - Date.now());
           // ⭐ M7: és ha egy belépés még keresi az első kapcsolatot, ez a kör egy próbálkozás volt (ha volt célja)
-          await csaladKorFeljegyzese((a) => belepesKopogasa(korVege(a, { perc, port: kapu.port, kulso: res.sajatKulsoUdp ?? null,
+          await erdoKorFeljegyzese((a) => belepesKopogasa(korVege(a, { perc, port: kapu.port, kulso: res.sajatKulsoUdp ?? null,
             kovetkezo, sikeres: sikeresEbbenAKorben, celok: korCelok, uj: korUj, most: Date.now(), pid: process.pid }), { celok: korCelok, most: Date.now() }));
         }
 
@@ -14093,10 +14093,10 @@ try {
             // TCP-s elhozás kikerült (D69/2). *A buli után fenntartott kapcsolat (Csaba,
             // 2026-09-12) most maga a rés — ugyanazon a foglalaton, amin a csere ment.*
 
-            // ⭐⭐ D119 (④d): A HÁZTARTÁS KOINONKÉNT — a család minden példánya a saját munka-állapotával (a fő elöl).
-            for (const [k, pk] of csaladPeldanyok) {
+            // ⭐⭐ D119 (④d): A HÁZTARTÁS KOINONKÉNT — az erdő minden példánya a saját munka-állapotával (a fő elöl).
+            for (const [k, pk] of erdoPeldanyok) {
               try {
-                await pk.orjaratHazimunkaja(await csaladAllapota(k, res), { port, sikeres: sikeresEbbenAKorben });
+                await pk.orjaratHazimunkaja(await erdoAllapota(k, res), { port, sikeres: sikeresEbbenAKorben });
               } catch (hiba) {
                 kiir(SZIN.halvany + '  ⚠ a(z) ' + rovidAzonosito(k) + ' koino háztartása most nem ment végig: ' + hiba.message
                   + SZIN.vege);
@@ -14142,7 +14142,7 @@ try {
           : keses <= Math.min(ABLAK_KESES_TURES, kozMs / 2) ? most
           : Math.ceil((most + 1) / kozMs) * kozMs;
         // ⭐ Az alsó sáv (2026-10-15): a kör vége és a következő ablak (a saját óránkon — a lap ugyanezen a gépen fut).
-        await csaladKorFeljegyzese((a) => korVege(a, { perc, port: kapu.port, kulso: res.sajatKulsoUdp ?? null, kovetkezo: kovetkezoAblak - oraEltolas,
+        await erdoKorFeljegyzese((a) => korVege(a, { perc, port: kapu.port, kulso: res.sajatKulsoUdp ?? null, kovetkezo: kovetkezoAblak - oraEltolas,
           sikeres: sikeresEbbenAKorben, celok: korCelok, uj: korUj, most: Date.now(), pid: process.pid }));
         await new Promise((teljesites) => setTimeout(teljesites, Math.max(0, kovetkezoAblak - (Date.now() + oraEltolas))));
       }
@@ -14642,7 +14642,7 @@ try {
 
     case 'csere': {
       // ⭐ 2026-09-26 ÓTA A KAPUN (D69/2): a kézi csere ugyanazt a munkát végzi, mint az
-      // őrjárat és a postaláda (`csaladMunkaKeszito`) — csere, kötés, tanulás, fájl-randevú.
+      // őrjárat és a postaláda (`erdoMunkaKeszito`) — csere, kötés, tanulás, fájl-randevú.
       // *Ami csak az őrjáratban megy, arról nem tudjuk, hogy kézzel is működik-e — és fordítva.*
       const tarolo = tarsakTarolo();
       const kezdet = Date.now();
@@ -14763,7 +14763,7 @@ try {
     case 'felulet': {
       const port = parseInt(ervek[0], 10) || FELULET_PORT;
 
-      // ⭐ A KEZELŐ ITT SZÜLETIK, NEM A KAPUBAN. A kapu semmit nem tud a koinoról; a
+      // ⭐ A KEZELŐ ITT JÖN LÉTRE, NEM A KAPUBAN. A kapu semmit nem tud a koinoról; a
       // domain-tudás mind ezen az egy függvényen megy át. Ez tartja a nyilat
       // „felület → program" irányba (felulet_terv 3. pont).
       //
@@ -14830,11 +14830,11 @@ try {
       // ⭐⭐ FL1 (Csaba, 2026-10-31: (B)): A BELÉPETT KOINO A SAJÁT PÉLDÁNYÁVAL
       // ===================================
       //
-      // Ugyanaz a gyár, amivel a család őrjárata dolgozik (`koinoPeldanyEgyszer`): a koino átmeneti tára, a bemondásai, a függő
+      // Ugyanaz a gyár, amivel az erdő őrjárata dolgozik (`koinoPeldanyEgyszer`): a koino átmeneti tára, a bemondásai, a függő
       // kérelmei, a felderítése, a postafiókja, a bekapcsolódása. ⛔ Eddig csak az indításkori koino dolgozott teljesen, a többiben a
-      // lap nézett és írt — mérve: a gyermekben semmit nem kért el (a nézet tartott szeletek nélkül mindent tartottnak vett), így
-      // a bekapcsolódott e-ember a gyermekben újraindításig csak a helyi tudást látta. A lap kéréseit a koino CSALÁDJÁNAK őrjárata
-      // viszi (D119 ④ — a család minden példányának kérelmeit és háztartását); ha nem fut, a lap kimondja (CS5 (A)).
+      // lap nézett és írt — mérve: a sarjban semmit nem kért el (a nézet tartott szeletek nélkül mindent tartottnak vett), így
+      // a bekapcsolódott e-ember a sarjban újraindításig csak a helyi tudást látta. A lap kéréseit a koino ERDEJÉNEK őrjárata
+      // viszi (D119 ④ — az erdő minden példányának kérelmeit és háztartását); ha nem fut, a lap kimondja (CS5 (A)).
       function aktivAllapot() {
         const k = aktivKoino;
         if (!nyitottKoinok.has(k)) {
@@ -14852,7 +14852,7 @@ try {
         return nyitottKoinok.get(k);
       }
 
-      /** ⭐ FL1: a felület megnyitott koinoinak példányai (a fő mindig köztük) — a tér ezek kártyáiról ismert gyermekeit mutatja. */
+      /** ⭐ FL1: a felület megnyitott koinoinak példányai (a fő mindig köztük) — a tér ezek kártyáiról ismert sarjait mutatja. */
       async function feluletPeldanyai() {
         const ki = [foPeldany];
         for (const a of nyitottKoinok.values()) {
@@ -14880,7 +14880,7 @@ try {
           torzsKerhetoi, meghivoKiadasa, kiadottMeghivok, meghivoVisszavonasa, tagsagAllapotom, profilomAllapota,
           telepitesElonezete, kartyaKodjanakKiirasa,
           // ⭐⭐ D126: a közösség feltöltött nézetei (a belépett koinoé — NZ2)
-          nezetFeltoltese, nezetKartyai, nezetKartyaja, nezetBekapcsolasaKeszuleken, nezetKikapcsolasaKeszuleken, nezetKerete, koinoSzuletese,
+          nezetFeltoltese, nezetKartyai, nezetKartyaja, nezetBekapcsolasaKeszuleken, nezetKikapcsolasaKeszuleken, nezetKerete, koinoLetrejotteEsemenye,
           // ⭐⭐ D135: az alapértelmezett nézet és a nézetek képe
           alapNezetBeallitasaKeszuleken, nezetekKepe,
           // ⭐⭐ D137 ②: a nézetek könyvtára
@@ -14894,7 +14894,7 @@ try {
         const olvasoTar = ketTarNezet(tar, atmeneti);
 
         // ===================================
-        // ⭐⭐ ÍRÁS (5.5) — itt születik esemény a lapról
+        // ⭐⭐ ÍRÁS (5.5) — itt jön létre esemény a lapról
         // ===================================
         //
         // ⚠️ MINDEN ÍRÁS EGY MŰVELET a `js/muveletek.js`-ből, ami EGY ALÁÍRT ESEMÉNYT hoz
@@ -14999,11 +14999,11 @@ try {
           // ===================================
           //
           // A lap csak kéri (7. szabály): a beállítás határait a program szabja (`felderites.js`), a felderítést az őrjárat
-          // végzi; itt az első lépés fut (a kérések felvétele). FL1 óta bármelyik belépett koinoban (a koino családjának őrjárata
+          // végzi; itt az első lépés fut (a kérések felvétele). FL1 óta bármelyik belépett koinoban (a koino erdejének őrjárata
           // viszi tovább).
           // ===================================
           // ⭐⭐ D119 (①b): AZ ÚJ KOINO-VERZIÓ A LAPRÓL — ugyanaz a függvény, mint a `koinoverzio` parancsé (a kód-csomag a kártyára, a
-          // gyermek születése a kód nevével, a kártya és a pont). ⚠️ Visszavonhatatlan: a lap előbb megerősítést kér.
+          // sarj létrejötte a kód nevével, a kártya és a pont). ⚠️ Visszavonhatatlan: a lap előbb megerősítést kér.
           // ===================================
           // ⭐⭐ D120: A KÉRÉS (a „kattintás”) — egy határ fölötti elem (`elem`: a fájl lenyomata vagy `kod` — a kártya kódja) vagy
           // egy entitás minden kérhető eleme; a következő csere hozza el. A parancs (`torzs`) és a lap ugyanazt hívja.
@@ -15211,7 +15211,7 @@ try {
               const k = nezetKerdesAlakja(test?.kerdes, test?.adat, m.nyilatkozat.felulet);
               if (k.hiba) return { allapot: 400, adat: { hiba: k.hiba } };
               if (k.kerdes === 'koino') {
-                const sz = await koinoSzuletese();
+                const sz = await koinoLetrejotteEsemenye();
                 // ⚠️ a nézet-felület 1 alakja: a `kartya` marad (egy saját fájlnál null), a `modul` új mező (D137 8.: a régi nem változik)
                 return { adat: { valasz: { azonosito: KOINO, nev: sz?.adat?.nev ?? null, szabalyok: koinoSzabalyai(sz), felulet: m.nyilatkozat.felulet,
                   nezet: { kartya: m.forras.kartya ?? null, modul, cim: m.cim } } } };
@@ -15223,20 +15223,20 @@ try {
                 if (!t) return { allapot: 404, adat: { hiba: 'Nincs ilyen entitás ezen a készüléken.' } };
                 return { adat: { valasz: { azonosito: t.azonosito, szoveg: t.szoveg ?? null, hianyzik: t.szovegHianyzik === true } } };
               }
-              // ⭐⭐ D137 ④ (D137 7.): a síkidom kérdése — UGYANAZ a gyűjtés: a szülő gyerekei a küszöb fölött, és ha nem ismerem mind,
+              // ⭐⭐ D137 ④ (D137 7.): a síkidom kérdése — UGYANAZ a gyűjtés: a tő hajtásai a küszöb fölött, és ha nem ismerem mind,
               // a program elkéri őket (a síkidom útja); a válasz a nézet alakjában (a pakli kártyáiból)
-              if (k.kerdes === 'gyerekek') {
-                const r = await sikidomGyerekek(olvasoTar, KOINO, { szerzo, nezet: pakliNezet, bemondasok: await bemondasok(),
-                  fejlecTudas: await fejlecTudas(), szulo: k.adat.szulo, minPont: k.adat.minPont, kurzor: k.adat.kurzor, darab: k.adat.darab,
+              if (k.kerdes === 'hajtasok') {
+                const r = await sikidomHajtasok(olvasoTar, KOINO, { szerzo, nezet: pakliNezet, bemondasok: await bemondasok(),
+                  fejlecTudas: await fejlecTudas(), tove: k.adat.tove, minPont: k.adat.minPont, kurzor: k.adat.kurzor, darab: k.adat.darab,
                   kartyaval: true });
                 const keres = r.hianyzik.length ? await lapHianyzoinakElkerese(r.hianyzik) : { fuggo: 0 };
-                return { adat: { valasz: { szulo: k.adat.szulo, gyerekek: (r.kartyak ?? []).map(nezetEntitasa),
-                  osszesGyerekPont: Number.isFinite(r.osszesGyerekPont) ? r.osszesGyerekPont : null,
-                  kovetkezo: r.vanTovabb ? gyerekKurzor(r.kurzor) : null, teljes: r.teljes === true, ismert: r.ismert ?? 0,
+                return { adat: { valasz: { tove: k.adat.tove, hajtasok: (r.kartyak ?? []).map(nezetEntitasa),
+                  osszesHajtasPont: Number.isFinite(r.osszesHajtasPont) ? r.osszesHajtasPont : null,
+                  kovetkezo: r.vanTovabb ? hajtasKurzor(r.kurzor) : null, teljes: r.teljes === true, ismert: r.ismert ?? 0,
                   betoltes: keres.fuggo > 0 } } };
               }
               // entitasok — egy oldal a közös képből (a pakli lapos útja, a nézet alakjában). ⭐⭐ D137 ④: a szűrőkkel (az ág, a típus, a
-              // gondolattípus, a kategória, a pontküszöb), és ami hiányzik (az ág-szűréshez egy felmenő, a pont szerinti sorhoz a bejáró
+              // gondolattípus, a kategória, a pontküszöb), és ami hiányzik (az ág-szűréshez egy tő, a pont szerinti sorhoz a bejáró
               // kérése), azt a program elkéri — mint a paklinál (`/api/pakli`)
               const oldal = await pakliOldal(olvasoTar, KOINO, { rendezes: k.adat.rendezes, irany: k.adat.irany,
                 kurzor: k.adat.kurzor ?? undefined, darab: k.adat.darab, szerzo, nezet: pakliNezet, darabOlvas,
@@ -15262,7 +15262,7 @@ try {
                 leiras: typeof test?.leiras === 'string' && test.leiras.trim() ? test.leiras.trim() : null,
                 szabalyok, pont: Number.isSafeInteger(test?.pont) ? test.pont : KEZDO_PONT });
               pakliNezet.horgony = null;
-              return { adat: { success: true, gyermek: v.szuletes.azonosito, nev, kartya: v.kv.azonosito, kod: v.kod, pont: v.pont,
+              return { adat: { success: true, sarj: v.letrejotte.azonosito, nev, kartya: v.kv.azonosito, kod: v.kod, pont: v.pont,
                 hozottOsszeg: v.hozottOsszeg, fajlok: v.kodFajlok, bajt: v.kodBajt } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
@@ -15312,13 +15312,13 @@ try {
 
           // ===================================
           // ⭐⭐ D127: A BEKAPCSOLÓDÁS A LAPRÓL — ugyanaz a függvény, mint a `bekapcsolodas` parancsé (az első kitöltés, a
-          // bekapcsolódás a gyermekben; a szülőben semmi nem íródik). ⚠️ Visszavonhatatlan: a lap előbb megerősítést kér.
+          // bekapcsolódás a sarjban; a tőben semmi nem íródik). ⚠️ Visszavonhatatlan: a lap előbb megerősítést kér.
           // ===================================
           if (utvonal === '/api/bekapcsolodas') {
             try {
               const elhagy = Array.isArray(test?.elhagy) ? test.elhagy.filter((x) => typeof x === 'string') : [];
-              const k = await bekapcsolodasVegrehajtasa(test?.gyermek, elhagy);
-              return { adat: { success: true, gyermek: k.K, nev: k.ksz.adat?.nev ?? null, lancPont: k.c?.sorszam ?? null,
+              const k = await bekapcsolodasVegrehajtasa(test?.sarj, elhagy);
+              return { adat: { success: true, sarj: k.K, nev: k.ksz.adat?.nev ?? null, lancPont: k.c?.sorszam ?? null,
                 hozottOsszeg: k.hozottOsszeg, hozott: k.hozott.length, elhagyva: k.elhagy.length, vitt: k.be.uj,
                 hianyzoMezok: k.hianyzoMezok } };
             } catch (hiba) {
@@ -15359,7 +15359,7 @@ try {
           // ⛔ Egy `multipart` feltöltés ezt az őrt kerülné meg; a base64 ára (+33% egy
           // HELYI kérésen, hálózat nélkül) ennél sokkal olcsóbb.
           //
-          // ⭐ A VÁLASZ `{ url }`, mert az örökölt `FeltoltesKezelo` ezt várja — és az `url`
+          // ⭐ A VÁLASZ `{ url }`, mert az átvett `FeltoltesKezelo` ezt várja — és az `url`
           // a fájl LENYOMATÁRA mutat, ami egyben az ellenőrzés kulcsa is.
           if (utvonal === '/api/feltoltes/kep' || utvonal === '/api/feltoltes/fajl') {
             const { adat: base64, nev } = test ?? {};
@@ -15417,12 +15417,12 @@ try {
             return { adat: { data: { aktiv: aktivKoino } } };
           }
 
-          // ----- ⭐⭐ D132 (③b — KV4 (A)): „🌱 ÚJ KOINO…” a tér sávján — egy FÜGGETLEN koino (új család, üres múlt) -----
+          // ----- ⭐⭐ D132 (③b — KV4 (A)): „🌱 ÚJ KOINO…” a tér sávján — egy FÜGGETLEN koino (új erdő, üres múlt) -----
           //
           // Csaba: „zárt/független attól, amit lemásól koino-hoz, szerintem egy külön opció kéne, mert ahoz nem is kell tudatpont, meg
           // semmi, csak elindít egy újat, amibe azt hív meg, akit akar.” A név, a leírás, a becenév (a lap a névből javasolja — átírható),
           // és egy jelölő: a belépőktől a teljes nevet és a települést kéri (a kötelező profil-mezők — alapból nem); a szabályok az
-          // alapértékek, a koino zárt (D131), tudatpont és kártya nélkül — ugyanaz a születés, mint a `koino "<név>"` parancsé. A lap
+          // alapértékek, a koino zárt (D131), tudatpont és kártya nélkül — ugyanaz a létrejötte, mint a `koino "<név>"` parancsé. A lap
           // utána belép (`ter/valt`), és felkínálja a meghívást; az őrjáratát a felület magától elindítja (③a).
           if (utvonal === '/api/ujkoino' && modszer === 'POST') {
             try {
@@ -15438,10 +15438,10 @@ try {
                 return { allapot: 400, adat: { hiba: 'A „' + becenev + '” becenév már egy másik koinoé ezen a készüléken — adj másikat.' } };
               }
               const profil = test?.profil === true ? ['nev', 'telepules'] : [];
-              const szuletes = await foPeldany.ujKoinoSzuletese(nev, leiras, { zart: true, profil, szabalyok: {} });
-              await koinoBecenevKijelolese(becenev, szuletes.azonosito);
-              orjaratNezesHamarosan();   // ⭐ D132 (③a): az új család őrjárata
-              return { adat: { success: true, koino: szuletes.azonosito, nev, becenev, profil } };
+              const letrejotte = await foPeldany.ujKoinoLetrejotte(nev, leiras, { zart: true, profil, szabalyok: {} });
+              await koinoBecenevKijelolese(becenev, letrejotte.azonosito);
+              orjaratNezesHamarosan();   // ⭐ D132 (③a): az új erdő őrjárata
+              return { adat: { success: true, koino: letrejotte.azonosito, nev, becenev, profil } };
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
             }
@@ -15449,9 +15449,9 @@ try {
 
           // ----- ⭐⭐ D119 (⑥): CSATLAKOZÁS EGY KOINOHOZ a téren — ugyanaz, mint a `csatlakoz` parancsé (`koinoCsatlakozas`) -----
           //
-          // A koino a nevével (a lenyomatával — beillesztve, vagy a tér kártyájáról, ha egy koino-verzió kártyáról ismert gyermek),
-          // és egy nem kötelező becenévvel (azzal indítható az őrjárata). ⚠️ Esemény nem születik: a koino attól lesz ismert, hogy
-          // a tára megnyílik; a születését és a többit a csere hozza. A válasz azt is kimondja, fut-e az őrjárata (CS5 (A)).
+          // A koino a nevével (a lenyomatával — beillesztve, vagy a tér kártyájáról, ha egy koino-verzió kártyáról ismert sarj),
+          // és egy nem kötelező becenévvel (azzal indítható az őrjárata). ⚠️ Esemény nem jön létre: a koino attól lesz ismert, hogy
+          // a tára megnyílik; a létrejöttét és a többit a csere hozza. A válasz azt is kimondja, fut-e az őrjárata (CS5 (A)).
           if (utvonal === '/api/csatlakozas') {
             const k = typeof test?.koino === 'string' ? test.koino.trim() : '';
             const becenev = typeof test?.becenev === 'string' && test.becenev.trim() ? test.becenev.trim() : null;
@@ -15468,10 +15468,10 @@ try {
                   bekapcsolodas: test?.bekapcsolodas === true, ugyanaz: test?.ugyanaz === true });
                 // ⭐ (2026-12-10): a készülék e-embere ebben a koinoban már tag — a meghívót nem használtuk fel (kimondva)
                 if (e.marTag) return { allapot: 400, adat: { hiba: marTagSzovege(e) } };
-                // ⭐⭐ D132 (①c (A)): a szülő tagja — a lap előbb megkérdezi (semmi nem íródott); az igennel újra hívja.
+                // ⭐⭐ D132 (①c (A)): a tő tagja — a lap előbb megkérdezi (semmi nem íródott); az igennel újra hívja.
                 // ⭐ (2026-12-10): ugyanígy, ha a készüléken ebben a koinoban már belépett valaki („te voltál?” — `ugyanaz`)
                 if (e.kerdes) {
-                  return { adat: { kerdes: e.kerdes, koino: e.koino, szulo: e.szulo, szuloNev: e.szuloNev, meghivottNev: e.meghivottNev,
+                  return { adat: { kerdes: e.kerdes, koino: e.koino, tove: e.tove, toveNev: e.toveNev, meghivottNev: e.meghivottNev,
                     ...(e.kerdes === 'ugyanaz' ? { szoveg: ugyanazKerdesSzovege(e) } : {}) } };
                 }
                 // ⭐ MH4 (A): a lap magától az új koinoba lép (a belépő ott várja a meghívást — a kódjával).
@@ -15500,11 +15500,11 @@ try {
               // ⭐ A felület becenevét (a friss készüléken — `GET /api/csatlakozas`) az újraindítás után a felület és az
               // őrjárat is ezzel nyitja: az indító parancs ilyenkor a régi őrjárat portját kapja (azt kell újraindítani).
               const regi = await koinoBecenevFeloldasa(KOINO_BECENEV);
-              // ⭐ FL1: a kártyáról ismert gyermeket az a példány nyitja meg, amelyik koinojának a kártyáján van (a tér a felület
+              // ⭐ FL1: a kártyáról ismert sarjat az a példány nyitja meg, amelyik koinojának a kártyáján van (a tér a felület
               // minden megnyitott koinojának kártyáit mutatja); különben a fő.
               let ismero = foPeldany;
               for (const p of await feluletPeldanyai()) {
-                const gy = await p.terKartyaGyermekei().catch(() => new Map());
+                const gy = await p.terKartyaSarjai().catch(() => new Map());
                 if ([...gy.values()].some((l) => l.some((x) => x.azonosito === k))) { ismero = p; break; }
               }
               const cs = await ismero.koinoCsatlakozas(k, { becenev });
@@ -15595,7 +15595,7 @@ try {
           // esemény**, mert három külön állítás — és mindegyik ugyanazon az
           // `esemenyMentese` kapun megy be (3. szabály).
           if (utvonal === '/api/gondolat') {
-            const { cim, szoveg, gondolatTipusId, kategoriaIds, szuloId, kezdoTudatpont } = test ?? {};
+            const { cim, szoveg, gondolatTipusId, kategoriaIds, toveId, kezdoTudatpont } = test ?? {};
             if (typeof cim !== 'string' || !cim.trim()) {
               return { allapot: 400, adat: { hiba: 'Mi legyen a gondolat címe?' } };
             }
@@ -15606,7 +15606,7 @@ try {
               // ⚠️ A szerkesztő BLOKKOK tömbjét adja, nem szöveget — a koino ezt tárolja
               // (`szoveg[].tartalom`), ahogy a prototípus is.
               szoveg: Array.isArray(szoveg) && szoveg.length ? szoveg : null,
-              szulo: typeof szuloId === 'string' ? szuloId : null,
+              tove: typeof toveId === 'string' ? toveId : null,
               gondolatTipus: typeof gondolatTipusId === 'string' ? gondolatTipusId : null,
               kategoriak: Array.isArray(kategoriaIds) ? kategoriaIds : []
             });
@@ -15632,14 +15632,14 @@ try {
           // ===================================
           //
           // ⛔ EDDIG EZ CSAK A PARANCSSORBÓL MENT (`kategoria`, `gondolattipus`) — a művelet kész volt
-          // (`besorolasLetrehozasa`: szülővel, a leírás szöveg-darabként, ikonnal), a kapun nem volt írási útja.
+          // (`besorolasLetrehozasa`: tővel, a leírás szöveg-darabként, ikonnal), a kapun nem volt írási útja.
           // ⭐ Ugyanaz a három aláírt esemény, mint a gondolatnál: a létrehozás, a kezdő tudatpont (D14), és ha a lap
           // küldte, a küszöbök. A rakomány a prototípus modáljaié (`KategoriaModal`, `GondolatTipusModal` — bájtra
           // változatlanul): a `FormData`-t a lap JSON-ra fordította (`apiHelper.js` `formDataJsonna`), az ikon a
           // feltöltésen át a fájl lenyomat-címe lett; minden mező szöveg, a számokat itt olvassuk ki.
           if (utvonal === '/api/kategoria' || utvonal === '/api/gondolatTipus') {
             const kategoriaE = utvonal === '/api/kategoria';
-            const { nev, leiras, ikon, kezdoTudatpont, szuloId } = test ?? {};
+            const { nev, leiras, ikon, kezdoTudatpont, toveId } = test ?? {};
             if (typeof nev !== 'string' || !nev.trim()) {
               return { allapot: 400, adat: { hiba: 'Mi legyen a neve?' } };
             }
@@ -15656,8 +15656,8 @@ try {
                 nev: nev.trim(),
                 leiras: blokkok,
                 ikon: typeof ikon === 'string' && ikon.trim() ? ikon.trim() : null,
-                // ⭐ Alkategória: a szülő a kategória-kártyáé. A gondolattípusnak nincs szülője (a prototípusban sem).
-                szulo: kategoriaE && typeof szuloId === 'string' && szuloId ? szuloId : null
+                // ⭐ Alkategória: a tő a kategória-kártyáé. A gondolattípusnak nincs töve (a prototípusban sem).
+                tove: kategoriaE && typeof toveId === 'string' && toveId ? toveId : null
               });
             } catch (hiba) {
               return { allapot: 400, adat: { hiba: hiba.message } };
@@ -15693,7 +15693,7 @@ try {
           // felület hiányzott. *Ugyanaz a fajta rés, mint az „Új gondolat" volt.*
           //
           // ⚠️ A RAKOMÁNY A PROTOTÍPUS ALAKJA (`erintettEntitasok`, `modositasAdatok`), mert
-          // az örökölt modal így küldi — a fordítás ITT történik, egy helyen. *A hívó a
+          // az átvett modal így küldi — a fordítás ITT történik, egy helyen. *A hívó a
           // régi; a válasz alkalmazkodik hozzá, nem fordítva.*
           // ⭐⭐ D134 (②c, K4 (A) — Csaba, 2026-12-07): AZ ÁLTALÁNOS JAVASLAT A LAPRÓL — a gondolat kártyájának menüjéből („📢 Általános
           // javaslat létrehozása”). Ugyanaz, mint az `altalanos` parancs: a hely a gondolat, a művelet az álláspont, a kezdő pont a
@@ -15778,7 +15778,7 @@ try {
                 }
               } else if (muvelet === 'Athelyezes') {
                 // ⚠️ A gyökérre helyezés `null` — nem hiányzó mező, hanem kimondott érték.
-                valtozas = { szulo: typeof m.ujSzuloId === 'string' ? m.ujSzuloId : null };
+                valtozas = { tove: typeof m.ujToveId === 'string' ? m.ujToveId : null };
               } else if (muvelet === 'Egyesites') {
                 // ⭐ Az ELSŐ érintett viszi a nevet (a többi beleolvad) — lásd `egyesit`.
                 const ujAdat = test?.egyesitesAdatok?.ujEntitasAdatok;
@@ -15786,10 +15786,10 @@ try {
                 if (erintettek.length === 0) {
                   valtozas = {};
                   if (typeof ujCim === 'string' && ujCim.trim()) valtozas.cim = ujCim.trim();
-                  // ⭐ A nagy ⓘ-bővítés C2 (2026-12-04): a lap „szülő” mezője eddig nem jutott át — az egyesített entitás
-                  // mindig a legközelebbi közös ős alá került. A végrehajtás érti (`valtozas.szulo`), és az elfogadáskor
-                  // is ellenőrzi; üresen nem küldjük (akkor a közös ős a hely).
-                  if (typeof ujAdat?.szuloId === 'string' && ujAdat.szuloId) valtozas.szulo = ujAdat.szuloId;
+                  // ⭐ A nagy ⓘ-bővítés C2 (2026-12-04): a lap „tő” mezője eddig nem jutott át — az egyesített entitás
+                  // mindig a legközelebbi közös tő alá került. A végrehajtás érti (`valtozas.tove`), és az elfogadáskor
+                  // is ellenőrzi; üresen nem küldjük (akkor a közös tő a hely).
+                  if (typeof ujAdat?.toveId === 'string' && ujAdat.toveId) valtozas.tove = ujAdat.toveId;
                   if (!Object.keys(valtozas).length) valtozas = null;
                 }
               }
@@ -15800,7 +15800,7 @@ try {
             // ⭐ AZ EGYESÍTÉS HELYE — már a beküldéskor ugyanaz az ellenőrzés, mint az elfogadáskor
             // (`egyesitesHelyenekHibaja`): ami most rossz, azt ne kelljen napokig szavazni. ⚠️ A döntő ellenőrzés a
             // végrehajtásé (addig a fa változhat) — ez csak korábban szól.
-            const egyesitesHelye = erintettek[0]?.muvelet === 'Egyesites' ? erintettek[0].valtozas?.szulo : undefined;
+            const egyesitesHelye = erintettek[0]?.muvelet === 'Egyesites' ? erintettek[0].valtozas?.tove : undefined;
             if (egyesitesHelye !== undefined) {
               const { allapot } = await kepetKeszit(0, tar, KOINO);
               const hiba = egyesitesHelyenekHibaja(allapot.entitasok, egyesitesHelye, new Set(erintettek.map((r) => r.entitas)));
@@ -15828,7 +15828,7 @@ try {
 
             // ⚠️ AZ `egyezmenyTarhelyId`-T SZÁNDÉKOSAN NEM HASZNÁLJUK. A prototípusban külön
             // meg kellett mondani, hova kerül az egyezmény; a koinoban ez **következmény**:
-            // az egyezmény azonosítója AZONOS a javaslatéval (D17), a javaslat szülője
+            // az egyezmény azonosítója AZONOS a javaslatéval (D17), a javaslat töve
             // pedig az érintett entitás. *A jó szerkezet elvette a mező dolgát.*
 
             let e;
@@ -16003,7 +16003,7 @@ try {
 
         if (modszer !== 'GET') return { allapot: 405, adat: { hiba: 'nem támogatott művelet' } };
 
-        // ⭐⭐ D119 (①b): AZ ÚJ KOINO-VERZIÓ ŰRLAPJA — a kiindulás (`koinoVerzioElonezete`: a szülő szabályai, a szabad pont, a futó
+        // ⭐⭐ D119 (①b): AZ ÚJ KOINO-VERZIÓ ŰRLAPJA — a kiindulás (`koinoVerzioElonezete`: a tő szabályai, a szabad pont, a futó
         // program, és hogy létrehozhatok-e). Semmit nem ír.
         if (utvonal === '/api/koinoverzio') {
           try {
@@ -16064,7 +16064,7 @@ try {
           // ⭐⭐ D123 (PR3): a kártya kódjának MAGJA (ha a mag fájljai megvannak) és a futó programé — a lap két szinten szól
           const kartyaMag = jegyzek ? await kodJegyzekMagja(jegyzek, blob) : null;
           const sajatMagja = (await sajatMag(PROGRAM_GYOKER)).hivatkozas;
-          return { adat: { kartya: e.azonosito, gyermek: e.koinoVerzio.gyermek, kod, jegyzek: jegyzek?.fajlok ?? null, megvan,
+          return { adat: { kartya: e.azonosito, sarj: e.koinoVerzio.sarj, kod, jegyzek: jegyzek?.fajlok ?? null, megvan,
             sajat, egyezik: sajat.lenyomat === kod.lenyomat,
             mag: { kartyae: kartyaMag?.hivatkozas ?? null, sajat: sajatMagja, utak: kartyaMag?.utak ?? null,
               egyezik: kartyaMag ? kartyaMag.hivatkozas.lenyomat === sajatMagja.lenyomat : null } } };
@@ -16120,7 +16120,7 @@ try {
             kerhetok: l ? t.kerhetok.filter((k) => k.elem === l) : t.kerhetok } };
         }
 
-        // ⭐⭐ D119 (①b): A PROGRAM VERZIÓJA — a koino születésének programja és a futó programé (a lap kimondja, ha más).
+        // ⭐⭐ D119 (①b): A PROGRAM VERZIÓJA — a koino létrejöttének programja és a futó programé (a lap kimondja, ha más).
         if (utvonal === '/api/program') {
           return { adat: await programVerzioja() };
         }
@@ -16170,7 +16170,7 @@ try {
             if (!p) return { allapot: 404, adat: { hiba: 'nincs ilyen kézikönyv-bejegyzés (vagy ennek a koinonak nincs kézikönyve)' } };
             return { adat: { nev, azonosito: null, cim: p.cim, szoveg: p.szoveg, forras: 'program', ismert: true, kezikonyvNelkul: true,
               osszesPont: 0, sajatPont: 0, koinonPont: 0, programJavaslat: null,
-              gyerekek: alap.bejegyzesek.filter((x) => x.szulo === nev).map((x) => ({ nev: x.nev, cim: x.cim })) } };
+              hajtasok: alap.bejegyzesek.filter((x) => x.tove === nev).map((x) => ({ nev: x.nev, cim: x.cim })) } };
           }
           // ⭐⭐ D130 (③e, KO9 (A)): ha a bejegyzés nem a koinon-darabomba esik, a közösség módosításait a darab tartói őrzik — elkérjük
           // (a DARABOT: a döntés minden eseményét hordja), a megjegyzés kimondja, és a buborék újrakérdez, amíg úton van.
@@ -16190,7 +16190,7 @@ try {
         }
 
         // ⭐ D112 ⑤: a felderítések és az állásuk (a rögzített rész mérete az átmeneti tárból), és a beállítás határai.
-        // ⭐⭐ D118 (⑥), D127: A BEKAPCSOLÓDÁS ELŐNÉZETE — a saját koinom ismert gyermekei, és mindegyiknél: bekapcsolódhatok-e (ha nem, miért), a
+        // ⭐⭐ D118 (⑥), D127: A BEKAPCSOLÓDÁS ELŐNÉZETE — a saját koinom ismert sarjai, és mindegyiknél: bekapcsolódhatok-e (ha nem, miért), a
         // kerete, a hozott pontjaim. Semmit nem ír (`bekapcsolodasElonezete` — a parancs előkészítése, KZ3 nélkül).
         if (utvonal === '/api/bekapcsolodas') {
           try {
@@ -16254,8 +16254,8 @@ try {
               szerzo,
               rendezes: kereses.get('rendezes') ?? undefined,
               irany: kereses.get('irany') ?? undefined,
-              // ⭐ D119 (①b): a kártyákról ismert gyermekek is — FL1 óta a felület minden megnyitott koinojának kártyáiról
-              kartyaGyermekek: new Map((await Promise.all((await feluletPeldanyai()).map((p) => p.terKartyaGyermekei()
+              // ⭐ D119 (①b): a kártyákról ismert sarjak is — FL1 óta a felület minden megnyitott koinojának kártyáiról
+              kartyaSarjak: new Map((await Promise.all((await feluletPeldanyai()).map((p) => p.terKartyaSarjai()
                 .catch(() => new Map())))).flatMap((m) => [...m]))
             });
             // ⭐⭐ D119 (⑥): koinonként, fut-e az őrjárata (CS5 (A)) — ha nem, az indító parancs.
@@ -16289,11 +16289,11 @@ try {
         // ⛔⛔ A PAKLI — EGY OLDAL, SOHA NEM AZ EGÉSZ (9. szabály).
         // A `darab` felülről korlátos, a lapozás kurzoros, a szövegek nincsenek benne.
         // ===================================
-        // ⭐⭐ A HÁZ (D100): A HIERARCHIKUS PAKLI — „láncos-testvéres”, és a hiányzó részek elkérése (H1)
+        // ⭐⭐ A HÁZ (D100): A HIERARCHIKUS PAKLI — „láncos-szomszédos”, és a hiányzó részek elkérése (H1)
         // ===================================
         //
-        // A kiválasztott köré a felmenők, a bogár és a testvérek, a helyi tudásból (`pakli.js` `pakliHierarchia`); amit nem
-        // tudunk (a nem tartott ágak gyerekei, a gyökér szintje, egy ismeretlen felmenő, a megnyitott kártya szövege), azt
+        // A kiválasztott köré a tövek, a bogár és a szomszédok, a helyi tudásból (`pakli.js` `pakliHierarchia`); amit nem
+        // tudunk (a nem tartott ágak hajtásai, a gyökér szintje, egy ismeretlen tő, a megnyitott kártya szövege), azt
         // függő kérelemként beírjuk — az őrjárat hozza —, és a válasz `betoltes` jele mondja meg a lapnak, hogy érdemes
         // újrakérdeznie. ⚠️ A hálózathoz a felület nem nyúl (H1/A): egy kapu van, az őrjáraté.
         // ===================================
@@ -16304,29 +16304,29 @@ try {
         // (`{ sorok, kovetkezoKurzor }`). ⚠️ A modál a lapokat nyers `fetch`-csel kéri (`Authorization: Bearer` — a kapu
         // elfogadja). A darabszámnál a hiányzót a ház útján elkérjük, és kimondjuk, mire épül a fa (D101/M2).
         // ===================================
-        // ⭐⭐ D101 ④: A SÍKIDOM NÉZET — egy szülő gyerekei egy küszöb fölött (kurzorral), és az ős-lánc
+        // ⭐⭐ D101 ④: A SÍKIDOM NÉZET — egy tő hajtásai egy küszöb fölött (kurzorral), és a tő-lánc
         // ===================================
         //
         // A prototípus útvonalai és alakja (`SikidomModal`, M5/A). ⚠️ A kép mindig a tár mai vége (a lap horgonyát nem
-        // vesszük át): a nézet újrakérdez, és a közben megjött gyerekeket látnia kell. A hiányzót a ház útján elkérjük, és
+        // vesszük át): a nézet újrakérdez, és a közben megjött hajtásokat látnia kell. A hiányzót a ház útján elkérjük, és
         // kimondjuk, mire épül a nézet (D101/M2); a `betoltes` jel mondja meg a lapnak, hogy érdemes újrakérdezni.
-        if (utvonal === '/api/sikidom/gyerekek' || utvonal === '/api/sikidom/oslanc') {
+        if (utvonal === '/api/sikidom/hajtasok' || utvonal === '/api/sikidom/tolanc') {
           const kozos = { szerzo, nezet: pakliNezet,
             bemondasok: await bemondasok(),
             fejlecTudas: await fejlecTudas() };
           const szam = (x) => { const n = parseFloat(x); return Number.isFinite(n) ? n : null; };
           let r;
-          if (utvonal === '/api/sikidom/gyerekek') {
+          if (utvonal === '/api/sikidom/hajtasok') {
             const kurzorPont = szam(kereses.get('kurzorPont'));
-            r = await sikidomGyerekek(olvasoTar, KOINO, { ...kozos,
-              szulo: kereses.get('szulo') || null,
+            r = await sikidomHajtasok(olvasoTar, KOINO, { ...kozos,
+              tove: kereses.get('tove') || null,
               minPont: szam(kereses.get('minPont')) ?? 0,
               kurzor: kurzorPont !== null && kereses.get('kurzorId') ? { pont: kurzorPont, id: kereses.get('kurzorId') } : null,
               darab: parseInt(kereses.get('darab'), 10),
               osszesKell: kereses.get('osszesKell') !== '0' });
           } else {
             if (!kereses.get('entitas')) return { allapot: 400, adat: { success: false, message: 'Hiányzó entitás azonosító' } };
-            r = await sikidomOslanc(olvasoTar, KOINO, { ...kozos, entitas: kereses.get('entitas') });
+            r = await sikidomTolanc(olvasoTar, KOINO, { ...kozos, entitas: kereses.get('entitas') });
           }
           const keres = r.hianyzik.length ? await lapHianyzoinakElkerese(r.hianyzik)
             : { kert: 0, fuggo: 0, celos: 0 };
@@ -16378,18 +16378,18 @@ try {
             szerzo,
             nezet: pakliNezet,
             bemondasok: await bemondasok(),
-            // ⭐ D116: a bemondott gyerekszámok — a kártyák „még nem ismert” jeléhez
+            // ⭐ D116: a bemondott hajtásszámok — a kártyák „még nem ismert” jeléhez
             fejlecTudas: await fejlecTudas(),
             darabOlvas: (lenyomat) => fajlBlobTarolo(KOINO).olvas(lenyomat)
           });
           const keres = h.hianyzik.length ? await lapHianyzoinakElkerese(h.hianyzik)
             : { kert: 0, fuggo: 0, celos: 0 };
-          // ⭐ D101 ⑥: a kártyák számlálója — az ága alatti olvasatlan értesítések (a postafiók ős-láncaiból)
+          // ⭐ D101 ⑥: a kártyák számlálója — az ága alatti olvasatlan értesítések (a postafiók tő-láncaiból)
           const olvasatlan = await kartyaSzamlalo();
           // ⭐ D112 ⑤: és ha egy felderítés pillanatképe (rögzítve) — mikor (a kártya „📷” jele)
           const szamlal = (lista) => (lista ?? []).map((k) => ({ ...k, olvasatlanErtesitesek: olvasatlan.get(k.azonosito) ?? 0,
             ...(atmeneti.rogzitesIdeje?.(k.azonosito) ? { rogzitve: atmeneti.rogzitesIdeje(k.azonosito) } : {}) }));
-          return { adat: { ...h, pakli: szamlal(h.pakli), testverek: szamlal(h.testverek),
+          return { adat: { ...h, pakli: szamlal(h.pakli), szomszedok: szamlal(h.szomszedok),
             betoltes: keres.fuggo > 0, kitolKerni: keres.celos, kertKerelmek: keres.kert } };
         }
 
@@ -16409,10 +16409,10 @@ try {
               bemondasok: await bemondasok(),
               // ⭐ D101: a kártya menüjének Rendezése — csak az ág
               agazat: kereses.get('agazat') || undefined,
-              // ⭐ D102: a bejáróhoz — mit tudok a csomópontok gyerekeiről (a gyerekszám és a levágás)
+              // ⭐ D102: a bejáróhoz — mit tudok a csomópontok hajtásairól (a hajtásszám és a levágás)
               fejlecTudas: await fejlecTudas()
             });
-            // ⭐ D101: az ág-szűréshez hiányzó felmenőket a ház útján elkérjük; és kimondjuk a lista határát (M2).
+            // ⭐ D101: az ág-szűréshez hiányzó töveket a ház útján elkérjük; és kimondjuk a lista határát (M2).
             const keres = oldal.hianyzik.length ? await lapHianyzoinakElkerese(oldal.hianyzik)
               : { kert: 0, fuggo: 0, celos: 0 };
             let szigoru = false;
@@ -16432,8 +16432,8 @@ try {
         // ⭐ A BESOROLÁSOK LISTÁJA (5.7) — a GondolatModal lenyílóihoz
         // ===================================
         //
-        // ⚠️ A VÁLASZ A PROTOTÍPUS ALAKJÁT BESZÉLI (`_id`, `nev`, `szuloId`), mert az
-        // örökölt modal így olvassa — ugyanaz a döntés, mint a tudatpont-végpontnál (5.5):
+        // ⚠️ A VÁLASZ A PROTOTÍPUS ALAKJÁT BESZÉLI (`_id`, `nev`, `toveId`), mert az
+        // átvett modal így olvassa — ugyanaz a döntés, mint a tudatpont-végpontnál (5.5):
         // *a hívó a régi; a válasz alkalmazkodik hozzá, nem fordítva.* ⭐ A koinoban a név
         // a `cim` mezőben van (5.4), a fordítás itt történik, egy helyen.
         //
@@ -16452,14 +16452,14 @@ try {
               _id: e.azonosito,
               nev: e.cim,                  // ⭐ a koinoban `cim`; a modal `nev`-et olvas
               ikon: e.ikon ?? null,
-              szuloId: e.szulo ?? null     // a kategória-fa behúzásához
+              toveId: e.tove ?? null     // a kategória-fa behúzásához
             }))
             .sort((a, b) => (a.nev ?? '') < (b.nev ?? '') ? -1 : 1);
 
           return { adat: kategoriaE ? { kategoriak: lista } : { gondolatTipusok: lista } };
         }
 
-        // ⭐ EGY ENTITÁS AZONOSÍTÓ SZERINT (a nagy ⓘ-bővítés C2, 2026-12-04) — az örökölt kereső-mező (`EntitasKeresoMezo`
+        // ⭐ EGY ENTITÁS AZONOSÍTÓ SZERINT (a nagy ⓘ-bővítés C2, 2026-12-04) — az átvett kereső-mező (`EntitasKeresoMezo`
         // `setErtek` → `entitasKeresoHelper.js` `entitasEllenorzes`) így ellenőrzi az előre kitöltött azonosítót: a szerkesztési
         // javaslat csomagjának első tétele a kártya maga. ⛔ Ez a végpont eddig nem volt: a mező a saját kártyára „✗ Nem található
         // entitás”-t mutatott, és a csomag a kártyával nem volt beküldhető (a C böngészős próbája fogta meg). Csak olvas. A válasz
@@ -16524,7 +16524,7 @@ try {
         // A prototípus útvonala és alakja (`KeresesModal`, `EntitasKeresoMezo`): `q`, `tipusok`, `limit` (típusonként,
         // alapból 10, legfeljebb 50), `agEntitasId`. ⛔ A TALÁLAT-SZÁM FELÜLRŐL KORLÁTOS — egy kereső, ami „mindent” adhat
         // vissza, nem kereső. A két tárból keres (amit tartok és amit láttam), és kimondja, hogy a hálózati keresés (a
-        // kereső-réteg) még nincs; ág-szűrésnél a hiányzó felmenőt elkéri (D19, M2).
+        // kereső-réteg) még nincs; ág-szűrésnél a hiányzó tövet elkéri (D19, M2).
         if (utvonal === '/api/kereses') {
           const limit = parseInt(kereses.get('limit'), 10);
           // ⭐ A kereső-réteg ⑦: a hálózati keresés a háttérben (kérdésenként egyszerre egy); a találatai az átmeneti tárba
@@ -16597,12 +16597,12 @@ try {
           return { adat: { data: enyem ? { szavazatTipus: enyem } : null } };
         }
 
-        // ----- HIÁNYZÓ FELMENŐK (5.5) — a TudatpontModal kéri megnyitáskor -----
-        if (utvonal.startsWith('/api/tudatpont/hianyzo-felmenok/')) {
+        // ----- HIÁNYZÓ TÖVEK (5.5) — a TudatpontModal kéri megnyitáskor -----
+        if (utvonal.startsWith('/api/tudatpont/hianyzo-tovek/')) {
           const azonosito = utvonal.split('/')[5];
           if (!azonosito) return { allapot: 400, adat: { hiba: 'melyik entitás tövei?' } };
 
-          const talalat = await hianyzoFelmenok(olvasoTar, KOINO, decodeURIComponent(azonosito),
+          const talalat = await hianyzoTovek(olvasoTar, KOINO, decodeURIComponent(azonosito),
             { ...lapHorgonya, szerzo, nezet: pakliNezet });
           if (!talalat) return { allapot: 404, adat: { hiba: 'nincs ilyen entitás' } };
           // ⭐ (Csaba, 2026-12-06 — „A készülék sajátját”): az „Elérhető egyenleged” is EZEN A KÉSZÜLÉKEN — mint az alsó sáv 🌟-ja
@@ -16617,8 +16617,8 @@ try {
         // ===================================
         //
         // ⭐ A prototípus útvonalai és alakja (`TudatpontokModal`, M5/A): a lista a SAJÁT láncomból (`pakli.js`
-        // `sajatHozzarendelesek`), ág-szűrve a felmenő-láncon (`agHelyzete`). Ha egy felmenő nincs meg, a tétel „nem
-        // eldönthető” — a hiányzó felmenőt a ház útján elkérjük (függő kérelem, az őrjárat hozza).
+        // `sajatHozzarendelesek`), ág-szűrve a tő-láncon (`agHelyzete`). Ha egy tő nincs meg, a tétel „nem
+        // eldönthető” — a hiányzó tövet a ház útján elkérjük (függő kérelem, az őrjárat hozza).
         if (utvonal === '/api/tudatpont/aktiv-hozzarendelesek') {
           const limit = parseInt(kereses.get('limit'), 10);
           const lista = await sajatHozzarendelesek(olvasoTar, KOINO, {
@@ -16672,12 +16672,12 @@ try {
         // ⭐ A csere állapota: a lap ebből mondja ki, mikor cserélt utoljára a készülék és mikor jön a következő kör — és ha
         // egy csere újat hozott, csendben frissül. Az őrjárat írja (egy másik folyamat — `csereAllapot.js`).
         if (utvonal === '/api/csere-allapot') {
-          // ⭐ D119 (⑥): a lap koinojáé (a családi őrjárat a család minden koinojába írja a körét); ha nem fut, az indító parancs.
+          // ⭐ D119 (⑥): a lap koinojáé (az erdőbeli őrjárat az erdő minden koinojába írja a körét); ha nem fut, az indító parancs.
           const kep = csereAllapotKepe(await csereAllapota(KOINO).olvas(), Date.now(), { el: folyamatEl });
           if (!kep.orjarat.fut) {
             const o = (await koinokOrjaratai([...new Set([...(await ismertKoinok(alapHely())), KOINO])])).get(KOINO);
             kep.orjarat.inditas = o?.parancs ?? null;
-            kep.orjarat.csaladbol = o?.csaladbol ?? false;
+            kep.orjarat.erdobol = o?.erdobol ?? false;
           }
           // ⭐ (Csaba, 2026-10-23: „csere után az alsó sáv számai nem frissülnek”): a készülék TUDÁSÁNAK változata — a tartós
           // tár állása és az átmeneti tár változása. Ami kérelemmel jön (böngészés, felderítés), az nem csere: az `utolsoUj`
@@ -16698,7 +16698,7 @@ try {
         // ⚠️ A prototípus típusonként külön útvonalat használ
         // (/api/gondolat/:id/reszletek, /api/kategoria/:id/reszletek, …). A koinoban az
         // azonosító egyértelmű, tehát a típus-előtagot nem is nézzük — de az útvonal
-        // alakját megtartjuk, hogy az örökölt modal változatlanul működjön.
+        // alakját megtartjuk, hogy az átvett modal változatlanul működjön.
         if (utvonal.endsWith('/reszletek') && !utvonal.startsWith('/api/ertekJavaslat/')) {
           const reszek = utvonal.split('/');       // ['', 'api', <tipus>, <id>, 'reszletek']
           const azonosito = reszek[3];

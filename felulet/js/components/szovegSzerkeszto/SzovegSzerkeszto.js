@@ -807,11 +807,11 @@ _ujSzovegesBlokkHozzaadasa(utanBlokkId = null) {
   console.log('SzovegSzerkeszto._ujSzovegesBlokkHozzaadasa - KEZDÉS', { utanBlokkId });
 
   const aktivBlokk = this.blokkLista.getAktiv();
-  const oroklottFormatas = aktivBlokk?.formatas
+  const atvettFormatas = aktivBlokk?.formatas
     ? { ...aktivBlokk.formatas }
     : { felkover: false, dolt: false, alahuzas: false, meret: 16 };
 
-  const ujBlokk = this.blokkLista.hozzaadas('szoveg', { formatas: oroklottFormatas });
+  const ujBlokk = this.blokkLista.hozzaadas('szoveg', { formatas: atvettFormatas });
   this._blokkRenderelese(ujBlokk);
 
   const domElem = this.teruletElem.querySelector(`[data-blokk-id="${ujBlokk.id}"]`);

@@ -244,14 +244,14 @@ function keszulekTerhe(teher, m, M, v) {
     terhek.push(regio1[r]);
   }
   terhek.sort((a, b) => a - b);
-  // Az árva bejegyzések: amelyik régiónak nincs tartója.
-  let arva = 0, osszes = 0;
-  for (let r = 0; r < R1; r++) { osszes += regio1[r]; if (!tartok[r]) arva += regio1[r]; }
+  // A gazdátlan bejegyzések: amelyik régiónak nincs tartója.
+  let gazdatlan = 0, osszes = 0;
+  for (let r = 0; r < R1; r++) { osszes += regio1[r]; if (!tartok[r]) gazdatlan += regio1[r]; }
   const t = [...tartok].sort((a, b) => a - b);
   return {
     atlag: terhek.reduce((s, x) => s + x, 0) / M, p99: szazalekos(terhek, 0.99), legtobb: terhek[terhek.length - 1],
     tartokAtlag: M / R1, tartokP1: szazalekos(t, 0.01), urest: t.filter((x) => x === 0).length / R1,
-    arva: osszes ? arva / osszes : 0, tartok
+    gazdatlan: osszes ? gazdatlan / osszes : 0, tartok
   };
 }
 
@@ -413,7 +413,7 @@ for (const N of NEK) {
       kiir('  (' + mod + ') ' + (osztodas ? 'OSZTÓDÁSSAL (K7)' : 'osztódás nélkül ') + ' — m = ' + m + ' · egy készülék tart: átlag '
         + sz(k.atlag) + ' · 99% ' + sz(k.p99) + ' · a legtöbb ' + sz(k.legtobb) + ' bejegyzés (' + KB(k.legtobb * 0.6 * 1024)
         + ') · tartó / régió: átlag ' + sz(k.tartokAtlag, 1) + ', az alsó 1% ' + k.tartokP1 + ', üres régió ' + pr(k.urest)
-        + ' (árva bejegyzés ' + pr(k.arva) + ')');
+        + ' (gazdátlan bejegyzés ' + pr(k.gazdatlan) + ')');
       if (mod === 'C' && osztodas) {
         for (const kor of [1, 5]) {
           const ks = keses(k.tartok, { kor });
@@ -454,12 +454,12 @@ for (const N of NEK) {
             + pr(g.aranya) + ' — ~' + KB(g.allando * bizonyitek / 30) + '/nap) · a bizonyíték ~' + KB(bizonyitek) + ' ('
             + sz(lepes, 1) + ' lépés)');
         }
-        // ⭐ A közös ősök: k véletlen tag láncának uniója egy b ≈ 2,9-es fában (D = log_b M szint) — a fa teteje közös:
-        // ℓ szinten min(b^ℓ, k) különböző ős → összesen ~k·b/(b−1) + k·(D − log_b k) esemény (a 63. mérés lépésenként ~1,23 KB).
+        // ⭐ A közös tövek: k véletlen tag láncának uniója egy b ≈ 2,9-es fában (D = log_b M szint) — a fa teteje közös:
+        // ℓ szinten min(b^ℓ, k) különböző tő → összesen ~k·b/(b−1) + k·(D − log_b k) esemény (a 63. mérés lépésenként ~1,23 KB).
         {
           const b = 2.9, k0 = gy[4096].elso, D = lepes, lk = Math.log(k0) / Math.log(b);
           const unio = k0 * b / (b - 1) + k0 * Math.max(0, D - lk);
-          kiir('        …a közös ősökkel (a fa teteje egyszer jön): az első kitöltés ~' + sz(unio) + ' lépés (~' + KB(unio * 1.23 * 1024)
+          kiir('        …a közös tövekkel (a fa teteje egyszer jön): az első kitöltés ~' + sz(unio) + ' lépés (~' + KB(unio * 1.23 * 1024)
             + ', a ' + KB(k0 * bizonyitek) + ' helyett); egy új szerző utána ~' + sz(Math.max(1, D - lk), 1) + ' lépés (~'
             + KB(Math.max(1, D - lk) * 1.23 * 1024) + ')');
         }

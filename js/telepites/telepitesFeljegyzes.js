@@ -18,7 +18,7 @@
  *   · Termux: a csomagokat a meghívó egysoros parancsa teszi fel, a telepítő ELŐTT — a csomagkezelő naplója mondja meg
  *     (`$PREFIX/var/log/apt/history.log`): a csomagot az a parancs hozta-e, amelyik a koino hármasát (`nodejs git procps`) telepíti.
  *
- * Használják: `koino.js` (`telepites` parancs — a kulcs születése ELŐTT fut), a `meres/telepitesFeljegyzesProba.js`.
+ * Használják: `koino.js` (`telepites` parancs — a kulcs létrejötte ELŐTT fut), a `meres/telepitesFeljegyzesProba.js`.
  */
 
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';

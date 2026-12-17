@@ -3,7 +3,7 @@
 /* ===== HAMBURGER GOMB ===== */
 /* A HamburgerMenu.js rendereli a konténerbe – nem a HTML tartalmazza */
 /* Minimum 44x44px érintési terület – mobil hozzáférhetőség */
-/* CSS változókkal: a szülő kontextus felülírhatja a színeket */
+/* CSS változókkal: a tő kontextus felülírhatja a színeket */
 .hamburger-gomb {
   display: flex;
   align-items: center;

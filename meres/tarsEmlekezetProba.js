@@ -1,7 +1,7 @@
 // meres/tarsEmlekezetProba.js
 
 // Felelősség: bizonyítani, hogy a TÁRSANKÉNTI EMLÉKEZET (D98/1 — `csere/tarsEmlekezet.js`, a tár állása és a vonal) működik:
-// a változott kulcsok a tár vége óta pontosak (a szelet, a bejelentési helyek, a gyökér, a koino születése, a maradék),
+// a változott kulcsok a tár vége óta pontosak (a szelet, a bejelentési helyek, a gyökér, a koino létrejötte, a maradék),
 // tömörítés után és túl sok változásnál nincs lista; a U osztályozása és a kívüli lenyomat pontos, a hibás üzenet
 // elbukik; és a valódi cserén (UDP-rés, titkosítva) a második csere után a változott szelet AZ ELSŐ SZINT NÉLKÜL átjön
 // (mindkét irányból), a hazug (hiányos) lista után is minden megérkezik (a rendes első szint fut), és a maradék (ahol az
@@ -21,7 +21,7 @@ import { csereUdpResen } from '../js/csere/udpVonal.js';
 import { ujTablaKulcs, nyilvanosResz } from '../js/csere/tablaKulcs.js';
 import { kezfogasAlairasa } from '../js/csere/titkositas.js';
 import { memoriaHalmazTar } from '../js/csere/kozosHalmaz.js';
-import { GYOKER_KULCS, KOINO_SZULETES_KULCS } from '../js/csere/szeletEgyeztetes.js';
+import { GYOKER_KULCS, KOINO_LETREJOTTE_KULCS } from '../js/csere/szeletEgyeztetes.js';
 import {
   valtozottKulcsok, emlekezetFeljegyzes, uOsztalyozasa, kivulLenyomat, uParjai, parokAlakja, valtozottAlakja,
   memoriaEmlekezetTar, VALTOZOTT_KORLAT, EMLEKEZET_TARS_KORLAT
@@ -44,22 +44,22 @@ async function tarIrasa(esemenyek) {
 // 1. A SZÁMÍTÁS
 // ===================================
 
-proba('⭐ a változott kulcsok a feljegyzés óta: a szelet, a bejelentési helye (a gyökér is), a koino születése és a maradék', async () => {
+proba('⭐ a változott kulcsok a feljegyzés óta: a szelet, a bejelentési helye (a gyökér is), a koino létrejötte és a maradék', async () => {
   const sz = await ujEember(KOINO);
-  const szuletes = await sz.tesz('KoinoLetrehozas', { nev: 'P' });
+  const letrejotte = await sz.tesz('KoinoLetrehozas', { nev: 'P' });
   const g1 = await sz.tesz('GondolatLetrehozas', { cim: 'G1', meret: 10 });
   const tar = await tarIrasa([g1]);
   const f = emlekezetFeljegyzes(tar, [g1.azonosito]);
-  const ures = valtozottKulcsok(tar, f, { szuletes: szuletes.azonosito });
-  const g2 = await sz.tesz('GondolatLetrehozas', { cim: 'G2', meret: 10, szulo: g1.azonosito });
+  const ures = valtozottKulcsok(tar, f, { letrejotte: letrejotte.azonosito });
+  const g2 = await sz.tesz('GondolatLetrehozas', { cim: 'G2', meret: 10, tove: g1.azonosito });
   const g3 = await sz.tesz('GondolatLetrehozas', { cim: 'G3', meret: 10 });
-  for (const e of [g2, g3, szuletes]) await esemenyMentese(tar, e, { tanusitvanyok: probaTanusitvanyok([e]) });
-  const v = valtozottKulcsok(tar, f, { szuletes: szuletes.azonosito });
-  const vart = [g1.azonosito, g2.azonosito, g3.azonosito, GYOKER_KULCS, KOINO_SZULETES_KULCS, szuletes.azonosito].sort();
+  for (const e of [g2, g3, letrejotte]) await esemenyMentese(tar, e, { tanusitvanyok: probaTanusitvanyok([e]) });
+  const v = valtozottKulcsok(tar, f, { letrejotte: letrejotte.azonosito });
+  const vart = [g1.azonosito, g2.azonosito, g3.azonosito, GYOKER_KULCS, KOINO_LETREJOTTE_KULCS, letrejotte.azonosito].sort();
   // a szűrő a változottakra hat, a maradékra nem
-  const szurt = valtozottKulcsok(tar, f, { szuletes: szuletes.azonosito, szuro: (k) => k === g2.azonosito });
+  const szurt = valtozottKulcsok(tar, f, { letrejotte: letrejotte.azonosito, szuro: (k) => k === g2.azonosito });
   return JSON.stringify(ures) === JSON.stringify([g1.azonosito]) && JSON.stringify(v) === JSON.stringify(vart)
-    && JSON.stringify(szurt) === JSON.stringify([g1.azonosito, g2.azonosito, KOINO_SZULETES_KULCS].sort());
+    && JSON.stringify(szurt) === JSON.stringify([g1.azonosito, g2.azonosito, KOINO_LETREJOTTE_KULCS].sort());
 });
 
 proba('⛔ nincs lista: feljegyzés nélkül, más generációnál, ha a tár rövidebb, túl sok eseménynél vagy kulcsnál, túl nagy maradéknál', async () => {

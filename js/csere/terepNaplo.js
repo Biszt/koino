@@ -87,15 +87,15 @@ export function naploAlakja(x) {
 }
 
 /**
- * Egy számlálás bejegyzése: a kosár jele (`m:d`), a látott szám és a cél, hogy a szülőre (1) / a nagyszülőre (2) is ránézett-e, és a
+ * Egy számlálás bejegyzése: a kosár jele (`m:d`), a látott szám és a cél, hogy a tágabb kosárra (1) / a kettővel tágabb kosárra (2) is ránézett-e, és a
  * látott címek lenyomata (legfeljebb `LENYOMAT_KORLAT`).
  */
-export function szamlalasBejegyzes({ most, jel, latott, cel, szulovel = false, nagyszulovel = false, cimek = [], koino, megerositett = null,
+export function szamlalasBejegyzes({ most, jel, latott, cel, tagabbal = false, kettovelTagabbal = false, cimek = [], koino, megerositett = null,
   kerdezett = null }) {
   const a = [...new Set([...cimek].map((c) => cimLenyomata(koino, c)).filter(Boolean))].slice(0, LENYOMAT_KORLAT);
   // ⭐⭐ KO22 (A): a megerősített tartók (a kérdésre „már tartom”-mal felelt készülékek) lenyomata, és hány címet kérdeztem
   const m = Array.isArray(megerositett) ? [...new Set(megerositett.map((x) => keszulekLenyomata(koino, x)))].slice(0, LENYOMAT_KORLAT) : null;
-  return { t: most, k: jel, l: latott, c: cel, sz: nagyszulovel ? 2 : szulovel ? 1 : 0, a, ...(m ? { m } : {}),
+  return { t: most, k: jel, l: latott, c: cel, sz: kettovelTagabbal ? 2 : tagabbal ? 1 : 0, a, ...(m ? { m } : {}),
     ...(Number.isInteger(kerdezett) && kerdezett >= 0 ? { q: kerdezett } : {}) };
 }
 

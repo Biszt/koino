@@ -84,7 +84,7 @@ for (const n of [100, 1000, 10000, 100000].filter((x) => x <= Math.max(legnagyob
   for (let j = 0; j < minta; j++) {
     const kulcs = String(Math.floor((j * 7919) % n)).padStart(43, 'E');
     const b = await allapotBizonyitek(fa, kulcs);
-    lepesOsszeg += b.testverek.length; lepesMax = Math.max(lepesMax, b.testverek.length); bajtOsszeg += bajt(b);
+    lepesOsszeg += b.szomszedok.length; lepesMax = Math.max(lepesMax, b.szomszedok.length); bajtOsszeg += bajt(b);
     const [e1] = await ido(() => allapotBizonyitekEllenorzese('kiosztas', 1, gyoker, kulcs, b));
     const [e2] = await ido(() => allapotValtozasa('kiosztas', 1, gyoker, kulcs, b, { ertek: null, osszegek: [5] }));
     ellIdoOssz += e1; valtIdoOssz += e2;

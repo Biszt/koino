@@ -56,7 +56,7 @@ const CIMKE_MIN_ATMERO = 48;
 //     képen elmosódott.
 //  3. NEM A KÖZÉPPONTBA teszi, hanem fölé (`sugár × CIMKE_FELETT_ARANY`).
 //     Ez nálunk már nem szépészeti kérdés: a foglalásos mag megszűnése óta a
-//     középpontban a LEGKISEBB GYEREK ül, tehát a középre írt felirat rátakart.
+//     középpontban a LEGKISEBB HAJTÁS ül, tehát a középre írt felirat rátakart.
 const CIMKE_MAX_SOR = 3;            // ennél több sorba nem tördelünk (az utolsó „…"-t kap)
 const CIMKE_FELETT_ARANY = 0.6;     // a kártya közepe ennyiszer a sugárral a középpont FÖLÖTT
 const CIMKE_SOR_SZELESSEG = 1.3;    // a sor legnagyobb szélessége a sugár arányában
@@ -74,13 +74,13 @@ const CIMKE_HATTER = 'rgba(255, 255, 255, 0.78)';
 const IKON_MIN_ATMERO = 96;         // ekkora látszó átmérő alatt nincs mellék-ikon
 const IKON_ALATT_ARANY = 0.5;       // az ikon-sor a középpont ALATT, a sugár arányában
 const IKON_SUGAR_ARANY = 0.10;      // egy ikon sugara a síkidom sugarának arányában
-const IKON_MAX_SUGAR = 22;          // de ennél nagyobbra nem nő (a nagy szülőkön ne uralkodjon)
+const IKON_MAX_SUGAR = 22;          // de ennél nagyobbra nem nő (a nagy töveken ne uralkodjon)
 const IKON_MAX_DARAB = 4;           // legfeljebb ennyi ikon fér ki egy síkidomra
 
 // ===== ELHALVÁNYODÁS: A TÚLNŐTT SÍKIDOM ÁTADJA A HELYET =====
 // A koino_1.0 `calculateOpacity`-je: ahogy egy síkidom túlnő a képernyőn, a
 // kitöltése fokozatosan eltűnik. Nálunk ez azért is kell, mert a KERET eddig
-// végig átlátszatlan maradt — egy óriásira nagyított szülő kontúrja egyszerűen
+// végig átlátszatlan maradt — egy óriásira nagyított tő kontúrja egyszerűen
 // átvágott a képernyőn.
 //
 // A küszöböket a KÉPERNYŐHÖZ mérjük, nem fix képpontban (a 1.0 fix 4000-et
@@ -216,7 +216,7 @@ export class SikidomRajzolo {
     const aktualis = this._aktualisId && cs.id === this._aktualisId;
     const kivalasztott = this._kivalasztottId && cs.id === this._kivalasztottId;
 
-    // Ahogy a síkidom túlnő a képernyőn, átadja a helyet a gyerekeinek: a
+    // Ahogy a síkidom túlnő a képernyőn, átadja a helyet a hajtásainak: a
     // kitöltése ÉS a kerete is fokozatosan elhalványul (lásd HALVANYODAS_KEZDET).
     const lathatosag = this.halvanyodas(kep.kepSugar);
     if (lathatosag <= 0) return;
@@ -280,7 +280,7 @@ export class SikidomRajzolo {
   }
 
   // ===== ÜRES MAG RAJZOLÁSA (szaggatott kör) =====
-  // A síkidom közepén hagyott hely a MÉG BE NEM TÖLTÖTT, gyengébb testvéreké.
+  // A síkidom közepén hagyott hely a MÉG BE NEM TÖLTÖTT, gyengébb szomszédoké.
   // Szaggatott vonallal jelöljük, hogy látsszon: itt még van világ, érdemes
   // befelé nagyítani. A gyökér-szint magjába súgó-feliratot is teszünk (ott
   // nincs cím, ami elfoglalná a helyet).
@@ -304,7 +304,7 @@ export class SikidomRajzolo {
 
     // ===== A „TOVÁBBI GONDOLATOK" AJÁNLAT =====
     // Akkor kerül ide, ha a kijelző-mag már senkit nem takar, de van még le nem
-    // töltött testvér (lásd `_lathatoLista`). A két felirat SOSEM ütközik: amíg van
+    // töltött szomszéd (lásd `_lathatoLista`). A két felirat SOSEM ütközik: amíg van
     // mit előhívni nagyítással, a „nagyíts befelé" súgó szól; amikor már nincs, ez.
     if (mag.tovabbiTartalom && mag.uresSugarPx >= TOVABBI_FELIRAT_MIN_SUGAR) {
       // A betűméret az ÜRES kör méretéhez igazodik (kis telefon-mag és nagy monitor
@@ -340,7 +340,7 @@ export class SikidomRajzolo {
     if (kep.kepSugar * 2 < CIMKE_MIN_ATMERO) return;
 
     // A címke ugyanúgy halványul, mint maga a síkidom — különben egy kifelé
-    // eltűnő szülő felirata ott maradna a semmiben.
+    // eltűnő tő felirata ott maradna a semmiben.
     const lathatosag = this.halvanyodas(kep.kepSugar);
     if (lathatosag <= HALVANYODAS_MARADEK) return;
 
@@ -367,7 +367,7 @@ export class SikidomRajzolo {
     const kartyaMagassag = sorok.length * sorMagassag + 2 * parkany * 0.7;
 
     // A kártya közepe a síkidom középpontja FÖLÖTT — ott már nem takarja a
-    // középpontba pakolt legkisebb gyereket.
+    // középpontba pakolt legkisebb hajtást.
     const kozepY = kep.kepY - kep.kepSugar * CIMKE_FELETT_ARANY;
 
     c.save();

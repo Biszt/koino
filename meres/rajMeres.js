@@ -8,7 +8,7 @@
 //     (a forrás pedig felveszi őt);
 //   · A CSERE: körönként a tartó a listájáról egy élő tartóval egyezteti a szeletet, és a két lista
 //     összefésülődik (a legutóbb látottak maradnak);
-// — akkor összefüggő marad-e egy szelet raja a lemorzsolódás (eltűnő készülékek) mellett, hány tartó ÁRVUL el
+// — akkor összefüggő marad-e egy szelet raja a lemorzsolódás (eltűnő készülékek) mellett, hány tartó MARAD MAGÁRA
 // (egyetlen élő bejegyzése sincs — ő már csak a D kérelmével éri el a többieket), és mekkora `L` kell?
 //
 // A modell: N készülék, készülékenként átlag V vállalt szelet, a szeletek népszerűsége Zipf-eloszlású (a
@@ -155,7 +155,7 @@ function szimulacio({ N, V, S, L, c, g, korok, mag, szabaly = 'friss' }) {
     const halmaz = new Set(h);
     // irányítatlan összefüggőség (a csere kétirányú)
     const szomszed = new Map(h.map((d) => [d, new Set()]));
-    let arva = 0;
+    let gazdatlan = 0;
     for (const d of h) {
       let elo = 0;
       for (const t of listaja(d, s).keys()) {
@@ -164,7 +164,7 @@ function szimulacio({ N, V, S, L, c, g, korok, mag, szabaly = 'friss' }) {
         szomszed.get(d).add(t);
         szomszed.get(t).add(d);
       }
-      if (!elo) arva++;
+      if (!elo) gazdatlan++;
     }
     const latott = new Set();
     let legnagyobb = 0;
@@ -181,11 +181,11 @@ function szimulacio({ N, V, S, L, c, g, korok, mag, szabaly = 'friss' }) {
       legnagyobb = Math.max(legnagyobb, meret);
     }
     const b = sav(h.length);
-    if (!eredmeny[b]) eredmeny[b] = { szelet: 0, tarto: 0, arva: 0, nagyban: 0, egyben: 0 };
+    if (!eredmeny[b]) eredmeny[b] = { szelet: 0, tarto: 0, gazdatlan: 0, nagyban: 0, egyben: 0 };
     const e = eredmeny[b];
     e.szelet++;
     e.tarto += h.length;
-    e.arva += arva;
+    e.gazdatlan += gazdatlan;
     e.nagyban += legnagyobb;
     if (legnagyobb === h.length) e.egyben++;
   }
@@ -198,7 +198,7 @@ const V = 20, S = Math.round(N * 0.4), g = 0.25;
 kiir('');
 kiir('59. MÉRÉS — A RAJ KIALAKULÁSA (D91) — szimuláció · N = ' + N + ' készülék, ' + S + ' szelet (Zipf), átlag ' + V
   + ' vállalás/készülék, ' + korok + ' kör, csere ' + g + '/kör');
-kiir('  (szeletenként: a tartók hány %-a van a legnagyobb összefüggő darabban · hány % árva · a szeletek hány %-a egyben)');
+kiir('  (szeletenként: a tartók hány %-a van a legnagyobb összefüggő darabban · hány % gazdátlan · a szeletek hány %-a egyben)');
 const szabalyok = (process.argv[4] ?? 'friss,veletlen,vegyes').split(',');
 for (const szabaly of szabalyok) for (const c of [0.005, 0.05]) {
   for (const L of [4, 6, 8]) {
@@ -206,7 +206,7 @@ for (const szabaly of szabalyok) for (const c of [0.005, 0.05]) {
     const e = szimulacio({ N, V, S, L, c, g, korok, mag: 7, szabaly });
     const reszek = ['2–3', '4–10', '11–100', '100+'].filter((b) => e[b]).map((b) => {
       const x = e[b];
-      return b + ': ' + (x.nagyban / x.tarto * 100).toFixed(1) + '% · árva ' + (x.arva / x.tarto * 100).toFixed(1)
+      return b + ': ' + (x.nagyban / x.tarto * 100).toFixed(1) + '% · gazdátlan ' + (x.gazdatlan / x.tarto * 100).toFixed(1)
         + '% · egyben ' + (x.egyben / x.szelet * 100).toFixed(0) + '%';
     });
     kiir('  ' + szabaly.padEnd(8) + ' · lemorzsolódás ' + (c * 100).toFixed(1) + '%/kör · L = ' + String(L).padStart(2) + ' │ ' + reszek.join(' │ ')

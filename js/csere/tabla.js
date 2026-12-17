@@ -55,6 +55,10 @@ const SO_HOSSZ = 20;
 /** A tartalom alakja az n-es változatban (a mai: `koino-cim-1`). */
 const alakja = (n) => 'koino-cim-' + n;
 
+// ⛔ D124 ⑤ (a só bájtra a régi): az erdő rekeszének só-címkéje RÖGZÍTETT BÁJT, nem név — a régi programok ezzel számolják.
+// 🌳 D143 ② (a fa-nyelv) a neveket cserélte, ezt a bájtot nem: különben az 1-es tábla nem a régi (`nyelvProba.js` őrzi).
+const ERDO_SO_CIMKE = '|csalad|';
+
 /**
  * A TÁRSANKÉNTI rekesz „sója" — a két NYILVÁNOS titkosító-kulcsból, fix sorrendben.
  *
@@ -67,23 +71,23 @@ const alakja = (n) => 'koino-cim-' + n;
  * lenyomata, tehát só nélkül a rekeszt **megkeresni sem lehet**. *A tartalmat a
  * titkosítás védi — két külön őr, két külön kérdésre.*
  *
- * ⭐⭐ D119 (⑤c): ÉS A CSALÁDÉ — a kötés-jegyzék családonként külön (`fajlTar.js` `kotesTarolo`), és két független
- * család őrjárata két porton figyel: ha a két család ugyanabba a rekeszbe írna, a későbbi felülírná a korábbi címét, és a
- * társ a másik család kapujára kopogna („MÁSIK koinoé”). A család (a gyökere — a koino neve, a két fél ugyanazt számolja) a
- * só része; `null`: a régi só (a család nélküli hívó).
+ * ⭐⭐ D119 (⑤c): ÉS AZ ERDŐÉ — a kötés-jegyzék erdőnként külön (`fajlTar.js` `kotesTarolo`), és két független
+ * erdő őrjárata két porton figyel: ha a két erdő ugyanabba a rekeszbe írna, a későbbi felülírná a korábbi címét, és a
+ * társ a másik erdő kapujára kopogna („MÁSIK koinoé”). Az erdő (a gyökere — a koino neve, a két fél ugyanazt számolja) a
+ * só része; `null`: a régi só (az erdő nélküli hívó).
  *
  * @param {{titkosito: string}} egyik
  * @param {{titkosito: string}} masik
- * @param {string|null} [csalad]
+ * @param {string|null} [erdo]
  * @param {number} [n] - ⭐ D124 ⑤: a rekesz változata (a mai az 1-es — a só bájtra a régi)
  * @returns {Promise<Buffer>}
  */
-export async function rekeszSoKulcsokbol(egyik, masik, csalad = null, n = 1) {
+export async function rekeszSoKulcsokbol(egyik, masik, erdo = null, n = 1) {
   // ⭐ A SORREND NEM A HÍVÓTÓL FÜGG, hanem a kulcsok szövegétől: ugyanaz a két szöveg van
   // meg mindkét gépen, csak fordítva. *Ugyanaz a trükk, mint a fájl-randevú szerepénél.*
   const kettő = [String(egyik.titkosito), String(masik.titkosito)].sort();
   const bajtok = new TextEncoder().encode(szamozatlanUtan('koino-tabla-so', n) + '|' + kettő.join('|')
-    + (csalad == null ? '' : '|csalad|' + String(csalad)));
+    + (erdo == null ? '' : ERDO_SO_CIMKE + String(erdo)));
   const darat = await crypto.subtle.digest('SHA-256', bajtok);
   return Buffer.from(darat).subarray(0, SO_HOSSZ);
 }
@@ -95,16 +99,16 @@ export async function rekeszSoKulcsokbol(egyik, masik, csalad = null, n = 1) {
  * @param {{alairo: string, titkosito: string}} tarsNyilvanos
  * @param {{hoszt: string, port: number}} cim - a friss külső UDP-címünk
  * @param {number} [most]
- * @param {string|null} [csalad] - a család gyökere (D119 ⑤c — a rekesz a családé)
+ * @param {string|null} [erdo] - az erdő gyökere (D119 ⑤c — a rekesz az erdőé)
  * @param {number} [n] - ⭐ D124 ⑤: a rekesz változata (a mai az 1-es)
  * @returns {Promise<Object>} a `dht.js` `kozzetesz`-ének átadható bejegyzés
  */
-export async function cimBejegyzes(sajatTablaKulcs, tarsNyilvanos, cim, most = Date.now(), csalad = null, n = 1) {
+export async function cimBejegyzes(sajatTablaKulcs, tarsNyilvanos, cim, most = Date.now(), erdo = null, n = 1) {
   console.log('cimBejegyzes - KEZDÉS', { tars: tarsNyilvanos?.alairo?.slice(0, 8), valtozat: n });
 
   const titok = await kozosTitok(sajatTablaKulcs, tarsNyilvanos);
   const so = await rekeszSoKulcsokbol(
-    { titkosito: sajatTablaKulcs.titkositoNyilvanos }, tarsNyilvanos, csalad, n);
+    { titkosito: sajatTablaKulcs.titkositoNyilvanos }, tarsNyilvanos, erdo, n);
 
   // A titkosított rakomány: alak + cím + a kiírás ideje (a fogadó a saját órájához köti).
   const rejtett = await titkositva(titok,
@@ -134,15 +138,15 @@ async function kulcsparVisszaallitasa(leiras) {
 /**
  * Hol keressük a TÁRS rekeszét? — a kulcsa és a közös só.
  *
- * @param {string|null} [csalad] - a család gyökere (D119 ⑤c)
+ * @param {string|null} [erdo] - az erdő gyökere (D119 ⑤c)
  * @param {number} [n] - ⭐ D124 ⑤: a rekesz változata (a mai az 1-es)
  * @returns {Promise<{kulcs: Buffer, so: Buffer}>}
  */
-export async function tarsRekesze(sajatTablaKulcs, tarsNyilvanos, csalad = null, n = 1) {
+export async function tarsRekesze(sajatTablaKulcs, tarsNyilvanos, erdo = null, n = 1) {
   return {
     kulcs: bajtokka(tarsNyilvanos.alairo),
     so: await rekeszSoKulcsokbol(
-      { titkosito: sajatTablaKulcs.titkositoNyilvanos }, tarsNyilvanos, csalad, n)
+      { titkosito: sajatTablaKulcs.titkositoNyilvanos }, tarsNyilvanos, erdo, n)
   };
 }
 

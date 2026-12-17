@@ -8,8 +8,8 @@
 //     ítélettel, amit a szabály-réteg használ: `pontEsemenyMerlege`) pozitív pont áll; D85 óta a javaslat
 //     és a töredék is ilyen, ha pontom van rajta;
 //   · a saját AZONOSSÁG-szeletem (D86) — a `Belepes` horgonyom (az alapítónál a `KoinoLetrehozas`);
-//   · a KOINO SZÜLETÉSE (D90/2) — egyetlen esemény, nélküle a program el sem indul a koinoval.
-// ⛔ A GYÖKÉR (a legfelső szintű születések listája) NEM vállalás (D90/1): azt a G osztja szét.
+//   · a KOINO LÉTREJÖTTE (D90/2) — egyetlen esemény, nélküle a program el sem indul a koinoval.
+// ⛔ A GYÖKÉR (a legfelső szintű létrejöttek listája) NEM vállalás (D90/1): azt a G osztja szét.
 //
 // Erre épül: a két tár (B/2 — ami nem vállalt, az átmenetibe kerül), a „nem tartod” jelzés, később a
 // címjegyzék (G — ezt hirdeti) és a szigorú (b) részvétele (B/3).
@@ -37,11 +37,11 @@ export const KIFUTAS = 24 * 3600 * 1000;
  *
  * @param {Array<Object>} sajatEsemenyek - a saját eseményeim EBBEN a koinoban (bármilyen sorrendben)
  * @param {Object} [beallitas]
- * @param {string|null} [beallitas.koinoSzuletes] - a koino `KoinoLetrehozas` eseményének azonosítója
+ * @param {string|null} [beallitas.koinoLetrejotte] - a koino `KoinoLetrehozas` eseményének azonosítója
  * @param {number} [beallitas.most] - a mostani idő (a kifutáshoz; alapból `Date.now()`)
  * @param {number} [beallitas.kifutas] - a kifutás hossza ms-ban (alapból `KIFUTAS`; 0: nincs kifutás)
- * @param {number} [beallitas.tudatpontKeret] - ⭐ D118/2: a koino kerete (a születéséből; alapból a mai érték)
- * @param {string} [beallitas.koino] - ⭐ D118 (⑤a): a koino neve — a más koinoé (az ős láncomból hozott) pont-esemény a
+ * @param {number} [beallitas.tudatpontKeret] - ⭐ D118/2: a koino kerete (a létrejöttéből; alapból a mai érték)
+ * @param {string} [beallitas.koino] - ⭐ D118 (⑤a): a koino neve — a más koinoé (a tő láncomból hozott) pont-esemény a
  *        számított összeggel számít (`pontEsemenyMerlege` `hozott` — mint a szabály-rétegben)
  * @param {Function} [beallitas.szamit] - ⭐ D118 (⑤b): mely eseményeim számítanak (a jelen réteg — `lancNezete`); a többi a
  *        láncom része (a folytonossághoz), de nem vállalás
@@ -49,7 +49,7 @@ export const KIFUTAS = 24 * 3600 * 1000;
  *        MÁSIK készülékem írta (a laptop lépett be, a telefon felvett készülék): az azonosság szelete a telefoné is — különben a
  *        csere a szeletbe írt eseményeket (a keret átadását) nem hozza el neki
  * @returns {{szeletek: Set<string>, pontok: Map<string, number>, azonossag: Array<string>,
- *            koinoSzuletes: string|null, kifuto: Map<string, number>}} a `kifuto`: a pont nélkül, de még kifutásban
+ *            koinoLetrejotte: string|null, kifuto: Map<string, number>}} a `kifuto`: a pont nélkül, de még kifutásban
  *            tartott szeletek → mikor jár le a kifutásuk
  */
 export function vallalasSzamitasa(sajatEsemenyek, beallitas = {}) {
@@ -85,8 +85,8 @@ export function vallalasSzamitasa(sajatEsemenyek, beallitas = {}) {
     if (typeof h === 'string' && !azonossag.includes(h)) azonossag.push(h);
   }
   for (const a of azonossag) szeletek.add(a);
-  const koinoSzuletes = typeof beallitas.koinoSzuletes === 'string' ? beallitas.koinoSzuletes : null;
-  if (koinoSzuletes) szeletek.add(koinoSzuletes);
+  const koinoLetrejotte = typeof beallitas.koinoLetrejotte === 'string' ? beallitas.koinoLetrejotte : null;
+  if (koinoLetrejotte) szeletek.add(koinoLetrejotte);
   // ⭐⭐ D130 (③e, KO5 (B)): a kézikönyv NEM a vállalás része — a koinon darabjai hordják (a darabomba esők eseményeit a koinon-darab
   // cseréje hozza, a tömörítés a koinon szabálya szerint tartja meg). Eddig (D129 MA4 (B)) a kézikönyv gyökér-szeletét mindenki vállalta.
   // ⭐ D104: a kifutó szeletek — a pont levétele után még `kifutas` ideig.
@@ -98,5 +98,5 @@ export function vallalasSzamitasa(sajatEsemenyek, beallitas = {}) {
     szeletek.add(kulcs);
     kifuto.set(kulcs, ido + kifutas);
   }
-  return { szeletek, pontok: allas.pontok, azonossag, koinoSzuletes, kifuto };
+  return { szeletek, pontok: allas.pontok, azonossag, koinoLetrejotte, kifuto };
 }

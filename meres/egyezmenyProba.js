@@ -3,7 +3,7 @@
 // Mit bizonyít ez a lap?
 //
 // ⛔⛔ Azt a rést, amit a Szakasz 5.3 első órájában MÉRTÜNK: a javaslat elfogadódott, az
-// egyezmény megszületett — **a gondolat címe mégis a régi maradt**. A `javaslatSzamitas.js`
+// egyezmény létrejött — **a gondolat címe mégis a régi maradt**. A `javaslatSzamitas.js`
 // kiszámolta a `valtozas`-t, de az `allapotSzamitas.js` soha nem olvasta.
 //
 // ⭐ Itt azt mérjük, hogy a hurok BEZÁRUL: az elfogadott szerkesztési egyezmény rákerül az
@@ -102,7 +102,7 @@ proba('⛔ Az ELVETETT javaslat nem ír át semmit', async () => {
 proba('⛔⛔ Az ÁLTALÁNOS egyezményből nem következik entitás-változás (D27)', async () => {
   const e = await eset({ fajta: 'altalanos' });
   const k = await kep(e.esemenyek);
-  // Az egyezmény MEGSZÜLETIK — csak nem hajtódik végre.
+  // Az egyezmény LÉTREJÖN — csak nem hajtódik végre.
   const j = k.javaslatok.get(e.javaslat.azonosito);
   return j.egyezmeny !== null
     && cime(k, e.gondolat) === 'EREDETI CÍM'
@@ -200,51 +200,51 @@ proba('⭐⭐⭐ A SORREND a LEJÁRAT szerint dől el, nem a bejárás szerint',
 // 4. ÁTHELYEZÉS — és a kör-csapda
 // ===================================
 
-/** Szülő + gyerek, és egy áthelyezési javaslat a gyerekre. */
-async function faEset(ujSzulo) {
+/** Tő + hajtás, és egy áthelyezési javaslat a hajtásra. */
+async function faEset(ujTove) {
   const gazda = await ujEember();
   const esemenyek = [];
 
-  const szulo = await gazda.tesz('GondolatLetrehozas', { cim: 'SZÜLŐ', meret: 10 }, KEZDET);
-  esemenyek.push(szulo);
+  const tove = await gazda.tesz('GondolatLetrehozas', { cim: 'TŐ', meret: 10 }, KEZDET);
+  esemenyek.push(tove);
   esemenyek.push(await gazda.tesz('TudatpontRendezes',
-    { entitas: szulo.azonosito, pont: 100 }, KEZDET));
+    { entitas: tove.azonosito, pont: 100 }, KEZDET));
 
-  const gyerek = await gazda.tesz('GondolatLetrehozas',
-    { cim: 'GYEREK', meret: 10, szulo: szulo.azonosito }, KEZDET);
-  esemenyek.push(gyerek);
+  const hajtas = await gazda.tesz('GondolatLetrehozas',
+    { cim: 'HAJTÁS', meret: 10, tove: tove.azonosito }, KEZDET);
+  esemenyek.push(hajtas);
   esemenyek.push(await gazda.tesz('TudatpontRendezes',
-    { entitas: gyerek.azonosito, pont: 100 }, KEZDET));
+    { entitas: hajtas.azonosito, pont: 100 }, KEZDET));
   esemenyek.push(await gazda.tesz('ErtekJavaslat',
-    { entitas: szulo.azonosito, ertekek: KUSZOBOK }, KEZDET));
+    { entitas: tove.azonosito, ertekek: KUSZOBOK }, KEZDET));
 
-  // A javaslat a SZÜLŐT helyezné a gyerek alá (kör!), vagy gyökérre (rendben).
+  // A javaslat a TÖVET helyezné a hajtás alá (kör!), vagy gyökérre (rendben).
   const javaslat = await gazda.tesz('Javaslat', {
-    fajta: 'szerkesztesi', erintett: szulo.azonosito, muvelet: 'Athelyezes',
-    valtozas: { szulo: ujSzulo === 'gyerek' ? gyerek.azonosito : null }, indoklas: null
+    fajta: 'szerkesztesi', erintett: tove.azonosito, muvelet: 'Athelyezes',
+    valtozas: { tove: ujTove === 'hajtas' ? hajtas.azonosito : null }, indoklas: null
   }, KEZDET + 1000);
   esemenyek.push(javaslat);
   esemenyek.push(...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
 
-  return { esemenyek, szulo, gyerek };
+  return { esemenyek, tove, hajtas };
 }
 
 proba('⭐ ÁTHELYEZÉS: a gyökérre helyezés végrehajtódik', async () => {
   const e = await faEset('gyoker');
   const k = await kep(e.esemenyek);
-  return k.allapot.entitasok.get(e.szulo.azonosito).szulo === null
+  return k.allapot.entitasok.get(e.tove.azonosito).tove === null
     && k.alkalmazottak.length === 1;
 });
 
 proba('⛔⛔ ÁTHELYEZÉS, AMI KÖRT CSINÁLNA: kihagyva, és megmondja, miért', async () => {
-  const e = await faEset('gyerek');
+  const e = await faEset('hajtas');
   const k = await kep(e.esemenyek);
   return k.alkalmazottak.length === 0
     && k.kihagyottak.length === 1
     && k.kihagyottak[0].ok.includes('KÖRT')
     // ⭐ És a fa ÉRINTETLEN maradt.
-    && k.allapot.entitasok.get(e.szulo.azonosito).szulo === null
-    && k.allapot.entitasok.get(e.gyerek.azonosito).szulo === e.szulo.azonosito;
+    && k.allapot.entitasok.get(e.tove.azonosito).tove === null
+    && k.allapot.entitasok.get(e.hajtas.azonosito).tove === e.tove.azonosito;
 });
 
 // ===================================
@@ -297,19 +297,19 @@ proba('⭐ …ÉS A TÖRLÉS UTÁN IS LEHET ÚJ GONDOLATOT LÉTREHOZNI (a lánc 
 // ⭐⭐⭐ EGYESÍTÉS (2026-09-07)
 // ===================================
 //
-// Csaba döntése: **nem születik új azonosító — az ELSŐ érintett olvasztja be a többit.**
+// Csaba döntése: **nem jön létre új azonosító — az ELSŐ érintett olvasztja be a többit.**
 // Így minden azonosító egy aláírt esemény lenyomata marad.
 
-/** N gondolat közös szülő alatt, mindegyiken a gazda pontjaival. */
-async function egyesitesEset({ szulok = [null, null], gyerekhez = null } = {}) {
+/** N gondolat közös tő alatt, mindegyiken a gazda pontjaival. */
+async function egyesitesEset({ tovek = [null, null], hajtashoz = null } = {}) {
   const gazda = await ujEember();
   const masik = await ujEember();
   const esemenyek = [];
   const forrasok = [];
 
-  for (let i = 0; i < szulok.length; i++) {
+  for (let i = 0; i < tovek.length; i++) {
     const g = await gazda.tesz('GondolatLetrehozas',
-      { cim: 'FORRÁS ' + (i + 1), meret: 10, szulo: szulok[i] }, KEZDET);
+      { cim: 'FORRÁS ' + (i + 1), meret: 10, tove: tovek[i] }, KEZDET);
     esemenyek.push(g);
     esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 10 }, KEZDET));
     // ⭐ AZ ELSŐ forráson EGY MÁSIK ember is tart pontot — így (a) mérhető, hogy a pontok
@@ -321,13 +321,13 @@ async function egyesitesEset({ szulok = [null, null], gyerekhez = null } = {}) {
     forrasok.push(g);
   }
 
-  // Elhagyható gyerek a MÁSODIK forrás alatt (az átkötés méréséhez).
-  let gyerek = null;
-  if (gyerekhez !== null) {
-    gyerek = await gazda.tesz('GondolatLetrehozas',
-      { cim: 'GYEREK', meret: 10, szulo: forrasok[gyerekhez].azonosito }, KEZDET);
-    esemenyek.push(gyerek);
-    esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 5 }, KEZDET));
+  // Elhagyható hajtás a MÁSODIK forrás alatt (az átkötés méréséhez).
+  let hajtas = null;
+  if (hajtashoz !== null) {
+    hajtas = await gazda.tesz('GondolatLetrehozas',
+      { cim: 'HAJTÁS', meret: 10, tove: forrasok[hajtashoz].azonosito }, KEZDET);
+    esemenyek.push(hajtas);
+    esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 5 }, KEZDET));
   }
 
   const javaslat = await gazda.tesz('Javaslat', {
@@ -347,7 +347,7 @@ async function egyesitesEset({ szulok = [null, null], gyerekhez = null } = {}) {
   }
   esemenyek.push(...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
 
-  return { esemenyek, forrasok, gyerek, javaslat, toredekek, gazda, masik };
+  return { esemenyek, forrasok, hajtas, javaslat, toredekek, gazda, masik };
 }
 
 proba('⭐⭐⭐ A TÖBB GAZDÁJÚ FORRÁS NYER — és a pontok EMBERENKÉNT összeadódnak', async () => {
@@ -366,31 +366,31 @@ proba('⭐⭐⭐ A TÖBB GAZDÁJÚ FORRÁS NYER — és a pontok EMBERENKÉNT ö
     && k.alkalmazottak[0].beolvasztott.length === 1;
 });
 
-proba('⭐⭐ A BEOLVASZTOTT GONDOLAT GYEREKE AZ ELNYELŐHÖZ KERÜL — nem a nagyszülőhöz', async () => {
-  // ⛔ EZ A SORREND-CSAPDA: ha a gyerekeket a források eltűnése UTÁN gyűjtenénk, az
-  // árva-szabály már felvitte volna őket a nagyszülőhöz. A prototípus épp ezért gyűjt
+proba('⭐⭐ A BEOLVASZTOTT GONDOLAT HAJTÁSA AZ ELNYELŐHÖZ KERÜL — nem a tő tövéhez', async () => {
+  // ⛔ EZ A SORREND-CSAPDA: ha a hajtásokat a források eltűnése UTÁN gyűjtenénk, a
+  // tő nélküli hajtás szabálya már felvitte volna őket a tő tövéhez. A prototípus épp ezért gyűjt
   // a törlés ELŐTT (Csaba döntése, 2026-07-22).
-  const e = await egyesitesEset({ gyerekhez: 1 });     // a gyerek a MÁSODIK forrás alatt
+  const e = await egyesitesEset({ hajtashoz: 1 });     // a hajtás a MÁSODIK forrás alatt
   const k = await kep(e.esemenyek);
 
-  return k.allapot.entitasok.get(e.gyerek.azonosito).szulo === e.forrasok[0].azonosito
-    // ⭐ …és ettől az ág-méret is helyes: az elnyelő ága tartalmazza a gyereket.
+  return k.allapot.entitasok.get(e.hajtas.azonosito).tove === e.forrasok[0].azonosito
+    // ⭐ …és ettől az ág-méret is helyes: az elnyelő ága tartalmazza a hajtást.
     && k.allapot.entitasok.get(e.forrasok[0].azonosito).agMeret === 20;
 });
 
-proba('⭐ AZ EGYESÍTETT GONDOLAT A LEGKÖZELEBBI KÖZÖS ŐS ALÁ KERÜL', async () => {
-  // Két külön ágban lévő forrás: a közös ős a gyökér alatti közös felmenő.
+proba('⭐ AZ EGYESÍTETT GONDOLAT A LEGKÖZELEBBI KÖZÖS TŐ ALÁ KERÜL', async () => {
+  // Két külön ágban lévő forrás: a közös tő a gyökér alatti közös tő.
   const gazda = await ujEember();
   const esemenyek = [];
 
-  const kozos = await gazda.tesz('GondolatLetrehozas', { cim: 'KÖZÖS ŐS', meret: 10 }, KEZDET);
+  const kozos = await gazda.tesz('GondolatLetrehozas', { cim: 'KÖZÖS TŐ', meret: 10 }, KEZDET);
   esemenyek.push(kozos, await gazda.tesz('TudatpontRendezes', { entitas: kozos.azonosito, pont: 10 }, KEZDET));
 
   const forrasok = [];
   for (const nev of ['BAL', 'JOBB']) {
-    const ag = await gazda.tesz('GondolatLetrehozas', { cim: nev, meret: 10, szulo: kozos.azonosito }, KEZDET);
+    const ag = await gazda.tesz('GondolatLetrehozas', { cim: nev, meret: 10, tove: kozos.azonosito }, KEZDET);
     esemenyek.push(ag, await gazda.tesz('TudatpontRendezes', { entitas: ag.azonosito, pont: 10 }, KEZDET));
-    const f = await gazda.tesz('GondolatLetrehozas', { cim: nev + '-FORRÁS', meret: 10, szulo: ag.azonosito }, KEZDET);
+    const f = await gazda.tesz('GondolatLetrehozas', { cim: nev + '-FORRÁS', meret: 10, tove: ag.azonosito }, KEZDET);
     esemenyek.push(f, await gazda.tesz('TudatpontRendezes', { entitas: f.azonosito, pont: 10 }, KEZDET));
     esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: f.azonosito, ertekek: KUSZOBOK }, KEZDET));
     forrasok.push(f);
@@ -404,27 +404,27 @@ proba('⭐ AZ EGYESÍTETT GONDOLAT A LEGKÖZELEBBI KÖZÖS ŐS ALÁ KERÜL', asy
   esemenyek.push(...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
 
   const k = await kep(esemenyek);
-  // ⭐ A BAL-FORRÁS a BAL alatt volt; egyesítés után a KÖZÖS ŐS alá kerül.
-  return k.allapot.entitasok.get(forrasok[0].azonosito).szulo === kozos.azonosito
+  // ⭐ A BAL-FORRÁS a BAL alatt volt; egyesítés után a KÖZÖS TŐ alá kerül.
+  return k.allapot.entitasok.get(forrasok[0].azonosito).tove === kozos.azonosito
     && k.allapot.entitasok.has(forrasok[1].azonosito) === false;
 });
 
-// ⭐⭐ A nagy ⓘ-bővítés C2 (2026-12-04): az egyesítés KIMONDOTT helye (`valtozas.szulo` az első érintetten) — a lap eddig nem adta
-// át, a végrehajtás vakon elfogadta. Ha a hely rossz (nem létezik, maga is forrás, egy forrás leszármazottja), az egyesítés
-// megtörténik, de a közös ős alá, és a `kihagyottak` megmondja, miért. Rontás: (a) a végrehajtás ellenőrzése nélkül a
-// leszármazott-eset KÖRT csinál → bukik; (b) a kimondott hely figyelmen kívül → a „CÉL” és a gyökér esete bukik.
-proba('⭐⭐ AZ EGYESÍTÉS KIMONDOTT HELYE: a megnevezett szülő alá kerül (a gyökérre is) — a rossz hely (egy forrás leszármazottja, maga a forrás, nem létező) a közös ős, és bejelenti; KÖR nem lesz',
+// ⭐⭐ A nagy ⓘ-bővítés C2 (2026-12-04): az egyesítés KIMONDOTT helye (`valtozas.tove` az első érintetten) — a lap eddig nem adta
+// át, a végrehajtás vakon elfogadta. Ha a hely rossz (nem létezik, maga is forrás, egy forrás ágbelije), az egyesítés
+// megtörténik, de a közös tő alá, és a `kihagyottak` megmondja, miért. Rontás: (a) a végrehajtás ellenőrzése nélkül a
+// ágbeli-eset KÖRT csinál → bukik; (b) a kimondott hely figyelmen kívül → a „CÉL” és a gyökér esete bukik.
+proba('⭐⭐ AZ EGYESÍTÉS KIMONDOTT HELYE: a megnevezett tő alá kerül (a gyökérre is) — a rossz hely (egy forrás ágbelije, maga a forrás, nem létező) a közös tő, és bejelenti; KÖR nem lesz',
   async () => {
     /** Egy egyesítés a kimondott hellyel (`hely(azonositok)` adja), és a kép. */
     const egyesitesHellyel = async (hely) => {
       const gazda = await ujEember();
       const esemenyek = [];
-      const uj = async (cim, szulo) => {
-        const g = await gazda.tesz('GondolatLetrehozas', { cim, meret: 10, ...(szulo ? { szulo } : {}) }, KEZDET);
+      const uj = async (cim, tove) => {
+        const g = await gazda.tesz('GondolatLetrehozas', { cim, meret: 10, ...(tove ? { tove } : {}) }, KEZDET);
         esemenyek.push(g, await gazda.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 10 }, KEZDET));
         return g;
       };
-      const kozos = await uj('KÖZÖS ŐS');
+      const kozos = await uj('KÖZÖS TŐ');
       const cel = await uj('CÉL');
       const forrasok = [];
       for (const nev of ['BAL', 'JOBB']) {
@@ -432,41 +432,41 @@ proba('⭐⭐ AZ EGYESÍTÉS KIMONDOTT HELYE: a megnevezett szülő alá kerül 
         esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: f.azonosito, ertekek: KUSZOBOK }, KEZDET));
         forrasok.push(f);
       }
-      const unoka = await uj('A JOBB GYEREKE', forrasok[1].azonosito);
-      const szulo = hely({ kozos, cel, forrasok, unoka });
+      const hajtasHajtasa = await uj('A JOBB HAJTÁSA', forrasok[1].azonosito);
+      const tove = hely({ kozos, cel, forrasok, hajtasHajtasa });
       const javaslat = await gazda.tesz('Javaslat', {
         fajta: 'szerkesztesi',
         erintettek: forrasok.map((f, i) => ({ entitas: f.azonosito, muvelet: 'Egyesites',
-          valtozas: i === 0 ? { cim: 'EGYESÍTETT', szulo } : null }))
+          valtozas: i === 0 ? { cim: 'EGYESÍTETT', tove } : null }))
       }, KEZDET + 1000);
       esemenyek.push(javaslat, ...await gazda.szavaz(javaslat, { szavazat: 'Tamogat' }, KEZDET + 2000));
       const k = await kep(esemenyek);
       const e = (g) => k.allapot.entitasok.get(g.azonosito);
-      return { k, e, kozos, cel, forrasok, unoka };
+      return { k, e, kozos, cel, forrasok, hajtasHajtasa };
     };
-    /** Kör-e a fa valahol (a szülő-láncok bejárása). */
+    /** Kör-e a fa valahol (a tő-láncok bejárása). */
     const vanKor = (k) => [...k.allapot.entitasok.keys()].some((az) => {
       const latott = new Set();
-      for (let j = az; j; j = k.allapot.entitasok.get(j)?.szulo ?? null) { if (latott.has(j)) return true; latott.add(j); }
+      for (let j = az; j; j = k.allapot.entitasok.get(j)?.tove ?? null) { if (latott.has(j)) return true; latott.add(j); }
       return false;
     });
     const kihagyva = (r, minta) => r.k.kihagyottak.some((x) => x.muvelet === 'Egyesites' && minta.test(x.ok));
 
     const celba = await egyesitesHellyel(({ cel }) => cel.azonosito);
     const gyokerre = await egyesitesHellyel(() => null);
-    const leszarmazott = await egyesitesHellyel(({ unoka }) => unoka.azonosito);
+    const agbeli = await egyesitesHellyel(({ hajtasHajtasa }) => hajtasHajtasa.azonosito);
     const forrasba = await egyesitesHellyel(({ forrasok }) => forrasok[1].azonosito);
     const nemLetezo = await egyesitesHellyel(() => 'x'.repeat(43));
     const hibak = [];
-    if (celba.e(celba.forrasok[0])?.szulo !== celba.cel.azonosito || celba.e(celba.forrasok[0])?.cim !== 'EGYESÍTETT'
+    if (celba.e(celba.forrasok[0])?.tove !== celba.cel.azonosito || celba.e(celba.forrasok[0])?.cim !== 'EGYESÍTETT'
       || celba.k.kihagyottak.length) hibak.push('a CÉL alá');
-    if (gyokerre.e(gyokerre.forrasok[0])?.szulo !== null) hibak.push('a gyökérre');
-    if (leszarmazott.e(leszarmazott.forrasok[0])?.szulo !== leszarmazott.kozos.azonosito || vanKor(leszarmazott.k)
-      || !kihagyva(leszarmazott, /leszármazott/)) hibak.push('egy forrás leszármazottja');
-    // ⭐ …és az unoka (a beolvadt JOBB gyereke) az egyesített alá került — a fa egyben van
-    if (leszarmazott.e(leszarmazott.unoka)?.szulo !== leszarmazott.forrasok[0].azonosito) hibak.push('az unoka helye');
-    if (forrasba.e(forrasba.forrasok[0])?.szulo !== forrasba.kozos.azonosito || !kihagyva(forrasba, /maga is egyesítendő/)) hibak.push('maga a forrás');
-    if (nemLetezo.e(nemLetezo.forrasok[0])?.szulo !== nemLetezo.kozos.azonosito || !kihagyva(nemLetezo, /nem létezik/)) hibak.push('nem létező');
+    if (gyokerre.e(gyokerre.forrasok[0])?.tove !== null) hibak.push('a gyökérre');
+    if (agbeli.e(agbeli.forrasok[0])?.tove !== agbeli.kozos.azonosito || vanKor(agbeli.k)
+      || !kihagyva(agbeli, /ágbeli/)) hibak.push('egy forrás ágbelije');
+    // ⭐ …és a hajtás hajtása (a beolvadt JOBB hajtása) az egyesített alá került — a fa egyben van
+    if (agbeli.e(agbeli.hajtasHajtasa)?.tove !== agbeli.forrasok[0].azonosito) hibak.push('a hajtás hajtása helye');
+    if (forrasba.e(forrasba.forrasok[0])?.tove !== forrasba.kozos.azonosito || !kihagyva(forrasba, /maga is egyesítendő/)) hibak.push('maga a forrás');
+    if (nemLetezo.e(nemLetezo.forrasok[0])?.tove !== nemLetezo.kozos.azonosito || !kihagyva(nemLetezo, /nem létezik/)) hibak.push('nem létező');
     if (hibak.length) console.log('    ' + hibak.join(' · '));
     return hibak.length === 0;
   });
@@ -490,17 +490,17 @@ proba('⛔⛔ A BEOLVASZTOTT FORRÁS NEM „ELAKADT PONT" — a pontja átment, 
 });
 
 // ⭐⭐ D85/5 (T1, Csaba, 2026-10-02): több érintettnél a TÖREDÉKEK az entitások — érintettenként egy,
-// levezetett azonosítóval, a SAJÁT érintettje gyerekeként (a prototípus töredék-modellje); a csoportnak
+// levezetett azonosítóval, a SAJÁT érintettje hajtásaként (a prototípus töredék-modellje); a csoportnak
 // nincs saját entitása, a döntése a javaslat azonosítója alatt marad.
 proba('⭐⭐ D85/5: több érintettnél a TÖREDÉKEK az entitások — mindegyik a saját érintettje alatt', async () => {
-  const e = await egyesitesEset({ szulok: [null, null, null] });
+  const e = await egyesitesEset({ tovek: [null, null, null] });
   // ⚠️ A végrehajtás ELŐTTI állapot: a forrásokat még nem olvasztotta be az egyezmény.
   const allapot = allapotSzamitasa(await tagokkal(e.esemenyek));
   const darab = e.forrasok.length;
   const jok = e.toredekek.every((t, i) => {
     const ent = allapot.entitasok.get(t);
     return ent !== undefined && ent.tipus === 'Javaslat'
-      && ent.szulo === e.forrasok[i].azonosito
+      && ent.tove === e.forrasok[i].azonosito
       && ent.toredek?.csoport === e.javaslat.azonosito
       && ent.toredek.sorszam === i + 1 && ent.toredek.darab === darab
       && ent.osszesPont === 5;
@@ -512,7 +512,7 @@ proba('⭐⭐ D85/5: több érintettnél a TÖREDÉKEK az entitások — mindegy
 });
 
 proba('⭐ HÁROM FORRÁS is összevonható, egy lépésben', async () => {
-  const e = await egyesitesEset({ szulok: [null, null, null] });
+  const e = await egyesitesEset({ tovek: [null, null, null] });
   const k = await kep(e.esemenyek);
 
   return k.allapot.entitasok.has(e.forrasok[1].azonosito) === false
@@ -545,29 +545,29 @@ proba('⛔ …DE CSAK ELFOGADÁS UTÁN — a folyamatban lévő törlés nem tü
     && k.alkalmazottak.length === 0;
 });
 
-proba('⭐⭐⭐ A TÖRÖLT ENTITÁS GYEREKEI FELKERÜLNEK A NAGYSZÜLŐHÖZ (a prototípus kaszkádja)', async () => {
+proba('⭐⭐⭐ A TÖRÖLT ENTITÁS HAJTÁSAI FELKERÜLNEK A TŐ TÖVÉHEZ (a prototípus kaszkádja)', async () => {
   const gazda = await ujEember();
   const esemenyek = [];
 
-  // nagyszülő → szülő (ezt töröljük) → gyerek
-  const nagyszulo = await gazda.tesz('GondolatLetrehozas', { cim: 'NAGYSZÜLŐ', meret: 10 }, KEZDET);
-  esemenyek.push(nagyszulo);
-  esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: nagyszulo.azonosito, pont: 10 }, KEZDET));
+  // tő töve → tő (ezt töröljük) → hajtás
+  const toveTove = await gazda.tesz('GondolatLetrehozas', { cim: 'TŐ TÖVE', meret: 10 }, KEZDET);
+  esemenyek.push(toveTove);
+  esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: toveTove.azonosito, pont: 10 }, KEZDET));
 
-  const szulo = await gazda.tesz('GondolatLetrehozas',
-    { cim: 'SZÜLŐ', meret: 10, szulo: nagyszulo.azonosito }, KEZDET);
-  esemenyek.push(szulo);
-  esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: szulo.azonosito, pont: 10 }, KEZDET));
-  esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: szulo.azonosito, ertekek: KUSZOBOK }, KEZDET));
+  const tove = await gazda.tesz('GondolatLetrehozas',
+    { cim: 'TŐ', meret: 10, tove: toveTove.azonosito }, KEZDET);
+  esemenyek.push(tove);
+  esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: tove.azonosito, pont: 10 }, KEZDET));
+  esemenyek.push(await gazda.tesz('ErtekJavaslat', { entitas: tove.azonosito, ertekek: KUSZOBOK }, KEZDET));
 
-  const gyerek = await gazda.tesz('GondolatLetrehozas',
-    { cim: 'GYEREK', meret: 10, szulo: szulo.azonosito }, KEZDET);
-  esemenyek.push(gyerek);
-  esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 10 }, KEZDET));
+  const hajtas = await gazda.tesz('GondolatLetrehozas',
+    { cim: 'HAJTÁS', meret: 10, tove: tove.azonosito }, KEZDET);
+  esemenyek.push(hajtas);
+  esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 10 }, KEZDET));
 
   const javaslat = await gazda.tesz('Javaslat', {
     fajta: 'szerkesztesi',
-    erintettek: [{ entitas: szulo.azonosito, muvelet: 'Torles', valtozas: null }]
+    erintettek: [{ entitas: tove.azonosito, muvelet: 'Torles', valtozas: null }]
   }, KEZDET + 1000);
   esemenyek.push(javaslat);
   // ⚠️ A javaslat IS entitás: tudatpont nélkül a D14 szerint nem létezne, és akkor az
@@ -578,14 +578,14 @@ proba('⭐⭐⭐ A TÖRÖLT ENTITÁS GYEREKEI FELKERÜLNEK A NAGYSZÜLŐHÖZ (a 
 
   const k = await kep(esemenyek);
 
-  return k.allapot.entitasok.has(szulo.azonosito) === false
-    // ⭐ A gyerek NEM tűnt el, és NEM lóg a semmiben: a nagyszülőhöz került.
-    && k.allapot.entitasok.get(gyerek.azonosito)?.szulo === nagyszulo.azonosito
-    // ⭐ …és ettől az ág-méret is helyes: a nagyszülő ága tartalmazza a gyereket.
-    && k.allapot.entitasok.get(nagyszulo.azonosito).agMeret === 20
-    // ⭐⭐ ÉS AZ EGYEZMÉNY HELYE: a javaslat-entitás szülője az érintett volt — az eltűnt,
-    // tehát ő is a nagyszülőhöz került. Ez a leltár 2.2 pontja, külön szabály nélkül.
-    && k.allapot.entitasok.get(javaslat.azonosito)?.szulo === nagyszulo.azonosito;
+  return k.allapot.entitasok.has(tove.azonosito) === false
+    // ⭐ A hajtás NEM tűnt el, és NEM lóg a semmiben: a tő tövéhez került.
+    && k.allapot.entitasok.get(hajtas.azonosito)?.tove === toveTove.azonosito
+    // ⭐ …és ettől az ág-méret is helyes: a tő töve ága tartalmazza a hajtást.
+    && k.allapot.entitasok.get(toveTove.azonosito).agMeret === 20
+    // ⭐⭐ ÉS AZ EGYEZMÉNY HELYE: a javaslat-entitás töve az érintett volt — az eltűnt,
+    // tehát ő is a tő tövéhez került. Ez a leltár 2.2 pontja, külön szabály nélkül.
+    && k.allapot.entitasok.get(javaslat.azonosito)?.tove === toveTove.azonosito;
 });
 
 proba('⛔ ISMERETLEN művelet: szintén kihagyva, megnevezve', async () => {
@@ -601,7 +601,7 @@ proba('⚠️ A HIÁNYZÓ entitás nem hiba, csak „nem hajtható végre" (D14/
   // ⚠️⚠️ A LEZÁRÁS UTÁN veszi el, és ez nem részletkérdés: 2026-09-07 óta csak a
   // JOGOSULT szavazat számít, és a jogosultság a lezárás pillanatában érvényes állapot
   // szerint dől el. Ha a döntési időn BELÜL szállna ki, a saját szavazata sem számítana,
-  // az egyezmény meg sem születne — és ez a próba **nem azt mérné, amit ígér**
+  // az egyezmény létre sem jönne — és ez a próba **nem azt mérné, amit ígér**
   // (a végrehajtáskor hiányzó entitást), hanem némán a szavazás-szabályt.
   const elvesz = await e.gazda.tesz('TudatpontRendezes',
     { entitas: e.gondolat.azonosito, pont: 0 }, KEZDET + 3 * 3600 * 1000);
@@ -664,14 +664,14 @@ async function csomagEset(epit) {
 proba('⭐⭐ KÉT ÉRINTETT, KÉT KÜLÖNBÖZŐ MŰVELET — mindkettő végrehajtódik', async () => {
   const e = await csomagEset(([a, b]) => [
     { entitas: a.azonosito, muvelet: 'Modositas', valtozas: { cim: 'ÁTÍRVA' } },
-    { entitas: b.azonosito, muvelet: 'Athelyezes', valtozas: { szulo: a.azonosito } }
+    { entitas: b.azonosito, muvelet: 'Athelyezes', valtozas: { tove: a.azonosito } }
   ]);
   const k = await kep(e.esemenyek);
   const [a, b] = e.gondolatok;
 
   return k.alkalmazottak.length === 2
     && k.allapot.entitasok.get(a.azonosito).cim === 'ÁTÍRVA'
-    && k.allapot.entitasok.get(b.azonosito).szulo === a.azonosito
+    && k.allapot.entitasok.get(b.azonosito).tove === a.azonosito
     // ⭐ ÉS MEGNEVEZI, MELYIK ELEM MIT CSINÁLT — nem egy összevont sor.
     && k.alkalmazottak.some((x) => x.erintett === a.azonosito && x.muvelet === 'Modositas')
     && k.alkalmazottak.some((x) => x.erintett === b.azonosito && x.muvelet === 'Athelyezes');
@@ -680,8 +680,8 @@ proba('⭐⭐ KÉT ÉRINTETT, KÉT KÜLÖNBÖZŐ MŰVELET — mindkettő végreh
 proba('⛔⛔ EGY ELEM ELAKADÁSA NEM DÖNTI EL A TÖBBIT — és megmondja, melyik akadt el', async () => {
   const e = await csomagEset(([a, b]) => [
     { entitas: a.azonosito, muvelet: 'Modositas', valtozas: { cim: 'ÁTÍRVA' } },
-    // ⚠️ Ez elakad: nem létező szülő alá helyezné (a másik elemnek ehhez semmi köze).
-    { entitas: b.azonosito, muvelet: 'Athelyezes', valtozas: { szulo: 'nincs-ilyen-entitas' } }
+    // ⚠️ Ez elakad: nem létező tő alá helyezné (a másik elemnek ehhez semmi köze).
+    { entitas: b.azonosito, muvelet: 'Athelyezes', valtozas: { tove: 'nincs-ilyen-entitas' } }
   ]);
   const k = await kep(e.esemenyek);
   const [a, b] = e.gondolatok;
@@ -806,11 +806,11 @@ proba('⭐⭐ A KÉT ÁG ÖSSZE VAN KÖTVE — a kártya „Másik ág" füléne
   const ujAg = k.allapot.entitasok.get(k.kulonvalasok[0].kulonvaltAg);
 
   return foag.kulonvalasok?.length === 1
-    && foag.kulonvalasok[0].testverId === ujAg.azonosito
+    && foag.kulonvalasok[0].szomszedId === ujAg.azonosito
     && foag.kulonvalasok[0].agSzerep === 'foag'
-    && ujAg.kulonvalasok[0].testverId === foag.azonosito
+    && ujAg.kulonvalasok[0].szomszedId === foag.azonosito
     && ujAg.kulonvalasok[0].agSzerep === 'mellekag'
-    && ujAg.kulonvalasok[0].testverCim === 'ÚJ CÍM';
+    && ujAg.kulonvalasok[0].szomszedCim === 'ÚJ CÍM';
 });
 
 proba('⛔ AKI NEM KÉRT KÜLÖN ÁGAT, AZ MARAD — az ellenzés önmagában nem elég', async () => {
@@ -866,17 +866,17 @@ proba('⭐ A SZÁRMAZTATOTT AZONOSÍTÓ MINDEN GÉPEN UGYANAZ — kevert bemenet
 
 
 // ===================================
-// ⭐⭐ A LESZÁRMAZOTTAK SZÉTOSZTÁSA (2026-09-08)
+// ⭐⭐ AZ ÁGBELIEK SZÉTOSZTÁSA (2026-09-08)
 // ===================================
 //
-// Három kimenet, leszármazottanként külön: MARAD · KÖLTÖZIK · DUPLÁZÓDIK.
+// Három kimenet, ágbelinként külön: MARAD · KÖLTÖZIK · DUPLÁZÓDIK.
 // ⭐ És a duplázódásnál a FEJSZÁM dönti el, ki tartja az eredeti azonosítót (Csaba).
 
 /**
- * Gyökér + egy leszármazott, megadható tulajdonosokkal.
- * @param {Array<string>} gyerekGazdai - 'gazda' | 'masodik' | 'ellenzo'
+ * Gyökér + egy ágbeli, megadható tulajdonosokkal.
+ * @param {Array<string>} hajtasGazdai - 'gazda' | 'masodik' | 'ellenzo'
  */
-async function agEset(gyerekGazdai, extraEllenzok = 0) {
+async function agEset(hajtasGazdai, extraEllenzok = 0) {
   const gazda = await ujEember();
   const masodik = await ujEember();
   // ⭐ HÁROM támogató, hogy két ellenszavazat mellett is átmenjen az 51%-os küszöb.
@@ -896,15 +896,15 @@ async function agEset(gyerekGazdai, extraEllenzok = 0) {
     esemenyek.push(await el.tesz('TudatpontRendezes', { entitas: gyoker.azonosito, pont: 10 }, KEZDET));
   }
 
-  // A leszármazott — a megadott emberek tesznek rá pontot.
+  // Az ágbeli — a megadott emberek tesznek rá pontot.
   const nevek = { gazda, masodik, harmadik };
   ellenzok.forEach((e, i) => { nevek['ellenzo' + (i || '')] = e; });
-  const gyerek = await gazda.tesz('GondolatLetrehozas',
-    { cim: 'GYEREK', meret: 50, szulo: gyoker.azonosito }, KEZDET);
-  esemenyek.push(gyerek);
-  for (const nev of gyerekGazdai) {
+  const hajtas = await gazda.tesz('GondolatLetrehozas',
+    { cim: 'HAJTÁS', meret: 50, tove: gyoker.azonosito }, KEZDET);
+  esemenyek.push(hajtas);
+  for (const nev of hajtasGazdai) {
     esemenyek.push(await nevek[nev].tesz('TudatpontRendezes',
-      { entitas: gyerek.azonosito, pont: 5 }, KEZDET));
+      { entitas: hajtas.azonosito, pont: 5 }, KEZDET));
   }
 
   const javaslat = await gazda.tesz('Javaslat', {
@@ -919,49 +919,49 @@ async function agEset(gyerekGazdai, extraEllenzok = 0) {
     esemenyek.push(...await el.szavaz(javaslat, { szavazat: 'Ellenez', kulonvalasIgeny: true }, KEZDET + 2000));
   }
 
-  return { esemenyek, gyoker, gyerek, javaslat, gazda, masodik, harmadik, ellenzok };
+  return { esemenyek, gyoker, hajtas, javaslat, gazda, masodik, harmadik, ellenzok };
 }
 
 proba('⭐ MARAD: akin a különválóknak nincs pontja, az a főágon marad', async () => {
   const e = await agEset(['gazda']);
   const k = await kep(e.esemenyek);
-  const gyerek = k.allapot.entitasok.get(e.gyerek.azonosito);
+  const hajtas = k.allapot.entitasok.get(e.hajtas.azonosito);
 
-  return k.kulonvalasok[0].leszarmazottak.marad === 1
-    && gyerek.szulo === e.gyoker.azonosito;     // a főág gyökere alatt maradt
+  return k.kulonvalasok[0].agbeliek.marad === 1
+    && hajtas.tove === e.gyoker.azonosito;     // a főág gyökere alatt maradt
 });
 
 proba('⭐⭐ KÖLTÖZIK: akin CSAK a különválónak van pontja, az átvándorol — a pontjaival', async () => {
   const e = await agEset(['ellenzo']);
   const k = await kep(e.esemenyek);
-  const gyerek = k.allapot.entitasok.get(e.gyerek.azonosito);
+  const hajtas = k.allapot.entitasok.get(e.hajtas.azonosito);
   const ujAg = k.kulonvalasok[0].kulonvaltAg;
 
-  return k.kulonvalasok[0].leszarmazottak.koltozott === 1
-    && gyerek.szulo === ujAg                    // ⭐ az ÚJ ág alá került
-    && gyerek.osszesPont === 5;                 // a pontja vele ment
+  return k.kulonvalasok[0].agbeliek.koltozott === 1
+    && hajtas.tove === ujAg                    // ⭐ az ÚJ ág alá került
+    && hajtas.osszesPont === 5;                 // a pontja vele ment
 });
 
 proba('⭐⭐⭐ DUPLÁZÓDIK: mindkét oldalnak van pontja → mindkét ágon kell egy példány', async () => {
   const e = await agEset(['gazda', 'ellenzo']);
   const k = await kep(e.esemenyek);
 
-  const eredeti = k.allapot.entitasok.get(e.gyerek.azonosito);
-  const uj = k.kulonvalasok[0].leszarmazottak.ujak[0];
+  const eredeti = k.allapot.entitasok.get(e.hajtas.azonosito);
+  const uj = k.kulonvalasok[0].agbeliek.ujak[0];
   const masolat = k.allapot.entitasok.get(uj.masolat);
 
-  return k.kulonvalasok[0].leszarmazottak.duplazodott === 1
+  return k.kulonvalasok[0].agbeliek.duplazodott === 1
     && masolat !== undefined
-    && masolat.cim === 'GYEREK'
+    && masolat.cim === 'HAJTÁS'
     // ⭐ A pontok szétosztva: egy-egy ember mindkét oldalon.
     && eredeti.osszesPont === 5 && masolat.osszesPont === 5
     // ⭐ A SZERZŐ MÁSOLÓDIK (Csaba)
     && masolat.szerzo === eredeti.szerzo
-    // ⭐ …és a két példány testvér, a kártya „Másik ág" fülének alakjában
-    && eredeti.kulonvalasok.some((x) => x.testverId === masolat.azonosito);
+    // ⭐ …és a két példány szomszéd, a kártya „Másik ág" fülének alakjában
+    && eredeti.kulonvalasok.some((x) => x.szomszedId === masolat.azonosito);
 });
 
-// ⭐ A prototípus különválása CSAK a gondolat-leszármazottakat osztja szét (`kulonvalasService.js`).
+// ⭐ A prototípus különválása CSAK a gondolat-ágbelieket osztja szét (`kulonvalasService.js`).
 // D85/2 óta az ellenzőknek is pontjuk van a javaslaton (a szavazati jogukhoz) — ezért kell kimondani:
 // az elfogadott egyezmény a főágon marad, nem költözik és nem duplázódik a külön ágra.
 proba('⭐⭐ D85: a különválás NEM viszi el az egyezményt — a főágon marad, másolat nélkül', async () => {
@@ -971,46 +971,46 @@ proba('⭐⭐ D85: a különválás NEM viszi el az egyezményt — a főágon m
   const ujAg = k.kulonvalasok[0]?.kulonvaltAg;
   const masolatok = [...k.allapot.entitasok.values()].filter((x) => x.tipus === 'Javaslat');
   return egyezmeny !== undefined
-    && egyezmeny.szulo === e.gyoker.azonosito                         // a főág gondolata alatt
+    && egyezmeny.tove === e.gyoker.azonosito                         // a főág gondolata alatt
     && egyezmeny.hozzajarulok.has(e.ellenzok[0].szerzo)               // az ellenző pontja is rajta
     && masolatok.length === 1                                         // nincs belőle másolat
-    && ![...k.allapot.entitasok.values()].some((x) => x.szulo === ujAg && x.tipus === 'Javaslat');
+    && ![...k.allapot.entitasok.values()].some((x) => x.tove === ujAg && x.tipus === 'Javaslat');
 });
 
 proba('⭐⭐⭐ A FEJSZÁM DÖNT: ha a különválók TÖBBEN vannak, ŐK tartják az azonosítót', async () => {
-  // Egy maradó (gazda) és KÉT különváló az adott leszármazotton.
+  // Egy maradó (gazda) és KÉT különváló az adott ágbelin.
   const e = await agEset(['gazda', 'ellenzo', 'ellenzo1'], 1);
   const k = await kep(e.esemenyek);
 
-  const uj = k.kulonvalasok[0].leszarmazottak.ujak[0];
-  const eredeti = k.allapot.entitasok.get(e.gyerek.azonosito);
+  const uj = k.kulonvalasok[0].agbeliek.ujak[0];
+  const eredeti = k.allapot.entitasok.get(e.hajtas.azonosito);
   const masolat = k.allapot.entitasok.get(uj.masolat);
   const ujAg = k.kulonvalasok[0].kulonvaltAg;
 
   return uj.eredetiOldal === 'kulonvalok'          // ⭐ az EREDETI a különválóké lett
     && uj.fejszam.viszik === 2 && uj.fejszam.maradok === 1
-    && eredeti.szulo === ujAg                      // az eredeti a különvált ágon
+    && eredeti.tove === ujAg                      // az eredeti a különvált ágon
     && eredeti.osszesPont === 10                   // két különváló pontja
-    && masolat.szulo === e.gyoker.azonosito        // a másolat a főágon
+    && masolat.tove === e.gyoker.azonosito        // a másolat a főágon
     && masolat.osszesPont === 5;
 });
 
 proba('⭐ …ÉS EGYENLŐSÉGNÉL A FŐÁG TARTJA — a próba nem vak', async () => {
-  // ⭐ EGYETLEN különbség az előzőhöz képest: egy különválóval kevesebb ezen a gyereken.
+  // ⭐ EGYETLEN különbség az előzőhöz képest: egy különválóval kevesebb ezen a hajtáson.
   const e = await agEset(['gazda', 'ellenzo'], 1);
   const k = await kep(e.esemenyek);
-  const uj = k.kulonvalasok[0].leszarmazottak.ujak[0];
+  const uj = k.kulonvalasok[0].agbeliek.ujak[0];
 
   return uj.eredetiOldal === 'foag'
     && uj.fejszam.viszik === 1 && uj.fejszam.maradok === 1
-    && k.allapot.entitasok.get(e.gyerek.azonosito).szulo === e.gyoker.azonosito;
+    && k.allapot.entitasok.get(e.hajtas.azonosito).tove === e.gyoker.azonosito;
 });
 
-proba('⭐⭐ ÁRVA-ÁTKÖTÉS: ha a szülő ELKÖLTÖZIK, a maradó gyereke a főágon kap új szülőt', async () => {
-  // ⚠️ Ezt a próbát a rontás-próba hiánya követelte ki: az árva-átkötés ága addig
+proba('⭐⭐ TŐ NÉLKÜLI-ÁTKÖTÉS: ha a tő ELKÖLTÖZIK, a maradó hajtása a főágon kap új tövet', async () => {
+  // ⚠️ Ezt a próbát a rontás-próba hiánya követelte ki: a tő nélküli hajtás átkötésének ága addig
   // MÉRETLEN volt (kikapcsolva semmi nem bukott). Kell hozzá KÉT szint: a középső
   // elköltözik (csak a különválónak van rajta pontja), az alsó marad (csak a gazdának).
-  // ⛔ Enélkül az alsó egy olyan szülőre mutatna, ami már a MÁSIK ágon van.
+  // ⛔ Enélkül az alsó egy olyan tőre mutatna, ami már a MÁSIK ágon van.
   const gazda = await ujEember();
   const masodik = await ujEember();
   const ellenzo = await ujEember();
@@ -1025,13 +1025,13 @@ proba('⭐⭐ ÁRVA-ÁTKÖTÉS: ha a szülő ELKÖLTÖZIK, a maradó gyereke a f
 
   // KÖZÉP: csak az ellenzőnek van rajta pontja → KÖLTÖZIK
   const kozep = await gazda.tesz('GondolatLetrehozas',
-    { cim: 'KÖZÉP', meret: 10, szulo: gyoker.azonosito }, KEZDET);
+    { cim: 'KÖZÉP', meret: 10, tove: gyoker.azonosito }, KEZDET);
   esemenyek.push(kozep);
   esemenyek.push(await ellenzo.tesz('TudatpontRendezes', { entitas: kozep.azonosito, pont: 5 }, KEZDET));
 
-  // ALSÓ: csak a gazdának van rajta pontja → MARAD (de a szülője elköltözik!)
+  // ALSÓ: csak a gazdának van rajta pontja → MARAD (de a töve elköltözik!)
   const also = await gazda.tesz('GondolatLetrehozas',
-    { cim: 'ALSÓ', meret: 10, szulo: kozep.azonosito }, KEZDET);
+    { cim: 'ALSÓ', meret: 10, tove: kozep.azonosito }, KEZDET);
   esemenyek.push(also);
   esemenyek.push(await gazda.tesz('TudatpontRendezes', { entitas: also.azonosito, pont: 5 }, KEZDET));
 
@@ -1047,11 +1047,11 @@ proba('⭐⭐ ÁRVA-ÁTKÖTÉS: ha a szülő ELKÖLTÖZIK, a maradó gyereke a f
   const k = await kep(esemenyek);
   const ujAg = k.kulonvalasok[0].kulonvaltAg;
 
-  return k.allapot.entitasok.get(kozep.azonosito).szulo === ujAg      // a közép átment
-    // ⭐ …és az alsó NEM ment vele: a legközelebbi MEGMARADT őshöz került.
-    && k.allapot.entitasok.get(also.azonosito).szulo === gyoker.azonosito
-    && k.kulonvalasok[0].leszarmazottak.koltozott === 1
-    && k.kulonvalasok[0].leszarmazottak.marad === 1;
+  return k.allapot.entitasok.get(kozep.azonosito).tove === ujAg      // a közép átment
+    // ⭐ …és az alsó NEM ment vele: a legközelebbi MEGMARADT tőhöz került.
+    && k.allapot.entitasok.get(also.azonosito).tove === gyoker.azonosito
+    && k.kulonvalasok[0].agbeliek.koltozott === 1
+    && k.kulonvalasok[0].agbeliek.marad === 1;
 });
 
 // ===================================
@@ -1166,7 +1166,7 @@ proba('⭐⭐ AZ ÉRTÉK JAVASLATOK IS ÁTVÁNDOROLNAK — ezért lehet más a k
     && foag.kuszobErtekelokSzama === 2;
 });
 
-proba('⭐ HA A KÜLÖNVÁLÓNAK NINCS ÉRTÉK JAVASLATA, a forrás küszöbeit örökli', async () => {
+proba('⭐ HA A KÜLÖNVÁLÓNAK NINCS ÉRTÉK JAVASLATA, a forrás küszöbeit átveszi', async () => {
   // ⚠️ Jobb, mint az alapértelmezésre esni: az új ág abból indul, amit eddig ismert.
   const e = await kulonvalasEset([{ szavazat: 'Ellenez', kulonvalasIgeny: true }]);
   const k = await kep(e.esemenyek);
@@ -1262,7 +1262,7 @@ proba('⭐⭐⭐ RADIKÁLIS ELLENZŐVEL a VESZTES gondolat MEGMARAD — eredetib
     && gyoztes.cim === 'EGYESÍTETT'
     && gyoztes.osszesPont === 45                     // 10+10+5 + 10+10
     // ⭐ …és a két ág össze van kötve
-    && gyoztes.kulonvalasok?.some((x) => x.testverId === vesztes.azonosito);
+    && gyoztes.kulonvalasok?.some((x) => x.szomszedId === vesztes.azonosito);
 });
 
 proba('⛔ RADIKÁLIS IGÉNY NÉLKÜL viszont teljesen beolvad — a próba nem vak', async () => {
@@ -1326,7 +1326,7 @@ proba('⭐⭐ D134 (10., ET-1/4): az ÉLŐ ÁLLÁS — a csatlakozás és a tilt
     const p = j.egyezmeny?.pillanatkep;
     const a = j.egyezmeny?.eloAllas;
     const r = {
-      elfogadva: j.statusz === 'elfogadva' && j.egyezmeny.megszuletett === e.javaslat.ido + 7 * NAP_MS,
+      elfogadva: j.statusz === 'elfogadva' && j.egyezmeny.letrejott === e.javaslat.ido + 7 * NAP_MS,
       teny: p?.tamogatok === 1 && p?.szavazok === 1 && p?.nevezo === 3,
       elo: a?.tamogatok === 2 && a?.ellenzok === 1 && a?.nemak === 0 && a?.nevezo === 3 && a?.tamogatottsagEzrelek === 667,
       nemKesoi: j.kesoiSzavazatok === 0,
@@ -1367,13 +1367,13 @@ proba('⭐⭐ D134 (6., ET-1/3): A KÖR A HELYBŐL — a hely tulajdonosának ny
     return Object.values(r).every(Boolean);
   });
 
-proba('⭐ D134 (6., ET-1/3): a LESZÁRMAZOTTON lévő pont NEM elég — a kör a hely saját tulajdonosai (a régi D27/4 hatókör lefelé terjedt)',
+proba('⭐ D134 (6., ET-1/3): az ÁGBELIN lévő pont NEM elég — a kör a hely saját tulajdonosai (a régi D27/4 hatókör lefelé terjedt)',
   async () => {
     const e = await altalanosEset();
     const ember = await ujEember();
-    const gyerek = await e.gazda.tesz('GondolatLetrehozas', { cim: 'RÉSZKÉRDÉS', meret: 10, szulo: e.gondolat.azonosito }, KEZDET);
-    e.esemenyek.push(gyerek);
-    e.esemenyek.push(await ember.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 5 }, KEZDET));
+    const hajtas = await e.gazda.tesz('GondolatLetrehozas', { cim: 'RÉSZKÉRDÉS', meret: 10, tove: e.gondolat.azonosito }, KEZDET);
+    e.esemenyek.push(hajtas);
+    e.esemenyek.push(await ember.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 5 }, KEZDET));
     e.esemenyek.push(await nyersSzavazat(ember, e.javaslat, 'Ellenez', KESOBB));
     const a = (await kep(e.esemenyek, KESOBB + 1000)).javaslatok.get(e.javaslat.azonosito).egyezmeny?.eloAllas;
     return a?.ellenzok === 0 && a?.tamogatok === 1;
@@ -1486,19 +1486,19 @@ proba('⭐⭐ D134 (K5–K6): koinon-pontot az ELFOGADOTT általános egyezmény
   });
 
 // Rontás: (a) az újraszámolás elmarad (csak a helyben adás) → az egyezmény elfelejtődik → bukik; (b) az újraszámolás a halmaz nélkül
-// → bukik; (c) a gyerek a felmenőjéhez kerül → bukik; (d) létszám nélkül is megmarad → bukik.
-proba('⭐⭐ D130 ① + D134 (K6): ha mindenki leveszi róla a pontját, a koinonon lévő általános egyezmény MEGMARAD (a koinon pontjával, a helyén, a gyerekeivel) — létszám nélkül (ma) elfelejtődik, mint egy gondolat; az elvetett elfelejtődik, a gyereke feljebb kerül',
+// → bukik; (c) a hajtás a tövéhez kerül → bukik; (d) létszám nélkül is megmarad → bukik.
+proba('⭐⭐ D130 ① + D134 (K6): ha mindenki leveszi róla a pontját, a koinonon lévő általános egyezmény MEGMARAD (a koinon pontjával, a helyén, a hajtásaival) — létszám nélkül (ma) elfelejtődik, mint egy gondolat; az elvetett elfelejtődik, a hajtása feljebb kerül',
   async () => {
     const leveszi = async (e) => {
       // egy gondolat AZ EGYEZMÉNY ALÁ (pontot tartanak rajta), és a lezárás után mindenki leveszi a pontját az egyezményről
-      const gyerek = await e.gazda.tesz('GondolatLetrehozas', { cim: 'Az egyezmény alatt', szulo: e.javaslat.azonosito, meret: 10 },
+      const hajtas = await e.gazda.tesz('GondolatLetrehozas', { cim: 'Az egyezmény alatt', tove: e.javaslat.azonosito, meret: 10 },
         KEZDET + 5 * NAP_MS);
-      const pont = await e.gazda.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 10 }, KEZDET + 5 * NAP_MS);
+      const pont = await e.gazda.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 10 }, KEZDET + 5 * NAP_MS);
       const le = await e.gazda.tesz('TudatpontRendezes', { entitas: e.javaslat.azonosito, pont: 0 }, KEZDET + 6 * NAP_MS);
-      return { gyerek, esemenyek: [...e.esemenyek, gyerek, pont, le] };
+      return { hajtas, esemenyek: [...e.esemenyek, hajtas, pont, le] };
     };
     const e = await eset({ fajta: 'altalanos' });
-    const { gyerek, esemenyek } = await leveszi(e);
+    const { hajtas, esemenyek } = await leveszi(e);
     const k = await kepKoinonnal(esemenyek, KESOBB, 1);
     const kNull = await kepKoinonnal(esemenyek, KESOBB);
     const j = k.allapot.entitasok.get(e.javaslat.azonosito);
@@ -1508,16 +1508,16 @@ proba('⭐⭐ D130 ① + D134 (K6): ha mindenki leveszi róla a pontját, a koin
     const r = {
       megmaradt: !!j && j.osszesPont === KOINON_PONT && j.hozzajarulok.size === 1 && koinonja(k, e.javaslat.azonosito)?.pont === KOINON_PONT
         && !k.allapot.elfelejtettek.includes(e.javaslat.azonosito),
-      helyen: j?.szulo === e.gondolat.azonosito && k.allapot.entitasok.get(gyerek.azonosito)?.szulo === e.javaslat.azonosito,
+      helyen: j?.tove === e.gondolat.azonosito && k.allapot.entitasok.get(hajtas.azonosito)?.tove === e.javaslat.azonosito,
       dontes: k.javaslatok.get(e.javaslat.azonosito).statusz === 'elfogadva',
       letszamNelkulElfelejtve: !kNull.allapot.entitasok.has(e.javaslat.azonosito)
-        && kNull.allapot.entitasok.get(gyerek.azonosito)?.szulo === e.gondolat.azonosito,
+        && kNull.allapot.entitasok.get(hajtas.azonosito)?.tove === e.gondolat.azonosito,
       elvetettElfelejtve: !kEv.allapot.entitasok.has(ev.javaslat.azonosito)
-        && kEv.allapot.entitasok.get(lev.gyerek.azonosito)?.szulo === ev.gondolat.azonosito
+        && kEv.allapot.entitasok.get(lev.hajtas.azonosito)?.tove === ev.gondolat.azonosito
     };
     if (!Object.values(r).every(Boolean)) {
-      process.stderr.write('    (' + JSON.stringify({ r, j: j && { osszesPont: j.osszesPont, szulo: j.szulo, h: [...j.hozzajarulok.keys()] },
-        gyerekSzulo: k.allapot.entitasok.get(gyerek.azonosito)?.szulo, statusz: k.javaslatok.get(e.javaslat.azonosito).statusz }) + ')\n');
+      process.stderr.write('    (' + JSON.stringify({ r, j: j && { osszesPont: j.osszesPont, tove: j.tove, h: [...j.hozzajarulok.keys()] },
+        hajtasTove: k.allapot.entitasok.get(hajtas.azonosito)?.tove, statusz: k.javaslatok.get(e.javaslat.azonosito).statusz }) + ')\n');
       return false;
     }
     return true;

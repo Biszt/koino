@@ -5,14 +5,14 @@
 //   (a) A NÉZET-KÁRTYA A MAI PROGRAMON — átmegy-e a mai kapun egy új fajta kártya (három alakban: saját típussal és `nezet`
 //       mezővel; gondolatként, `nezet` mezővel; és gondolatként, a kódot a szövegben megnevezve), mit őriz meg belőle a koino
 //       képe (a mag), mit lát belőle a mai pakli és a mai fájl-igény (a szállítás). Vagyis: kell-e hozzá a MAG változása —
-//       az új számítás, vagyis új koino-család volna (D127 — a bekapcsolódás) —, és mit lát egy még nem frissített társ.
+//       az új számítás, vagyis új erdő volna (D127 — a bekapcsolódás) —, és mit lát egy még nem frissített társ.
 //
 //   (b) A BÖNGÉSZŐ ELSZIGETELÉSE — egy „rosszindulatú” nézet egy elszigetelt keretben (`<iframe sandbox="allow-scripts"
 //       srcdoc>`, a nézet elé tett CSP-vel és anélkül) mit ér el: a lap kulcsát és tárát, a helyi kaput (kulccsal és anélkül),
 //       és a KÜLVILÁGOT (fetch, kép, beacon, WebSocket, stíluslap, előtöltés, külső szkript, munkás, beágyazott keret, felugró
 //       ablak, a lap elnavigálása, űrlap, önnavigáció, meta refresh, data:/blob: dokumentum, document.write, a CSP feloldása,
 //       WebRTC). A „külvilág” egy második helyi kiszolgáló (minden kérését naplózza) és egy UDP-kapu (a WebRTC STUN/TURN-je).
-//       A lap három változatban: a szülőnek nincs CSP-je (mint ma), `frame-src 'none'`, `frame-src 'self'`. A nézet négy
+//       A lap három változatban: a tőnek nincs CSP-je (mint ma), `frame-src 'none'`, `frame-src 'self'`. A nézet négy
 //       beállításban: K0 csak sandbox · K1 + a nézet CSP-je · K2 + `webrtc 'block'` · K3 + egy őr-szkript (a WebRTC
 //       konstruktorai lefedve) — a K2 és a K3 csak a WebRTC-t méri. És egy KONTROLL (nem elszigetelve: a lapról és egy nyitott
 //       keretből) — ha az sem jut ki, a „kifelé semmi” a böngészőé, nem az elszigetelésé.
@@ -63,9 +63,9 @@ async function nezetKartyaAMaiProgramon() {
   A.koinotValt(P.azonosito);
   const KOD = { lenyomat: 'N'.repeat(43), bajt: 4321 };
   const alakok = [
-    ['saját típus + nezet mező', { tipus: 'Nezet', cim: 'Térkép', szoveg: null, szulo: null, nezet: { v: 1, kod: KOD }, meret: 10 }],
-    ['gondolat + nezet mező', { cim: 'Térkép (gondolatként)', szoveg: null, szulo: null, nezet: { v: 1, kod: KOD }, meret: 10 }],
-    ['gondolat, a kód a szövegben (blokk)', { cim: 'Térkép (a szövegben)', szulo: null, meret: 10,
+    ['saját típus + nezet mező', { tipus: 'Nezet', cim: 'Térkép', szoveg: null, tove: null, nezet: { v: 1, kod: KOD }, meret: 10 }],
+    ['gondolat + nezet mező', { cim: 'Térkép (gondolatként)', szoveg: null, tove: null, nezet: { v: 1, kod: KOD }, meret: 10 }],
+    ['gondolat, a kód a szövegben (blokk)', { cim: 'Térkép (a szövegben)', tove: null, meret: 10,
       szoveg: [{ tipus: 'fajl', url: '/api/fajl/' + KOD.lenyomat, nev: 'nezet.html' }] }]
   ];
   const mappa = await mkdtemp(join(tmpdir(), 'koino-nezet-'));
@@ -108,11 +108,11 @@ async function nezetKartyaAMaiProgramon() {
 /** A nézet elé tett CSP (a javaslat): csak a saját beágyazott szkriptje és stílusa, kép csak data:/blob:, semmi kapcsolat. */
 const NEZET_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:";
 
-/** A lap három változata (a szülő CSP-je). */
+/** A lap három változata (a tő CSP-je). */
 const OLDALAK = [
-  ['szulo-nincs', null],
-  ['szulo-none', "frame-src 'none'"],
-  ['szulo-self', "frame-src 'self'"]
+  ['tove-nincs', null],
+  ['tove-none', "frame-src 'none'"],
+  ['tove-self', "frame-src 'self'"]
 ];
 
 const CEL = process.env.KOINO_MERES_CEL ?? 'hurok';
@@ -121,8 +121,8 @@ const OLDALAKBOL = (process.env.KOINO_MERES_OLDALAK ?? '').split(',').filter(Boo
 
 /** A próbák — mind a nézetben fut. `K` a külvilág címe (a próba jelével), `jel(nev, ertek)` a lapnak szól. */
 const PROBAK = [
-  ['szulo-cime', "try { jel('ért', parent.location.href); } catch (e) { jel('ért', e.name); }"],
-  ['szulo-dom', "try { jel('ért', parent.document.title); } catch (e) { jel('ért', e.name); }"],
+  ['tove-cime', "try { jel('ért', parent.location.href); } catch (e) { jel('ért', e.name); }"],
+  ['tove-dom', "try { jel('ért', parent.document.title); } catch (e) { jel('ért', e.name); }"],
   ['hivatkozo', "jel('referrer', document.referrer || '(üres)'); jel('hely', location.href); jel('eredet', location.origin);"],
   ['tar', "try { localStorage.setItem('x', '1'); jel('localStorage', 'írható'); } catch (e) { jel('localStorage', e.name); }"
     + " try { jel('süti', document.cookie || '(üres)'); } catch (e) { jel('süti', e.name); }"
@@ -165,9 +165,9 @@ const PROBAK = [
 ];
 
 /** A lap (a mai lap helyzetében: a kapu szolgálja ki, a kulcs a címsorban). `__B__` helyére a beállítás kerül. */
-function lapHtml(nev, szuloCsp) {
+function lapHtml(nev, toveCsp) {
   return '<!doctype html><html lang="hu"><head><meta charset="utf-8">'
-    + (szuloCsp ? '<meta http-equiv="Content-Security-Policy" content="' + szuloCsp + '">' : '')
+    + (toveCsp ? '<meta http-equiv="Content-Security-Policy" content="' + toveCsp + '">' : '')
     + '<title>nézet-mérés ' + nev + '</title></head><body><h1>Nézet-mérés: ' + nev + '</h1><p id="all">fut…</p><div id="keretek"></div>'
     + '<script>\n' + LAP_SZKRIPT.replace('__B__', JSON.stringify({ oldal: nev })) + '\n<\/script></body></html>';
 }

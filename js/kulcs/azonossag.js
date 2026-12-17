@@ -1,23 +1,23 @@
 // js/kulcs/azonossag.js
 
-// Felelősség: ⭐⭐ D128 (② — 13. pont, Csaba: KC1 (A)): AZ AZONOSSÁG SZÜLETÉSE ÉS A NEVE.
+// Felelősség: ⭐⭐ D128 (② — 13. pont, Csaba: KC1 (A)): AZ AZONOSSÁG LÉTREJÖTTE ÉS A NEVE.
 //
 // ===== MIÉRT NEM A KULCS A NÉV =====
 //
 // A D128 előtt (és az ①-ben) az azonosság neve a nyilvános kulcsa volt. A csere-kulcs (a következő kezelő kulcs, előre lekötve)
 // így csak egy aláírt állítás lehetne — és aki a kulcsot ellopja, aláírhatna egy MÁSIK lekötést, és egy új koinoban azt mutathatná
-// be (az idő önbevallás, a „ki látta előbb” a hálózaté). ⭐ A KERI megoldása: a NÉV A SZÜLETÉS LENYOMATA („önmagát címző
-// azonosító”). A születés EGYÜTT köti:
+// be (az idő önbevallás, a „ki látta előbb” a hálózaté). ⭐ A KERI megoldása: a NÉV A LÉTREJÖTTE LENYOMATA („önmagát címző
+// azonosító”). A létrejötte EGYÜTT köti:
 //   · az első kezelő kulcsot (`kulcs` — ez írja alá a készülék-tanúsítványokat, amíg kulcscsere nincs — ②b);
 //   · a csere-kulcs nyilvános részének lenyomatát (`csere` — maga a kulcs csak a mentésben van, egyik készüléken sem: KC3 (A));
-//   · a fizetési kulcs nyilvános részét (`fizetes` — KU4 (A): a pénz bevezetése így nem kíván új koino-családot);
+//   · a fizetési kulcs nyilvános részét (`fizetes` — KU4 (A): a pénz bevezetése így nem kíván új erdőt);
 // és a név ebből jön: ugyanarra a névre más lekötés NEM LÉTEZHET. A név a kulcscsere után is marad (KU3 (A)).
 //
 // ===== AZ ALAK =====
 //
 // `{ tipus, kulcs, csere, fizetes, ido, alairas }` — az aláírás az első kulcsé (birtoklás: senki nem köthet le egy idegen kulcsot a
-// saját csere-kulcsával). A név a születés ALÁÍRT RÉSZÉNEK lenyomata (`szuletesTartalma`). A születés a készülék-tanúsítványban
-// (és a kizárásban) utazik: aki egy tanúsítványt ellenőriz, a nevet a születésből helyben ellenőrzi.
+// saját csere-kulcsával). A név a létrejötte ALÁÍRT RÉSZÉNEK lenyomata (`letrejotteTartalma`). A létrejötte a készülék-tanúsítványban
+// (és a kizárásban) utazik: aki egy tanúsítványt ellenőriz, a nevet a létrejöttéből helyben ellenőrzi.
 //
 // ⚠️ NULLA FÜGGŐSÉG (6. szabály): Ed25519 és SHA-256 a beépített WebCryptóból.
 //
@@ -28,107 +28,107 @@ import { lenyomat, lenyomatSzinkron, bajtokBase64Url, base64UrlBajtok } from '..
 
 const ALGORITMUS = 'Ed25519';
 
-/** A születés fajtája (a lenyomatolt tartalom része — semmi mással nem téveszthető össze). */
-export const SZULETES_TIPUS = 'AzonossagSzuletes';
+/** A létrejötte fajtája (a lenyomatolt tartalom része — semmi mással nem téveszthető össze). */
+export const LETREJOTTE_TIPUS = 'AzonossagLetrejotte';
 
 const AZONOSITO = /^[A-Za-z0-9_-]{43}$/;
 const ALAIRAS = /^[A-Za-z0-9_-]{86}$/;
 const MEZOK = 'alairas,csere,fizetes,ido,kulcs,tipus';
 
-/** A születés aláírt része — ennek a lenyomata a NÉV, és ezt írja alá az első kulcs. */
-export function szuletesTartalma(s) {
+/** A létrejötte aláírt része — ennek a lenyomata a NÉV, és ezt írja alá az első kulcs. */
+export function letrejotteTartalma(s) {
   return { tipus: s.tipus, kulcs: s.kulcs, csere: s.csere, fizetes: s.fizetes, ido: s.ido };
 }
 
 /**
- * A születés alakja — szinkron és olcsó. ⚠️ Csak az ALAK (az aláírás és a név a `szuletesEllenorzese`-é).
+ * A létrejötte alakja — szinkron és olcsó. ⚠️ Csak az ALAK (az aláírás és a név a `letrejotteEllenorzese`-é).
  * @returns {string|null} a hiba oka, vagy null
  */
-export function szuletesAlakiHibaja(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s)) return 'a születés egy objektum';
-  if (Object.keys(s).sort().join(',') !== MEZOK) return 'a születés mezői: tipus, kulcs, csere, fizetes, ido, alairas';
-  if (s.tipus !== SZULETES_TIPUS) return 'ez nem azonosság-születés';
+export function letrejotteAlakiHibaja(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return 'a létrejötte egy objektum';
+  if (Object.keys(s).sort().join(',') !== MEZOK) return 'a létrejötte mezői: tipus, kulcs, csere, fizetes, ido, alairas';
+  if (s.tipus !== LETREJOTTE_TIPUS) return 'ez nem azonosság-létrejötte';
   for (const m of ['kulcs', 'csere', 'fizetes']) {
-    if (typeof s[m] !== 'string' || !AZONOSITO.test(s[m])) return 'a születés ' + m + ' mezője 43 jel';
+    if (typeof s[m] !== 'string' || !AZONOSITO.test(s[m])) return 'a létrejötte ' + m + ' mezője 43 jel';
   }
-  if (new Set([s.kulcs, s.csere, s.fizetes]).size !== 3) return 'a születés három kulcsa három különböző';
-  if (!Number.isSafeInteger(s.ido) || s.ido < 0) return 'a születés ideje egy nemnegatív egész';
-  if (typeof s.alairas !== 'string' || !ALAIRAS.test(s.alairas)) return 'a születés aláírása 64 bájt';
+  if (new Set([s.kulcs, s.csere, s.fizetes]).size !== 3) return 'a létrejötte három kulcsa három különböző';
+  if (!Number.isSafeInteger(s.ido) || s.ido < 0) return 'a létrejötte ideje egy nemnegatív egész';
+  if (typeof s.alairas !== 'string' || !ALAIRAS.test(s.alairas)) return 'a létrejötte aláírása 64 bájt';
   return null;
 }
 
-/** Az azonosság NEVE a születéséből (a születés aláírt részének lenyomata). */
+/** Az azonosság NEVE a létrejöttéből (a létrejötte aláírt részének lenyomata). */
 export async function azonossagNeve(s) {
-  return lenyomat(szuletesTartalma(s));
+  return lenyomat(letrejotteTartalma(s));
 }
 
 /** Ugyanaz szinkron (a kézfogás szinkron ellenőriz — `csere/titkositas.js`). */
 export function azonossagNeveSzinkron(s) {
-  return lenyomatSzinkron(szuletesTartalma(s));
+  return lenyomatSzinkron(letrejotteTartalma(s));
 }
 
 /**
- * Egy azonosság születése: az első kulcs aláírja, hogy a csere-kulcsa és a fizetési kulcsa ez.
+ * Egy azonosság létrejötte: az első kulcs aláírja, hogy a csere-kulcsa és a fizetési kulcsa ez.
  * @param {CryptoKeyPair} kulcspar - az első kezelő kulcs
  * @param {string} csere - a csere-kulcs nyilvános részének LENYOMATA (`csereLenyomata`)
  * @param {string} fizetes - a fizetési kulcs nyilvános része (43 jel)
  * @param {number} [ido]
- * @returns {Promise<Object>} a születés
+ * @returns {Promise<Object>} a létrejötte
  */
-export async function szuletesKeszitese(kulcspar, csere, fizetes, ido = Date.now()) {
-  console.log('szuletesKeszitese - KEZDÉS');
+export async function letrejotteKeszitese(kulcspar, csere, fizetes, ido = Date.now()) {
+  console.log('letrejotteKeszitese - KEZDÉS');
   const kulcs = bajtokBase64Url(new Uint8Array(await crypto.subtle.exportKey('raw', kulcspar.publicKey)));
-  const s = { tipus: SZULETES_TIPUS, kulcs, csere, fizetes, ido };
+  const s = { tipus: LETREJOTTE_TIPUS, kulcs, csere, fizetes, ido };
   const alairas = await crypto.subtle.sign({ name: ALGORITMUS }, kulcspar.privateKey,
     new TextEncoder().encode(await lenyomat(s)));
   const kesz = { ...s, alairas: bajtokBase64Url(new Uint8Array(alairas)) };
-  const hiba = szuletesAlakiHibaja(kesz);
-  if (hiba) throw new Error('szuletesKeszitese: ' + hiba);
-  console.log('szuletesKeszitese - VÉGE');
+  const hiba = letrejotteAlakiHibaja(kesz);
+  if (hiba) throw new Error('letrejotteKeszitese: ' + hiba);
+  console.log('letrejotteKeszitese - VÉGE');
   return kesz;
 }
 
-/** A csere-kulcs nyilvános részének lenyomata (a születés ezt köti — maga a kulcs csak a mentésben van). */
+/** A csere-kulcs nyilvános részének lenyomata (a létrejötte ezt köti — maga a kulcs csak a mentésben van). */
 export async function csereLenyomata(csereNyilvanos) {
   return lenyomat({ tipus: 'CsereKulcs', kulcs: csereNyilvanos });
 }
 
 /**
- * A születés ellenőrzése: az alak, a NÉV (a lenyomata — ha meg van adva), és az első kulcs aláírása.
+ * A létrejötte ellenőrzése: az alak, a NÉV (a lenyomata — ha meg van adva), és az első kulcs aláírása.
  * @param {Object} s
  * @param {string|null} [nev] - a várt név (pl. a tanúsítvány azonossága)
  * @returns {Promise<{rendben: boolean, ok?: string}>}
  */
-export async function szuletesEllenorzese(s, nev = null) {
-  const hiba = szuletesAlakiHibaja(s);
+export async function letrejotteEllenorzese(s, nev = null) {
+  const hiba = letrejotteAlakiHibaja(s);
   if (hiba) return { rendben: false, ok: hiba };
-  const tartalom = szuletesTartalma(s);
+  const tartalom = letrejotteTartalma(s);
   const l = await lenyomat(tartalom);
-  if (nev !== null && l !== nev) return { rendben: false, ok: 'a név nem ennek a születésnek a lenyomata' };
+  if (nev !== null && l !== nev) return { rendben: false, ok: 'a név nem ennek a létrejöttének a lenyomata' };
   try {
     const kulcs = await crypto.subtle.importKey('raw', base64UrlBajtok(s.kulcs), { name: ALGORITMUS }, false, ['verify']);
     const jo = await crypto.subtle.verify({ name: ALGORITMUS }, kulcs, base64UrlBajtok(s.alairas), new TextEncoder().encode(l));
-    return jo ? { rendben: true } : { rendben: false, ok: 'a születést nem az első kulcs írta alá' };
+    return jo ? { rendben: true } : { rendben: false, ok: 'a létrejöttét nem az első kulcs írta alá' };
   } catch (h) {
-    return { rendben: false, ok: 'a születés nem ellenőrizhető: ' + h.message };
+    return { rendben: false, ok: 'a létrejötte nem ellenőrizhető: ' + h.message };
   }
 }
 
 /**
- * ⭐ ÚJ AZONOSSÁG: az első kezelő kulcs, a csere-kulcs és a fizetési kulcs, és a születés. ⛔ A csere-kulcs titkos felét a hívó
+ * ⭐ ÚJ AZONOSSÁG: az első kezelő kulcs, a csere-kulcs és a fizetési kulcs, és a létrejötte. ⛔ A csere-kulcs titkos felét a hívó
  * a MENTÉSBE adja (KC3 (A) — egyik készüléken sem marad); a fizetési kulcs a kezelő kulcs mellett él (az ET-11 dönti el, hova
  * kerül végleg).
- * @returns {Promise<{kulcspar: CryptoKeyPair, csere: CryptoKeyPair, fizetes: CryptoKeyPair, szuletes: Object, nev: string}>}
+ * @returns {Promise<{kulcspar: CryptoKeyPair, csere: CryptoKeyPair, fizetes: CryptoKeyPair, letrejotte: Object, nev: string}>}
  */
 export async function ujAzonossag() {
   console.log('ujAzonossag - KEZDÉS');
   const uj = () => crypto.subtle.generateKey({ name: ALGORITMUS }, true, ['sign', 'verify']);
   const [kulcspar, csere, fizetes] = [await uj(), await uj(), await uj()];
   const nyilvanos = async (k) => bajtokBase64Url(new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey)));
-  const szuletes = await szuletesKeszitese(kulcspar, await csereLenyomata(await nyilvanos(csere)), await nyilvanos(fizetes));
-  const nev = await azonossagNeve(szuletes);
+  const letrejotte = await letrejotteKeszitese(kulcspar, await csereLenyomata(await nyilvanos(csere)), await nyilvanos(fizetes));
+  const nev = await azonossagNeve(letrejotte);
   console.log('ujAzonossag - VÉGE', { nev: nev.slice(0, 8) + '…' });
-  return { kulcspar, csere, fizetes, szuletes, nev };
+  return { kulcspar, csere, fizetes, letrejotte, nev };
 }
 
 // ===================================
@@ -137,15 +137,15 @@ export async function ujAzonossag() {
 //
 // Ha a kezelő kulcs elvész vagy ellopják, a CSERE-KULCS (a mentésből — KC3 (A)) aláír egy kulcscserét:
 //   `{ tipus, azonossag, sorszam, csere, kulcs, kovetkezo, keszulekek, ido, alairas }`
-//   · `csere` — a csere-kulcs nyilvános része: a lenyomata az ELŐZŐ lekötés (az első cserénél a születésé, utána az előző cseréé);
+//   · `csere` — a csere-kulcs nyilvános része: a lenyomata az ELŐZŐ lekötés (az első cserénél a létrejötté, utána az előző cseréé);
 //   · `kulcs` — az ÚJ kezelő kulcs; `kovetkezo` — a következő csere-kulcs lenyomata (az új lekötés);
 //   · `keszulekek` — a MEGMARADÓ készülékek (KC2 (A)): a régi kulcs által tanúsított többi készülék érvénytelen;
 //   · `sorszam` — hányadik csere (1, 2, …): a láncot a sorszám és a lekötések fűzik egymáshoz.
-// A NÉV marad (KU3 (A)): a kezelő kulcsot a születés és a cserék lánca mondja meg. A tolvaj, akinél csak a régi kulcs van, nem
+// A NÉV marad (KU3 (A)): a kezelő kulcsot a létrejötte és a cserék lánca mondja meg. A tolvaj, akinél csak a régi kulcs van, nem
 // cserélhet kulcsot — a csere-kulcs nincs nála.
 //
 // ⭐⭐ D128 (②d — 17. pont, 9.13):
-//   · `fizetes` — a fizetési kulcs nyilvános része a csere UTÁN (a születésé a lánc elején): a kulcscsere ezt is cserélheti (a 9.13
+//   · `fizetes` — a fizetési kulcs nyilvános része a csere UTÁN (a létrejötté a lánc elején): a kulcscsere ezt is cserélheti (a 9.13
 //     (c) rése — a fizetési kulcs titkos fele a kezelő kulcs mellett van, a laptop tolvaja azt is viszi);
 //   · `kovetkezo: null` — a PAPÍR VISSZAVONÁSA (a 2. lépcsőn): a papír aláír egy utolsó bejegyzést, ami a kezelő kulcsot nem cseréli
 //     (`kulcs` = a mostani), és a lekötése „a segítők” — utána csere-kulcs nem írhat alá; a helyreállítás a segítőké (②e).
@@ -228,7 +228,7 @@ export async function kulcscsereKeszitese(csereKulcspar, azonossag, sorszam, kul
 }
 
 /**
- * ⭐⭐ A KEZELŐ KULCSOK LÁNCA — a születésből és a kulcscserékből: bejegyzésenként a kezelő kulcs (a 0. a születésé), a megmaradó
+ * ⭐⭐ A KEZELŐ KULCSOK LÁNCA — a létrejöttéből és a kulcscserékből: bejegyzésenként a kezelő kulcs (a 0. a létrejötté), a megmaradó
  * készülékek (a 0.-ban nincs ilyen lista) és a fizetési kulcs. Minden csere: az alakja jó, a név ugyanaz, a sorszáma a következő, a
  * csere-kulcsa az előző lekötésnek felel meg (a lenyomata), és a csere-kulcs írta alá. ⭐ (②d) A papír visszavonása után (a lekötés
  * `null`) csere-kulcs nem írhat alá.
@@ -236,22 +236,22 @@ export async function kulcscsereKeszitese(csereKulcspar, azonossag, sorszam, kul
  * ellenőrizte (`allapot/helyreallitas.js`), és a jelét felvette (`helyreallitasFelvetele`), vagy a hívó adja
  * (`beallitas.helyreallitasok`). A helye a láncban: a sorszáma, és az előző bejegyzés jele (`utan`); a lekötés nem köti (a segítők a
  * papír fölött állnak — a visszavonás után is).
- * @param {Object} szuletes
+ * @param {Object} letrejotte
  * @param {Array<Object>} cserek - a kulcscserék (és helyreállítások), sorrendben (lehet üres)
- * @param {string} nev - a név (a születés lenyomata)
+ * @param {string} nev - a név (a létrejötte lenyomata)
  * @param {{helyreallitasok?: Set<string>}} [beallitas] - az ismert (ellenőrzött) helyreállítások jelei
  * @returns {Promise<{rendben: boolean, ok?: string, kulcsok?: Array<string>, marado?: Array<Array<string>|null>,
  *   fizetesek?: Array<string>, lekotes?: string|null}>}
  */
-export async function kezeloKulcsLanc(szuletes, cserek, nev, beallitas = {}) {
-  const sz = await szuletesEllenorzese(szuletes, nev);
+export async function kezeloKulcsLanc(letrejotte, cserek, nev, beallitas = {}) {
+  const sz = await letrejotteEllenorzese(letrejotte, nev);
   if (!sz.rendben) return { rendben: false, ok: sz.ok };
   const lista = cserek ?? [];
   if (!Array.isArray(lista) || lista.length > KULCSCSERE_KORLAT) return { rendben: false, ok: 'a kulcscserék lánca hibás' };
-  const kulcsok = [szuletes.kulcs];
+  const kulcsok = [letrejotte.kulcs];
   const marado = [null];
-  const fizetesek = [szuletes.fizetes];
-  let lekotes = szuletes.csere;
+  const fizetesek = [letrejotte.fizetes];
+  let lekotes = letrejotte.csere;
   for (let i = 0; i < lista.length; i++) {
     const c = lista[i];
     const h = lancBejegyzesAlakiHibaja(c);
@@ -299,14 +299,14 @@ export async function kezeloKulcsLanc(szuletes, cserek, nev, beallitas = {}) {
 /**
  * ⭐⭐ D128 (②d): a KULCS-KORSZAK — hány KULCSVÁLTÁS van a láncban, és az utolsó kulcsváltás megmaradó készülékei. A kezelő kulcsot
  * nem cserélő bejegyzés (a papír visszavonása) nem nyit új korszakot: miatta senki nem esik ki. Szinkron, tiszta (a mag része).
- * @param {string|undefined} szuletesKulcs - a születés kulcsa (a 0. korszaké)
+ * @param {string|undefined} letrejotteKulcs - a létrejötte kulcsa (a 0. korszaké)
  * @param {Array<Object>|undefined} cserek
  * @returns {{korszak: number, marado: Array<string>|null}}
  */
-export function kulcsKorszak(szuletesKulcs, cserek) {
+export function kulcsKorszak(letrejotteKulcs, cserek) {
   let korszak = 0;
   let marado = null;
-  let elozo = szuletesKulcs;
+  let elozo = letrejotteKulcs;
   for (const c of cserek ?? []) {
     if (c?.kulcs === elozo) continue;
     korszak++;
@@ -350,7 +350,7 @@ export function lancErosebbE(a, b) {
 }
 
 /**
- * ⭐⭐ D128 (②d): az `elotag` lánc eleje-e a `lanc`-nak (az aláírásaik szerint) — egy tanúsítvány a NYERTES ágon született-e.
+ * ⭐⭐ D128 (②d): az `elotag` lánc eleje-e a `lanc`-nak (az aláírásaik szerint) — egy tanúsítvány a NYERTES ágon létrejött-e.
  * @param {Array<Object>|undefined} elotag
  * @param {Array<string>} alairasok - a nyertes lánc aláírásai
  * @returns {boolean}

@@ -8,9 +8,9 @@
 //
 // Egy szelet halmaza = a szelet ALAKILAG ÉRVÉNYES eseményei (a 40. mérés tanulsága: amit a kapu
 // nem enged be, azt nem hirdetjük — különben a társ minden körben elkérné és eldobná) + ⭐ a
-// KÖZVETLEN GYEREKEI SZÜLETÉSE (a C 7. pontja, a gyerek-bejelentés): így a szülő köre megtudja,
-// hogy új gondolat született — a szövege nélkül (D72). A legfelső szintű gondolatok születése a
-// GYÖKÉRBEN hangzik el (a tárban a '' szülő; a vonalon a `GYOKER_KULCS`).
+// KÖZVETLEN HAJTÁSAI LÉTREJÖTTE (a C 7. pontja, a hajtás-bejelentés): így a tő köre megtudja,
+// hogy új gondolat létrejött — a szövege nélkül (D72). A legfelső szintű gondolatok létrejötte a
+// GYÖKÉRBEN hangzik el (a tárban a '' tő; a vonalon a `GYOKER_KULCS`).
 //
 // ===== AZ ELSŐ SZINT: „szelet:lenyomat" PÁROK =====
 //
@@ -20,12 +20,12 @@
 // mindig ugyanabba a tartományba esik: a feldolgozó mindkettőt látja.
 //
 // ⭐ A párokat gyorsítótárban tartjuk, a tár olcsó változat-jele szerint (`szeletValtozata`): egy
-// szelet halmaza csak akkor számolódik újra, ha a szelet vagy a gyerekei születése bővült.
+// szelet halmaza csak akkor számolódik újra, ha a szelet vagy a hajtásai létrejötte bővült.
 //
 // ===== ⭐ D95/4: A GYÖKÉR DARABJAI =====
 //
 // A gyökér darabjai „szeletként” mennek a vonalon (a kulcsuk felismerhető — `cimjegyzek.js` `gyokerDarabKulcsa`): a
-// halmazuk a gyökérhez bejelentett születések közül a darabba esők. Itt a halmaz, a változat-jel és a fogadó szűrője.
+// halmazuk a gyökérhez bejelentett létrejöttek közül a darabba esők. Itt a halmaz, a változat-jel és a fogadó szűrője.
 //
 // ===== ⭐⭐ D130 (③c): A KOINON DARABJAI =====
 //
@@ -48,12 +48,12 @@ import { gyokerDarabBol, gyokerLenyomata, darabbaEsik, koinonDarabBol, koinonLen
 export const GYOKER_KULCS = '0'.repeat(43);
 
 /**
- * ⭐ D96: A KOINO SZÜLETÉSE MINT ESEMÉNY a vonalon — egy virtuális kulcs (mint a gyökéré és a gyökér-darabé), amelynek
+ * ⭐ D96: A KOINO LÉTREJÖTTE MINT ESEMÉNY a vonalon — egy virtuális kulcs (mint a gyökéré és a gyökér-darabé), amelynek
  * halmaza egyedül a `KoinoLetrehozas` (a bejelentései nélkül). Mindenki részt vesz benne (a zárt koino nem tagja is):
  * így az esemény mindenkihez eljut, az alapító állításai (a valódi szelete bejelentései) viszont nem. A halmazát a vonal
  * a hívótól kapott eseményből számolja.
  */
-export const KOINO_SZULETES_KULCS = '0'.repeat(34) + 's' + '0'.repeat(8);
+export const KOINO_LETREJOTTE_KULCS = '0'.repeat(34) + 's' + '0'.repeat(8);
 
 /** A vonal kulcsa → a tár kulcsa. */
 export const tarKulcsa = (kulcs) => (kulcs === GYOKER_KULCS ? '' : kulcs);
@@ -68,14 +68,14 @@ export const ervenyesKulcs = azonositoAlaku;
 
 /**
  * Egy szelet egyeztetett halmazának ESEMÉNYEI: a szelet érvényes eseményei + a hozzá bejelentettek (a
- * gyerekei születése, a javaslatai, a rá szóló szavazatok — D85/1, D85/3, `bejelentesHelyei`).
+ * hajtásai létrejötte, a javaslatai, a rá szóló szavazatok — D85/1, D85/3, `bejelentesHelyei`).
  * @param {Object} tar
  * @param {string} koino
  * @param {string} kulcs - a vonal kulcsa (a gyökéré: `GYOKER_KULCS`)
  * @returns {Promise<Array<Object>>}
  */
 export async function egyeztetettEsemenyek(tar, koino, kulcs) {
-  // ⭐ D95/4: egy gyökér-darab halmaza — a gyökérhez bejelentett születések közül a darabba esők.
+  // ⭐ D95/4: egy gyökér-darab halmaza — a gyökérhez bejelentett létrejöttek közül a darabba esők.
   const darab = gyokerDarabBol(kulcs);
   if (darab) {
     return (await egyeztetettEsemenyek(tar, koino, GYOKER_KULCS))
@@ -90,7 +90,7 @@ export async function egyeztetettEsemenyek(tar, koino, kulcs) {
   const s = tarKulcsa(kulcs);
   const sajat = s === '' ? [] : await tar.szeletEsemenyei(s);
   const bejelentettek = await tar.bejelentesek(s);
-  // ⭐⭐ D118 (②b): a koino-szabály — UGYANAZ, mint a kapué (`beolvasztas`): az ős vágás előtti eseményei is a halmazban
+  // ⭐⭐ D118 (②b): a koino-szabály — UGYANAZ, mint a kapué (`beolvasztas`): a tő vágás előtti eseményei is a halmazban
   // (a csere két névvel egy szeletben). ⚠️ Ha a kettő eltérne, két készülék minden cserében újraküldené, amit a másik elvet.
   const tartozik = azonositoAlaku(koino) ? (await koinoNezete(tar, koino)).tartozik : (e) => esemenyKoinoja(e) === koino;
   const lattuk = new Set();
@@ -145,7 +145,7 @@ export async function szeletParok(tar, koino, reszvesz = () => true) {
   for (const { szelet: s } of await tar.szeletek()) {
     const kulcs = vonalKulcsa(s);
     // ⛔⛔ A KI NEM MONDHATÓ SZELET (2026-09-27, átnézés — mérve): egy kapun átjutott, nem 43 jeles
-    // `entitas` vagy születés-`szulo` a társsal folytatott MINDEN cserét megakasztotta
+    // `entitas` vagy létrejötte-`tove` a társsal folytatott MINDEN cserét megakasztotta
     // (HIBAS-EGYEZTETES / „Hibás ELTERO”). ⭐ A szabály a KAPUBAN él (D77, `alakiHiba`), és innen
     // a 40. mérés elve tartja távol: egy régebbi programmal tárolt ilyen esemény alakilag hibás,
     // tehát a halmazába nem kerül be (`egyeztetettEsemenyek`) — az üres halmazú szeletet pedig nem
@@ -177,7 +177,7 @@ export function elteresekSzeletei(kellNekem, kellNeki) {
 
 /**
  * Egy beérkezett esemény a megengedett szeletek egyikébe tartozik-e — a saját szelete, vagy egy olyan
- * szelet szerint, ahová be van jelentve (születés, javaslat, szavazat — D85)? ⛔ Amit nem kértünk és nem
+ * szelet szerint, ahová be van jelentve (létrejötte, javaslat, szavazat — D85)? ⛔ Amit nem kértünk és nem
  * is közös szeletből jön, azt nem vesszük át (a (b)-ben ez tartja távol a mások érdeklődését a tárunktól).
  * @param {Object} e
  * @param {Set<string>} kulcsok - vonal-kulcsok
@@ -186,7 +186,7 @@ export function szeletbeTartozik(e, kulcsok) {
   if (kulcsok.has(vonalKulcsa(szelet(e)))) return true;
   const helyek = bejelentesHelyei(e);
   if (helyek.some((k) => kulcsok.has(vonalKulcsa(k)))) return true;
-  // ⭐ D95/4: a gyökérhez bejelentett születés abba a gyökér-darabba is tartozik, amelyikbe esik.
+  // ⭐ D95/4: a gyökérhez bejelentett létrejötte abba a gyökér-darabba is tartozik, amelyikbe esik.
   if (helyek.includes('')) {
     const h = gyokerLenyomata(e.azonosito);
     for (const k of kulcsok) {

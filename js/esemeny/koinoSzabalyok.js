@@ -1,20 +1,20 @@
 // js/esemeny/koinoSzabalyok.js
 
-// Felelősség: ⭐⭐ D118/2 (a bekapcsolódás ①b, 2026-10-24) — A KOINO SZABÁLYAI A SZÜLETÉSÉBEN, nem a programban.
+// Felelősség: ⭐⭐ D118/2 (a bekapcsolódás ①b, 2026-10-24) — A KOINO SZABÁLYAI A LÉTREJÖTTÉBEN, nem a programban.
 //
 // Az állapotot befolyásoló számok (a tudatpont-keret, a kategória-korlát, a tanúsítás-szám, a felhatalmazás
-// alapértéke, a küszöbök alapértékei) a koino születésének (`KoinoLetrehozas`) `szabalyok` mezőjébe kerülnek — és egy közösségi
+// alapértéke, a küszöbök alapértékei) a koino létrejöttének (`KoinoLetrehozas`) `szabalyok` mezőjébe kerülnek — és egy közösségi
 // szám, ami nem az állapotot, hanem az őrzést szabja: a koinon példányszáma (D130 ③f, KO4 (A)). Ettől:
-//   · egy szabály-változás nem programváltozás, hanem egy új koino születése ugyanazzal a programmal (D25 1. mód,
+//   · egy szabály-változás nem programváltozás, hanem egy új koino létrejötte ugyanazzal a programmal (D25 1. mód,
 //     D13/b paraméter-pluralizmus);
-//   · a szülő múltját (a bekapcsolódás) ugyanaz a kód számolja, a szülő szabályaival;
+//   · a tő múltját (a bekapcsolódás) ugyanaz a kód számolja, a tő szabályaival;
 //   · a 15. mérés néma kettéhasadása (ugyanaz a koino-név, más állandó a két gépen) szerkezetileg megszűnik — az
-//     állandó a koinohoz kötött, és a koino neve a születés lenyomata (D118/2, `esemeny.js`).
+//     állandó a koinohoz kötött, és a koino neve a létrejötte lenyomata (D118/2, `esemeny.js`).
 //
-// ⭐ A program az új születésbe MINDEN szabályt kiír (`teljesSzabalyok`) — az új koino szabályai így teljesen a születésben
-// állnak. ⚠️ A mező elhagyható: aminek nincs `szabalyok` mezője (a régi születések), vagy csak egy része van, az a hiányzókat
-// a mai értékekkel számolja — ugyanazt, mint eddig (⛔ ezért a mai értékek soha nem változnak — lent). A hiányzó születésnél (még nem érkezett meg) is a mai értékek: a keret felső határa a mai 10 000, tehát a
-// kapu a születés nélkül a legengedékenyebb — semmi érvényeset nem dob el (a szabály-réteg később a születés szerint ítél).
+// ⭐ A program az új létrejöttébe MINDEN szabályt kiír (`teljesSzabalyok`) — az új koino szabályai így teljesen a létrejöttében
+// állnak. ⚠️ A mező elhagyható: aminek nincs `szabalyok` mezője (a régi létrejöttek), vagy csak egy része van, az a hiányzókat
+// a mai értékekkel számolja — ugyanazt, mint eddig (⛔ ezért a mai értékek soha nem változnak — lent). A hiányzó létrejötténél (még nem érkezett meg) is a mai értékek: a keret felső határa a mai 10 000, tehát a
+// kapu a létrejötte nélkül a legengedékenyebb — semmi érvényeset nem dob el (a szabály-réteg később a létrejötte szerint ítél).
 //
 // ⛔ Ami NEM paraméter (KZ1): a modell része (a tagsághoz kötött események, a műveletek, a döntés képlete), a méret-korlát
 // (a tagsági lánc mélysége — D106), és a készülék ellenőrzési mélysége. ⛔ A meghívó-szám (hány tag hívjon meg egy új
@@ -32,12 +32,12 @@
 // ===================================
 
 /**
- * A koino szabályai, ha a születése mást nem mond (a régi koinok és a hiányzó születés).
+ * A koino szabályai, ha a létrejötte mást nem mond (a régi koinok és a hiányzó létrejötte).
  *
- * ⛔⛔ EZEK A SZÁMOK SOHA NEM VÁLTOZNAK. A program az új születésbe MINDEN szabályt kiír (`teljesSzabalyok`), tehát egy új
- * koino nem ezekre támaszkodik — de a régi alakú (mező nélküli) születés igen, és ha egy későbbi program itt mást mondana,
+ * ⛔⛔ EZEK A SZÁMOK SOHA NEM VÁLTOZNAK. A program az új létrejöttébe MINDEN szabályt kiír (`teljesSzabalyok`), tehát egy új
+ * koino nem ezekre támaszkodik — de a régi alakú (mező nélküli) létrejötte igen, és ha egy későbbi program itt mást mondana,
  * ugyanaz a régi koino két programon két állapotot számolna (a 15. mérés néma kettéhasadása — a megismételt mérés ezt
- * mutatja). Egy új koino más szabállyal: a születésébe írva, nem ide.
+ * mutatja). Egy új koino más szabállyal: a létrejöttébe írva, nem ide.
  */
 export const ALAP_SZABALYOK = Object.freeze({
   tudatpontKeret: 10000,
@@ -47,7 +47,7 @@ export const ALAP_SZABALYOK = Object.freeze({
   // ⭐⭐ D130 (③f, KO4 (A)): a koinon PÉLDÁNYSZÁMA — hány tartója legyen a koinon egy darabjának (a darab-mélység ebből és az
   // ismert tagok számából: `cimjegyzek.js` `koinonMelysege`). Nem az állapotot számolja, hanem azt, ki mit őriz: a 95. mérés
   // szerint ha egy készülék az idő 30%-ában elérhető, 20 tartónál 99,9% az esély, hogy egy válaszol. A mező nélküli (a ③f előtti)
-  // születés így 20 — pontosan az, amivel a program a ③f előtt minden koinoban számolt.
+  // létrejötte így 20 — pontosan az, amivel a program a ③f előtt minden koinoban számolt.
   koinonPeldany: 20,
   // ⭐⭐ D134 (K5, Csaba, 2026-12-07: „az adott koino létszám, legalább 51%-ra gondolok” — „inkább az 51% a támogatotságra
   // vonatkozzon”): egy elfogadott általános egyezmény akkor kap koinon-pontot, ha a TÁMOGATÓI legalább a koino létszámának
@@ -68,13 +68,13 @@ export const ALAP_SZABALYOK = Object.freeze({
 });
 
 // ===================================
-// ⭐⭐ D129: A KÉZIKÖNYV SZABÁLYA — CSAK AZ ÚJ SZÜLETÉSBEN
+// ⭐⭐ D129: A KÉZIKÖNYV SZABÁLYA — CSAK AZ ÚJ LÉTREJÖTTÉBEN
 // ===================================
 //
-// A kézikönyv (a rendszer-entitások: az ⓘ jelek magyarázatai — `rendszerEntitas.js`) a koino szabálya: ha a születés `kezikonyv`
+// A kézikönyv (a rendszer-entitások: az ⓘ jelek magyarázatai — `rendszerEntitas.js`) a koino szabálya: ha a létrejötte `kezikonyv`
 // mezőt visz, a koinoban a kézikönyv-entitások léteznek (a D14 alól kivételek), és a saját alap-küszöbükkel döntenek. ⛔ Az
-// `ALAP_SZABALYOK` NEM kapja meg — a mező nélküli (régi) születés így kézikönyv NÉLKÜLI marad (a „mai értékek soha nem
-// változnak”): ez az ELSŐ szabály, aminek a HIÁNYA is jelent valamit. Az új születésbe a `teljesSzabalyok` írja.
+// `ALAP_SZABALYOK` NEM kapja meg — a mező nélküli (régi) létrejötte így kézikönyv NÉLKÜLI marad (a „mai értékek soha nem
+// változnak”): ez az ELSŐ szabály, aminek a HIÁNYA is jelent valamit. Az új létrejöttébe a `teljesSzabalyok` írja.
 //
 // ⭐ MA8 (B) (Csaba, 2026-11-19: „rendben”): ugyanaz a szabály (a pont-tartók döntenek), de óvatosabb alap-küszöbbel — legalább
 // 3 nap döntési idő, hogy mások észrevehessék és csatlakozhassanak (a mai alap-küszöbbel egy ember 1 ponttal, egyedül, 1 mp alatt
@@ -94,7 +94,7 @@ export const KEZIKONYV_ALAP_KUSZOBOK = Object.freeze({
 //
 // ⚠️ A tudatpont-keret felső határa a MAI érték: a D106 kivétele (a kanonikus alak „biztonságos egész” határa — egy ág
 // össz-pontja ≤ e-ember × 10 000) erre a keretre van levezetve; nagyobb kerethez a kivételt újra kell számolni. És ettől
-// a hiányzó születésnél a mai érték a legengedékenyebb.
+// a hiányzó létrejötténél a mai érték a legengedékenyebb.
 const HATAROK = {
   tudatpontKeret: [1, 10000],
   kategoriaKorlat: [0, 16],
@@ -110,7 +110,7 @@ const KUSZOB_HATAROK = {
   reszveteliKuszob: [0, 100],
   minimumDontesiIdo: [0, 315360000],   // legfeljebb 10 év
   maximumDontesiIdo: [0, 315360000],
-  // ⭐⭐ D134: az általános javaslat küszöbei — a szavazási idő legalább 1 mp (0-nál a javaslat a születése pillanatában zárulna)
+  // ⭐⭐ D134: az általános javaslat küszöbei — a szavazási idő legalább 1 mp (0-nál a javaslat a létrejötte pillanatában zárulna)
   altalanosElfogadasiKuszob: [0, 100],
   altalanosReszveteliKuszob: [0, 100],
   szavazasiIdo: [1, 315360000]
@@ -138,7 +138,7 @@ function kuszobokAlakiHibaja(v, alap, mi) {
 }
 
 /**
- * A születés `szabalyok` mezőjének alakja — a kapu kérdezi. Csak ismert kulcsok, egész számok a határokon belül; a
+ * A létrejötte `szabalyok` mezőjének alakja — a kapu kérdezi. Csak ismert kulcsok, egész számok a határokon belül; a
  * küszöböknél a legkisebb döntési idő nem nagyobb a legnagyobbnál.
  * @returns {string|null} a hiba szövege, vagy null
  */
@@ -161,37 +161,37 @@ export function szabalyokAlakiHibaja(sz) {
       }
       continue;
     }
-    if (!HATAROK[k]) return 'ismeretlen szabály a koino születésében: ' + k;
+    if (!HATAROK[k]) return 'ismeretlen szabály a koino létrejöttében: ' + k;
     if (!egeszKozte(v, HATAROK[k])) return 'a(z) ' + k + ' szabály a határon kívül (' + HATAROK[k].join('–') + ')';
   }
   return null;
 }
 
 /**
- * Az új születésbe írandó szabályok: MIND, a megadottak a mai értékek helyén. ⭐ Így az új koino szabályai teljesen a
- * születésében állnak, és egy későbbi program alapértéke nem írhatja át őket (fent). +206 bájt, egyszer koinonként.
+ * Az új létrejöttébe írandó szabályok: MIND, a megadottak a mai értékek helyén. ⭐ Így az új koino szabályai teljesen a
+ * létrejöttében állnak, és egy későbbi program alapértéke nem írhatja át őket (fent). +206 bájt, egyszer koinonként.
  * @param {Object} [megadott] - az eltérő szabályok (`{ tudatpontKeret: 500, alapKuszobok: { elfogadasiKuszob: 66 } }`)
  * @returns {Object} sima (nem fagyasztott) objektum — az esemény adata
  */
 export function teljesSzabalyok(megadott = {}) {
   const { alapKuszobok, kezikonyv, ...tobbi } = megadott ?? {};
   const { alapKuszobok: alapK, ...alap } = ALAP_SZABALYOK;
-  // ⭐⭐ D129: az új születés a kézikönyv szabályát is viszi (az `ALAP_SZABALYOK`-ban nincs — a régi születés kézikönyv nélküli)
+  // ⭐⭐ D129: az új létrejötte a kézikönyv szabályát is viszi (az `ALAP_SZABALYOK`-ban nincs — a régi létrejötte kézikönyv nélküli)
   return { ...alap, ...tobbi, alapKuszobok: { ...alapK, ...(alapKuszobok ?? {}) },
     kezikonyv: { alapKuszobok: { ...KEZIKONYV_ALAP_KUSZOBOK, ...(kezikonyv?.alapKuszobok ?? {}) } } };
 }
 
 /**
- * A koino szabályai a születéséből — a mai értékekkel kiegészítve (ami nincs megadva, az a mai). A hiányzó vagy régi
- * születés: a mai értékek.
- * @param {Object|null} szuletes - a koino `KoinoLetrehozas` eseménye
- * ⭐⭐ D129: ha a születés a kézikönyv szabályát viszi, a `kezikonyv` mező (`{ alapKuszobok }`, a hiányzók a
+ * A koino szabályai a létrejöttéből — a mai értékekkel kiegészítve (ami nincs megadva, az a mai). A hiányzó vagy régi
+ * létrejötte: a mai értékek.
+ * @param {Object|null} letrejotte - a koino `KoinoLetrehozas` eseménye
+ * ⭐⭐ D129: ha a létrejötte a kézikönyv szabályát viszi, a `kezikonyv` mező (`{ alapKuszobok }`, a hiányzók a
  * `KEZIKONYV_ALAP_KUSZOBOK`-ból); ha nem, a mező NINCS — a koinoban nincs kézikönyv.
  * @returns {{tudatpontKeret: number, kategoriaKorlat: number, tanusitasKell: number, felhatalmazasKell: number,
  *   koinonPeldany: number, alapKuszobok: Object, kezikonyv?: {alapKuszobok: Object}}}
  */
-export function koinoSzabalyai(szuletes) {
-  const sz = szuletes?.tipus === 'KoinoLetrehozas' ? szuletes.adat?.szabalyok : undefined;
+export function koinoSzabalyai(letrejotte) {
+  const sz = letrejotte?.tipus === 'KoinoLetrehozas' ? letrejotte.adat?.szabalyok : undefined;
   if (!sz || szabalyokAlakiHibaja(sz)) return ALAP_SZABALYOK;
   return Object.freeze({
     ...ALAP_SZABALYOK,
@@ -203,7 +203,7 @@ export function koinoSzabalyai(szuletes) {
 }
 
 /**
- * ⭐⭐ D129: van-e a koinoban kézikönyv (a születése viszi-e a szabályát).
+ * ⭐⭐ D129: van-e a koinoban kézikönyv (a létrejötte viszi-e a szabályát).
  * @param {Object} szabalyok - a `koinoSzabalyai` eredménye
  * @returns {boolean}
  */

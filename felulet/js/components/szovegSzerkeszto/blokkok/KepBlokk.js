@@ -46,7 +46,7 @@ class KepBlokk {
     // Fókuszálhatóvá tesszük, hogy kattintásra aktív blokk legyen
     wrapper.tabIndex = 0;
 
-    // Kattintáskor és fókuszkor jelezzük a szülőnek, hogy ez az aktív blokk
+    // Kattintáskor és fókuszkor jelezzük a tőnek, hogy ez az aktív blokk
     wrapper.addEventListener('focus', () => {
         if (this.onFokusz) this.onFokusz(this.blokk.id);
     });

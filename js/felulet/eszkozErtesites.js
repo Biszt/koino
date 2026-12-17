@@ -83,18 +83,18 @@ function futtat({ parancs, ervek, kornyezet }) {
   return new Promise((teljesul) => {
     let kesz = false;
     const vege = (hiba) => { if (!kesz) { kesz = true; teljesul(hiba); } };
-    let gyerek;
+    let hajtas;
     try {
-      gyerek = spawn(parancs, ervek, { env: { ...process.env, ...kornyezet }, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+      hajtas = spawn(parancs, ervek, { env: { ...process.env, ...kornyezet }, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
     } catch (hiba) {
       vege(hiba.message);
       return;
     }
     let hibaSzoveg = '';
-    gyerek.stderr?.on('data', (d) => { if (hibaSzoveg.length < 300) hibaSzoveg += d; });
-    const ora = setTimeout(() => { gyerek.kill(); vege('időtúllépés'); }, IDOKORLAT);
-    gyerek.on('error', (hiba) => { clearTimeout(ora); vege(hiba.code === 'ENOENT' ? 'nincs ilyen eszköz: ' + parancs : hiba.message); });
-    gyerek.on('close', (kod) => { clearTimeout(ora); vege(kod === 0 ? null : (hibaSzoveg.trim().slice(0, 200) || 'kilépési kód ' + kod)); });
+    hajtas.stderr?.on('data', (d) => { if (hibaSzoveg.length < 300) hibaSzoveg += d; });
+    const ora = setTimeout(() => { hajtas.kill(); vege('időtúllépés'); }, IDOKORLAT);
+    hajtas.on('error', (hiba) => { clearTimeout(ora); vege(hiba.code === 'ENOENT' ? 'nincs ilyen eszköz: ' + parancs : hiba.message); });
+    hajtas.on('close', (kod) => { clearTimeout(ora); vege(kod === 0 ? null : (hibaSzoveg.trim().slice(0, 200) || 'kilépési kód ' + kod)); });
   });
 }
 

@@ -19,7 +19,7 @@
 #
 # ⭐⭐ D123 (PR7): a sor a már telepített programot FRISSÍTI is — lent, „A FRISSÍTÉS”.
 # ⚠️ A program magától nem frissül (csak ha a sort bemásolod): hogy melyik kódot futtatja egy koino, az a közösség dolga (a
-# koino-verzió kártya, D119 — és ha a gépeden más a számítás magja, mint amivel a koino született, a lap kimondja: D123).
+# koino-verzió kártya, D119 — és ha a gépeden más a számítás magja, mint amivel a koino létrejött, a lap kimondja: D123).
 # ⚠️ UTF-8 BOM-mal mentve: a Windows PowerShell 5.1 a BOM nélküli szkriptet ANSI-ként olvasná (a magyar betűk elromlanának) — a
 # meghívó-próba őrzi.
 

@@ -1,7 +1,7 @@
 // meres/kezelesProba.js
 
 // Felelősség: ⭐⭐ D128 (③b — 9.12): AZ AZONOSSÁG KEZELÉSE MINDEN KOINOMBA, HELYBEN — bizonyítani, hogy a kezelés-jegyzék
-// (`allapot/kezelesTerjesztes.js`) és a gondozása (`muveletek.js` `kezelesGondozasa`) azt teszi, amiért született:
+// (`allapot/kezelesTerjesztes.js`) és a gondozása (`muveletek.js` `kezelesGondozasa`) azt teszi, amiért létrejött:
 //   1. a JEGYZÉK: az erősebb kulcscsere-lánc felváltja a mostanit, a gyengébb (és ugyanaz) nem; a kizárás egyszer kerül bele, egy
 //      MÁSIK azonosságé nem; a sérült, idegen vagy régi fájlból üres jegyzék lesz;
 //   2. a TERJESZTÉS: amit az A koinoban lát (a kizárást, a kulcscserét), azt a B koinoba is beviszi — ott a telefon eseménye kiesik;
@@ -50,11 +50,11 @@ async function ment(tar, ...esemenyek) {
 
 /**
  * Az alapállás: egy azonosság (a csere-kulcsával) két készülékkel — a LAPTOP hozza létre az A és a B koinot (az azonosság horgonya
- * így a születés), a TELEFON mindkettőben ír egy gondolatot. A C koinot egy idegen hozza létre (ott az azonosságnak nincs szelete).
+ * így a létrejötte), a TELEFON mindkettőben ír egy gondolatot. A C koinot egy idegen hozza létre (ott az azonosságnak nincs szelete).
  */
 async function alap() {
   const a = await ujAzonossag();
-  a.kulcspar.szuletes = a.szuletes;
+  a.kulcspar.letrejotte = a.letrejotte;
   const laptopK = await tesztKeszulek('laptop', a.kulcspar);
   const telefonK = await tesztKeszulek('telefon', a.kulcspar);
   const tarak = {};
@@ -85,14 +85,14 @@ async function kiesettek(tar, koino) {
 
 proba('⭐⭐ A KEZELÉS-JEGYZÉK (③b) — az erősebb lánc felváltja a mostanit, a gyengébb és ugyanaz nem; a kizárás egyszer, egy MÁSIK azonosságé nem; a sérült, idegen vagy régi fájlból üres jegyzék', async () => {
   const a = await ujAzonossag();
-  a.kulcspar.szuletes = a.szuletes;
+  a.kulcspar.letrejotte = a.letrejotte;
   const FZ = await pub(await ujKulcs());
   const [K1, C1, K2, C2] = [await ujKulcs(), await ujKulcs(), await ujKulcs(), await ujKulcs()];
   const c1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(K1), await csereLenyomata(await pub(C1)), [], FZ);
   const c2 = await kulcscsereKeszitese(C1, a.nev, 2, await pub(K2), await csereLenyomata(await pub(C2)), [], FZ);
   // Egy MÁSIK ág ugyanazon a helyen: a papír visszavonása (`kovetkezo: null`) — erősebb a papír kulcscseréjénél (②d).
   const v1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(a.kulcspar), null, [], FZ);
-  const lanc = (cserek) => ({ szuletes: a.szuletes, cserek, bizonyitekok: {} });
+  const lanc = (cserek) => ({ letrejotte: a.letrejotte, cserek, bizonyitekok: {} });
   const ures = ujKezelesJegyzek(a.nev);
   const j1 = jegyzekbe(ures, { lanc: lanc([c1]) });
   const j2 = jegyzekbe(j1.jegyzek, { lanc: lanc([c1, c2]) });
@@ -102,7 +102,7 @@ proba('⭐⭐ A KEZELÉS-JEGYZÉK (③b) — az erősebb lánc felváltja a most
   // Kizárások: egyszer; egy másik azonosságé nem.
   const k = await kizarasKeszitese(a.kulcspar, await pub(await ujKulcs()), []);
   const b = await ujAzonossag();
-  b.kulcspar.szuletes = b.szuletes;
+  b.kulcspar.letrejotte = b.letrejotte;
   const masik = await kizarasKeszitese(b.kulcspar, await pub(await ujKulcs()), []);
   const jk = jegyzekbe(ures, { kizarasok: [k, k, masik] });
   const jk2 = jegyzekbe(jk.jegyzek, { kizarasok: [k] });
@@ -110,7 +110,7 @@ proba('⭐⭐ A KEZELÉS-JEGYZÉK (③b) — az erősebb lánc felváltja a most
   const leiras = JSON.parse(JSON.stringify(jk.jegyzek));
   const vissza = kezelesJegyzekBetoltese(leiras, a.nev);
   const idegen = kezelesJegyzekBetoltese(leiras, b.nev);
-  const serult = kezelesJegyzekBetoltese({ ...leiras, lanc: { szuletes: a.szuletes, cserek: 'x' }, kizarasok: [{ x: 1 }, k] }, a.nev);
+  const serult = kezelesJegyzekBetoltese({ ...leiras, lanc: { letrejotte: a.letrejotte, cserek: 'x' }, kizarasok: [{ x: 1 }, k] }, a.nev);
   const masFajta = kezelesJegyzekBetoltese({ ...leiras, mi: 'valami' }, a.nev);
   const ok = {
     j1: j1.valtozott && j1.jegyzek.lanc.cserek.length === 1,
@@ -134,7 +134,7 @@ proba('⭐⭐ A KEZELÉS MINDEN KOINOMBA (③b) — a kizárás és a kulcscsere
   const { a, laptopK, telefonK, tarak, telefonja, kornyezete } = await alap();
   // A laptop az A koinoban kizárja a telefont (a vágás: a telefon gondolata — az a lopás előtti).
   await keszulekKizarasa(kornyezete(KA), a.kulcspar, telefonK.keszulek,
-    [{ koino: KA, vagas: telefonja[KA].sorszam, orokos: laptopK.keszulek }]);
+    [{ koino: KA, vagas: telefonja[KA].sorszam, atvevo: laptopK.keszulek }]);
   const bElotte = await kiesettek(tarak[KB], KB);
   // A gondozás az A-ban: a jegyzékbe veszi (A-ban már bent van — nem visz be semmit).
   const gA = await kezelesGondozasa(kornyezete(KA), null);
@@ -150,7 +150,7 @@ proba('⭐⭐ A KEZELÉS MINDEN KOINOMBA (③b) — a kizárás és a kulcscsere
   const FZ = await pub(await ujKulcs());
   const [K1, C1] = [await ujKulcs(), await ujKulcs()];
   const c1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(K1), await csereLenyomata(await pub(C1)), [laptopK.keszulek], FZ);
-  await kulcscsereBevitele(kornyezete(KA), a.szuletes, [c1]);
+  await kulcscsereBevitele(kornyezete(KA), a.letrejotte, [c1]);
   const gA3 = await kezelesGondozasa(kornyezete(KA), gB2.jegyzek);
   const gB3 = await kezelesGondozasa(kornyezete(KB), gA3.jegyzek);
   const bLanc = (await tarKezelese(tarak[KB], a.nev)).lanc;
@@ -219,7 +219,7 @@ proba('⭐⭐ A SAJÁT KÉSZÜLÉK A CSERÉBEN (③c — KH1) — a laptop a hat
   const s5 = await sajatKeszulekTalalkozasa(kL, idegen.keszulek);
   const s6 = await sajatKeszulekTalalkozasa(kornyezete(KC), telefonK.keszulek);
   // A kizárt telefonnak semmit (és tőle semmit nem veszünk át).
-  await keszulekKizarasa(kL, a.kulcspar, telefonK.keszulek, [{ koino: KA, vagas: 1, orokos: laptopK.keszulek }]);
+  await keszulekKizarasa(kL, a.kulcspar, telefonK.keszulek, [{ koino: KA, vagas: 1, atvevo: laptopK.keszulek }]);
   const s7 = await sajatKeszulekTalalkozasa(kL, telefonK.keszulek, { hatar: 9000 });
   const ok = {
     alap: atfolyasHatarAlap(10000) === 2000,

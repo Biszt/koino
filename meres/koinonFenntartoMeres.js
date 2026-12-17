@@ -7,8 +7,8 @@
 //   A) mit lát a számláló — egy órás pillanatkép és egy 24 órás ablak (a különböző hirdetők) a valódi tartók arányában, három
 //      elérhetőségi mintával (a koino még sosem mérte a készülékek elérhetőségét: ezek feltevések, nem tények);
 //   B) a válasz: a SZOMSZÉD segít (a 2. szakasz 4. pontja: „a szomszéd szint tartóitól átveszi”) — ⛔ a saját darab számlálása nem
-//      segítene: aki sekélyebbre lép, a TESTVÉR-darabot kapja meg, a sajátjának nem lesz több tartója. Ezért minden készülék a
-//      testvér-darabja hirdetőit számolja (a természetes tartóit és a segítőit), és ha kevés, segít: a testvért is tartja és hirdeti
+//      segítene: aki sekélyebbre lép, a SZOMSZÉD-darabot kapja meg, a sajátjának nem lesz több tartója. Ezért minden készülék a
+//      szomszéd-darabja hirdetőit számolja (a természetes tartóit és a segítőit), és ha kevés, segít: a szomszédot is tartja és hirdeti
 //      (eggyel sekélyebb). Hogy ne lengjen ki (mindenki egyszerre segít → sok → mindenki abbahagyja → kevés…): a segítés VALÓSZÍNŰSÉGE a
 //      hiánnyal arányos, és a visszalépés küszöbe magasabb, mint a belépésé (hiszterézis). Mérve: a darabok valódi tartói az elment
 //      tagok mellett, a segítők aránya (a teher) és a ki-be lépések száma.
@@ -88,11 +88,11 @@ function szimulacio({ N, elo, arany, szabaly, r = 20, ablak = 24, le = r / 2, fe
   const darabSzam = 2 ** m;
   const db = Math.round(N * elo);
   const darab = Array.from({ length: db }, () => Math.floor(v() * darabSzam));
-  const testver = (d) => d ^ 1;
+  const szomszed = (d) => d ^ 1;
   const orak = napok * 24;
   const fent = fentRacs(darab, orak, arany, v);
-  const segit = new Uint8Array(db);       // a testvér-darabot is tartja (eggyel sekélyebb)
-  const latott = darab.map(() => new Map());   // a testvér hirdetői: készülék → utoljára mikor
+  const segit = new Uint8Array(db);       // a szomszéd-darabot is tartja (eggyel sekélyebb)
+  const latott = darab.map(() => new Map());   // a szomszéd hirdetői: készülék → utoljára mikor
   const sajatLatott = darab.map(() => new Map());   // a saját darabom hirdetői (a segítés valószínűségéhez)
   const utolsoDontes = new Int32Array(db).fill(-1);
   let valtas = 0;
@@ -103,11 +103,11 @@ function szimulacio({ N, elo, arany, szabaly, r = 20, ablak = 24, le = r / 2, fe
     for (let i = 0; i < db; i++) {
       if (!fent[i][h]) continue;
       hirdetok[darab[i]].push(i);
-      if (segit[i]) hirdetok[testver(darab[i])].push(i);
+      if (segit[i]) hirdetok[szomszed(darab[i])].push(i);
     }
     for (let i = 0; i < db; i++) {
       if (!fent[i][h]) continue;
-      for (const j of hirdetok[testver(darab[i])]) if (j !== i) latott[i].set(j, h);
+      for (const j of hirdetok[szomszed(darab[i])]) if (j !== i) latott[i].set(j, h);
       for (const j of hirdetok[darab[i]]) if (j !== i) sajatLatott[i].set(j, h);
       if (h === orak - 1 - 12) pillanat.push(hirdetok[darab[i]].length);
       // a döntés: naponta egyszer, a teljes ablak előzménye után
@@ -125,7 +125,7 @@ function szimulacio({ N, elo, arany, szabaly, r = 20, ablak = 24, le = r / 2, fe
       const ablakban = (t) => { let n = 0; for (const [j, mikor] of t) { if (h - mikor < ablak) n++; else t.delete(j); } return n; };
       const c = ablakban(latott[i]);
       const sajat = ablakban(sajatLatott[i]) + 1;
-      // ⭐ változat (A): a testvér látott hirdetői a SAJÁT darabom látott hirdetőihez mérve (ugyanazokban az órákban néztem
+      // ⭐ változat (A): a szomszéd látott hirdetői a SAJÁT darabom látott hirdetőihez mérve (ugyanazokban az órákban néztem
       // mindkettőt — a saját elérhetőségem kiesik); a küszöbök ekkor arányok (a fele alatt be, másfélszerese fölött ki)
       const kevés = viszony ? c < sajat / 2 : c < le;
       const sok = viszony ? c >= sajat * 1.5 : c >= fel;
@@ -138,7 +138,7 @@ function szimulacio({ N, elo, arany, szabaly, r = 20, ablak = 24, le = r / 2, fe
   }
   // az eredmény: a darabok valódi (élő) tartói — természetes + segítő
   const tarto = new Array(darabSzam).fill(0);
-  for (let i = 0; i < db; i++) { tarto[darab[i]]++; if (segit[i]) tarto[testver(darab[i])]++; }
+  for (let i = 0; i < db; i++) { tarto[darab[i]]++; if (segit[i]) tarto[szomszed(darab[i])]++; }
   const termeszetes = new Array(darabSzam).fill(0);
   for (let i = 0; i < db; i++) termeszetes[darab[i]]++;
   // a 24 órás ablak (a szabály nélkül is): a saját darab látott hirdetői a valódi tartók arányában, a nap végén
@@ -179,7 +179,7 @@ for (const [nev, arany] of Object.entries(MINTAK)) {
 const VALTOZATOK = {
   'v1 · mindenki számol, 24 órás ablak, 10 alatt be / 30 fölött ki': {},
   'v2 · mindenki számol, 7 napos ablak': { ablak: 168, napok: 45 },
-  'v3 · viszonyszám (a testvér a saját darabom látott hirdetőinek fele alatt)': { viszony: true },
+  'v3 · viszonyszám (a szomszéd a saját darabom látott hirdetőinek fele alatt)': { viszony: true },
   'v4 · csak a sokat fent lévő (a héten az órák ≥ 50%-ában), 24 órás ablak': { csakErosek: 0.5 }
 };
 console.log('B) A VÁLASZ — a szomszéd segít (r = 20; a tartók: a darabok valódi, élő tartói a 30. napon)');

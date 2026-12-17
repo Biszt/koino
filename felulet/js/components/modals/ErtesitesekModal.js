@@ -14,7 +14,7 @@ const TIPUS_SZOVEG = {
   javaslatElvetve:    'Szerkesztési vagy általános javaslat elvetve',
   szavazasiHatarido:  'Szavazási határidő közeleg',
   tudatpontValtozas:  'Tudatpont-változás',
-  ujGyerekEntitas:    'Új gondolat jött létre',
+  ujHajtasEntitas:    'Új gondolat jött létre',
   kuszobValtozas:     'Küszöbváltozás',
 };
 
@@ -179,7 +179,7 @@ class ErtesitesekModal {
     this.modal.betoltesBeallitasa(true);
     try {
       // Ág-szűrt módban az agEntitasId query-paramétert is küldjük — a backend az
-      // értesítések ős-lánca (osLanc) alapján csak az ág alattiakat adja vissza
+      // értesítések tő-lánca (toLanc) alapján csak az ág alattiakat adja vissza
       const agResz = this.agEntitasId ? `&agEntitasId=${this.agEntitasId}` : '';
       const valasz = await apiGet(`ertesitesek?lap=${lap}&lapMeret=${LAP_MERET}${agResz}`, this.token);
       this.modal.betoltesBeallitasa(false);
@@ -344,7 +344,7 @@ class ErtesitesekModal {
     this.modal.betoltesBeallitasa(true);
     try {
       // Ág-szűrt módban csak az ág alatti olvasatlanokat jelöljük — a query-paramétert
-      // a backend a megjelolMindetOlvasottnak szűrőjébe teszi (osLanc-alapú)
+      // a backend a megjelolMindetOlvasottnak szűrőjébe teszi (toLanc-alapú)
       const agResz = this.agEntitasId ? `?agEntitasId=${this.agEntitasId}` : '';
       await apiPatch(`ertesitesek/mind-olvasott${agResz}`, {}, this.token);
       this.modal.betoltesBeallitasa(false);

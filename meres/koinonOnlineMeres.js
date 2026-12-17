@@ -141,17 +141,17 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
   const meresKezdet = (napok - meresNapok) * 24;
 
   // ===== A TAGOK: az alapítók (a 0. órában) és a csatlakozók =====
-  const szuletes = new Array(N0).fill(0);
+  const letrejotte = new Array(N0).fill(0);
   for (let nap = 0; nap < napok; nap++) {
     const varhato = N0 * csatlakozik;
     const k = Math.floor(varhato) + (v() < varhato - Math.floor(varhato) ? 1 : 0);
-    for (let j = 0; j < k; j++) szuletes.push(nap * 24 + Math.floor(v() * 24));
+    for (let j = 0; j < k; j++) letrejotte.push(nap * 24 + Math.floor(v() * 24));
   }
-  const db = szuletes.length;
+  const db = letrejotte.length;
   const halal = new Float64Array(db).fill(Infinity);
-  if (elmegy > 0) for (let i = 0; i < db; i++) halal[i] = szuletes[i] + Math.floor(-Math.log(1 - v()) / elmegy * 24);
+  if (elmegy > 0) for (let i = 0; i < db; i++) halal[i] = letrejotte[i] + Math.floor(-Math.log(1 - v()) / elmegy * 24);
   const fent = fentRacs(db, orak, minta, v);
-  for (let i = 0; i < db; i++) if (szuletes[i] > 0) fent[i * orak + szuletes[i]] = 1;   // a csatlakozáskor fent van
+  for (let i = 0; i < db; i++) if (letrejotte[i] > 0) fent[i * orak + letrejotte[i]] = 1;   // a csatlakozáskor fent van
 
   // ===== A KOSARAK: a mai képlet mélysége (és az eltolása), a méretük, és a kulcs szerinti soruk =====
   const m = Math.max(0, Math.floor(Math.log2(N0 / r)) + melysegEltolas);
@@ -177,7 +177,7 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
   const dontetlen = new Float64Array(db);
   for (let i = 0; i < db; i++) dontetlen[i] = v();
   const felvesz = (k, i) => { tarto[k].push(i); tartjaE[k * db + i] = 1; teher[i] += meret[k]; };
-  const csatlakozasSorrend = [...Array(db).keys()].sort((a, b) => szuletes[a] - szuletes[b]);
+  const csatlakozasSorrend = [...Array(db).keys()].sort((a, b) => letrejotte[a] - letrejotte[b]);
   let cs = 0;
   const elveszett = new Uint8Array(K);
   let kosarOra = 0, keves = 0, nulla = 0, onlineOssz = 0, potlas = 0, potlasMeret = 0, maxOraSzerep = 0;
@@ -190,7 +190,7 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
   const ujKotes = (i, h, mar) => {
     for (;;) {
       const p = Math.floor(v2() * db);
-      if (p !== i && szuletes[p] <= h && halal[p] > h && !mar.includes(p)) { kotesBe[p].push(i); return p; }
+      if (p !== i && letrejotte[p] <= h && halal[p] > h && !mar.includes(p)) { kotesBe[p].push(i); return p; }
     }
   };
   /** Az i. készülék társai a h. órában: a saját kötései (az elment helyett új), és legfeljebb `bejovoKorlat`, aki őt kötötte meg. */
@@ -213,7 +213,7 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
 
   // ===== AZ ÓRÁK =====
   for (let h = 0; h < orak; h++) {
-    while (cs < db && szuletes[csatlakozasSorrend[cs]] <= h) {
+    while (cs < db && letrejotte[csatlakozasSorrend[cs]] <= h) {
       const i = csatlakozasSorrend[cs++];
       if (halal[i] > h) felvesz(sajat[i], i);
       if (kotesKell && halal[i] > h) { const mar = []; for (let s = 0; s < kotesSzam; s++) mar.push(kotesKi[i * kotesSzam + s] = ujKotes(i, h, mar)); }
@@ -221,7 +221,7 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
     if (h % 24 === 0) hirTeher.set(teher);
     const online = [];
     for (let i = 0; i < db; i++) {
-      const f = szuletes[i] <= h && h < halal[i] && fent[i * orak + h] ? 1 : 0;
+      const f = letrejotte[i] <= h && h < halal[i] && fent[i * orak + h] ? 1 : 0;
       fentMost[i] = f;
       if (f) online.push(i);
     }
@@ -238,7 +238,7 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
         if (tartjaE[k * db + i]) continue;
         // ⭐ 98. (`jeloltKeses`): a DHT-ből vett minta a nemrég lekapcsoltak címét is adja — az a jelölt-helyek egyikét elviszi, de
         // nem felel (nem lehet belőle tartó)
-        const lathato = fentMost[i] || (jeloltKeses && h > 0 && szuletes[i] <= h - 1 && halal[i] > h - 1 && fent[i * orak + h - 1] === 1);
+        const lathato = fentMost[i] || (jeloltKeses && h > 0 && letrejotte[i] <= h - 1 && halal[i] > h - 1 && fent[i * orak + h - 1] === 1);
         if (!lathato) continue;
         talalt++;
         if (fentMost[i] && (legjobb < 0 || teher[i] < teher[legjobb])) legjobb = i;
@@ -277,7 +277,7 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
         if (halal[i] <= h) { t[j] = t[t.length - 1]; t.pop(); tartjaE[k * db + i] = 0; continue; }   // elment — nem jön vissza
         n += fentMost[i];
         // ⭐ 98.: a DHT az előző órában fent lévő (most lekapcsolt) tartót még mutatja
-        if (dhtKeses && !fentMost[i] && h > 0 && szuletes[i] <= h - 1 && fent[i * orak + h - 1]) nElozo++;
+        if (dhtKeses && !fentMost[i] && h > 0 && letrejotte[i] <= h - 1 && fent[i * orak + h - 1]) nElozo++;
       }
       if (t.length === 0) { elveszett[k] = 1; continue; }
       if (h >= meresKezdet) {
@@ -317,13 +317,13 @@ function szimulacio({ N0, minta, T = 20, szabaly = 'jelolt', jeloltSzam = 3, egy
   // ===== AZ EREDMÉNY (a 90. nap végén) =====
   const vege = orak - 1;
   const elok = [];
-  for (let i = 0; i < db; i++) if (szuletes[i] <= vege && halal[i] > vege) elok.push(i);
+  for (let i = 0; i < db; i++) if (letrejotte[i] <= vege && halal[i] > vege) elok.push(i);
   const rend = (t) => [...t].sort((a, b) => a - b);
   const p = (t, q) => t[Math.min(t.length - 1, Math.floor(q * t.length))];
   const atl = (t) => t.reduce((a, b) => a + b, 0) / Math.max(1, t.length);
   const terhek = rend(elok.map((i) => teher[i]));
-  const ujak = elok.filter((i) => szuletes[i] > 0).map((i) => teher[i]);
-  const alapitok = elok.filter((i) => szuletes[i] === 0).map((i) => teher[i]);
+  const ujak = elok.filter((i) => letrejotte[i] > 0).map((i) => teher[i]);
+  const alapitok = elok.filter((i) => letrejotte[i] === 0).map((i) => teher[i]);
   const tartok = rend(tarto.map((t) => t.length));
   const segitoTeher = elok.reduce((a, i) => a + teher[i] - meret[sajat[i]], 0) / Math.max(1, elok.reduce((a, i) => a + teher[i], 0));
   let legalsoOra = 0;

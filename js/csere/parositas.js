@@ -7,7 +7,7 @@
 //
 // Új készüléket csak az azonosság kulcsa vehet fel (ET-3/4 (A)), és az csak a kezelő készüléken van (KU6 (A)). A második készülék
 // (a telefon) így nem kapja meg az azonosság kulcsát — csak a TANÚSÍTVÁNYÁT: a kezelő aláírja, hogy ez a készülékkulcs az övé.
-// ⛔ A D128 előtt (és a ④ előtt) a második készülék a kulcsfájl átmásolásával született — az azonosság kulcsa így minden
+// ⛔ A D128 előtt (és a ④ előtt) a második készülék a kulcsfájl átmásolásával létrejött — az azonosság kulcsa így minden
 // készüléken ott volt, és egy ellopott telefonnal a tolvaj a laptopot is kizárhatta.
 //
 // ===== AZ ÚT (KF1 (A) — ahogy a Signal, a WhatsApp Web párosít) =====
@@ -19,7 +19,7 @@
 //      `udpVonal.js` mint minden munkánál), a laptop bemutatja a tábla-kulcsát (aláírva a kézfogás átiratát — a kódban lévővel
 //      egyeznie kell), a telefon elküldi a KÉSZÜLÉKKULCSÁT és a nevét, a titok BIZONYÍTÁSÁVAL (HMAC a titokkal — a kézfogás
 //      átiratához kötve: egy lehallgatott bizonyítás másik beszélgetésben nem ér semmit, és a titok maga nem utazik).
-//   3. A laptop aláírja a tanúsítványt (az azonosság kulcsával), és visszaküldi — az azonosság nyilvános részeivel (a név, a születés,
+//   3. A laptop aláírja a tanúsítványt (az azonosság kulcsával), és visszaküldi — az azonosság nyilvános részeivel (a név, a létrejötte,
 //      a kulcscserék lánca) és a koino-listájával. A titok egyszer használható.
 //   4. Mindkét gép kiír egy 6 jeles ELLENŐRZŐ KÓDOT (a titokból és a készülékkulcsból) — összeveted: ha nem egyezik, nem a te telefonod
 //      került fel (a lap — ④b — a kizárást kínálja).

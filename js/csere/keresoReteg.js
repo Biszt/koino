@@ -57,7 +57,7 @@ export const KERESO_REGIO_CEL = 512;
 /** A kereső-réteg régió-kulcsának jele (a gyökér-darabé `g`). */
 export const KERESO_JEL = 'k';
 
-/** A kereshető entitások: a címet viselő születések (`GondolatLetrehozas` — a gondolat, a kategória, a gondolattípus). */
+/** A kereshető entitások: a címet viselő létrejöttek (`GondolatLetrehozas` — a gondolat, a kategória, a gondolattípus). */
 export const KERESHETO_TIPUSOK = ['Gondolat', 'Kategoria', 'GondolatTipus'];
 
 const SO_FIOK = 'koino-kereso-fiok-1';
@@ -151,10 +151,10 @@ export function cimIllik(cim, kerdes) {
 // ===================================
 
 /**
- * ⭐ Egy esemény bejegyzés-kulcsai: a címet viselő születés (`GondolatLetrehozas` — gondolat, kategória, gondolattípus)
+ * ⭐ Egy esemény bejegyzés-kulcsai: a címet viselő létrejötte (`GondolatLetrehozas` — gondolat, kategória, gondolattípus)
  * címének kulcsai; minden másé üres. A tartó ezzel ellenőrzi, hogy egy felajánlott bejegyzés tényleg abba a fiókba
  * tartozik-e (a cím az aláírt eseményben van — a kulcsot ő maga számolja). ⚠️ A módosított cím (egy elfogadott
- * szerkesztési egyezmény) nem a születésben áll — hogy az hogyan jut a keresőbe, a ④ (a felajánlás) kérdése.
+ * szerkesztési egyezmény) nem a létrejöttében áll — hogy az hogyan jut a keresőbe, a ④ (a felajánlás) kérdése.
  * @param {Object} e
  * @returns {Array<string>}
  */

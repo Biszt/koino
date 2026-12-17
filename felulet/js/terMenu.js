@@ -15,7 +15,7 @@
 // ===== ⭐ A HELYZET SZERINT: KÉT MENÜ, UGYANOTT =====
 //
 // Az alsó sáv bal szélén ugyanott áll a ☰: ha a tér látszik, ez (`#ter-menu-kontener`), egyébként a fő menü (`#hamburger-menu-kontener`
-// — `foMenu.js`). Hogy melyik látszik, azt a lap dönti el (`index.html` — `lathatosag`). Az örökölt `HamburgerMenu` változatlan: két
+// — `foMenu.js`). Hogy melyik látszik, azt a lap dönti el (`index.html` — `lathatosag`). Az átvett `HamburgerMenu` változatlan: két
 // példánya él, mindkettő a saját tartójában.
 //
 // Használja: `index.html`.
@@ -67,7 +67,7 @@ export class TerMenu {
     return [
       // — 1) a tér —
       { ikon: '↕️', felirat: 'Rendezés a téren…', akcio: () => this.rendezesMegnyitasa() },
-      // — 2) a koinók — ⭐⭐ D132 (③b — KV4 (A)): egy FÜGGETLEN koino (új család, üres múlt); a születés után a tér belépése (mint egy
+      // — 2) a koinók — ⭐⭐ D132 (③b — KV4 (A)): egy FÜGGETLEN koino (új erdő, üres múlt); a létrejötte után a tér belépése (mint egy
       // kártyára koppintás). ⭐⭐ D119 (⑥): a csatlakozás és a társak (eddig a tér felső sávján).
       { ikon: '🌱', felirat: 'Új koino…', elvalaszto: true, akcio: () => ujKoinoMegnyitasa({ belepes: (k) => this.terNezet._belepes(k) }) },
       { ikon: '🔗', felirat: 'Csatlakozás egy koinohoz…', akcio: () => csatlakozasMegnyitasa({ utana: frissit }) },

@@ -386,7 +386,7 @@ proba('⛔ (Csaba, 2026-11-21: „5 másodpercenként rángatozik”) a betölt�
 //    jelezné”)
 // ===================================
 //
-// Az örökölt ablak a prototípus alakját olvassa — a lap fordít (`kartyaAdat.js` `reszletekAdatta`). A sorok egy friss koino saját
+// Az átvett ablak a prototípus alakját olvassa — a lap fordít (`kartyaAdat.js` `reszletekAdatta`). A sorok egy friss koino saját
 // gondolatán: a létrehozás ideje, a pontok, a hozzájárulók, a szerkesztő (te). A betöltés: a lap betöltése ELŐTT egy `fetch`-csomagoló a
 // részletek válaszába `betoltes`-t és egy megjegyzést tesz (mintha a szelet úton volna) — a megjegyzés a lista alá kerül, az
 // újrakérdezés megy (4 mp után), és az ablak bezárása után leáll.
@@ -502,7 +502,7 @@ proba('⭐ (Csaba, 2026-11-20) a RÉSZLETES ADATOK a valódi lapon: a sorok a ko
 // Egy friss koino a parancssorból: a profil („Anni” becenévvel), egy gondolat egy érték javaslattal (a legrövidebb döntési idő 1 óra —
 // így a rá tett szerkesztési javaslat nyitva marad), egy nézet-kártya és egy koino-verzió kártya. A lapon az ablak a program fordításával
 // nyílik (a kártya `kartyaAdatta` alakja, mint a pakliban): a gondolat (a becenév, a szerep, az általános küszöbök, „A készülékeden”, a két
-// al-ablak), a kézikönyv egy bejegyzése (a program a szerkesztő, „a koinoval együtt”, a kézikönyv küszöbe 3 nap, a szülő hivatkozása),
+// al-ablak), a kézikönyv egy bejegyzése (a program a szerkesztő, „a koinoval együtt”, a kézikönyv küszöbe 3 nap, a tő hivatkozása),
 // a szerkesztési javaslat (a fajta, a lezárás és a határai, az érintett címe és változása, a küszöbök, a tudatpontja), és a két
 // különleges kártya saját szakasza.
 
@@ -558,7 +558,7 @@ const D140_PROBA = `(async () => {
   a.m.bezaras();
   await varj(300);
 
-  // ----- a kézikönyv egy bejegyzése: a szülő hivatkozása -----
+  // ----- a kézikönyv egy bejegyzése: a tő hivatkozása -----
   a = await nyit({ entitasId: kk.azonosito, entitasTipus: 'Gondolat', adatok: { cim: kk.cim } });
   ki.kk = a.s;
   window.__ugras = null;
@@ -589,7 +589,7 @@ const D140_PROBA = `(async () => {
 // Rontás: (a) a kézikönyv szerkesztője kimarad (a program-sor) → bukik (kk); (b) az ablak nem kér a hozzájárulók útján (a prototípus-út
 // nélkül) → bukik (alablakok); (c) a különleges szakasz nem töltődik ki → bukik (kulonleges); (d) a javaslat lezárás-sorai kimaradnak →
 // bukik (javaslat).
-proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az általános küszöbök, „A készülékeden”, a két al-ablak; a kézikönyvnél a program a szerkesztő, „a koinoval együtt”, a 3 napos küszöb, a szülő hivatkozása; a javaslatnál a lezárás és a határai, az érintett címe, a küszöbök; a nézet és a koino-verzió saját szakasza',
+proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az általános küszöbök, „A készülékeden”, a két al-ablak; a kézikönyvnél a program a szerkesztő, „a koinoval együtt”, a 3 napos küszöb, a tő hivatkozása; a javaslatnál a lezárás és a határai, az érintett címe, a küszöbök; a nézet és a koino-verzió saját szakasza',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome a gépen — a böngészős próba kihagyva; KOINO_CHROME=<út>)\n'); return true; }
@@ -607,7 +607,7 @@ proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az
     await writeFile(fajl, '<!-- koino-nezet\n' + JSON.stringify({ nev: 'Próba', felulet: 1, kerdesek: ['koino'] }) + '\n-->\n'
       + '<!doctype html>\n<title>Próba</title>\n<p>Egy próba-nézet</p>\n');
     await parancs(adat, ['nezet', 'uj', fajl, 'A térkép', 'pont=12', 'leiras=Egy próba-nézet']);
-    await parancs(adat, ['koinoverzio', 'Gyermek-próba', 'pont=1', 'becenev=gyp']);
+    await parancs(adat, ['koinoverzio', 'Sarj-próba', 'pont=1', 'becenev=gyp']);
     const f = await felulete(adat, 8091);
     const profil = await ujMappa('koino-d140-profil-');
     const b = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
@@ -679,7 +679,7 @@ proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az
 // ⓘ-je a gomb BELSEJÉBEN volt (a gomb jobb fele az ⓘ-é), és telefonon 12 ⓘ állt 3–12 képpontra egy mezőtől vagy gombtól — a böngésző a
 // pontatlan koppintást a legközelebbi koppintható elemhez igazítja. Elvárás: (1) a „Létrehozás” ⓘ-je a gomb UTÁN áll; (2) az ablakban egy
 // akciógombban sincs ⓘ (a menü sorai, a csempék és a vezérlő-gombok sarka kivétel — itt nincs ilyen); (3) mindkét szélességben minden ⓘ
-// legalább 10 képpontra van minden más koppintható elemtől (ami nem az őse). Rontás: (a) az \`akciogombja\` nem ismeri fel a gombot → bukik
+// legalább 10 képpontra van minden más koppintható elemtől (ami nem a töve). Rontás: (a) az \`akciogombja\` nem ismeri fel a gombot → bukik
 // (1, 2); (b) a címkék távolsága kimarad → telefonon bukik (3).
 
 const JEL_ELHELYEZES_PROBA = (szelesseg) => `(async () => {

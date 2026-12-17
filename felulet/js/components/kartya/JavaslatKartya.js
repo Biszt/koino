@@ -23,7 +23,7 @@ import SzavazasFul from './SzavazasFul.js';
 
 // --- JAVASLAT KÁRTYA OSZTÁLY ---
 // Felelőssége:
-// 1. Örökli a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
+// 1. Átveszi a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
 // 2. Feltölti a fejlécet: javaslatTípus, státusz, részvételi arány,
 //    támogatottsági arány, ellenzői arány, bizonyossági mutató,
 //    döntési idő, töredék jelzés (pl. "2 / 6") – ha töredék javaslat
@@ -162,7 +162,7 @@ class JavaslatKartya extends Kartya {
 
     // --- 1. fül — INDOKLÁS ---
     // FONTOS: a megjelenítő NEM közvetlenül a fül-panelre kerül, hanem egy saját
-    // gyerek-konténerre. Különben a panel megkapná a `szoveg-mezo-megjelenito`
+    // hajtás-konténerre. Különben a panel megkapná a `szoveg-mezo-megjelenito`
     // (display:flex) osztályt, ami felülírná a fülváltás rejtő `display:none`-ját →
     // a rejtett panel is látszana.
     if (adatok.szovegMezo) {
@@ -346,7 +346,7 @@ class JavaslatKartya extends Kartya {
   // ÚJ - ÚJ GONDOLAT LÉTREHOZÁSA EBBŐL ÁGAZTATVA
   // =============================================
   // A közös GondolatModal-t nyitja meg létrehozás módban, a javaslatot
-  // szülőként átadva (szuloId + szuloTipus: 'Javaslat').
+  // tőként átadva (toveId + toveTipus: 'Javaslat').
   async _ujGondolatLetrehozasa(entitas) {
     console.log('JavaslatKartya._ujGondolatLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -354,9 +354,9 @@ class JavaslatKartya extends Kartya {
 
     const gondolatModal = new GondolatModal(this.modalKontenerAzon, {
       mod: 'letrehozas',
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'Javaslat'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'Javaslat'
       },
       onSiker: () => {
         if (typeof this.onUjratoltes === 'function') this.onUjratoltes();
@@ -402,7 +402,7 @@ class JavaslatKartya extends Kartya {
 
   // ----- ÉRTESÍTÉSI BEÁLLÍTÁSOK -----
   // Megnyitja a közös ErtesitesiBeallitasModal-t erre a javaslatra. A modal maga
-  // kéri le az érvényes (örökölt vagy saját) beállítást és menti a változást.
+  // kéri le az érvényes (átvett vagy saját) beállítást és menti a változást.
   async _ertesitesiBeallitasok(entitas) {
     console.log('JavaslatKartya._ertesitesiBeallitasok - KEZDÉS', {
       entitasId: entitas?.entitasId

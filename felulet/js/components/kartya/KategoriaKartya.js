@@ -19,7 +19,7 @@ import SzovegMezoMegjelenito from '../szoveg/SzovegMezoMegjelenito.js';
 
 // --- KATEGÓRIA KÁRTYA OSZTÁLY ---
 // Felelőssége:
-// 1. Örökli a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
+// 1. Átveszi a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
 // 2. Feltölti a fejlécet: ikon, név, saját tudatpont, hierarchikus tudatpont
 // 3. Feltölti a body-t (csak kiválasztott kártyán): leírás blokkok megjelenítése
 // 4. Megadja a hamburger menü opcióit
@@ -191,7 +191,7 @@ class KategoriaKartya extends Kartya {
       this.szovegMezoMegjelenito = null;
     }
 
-    // Szülő destroy() meghívása (eseményfigyelők eltávolítása stb.)
+    // Tő destroy() meghívása (eseményfigyelők eltávolítása stb.)
     super.destroy?.();
 
     console.log('KategoriaKartya.destroy - VÉGE', {
@@ -201,7 +201,7 @@ class KategoriaKartya extends Kartya {
 
   // ----- ÚJ GONDOLAT LÉTREHOZÁSA EBBŐL ÁGAZTATVA -----
   // A közös GondolatModal-t nyitja meg létrehozás módban, a kategóriát
-  // szülőként átadva (szuloId + szuloTipus: 'Kategoria').
+  // tőként átadva (toveId + toveTipus: 'Kategoria').
   async _ujGondolatLetrehozasa(entitas) {
     console.log('KategoriaKartya._ujGondolatLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -209,9 +209,9 @@ class KategoriaKartya extends Kartya {
 
     const gondolatModal = new GondolatModal(this.modalKontenerAzon, {
       mod: 'letrehozas',
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'Kategoria'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'Kategoria'
       },
       onSiker: () => {
         if (typeof this.onUjratoltes === 'function') this.onUjratoltes();
@@ -228,9 +228,9 @@ class KategoriaKartya extends Kartya {
 
   // ----- ÚJ KATEGÓRIA (ALKATEGÓRIA) LÉTREHOZÁSA EBBŐL -----
   // A közös KategoriaModal-t nyitja meg létrehozás módban, ezt a kategóriát
-  // szülőként átadva (szuloId + szuloTipus: 'Kategoria'). Az így létrejövő
+  // tőként átadva (toveId + toveTipus: 'Kategoria'). Az így létrejövő
   // kategória ennek a kategóriának az ALKATEGÓRIÁJA lesz. A backend (kategoriaService)
-  // már kezeli a szülőt — a hierarchia beállítása ott történik.
+  // már kezeli a tövet — a hierarchia beállítása ott történik.
   async _ujKategoriaLetrehozasa(entitas) {
     console.log('KategoriaKartya._ujKategoriaLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -238,9 +238,9 @@ class KategoriaKartya extends Kartya {
 
     const kategoriaModal = new KategoriaModal(this.modalKontenerAzon, {
       mod: 'letrehozas',
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'Kategoria'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'Kategoria'
       },
       onSiker: () => {
         if (typeof this.onUjratoltes === 'function') this.onUjratoltes();
@@ -308,7 +308,7 @@ class KategoriaKartya extends Kartya {
 
   // ----- ÉRTESÍTÉSI BEÁLLÍTÁSOK -----
   // Megnyitja a közös ErtesitesiBeallitasModal-t erre a kategóriára. A modal maga
-  // kéri le az érvényes (örökölt vagy saját) beállítást és menti a változást.
+  // kéri le az érvényes (átvett vagy saját) beállítást és menti a változást.
   async _ertesitesiBeallitasok(entitas) {
     console.log('KategoriaKartya._ertesitesiBeallitasok - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -404,12 +404,12 @@ class KategoriaKartya extends Kartya {
 
   // ----- JAVASLAT LÉTREHOZÁSA -----
   // A GondolatKartya mintájára: a JavaslatModal-t nyitja meg.
-  // A javaslat szülő gondolata a kategória szülője (a pakli hierarchiában
+  // A javaslat tő gondolata a kategória töve (a pakli hierarchiában
   // felette álló gondolat) — a backend ellenőrzi, hogy létező gondolat-e.
   async _javaslatLetrehozasa(entitas) {
     console.log('KategoriaKartya._javaslatLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId,
-      szuloId:   entitas?.szuloId
+      toveId:   entitas?.toveId
     });
 
     const javaslatModal = new JavaslatModal(this.modalKontenerAzon, {
@@ -418,9 +418,9 @@ class KategoriaKartya extends Kartya {
         entitasTipus: 'Kategoria',
         adatok:       entitas.adatok
       },
-      szuloAdatok: {
-        szuloId:    entitas.szuloId,
-        szuloTipus: 'Gondolat'
+      toveAdatok: {
+        toveId:    entitas.toveId,
+        toveTipus: 'Gondolat'
       },
       onSiker: (ujJavaslat) => {
         console.log('KategoriaKartya._javaslatLetrehozasa - onSiker', {

@@ -2,8 +2,8 @@
 
 // Felelősség: bizonyítani, hogy a GYÖKÉR DARABJAI (D95/4 — `cimjegyzek.js`, `szeletEgyeztetes.js`, a vonal) működnek: a
 // darab kulcsa felismerhető és visszafejthető; a mélység becslése a saját darabból ugyanaz, mint a teljes tudásból; a
-// valódi cserén (UDP-rés, titkosítva) a KÖZÖS darab születései átjönnek, a nem közösé nem, és ha csak nem közös darab
-// tér el, a csere az első szint nélkül véget ér (a „nincs újdonság” nem drágul); a saját legfelső szintű születésem a
+// valódi cserén (UDP-rés, titkosítva) a KÖZÖS darab létrejöttei átjönnek, a nem közösé nem, és ha csak nem közös darab
+// tér el, a csere az első szint nélkül véget ér (a „nincs újdonság” nem drágul); a saját legfelső szintű létrehozásom a
 // csak küldő úton eljut a darab tartójához; a zárt koino nem tagja nem kap a gyökérből (és a csere nem csúszik el).
 //
 // Futtatás: node meres/mind.js gyokerdarab
@@ -57,8 +57,8 @@ async function kulcsPar(m, egyezo) {
   throw new Error('nem találtam megfelelő kulcspárt');
 }
 
-/** Egy alapító legfelső szintű gondolatai (születések) — a tárakba a hívó teszi. */
-async function szuletesek(n) {
+/** Egy alapító legfelső szintű gondolatai (létrejöttek) — a tárakba a hívó teszi. */
+async function letrejottek(n) {
   const f = await ujEember(KOINO);
   const letrehozas = await f.tesz('KoinoLetrehozas', { nev: 'Gyökér', leiras: null, alapitok: [], zart: false });
   const g = [];
@@ -111,8 +111,8 @@ proba('⭐⭐ a mélység BECSLÉSE a saját darabból ugyanaz, mint a teljes tu
     && gyokerMelysegBecslese(xs.slice(0, 10), sajat).melyseg === 0;
 });
 
-proba('⭐ a darab halmaza a gyökérhez bejelentett születések közül a darabba esők — más nem', async () => {
-  const { letrehozas, g } = await szuletesek(30);
+proba('⭐ a darab halmaza a gyökérhez bejelentett létrejöttek közül a darabba esők — más nem', async () => {
+  const { letrehozas, g } = await letrejottek(30);
   const t = await tar([letrehozas, ...g]);
   const kulcs = gyokerDarabKulcsa(2, 1);
   const benne = (await egyeztetettEsemenyek(t, KOINO, kulcs)).map((e) => e.azonosito).sort();
@@ -166,7 +166,7 @@ proba('⭐⭐ D106: a darabok minden mélységen egymásba ágyazottak (a mélye
 
 proba('⭐⭐ D106: a mélység 16 fölé is megy — a sűrű saját darab 21-es mélységet ad (16 bittel 16 lett volna), és 16-on három szint', () => {
   const sajat = gyokerLenyomata('keszulek|melyseg');
-  // 300 születés a készülék 20-as mélységű darabjában (a lenyomat első 20 bitje a sajátja, a többi véletlen).
+  // 300 létrejötte a készülék 20-as mélységű darabjában (a lenyomat első 20 bitje a sajátja, a többi véletlen).
   const also = BigInt(GYOKER_MAX_MELYSEG - 20);
   const xs = [];
   for (let i = 0; i < 300; i++) {
@@ -195,8 +195,8 @@ proba('⭐ D106: a nyitás gyökér-jele (`gyd`) 144 mélységig olvasható, fö
 // 2. A CSERE
 // ===================================
 
-proba('⭐⭐ KÖZÖS darab (a 0. mélység mindenkié): a születések átjönnek — darab nélkül (rontás) semmi', async () => {
-  const { letrehozas, g } = await szuletesek(6);
+proba('⭐⭐ KÖZÖS darab (a 0. mélység mindenkié): a létrejöttek átjönnek — darab nélkül (rontás) semmi', async () => {
+  const { letrehozas, g } = await letrejottek(6);
   const [tA, tB] = await kulcsPar(0, true);
   const vele = async (mB) => {
     const tarA = await tar([letrehozas, ...g]);
@@ -209,9 +209,9 @@ proba('⭐⭐ KÖZÖS darab (a 0. mélység mindenkié): a születések átjönn
   return (await vele(0)) === g.length && (await vele(null)) === 0;
 });
 
-proba('⭐⭐ a MÉLY közös darab születései átjönnek, a darabon kívüliek nem — a második csere már az első szint nélkül véget ér', async () => {
+proba('⭐⭐ a MÉLY közös darab létrejöttei átjönnek, a darabon kívüliek nem — a második csere már az első szint nélkül véget ér', async () => {
   const m = 3;
-  const { letrehozas, g } = await szuletesek(48);
+  const { letrehozas, g } = await letrejottek(48);
   const [tA, tB] = await kulcsPar(m, true);
   const tarA = await tar([letrehozas, ...g]);
   const tarB = await tar([letrehozas]);
@@ -232,7 +232,7 @@ proba('⭐⭐ a MÉLY közös darab születései átjönnek, a darabon kívülie
 
 proba('⭐ NEM közös darab: semmi nem jön át, és a csere az első szint nélkül véget ér (a „nincs újdonság” nem drágul)', async () => {
   const m = 3;
-  const { letrehozas, g } = await szuletesek(24);
+  const { letrehozas, g } = await letrejottek(24);
   const [tA, tB] = await kulcsPar(m, false);
   const tarA = await tar([letrehozas, ...g]);
   const tarB = await tar([letrehozas]);
@@ -242,11 +242,11 @@ proba('⭐ NEM közös darab: semmi nem jön át, és a csere az első szint né
   return jott === 0 && r.b.egyeztetoUzenetek === 0 && r.b.elteroSzeletek === 0;
 });
 
-proba('⭐⭐ a SAJÁT legfelső szintű születésem a csak küldő úton eljut annak a darabnak a tartójához (ahol én nem vagyok tartó)', async () => {
+proba('⭐⭐ a SAJÁT legfelső szintű létrehozásom a csak küldő úton eljut annak a darabnak a tartójához (ahol én nem vagyok tartó)', async () => {
   const m = 3;
   const [tA, tB] = await kulcsPar(m, false);
   const b = await ujEember(KOINO);
-  // B születései közül egy, amelyik A darabjába esik (m-en), B-ébe nem.
+  // B létrejöttei közül egy, amelyik A darabjába esik (m-en), B-ébe nem.
   let x = null;
   for (let i = 0; i < 400 && !x; i++) {
     const e = await b.tesz('GondolatLetrehozas', { cim: 'B' + i, meret: 10 });
@@ -265,7 +265,7 @@ proba('⭐⭐ a SAJÁT legfelső szintű születésem a csak küldő úton eljut
 });
 
 proba('⛔ zárt koinoban a NEM TAGNAK nem jár a gyökér — a közös darab kimarad, és a csere nem csúszik el', async () => {
-  const { letrehozas, g } = await szuletesek(6);
+  const { letrehozas, g } = await letrejottek(6);
   const [tA, tB] = await kulcsPar(0, true);
   const tarA = await tar([letrehozas, ...g]);
   const tarB = await tar([letrehozas]);

@@ -5,7 +5,7 @@
 //     változatot kapja; egy meglévő változat nem változik (D137 8.: nyilvános szerződés);
 //   · a NYILATKOZAT a nézet kódjának LEGELEJÉN (`nezetNyilatkozata`) és az ellenőrzött alakja (`nyilatkozatAlakja` — a könyvtár
 //     jegyzéke is ezzel ellenőriz).
-//   · ⭐⭐ D137 ④ (D137 8., Csaba: „Igen, jöhet”): a kérdések a BEÉPÍTETT nézetekből nőnek — a síkidomé (`gyerekek`: egy ág gyerekei,
+//   · ⭐⭐ D137 ④ (D137 8., Csaba: „Igen, jöhet”): a kérdések a BEÉPÍTETT nézetekből nőnek — a síkidomé (`hajtasok`: egy ág hajtásai,
 //     pontküszöbbel) és a pakli szűrői (`entitasok`: ág, típus, gondolattípus, kategória, pontküszöb). ⚠️ Az 1-es változat a 2026-12-16-i
 //     újrakezdéssel lesz először nyilvános — addig bővült; utána új kérdés jöhet, egy meglévő kérdés (a mezői is) nem változik.
 //
@@ -20,7 +20,7 @@
 export const NEZET_FELULET = 1;
 
 /** A kérdések, amiket a program válaszol (a lap a `fajl`-t és a `megnyit`-ot maga — `NEZET_LAP_KERDESEI`). */
-export const NEZET_KERDESEK = Object.freeze(['koino', 'en', 'entitasok', 'gyerekek', 'szoveg']);
+export const NEZET_KERDESEK = Object.freeze(['koino', 'en', 'entitasok', 'hajtasok', 'szoveg']);
 /** A kérdések, amiket a lap maga válaszol. */
 export const NEZET_LAP_KERDESEI = Object.freeze(['fajl', 'megnyit']);
 
@@ -42,7 +42,7 @@ export const NEZET_KERDES_SZOVEGE = Object.freeze({
   entitasok: 'a koino kártyáit lapozva (szűrve is: ág, típus, kategória, pontküszöb) — a címüket, a helyüket a fában, a pontjaikat '
     + '(a tiédet is) és a javaslatok állását; ami hiányzik, azt a program elkéri, mint a paklinál',
   // ⭐⭐ D137 ④ (D137 7.–8.): a síkidom kérdése — ugyanazzal az adatgyűjtéssel
-  gyerekek: 'egy kártya hajtásait (vagy a legfelső szintet) a pontjuk szerint, egy pontküszöb fölött; ha a készüléked nem ismeri mind, '
+  hajtasok: 'egy kártya hajtásait (vagy a legfelső szintet) a pontjuk szerint, egy pontküszöb fölött; ha a készüléked nem ismeri mind, '
     + 'a program elkéri őket, mint a síkidomnál',
   szoveg: 'egy kártya szövegét',
   fajl: 'a kártyákhoz csatolt fájlokat (pl. a képeket)',

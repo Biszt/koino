@@ -320,7 +320,7 @@ class StrukturaModal {
       if (this._megszakitva) return; // megszakították — az _megszakitas már visszaváltott
 
       // --- 2/b. ELRENDEZÉS (darabolva, rAF-szünetekkel, megszakíthatóan) ---
-      // Ág-módban a backend MÁR csak a részfát küldte (skálázható osLanc-szűrés),
+      // Ág-módban a backend MÁR csak a részfát küldte (skálázható toLanc-szűrés),
       // így a FaElrendezes agEntitasId-je itt már csak VÉDŐHÁLÓ (ugyanazt a gyökeret
       // választja ki) — nem tölt be feleslegesen a teljes fából.
       this.elrendezes = new FaElrendezes(sorok, this.agEntitasId);
@@ -392,7 +392,7 @@ class StrukturaModal {
     const sorok = [];
     let kurzor = null;
 
-    // ÁG-MÓDBAN a backend már CSAK a részfát adja vissza (skálázható osLanc-szűrés),
+    // ÁG-MÓDBAN a backend már CSAK a részfát adja vissza (skálázható toLanc-szűrés),
     // így egy ág megjelenítéséhez sem a teljes fát töltjük le. A folyamatjelző
     // nevezője ilyenkor az ág mérete (agDarab), globálisan az összes (osszesDarab).
     const agResz = this.agEntitasId ? `&agEntitasId=${this.agEntitasId}` : '';
@@ -534,16 +534,16 @@ class StrukturaModal {
 
     const csomopontMap = this.elrendezes.csomopontMap;
 
-    // --- Élek (szülő → gyerek vonalak) ---
+    // --- Élek (tő → hajtás vonalak) ---
     ctx.strokeStyle = 'rgba(43, 35, 24, 0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (const cs of this.elrendezes.csomopontok) {
-      if (!cs.szuloKulcs) continue;
-      const szulo = csomopontMap.get(cs.szuloKulcs);
-      if (!szulo) continue;
-      const x1 = szulo.x * skala + eltolasX;
-      const y1 = szulo.y * skala + eltolasY;
+      if (!cs.toveKulcs) continue;
+      const tove = csomopontMap.get(cs.toveKulcs);
+      if (!tove) continue;
+      const x1 = tove.x * skala + eltolasX;
+      const y1 = tove.y * skala + eltolasY;
       const x2 = cs.x * skala + eltolasX;
       const y2 = cs.y * skala + eltolasY;
       // Képernyőn kívüli él kihagyása (mindkét vége kívül ugyanarra)

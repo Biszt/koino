@@ -37,7 +37,7 @@
 // (`KOPOG`, `HALLAK`, `FOGLALT` — `udpKapu.js`): `sz: [legrégebbi, legújabb]`, ugyanazzal a számítással. A kopogás türelmes (a
 // régi kapu az ismeretlen mezőt átlépi); aki nem küld jelet, az az **1-es** szállítást beszéli. Ha nincs közös, a kézfogás el
 // sem indul — és mindkét fél kimondja (a kapu `NINCS-KOZOS-SZALLITAS` jelzése). ⚠️ Ára: a kopogás nyílt — az úton ülő egy
-// számot lát (melyik szállítás-nemzedék); a koino forgalom a kopogásról ma is felismerhető.
+// számot lát (melyik szállítás-változat); a koino forgalom a kopogásról ma is felismerhető.
 // ⚠️ A `sz` a kopogás mezője: a megbízható folyam darabjainak `sz`-e (a sorszám, `udpKapcsolat`) a titkosított csatornán belül
 // él, `uzenet` nélkül — a kettő nem találkozik (a kapu az `uzenet` nélküli csomagot adatnak látja, a jelét nem nézi).
 //
@@ -182,8 +182,8 @@ function nincsKozosSzovege(mi, egyseg, irany, tars, sajat) {
 
 // ===== ⭐ A SZÁLLÍTÁS (az építés ②-e — a kopogásban) =====
 
-// ⭐⭐ D124 ④: a legrégebbi szállítás-nemzedék is a jegyzékből jön (`forditoSzel.js` `REGI_SZALLITASOK`), mint a nyelvé.
-/** A legújabb szállítás-nemzedék. ⭐ Új számot csak a szállítás törése hoz (más kézfogás, más csomag-alak). */
+// ⭐⭐ D124 ④: a legrégebbi szállítás-változat is a jegyzékből jön (`forditoSzel.js` `REGI_SZALLITASOK`), mint a nyelvé.
+/** A legújabb szállítás-változat. ⭐ Új számot csak a szállítás törése hoz (más kézfogás, más csomag-alak). */
 export const SZALLITAS_LEGUJABB = 1;
 const MAI_SZALLITAS_KESZLET = Object.freeze({ legujabb: SZALLITAS_LEGUJABB, lepesek: REGI_SZALLITASOK });
 

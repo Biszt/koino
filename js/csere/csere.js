@@ -31,7 +31,7 @@
 import { lenyomat } from '../esemeny/kanonikusAlak.js';
 import { alakiHiba, esemenyKoinoja, azonositoAlaku, lancKulcsa } from '../esemeny/esemeny.js';
 import { koinoEsemenyei, esemenyMentese } from '../tar/esemenyTar.js';
-import { koinoNezete, ujAlakuSzuletesE } from '../allapot/koinoLanc.js';
+import { koinoNezete, ujAlakuLetrejotteE } from '../allapot/koinoLanc.js';
 
 // ===================================
 // ⛔⛔ AMIT EGYETLEN MAI KAPU SEM ENGED BE, AZT NEM HIRDETJÜK (2026-09-24, 40. mérés)
@@ -339,20 +339,20 @@ export async function beolvasztas(tar, esemenyek, koino) {
   // ⭐ D82: a MOST bekerült események azonosítói — az észlelő ezek körül keres (a hívóé).
   const ujAzonositok = [];
 
-  // ----- ⭐⭐ D118 (②a–b): A KOINO-SZABÁLY — a koino őseinek születése és vágás előtti eseményei is a koinoé -----
-  // A lánc a koino születésétől a `szulo` mutatókon a gyökérig, a tárból és a most kapottakból együtt (`koinoNezete`); a
-  // lánc születései (más koino-névvel) ELŐRE kerülnek, a gyökértől — a kapu a gyermek születését csak a szülőével
+  // ----- ⭐⭐ D118 (②a–b): A KOINO-SZABÁLY — a koino töveinek létrejötte és vágás előtti eseményei is a koinoé -----
+  // A lánc a koino létrejöttétől a `tove` mutatókon a gyökérig, a tárból és a most kapottakból együtt (`koinoNezete`); a
+  // lánc létrejöttei (más koino-névvel) ELŐRE kerülnek, a gyökértől — a kapu a sarj létrejöttét csak a tőével
   // ellenőrizheti. Ami nem tartozik a koinoba (`tartozik`), az idegen.
   let tartozik = (e) => esemenyKoinoja(e) === koino;
   let sorban = esemenyek;
   if (koino !== undefined && azonositoAlaku(koino)) {
-    const kapott = new Map(esemenyek.filter(ujAlakuSzuletesE).map((e) => [e.azonosito, e]));
+    const kapott = new Map(esemenyek.filter(ujAlakuLetrejotteE).map((e) => [e.azonosito, e]));
     const nezet = await koinoNezete(tar, koino, kapott.size ? kapott : null);
     tartozik = nezet.tartozik;
     if (kapott.size) {
       const elore = [];
-      for (const az of nezet.szuletesek) if (kapott.has(az)) elore.push(kapott.get(az));
-      elore.reverse();   // a nézet születései a gyermektől a gyökér felé
+      for (const az of nezet.letrejottek) if (kapott.has(az)) elore.push(kapott.get(az));
+      elore.reverse();   // a nézet létrejöttei a sarjtól a gyökér felé
       const eloreSet = new Set(elore);
       sorban = [...elore, ...esemenyek.filter((e) => !eloreSet.has(e))];
     }

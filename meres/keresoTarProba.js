@@ -3,7 +3,7 @@
 // Mit bizonyít ez a lap?
 //
 // ⭐ Hogy a kereső-tár azt tartja, amit kell, és csak azt:
-//   · egy érvényes bejegyzés (a születés + két tulajdonos pontja) bekerül, a régió halmazában ott van, és a lemezről
+//   · egy érvényes bejegyzés (a létrejötte + két tulajdonos pontja) bekerül, a régió halmazában ott van, és a lemezről
 //     visszajön — az azonosítója a tartalmának lenyomata (a fogadó maga számolja);
 //   · ⛔ a csomag minden eseménye a KAPUN megy át: egy átírt esemény az egész bejegyzést elveti;
 //   · ⛔ a tartalom: a fiók kulcsa a cím kulcsa (K1), legalább két különböző tulajdonos pozitív pontja (K3), erre a gondolatra,
@@ -32,23 +32,23 @@ const KOINO = 'kereso-tar-proba';
 const mappak = [];
 const ujMappa = async () => { const m = await mkdtemp(join(tmpdir(), 'koino-keresotar-')); mappak.push(m); return m; };
 
-/** Egy gondolat két (vagy több) tulajdonossal: a születés és a pont-eseményeik. */
+/** Egy gondolat két (vagy több) tulajdonossal: a létrejötte és a pont-eseményeik. */
 async function gondolatTulajdonosokkal(cim, pontok = [30, 20]) {
   const szerzok = [];
   for (let i = 0; i < pontok.length; i++) szerzok.push(await ujEember(KOINO));
-  const szuletes = await szerzok[0].tesz('GondolatLetrehozas', { cim, meret: 10 });
+  const letrejotte = await szerzok[0].tesz('GondolatLetrehozas', { cim, meret: 10 });
   const pontEsemenyek = [];
   for (let i = 0; i < pontok.length; i++) {
-    pontEsemenyek.push(await szerzok[i].tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: pontok[i] }));
+    pontEsemenyek.push(await szerzok[i].tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: pontok[i] }));
   }
-  return { szerzok, szuletes, pontEsemenyek };
+  return { szerzok, letrejotte, pontEsemenyek };
 }
 
 proba('⭐⭐ Egy érvényes bejegyzés bekerül, a régió halmazában ott van, és a lemezről visszajön', async () => {
   const mappa = await ujMappa();
   const tar = await keresoTarNyitasa(KOINO, mappa);
-  const { szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park a falu szélén');
-  const [b] = bejegyzesekEpitese({ szuletes, pontEsemenyek });
+  const { letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park a falu szélén');
+  const [b] = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
   const r = await bejegyzesBefogadasa(tar, b);
   const id = bejegyzesAzonositoja(b);
   const h = bejegyzesHelye(b.k, b.g, 0);
@@ -56,59 +56,59 @@ proba('⭐⭐ Egy érvényes bejegyzés bekerül, a régió halmazában ott van,
   const ujra = await keresoTarNyitasa(KOINO, mappa);
   return r.uj && r.azonosito === id && tar.darab() === 1 && tar.regioHalmaza(0, 0n).includes(id)
     && tar.regioHalmaza(3, d).includes(id) && !tar.regioHalmaza(3, d ^ 1n).includes(id)
-    && ujra.darab() === 1 && ujra.bejegyzes(id)?.g === szuletes.azonosito
-    && (await ujra.esemeny(szuletes.azonosito))?.azonosito === szuletes.azonosito;
+    && ujra.darab() === 1 && ujra.bejegyzes(id)?.g === letrejotte.azonosito
+    && (await ujra.esemeny(letrejotte.azonosito))?.azonosito === letrejotte.azonosito;
 });
 
 // ⛔ 3. szabály. Rontás: a befogadás a kaput kihagyja → az átírt cím is bekerül → bukik.
 proba('⛔ A csomag minden eseménye a KAPUN megy át — egy átírt esemény (más cím) az egész bejegyzést elveti', async () => {
   const tar = await keresoTarNyitasa(KOINO, await ujMappa());
-  const { szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
-  const hamis = { ...szuletes, adat: { ...szuletes.adat, cim: 'Hamis park' } };
+  const { letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const hamis = { ...letrejotte, adat: { ...letrejotte.adat, cim: 'Hamis park' } };
   const k = cimKulcsai('Hamis park')[0];
-  const r = await bejegyzesBefogadasa(tar, { k, s: 0, g: szuletes.azonosito, esemenyek: [hamis, ...pontEsemenyek], m: null });
+  const r = await bejegyzesBefogadasa(tar, { k, s: 0, g: letrejotte.azonosito, esemenyek: [hamis, ...pontEsemenyek], m: null });
   return !r.uj && /kapun/.test(r.ok) && tar.darab() === 0 && (await tar.esemeny(pontEsemenyek[0].azonosito)) === null;
 });
 
 // Rontás: a kulcs-ellenőrzés kikapcsolva (`cimKulcsai(cim).includes(k)`) → a „hamis” fiók is bekerül → bukik.
 proba('⛔ A fiók kulcsa a cím kulcsa (K1 — a tartó maga számolja): más szó fiókjába nem kerülhet', async () => {
   const tar = await keresoTarNyitasa(KOINO, await ujMappa());
-  const { szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
-  const r = await bejegyzesBefogadasa(tar, { k: 'e:iskola', s: 0, g: szuletes.azonosito, esemenyek: [szuletes, ...pontEsemenyek], m: null });
+  const { letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const r = await bejegyzesBefogadasa(tar, { k: 'e:iskola', s: 0, g: letrejotte.azonosito, esemenyek: [letrejotte, ...pontEsemenyek], m: null });
   return !r.uj && /kulcsa/.test(r.ok) && tar.darab() === 0;
 });
 
 // Rontás: a tulajdonos-szám nem számít → egy tulajdonossal is bekerül → bukik.
 proba('⛔ K3: legalább két KÜLÖNBÖZŐ tulajdonos pozitív pontja kell, erre a gondolatra — és idegen esemény nincs a csomagban', async () => {
   const tar = await keresoTarNyitasa(KOINO, await ujMappa());
-  const { szerzok, szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const { szerzok, letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
   const k = cimKulcsai('Közös park')[0];
   // ⭐⭐ D128: a bejegyzés eseményei a készülékük tanúsítványával utaznak (ahogy a felajánló adja — `kiseroAdo`).
   const kb = (lista) => lista.map(probaKiseroval);
-  const egy = await bejegyzesBefogadasa(tar, { k, s: 0, g: szuletes.azonosito, esemenyek: kb([szuletes, pontEsemenyek[0], pontEsemenyek[0]]), m: null });
-  const egyedul = await bejegyzesBefogadasa(tar, { k, s: 0, g: szuletes.azonosito, esemenyek: kb([szuletes, pontEsemenyek[0]]), m: null });
+  const egy = await bejegyzesBefogadasa(tar, { k, s: 0, g: letrejotte.azonosito, esemenyek: kb([letrejotte, pontEsemenyek[0], pontEsemenyek[0]]), m: null });
+  const egyedul = await bejegyzesBefogadasa(tar, { k, s: 0, g: letrejotte.azonosito, esemenyek: kb([letrejotte, pontEsemenyek[0]]), m: null });
   const masik = await szerzok[1].tesz('GondolatLetrehozas', { cim: 'Más', meret: 1 });
   const masikPont = await szerzok[1].tesz('TudatpontRendezes', { entitas: masik.azonosito, pont: 5 });
-  const rosszHelyre = await bejegyzesBefogadasa(tar, { k, s: 0, g: szuletes.azonosito, esemenyek: kb([szuletes, pontEsemenyek[0], masikPont]), m: null });
-  const idegen = await bejegyzesBefogadasa(tar, { k, s: 0, g: szuletes.azonosito, esemenyek: kb([szuletes, ...pontEsemenyek, masik]), m: null });
+  const rosszHelyre = await bejegyzesBefogadasa(tar, { k, s: 0, g: letrejotte.azonosito, esemenyek: kb([letrejotte, pontEsemenyek[0], masikPont]), m: null });
+  const idegen = await bejegyzesBefogadasa(tar, { k, s: 0, g: letrejotte.azonosito, esemenyek: kb([letrejotte, ...pontEsemenyek, masik]), m: null });
   // ⚠️ Az alak-ellenőrzés a túl rövid csomagot már elveti — ezért egy ALAKRA hibátlan csomag is kell, amelyben csak a
-  // tulajdonosok száma kevés (a születés, egy pont, és egy ugyanazt a címet adó javaslat): ez a TARTALOM szabályát méri.
+  // tulajdonosok száma kevés (a létrejötte, egy pont, és egy ugyanazt a címet adó javaslat): ez a TARTALOM szabályát méri.
   const javaslat = await szerzok[1].tesz('Javaslat', {
-    erintettek: [{ entitas: szuletes.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Közös park' } }], fajta: 'szerkesztesi'
+    erintettek: [{ entitas: letrejotte.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Közös park' } }], fajta: 'szerkesztesi'
   });
-  const egyTulajdonos = await bejegyzesBefogadasa(tar, { k, s: 0, g: szuletes.azonosito, esemenyek: kb([szuletes, pontEsemenyek[0], javaslat]), m: null });
+  const egyTulajdonos = await bejegyzesBefogadasa(tar, { k, s: 0, g: letrejotte.azonosito, esemenyek: kb([letrejotte, pontEsemenyek[0], javaslat]), m: null });
   return BEJEGYZES_TULAJDONOS_MIN === 2 && !egy.uj && !egyedul.uj && /nem erre/.test(rosszHelyre.ok) && /idegen/.test(idegen.ok)
     && !egyTulajdonos.uj && /kevesebb tulajdonos/.test(egyTulajdonos.ok) && tar.darab() === 0;
 });
 
-// ⭐ K9. Rontás: a javaslat címe nem számít (a születésé marad) → az új szó fiókja elutasít → bukik.
+// ⭐ K9. Rontás: a javaslat címe nem számít (a létrejötté marad) → az új szó fiókja elutasít → bukik.
 proba('⭐ K9: a címadó javaslattal a javasolt cím kulcsa érvényes — a régi címé nem', async () => {
   const tar = await keresoTarNyitasa(KOINO, await ujMappa());
-  const { szerzok, szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Régi név');
+  const { szerzok, letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Régi név');
   const javaslat = await szerzok[1].tesz('Javaslat', {
-    erintettek: [{ entitas: szuletes.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Iskolakert' } }], fajta: 'szerkesztesi'
+    erintettek: [{ entitas: letrejotte.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Iskolakert' } }], fajta: 'szerkesztesi'
   });
-  const epitve = bejegyzesekEpitese({ szuletes, javaslat, pontEsemenyek });
+  const epitve = bejegyzesekEpitese({ letrejotte, javaslat, pontEsemenyek });
   const r = await bejegyzesBefogadasa(tar, epitve[0]);
   const regi = await bejegyzesBefogadasa(tar, { ...epitve[0], k: 'e:régi' });
   return epitve.every((b) => b.esemenyek.includes(javaslat)) && epitve.map((b) => b.k).join(',') === cimKulcsai('Iskolakert').join(',')
@@ -119,19 +119,19 @@ proba('⭐ K9: a címadó javaslattal a javasolt cím kulcsa érvényes — a r�
 // ideje → a megújított nem írja felül a régit → bukik.
 proba('⭐⛔ A megújítás (L3): a tulajdonosé érvényes és ÚJ elem (a régit felülírja), a nem tulajdonosé a tartalomnál bukik', async () => {
   const tar = await keresoTarNyitasa(KOINO, await ujMappa());
-  const { szerzok, szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
-  const [regi] = bejegyzesekEpitese({ szuletes, pontEsemenyek });
+  const { szerzok, letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const [regi] = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
   await bejegyzesBefogadasa(tar, regi);
   const jwk = async (e) => crypto.subtle.exportKey('jwk', e.kulcspar.privateKey)   /* ⭐⭐ D128 (③): a készülék kulcsa */;
   const kulcs = await jwk(szerzok[1]);
-  const [uj] = bejegyzesekEpitese({ szuletes, pontEsemenyek,
-    megujitas: (esemenyek) => megujitasKeszitese(kulcs, szerzok[1].szerzo, szerzok[1].keszulek, { koino: KOINO, g: szuletes.azonosito, esemenyek,
+  const [uj] = bejegyzesekEpitese({ letrejotte, pontEsemenyek,
+    megujitas: (esemenyek) => megujitasKeszitese(kulcs, szerzok[1].szerzo, szerzok[1].keszulek, { koino: KOINO, g: letrejotte.azonosito, esemenyek,
       ido: Date.now() + 5000 }) });
   const r = await bejegyzesBefogadasa(tar, uj);
   const idegen = await ujEember(KOINO);
   const ik = await jwk(idegen);
-  const [hamis] = bejegyzesekEpitese({ szuletes, pontEsemenyek,
-    megujitas: (esemenyek) => megujitasKeszitese(ik, idegen.szerzo, idegen.keszulek, { koino: KOINO, g: szuletes.azonosito, esemenyek,
+  const [hamis] = bejegyzesekEpitese({ letrejotte, pontEsemenyek,
+    megujitas: (esemenyek) => megujitasKeszitese(ik, idegen.szerzo, idegen.keszulek, { koino: KOINO, g: letrejotte.azonosito, esemenyek,
       ido: Date.now() + 9000 }) });
   const h = await bejegyzesBefogadasa(tar, hamis);
   const halmaz = tar.regioHalmaza(0, 0n);
@@ -141,8 +141,8 @@ proba('⭐⛔ A megújítás (L3): a tulajdonosé érvényes és ÚJ elem (a ré
   // nagyobbat (ha az `uj` azonosítója épp a felső tartományba esett); most ~2000 (~1/2000), és ha mégsem, a bukás megnevezi magát.
   let uj2 = null;
   for (let d = 9000; d < 2000000 && !uj2; d += 1000) {
-    const [x] = bejegyzesekEpitese({ szuletes, pontEsemenyek,
-      megujitas: (esemenyek) => megujitasKeszitese(kulcs, szerzok[1].szerzo, szerzok[1].keszulek, { koino: KOINO, g: szuletes.azonosito, esemenyek,
+    const [x] = bejegyzesekEpitese({ letrejotte, pontEsemenyek,
+      megujitas: (esemenyek) => megujitasKeszitese(kulcs, szerzok[1].szerzo, szerzok[1].keszulek, { koino: KOINO, g: letrejotte.azonosito, esemenyek,
         ido: Date.now() + d }) });
     if (bejegyzesAzonositoja(x) > bejegyzesAzonositoja(uj)) uj2 = x;
   }
@@ -166,8 +166,8 @@ proba('⛔ a LEJÁRT bejegyzés nem kerül be, a régió halmazából kimarad, a
   const mappa = await ujMappa();
   let ora = Date.now();
   const tar = await keresoTarNyitasa(KOINO, mappa, { most: () => ora });
-  const { szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
-  const [b] = bejegyzesekEpitese({ szuletes, pontEsemenyek });
+  const { letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const [b] = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
   const kesobb = await keresoTarNyitasa(KOINO, await ujMappa(), { most: () => Date.now() + MEGUJITAS_ELETTARTAM + 1000 });
   const elutasitva = await bejegyzesBefogadasa(kesobb, b);
   const bent = (await bejegyzesBefogadasa(tar, b)).uj && tar.regioHalmaza(0, 0n).length === 1;
@@ -181,11 +181,11 @@ proba('⛔ a LEJÁRT bejegyzés nem kerül be, a régió halmazából kimarad, a
 
 // ⭐ Két tartó a különbség után ugyanazt tartja. Rontás: a régi felülírja az újat (vagy mindkettő marad) → bukik.
 proba('⭐⭐ Fiókonként a FRISSEBB marad — mindkét érkezési sorrendben ugyanaz a bejegyzés', async () => {
-  const { szerzok, szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
-  const [regi] = bejegyzesekEpitese({ szuletes, pontEsemenyek });
+  const { szerzok, letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const [regi] = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
   const harmadik = await ujEember(KOINO);
-  const ujPont = await harmadik.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 90 }, Date.now() + 5000);
-  const [uj] = bejegyzesekEpitese({ szuletes, pontEsemenyek: [...pontEsemenyek, ujPont] });
+  const ujPont = await harmadik.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 90 }, Date.now() + 5000);
+  const [uj] = bejegyzesekEpitese({ letrejotte, pontEsemenyek: [...pontEsemenyek, ujPont] });
   void szerzok;
   const t1 = await keresoTarNyitasa(KOINO, await ujMappa());
   const t2 = await keresoTarNyitasa(KOINO, await ujMappa());
@@ -271,7 +271,7 @@ proba('Az építő: a cím minden kulcsa alatt egy bejegyzés, a két legtöbb p
   const bk = bejegyzesekEpitese(g);
   const pontjai = bk[0].esemenyek.filter((e) => e.tipus === 'TudatpontRendezes').map((e) => e.adat.pont).sort((a, b) => a - b);
   const egyedul = await gondolatTulajdonosokkal('Magányos', [10]);
-  return bk.length === cimKulcsai('Nagy közös parkban').length && bk.every((b) => b.s === 0 && b.esemenyek[0] === g.szuletes)
+  return bk.length === cimKulcsai('Nagy közös parkban').length && bk.every((b) => b.s === 0 && b.esemenyek[0] === g.letrejotte)
     && pontjai.join(',') === '30,40' && bejegyzesekEpitese(egyedul).length === 0;
 });
 
@@ -301,7 +301,7 @@ proba('⭐⭐ ④b: a nem ellenőrzött tagságú szerző bejegyzése FÜGGŐ �
 
 // ⭐ Minden szerzőt megkérdezünk (a nem tudottak mind a függő tagság-kérdések közé kerülnek). Rontás: az első nem tudottnál
 // megállunk → a második szerzőt nem kérdezzük → bukik.
-proba('⭐ ④b: a tagság-ellenőrző a bejegyzés MINDEN szerzőjét megkérdezi (a születésé és a tulajdonosoké)', async () => {
+proba('⭐ ④b: a tagság-ellenőrző a bejegyzés MINDEN szerzőjét megkérdezi (a létrejötté és a tulajdonosoké)', async () => {
   const kerdezett = new Set();
   const tar = await keresoTarNyitasa(KOINO, await ujMappa(), { tagE: async (sz) => { kerdezett.add(sz); return null; } });
   const g = await gondolatTulajdonosokkal('Közös park', [30, 20, 10]);
@@ -344,10 +344,10 @@ proba('⭐ D111: a TARTÓ-TIPP — a legfrissebb elöl, korlátos, a hibás kies
   const mappa = await ujMappa();
   let ora = Date.now();
   const tar = await keresoTarNyitasa(KOINO, mappa, { most: () => ora });
-  const { szuletes, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
-  const [b] = bejegyzesekEpitese({ szuletes, pontEsemenyek });
+  const { letrejotte, pontEsemenyek } = await gondolatTulajdonosokkal('Közös park');
+  const [b] = bejegyzesekEpitese({ letrejotte, pontEsemenyek });
   await bejegyzesBefogadasa(tar, b);
-  const g = szuletes.azonosito;
+  const g = letrejotte.azonosito;
   const A = (c) => c.repeat(43);
   await tar.tippFeljegyzese(g, [{ a: A('a'), t: ora - 3000 }, 'hibás', { a: A('b'), t: ora - 1000 }]);
   await tar.tippFeljegyzese(g, [A('c'), A('d'), A('e')]);

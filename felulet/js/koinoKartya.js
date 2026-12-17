@@ -4,14 +4,14 @@
 //
 // Csaba (2026-12-13): *„nem tetszik, hogy a fő tér stílusa elüt a többi nézettől. minden opciónak, hamburger menüben kéne lennie, és a
 // koino-knak is kártyáknak kéne lenniük, saját hamburger ikonnal, fejléccel body-val”*. Eddig a tér egyszerű dobozokat rajzolt (a lap
-// egyetlen nem örökölt kártya-stílusával); most a koino is KÁRTYA — az örökölt `Kartya`-ból származtatva, ahogy a gondolat-kártya is
+// egyetlen nem átvett kártya-stílusával); most a koino is KÁRTYA — az átvett `Kartya`-ból származtatva, ahogy a gondolat-kártya is
 // (a prototípus kártyája bájtra változatlan, a sablonja és a stílusa ugyanaz):
 //   · a FEJLÉC: a koino neve, alatta balra a ☰, jobbra két sor jel — az első a számok (tag · nem ellenőrizhető · belépő · esemény), a
 //     második a létrehozás napja, az őrjárat jele (fut-e — ez fontos: ha nem fut, a készülék magától nem cserél) és az állás;
 //   · a TÖRZS: a koino leírása, ha van (mint a gondolatnál a szöveg — itt mindig látszik, nem csak kiválasztva);
 //   · RÁKATTINTVA BELÉPSZ (a belépés nem bejelentkezés: csak annyi, melyik koinót mutatja a lap) — a ☰-ból jövő kattintás nem;
 //   · a ☰ pontjait a tér adja (`terNezet.js` — a koino egészére vonatkozók, D138 2. és 3.).
-// A két ablak: „ℹ️ Részletek…” (a számok, az idők, a családfa — a régi doboz tartalma) és „🛰 Az őrjárat…” (az állása; ha nem fut, a
+// A két ablak: „ℹ️ Részletek…” (a számok, az idők, az erdő — a régi doboz tartalma) és „🛰 Az őrjárat…” (az állása; ha nem fut, a
 // parancs a másoló gombbal).
 //
 // ⚠️ A lap itt sem számol: minden szám és jel a programtól jön (`GET /api/ter` — `js/allapot/ter.js`); ami hiányzik, azt kimondjuk (D19).
@@ -39,9 +39,9 @@ export class KoinoKartya extends Kartya {
    *   pontjai (a tér adja)
    */
   constructor(koino, { aktiv = false, belepes = null, menuOpciok = null } = {}) {
-    // Az örökölt kártya „entitást” vár: az azonosítójából lesz a ☰ tartójának egyedi neve — a koinóé előtaggal, hogy egy gondolat-
+    // Az átvett kártya „entitást” vár: az azonosítójából lesz a ☰ tartójának egyedi neve — a koinóé előtaggal, hogy egy gondolat-
     // kártyáéval ne ütközhessen. A kiválasztás-visszahívás üres: a kattintást a kártya maga figyeli (lent), mert a ☰-ból jövőt ki
-    // kell hagynia (az örökölt kártya ezt nem tudja — a pakliban a ☰ nyitása úgyis kiválaszt).
+    // kell hagynia (az átvett kártya ezt nem tudja — a pakliban a ☰ nyitása úgyis kiválaszt).
     super({ entitasId: 'koino-' + koino.azonosito, entitasTipus: 'Koino', adatok: { cim: koino.nev ?? '' } }, false, null,
       () => (typeof menuOpciok === 'function' ? menuOpciok(koino) : []), null);
     console.log('KoinoKartya.constructor - KEZDÉS', { koino: koino.azonosito, aktiv });
@@ -58,7 +58,7 @@ export class KoinoKartya extends Kartya {
     elem.classList.add('koino-ter-kartya');
     if (this.aktiv) elem.classList.add('koino-ter-kartya--aktiv');
     elem.dataset.koino = this.koino.azonosito;
-    elem.setAttribute('aria-label', 'Koino: ' + (this.koino.nev ?? 'nem ismerem a születését'));
+    elem.setAttribute('aria-label', 'Koino: ' + (this.koino.nev ?? 'nem ismerem a létrejöttét'));
     // ----- A TÖRZS: a leírás (mindig, ha van) -----
     if (this.koino.leiras && this.bodyElem) {
       this.bodyElem.removeAttribute('hidden');
@@ -89,10 +89,10 @@ export class KoinoKartya extends Kartya {
   _fejlecFeltoltese(cimSav, masodikSor) {
     console.log('KoinoKartya._fejlecFeltoltese - KEZDÉS', { koino: this.koino.azonosito });
     const k = this.koino;
-    // ⚠️ A NÉV HIÁNYOZHAT (D19): ha a koino eseményeit fájlból hoztam be, a gondolatait ismerhetem, a születését nem — nem találunk ki.
+    // ⚠️ A NÉV HIÁNYOZHAT (D19): ha a koino eseményeit fájlból hoztam be, a gondolatait ismerhetem, a létrejöttét nem — nem találunk ki.
     const nev = document.createElement('span');
     nev.className = 'koino-ter-kartya__nev' + (k.nev ? '' : ' koino-ter-kartya__nev--ismeretlen');
-    nev.textContent = k.nev ?? 'Nem ismerem a születését';
+    nev.textContent = k.nev ?? 'Nem ismerem a létrejöttét';
     cimSav.appendChild(nev);
 
     masodikSor.classList.add('koino-ter-kartya__jelek');
@@ -132,13 +132,13 @@ export class KoinoKartya extends Kartya {
 }
 
 // ===================================
-// ℹ️ A RÉSZLETEK — a számok, az idők, a családfa
+// ℹ️ A RÉSZLETEK — a számok, az idők, az erdő
 // ===================================
 
 /**
  * Egy koino részletei (a ☰ „ℹ️ Részletek…” pontja).
  * @param {Object} koino - a tér kártyája
- * @param {{aktiv?: string|null, belepes?: Function, utana?: Function}} [b] - melyik koinoban vagyunk; a belépés egy családtagba; a
+ * @param {{aktiv?: string|null, belepes?: Function, utana?: Function}} [b] - melyik koinoban vagyunk; a belépés egy erdőbeli koinoba; a
  *   csatlakozás után (a tér frissítése)
  */
 export async function koinoReszleteiMegnyitasa(koino, { aktiv = null, belepes = null, utana = null } = {}) {
@@ -163,31 +163,31 @@ export async function koinoReszleteiMegnyitasa(koino, { aktiv = null, belepes = 
   h += '<p class="koino-ter-reszletek__allas">' + (koino.azonosito === aktiv ? '📍 Itt vagy. ' : '')
     + html(koino.enTagVagyok ? '✔ Tag vagy.' : '· ' + (koino.miert ?? '')) + '</p>';
 
-  // ----- ⭐⭐ D118 (⑥): A CSALÁDFA — a szülő, a gyermekek, a bekapcsolódásaim (a régi doboz `_csalad`-ja) -----
+  // ----- ⭐⭐ D118 (⑥): AZ ERDŐ — a tő, a sarjak, a bekapcsolódásaim (a régi doboz `_erdo`-ja) -----
   const nevGomb = (k) => {
     if (k.ismert) {
       const itt = k.azonosito === aktiv;
-      return '<button type="button" class="koino-ter-reszletek__csalad-nev" data-belepes="' + html(k.azonosito) + '"'
-        + (itt ? ' disabled title="itt vagy"' : ' title="Belépek ide"') + '>' + html(k.nev ?? 'nem ismerem a születését') + '</button>';
+      return '<button type="button" class="koino-ter-reszletek__erdo-nev" data-belepes="' + html(k.azonosito) + '"'
+        + (itt ? ' disabled title="itt vagy"' : ' title="Belépek ide"') + '>' + html(k.nev ?? 'nem ismerem a létrejöttét') + '</button>';
     }
     // ⚠️ A hiány megnevezve, nem kitalálva (D19)
-    return '<span class="koino-ter-reszletek__csalad-nev koino-ter-reszletek__csalad-nev--ismeretlen">'
+    return '<span class="koino-ter-reszletek__erdo-nev koino-ter-reszletek__erdo-nev--ismeretlen">'
       + html(k.kartyarol ? (k.nev ?? k.azonosito.slice(0, 8) + '…') + ' (a koino-verzió kártyájáról — a tára még nincs ezen a készüléken)'
         : 'ezen a készüléken nem ismert (' + k.azonosito.slice(0, 8) + '…)') + '</span>'
       + (k.kartyarol ? ' <button type="button" class="koino-ter-reszletek__csatlakozom" data-csatlakozom="' + html(k.azonosito) + '"'
         + ' data-nev="' + html(k.nev ?? '') + '">Csatlakozom…</button>' : '');
   };
   const sorok = [];
-  if (koino.szulo) sorok.push('↑ a töve: ' + nevGomb({ azonosito: koino.szulo, nev: koino.szuloNev, ismert: koino.szuloIsmert }));
-  if (koino.gyermekek?.length) {
-    sorok.push('↓ a sarjai: ' + koino.gyermekek.map((g) => nevGomb({ ...g, ismert: !g.kartyarol })).join(', '));
+  if (koino.tove) sorok.push('↑ a töve: ' + nevGomb({ azonosito: koino.tove, nev: koino.toveNev, ismert: koino.toveIsmert }));
+  if (koino.sarjak?.length) {
+    sorok.push('↓ a sarjai: ' + koino.sarjak.map((g) => nevGomb({ ...g, ismert: !g.kartyarol })).join(', '));
   }
   if (koino.enBekapcsolodtam) sorok.push('🌿 ide bekapcsolódtál (a tőben is megmaradtál)');
   for (const gy of koino.bekapcsolodtam ?? []) {
-    const g = koino.gyermekek?.find((x) => x.azonosito === gy);
+    const g = koino.sarjak?.find((x) => x.azonosito === gy);
     sorok.push('🌿 innen ide is bekapcsolódtál: ' + html(g?.nev ?? gy.slice(0, 8) + '…'));
   }
-  if (sorok.length) h += '<div class="koino-ter-reszletek__csalad">' + sorok.map((s) => '<p class="koino-ter-reszletek__csalad-sor">' + s + '</p>').join('') + '</div>';
+  if (sorok.length) h += '<div class="koino-ter-reszletek__erdo">' + sorok.map((s) => '<p class="koino-ter-reszletek__erdo-sor">' + s + '</p>').join('') + '</div>';
   tartalom.innerHTML = h;
 
   tartalom.addEventListener('click', async (e) => {
@@ -199,7 +199,7 @@ export async function koinoReszleteiMegnyitasa(koino, { aktiv = null, belepes = 
     }
     const cs = e.target.closest('button[data-csatlakozom]');
     if (cs) {
-      // ⭐ D119 (⑥): egy kattintás — a születése a kártyából a tárába, és a családod őrjárata felveszi (gépelés nélkül)
+      // ⭐ D119 (⑥): egy kattintás — a létrejötte a kártyából a tárába, és az erdőd őrjárata felveszi (gépelés nélkül)
       modal.bezaras();
       await csatlakozasMegnyitasa({ koino: cs.dataset.csatlakozom, nev: cs.dataset.nev || null, utana });
     }

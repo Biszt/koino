@@ -58,9 +58,9 @@ proba('⭐⭐ D130 (⑤a): a fent-szakaszok — a tűrésen belül egy szakasz n
 });
 
 // A napló alakja és korlátja: a hibás bejegyzés kiesik; a számlálás bejegyzése a címeket lenyomatként viszi (egyszer, legfeljebb 50),
-// a szülő / nagyszülő jelével; a korlátos lista a legrégebbit veti el. Rontás: a cím nyersen kerül a bejegyzésbe → a `nyersNincs` bukik.
+// a tágabb kosár / kettővel tágabb kosár jelével; a korlátos lista a legrégebbit veti el. Rontás: a cím nyersen kerül a bejegyzésbe → a `nyersNincs` bukik.
 proba('⭐⭐ D130 (⑤a): a napló — a számlálás a címeket lenyomatként viszi (egyszer, legfeljebb 50), a hibás bejegyzés kiesik, korlátos', () => {
-  const b = szamlalasBejegyzes({ most: 5, jel: '2:3', latott: 4, cel: 2, nagyszulovel: true, cimek: ['10.0.0.1', '10.0.0.1', '::ffff:10.0.0.2'], koino: 'K' });
+  const b = szamlalasBejegyzes({ most: 5, jel: '2:3', latott: 4, cel: 2, kettovelTagabbal: true, cimek: ['10.0.0.1', '10.0.0.1', '::ffff:10.0.0.2'], koino: 'K' });
   const sok = szamlalasBejegyzes({ most: 5, jel: '1:0', latott: 1, cel: 2, cimek: Array.from({ length: 80 }, (_, i) => '10.1.0.' + i), koino: 'K' });
   const n = naploAlakja({ szamlalas: [b, { t: 1, k: 'rossz', l: 1, c: 2, a: [] }, { t: 2, k: '1:0', l: 1.5, c: 2, a: [] }],
     potlas: [{ t: 3, e: 'indult', k: '1:0' }, { t: 4, e: 'indult', k: 'x' }] });

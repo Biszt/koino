@@ -1,7 +1,7 @@
 // meres/keszulekProba.js
 
 // Felelősség: ⭐⭐ D128 (ET-3 — a kulcs: több készülék és a helyreállítás) — bizonyítani, hogy a KÉSZÜLÉK és a TANÚSÍTVÁNYA azt
-// teszi, amiért született (az ①a lépés):
+// teszi, amiért létrejött (az ①a lépés):
 //   · a tanúsítványt az azonosság kulcsa írja alá — más kulccsal, átírva, fölös mezővel nem megy át;
 //   · a lánc első eseménye hozza a tanúsítványt, a többi nem — az alak mást nem enged;
 //   · a kapu csak tanúsított eseményt enged be: a lánc első eseménye nélkül „hiányzik”; egy idegen azonosság nevében írt esemény
@@ -17,7 +17,7 @@
 //   · ⭐ (①b (3)) az azonosság pontja egy entitáson a készülékei pontjainak összege — az állapotban, az össz-pont fejlécében (a
 //     levél a láncok pont-eseményeinek összege, a tartó mintái mindet hozzák) és a döntésben (a tulajdonos, a küszöb);
 //   · ⭐ (①b (4)) a szavazás és a javaslattétel joga készülékenként: ahol a pont a másik készülékemen van, ez előbb 1 pontot tesz rá;
-//   · ⭐ (①d) a kizárás és az örökös: a vágás utáni (ellopott) események nem számítanak, az örökös folytatja a láncot; a fel nem
+//   · ⭐ (①d) a kizárás és az átvevő: a vágás utáni (ellopott) események nem számítanak, az átvevő folytatja a láncot; a fel nem
 //     sorolt koinoban a kizárt minden eseménye kiesik; a hamis kizárást és az illetéktelen folytatást a kapu elveti;
 //   · a készülék a gépen: létrejön, újranyitáskor ugyanaz, másik azonosságnál új;
 //   · a csomag tanúsítvány-keresője csak a hiteles, a szerzőt és a készüléket nevező tanúsítványt veszi fel.
@@ -30,7 +30,7 @@ import { join } from 'node:path';
 
 import { probaGyujtemeny, tesztKeszulek, ujEember, tagokkal, probaKiseroval } from './probaFuttato.js';
 import {
-  osszPontokSzamitasa, reszfaLevelei, reszfaKarbantarto, reszfaGyokere, gyerekJegyzek, mintaHelyek, fejlecMintai,
+  osszPontokSzamitasa, reszfaLevelei, reszfaKarbantarto, reszfaGyokere, hajtasJegyzek, mintaHelyek, fejlecMintai,
   fejlecEllenorzese, OSSZPONT_FA, RESZFA_HOSSZ
 } from '../js/allapot/osszPont.js';
 import { teljesTarto } from '../js/allapot/osszegzoTartas.js';
@@ -49,7 +49,7 @@ import { TUDATPONT_KERET } from '../js/allapot/szabalyok.js';
 import { tudatpontRendezese, szabadTudatpontjaim, keretAtadasa, keretAtvetele, keretAtfolyasa, atfolyasMerteke,
   javaslatLetrehozasa, szavazas, keszulekKizarasa, kizarasBevitele } from '../js/muveletek.js';
 import { kizarasKeszitese } from '../js/kulcs/keszulek.js';
-import { ujAzonossag, szuletesEllenorzese, szuletesKeszitese, csereLenyomata, azonossagNeve, kulcscsereKeszitese, kezeloKulcsLanc,
+import { ujAzonossag, letrejotteEllenorzese, letrejotteKeszitese, csereLenyomata, azonossagNeve, kulcscsereKeszitese, kezeloKulcsLanc,
   lancErosebbE }
   from '../js/kulcs/azonossag.js';
 import { szemelyesKezfogasAlairasa, keszulekKezfogasEllenorzese } from '../js/csere/titkositas.js';
@@ -72,12 +72,12 @@ async function ujTar() {
 
 /**
  * ⭐⭐ D128 (②a): egy tanúsítvány SZABÁLYOSAN aláírva tetszőleges tartalommal (a rontás-próbákhoz: egy tolvaj a saját kulcsával
- * írhat alá egy idegen nevet — a születése nem az).
+ * írhat alá egy idegen nevet — a létrejötte nem az).
  */
 async function alairtTanusitvany(kulcspar, t) {
   const tartalom = { tipus: t.tipus, azonossag: t.azonossag, keszulek: t.keszulek, nev: t.nev, ido: t.ido };
   const alairas = await crypto.subtle.sign({ name: 'Ed25519' }, kulcspar.privateKey, new TextEncoder().encode(await lenyomat(tartalom)));
-  return { ...tartalom, szuletes: t.szuletes, ...(t.cserek ? { cserek: t.cserek } : {}), alairas: bajtokBase64Url(new Uint8Array(alairas)) };
+  return { ...tartalom, letrejotte: t.letrejotte, ...(t.cserek ? { cserek: t.cserek } : {}), alairas: bajtokBase64Url(new Uint8Array(alairas)) };
 }
 
 /**
@@ -186,15 +186,15 @@ proba('⛔⛔ IDEGEN AZONOSSÁG NEVÉBEN NEM LEHET ÍRNI — se a saját tanús�
   // (5) Egy ÚJ készülék láncának első eseménye Anna nevében, egy HAMISÍTOTT tanúsítvánnyal: Annát és a tolvaj új készülékét
   // nevezi, de a tolvaj azonosság-kulcsa írta alá.
   const uj = await tesztKeszulek('tolvaj 2', tolvaj.azonossagKulcspar);
-  // ⭐⭐ D128 (②a): (5a) csak a nevet írja át — a név nem a hozott születés lenyomata; (5b) Anna SAJÁT születését teszi bele — a
+  // ⭐⭐ D128 (②a): (5a) csak a nevet írja át — a név nem a hozott létrejötte lenyomata; (5b) Anna SAJÁT létrejöttét teszi bele — a
   // tanúsítványt nem Anna első kulcsa írta alá.
   const tolvajT = await tanusitvanyKeszitese(tolvaj.azonossagKulcspar, uj.keszulek, 'laptop');
-  // A tolvaj a SAJÁT kulcsával szabályosan aláír egy tanúsítványt Anna nevére, a saját születésével — csak a név szabálya állítja meg.
+  // A tolvaj a SAJÁT kulcsával szabályosan aláír egy tanúsítványt Anna nevére, a saját létrejöttével — csak a név szabálya állítja meg.
   const hamisNev = await alairtTanusitvany(tolvaj.azonossagKulcspar, { ...tolvajT, azonossag: anna.szerzo });
-  const hamisSzuletes = { ...tolvajT, azonossag: anna.szerzo, szuletes: anna.kulcspar.tanusitvany.szuletes };
+  const hamisLetrejotte = { ...tolvajT, azonossag: anna.szerzo, letrejotte: anna.kulcspar.tanusitvany.letrejotte };
   const elsoHamis = async (t, cim) => kezzelAlairt({ koino: KOINO, tipus: 'GondolatLetrehozas', szerzo: anna.szerzo,
     keszulek: uj.keszulek, sorszam: 1, tanusitvany: t, adat: { cim } }, uj.privateKey);
-  for (const e of [sajatLancan, masAlairta, await elsoHamis(hamisNev, 'Hamis 5a'), await elsoHamis(hamisSzuletes, 'Hamis 5b')]) {
+  for (const e of [sajatLancan, masAlairta, await elsoHamis(hamisNev, 'Hamis 5a'), await elsoHamis(hamisLetrejotte, 'Hamis 5b')]) {
     m.push(await esemenyMentese(tar, e));
   }
   const okok = m.map((r) => r.ok ?? '');
@@ -202,7 +202,7 @@ proba('⛔⛔ IDEGEN AZONOSSÁG NEVÉBEN NEM LEHET ÍRNI — se a saját tanús�
   return m.every((r) => r.mentve === false)
     && /a szerzőt és a készüléket nevezi/.test(okok[0]) && m[1].hianyzik === true
     && /másik azonosság tanúsítványát/.test(okok[2]) && /nem a készüléké/.test(okok[3])
-    && /a név nem ennek a születésnek a lenyomata/.test(okok[4]) && /nem az azonosság kulcsa írta alá/.test(okok[5]) && bejutott === 1;
+    && /a név nem ennek a létrejöttének a lenyomata/.test(okok[4]) && /nem az azonosság kulcsa írta alá/.test(okok[5]) && bejutott === 1;
 });
 
 proba('⛔ EGY KÉSZÜLÉKET CSAK EGY AZONOSSÁG TANÚSÍTHAT — a második azonosság tanúsítványa ugyanarra a kulcsra a kapun elbukik', async () => {
@@ -494,7 +494,7 @@ proba('⭐⭐ AZ AZONOSSÁG PONTJA A KÉSZÜLÉKEI ÖSSZEGE (①b (3)) — az á
   const tarto = teljesTarto({ teljesE: async () => true, kep: async () => ({ allapot, bemondasok: new Map() }), karbantarto,
     esemenyOlvas: async (az) => olvas.get(az) ?? null, lezarasiEsemenyek: async () => [] });
   const o = osszPontokSzamitasa(allapot.entitasok);
-  const fa = await reszfaKarbantarto().fa(g.azonosito, reszfaLevelei(g.azonosito, allapot, o, gyerekJegyzek(allapot.entitasok)));
+  const fa = await reszfaKarbantarto().fa(g.azonosito, reszfaLevelei(g.azonosito, allapot, o, hajtasJegyzek(allapot.entitasok)));
   const gyoker = await reszfaGyokere(fa);
   const helyek = mintaHelyek(gyoker.o[0], 8);
   const valasz = (await tarto.mintak({ szelet: { [g.azonosito]: helyek } })).szelet[g.azonosito];
@@ -650,20 +650,20 @@ proba('⭐ (2026-12-05) a MÁSIK KÉSZÜLÉK PONTJA a szerepet nem billenti (12.
 });
 
 // ===================================
-// 4/d. ⭐⭐ A KIZÁRÁS ÉS AZ ÖRÖKÖS (①d — KU7 (A), 9.10)
+// 4/d. ⭐⭐ A KIZÁRÁS ÉS AZ ÁTVEVŐ (①d — KU7 (A), 9.10)
 // ===================================
 
-proba('⭐⭐ A KIZÁRÁS ÉS AZ ÖRÖKÖS (①d) — az ellopott telefon vágás utáni pontja nem számít; a laptop folytatja a telefon láncát (átrendezi a pontját); a hamis kizárást és az illetéktelen folytatást a kapu elveti', async () => {
+proba('⭐⭐ A KIZÁRÁS ÉS AZ ÁTVEVŐ (①d) — az ellopott telefon vágás utáni pontja nem számít; a laptop folytatja a telefon láncát (átrendezi a pontját); a hamis kizárást és az illetéktelen folytatást a kapu elveti', async () => {
   const { tar, laptop, telefon, g, kL, kT } = await ketKeszulek();
   await keretAtvetele(kT, await keretAtadasa(kL, telefon.keszulek, 300));       // a telefon lánca: 1.
   const tp1 = await tudatpontRendezese(kT, g.azonosito, 50);                     // 2. — még a gazdáé
   // ⛔ A telefont ellopják: a tolvaj 200-at tesz a gondolatra (a lánca 3.).
   const tolvaj = await tudatpontRendezese(kT, g.azonosito, 200);
-  // A laptop kizárja: a vágás a 2., az örökös a laptop.
+  // A laptop kizárja: a vágás a 2., az átvevő a laptop.
   const { kizaras } = await keszulekKizarasa(kL, laptop.kulcspar.azonossagKulcspar, telefon.keszulek,
-    [{ koino: KOINO, vagas: tp1.sorszam, orokos: laptop.keszulek }]);
+    [{ koino: KOINO, vagas: tp1.sorszam, atvevo: laptop.keszulek }]);
   const kizarasUtan = allapotSzamitasa(await koinoEsemenyei(tar, KOINO));
-  // Az örökös folytatja a telefon láncát (a vágás után — a 3. helyen, a tolvajé helyett): 50 → 20.
+  // Az átvevő folytatja a telefon láncát (a vágás után — a 3. helyen, a tolvajé helyett): 50 → 20.
   const kO = { ...kL, keszulek: telefon.keszulek };
   const folytatas = await tudatpontRendezese(kO, g.azonosito, 20);
   const folytatas2 = await tudatpontRendezese(kO, g.azonosito, 25);   // a következő (a lánc-gyökér a tolvajé nélkül ép)
@@ -674,7 +674,7 @@ proba('⭐⭐ A KIZÁRÁS ÉS AZ ÖRÖKÖS (①d) — az ellopott telefon vágá
   const tolvajNelkul = (await koinoEsemenyei(tar, KOINO)).filter((e) => e.azonosito !== tolvaj.azonosito);
   for (let i = 0; i < 2; i++) for (const e of tolvajNelkul) await esemenyMentese(tar2, e);
   const mTolvaj = await esemenyMentese(tar2, tolvaj);
-  // …és fordítva: a tolvajé már ott van, az örökös folytatása érkezik utoljára — az sem elágazás.
+  // …és fordítva: a tolvajé már ott van, az átvevő folytatása érkezik utoljára — az sem elágazás.
   const tar3 = await ujTar();
   const folytatasNelkul = (await koinoEsemenyei(tar, KOINO)).filter((e) => e.azonosito !== folytatas.azonosito);
   for (let i = 0; i < 2; i++) for (const e of folytatasNelkul) await esemenyMentese(tar3, e);
@@ -690,16 +690,16 @@ proba('⭐⭐ A KIZÁRÁS ÉS AZ ÖRÖKÖS (①d) — az ellopott telefon vágá
   const betoltott = kepbol.mutatoAllapota().betoltottTest;
   const indexben = [(await lemezrol.kezelesEsemenyei(laptop.szerzo)).length, kizarasokKepbol.size,
     kepbol.mutatoAllapota().pillanatkepbol, betoltott];
-  // ⛔ A kapu: a megváltoztatott kizárás (az aláírás nem illik rá), egy MÁSIK készülékem folytatása (nem az örökös), és a vágás
+  // ⛔ A kapu: a megváltoztatott kizárás (az aláírás nem illik rá), egy MÁSIK készülékem folytatása (nem az átvevő), és a vágás
   // előtti helyre írt folytatás.
   let hamis = null;
   try { await kizarasBevitele(kL, { ...kizaras, koinok: [{ ...kizaras.koinok[0], vagas: 99 }] }); } catch (h) { hamis = h.message; }
   const tablet = await tesztKeszulek('tablet', laptop.kulcspar.azonossagKulcspar);
   await tar.tanusitvanyFelvetele(tablet.tanusitvany);
-  let idegenOrokos = null;
+  let idegenAtvevo = null;
   try {
     await tudatpontRendezese({ ...kL, kulcspar: tablet, keszulek: telefon.keszulek }, g.azonosito, 10);
-  } catch (h) { idegenOrokos = h.message; }
+  } catch (h) { idegenAtvevo = h.message; }
   const korai = await esemenyLetrehozasa({ koino: KOINO, tipus: 'GondolatLetrehozas', adat: { cim: 'korai' }, entitas: null,
     entitasSorszam: 1, latott: [], lancGyoker: null, lanc: telefon.keszulek, sorszam: tp1.sorszam, elozo: tp1.elozo }, laptop.kulcspar);
   const mKorai = await esemenyMentese(tar, korai);
@@ -707,7 +707,7 @@ proba('⭐⭐ A KIZÁRÁS ÉS AZ ÖRÖKÖS (①d) — az ellopott telefon vágá
   return tolvaj.sorszam === 3 && kizarasUtan.kizartak.some((k) => k.azonosito === tolvaj.azonosito) && pont(kizarasUtan) === 60
     && folytatas.keszulek === laptop.keszulek && folytatas.lanc === telefon.keszulek && folytatas.sorszam === 3
     && !vegul.kivetelek.some((k) => k.azonosito === folytatas.azonosito) && pont(vegul) === 30
-    && /nem hiteles/.test(hamis ?? '') && /örököse/.test(idegenOrokos ?? '') && !mKorai.mentve && /örököse/.test(mKorai.ok ?? '')
+    && /nem hiteles/.test(hamis ?? '') && /átvevője/.test(idegenAtvevo ?? '') && !mKorai.mentve && /átvevője/.test(mKorai.ok ?? '')
     && folytatas2.lancGyoker !== null && folytatas2.sorszam === 4 && mTolvaj.mentve && !mTolvaj.elagazas
     && mFolytatas.mentve && !mFolytatas.elagazas && indexben.join() === '1,1,true,1'
     // az alak: a folytatott lánc egy MÁSIK készülék kulcsa
@@ -724,11 +724,11 @@ proba('⛔ A FEL NEM SOROLT KOINOBAN A KIZÁRT MINDEN ESEMÉNYE KIESIK — amint
   const lp = await laptop.tesz('TudatpontRendezes', { entitas: tg.azonosito, pont: 10 });
   // A kizárás egy MÁSIK koinot sorol fel — ebben a koinoban a vágás 0: a telefon egyetlen eseménye sem számít.
   const kizaras = await kizarasKeszitese(laptop.kulcspar.azonossagKulcspar, telefon.keszulek,
-    [{ koino: KOINO, vagas: 5, orokos: laptop.keszulek }]);
+    [{ koino: KOINO, vagas: 5, atvevo: laptop.keszulek }]);
   const bevitel = await idegen.tesz('Kizaras', { kizaras });                    // bárki beviheti (D80 mintája)
   // Egy idegen azonosság „kizárja” a telefont — nem az övé: semmit nem zár ki.
   const idegenKizaras = await kizarasKeszitese(idegen.kulcspar.azonossagKulcspar, telefon.keszulek,
-    [{ koino: KOINO2, vagas: 0, orokos: idegen.keszulek }]);
+    [{ koino: KOINO2, vagas: 0, atvevo: idegen.keszulek }]);
   const idegenBevitel = await idegen.tesz('Kizaras', { kizaras: idegenKizaras });
   const nelkule = allapotSzamitasa(await tagokkal([tg, lp]));
   const idegennel = allapotSzamitasa(await tagokkal([tg, lp, idegenBevitel]));
@@ -740,28 +740,28 @@ proba('⛔ A FEL NEM SOROLT KOINOBAN A KIZÁRT MINDEN ESEMÉNYE KIESIK — amint
 });
 
 // ===================================
-// 4/e. ⭐⭐ A NÉV A SZÜLETÉS LENYOMATA (② a — KC1 (A))
+// 4/e. ⭐⭐ A NÉV A LÉTREJÖTTE LENYOMATA (② a — KC1 (A))
 // ===================================
 
-proba('⭐⭐ A NÉV A SZÜLETÉS LENYOMATA (②a — KC1 (A)) — az első kulcs, a csere-kulcs lenyomata és a fizetési kulcs együtt; egy tolvaj a kulccsal sem köthet le mást ugyanarra a névre; az átírt vagy idegen kulccsal aláírt születés elbukik', async () => {
+proba('⭐⭐ A NÉV A LÉTREJÖTTE LENYOMATA (②a — KC1 (A)) — az első kulcs, a csere-kulcs lenyomata és a fizetési kulcs együtt; egy tolvaj a kulccsal sem köthet le mást ugyanarra a névre; az átírt vagy idegen kulccsal aláírt létrejötte elbukik', async () => {
   const a = await ujAzonossag();
-  const jo = await szuletesEllenorzese(a.szuletes, a.nev);
+  const jo = await letrejotteEllenorzese(a.letrejotte, a.nev);
   const csereKulcs = bajtokBase64Url(new Uint8Array(await crypto.subtle.exportKey('raw', a.csere.publicKey)));
-  // ⛔ A tolvaj (az első kulccsal) egy MÁSIK csere-kulcsot köt le: a születése más nevet ad — a régi nevet nem kaphatja meg.
+  // ⛔ A tolvaj (az első kulccsal) egy MÁSIK csere-kulcsot köt le: a létrejötte más nevet ad — a régi nevet nem kaphatja meg.
   const masCsere = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const masCsereNyilvanos = bajtokBase64Url(new Uint8Array(await crypto.subtle.exportKey('raw', masCsere.publicKey)));
-  const tolvajSzuletes = await szuletesKeszitese(a.kulcspar, await csereLenyomata(masCsereNyilvanos), a.szuletes.fizetes);
-  const tolvajNeve = await azonossagNeve(tolvajSzuletes);
-  // ⛔ Az átírt születés (a csere-kulcs lenyomata) a régi névvel; az idegen kulccsal aláírt (a kulcs mezője a mienk).
-  const atirt = await szuletesEllenorzese({ ...a.szuletes, csere: tolvajSzuletes.csere }, a.nev);
+  const tolvajLetrejotte = await letrejotteKeszitese(a.kulcspar, await csereLenyomata(masCsereNyilvanos), a.letrejotte.fizetes);
+  const tolvajNeve = await azonossagNeve(tolvajLetrejotte);
+  // ⛔ Az átírt létrejötte (a csere-kulcs lenyomata) a régi névvel; az idegen kulccsal aláírt (a kulcs mezője a mienk).
+  const atirt = await letrejotteEllenorzese({ ...a.letrejotte, csere: tolvajLetrejotte.csere }, a.nev);
   const idegen = await ujAzonossag();
-  const idegenAlairta = await szuletesEllenorzese({ ...idegen.szuletes, kulcs: a.szuletes.kulcs });
-  // A készülék tanúsítványa a nevet és a születést hozza; a név a születésből ellenőrizhető.
-  a.kulcspar.szuletes = a.szuletes;
+  const idegenAlairta = await letrejotteEllenorzese({ ...idegen.letrejotte, kulcs: a.letrejotte.kulcs });
+  // A készülék tanúsítványa a nevet és a létrejöttét hozza; a név a létrejöttéből ellenőrizhető.
+  a.kulcspar.letrejotte = a.letrejotte;
   const k = await tesztKeszulek('laptop', a.kulcspar);
-  return jo.rendben && a.szuletes.csere === await csereLenyomata(csereKulcs) && tolvajNeve !== a.nev
+  return jo.rendben && a.letrejotte.csere === await csereLenyomata(csereKulcs) && tolvajNeve !== a.nev
     && !atirt.rendben && /név nem ennek/.test(atirt.ok) && !idegenAlairta.rendben && /első kulcs/.test(idegenAlairta.ok)
-    && k.azonossag === a.nev && k.tanusitvany.szuletes.alairas === a.szuletes.alairas
+    && k.azonossag === a.nev && k.tanusitvany.letrejotte.alairas === a.letrejotte.alairas
     && (await tanusitvanyEllenorzese(k.tanusitvany)).rendben;
 });
 
@@ -770,28 +770,28 @@ proba('⭐⭐ A KULCSCSERE LÁNCA (②b) — a csere-kulcs írja alá, a kezelő
   const ujKulcs = () => crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const FZ = await pub(await ujKulcs());   // ⭐ (②d) a fizetési kulcs a csere után
   const a = await ujAzonossag();
-  a.kulcspar.szuletes = a.szuletes;
+  a.kulcspar.letrejotte = a.letrejotte;
   const laptop = await tesztKeszulek('laptop', a.kulcspar);
   // Az 1. csere: a csere-kulcs (a mentésből) írja alá — új kezelő kulcs, új lekötés, a laptop marad.
   const [K1, C1] = [await ujKulcs(), await ujKulcs()];
   const c1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(K1), await csereLenyomata(await pub(C1)), [laptop.keszulek], FZ);
-  const lanc1 = await kezeloKulcsLanc(a.szuletes, [c1], a.nev);
-  K1.szuletes = a.szuletes;
+  const lanc1 = await kezeloKulcsLanc(a.letrejotte, [c1], a.nev);
+  K1.letrejotte = a.letrejotte;
   K1.cserek = [c1];
   const telefon = await tesztKeszulek('telefon', K1);
   // A 2. csere: a C1 írja alá (az 1. csere lekötése).
   const [K2, C2] = [await ujKulcs(), await ujKulcs()];
   const c2 = await kulcscsereKeszitese(C1, a.nev, 2, await pub(K2), await csereLenyomata(await pub(C2)), [telefon.keszulek], FZ);
-  const lanc2 = await kezeloKulcsLanc(a.szuletes, [c1, c2], a.nev);
+  const lanc2 = await kezeloKulcsLanc(a.letrejotte, [c1, c2], a.nev);
   // ⛔ A tolvaj a RÉGI kezelő kulccsal (csere-kulcs nélkül) „cserél”: egy saját csere-kulccsal — a lekötés nem az övé.
   const X = await ujKulcs();
   const tolvajCsere = await kulcscsereKeszitese(X, a.nev, 1, await pub(await ujKulcs()), await csereLenyomata(await pub(await ujKulcs())), [], FZ);
-  const tolvaj = await kezeloKulcsLanc(a.szuletes, [tolvajCsere], a.nev);
+  const tolvaj = await kezeloKulcsLanc(a.letrejotte, [tolvajCsere], a.nev);
   // ⛔ A régi csere-kulccsal a 2. csere (a lekötés már a C1) · ⛔ az átírt csere (a megmaradók) · ⛔ a hiányzó láncszem (a 2. elsőként).
-  const regiCserevel = await kezeloKulcsLanc(a.szuletes, [c1, await kulcscsereKeszitese(a.csere, a.nev, 2, await pub(K2),
+  const regiCserevel = await kezeloKulcsLanc(a.letrejotte, [c1, await kulcscsereKeszitese(a.csere, a.nev, 2, await pub(K2),
     await csereLenyomata(await pub(C2)), [], FZ)], a.nev);
-  const atirt = await kezeloKulcsLanc(a.szuletes, [{ ...c1, keszulekek: [] }], a.nev);
-  const hezag = await kezeloKulcsLanc(a.szuletes, [c2], a.nev);
+  const atirt = await kezeloKulcsLanc(a.letrejotte, [{ ...c1, keszulekek: [] }], a.nev);
+  const hezag = await kezeloKulcsLanc(a.letrejotte, [c2], a.nev);
   // ⛔ A tanúsítványok: a régi kulccsal írt, de a láncot hozó; a lánc nélküli új.
   const regiKulccsal = await alairtTanusitvany(a.kulcspar, { ...telefon.tanusitvany });
   const lancNelkul = await alairtTanusitvany(K1, { ...telefon.tanusitvany, cserek: undefined });
@@ -805,14 +805,14 @@ proba('⭐⭐ A KULCSCSERE LÁNCA (②b) — a csere-kulcs írja alá, a kezelő
   const tolvajLanc = await kulcscsereKeszitese(X, a.nev, 1, await pub(tolvajKulcs), await csereLenyomata(await pub(await ujKulcs())), [], FZ);
   const tolvajLancos = await alairtTanusitvany(tolvajKulcs, { ...telefon.tanusitvany, cserek: [tolvajLanc] });
   // ⛔ A rossz sorszám (a C1 írja alá — a lekötés jó —, de 1-es sorszámmal a 2. helyen).
-  const rosszSorszam = await kezeloKulcsLanc(a.szuletes, [c1, await kulcscsereKeszitese(C1, a.nev, 1, await pub(K2),
+  const rosszSorszam = await kezeloKulcsLanc(a.letrejotte, [c1, await kulcscsereKeszitese(C1, a.nev, 1, await pub(K2),
     await csereLenyomata(await pub(C2)), [], FZ)], a.nev);
   // ⛔ Az átírt csere a tanúsítvány láncában (a megmaradók — az aláírás nem illik rá), a jó kulccsal aláírt tanúsítványban.
   const atirtLancos = await alairtTanusitvany(K1, { ...telefon.tanusitvany, cserek: [{ ...c1, keszulekek: [] }] });
   return !rosszSorszam.rendben && !(await tanusitvanyEllenorzese(tolvajLancos)).rendben
     && !keszulekKezfogasEllenorzese(ki(tolvajLancos), KOINO, atirat)
     && !(await tanusitvanyEllenorzese(atirtLancos)).rendben && !keszulekKezfogasEllenorzese(ki(atirtLancos), KOINO, atirat)
-    && lanc1.rendben && lanc1.kulcsok.join() === [a.szuletes.kulcs, await pub(K1)].join() && lanc1.marado[1].join() === laptop.keszulek
+    && lanc1.rendben && lanc1.kulcsok.join() === [a.letrejotte.kulcs, await pub(K1)].join() && lanc1.marado[1].join() === laptop.keszulek
     && lanc2.rendben && lanc2.kulcsok.at(-1) === await pub(K2)
     && telefon.tanusitvany.cserek?.length === 1 && (await tanusitvanyEllenorzese(telefon.tanusitvany)).rendben
     && (await tanusitvanyEllenorzese(laptop.tanusitvany)).rendben
@@ -828,7 +828,7 @@ proba('⭐⭐ A KULCSCSERE UTÁN (②b — KC2 (A)) — a nem felsorolt, régi k
   const ujKulcs = () => crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const FZ = await pub(await ujKulcs());   // ⭐ (②d) a fizetési kulcs a csere után
   const a = await ujAzonossag();
-  a.kulcspar.szuletes = a.szuletes;
+  a.kulcspar.letrejotte = a.letrejotte;
   const laptopK = await tesztKeszulek('laptop', a.kulcspar);
   const telefonK = await tesztKeszulek('telefon', a.kulcspar);
   const laptop = await ujEember(KOINO, laptopK);
@@ -839,11 +839,11 @@ proba('⭐⭐ A KULCSCSERE UTÁN (②b — KC2 (A)) — a nem felsorolt, régi k
   // A csere: a laptop marad, a telefon (ellopták) nem; utána egy tablet az új kulccsal.
   const [K1, C1] = [await ujKulcs(), await ujKulcs()];
   const c1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(K1), await csereLenyomata(await pub(C1)), [laptopK.keszulek], FZ);
-  K1.szuletes = a.szuletes;
+  K1.letrejotte = a.letrejotte;
   K1.cserek = [c1];
   const tablet = await ujEember(KOINO, await tesztKeszulek('tablet', K1));
   const tt = await tablet.tesz('GondolatLetrehozas', { cim: 'A tableté (az új kulccsal)' });
-  const csere = await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [c1] });   // bárki beviheti
+  const csere = await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [c1] });   // bárki beviheti
   const lista = await tagokkal([g, tg, tt]);
   const nelkule = allapotSzamitasa(lista);
   const vele = allapotSzamitasa([...lista, csere]);
@@ -851,7 +851,7 @@ proba('⭐⭐ A KULCSCSERE UTÁN (②b — KC2 (A)) — a nem felsorolt, régi k
   // A 2. csere (a C1-gyel): csak a tablet marad — a két csere-esemény közül a LEGUTÓBBI (a hosszabb lánc) számít: a laptop kiesik.
   const [K2, C2] = [await ujKulcs(), await ujKulcs()];
   const c2 = await kulcscsereKeszitese(C1, a.nev, 2, await pub(K2), await csereLenyomata(await pub(C2)), [tablet.keszulek], FZ);
-  const csere2 = await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [c1, c2] });
+  const csere2 = await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [c1, c2] });
   const kiesett2 = new Set(allapotSzamitasa([...lista, csere2, csere]).kizartak.map((k) => k.azonosito));
   // A kapu: a csere után a telefon új eseménye nem jön be, a laptopé igen; a hamis csere (a tolvaj saját csere-kulcsával) elbukik.
   const tar = await ujTar();
@@ -861,7 +861,7 @@ proba('⭐⭐ A KULCSCSERE UTÁN (②b — KC2 (A)) — a nem felsorolt, régi k
   const X = await ujKulcs();
   const hamisC = await kulcscsereKeszitese(X, a.nev, 1, await pub(await ujKulcs()), await csereLenyomata(await pub(await ujKulcs())),
     [telefonK.keszulek], FZ);
-  const hamis = await esemenyMentese(tar, await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [hamisC] }));
+  const hamis = await esemenyMentese(tar, await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [hamisC] }));
   return nelkule.kizartak.length === 0 && kiesett.has(tg.azonosito) && !kiesett.has(g.azonosito) && !kiesett.has(tt.azonosito)
     && !telefonUj.mentve && /nem sorolta fel/.test(telefonUj.ok ?? '') && laptopUj.mentve
     && !hamis.mentve && /kulcscsere nem hiteles/.test(hamis.ok ?? '')
@@ -879,29 +879,29 @@ proba('⭐⭐ A PAPÍR VISSZAVONÁSA ÉS AZ ERŐSEBB ÁG (②d — 17. pont) —
   const ujKulcs = () => crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const FZ = await pub(await ujKulcs());
   const a = await ujAzonossag();
-  a.kulcspar.szuletes = a.szuletes;
+  a.kulcspar.letrejotte = a.letrejotte;
   const laptop = await ujEember(KOINO, await tesztKeszulek('laptop', a.kulcspar));
   const telefon = await ujEember(KOINO, await tesztKeszulek('telefon', a.kulcspar));
   const idegen = await ujEember(KOINO);
   const g = await laptop.tesz('GondolatLetrehozas', { cim: 'A laptopé' });
   const tg = await telefon.tesz('GondolatLetrehozas', { cim: 'A telefoné' });
   // A VISSZAVONÁS: ugyanaz a kezelő kulcs, a lekötés null.
-  const v = await kulcscsereKeszitese(a.csere, a.nev, 1, a.szuletes.kulcs, null, [], a.szuletes.fizetes);
-  const vLanc = await kezeloKulcsLanc(a.szuletes, [v], a.nev);
-  const utana = await kezeloKulcsLanc(a.szuletes, [v, await kulcscsereKeszitese(a.csere, a.nev, 2, await pub(await ujKulcs()),
+  const v = await kulcscsereKeszitese(a.csere, a.nev, 1, a.letrejotte.kulcs, null, [], a.letrejotte.fizetes);
+  const vLanc = await kezeloKulcsLanc(a.letrejotte, [v], a.nev);
+  const utana = await kezeloKulcsLanc(a.letrejotte, [v, await kulcscsereKeszitese(a.csere, a.nev, 2, await pub(await ujKulcs()),
     await csereLenyomata(await pub(await ujKulcs())), [], FZ)], a.nev);
   // A TOLVAJ a papírral (másolat): ugyanarra a helyre kulcscserét ír, és a saját ágát meghosszabbítja; az új kulcsával felvesz egy
   // készüléket.
   const [KT1, CT1, KT2, CT2] = [await ujKulcs(), await ujKulcs(), await ujKulcs(), await ujKulcs()];
   const t1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(KT1), await csereLenyomata(await pub(CT1)), [], FZ);
   const t2 = await kulcscsereKeszitese(CT1, a.nev, 2, await pub(KT2), await csereLenyomata(await pub(CT2)), [], FZ);
-  KT2.szuletes = a.szuletes;
+  KT2.letrejotte = a.letrejotte;
   KT2.cserek = [t1, t2];
   const tolvajK = await ujEember(KOINO, await tesztKeszulek('tolvaj', KT2));
   const xg = await tolvajK.tesz('GondolatLetrehozas', { cim: 'A tolvajé' });
   const lista = await tagokkal([g, tg, xg]);
-  const vEsemeny = await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [v] });
-  const tEsemeny = await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [t1, t2] });
+  const vEsemeny = await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [v] });
+  const tEsemeny = await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [t1, t2] });
   const csakVissza = new Set(allapotSzamitasa([...lista, vEsemeny]).kizartak.map((k) => k.azonosito));
   const mindketto = new Set(allapotSzamitasa([...lista, tEsemeny, vEsemeny]).kizartak.map((k) => k.azonosito));
   const csakTolvaj = new Set(allapotSzamitasa([...lista, tEsemeny]).kizartak.map((k) => k.azonosito));
@@ -909,21 +909,21 @@ proba('⭐⭐ A PAPÍR VISSZAVONÁSA ÉS AZ ERŐSEBB ÁG (②d — 17. pont) —
   const [P1, Q1, P2, Q2] = [await ujKulcs(), await ujKulcs(), await ujKulcs(), await ujKulcs()];
   const p1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(P1), await csereLenyomata(await pub(Q1)), [laptop.keszulek], FZ);
   const p2 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(P2), await csereLenyomata(await pub(Q2)), [laptop.keszulek], FZ);
-  P1.szuletes = a.szuletes;
+  P1.letrejotte = a.letrejotte;
   P1.cserek = [p1];
-  P2.szuletes = a.szuletes;
+  P2.letrejotte = a.letrejotte;
   P2.cserek = [p2];
   const egyik = await ujEember(KOINO, await tesztKeszulek('tablet', P1));
   const masik = await ujEember(KOINO, await tesztKeszulek('tablet2', P2));
   const eg = await egyik.tesz('GondolatLetrehozas', { cim: 'Az egyik ágon' });
   const mg = await masik.tesz('GondolatLetrehozas', { cim: 'A másik ágon' });
   const lista2 = await tagokkal([g, eg, mg]);
-  const ketAg = new Set(allapotSzamitasa([...lista2, await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [p1] }),
-    await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [p2] })]).kizartak.map((k) => k.azonosito));
+  const ketAg = new Set(allapotSzamitasa([...lista2, await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [p1] }),
+    await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [p2] })]).kizartak.map((k) => k.azonosito));
   // A kapu: a visszavonás után a papírral írt csere nem jön be.
   const tar = await ujTar();
   for (let i = 0; i < 2; i++) for (const e of [...lista, vEsemeny]) await esemenyMentese(tar, e);
-  const kapun = await esemenyMentese(tar, await idegen.tesz('Kulcscsere', { szuletes: a.szuletes,
+  const kapun = await esemenyMentese(tar, await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte,
     cserek: [v, await kulcscsereKeszitese(a.csere, a.nev, 2, await pub(await ujKulcs()), await csereLenyomata(await pub(await ujKulcs())),
       [], FZ)] }));
   // ⭐ Az erő nem véletlen: 16 különböző tolvaj-kulcscsere ellen a visszavonás MINDIG erősebb (az aláírás szerinti döntés 1/2^16
@@ -934,7 +934,7 @@ proba('⭐⭐ A PAPÍR VISSZAVONÁSA ÉS AZ ERŐSEBB ÁG (②d — 17. pont) —
     if (!lancErosebbE([v], [t]) || lancErosebbE([t], [v])) mindigVisszavonas = false;
   }
   const r = {
-    vLanc: vLanc.rendben && vLanc.lekotes === null && vLanc.kulcsok[1] === a.szuletes.kulcs && vLanc.fizetesek[1] === a.szuletes.fizetes,
+    vLanc: vLanc.rendben && vLanc.lekotes === null && vLanc.kulcsok[1] === a.letrejotte.kulcs && vLanc.fizetesek[1] === a.letrejotte.fizetes,
     utana: !utana.rendben && /visszavonták/.test(utana.ok ?? ''),
     senkiNemEsikKi: !csakVissza.has(g.azonosito) && !csakVissza.has(tg.azonosito) && csakVissza.has(xg.azonosito),
     visszavonasNyer: mindketto.has(xg.azonosito) && !mindketto.has(g.azonosito) && !mindketto.has(tg.azonosito),
@@ -961,7 +961,7 @@ proba('⭐⭐ A RÉGI KÉSZÜLÉK MÚLTJA A KULCSCSERE UTÁN (③f — KH3 (A)) 
   const ujKulcs = () => crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const FZ = await pub(await ujKulcs());
   const a = await ujAzonossag();
-  a.kulcspar.szuletes = a.szuletes;
+  a.kulcspar.letrejotte = a.letrejotte;
   const laptopK = await tesztKeszulek('laptop', a.kulcspar);
   const telefonK = await tesztKeszulek('telefon', a.kulcspar);
   const laptop = await ujEember(KOINO, laptopK);
@@ -972,10 +972,10 @@ proba('⭐⭐ A RÉGI KÉSZÜLÉK MÚLTJA A KULCSCSERE UTÁN (③f — KH3 (A)) 
   const t2 = await telefon.tesz('GondolatLetrehozas', { cim: 'A tolvajé' });
   const [K1, C1] = [await ujKulcs(), await ujKulcs()];
   const c1 = await kulcscsereKeszitese(a.csere, a.nev, 1, await pub(K1), await csereLenyomata(await pub(C1)), [laptopK.keszulek], FZ);
-  K1.szuletes = a.szuletes;
+  K1.letrejotte = a.letrejotte;
   K1.cserek = [c1];
-  const csere = await idegen.tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [c1] });
-  const vagas = [{ koino: KOINO, vagas: t1.sorszam, orokos: laptopK.keszulek }];
+  const csere = await idegen.tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [c1] });
+  const vagas = [{ koino: KOINO, vagas: t1.sorszam, atvevo: laptopK.keszulek }];
   const kiz = (k) => idegen.tesz('Kizaras', { kizaras: k });
   const ujKizaras = await kiz(await kizarasKeszitese(K1, telefonK.keszulek, vagas));
   const regiKizaras = await kiz(await kizarasKeszitese(a.kulcspar, telefonK.keszulek, vagas));
@@ -1000,7 +1000,7 @@ proba('⭐⭐ A RÉGI KÉSZÜLÉK MÚLTJA A KULCSCSERE UTÁN (③f — KH3 (A)) 
   for (let i = 0; i < 2; i++) for (const e of lista) await esemenyMentese(tar2, e);
   await esemenyMentese(tar2, await (await ujEember(KOINO)).tesz('Kizaras', { kizaras: tolvajKizarasa }));
   const csereElott = (await tarKizarasai(tar2, a.nev)).has(laptopK.keszulek);
-  await esemenyMentese(tar2, await (await ujEember(KOINO)).tesz('Kulcscsere', { szuletes: a.szuletes, cserek: [c1] }));
+  await esemenyMentese(tar2, await (await ujEember(KOINO)).tesz('Kulcscsere', { letrejotte: a.letrejotte, cserek: [c1] }));
   const csereUtan = (await tarKizarasai(tar2, a.nev)).has(laptopK.keszulek);
   const ok = {
     tarbol: csereElott && !csereUtan,

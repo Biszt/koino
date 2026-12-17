@@ -77,7 +77,7 @@ import lancGyoker from './lancGyokerProba.js';
 import ellentmondas from './ellentmondasProba.js';
 // ⭐ Az észlelő (D82) — a beérkezett események körül bizonyítható ellentmondások.
 import eszlelo from './eszleloProba.js';
-// ⭐⭐ D118 (a bekapcsolódás ②a): a gyermek születése és a születések lánca
+// ⭐⭐ D118 (a bekapcsolódás ②a): a sarj létrejötte és a létrejöttek lánca
 import koinoLanc from './koinoLancProba.js';
 // ⭐⭐ D118 (a bekapcsolódás ③): a koino képe két rétegben
 import ketReteg from './ketRetegProba.js';

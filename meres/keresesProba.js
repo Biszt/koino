@@ -24,12 +24,12 @@ const KOINO = 'kereses-proba';
 async function bejegyzesek(cim, { javaslatCim = null, ido } = {}) {
   const a = await ujEember(KOINO);
   const b = await ujEember(KOINO);
-  const szuletes = await a.tesz('GondolatLetrehozas', { cim, meret: 10 }, ido);
-  const pontEsemenyek = [await a.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 30 }, ido),
-    await b.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 20 }, ido)];
+  const letrejotte = await a.tesz('GondolatLetrehozas', { cim, meret: 10 }, ido);
+  const pontEsemenyek = [await a.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 30 }, ido),
+    await b.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 20 }, ido)];
   const javaslat = javaslatCim ? await b.tesz('Javaslat', {
-    erintettek: [{ entitas: szuletes.azonosito, muvelet: 'Modositas', valtozas: { cim: javaslatCim } }], fajta: 'szerkesztesi' }, ido) : null;
-  return bejegyzesekEpitese({ szuletes, javaslat, pontEsemenyek });
+    erintettek: [{ entitas: letrejotte.azonosito, muvelet: 'Modositas', valtozas: { cim: javaslatCim } }], fajta: 'szerkesztesi' }, ido) : null;
+  return bejegyzesekEpitese({ letrejotte, javaslat, pontEsemenyek });
 }
 const fiokban = (lista, k) => lista.find((b) => b.k === k);
 
@@ -70,11 +70,11 @@ proba('⛔ a kérdező maga ellenőriz: a hamis, a nem illő és a más helyre e
   const r2 = talalatokEllenorzese([nemIllo], { kerdes: 'parkoló', koino: KOINO });
   // ⚠️ Hely NÉLKÜL is (a hely-szűrő különben a tartalom-ellenőrzés hiányát elfedné): a hamis kiesik.
   const helyNelkul = talalatokEllenorzese([hamis], { kerdes: 'közös park', koino: KOINO });
-  return r.length === 1 && r[0].g === b.g && r[0].cimForrasa === 'szuletes' && r2.length === 1 && kerdesHelye('p:park') === hely
+  return r.length === 1 && r[0].g === b.g && r[0].cimForrasa === 'letrejotte' && r2.length === 1 && kerdesHelye('p:park') === hely
     && helyNelkul.length === 0;
 });
 
-// ⭐ K9. Rontás: a cím forrása nincs kimondva → a javasolt cím születésinek látszik → bukik.
+// ⭐ K9. Rontás: a cím forrása nincs kimondva → a javasolt cím létrejöttekorinak látszik → bukik.
 proba('⭐ K9: a javasolt cím találata kimondja a forrását (a kérdező a valódi címmel szűr, amint ismeri)', async () => {
   const lista = await bejegyzesek('Régi név', { javaslatCim: 'Új park' });
   const b = fiokban(lista, 'p:park');

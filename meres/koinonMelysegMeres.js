@@ -7,7 +7,7 @@
 // annál, aki eddig az egészet tartotta? Három szabály:
 //   (A) MINDENT MEGTART — a mostani szabály szó szerint (Csaba: „leadni csak a megtelt készülék ad le”): a természetes tartó a saját
 //       felét természetesként, a másikat segítőként tartja tovább, egy segítő mindkét felét. ⚠️ A szerepek a mélységgel FINOMODNAK (a
-//       félekre bomlanak): a számlálás és a kérő csak a kosár és a SZÜLŐJE témáján keres (`koinonKeresoKulcsai`), egy két szinttel
+//       félekre bomlanak): a számlálás és a kérő csak a kosár és a TÁGABB KOSARA témáján keres (`koinonKeresoKulcsai`), egy két szinttel
 //       durvább szerepet senki nem látna. Vág: a nyitó jel határa (32 segítő — `KOINON_KOSAR_JEL_KORLAT`; a legújabb esik ki) és a keret
 //       (256 MB — `leadandoSegitok`);
 //   (B) A FELE MARAD — kettéváláskor minden szerep a felére szűkül: a természetes a saját felére, a segítő a kevesebb tartójú felére;
@@ -16,7 +16,7 @@
 //       ha egymás után 12 ellenőrzésen (az órák, amikor fent van) nélküle is legalább 25 tartó látszik, leadja — így nem vándorol
 //       folyton (a 97. mérés kérése). A saját fele mindig marad.
 // Mérve (a növekedés 120 napján): az elérhetőség — az órák hány részében van egy MOSTANI mélységű kosárnak 20-nál kevesebb VALÓBAN
-// online tartója (a kosáron és a szülőjén — ahol a kérő keres), és hányban egy sem; ugyanez a kettéválások utáni 3 napban; a teher a
+// online tartója (a kosáron és a tágabb kosarán — ahol a kérő keres), és hányban egy sem; ugyanez a kettéválások utáni 3 napban; a teher a
 // végén (az átlag, a legnagyobb, az alapítóké, a keretnél hány készülék); a segítő szerepek száma (a jel határa); a pótlás forgalma
 // (naponta, átlagosan és a legrosszabb napon); és hány szerepet adtak le (a kettéválásnál, az átadással, a keret és a jel határa miatt).
 //
@@ -24,7 +24,7 @@
 // rosszabb esetben (a látott szám az ebben VAGY az előző órában fent lévő tartóké), a kosár minden online tartója 1/n eséllyel pótol
 // (készülékenként óránként egy pótlás), a jelöltek egy DHT-minta 10 látott címe (a nemrég lekapcsoltak is elvisznek egy helyet — nem
 // felelnek), a legkevesebbet őrző kapja (KO15 (A)); a jelölt elutasít, ha a kosár nem a mélységén van (±1), ha már tartja (a kosarat
-// vagy egy ősét), ha a jel határán vagy a keret fölött van, és óránként legfeljebb egy új szerepet vállal (④c2). Az elérhetőség a 97.
+// vagy egy tövét), ha a jel határán vagy a keret fölött van, és óránként legfeljebb egy új szerepet vállal (④c2). Az elérhetőség a 97.
 // négy mintája. A koino 30 napig 640 tagon áll (a beállás — 5. mélység), utána 120 napig naponta nő (30 naponként kétszeres: ~10 240
 // tag, 9. mélység — négy kettéválás). A „fogyó” változatban naponta a tagok 0,75%-a végleg elmegy (a csatlakozás ezt is pótolja), és
 // az ismert tagok száma az elmentekkel együtt nő (a horgonyaik maradnak — a ③c): a mélység így mélyebb, mint amit az élők indokolnak.
@@ -34,12 +34,12 @@
 //
 // Futtatás: `node meres/koinonMelysegMeres.js` (nem próba: számokat ír ki, a `meres/eredmenyek.md` 99. szakaszába; ~12 perc);
 // `node meres/koinonMelysegMeres.js A` — csak egy szakasz: A (a négy szabály × két észrevételi idő, a négy mintán, növekvő és fogyó
-// koino), B (változatok: a (C) türelme, a friss tag, az átmenet két másik javítása), D (a nagyszülő témáján is keres — KO19 (A)), C (egy
+// koino), B (változatok: a (C) türelme, a friss tag, az átmenet két másik javítása), D (a kettővel tágabb kosár témáján is keres — KO19 (A)), C (egy
 // ötödik kettéválás); `… egy <A|B|C|D vagy JSON> [minta-sorszám]` — egyetlen futás. `KOINO_DIAG=1`: egy nappal a kettéválás után a
-// szerepek mélysége a mostanihoz képest (ebből jött a lelet: a nagyszülő szintjén ragadt segítő szerepek).
+// szerepek mélysége a mostanihoz képest (ebből jött a lelet: a kettővel tágabb kosár szintjén ragadt segítő szerepek).
 // ⭐ A LELET: a kettéválás utáni gödör LÁTHATÓSÁG, nem adathiány — az átmenetben a régi mélységű tartó a kosarát ürülni látja (aki már
 // kettévált, a felét tartja), pótol, és egy mélyebb jelölt (±1) elvállalja a nagy régi kosarat; a következő kettéváláskor ez a szerep a
-// nagyszülő szintjére kerül, ahol a kérő és a számláló nem keres.
+// kettővel tágabb kosár szintjére kerül, ahol a kérő és a számláló nem keres.
 
 // ===================================
 // A VÉLETLEN ÉS AZ ELÉRHETŐSÉG — a 97. mérés (`koinonOnlineMeres.js`) függvényei, változatlanul
@@ -97,7 +97,7 @@ function fentRacs(db, orak, { arany, esti, blokk = null }, v) {
 }
 
 // ===================================
-// A LENYOMAT-TÉR — a kosarak kulcsa „kupac-szám”: (1 << mélység) | darab (a szülő k >> 1, a felek 2k és 2k + 1)
+// A LENYOMAT-TÉR — a kosarak kulcsa „kupac-szám”: (1 << mélység) | darab (a tágabb kosár k >> 1, a felek 2k és 2k + 1)
 // ===================================
 
 const BITEK = 16;                       // a tér felbontása (a kosarak mélysége legfeljebb ennyi)
@@ -109,9 +109,9 @@ const JELOLT = 10;                      // KO15 (A)
 
 const melyseg = (k) => 31 - Math.clz32(k);
 const tartomany = (k) => { const m = melyseg(k); const d = k - (1 << m); return [d << (BITEK - m), (d + 1) << (BITEK - m)]; };
-/** Az `a` kosár tartalmazza-e a `b`-t (ugyanaz, vagy egy őse). */
-const ose = (a, b) => { const ma = melyseg(a), mb = melyseg(b); return ma <= mb && (b >>> (mb - ma)) === a; };
-/** A kérő a kosár és a szülője témáján keres — a 0. mélységű szülőt senki nem hirdeti (`koinonKeresoKulcsai`). */
+/** Az `a` kosár tartalmazza-e a `b`-t (ugyanaz, vagy egy töve). */
+const tagabbE = (a, b) => { const ma = melyseg(a), mb = melyseg(b); return ma <= mb && (b >>> (mb - ma)) === a; };
+/** A kérő a kosár és a tágabb kosara témáján keres — a 0. mélységű tágabb kosarat senki nem hirdeti (`koinonKeresoKulcsai`). */
 const keresoKulcsok = (k) => (melyseg(k) >= 2 ? [k, k >> 1] : [k]);
 
 /** Egy Fenwick-fa a vödrök egyezmény-számára (az előtag-összeg: [0, i)). */
@@ -134,13 +134,13 @@ function fenwick(n) {
  * @returns {Object} az eredmény (lent)
  */
 function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, beallasNapok = 30, novekedesNapok = 120, duplazas = 30,
-  elmegy = 0, egyezmenyPerTag = 2, atadasSor = 12, frissElmarad = 1, eszrevetel = 48, durvabbat = true, gyermekek = false,
-  nagyszuloKeres = false, mag = 1 }) {
-  // `nagyszuloKeres` — a kérő ÉS a számláló a nagyszülő-kosár témáján is keres (a 3. mélységtől; egy keresés, csak hiány esetén)
-  const keresoKulcsai = (k) => (nagyszuloKeres && melyseg(k) >= 3 ? [k, k >> 1, k >> 2] : keresoKulcsok(k));
+  elmegy = 0, egyezmenyPerTag = 2, atadasSor = 12, frissElmarad = 1, eszrevetel = 48, durvabbat = true, sarjak = false,
+  kettovelTagabbKeres = false, mag = 1 }) {
+  // `kettovelTagabbKeres` — a kérő ÉS a számláló a kettővel tágabb kosár témáján is keres (a 3. mélységtől; egy keresés, csak hiány esetén)
+  const keresoKulcsai = (k) => (kettovelTagabbKeres && melyseg(k) >= 3 ? [k, k >> 1, k >> 2] : keresoKulcsok(k));
   // ⭐ Az átmenet javításai (a mérés lelete — lent): `eszrevetel` — hány órán belül veszi észre egy fent lévő készülék a kettéválást
   // (48: a tagság a cseréken terjed; 6: a társai nyitó jeléből — a mélységük a `knd`-ben, D110 mintájára); `durvabbat` — a jelölt
-  // elvállal-e a mélységénél EGGYEL DURVÁBB kosarat (a ④c2 ±1-e; `false`: csak a sajátját vagy eggyel mélyebbet); `gyermekek` — a
+  // elvállal-e a mélységénél EGGYEL DURVÁBB kosarat (a ④c2 ±1-e; `false`: csak a sajátját vagy eggyel mélyebbet); `sarjak` — a
   // számláló a kosár két FELÉNEK tartóit is látja (a kisebbik számot — együtt az egészet tartják).
   const v = veletlenForras(mag);
   const v2 = veletlenForras(mag + 99);
@@ -149,31 +149,31 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
   const meresKezdet = beallasNapok * 24;
 
   // ===== A TAGOK — az alapítók, a napi csatlakozás (az élők arányában) és az elmenés =====
-  const szuletes = [], halal = [];
+  const letrejotte = [], halal = [];
   const halalOra = (sz) => (elmegy > 0 ? sz + Math.floor(-Math.log(1 - v()) / elmegy * 24) : Infinity);
-  for (let i = 0; i < N0; i++) { szuletes.push(0); halal.push(halalOra(0)); }
+  for (let i = 0; i < N0; i++) { letrejotte.push(0); halal.push(halalOra(0)); }
   const g = 2 ** (1 / duplazas) - 1;
   for (let nap = 0; nap < napok; nap++) {
     let el = 0;
-    for (let i = 0; i < szuletes.length; i++) if (szuletes[i] <= nap * 24 && halal[i] > nap * 24) el++;
+    for (let i = 0; i < letrejotte.length; i++) if (letrejotte[i] <= nap * 24 && halal[i] > nap * 24) el++;
     const varhato = el * ((nap >= beallasNapok ? g : 0) + elmegy);
     const k = Math.floor(varhato) + (v() < varhato - Math.floor(varhato) ? 1 : 0);
-    for (let j = 0; j < k; j++) { const sz = nap * 24 + Math.floor(v() * 24); szuletes.push(sz); halal.push(halalOra(sz)); }
+    for (let j = 0; j < k; j++) { const sz = nap * 24 + Math.floor(v() * 24); letrejotte.push(sz); halal.push(halalOra(sz)); }
   }
-  const db = szuletes.length;
+  const db = letrejotte.length;
   const x = new Int32Array(db);
   for (let i = 0; i < db; i++) x[i] = Math.floor(v() * VODOR);
   const keses = new Int32Array(db);
   for (let i = 0; i < db; i++) keses[i] = Math.floor(v() * eszrevetel);
   const fent = fentRacs(db, orak, minta, v);
-  for (let i = 0; i < db; i++) if (szuletes[i] > 0 && szuletes[i] < orak) fent[i * orak + szuletes[i]] = 1;
-  const csatSor = [...Array(db).keys()].sort((a, b) => szuletes[a] - szuletes[b]);
+  for (let i = 0; i < db; i++) if (letrejotte[i] > 0 && letrejotte[i] < orak) fent[i * orak + letrejotte[i]] = 1;
+  const csatSor = [...Array(db).keys()].sort((a, b) => letrejotte[a] - letrejotte[b]);
   const halSor = [...Array(db).keys()].filter((i) => halal[i] < orak).sort((a, b) => halal[a] - halal[b]);
 
   // ===== AZ ÁLLAPOT =====
   const E = fenwick(VODOR);
   const darab = (k) => { const [a, b] = tartomany(k); return E.elotag(b) - E.elotag(a); };
-  const szerepek = Array.from({ length: db }, () => []);     // { k, f: 0 természetes | 1 segítő | 2 örökölt (C), ido, sor }
+  const szerepek = Array.from({ length: db }, () => []);     // { k, f: 0 természetes | 1 segítő | 2 átvett (C), ido, sor }
   const tartok = new Map();                                   // kosár → a tartói
   const md = new Int8Array(db).fill(-1);                      // a készülék mélysége
   const ujSzerepOra = new Int32Array(db).fill(-1);
@@ -208,7 +208,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
     for (const [a, b] of iv) { if (b <= veg) continue; s += E.elotag(b) - E.elotag(a); veg = b; }
     return s;
   };
-  const tartjaE = (i, k) => szerepek[i].some((s) => ose(s.k, k));
+  const tartjaE = (i, k) => szerepek[i].some((s) => tagabbE(s.k, k));
   const segitoDb = (i) => szerepek[i].reduce((a, s) => a + (s.f !== 0 ? 1 : 0), 0);
   /** A legújabb segítő szerepek leadása, amíg a feltétel áll (a saját kosarat soha). */
   const legujabbLe = (i, kell, ok) => {
@@ -252,14 +252,14 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
   };
 
   /**
-   * A kosár látott tartói (a DHT-késéssel: az ebben vagy az előző órában fent lévők) a kosáron és a szülőjén. A `nagyszulo` csak a
-   * mérés kérdése: a NAGYSZÜLŐ tartói is (ők is tartják, de a kérő ott nem keres — megvan-e az adat, csak nem látszik?).
+   * A kosár látott tartói (a DHT-késéssel: az ebben vagy az előző órában fent lévők) a kosáron és a tágabb kosarán. A `kettovelTagabb` csak a
+   * mérés kérdése: a KETTŐVEL TÁGABB KOSÁR tartói is (ők is tartják, de a kérő ott nem keres — megvan-e az adat, csak nem látszik?).
    */
-  const latott = (k, h, kesessel = true, nagyszulo = false, felek = false) => {
+  const latott = (k, h, kesessel = true, kettovelTagabb = false, felek = false) => {
     belyeg++;
     let n = 0;
-    const lat = (i) => fentMost[i] || (kesessel && h > 0 && szuletes[i] <= h - 1 && fent[i * orak + h - 1]);
-    for (const kk of nagyszulo && melyseg(k) >= 3 ? [k, k >> 1, k >> 2] : keresoKulcsai(k)) {
+    const lat = (i) => fentMost[i] || (kesessel && h > 0 && letrejotte[i] <= h - 1 && fent[i * orak + h - 1]);
+    for (const kk of kettovelTagabb && melyseg(k) >= 3 ? [k, k >> 1, k >> 2] : keresoKulcsai(k)) {
       const t = tartok.get(kk);
       if (!t) continue;
       for (const i of t) {
@@ -277,7 +277,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
 
   // ===== A MÉRÉS GYŰJTŐI =====
   let kosarOra = 0, keves = 0, nulla = 0, onlineOssz = 0;
-  let utanOra = 0, utanKeves = 0, utanNulla = 0, utanKevesNagyszulovel = 0, sekelyOra = 0, sekelyKeves = 0, regiArany = 0, fentArany = 0;
+  let utanOra = 0, utanKeves = 0, utanNulla = 0, utanKevesKettovelTagabbal = 0, sekelyOra = 0, sekelyKeves = 0, regiArany = 0, fentArany = 0;
   const oraOnline = new Float64Array(24), oraDarab = new Float64Array(24);
   let potlasDb = 0, potlasKB = 0, legrosszabbNapKB = 0, napKB = 0, napElok = 0;
   let belepoKB = 0;
@@ -286,14 +286,14 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
   let cs = 0, hs = 0;
   for (let h = 0; h < orak; h++) {
     // a csatlakozók (a mélységük eggyel sekélyebb lehet — ③ alulbecslés), az egyezményeik, és a globális mélység
-    while (cs < db && szuletes[csatSor[cs]] <= h) {
+    while (cs < db && letrejotte[csatSor[cs]] <= h) {
       const i = csatSor[cs++];
       csatlakozott++;
       for (let e = 0; e < egyezmenyPerTag; e++) E.add(Math.floor(v() * VODOR), 1);
       const ujM = csatlakozott < 2 * r ? 0 : Math.min(BITEK, Math.floor(Math.log2(csatlakozott / r)));
       if (ujM > M) { M = ujM; Mvaltas = h; if (h >= meresKezdet) kettevalasok.push(h); }
       if (halal[i] <= h) continue;
-      md[i] = Math.max(0, M - (szuletes[i] > 0 ? frissElmarad : 0));
+      md[i] = Math.max(0, M - (letrejotte[i] > 0 ? frissElmarad : 0));
       hozzaad(i, sajatKulcs(i, md[i]), 0, h);
       eloHely[i] = elok.length; elok.push(i);
       if (h >= meresKezdet) belepoKB += teher(i) * EGYEZMENY_KB;
@@ -309,16 +309,16 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
     for (const i of elok) fentMost[i] = fent[i * orak + h];
     // a mélység: a fent lévő készülék a kettéválást (a csatlakozása után) késve veszi észre
     for (const i of elok) {
-      if (!fentMost[i] || md[i] >= M || h < Math.max(Mvaltas, szuletes[i]) + keses[i]) continue;
+      if (!fentMost[i] || md[i] >= M || h < Math.max(Mvaltas, letrejotte[i]) + keses[i]) continue;
       while (md[i] < M) hasit(i, h);
     }
-    // (C): az örökölt fél leadása, ha nélkülem is egymás után `atadasSor` ellenőrzésen megvan a látott cél. (C′, `D`): ha nélkülem is
+    // (C): az átvett fél leadása, ha nélkülem is egymás után `atadasSor` ellenőrzésen megvan a látott cél. (C′, `D`): ha nélkülem is
     // megvan, 1/n eséllyel (n: a látott tartók nélkülem) — mint a pótlás sorsolása: kosaranként óránként átlagosan egy adja le
     if (szabaly === 'C' || szabaly === 'D') {
       for (const i of elok) {
         if (!fentMost[i]) continue;
         for (const s of szerepek[i].filter((y) => y.f === 2)) {
-          const n = latott(s.k, h, true, false, gyermekek) - 1;
+          const n = latott(s.k, h, true, false, sarjak) - 1;
           s.sor = n >= latottCel ? s.sor + 1 : 0;
           if (szabaly === 'C' ? s.sor >= atadasSor : n >= latottCel && v2() < 1 / n) { elvesz(i, s); leadas.atadas++; }
         }
@@ -331,7 +331,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
       if (!t) continue;
       const fentiek = t.filter((i) => fentMost[i]);
       if (!fentiek.length) continue;
-      const n = latott(k, h, true, false, gyermekek);
+      const n = latott(k, h, true, false, sarjak);
       if (n >= latottCel) continue;
       for (const j of fentiek) {
         if (potloltOra[j] === h || v2() >= 1 / n) continue;
@@ -339,7 +339,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
         let legjobb = -1, legjobbT = Infinity, talalt = 0;
         for (let p = 0; p < 400 && talalt < JELOLT; p++) {
           const c = elok[Math.floor(v2() * elok.length)];
-          const lathato = fentMost[c] || (h > 0 && szuletes[c] <= h - 1 && fent[c * orak + h - 1]);
+          const lathato = fentMost[c] || (h > 0 && letrejotte[c] <= h - 1 && fent[c * orak + h - 1]);
           if (c === j || !lathato || tartjaE(c, k)) continue;
           talalt++;
           const elteres = melyseg(k) - md[c];   // + : a kosár mélyebb a jelöltnél, − : durvább
@@ -362,7 +362,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
       napKB = 0;
     }
     // ⚠️ DIAGNOSZTIKA (KOINO_DIAG): egy nappal a kettéválás után — a szerepek mélysége a mostanihoz képest, fajtánként és a készülék
-    // mélysége szerint (kik a nagyszülő szintjén?)
+    // mélysége szerint (kik a kettővel tágabb kosár szintjén?)
     if (process.env.KOINO_DIAG && kettevalasok.length && h === kettevalasok[kettevalasok.length - 1] + 24) {
       const hist = {};
       for (const i of elok) for (const s of szerepek[i]) {
@@ -371,7 +371,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
       }
       console.log('DIAG h=' + h + ' M=' + M, JSON.stringify(Object.entries(hist).sort((a, b) => b[1] - a[1])));
     }
-    // a mérés: a MOSTANI mélység kosarai — a valóban online tartók a kosáron és a szülőjén (ahol a kérő keres)
+    // a mérés: a MOSTANI mélység kosarai — a valóban online tartók a kosáron és a tágabb kosarán (ahol a kérő keres)
     if (h >= meresKezdet && M >= 1) {
       const utan = kettevalasok.some((s) => h >= s && h < s + 72);
       for (let d = 0; d < 2 ** M; d++) {
@@ -382,10 +382,10 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
         oraOnline[h % 24] += n; oraDarab[h % 24]++;
         if (utan) {
           utanOra++; if (n < T) utanKeves++; if (n === 0) utanNulla++;
-          if (latott((1 << M) | d, h, false, true) < T) utanKevesNagyszulovel++;
+          if (latott((1 << M) | d, h, false, true) < T) utanKevesKettovelTagabbal++;
         }
       }
-      // a még a RÉGI mélységen álló (fent lévő) kérő szemével: a régi kosarat kéri — a kosáron és a szülőjén keres, a felekén nem.
+      // a még a RÉGI mélységen álló (fent lévő) kérő szemével: a régi kosarat kéri — a kosáron és a tágabb kosarán keres, a felekén nem.
       // Súlyozva a régi mélységű fent lévők számával (ha senki nincs fent régin, senki nem kér régin).
       if (utan && M >= 2) {
         let regiFent = 0, fentDb = 0;
@@ -404,8 +404,8 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
   const p = (t, q) => t[Math.min(t.length - 1, Math.floor(q * t.length))];
   const atl = (t) => t.reduce((a, b) => a + b, 0) / Math.max(1, t.length);
   const terhek = elok.map((i) => teher(i) * EGYEZMENY_KB / 1024).sort((a, b) => a - b);
-  const alapitok = elok.filter((i) => szuletes[i] === 0).map((i) => teher(i) * EGYEZMENY_KB / 1024);
-  const ujak = elok.filter((i) => szuletes[i] >= meresKezdet).map((i) => teher(i) * EGYEZMENY_KB / 1024);
+  const alapitok = elok.filter((i) => letrejotte[i] === 0).map((i) => teher(i) * EGYEZMENY_KB / 1024);
+  const ujak = elok.filter((i) => letrejotte[i] >= meresKezdet).map((i) => teher(i) * EGYEZMENY_KB / 1024);
   const segitok = elok.map(segitoDb).sort((a, b) => a - b);
   const mostaniTartok = [];
   for (let d = 0; d < 2 ** M; d++) {
@@ -422,7 +422,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
     keves: keves / Math.max(1, kosarOra), nulla: nulla / Math.max(1, kosarOra), onlineAtlag: onlineOssz / Math.max(1, kosarOra),
     legalsoOraAtlag: oraOnline[legalso] / Math.max(1, oraDarab[legalso]),
     utanKeves: utanKeves / Math.max(1, utanOra), utanNulla: utanNulla / Math.max(1, utanOra),
-    utanKevesNagyszulovel: utanKevesNagyszulovel / Math.max(1, utanOra), sekelyKeves: sekelyKeves / Math.max(1, sekelyOra),
+    utanKevesKettovelTagabbal: utanKevesKettovelTagabbal / Math.max(1, utanOra), sekelyKeves: sekelyKeves / Math.max(1, sekelyOra),
     regiArany: regiArany / Math.max(1, fentArany),
     teher: { atlag: atl(terhek), p99: p(terhek, 0.99), max: terhek[terhek.length - 1] ?? 0, alapito: atl(alapitok), uj: atl(ujak),
       keretnel: terhek.filter((t) => t >= KERET_KB / 1024 * 0.95).length },
@@ -442,7 +442,7 @@ function szimulacio({ minta, szabaly, N0 = 640, r = 20, T = 20, latottCel = 25, 
 
 const sz = (x, j = 1) => (Number.isFinite(x) ? x.toFixed(j).replace('.', ',') : '–');
 const sor = (e) => 'T alatt ' + sz(e.keves * 100, 1) + '% (a kettéválás után 3 napig ' + sz(e.utanKeves * 100, 1)
-  + '%; a nagyszülő tartóival ' + sz(e.utanKevesNagyszulovel * 100, 1) + '%; a régi mélységű kérőnek ' + sz(e.sekelyKeves * 100, 1)
+  + '%; a kettővel tágabb kosár tartóival ' + sz(e.utanKevesKettovelTagabbal * 100, 1) + '%; a régi mélységű kérőnek ' + sz(e.sekelyKeves * 100, 1)
   + '% — a fent lévők ' + sz(e.regiArany * 100, 0) + '%-a áll még a régin) · egy sem '
   + sz(e.nulla * 100, 2) + '% (utána ' + sz(e.utanNulla * 100, 2) + '%) · online átlag ' + sz(e.onlineAtlag, 0) + ' (a legalsó órában '
   + sz(e.legalsoOraAtlag, 0) + ') · tartó/kosár medián ' + e.tartoMedian + ' · teher átlag ' + sz(e.teher.atlag, 1) + ' MB, 99% '
@@ -502,7 +502,7 @@ if (!csak || csak === 'B') {
     '(A) a friss tag a mostani mélységen kezd': { szabaly: 'A', frissElmarad: 0 },
     '(C) a friss tag a mostani mélységen kezd': { szabaly: 'C', frissElmarad: 0 },
     '(C) a jelölt durvább kosarat nem vállal': { szabaly: 'C', durvabbat: false },
-    '(C) a számláló a két fél tartóit is látja': { szabaly: 'C', gyermekek: true }
+    '(C) a számláló a két fél tartóit is látja': { szabaly: 'C', sarjak: true }
   };
   for (const nev of ['telefonos (10% mindig, 50% napi, 40% alkalmi)', 'telefonos, esti (mint a telefonos, a napi alkalmak 80%-a 17–23 óra között)']) {
     console.log('  ' + nev);
@@ -513,8 +513,8 @@ if (!csak || csak === 'B') {
 }
 
 if (!csak || csak === 'D') {
-  // az átmenet másik hídja: a kérő és a számláló a nagyszülő témáján is keres — a társak bevallott mélysége nélkül
-  console.log('D) A NAGYSZÜLŐ TÉMÁJÁN IS KERES (a kérő és a számláló; (C) és (C′), növekvő és fogyó koino)');
+  // az átmenet másik hídja: a kérő és a számláló a kettővel tágabb kosár témáján is keres — a társak bevallott mélysége nélkül
+  console.log('D) A KETTŐVEL TÁGABB KOSÁR TÉMÁJÁN IS KERES (a kérő és a számláló; (C) és (C′), növekvő és fogyó koino)');
   for (const nev of ['gépes (30% mindig, 50% napi, 20% alkalmi)', 'telefonos (10% mindig, 50% napi, 40% alkalmi)',
     'borúlátó (0% mindig, 40% napi, 60% alkalmi)', 'telefonos, esti (mint a telefonos, a napi alkalmak 80%-a 17–23 óra között)']) {
     for (const [knev, kb] of Object.entries(KOINOK)) {
@@ -522,8 +522,8 @@ if (!csak || csak === 'D') {
       for (const [snev, szabaly] of Object.entries(SZABALYOK)) {
         if (szabaly !== 'C' && szabaly !== 'D') continue;
         for (const eszrevetel of [48, 6]) {
-          console.log('    ' + snev + ' · ' + eszrevetel + ' órás észrevétel, a nagyszülőn is: '
-            + sor(szimulacio({ minta: MINTAK[nev], szabaly, eszrevetel, nagyszuloKeres: true, ...kb })));
+          console.log('    ' + snev + ' · ' + eszrevetel + ' órás észrevétel, a kettővel tágabb kosáron is: '
+            + sor(szimulacio({ minta: MINTAK[nev], szabaly, eszrevetel, kettovelTagabbKeres: true, ...kb })));
         }
       }
     }
@@ -554,13 +554,13 @@ const TEREP_MINTAK = {
 };
 
 if (!csak || csak === 'E') {
-  // a megépült szabály: (C) — KO18 (C) —, a kérő és a számláló a nagyszülőn is keres (KO19 (A)); 48 és 6 órás észrevétel
-  console.log('E) A 101. MÉRÉS — A TEREP ALAKJA ((C), a nagyszülőn is keres; növekvő és fogyó koino)');
+  // a megépült szabály: (C) — KO18 (C) —, a kérő és a számláló a kettővel tágabb kosáron is keres (KO19 (A)); 48 és 6 órás észrevétel
+  console.log('E) A 101. MÉRÉS — A TEREP ALAKJA ((C), a kettővel tágabb kosáron is keres; növekvő és fogyó koino)');
   for (const [nev, minta] of Object.entries(TEREP_MINTAK)) {
     for (const [knev, kb] of Object.entries(KOINOK)) {
       for (const eszrevetel of [48, 6]) {
         console.log('  ' + nev + ' · ' + knev.split(' (')[0] + ' · ' + eszrevetel + ' órás észrevétel: '
-          + sor(szimulacio({ minta, szabaly: 'C', eszrevetel, nagyszuloKeres: true, ...kb })));
+          + sor(szimulacio({ minta, szabaly: 'C', eszrevetel, kettovelTagabbKeres: true, ...kb })));
       }
     }
   }

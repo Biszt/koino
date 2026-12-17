@@ -124,7 +124,7 @@ proba('A rossz hossz és az üres kód: kimondja, és nem ad kulcsot', async () 
 proba('⭐ A KULCSCSERE A PAPÍRRÓL: a kódból ugyanúgy cserél, mint a fájlból — és az elírt kód a tárhoz sem nyúl', async () => {
   const tarolo = memoriaTarolo();
   const elso = await kulcsparBiztositasa(tarolo);
-  const nev = await azonossagNeve(elso.kulcspar.szuletes);
+  const nev = await azonossagNeve(elso.kulcspar.letrejotte);
   const kod = csereKodja((await csereKulcsKiadasa(elso.csere, nev)).privatKulcs);
   const irasok = tarolo.irasokSzama;
   const t = [...kodTisztitasa(kod)];

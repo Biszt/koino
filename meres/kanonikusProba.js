@@ -123,7 +123,7 @@ proba('REGRESSZIÓ: a rögzített lenyomat változatlan', async () => {
 });
 
 // ===== ⭐ D85: A SZINKRON LENYOMAT UGYANAZ =====
-// A töredékek levezetett azonosítója a szinkron állapot-számításban születik (`szabalyok.js`,
+// A töredékek levezetett azonosítója a szinkron állapot-számításban létrejön (`szabalyok.js`,
 // `toredekAzonosito`), a WebCrypto viszont csak aszinkron. Ha a kettő valaha eltérne, a töredékre
 // tett pont más entitásra mutatna, mint amit az állapot kiszámol — némán.
 proba('⭐ D85: a SZINKRON lenyomat ugyanazt adja, mint az aszinkron (és a horgonyt is)', async () => {

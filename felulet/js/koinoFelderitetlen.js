@@ -2,18 +2,18 @@
 
 // Felelősség: ⭐⭐ D116 (Csaba, 2026-10-22: „(B) Gyerekszám + össz-darab”) — a FELDERÍTETLEN RÉSZ JELE: ha egy csomópont
 // alatt van még entitás, amit ez a készülék nem ismer, a jel megmondja, mennyi (a tartója szerint) — a ház kártyáin, a
-// testvér-jelző mellett, a Struktúra csomópontjain és a Síkidom alakzatain ugyanazzal a szöveggel (egy helyen, hogy a négy
+// szomszéd-jelző mellett, a Struktúra csomópontjain és a Síkidom alakzatain ugyanazzal a szöveggel (egy helyen, hogy a négy
 // nézet ne mondjon mást).
 //
 // A számok a programtól jönnek (`pakli.js` `felderitetlenTudas` — a kártya és a sor `hiany`-ja):
-//   · `gyerek` — hány közvetlen gyereke nem ismert (null: nem tudom — a tartója nem mondta meg);
+//   · `hajtas` — hány közvetlen hajtása nem ismert (null: nem tudom — a tartója nem mondta meg);
 //   · `alatta` — hány entitás nem ismert alatta összesen (ha `legalabb`, legalább ennyi);
-//   · `osszesGyerek`, `osszesAlatta` — a tartója szerint; `ismertGyerek`, `ismertAlatta` — amit ez a készülék ismer.
+//   · `osszesHajtas`, `osszesAlatta` — a tartója szerint; `ismertHajtas`, `ismertAlatta` — amit ez a készülék ismer.
 //
 // ⚠️ A hiány látszik, de nem vád (D19): halvány jel és magyarázat, nem figyelmeztetés. A lap itt sem számol — csak a kapott
-// számokat mondja ki (a kivonás is a programé: `gyerek`, `alatta`).
+// számokat mondja ki (a kivonás is a programé: `hajtas`, `alatta`).
 //
-// ⭐ (Csaba, 2026-10-23): a ház kártyáján nem csak a hiány, hanem MINDIG a leszármazottak és a testvérek ismert száma is
+// ⭐ (Csaba, 2026-10-23): a ház kártyáján nem csak a hiány, hanem MINDIG az ágbeliek és a szomszédok ismert száma is
 // (`kartyaSzamokJelolese`), a hiány halványan mellettük.
 //
 // Használja: `koinoPakli.js` (a ház), `koinoModalok.js` (a Struktúra, a Síkidom).
@@ -28,29 +28,29 @@ const szam = (n) => Number(n).toLocaleString('hu-HU');
 export function hianyJele(h) {
   if (!h || typeof h !== 'object') return null;
   const alatta = Number.isSafeInteger(h.alatta) ? h.alatta : 0;
-  const gyerek = Number.isSafeInteger(h.gyerek) ? h.gyerek : null;
-  if (alatta === 0 && gyerek === 0 && !h.legalabb) return null;
+  const hajtas = Number.isSafeInteger(h.hajtas) ? h.hajtas : null;
+  if (alatta === 0 && hajtas === 0 && !h.legalabb) return null;
 
   // A rövid alak: hány entitás hiányzik alatta (ha nem tudjuk pontosan: „+?”, vagy „legalább N” → „+N…”).
   let jel;
   if (alatta > 0) jel = '+' + szam(alatta) + (h.legalabb ? '…' : '');
-  else if (gyerek > 0) jel = '+' + szam(gyerek);
+  else if (hajtas > 0) jel = '+' + szam(hajtas);
   else jel = '+?';
 
   const reszek = [];
-  if (alatta > 0 || gyerek > 0) {
+  if (alatta > 0 || hajtas > 0) {
     const mi = [];
-    if (gyerek > 0) mi.push(szam(gyerek) + ' hajtása');
-    if (alatta > 0) mi.push((gyerek > 0 ? 'az ágán összesen ' : '') + (h.legalabb ? 'legalább ' : '') + szam(alatta) + ' entitás');
+    if (hajtas > 0) mi.push(szam(hajtas) + ' hajtása');
+    if (alatta > 0) mi.push((hajtas > 0 ? 'az ágán összesen ' : '') + (h.legalabb ? 'legalább ' : '') + szam(alatta) + ' entitás');
     reszek.push('Még nem ismert ezen a készüléken: ' + mi.join(', ') + '.');
   } else {
     reszek.push('Nem tudom, ismerem-e mindazt, ami az ágán van — a tartója még nem mondta meg.');
   }
   const tarto = [];
-  if (Number.isSafeInteger(h.osszesGyerek)) tarto.push(szam(h.osszesGyerek) + ' hajtása');
+  if (Number.isSafeInteger(h.osszesHajtas)) tarto.push(szam(h.osszesHajtas) + ' hajtása');
   if (Number.isSafeInteger(h.osszesAlatta)) tarto.push((h.legalabb ? 'legalább ' : '') + szam(h.osszesAlatta) + ' entitás az ágán');
   if (tarto.length) {
-    reszek.push('A tartója szerint ' + tarto.join(' és ') + ' van; ebből ' + szam(h.ismertGyerek ?? 0) + ' hajtást és '
+    reszek.push('A tartója szerint ' + tarto.join(' és ') + ' van; ebből ' + szam(h.ismertHajtas ?? 0) + ' hajtást és '
       + szam(h.ismertAlatta ?? 0) + ' entitást ismerek.');
   }
   reszek.push('Böngészéssel vagy felderítéssel hozható el.');
@@ -58,7 +58,7 @@ export function hianyJele(h) {
 }
 
 /**
- * ⭐ (Csaba, 2026-10-23): a ház kártyáján MINDIG a leszármazottak (▾) és a testvérek (↔) ismert száma — a tudatpont-sor
+ * ⭐ (Csaba, 2026-10-23): a ház kártyáján MINDIG az ágbeliek (▾) és a szomszédok (↔) ismert száma — a tudatpont-sor
  * számainak stílusában (`pakli-kartya__ikon-elem`, mint az ágazati pont) —, és mellettük halványan, ami még nincs meg („+N”,
  * vagy „+?”, ha nem tudjuk). Az ágazati pont mellé kerül (a kártya bájtra a prototípusé, ez a kirajzolás után). Ismételhető:
  * a régi jeleket lecseréli.
@@ -73,26 +73,26 @@ export function kartyaSzamokJelolese(dom, sz) {
   if (!sor) return;
   const elemek = [];
   const rovid = szamokRovidAlakja(sz);
-  // ----- a leszármazottak -----
-  if (rovid.leszarmazott) {
-    const hiany = rovid.leszarmazott.hiany;
-    const felirat = 'Az ágán (a hajtásai és azok hajtásai): ' + szam(sz.leszarmazott) + ' ismert ezen a készüléken'
-      + (sz.leszarmazottHiany > 0
-        ? '; a tartója szerint ' + (sz.leszarmazottLegalabb ? 'legalább ' : '') + szam(sz.leszarmazottOsszes)
-          + ' van — még nem ismert: ' + (sz.leszarmazottLegalabb ? 'legalább ' : '') + szam(sz.leszarmazottHiany)
+  // ----- az ágbeliek -----
+  if (rovid.agbeli) {
+    const hiany = rovid.agbeli.hiany;
+    const felirat = 'Az ágán (a hajtásai és azok hajtásai): ' + szam(sz.agbeli) + ' ismert ezen a készüléken'
+      + (sz.agbeliHiany > 0
+        ? '; a tartója szerint ' + (sz.agbeliLegalabb ? 'legalább ' : '') + szam(sz.agbeliOsszes)
+          + ' van — még nem ismert: ' + (sz.agbeliLegalabb ? 'legalább ' : '') + szam(sz.agbeliHiany)
           + '. Böngészéssel vagy felderítéssel hozható el.'
-        : sz.leszarmazottLegalabb ? '; hogy van-e még, nem tudom — a tartója nem mondta meg.' : ' — mind megvan.');
-    elemek.push(szamElem('▾', sz.leszarmazott, hiany, felirat));
+        : sz.agbeliLegalabb ? '; hogy van-e még, nem tudom — a tartója nem mondta meg.' : ' — mind megvan.');
+    elemek.push(szamElem('▾', sz.agbeli, hiany, felirat));
   }
-  // ----- a testvérek -----
-  if (rovid.testver) {
-    const hiany = rovid.testver.hiany;
-    const felirat = 'Szomszéd hajtások: ' + szam(sz.testver) + ' ismert ezen a készüléken'
-      + (sz.testverHiany > 0
-        ? '; a tartó szerint a tövének ' + szam(sz.testverOsszes) + ' hajtása van — még nem ismert szomszéd: '
-          + szam(sz.testverHiany) + '. Böngészéssel vagy felderítéssel hozható el.'
-        : sz.testverHiany === null ? '; hogy van-e még, nem tudom — a töve tartója nem mondta meg.' : ' — mind megvan.');
-    elemek.push(szamElem('↔', sz.testver, hiany, felirat));
+  // ----- a szomszédok -----
+  if (rovid.szomszed) {
+    const hiany = rovid.szomszed.hiany;
+    const felirat = 'Szomszéd hajtások: ' + szam(sz.szomszed) + ' ismert ezen a készüléken'
+      + (sz.szomszedHiany > 0
+        ? '; a tartó szerint a tövének ' + szam(sz.szomszedOsszes) + ' hajtása van — még nem ismert szomszéd: '
+          + szam(sz.szomszedHiany) + '. Böngészéssel vagy felderítéssel hozható el.'
+        : sz.szomszedHiany === null ? '; hogy van-e még, nem tudom — a töve tartója nem mondta meg.' : ' — mind megvan.');
+    elemek.push(szamElem('↔', sz.szomszed, hiany, felirat));
   }
   let elotte = sor.querySelector('.pakli-kartya__ikon-elem[aria-label^="Ágazati"]');
   for (const elem of elemek) {
@@ -104,16 +104,16 @@ export function kartyaSzamokJelolese(dom, sz) {
  * A számok rövid alakja — EGY szabály a kártya fejlécének és a síkidomnak: az ismert szám, és ami még nincs meg („+N”, „+N…”,
  * ha legalább ennyi, „+?”, ha nem tudjuk; null, ha mind megvan).
  * @param {Object|null} sz - `koinoSzamok`
- * @returns {{leszarmazott: {ismert: number, hiany: string|null}|null, testver: {ismert: number, hiany: string|null}|null}}
+ * @returns {{agbeli: {ismert: number, hiany: string|null}|null, szomszed: {ismert: number, hiany: string|null}|null}}
  */
 export function szamokRovidAlakja(sz) {
-  if (!sz || typeof sz !== 'object') return { leszarmazott: null, testver: null };
+  if (!sz || typeof sz !== 'object') return { agbeli: null, szomszed: null };
   return {
-    leszarmazott: Number.isSafeInteger(sz.leszarmazott) ? { ismert: sz.leszarmazott,
-      hiany: sz.leszarmazottHiany > 0 ? '+' + szam(sz.leszarmazottHiany) + (sz.leszarmazottLegalabb ? '…' : '')
-        : sz.leszarmazottLegalabb ? '+?' : null } : null,
-    testver: Number.isSafeInteger(sz.testver) ? { ismert: sz.testver,
-      hiany: sz.testverHiany > 0 ? '+' + szam(sz.testverHiany) : sz.testverHiany === null ? '+?' : null } : null
+    agbeli: Number.isSafeInteger(sz.agbeli) ? { ismert: sz.agbeli,
+      hiany: sz.agbeliHiany > 0 ? '+' + szam(sz.agbeliHiany) + (sz.agbeliLegalabb ? '…' : '')
+        : sz.agbeliLegalabb ? '+?' : null } : null,
+    szomszed: Number.isSafeInteger(sz.szomszed) ? { ismert: sz.szomszed,
+      hiany: sz.szomszedHiany > 0 ? '+' + szam(sz.szomszedHiany) : sz.szomszedHiany === null ? '+?' : null } : null
   };
 }
 
@@ -130,18 +130,18 @@ export function szamokRovidAlakja(sz) {
  */
 export function sikidomSzamokRajzolasa(c, kep, sz, lathatosag = 1) {
   const r = szamokRovidAlakja(sz);
-  if (!c || (!r.leszarmazott && !r.testver) || !(kep?.kepSugar * 2 >= 60) || lathatosag <= 0.05) return false;
+  if (!c || (!r.agbeli && !r.szomszed) || !(kep?.kepSugar * 2 >= 60) || lathatosag <= 0.05) return false;
   const betu = Math.max(10, Math.min(16, kep.kepSugar * 0.18));
   // [szöveg, halvány-e] darabok
   const darabok = [];
-  if (r.leszarmazott) {
-    darabok.push(['▾ ' + szam(r.leszarmazott.ismert), false]);
-    if (r.leszarmazott.hiany) darabok.push([' ' + r.leszarmazott.hiany, true]);
+  if (r.agbeli) {
+    darabok.push(['▾ ' + szam(r.agbeli.ismert), false]);
+    if (r.agbeli.hiany) darabok.push([' ' + r.agbeli.hiany, true]);
   }
-  if (r.testver) {
+  if (r.szomszed) {
     if (darabok.length) darabok.push(['  ·  ', true]);
-    darabok.push(['↔ ' + szam(r.testver.ismert), false]);
-    if (r.testver.hiany) darabok.push([' ' + r.testver.hiany, true]);
+    darabok.push(['↔ ' + szam(r.szomszed.ismert), false]);
+    if (r.szomszed.hiany) darabok.push([' ' + r.szomszed.hiany, true]);
   }
   c.save();
   c.font = `600 ${betu.toFixed(0)}px sans-serif`;
@@ -184,19 +184,19 @@ function szamElem(jel, ismert, hiany, felirat) {
 }
 
 /**
- * A testvér-jelző mellett: hány testvér nem ismert (a jobb szélen, a kacsacsőrök alatt — nem gomb: oda nem lehet lépni,
- * amíg meg nem jött). A `TestverJelzo` bájtra a prototípusé; ez külön elem a body-n, ugyanúgy a képernyőhöz rögzítve.
- * @param {Object|null} h - a kiválasztott szülőjének `hiany`-ja (`testverHiany`)
+ * A szomszéd-jelző mellett: hány szomszéd nem ismert (a jobb szélen, a kacsacsőrök alatt — nem gomb: oda nem lehet lépni,
+ * amíg meg nem jött). A `SzomszedJelzo` bájtra a prototípusé; ez külön elem a body-n, ugyanúgy a képernyőhöz rögzítve.
+ * @param {Object|null} h - a kiválasztott tövének `hiany`-ja (`szomszedHiany`)
  */
-export function testverHianyJelzo(h) {
-  document.querySelector('.koino-testver-hiany')?.remove();
-  if (!h || !(h.gyerek > 0 || (h.gyerek === null && h.legalabb))) return;
+export function szomszedHianyJelzo(h) {
+  document.querySelector('.koino-szomszed-hiany')?.remove();
+  if (!h || !(h.hajtas > 0 || (h.hajtas === null && h.legalabb))) return;
   const elem = document.createElement('div');
-  elem.className = 'koino-testver-hiany';
-  if (h.gyerek > 0) {
-    elem.textContent = '+' + szam(h.gyerek) + ' szomszéd';
-    elem.title = szam(h.gyerek) + ' szomszédja még nem ismert ezen a készüléken (a tartója szerint ' + szam(h.osszesGyerek)
-      + ' hajtása van a tövének, ebből ' + szam(h.ismertGyerek) + ' ismert). Böngészéssel vagy felderítéssel hozható el.';
+  elem.className = 'koino-szomszed-hiany';
+  if (h.hajtas > 0) {
+    elem.textContent = '+' + szam(h.hajtas) + ' szomszéd';
+    elem.title = szam(h.hajtas) + ' szomszédja még nem ismert ezen a készüléken (a tartója szerint ' + szam(h.osszesHajtas)
+      + ' hajtása van a tövének, ebből ' + szam(h.ismertHajtas) + ' ismert). Böngészéssel vagy felderítéssel hozható el.';
   } else {
     elem.textContent = '+? szomszéd';
     elem.title = 'Nem tudom, ismerem-e minden szomszédját — a tartója még nem mondta meg, hány hajtása van a tövének.';
@@ -205,9 +205,9 @@ export function testverHianyJelzo(h) {
   document.body.appendChild(elem);
 }
 
-/** A testvér-jelző eltávolítása (pl. lapos nézetben). */
-export function testverHianyEltavolitasa() {
-  document.querySelector('.koino-testver-hiany')?.remove();
+/** A szomszéd-jelző eltávolítása (pl. lapos nézetben). */
+export function szomszedHianyEltavolitasa() {
+  document.querySelector('.koino-szomszed-hiany')?.remove();
 }
 
 /**

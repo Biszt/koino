@@ -226,7 +226,7 @@ function teljesNezet() {
 
 /**
  * A BIZONYÍTÉK ÖSSZEÁLLÍTÁSA — a helyreállítás teljes ebben a koinoban: amit a szerep-ellenőrzés kiolvasott (a rögzítő tárral), az
- * a bizonyíték (és a koino születése, a szabályaihoz).
+ * a bizonyíték (és a koino létrejötte, a szabályaihoz).
  * @param {Object} tar
  * @param {string} koino
  * @param {string} horgony - a helyreállítandó horgonya ebben a koinoban
@@ -238,7 +238,7 @@ export async function helyreallitasBizonyiteka(tar, koino, horgony, jel) {
   const r = rogzitoTar(tar);
   const a = (await helyreallitasokAllapota(r.tar, koino, horgony, teljesNezet())).find((x) => x.jel === jel);
   if (!a?.teljes) throw new Error('A helyreállítás ebben a koinoban még nem teljes — nincs mit bizonyítani.');
-  if (azonositoAlaku(koino)) await r.tar.esemeny(koino);   // a koino születése (a szabályai — D118/2)
+  if (azonositoAlaku(koino)) await r.tar.esemeny(koino);   // a koino létrejötte (a szabályai — D118/2)
   const b = { koino, horgony, jel, esemenyek: r.esemenyek(), tanusitvanyok: r.tanusitvanyok() };
   if (b.esemenyek.length > BIZONYITEK_KORLAT) throw new Error('A bizonyíték túl nagy (' + b.esemenyek.length + ' esemény).');
   console.log('helyreallitasBizonyiteka - VÉGE', { esemenyek: b.esemenyek.length, tanusitvanyok: b.tanusitvanyok.length });
@@ -281,7 +281,7 @@ export async function helyreallitasBizonyitekEllenorzese(b, bejegyzes) {
   const horgonyEsemeny = b.esemenyek.find((e) => e.azonosito === b.horgony);
   if (!horgonyEsemeny || horgonyEsemeny.szerzo !== bejegyzes.azonossag) return nem('a horgony nem a helyreállítandóé');
   if (azonositoAlaku(b.koino) && !b.esemenyek.some((e) => e.azonosito === b.koino && e.tipus === 'KoinoLetrehozas')) {
-    return nem('a koino születése hiányzik');
+    return nem('a koino létrejötte hiányzik');
   }
   const mem = memoriaTar(b.esemenyek, b.tanusitvanyok);
   const a = (await helyreallitasokAllapota(mem, b.koino, b.horgony, teljesNezet())).find((x) => x.jel === b.jel);
@@ -295,14 +295,14 @@ export async function helyreallitasBizonyitekEllenorzese(b, bejegyzes) {
 // ===================================
 
 /**
- * Egy azonosság LÁNCA a tárból: a születése, a láncok (a `Kulcscsere` eseményekből és a készülékei tanúsítványaiból) közül az
+ * Egy azonosság LÁNCA a tárból: a létrejötte, a láncok (a `Kulcscsere` eseményekből és a készülékei tanúsítványaiból) közül az
  * erősebb, és a benne álló helyreállítások bizonyítékai (a `Kulcscsere` eseményekből). ⚠️ Amit a tár ismer — nem több.
  * @param {Object} tar
  * @param {string} nev - az azonosság neve
- * @returns {Promise<{szuletes: Object|null, cserek: Array<Object>, lancok: Array<Array<Object>>, bizonyitekok: Object}>}
+ * @returns {Promise<{letrejotte: Object|null, cserek: Array<Object>, lancok: Array<Array<Object>>, bizonyitekok: Object}>}
  */
 export async function azonossagLancaTarbol(tar, nev) {
-  let szuletes = null;
+  let letrejotte = null;
   const lancok = [];
   const bizonyitekok = {};
   const jelolt = (cs) => {
@@ -311,18 +311,18 @@ export async function azonossagLancaTarbol(tar, nev) {
   const kezeles = typeof tar?.kezelesEsemenyei === 'function' ? await tar.kezelesEsemenyei(nev) : [];
   for (const e of kezeles) {
     if (e?.tipus !== 'Kulcscsere') continue;
-    szuletes ??= e.adat?.szuletes ?? null;
+    letrejotte ??= e.adat?.letrejotte ?? null;
     jelolt(e.adat?.cserek);
     for (const [jel, b] of Object.entries(e.adat?.bizonyitekok ?? {})) bizonyitekok[jel] ??= b;
   }
   for (const e of await azonossagEsemenyei(tar, nev)) {
     if (!e?.tanusitvany) continue;
-    szuletes ??= e.tanusitvany.szuletes ?? null;
+    letrejotte ??= e.tanusitvany.letrejotte ?? null;
     jelolt(e.tanusitvany.cserek);
   }
   let cserek = [];
   for (const cs of lancok) if (lancErosebbE(cs, cserek)) cserek = cs;
-  return { szuletes, cserek, lancok, bizonyitekok };
+  return { letrejotte, cserek, lancok, bizonyitekok };
 }
 
 /**

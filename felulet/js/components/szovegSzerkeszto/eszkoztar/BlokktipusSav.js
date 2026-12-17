@@ -121,7 +121,7 @@ _gombLetrehozasa(tipusErtek, felirat, ariaLabel) {
         this.aktivTipus = tipusErtek;
         this._aktivAllapotBeallitasa(tipusErtek);
 
-        // Szülő értesítése a típusváltásról
+        // Tő értesítése a típusváltásról
         if (this.onTipusValtas) {
             this.onTipusValtas(tipusErtek);
         }

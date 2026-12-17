@@ -1,6 +1,6 @@
 ﻿// felulet/js/utils/apiHelper.js
 
-// ⭐ A PROTOTÍPUSBÓL ÖRÖKÖLVE (frontend/js/utils/apiHelper.js), a Szakasz 5.3-ban.
+// ⭐ A PROTOTÍPUSBÓL ÁTVÉVE (frontend/js/utils/apiHelper.js), a Szakasz 5.3-ban.
 //
 // ⚠️ EZ AZ EGYETLEN FÁJL, AMIT AZ ÁTEMELÉSKOR ÉRDEMBEN ÁT KELLETT ÍRNI — és pontosan ezért
 // volt olcsó az átemelés: a prototípus **teljes szerver-kapcsolata** ezen az egy fájlon ment
@@ -220,7 +220,7 @@ async function apiGet(utvonal, token = null) {
   // Metódus kezdő log
   console.log('apiHelper.apiGet - KEZDÉS', { utvonal });
 
-  // ⭐⭐ A HÁZ (D100): A PROTOTÍPUS PAKLI-ÚTVONALAI. Az örökölt `Pakli.js` a prototípus útvonalait kérdezi; a program
+  // ⭐⭐ A HÁZ (D100): A PROTOTÍPUS PAKLI-ÚTVONALAI. Az átvett `Pakli.js` a prototípus útvonalait kérdezi; a program
   // a sajátjait beszéli. A fordítás a `kartyaAdat.js`-é (egy fájl), itt csak a kérés megy máshova, és a válasz
   // fordítva jön vissza. A pakli válasza egyben a lap új horgonya (a kártyák szövege, tudatpontja ugyanabból a
   // képből), és a `Pakli.js` által nem tárolt részt (betöltés, hiányzók, lapozás) egy esemény viszi a
@@ -239,11 +239,11 @@ async function apiGet(utvonal, token = null) {
   // ⭐ A LAP HORGONYA: minden olvasás ugyanabból a képből jöjjön, amiből a lista készült.
   const eredmeny = await apiKeres(horgonnyal(utvonal), { method: 'GET' }, token);
   megjegyzesJelzese(utvonal, eredmeny);
-  // ⭐ D116: a felderítetlen rész jele — a sorok `koinoHiany`-ja (a Síkidom gyerekei és ős-lánca); az örökölt modál nem ismeri
+  // ⭐ D116: a felderítetlen rész jele — a sorok `koinoHiany`-ja (a Síkidom hajtásai és tő-lánca); az átvett modál nem ismeri
   // ezt a mezőt, a `koinoModalok.js` veszi át (az esemény viszi, a modál adat-útja érintetlen).
   const hianyok = valaszHianyai(eredmeny);
   if (hianyok.length) document.dispatchEvent(new CustomEvent('koino:hiany', { detail: hianyok }));
-  // ⭐ (Csaba, 2026-11-20): a leszármazottak és a testvérek száma a síkidomon is — a sorok `koinoSzamok`-ja, ugyanígy.
+  // ⭐ (Csaba, 2026-11-20): az ágbeliek és a szomszédok száma a síkidomon is — a sorok `koinoSzamok`-ja, ugyanígy.
   const szamok = valaszMezoi(eredmeny, 'koinoSzamok');
   if (szamok.length) document.dispatchEvent(new CustomEvent('koino:szamok', { detail: szamok }));
   // Metódus vég log
@@ -253,7 +253,7 @@ async function apiGet(utvonal, token = null) {
 
 /**
  * ⭐ D101: a tudás határa — ha a program megjegyzést fűzött a válaszhoz (D19: kimondja, amit nem tud), az esemény a
- * `koinoModalok.js`-hez viszi (az örökölt modál nem ismeri ezt a mezőt). ⭐ D101 ④: vele a `betoltes` jel is (a program elkérte, ami
+ * `koinoModalok.js`-hez viszi (az átvett modál nem ismeri ezt a mezőt). ⭐ D101 ④: vele a `betoltes` jel is (a program elkérte, ami
  * hiányzik — érdemes később újrakérdezni). Egy helyen: a rendes és a prototípus-út (a Részletes adatok) is ezt hívja.
  * @param {string} utvonal - ahogy a lap kérte
  * @param {*} eredmeny - a program válasza
@@ -271,11 +271,11 @@ function valaszHianyai(eredmeny) {
   return valaszMezoi(eredmeny, 'koinoHiany');
 }
 
-/** Egy válasz soraiban (a Síkidom gyerekei és ős-lánca, a Struktúra sorai) egy koinos mező — [entitás, érték] párok. */
+/** Egy válasz soraiban (a Síkidom hajtásai és tő-lánca, a Struktúra sorai) egy koinos mező — [entitás, érték] párok. */
 function valaszMezoi(eredmeny, nev) {
   const ki = [];
   if (!eredmeny || typeof eredmeny !== 'object') return ki;
-  for (const mezo of ['gyerekek', 'oslanc', 'sorok']) {
+  for (const mezo of ['hajtasok', 'tolanc', 'sorok']) {
     for (const sor of Array.isArray(eredmeny[mezo]) ? eredmeny[mezo] : []) {
       if (sor && sor.entitasId != null && nev in sor) ki.push([String(sor.entitasId), sor[nev] ?? null]);
     }

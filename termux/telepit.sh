@@ -18,7 +18,7 @@
 # `~/koino-adat`-ban, a mappán kívül: nem érinti), és ez a szkript már az új kód: ha egy másik Termux-ablakban még a régi koino fut,
 # leállítja (lent, „A FUTÓ KOINO LEÁLLÍTÁSA”). `KOINO_INDITAS=nem`: a telepítő nem indítja el a programot (a próbáknak).
 # ⚠️ A program magától nem frissül (csak ha a sort bemásolod): hogy melyik kódot futtatja egy koino, az a közösség dolga (a
-# koino-verzió kártya, D119 — és ha a gépeden más a számítás magja, mint amivel a koino született, a lap kimondja: D123).
+# koino-verzió kártya, D119 — és ha a gépeden más a számítás magja, mint amivel a koino létrejött, a lap kimondja: D123).
 
 KONYVTAR=$(cd "$(dirname "$0")/.." && pwd)
 

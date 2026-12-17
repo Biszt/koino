@@ -57,12 +57,12 @@ async function bejegyzesek(n, elotag) {
   for (let i = 0; i < n; i++) {
     const a = await ujEember(KOINO);
     const b = await ujEember(KOINO);
-    const szuletes = await a.tesz('GondolatLetrehozas', { cim: elotag + ' park ' + i + ' tér', meret: 10 });
+    const letrejotte = await a.tesz('GondolatLetrehozas', { cim: elotag + ' park ' + i + ' tér', meret: 10 });
     const pontEsemenyek = [
-      await a.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 20 }),
-      await b.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 10 })
+      await a.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 20 }),
+      await b.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 10 })
     ];
-    ki.push(...bejegyzesekEpitese({ szuletes, pontEsemenyek }));
+    ki.push(...bejegyzesekEpitese({ letrejotte, pontEsemenyek }));
   }
   return ki;
 }
@@ -172,12 +172,12 @@ proba('⛔ a fogadó a közös régión KÍVÜL eső bejegyzést akkor sem veszi
 });
 
 // ⛔ 3. szabály: a hamis bejegyzés a kapun elbukik. Rontás: a vonal a kaput kihagyva veszi fel → bukik.
-proba('⛔ a hamis bejegyzés (átírt születés) a cserében is a kapun bukik — a fogadó nem veszi fel', async () => {
+proba('⛔ a hamis bejegyzés (átírt létrejötte) a cserében is a kapun bukik — a fogadó nem veszi fel', async () => {
   const [tA, tB] = [await ujTablaKulcs(), await ujTablaKulcs()];
   const [jo] = await bejegyzesek(1, 'Ribizli');
-  const szuletes = jo.esemenyek[0];
-  const hamisSzuletes = { ...szuletes, adat: { ...szuletes.adat, cim: 'Hamis park tér' } };
-  const hamis = { ...jo, k: 'e:hamis', esemenyek: [hamisSzuletes, ...jo.esemenyek.slice(1)] };
+  const letrejotte = jo.esemenyek[0];
+  const hamisLetrejotte = { ...letrejotte, adat: { ...letrejotte.adat, cim: 'Hamis park tér' } };
+  const hamis = { ...jo, k: 'e:hamis', esemenyek: [hamisLetrejotte, ...jo.esemenyek.slice(1)] };
   const hamisId = bejegyzesAzonositoja(hamis);
   const kA = await keresoTarral([]);
   const kB = await keresoTarral([]);

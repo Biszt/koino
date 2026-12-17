@@ -43,9 +43,9 @@
 //   · az érintettek LÉTREHOZÓ eseménye — a végrehajtásnak kell (egyesítésnél az elnyelő a beolvadó
 //     tulajdonosait is átveszi, ehhez a beolvadónak léteznie kell a csak-G1-tartónál is);
 //   · minden érintett pont- (`TudatpontRendezes`) és küszöb-eseménye (`ErtekJavaslat`):
-//       – a javaslat születése ELŐTTIEKBŐL szerzőnként csak a legnagyobb sorszámú (a többit felülírta —
-//         a lejátszás állapota a születés pillanatában ugyanaz nélkülük is),
-//       – a születés és a lezárás KÖZÖTTIEK mind (ezek mozgatják a nevezőt és a határidőt).
+//       – a javaslat létrejötte ELŐTTIEKBŐL szerzőnként csak a legnagyobb sorszámú (a többit felülírta —
+//         a lejátszás állapota a létrejötte pillanatában ugyanaz nélkülük is),
+//       – a létrejötte és a lezárás KÖZÖTTIEK mind (ezek mozgatják a nevezőt és a határidőt).
 // A lezárás utáni esemény nem számít, ezért nem kerül bele. ⚠️ A régi (lánc-gyökér nélküli) szavazatok
 // jogát a javaslat-entitás pont-eseményei döntenék el — azokat nem visszük: a D85/2 óta a szavazat a
 // saját bizonyítékát hozza.
@@ -77,7 +77,7 @@ const BELSO_TIPUSOK = new Set(['Javaslat', 'Szavazat', 'GondolatLetrehozas', 'Tu
 const TAGSAGI_TIPUSOK = new Set(['KoinoLetrehozas', 'Belepes', 'Meghivas', 'Profil']);
 
 /**
- * ⭐ D93/1: a résztvevők (a bemenet szerzőinek) legrövidebb tagsági láncai — azonosító szerint egyszer (a közös ősök
+ * ⭐ D93/1: a résztvevők (a bemenet szerzőinek) legrövidebb tagsági láncai — azonosító szerint egyszer (a közös tövek
  * egyszer). A forrás a kiadó tudása; akinek a tagsága onnan nem bizonyítható, annak nem jut lánc (a cél tartójánál
  * „függőben” marad — D19).
  */
@@ -104,11 +104,11 @@ export const bajt = (e) => Buffer.byteLength(JSON.stringify(e), 'utf8');
  */
 export function dontesBemenete(esemenyek, javaslatEsemeny, lezarasIdeje) {
   const javaslat = javaslatEsemeny.azonosito;
-  const szuletes = javaslatEsemeny.ido;
+  const letrejotte = javaslatEsemeny.ido;
   const erintettHalmaz = new Set(erintettek(javaslatEsemeny.adat).map((r) => r.entitas));
 
   const ki = new Map([[javaslat, javaslatEsemeny]]);
-  // (szerző | entitás | típus) → a születés előtti legnagyobb sorszámú
+  // (szerző | entitás | típus) → a létrejötte előtti legnagyobb sorszámú
   const elozmeny = new Map();
 
   for (const e of esemenyek) {
@@ -121,7 +121,7 @@ export function dontesBemenete(esemenyek, javaslatEsemeny, lezarasIdeje) {
     if (e.tipus !== 'TudatpontRendezes' && e.tipus !== 'ErtekJavaslat') continue;
     const entitas = e.adat?.entitas;
     if (!erintettHalmaz.has(entitas)) continue;
-    if (e.ido >= szuletes) { ki.set(e.azonosito, e); continue; }   // az ablak: mind
+    if (e.ido >= letrejotte) { ki.set(e.azonosito, e); continue; }   // az ablak: mind
     // ⭐⭐ D128: a pont a KÉSZÜLÉKÉ (láncónként az utolsó), az érték javaslat az azonosságé (az utolsó állítása — `kesobbiAllitas`).
     const kulcs = (e.tipus === 'TudatpontRendezes' ? lancKulcsa(e) : e.szerzo) + '|' + entitas + '|' + e.tipus;
     const eddigi = elozmeny.get(kulcs);

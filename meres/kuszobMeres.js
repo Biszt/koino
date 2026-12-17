@@ -4,7 +4,7 @@
 // **hallgató tulajdonos** (aki tudatpontot tett az entitásra, de érték javaslatot soha nem
 // adott be).
 //
-// ===== ⛔⛔ MIÉRT SZÜLETETT (Csaba, 2026-09-11) =====
+// ===== ⛔⛔ MIÉRT JÖTT LÉTRE (Csaba, 2026-09-11) =====
 //
 // Az alkotmány (D64) elhalasztásakor Csaba egy MÁSIK gépezetet vetett fel a „súly"-ra:
 //

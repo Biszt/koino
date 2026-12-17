@@ -226,7 +226,7 @@ export async function tarGyartasa(darab, hely) {
       tipus: 'Gondolat',
       cim: cimetGyartok(veletlen),
       szoveg: veletlen() < 0.5 ? cimetGyartok(veletlen) + '.' : null,
-      szulo: entitasok.length && veletlen() < 0.7
+      tove: entitasok.length && veletlen() < 0.7
         ? entitasok[Math.floor(veletlen() * entitasok.length)]
         : null
     };
@@ -468,7 +468,7 @@ async function egyMeret(darab, hely) {
   const ujEmber = await tesztKeszulek();
   const ujEsemeny = await esemenyLetrehozasa(
     { koino: KOINO, tipus: 'GondolatLetrehozas', elozo: null, sorszam: 1,
-      adat: { tipus: 'Gondolat', cim: 'mérő esemény', szoveg: null, szulo: null, meret: 42 } },
+      adat: { tipus: 'Gondolat', cim: 'mérő esemény', szoveg: null, tove: null, meret: 42 } },
     ujEmber
   );
   const mentes = await ido(() => esemenyMentese(tar, ujEsemeny));

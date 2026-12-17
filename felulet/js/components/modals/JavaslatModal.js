@@ -30,7 +30,7 @@ class JavaslatModal {
     this.kontenerAzonosito = kontenerAzonosito;
     this.token             = tokenLekerese();
     this.entitasAdatok     = beallitasok.entitasAdatok ?? null;
-    this.szuloAdatok       = beallitasok.szuloAdatok   ?? null;
+    this.toveAdatok       = beallitasok.toveAdatok   ?? null;
     this.onSiker           = beallitasok.onSiker        ?? null;
     this.modal             = null;
     this.aktivLepes        = 1;
@@ -47,12 +47,12 @@ class JavaslatModal {
     // =============================================
     // ÚJ - ID-ellenőrző mezők referenciái
     // =============================================
-    // Áthelyezés: új szülő gondolat mezője
-    this.ujSzuloMezo = null;
+    // Áthelyezés: új tő gondolat mezője
+    this.ujToveMezo = null;
     // Egyesítés: forrás entitás mezők (dinamikus lista)
     this.forrasMezok = [];
-    // Egyesítés: az új entitás szülő gondolatának mezője (KÖTELEZŐ)
-    this.egyesitesSzuloMezo = null;
+    // Egyesítés: az új entitás tő gondolatának mezője (KÖTELEZŐ)
+    this.egyesitesToveMezo = null;
     // Csomag: tételek listája — { idMezo, muveletSelect, cimInput, celMezo, sorElem }
     this.csomagTetelek = [];
 
@@ -67,7 +67,7 @@ class JavaslatModal {
 
     console.log('JavaslatModal.constructor - VÉGE', {
       entitasId: this.entitasAdatok?.entitasId,
-      vanSzulo:  !!this.szuloAdatok?.szuloId
+      vanTove:  !!this.toveAdatok?.toveId
     });
   }
 
@@ -211,14 +211,14 @@ class JavaslatModal {
       this.indoklasSzerkeszto = null;
     }
 
-    if (this.ujSzuloMezo) {
-      this.ujSzuloMezo.destroy();
-      this.ujSzuloMezo = null;
+    if (this.ujToveMezo) {
+      this.ujToveMezo.destroy();
+      this.ujToveMezo = null;
     }
 
-    if (this.egyesitesSzuloMezo) {
-      this.egyesitesSzuloMezo.destroy();
-      this.egyesitesSzuloMezo = null;
+    if (this.egyesitesToveMezo) {
+      this.egyesitesToveMezo.destroy();
+      this.egyesitesToveMezo = null;
     }
 
     this.forrasMezok.forEach(mezo => mezo.destroy());
@@ -391,9 +391,9 @@ class JavaslatModal {
     }
 
     // Típusváltáskor a korábbi típus-specifikus mezőket felszabadítjuk,
-    // hogy ne maradjanak árva példányok és időzítők
-    if (this.ujSzuloMezo) { this.ujSzuloMezo.destroy(); this.ujSzuloMezo = null; }
-    if (this.egyesitesSzuloMezo) { this.egyesitesSzuloMezo.destroy(); this.egyesitesSzuloMezo = null; }
+    // hogy ne maradjanak gazdátlan példányok és időzítők
+    if (this.ujToveMezo) { this.ujToveMezo.destroy(); this.ujToveMezo = null; }
+    if (this.egyesitesToveMezo) { this.egyesitesToveMezo.destroy(); this.egyesitesToveMezo = null; }
     this.forrasMezok.forEach(mezo => mezo.destroy());
     this.forrasMezok = [];
     this.csomagTetelek.forEach(tetel => {
@@ -535,7 +535,7 @@ class JavaslatModal {
     const select = document.createElement('select');
     select.id        = 'javaslat-modositas-tipus';
     select.name      = 'javaslat-modositas-tipus';
-    select.className = 't-modal-select'; // a GondolatModal-ból örökölt közös stílus
+    select.className = 't-modal-select'; // a GondolatModal-ból átvett közös stílus
 
     // Első, „nincs típus" opció — a gondolatTipusId nem kötelező mező
     const uresOpcio = document.createElement('option');
@@ -656,25 +656,25 @@ class JavaslatModal {
   // =============================================
   // ÚJ - a lapos listát hierarchikus sorrendbe teszi (mélységgel)
   // =============================================
-  // Minden kategória a szülője után jön, és megkapja a MÉLYSÉGÉT (0 = gyökér),
-  // hogy a legördülőben az alkategóriák a szülőjük alatt, behúzva jelenjenek meg.
+  // Minden kategória a töve után jön, és megkapja a MÉLYSÉGÉT (0 = gyökér),
+  // hogy a legördülőben az alkategóriák a tövük alatt, behúzva jelenjenek meg.
   // (A GondolatModal azonos logikájának másolata — apró, önálló segéd.)
   // @returns {Array<{kat: Object, melyseg: number}>}
   _modositasKategoriakFaSorrendbe() {
-    // Gyerekek csoportosítása szülő szerint (kulcs: szuloId string, gyökérnél 'null')
-    const gyerekekMap = new Map();
+    // Hajtások csoportosítása tő szerint (kulcs: toveId string, gyökérnél 'null')
+    const hajtasokMap = new Map();
     this.kategoriak.forEach(kat => {
-      const kulcs = kat.szuloId ? kat.szuloId.toString() : 'null';
-      if (!gyerekekMap.has(kulcs)) gyerekekMap.set(kulcs, []);
-      gyerekekMap.get(kulcs).push(kat);
+      const kulcs = kat.toveId ? kat.toveId.toString() : 'null';
+      if (!hajtasokMap.has(kulcs)) hajtasokMap.set(kulcs, []);
+      hajtasokMap.get(kulcs).push(kat);
     });
 
     const eredmeny = [];
     const bejart   = new Set(); // kör-védelem + duplikáció ellen
 
-    const bejar = (szuloKulcs, melyseg) => {
-      const gyerekek = gyerekekMap.get(szuloKulcs) || [];
-      gyerekek.forEach(kat => {
+    const bejar = (toveKulcs, melyseg) => {
+      const hajtasok = hajtasokMap.get(toveKulcs) || [];
+      hajtasok.forEach(kat => {
         const id = kat._id.toString();
         if (bejart.has(id)) return;
         bejart.add(id);
@@ -684,7 +684,7 @@ class JavaslatModal {
     };
     bejar('null', 0);
 
-    // Árvák (nem elért szülőjű kategória) a lista végére, gyökérként
+    // Tő nélküliek (nem elért tövű kategória) a lista végére, gyökérként
     this.kategoriak.forEach(kat => {
       if (!bejart.has(kat._id.toString())) {
         bejart.add(kat._id.toString());
@@ -780,7 +780,7 @@ class JavaslatModal {
   // =============================================
   // MÓDOSÍTVA - ID-ellenőrző mezővel
   // =============================================
-  // A felhasználó beírja az új szülő ID-ját, a rendszer ellenőrzi
+  // A felhasználó beírja az új tő ID-ját, a rendszer ellenőrzi
   // a létezését és megjeleníti a címét
   _athelyezesFormaEpitese(kontener) {
     console.log('JavaslatModal._athelyezesFormaEpitese - KEZDÉS');
@@ -790,7 +790,7 @@ class JavaslatModal {
     kontener.appendChild(mezoKontener);
 
     // Áthelyezés célja csak Gondolat lehet (a backend végrehajtó korlátja)
-    this.ujSzuloMezo = new EntitasKeresoMezo(mezoKontener, {
+    this.ujToveMezo = new EntitasKeresoMezo(mezoKontener, {
       cimke:       'Új tő',
       placeholder: 'Az új tő (gondolat) ID-ja',
       tipusok:     ['Gondolat'],
@@ -843,19 +843,19 @@ class JavaslatModal {
     kontener.appendChild(nevCsoport);
 
     // =============================================
-    // ÚJ - Az új entitás szülő gondolata (KÖTELEZŐ)
+    // ÚJ - Az új entitás tő gondolata (KÖTELEZŐ)
     // =============================================
     // Az egyesített entitás ez alá a gondolat alá kerül. Nem lehet
-    // egyesítésben érintett entitás vagy annak leszármazottja —
+    // egyesítésben érintett entitás vagy annak ágbelije —
     // ezt a backend a beküldéskor ÉS a végrehajtáskor is ellenőrzi.
-    const szuloMezoKontener = document.createElement('div');
-    szuloMezoKontener.className = 'javaslat-modal__mezo-csoport';
-    kontener.appendChild(szuloMezoKontener);
+    const toveMezoKontener = document.createElement('div');
+    toveMezoKontener.className = 'javaslat-modal__mezo-csoport';
+    kontener.appendChild(toveMezoKontener);
 
-    // A szülő OPCIONÁLIS. Üresen hagyva az alap-szülő a források LEGKÖZELEBBI KÖZÖS ŐSE
-    // lesz (vagy gyökér, ha nincs közös ős) — ezt a backend számolja. Ha megadod:
-    // kategória-eredménynél kategória, egyébként gondolat a szülő típusa.
-    this.egyesitesSzuloMezo = new EntitasKeresoMezo(szuloMezoKontener, {
+    // A tő OPCIONÁLIS. Üresen hagyva az alap-tő a források LEGKÖZELEBBI KÖZÖS TÖVE
+    // lesz (vagy gyökér, ha nincs közös tő) — ezt a backend számolja. Ha megadod:
+    // kategória-eredménynél kategória, egyébként gondolat a tő típusa.
+    this.egyesitesToveMezo = new EntitasKeresoMezo(toveMezoKontener, {
       cimke:       csakKategoria ? 'Az új kategória töve (opcionális)' : 'Az új entitás töve (opcionális)',
       placeholder: csakKategoria ? 'Üres = legközelebbi közös tő / gyökér' : 'Üres = legközelebbi közös tő / gyökér',
       tipusok:     csakKategoria ? ['Kategoria'] : ['Gondolat'],
@@ -1219,11 +1219,11 @@ class JavaslatModal {
     // ÚJ - Típus-specifikus ellenőrzések
     // =============================================
     if (this.kivalasztottTipus === 'Athelyezes') {
-      const ujSzuloId = this.ujSzuloMezo?.getId();
-      if (!ujSzuloId) {
+      const ujToveId = this.ujToveMezo?.getId();
+      if (!ujToveId) {
         return 'Az áthelyezéshez érvényes, létező új tövet (gondolatot) kell megadni.';
       }
-      if (ujSzuloId === this.entitasAdatok?.entitasId) {
+      if (ujToveId === this.entitasAdatok?.entitasId) {
         return 'Az entitás nem helyezhető saját maga alá.';
       }
     }
@@ -1244,12 +1244,12 @@ class JavaslatModal {
         return 'A kártya saját entitása automatikusan része az egyesítésnek — ne add meg forrásként is.';
       }
 
-      // Az új entitás szülője OPCIONÁLIS (üres = gyökér). Ha megadták, nem lehet
-      // egyesítésben érintett entitás (a leszármazott-ellenőrzést a backend végzi).
-      const ujSzuloId = this.egyesitesSzuloMezo?.getId();
-      if (ujSzuloId
-          && (ujSzuloId === this.entitasAdatok?.entitasId
-              || ervenyesForrasok.some(m => m.getId() === ujSzuloId))) {
+      // Az új entitás töve OPCIONÁLIS (üres = gyökér). Ha megadták, nem lehet
+      // egyesítésben érintett entitás (az ágbeli-ellenőrzést a backend végzi).
+      const ujToveId = this.egyesitesToveMezo?.getId();
+      if (ujToveId
+          && (ujToveId === this.entitasAdatok?.entitasId
+              || ervenyesForrasok.some(m => m.getId() === ujToveId))) {
         return 'Az új entitás töve nem lehet egyesítésben érintett entitás — az a végrehajtáskor törlődik.';
       }
     }
@@ -1325,7 +1325,7 @@ class JavaslatModal {
     // ⭐ Egyezmény-tárhely nincs (D17 — lásd a fájl tetején).
     const adatok = {
       javaslatTipus: this.kivalasztottTipus,
-      szuloId:       this.szuloAdatok?.szuloId,
+      toveId:       this.toveAdatok?.toveId,
       indoklas,      // Blokkok tömbje vagy több oldalas objektum, nem sima string
       kezdoTudatpont,
       erintettEntitasok: this._erintettEntitasokOsszegyujtese()
@@ -1337,7 +1337,7 @@ class JavaslatModal {
 
     console.log('JavaslatModal._adatokOsszegyujtese - VÉGE', {
       tipus:              adatok.javaslatTipus,
-      szuloId:            adatok.szuloId,
+      toveId:            adatok.toveId,
       erintettekSzama:    adatok.erintettEntitasok.length
     });
     return adatok;
@@ -1382,7 +1382,7 @@ class JavaslatModal {
         erintettek = [{
           ...sajatEntitas,
           muvelet:         'Athelyezes',
-          modositasAdatok: { ujSzuloId: this.ujSzuloMezo?.getId() }
+          modositasAdatok: { ujToveId: this.ujToveMezo?.getId() }
         }];
         break;
 
@@ -1426,8 +1426,8 @@ class JavaslatModal {
 
             if (muvelet === 'Athelyezes') {
               bejegyzes.modositasAdatok = {
-                ujSzuloId:    tetel.celMezo?.getId(),
-                ujSzuloTipus: 'Gondolat'
+                ujToveId:    tetel.celMezo?.getId(),
+                ujToveTipus: 'Gondolat'
               };
             }
 
@@ -1513,17 +1513,17 @@ class JavaslatModal {
 
     // Az új entitás adatai — Gondolatnál cim, más típusnál nev a mező neve.
     // Az új entitás a felhasználó által KÖTELEZŐEN megadott, ellenőrzött
-    // szülő gondolat alá kerül (nem lehet érintett entitás vagy annak
-    // leszármazottja — a backend kétszeresen ellenőrzi).
+    // tő gondolat alá kerül (nem lehet érintett entitás vagy annak
+    // ágbelije — a backend kétszeresen ellenőrzi).
     const ujEntitasAdatok = ujTipus === 'Gondolat'
       ? { cim: ujNev }
       : { nev: ujNev };
 
-    const ujSzuloId = this.egyesitesSzuloMezo?.getId();
-    if (ujSzuloId) {
-      ujEntitasAdatok.szuloId    = ujSzuloId;
-      // Kategória-eredménynél a szülő is kategória (domain-szabály), egyébként Gondolat.
-      ujEntitasAdatok.szuloTipus = ujTipus === 'Kategoria' ? 'Kategoria' : 'Gondolat';
+    const ujToveId = this.egyesitesToveMezo?.getId();
+    if (ujToveId) {
+      ujEntitasAdatok.toveId    = ujToveId;
+      // Kategória-eredménynél a tő is kategória (domain-szabály), egyébként Gondolat.
+      ujEntitasAdatok.toveTipus = ujTipus === 'Kategoria' ? 'Kategoria' : 'Gondolat';
     }
 
     const egyesitesAdatok = {

@@ -9,10 +9,10 @@ import { tokenLekerese } from '../../utils/authHelper.js';
 // ===== TUDATPONT MODAL OSZTÁLY =====
 // Felelősség: egy entitáson a bejelentkezett eember tudatpontjainak módosítása.
 //  1. Megnyitáskor lekéri a jelenlegi saját pontot ÉS a részvételi szerepet (ebből
-//     tudjuk, ELSŐ allokálás-e), és felméri a felmenőket.
-//  2. Ha van olyan felmenő, amelyen nincs pontja, FIGYELMEZTET — de NEM blokkol
-//     (a felmenő-kényszer megszűnt, 2026-07-30). A „Felmenők kitöltése" gomb
-//     felmenőnként 1 pontot tesz, felmenőnként megkérdezve a szerepet.
+//     tudjuk, ELSŐ allokálás-e), és felméri a töveket.
+//  2. Ha van olyan tő, amelyen nincs pontja, FIGYELMEZTET — de NEM blokkol
+//     (a tő-kényszer megszűnt, 2026-07-30). A „Tövek kitöltése" gomb
+//     tövenként 1 pontot tesz, tövenként megkérdezve a szerepet.
 //  3. Mentéskor az ELSŐ allokáláskor felugró szerep-választóval bekéri a részvételi
 //     szerepet (passzív/aktív), majd a POST /api/tudatpont/hozzarendeles-t hívja.
 // Használják: minden kártyatípus „Tudatpont módosítás" menüpontja.
@@ -39,7 +39,7 @@ class TudatpontModal {
     this.entitasId   = this.entitasAdatok?.entitasId   ?? null;
     this.entitasTipus = this.entitasAdatok?.entitasTipus ?? null;
 
-    // A megnyitáskor felmért hiányzó felmenők (a kitöltés ezt használja)
+    // A megnyitáskor felmért hiányzó tövek (a kitöltés ezt használja)
     this.felmeres = null;
 
     // A saját részvételi szerep az entitáson: 'passziv' | 'aktiv' | null.
@@ -86,8 +86,8 @@ class TudatpontModal {
 
     await this.modal.init();
 
-    // A felmenő-kitöltés gomb bekötése (nem blokkoló, opcionális)
-    this._felmenoGombBekotese();
+    // A tő-kitöltés gomb bekötése (nem blokkoló, opcionális)
+    this._toveGombBekotese();
 
     console.log('TudatpontModal.init - VÉGE');
   }
@@ -113,7 +113,7 @@ class TudatpontModal {
   }
 
   // ===== MEGNYITÁS =====
-  // Megnyitja a modalt, majd betölti a jelenlegi pontot/szerepet és felméri a felmenőket.
+  // Megnyitja a modalt, majd betölti a jelenlegi pontot/szerepet és felméri a töveket.
   async megnyitas() {
     console.log('TudatpontModal.megnyitas - KEZDÉS');
 
@@ -147,7 +147,7 @@ class TudatpontModal {
 
   // ===== ADATOK BETÖLTÉSE =====
   // 1. Jelenlegi saját pont + szerep lekérése (input előtöltés, első-allokálás eldöntése).
-  // 2. Felmenők felmérése (figyelmeztetés + egyenleg).
+  // 2. Tövek felmérése (figyelmeztetés + egyenleg).
   async _adatokBetoltese() {
     console.log('TudatpontModal._adatokBetoltese - KEZDÉS', {
       entitasId: this.entitasId, entitasTipus: this.entitasTipus
@@ -170,9 +170,9 @@ class TudatpontModal {
       const ertekMezo = document.getElementById('tudatpont-ertek');
       if (ertekMezo) ertekMezo.value = sajatPont;
 
-      // 2. LÉPÉS - Felmenők felmérése
+      // 2. LÉPÉS - Tövek felmérése
       const felmeresValasz = await apiGet(
-        `tudatpont/hianyzo-felmenok/${this.entitasTipus}/${this.entitasId}`,
+        `tudatpont/hianyzo-tovek/${this.entitasTipus}/${this.entitasId}`,
         this.token
       );
       this.felmeres = felmeresValasz?.data ?? null;
@@ -180,7 +180,7 @@ class TudatpontModal {
       // 3. LÉPÉS - Felület igazítása
       this.modal.betoltesBeallitasa(false);
       this._egyenlegMegjelenites();
-      this._felmenoMegjelenites();
+      this._toveMegjelenites();
 
       console.log('TudatpontModal._adatokBetoltese - VÉGE', {
         sajatPont,
@@ -203,18 +203,18 @@ class TudatpontModal {
       `Elérhető egyenleged: ${this.felmeres.eemberEgyenleg.toLocaleString()} tudatpont`;
   }
 
-  // ===== FELMENŐ FIGYELMEZTETÉS MEGJELENÍTÉSE (NEM BLOKKOLÓ) =====
-  // Ha van hiányzó felmenő, megmutatja a listát és a kitöltő gombot. A mentést NEM
-  // gátolja — a felmenő-kitöltés opcionális.
-  _felmenoMegjelenites() {
-    console.log('TudatpontModal._felmenoMegjelenites - KEZDÉS', {
+  // ===== TŐ FIGYELMEZTETÉS MEGJELENÍTÉSE (NEM BLOKKOLÓ) =====
+  // Ha van hiányzó tő, megmutatja a listát és a kitöltő gombot. A mentést NEM
+  // gátolja — a tő-kitöltés opcionális.
+  _toveMegjelenites() {
+    console.log('TudatpontModal._toveMegjelenites - KEZDÉS', {
       hianyzoDb: this.felmeres?.hianyzoDb
     });
 
-    const doboz = document.getElementById('tudatpont-felmeno');
+    const doboz = document.getElementById('tudatpont-tove');
     if (!doboz || !this.felmeres) return;
 
-    // Nincs hiányzó felmenő → a figyelmeztetés rejtve marad
+    // Nincs hiányzó tő → a figyelmeztetés rejtve marad
     if (this.felmeres.hianyzoDb === 0) {
       doboz.hidden = true;
       return;
@@ -223,7 +223,7 @@ class TudatpontModal {
     doboz.hidden = false;
 
     // Cím szöveg — NEM kötelező hangnem
-    const cimElem = document.getElementById('tudatpont-felmeno-cim');
+    const cimElem = document.getElementById('tudatpont-tove-cim');
     if (cimElem) {
       cimElem.textContent =
         `${this.felmeres.hianyzoDb} tövön még nincs tudatpontod. ` +
@@ -232,19 +232,19 @@ class TudatpontModal {
     }
 
     // Lista feltöltése
-    const listaElem = document.getElementById('tudatpont-felmeno-lista');
+    const listaElem = document.getElementById('tudatpont-tove-lista');
     if (listaElem) {
       listaElem.innerHTML = '';
-      this.felmeres.hianyzoFelmenok.forEach(felmeno => {
+      this.felmeres.hianyzoTovek.forEach(tove => {
         const li = document.createElement('li');
-        li.className = 'tudatpont-modal__felmeno-elem';
-        li.textContent = `${felmeno.nev} (${felmeno.entitasTipus})`;
+        li.className = 'tudatpont-modal__tove-elem';
+        li.textContent = `${tove.nev} (${tove.entitasTipus})`;
         listaElem.appendChild(li);
       });
     }
 
     // Kitöltő gomb: csak akkor tiltjuk, ha egyáltalán nincs egyenleg (0 pont)
-    const gomb = document.getElementById('tudatpont-felmeno-kitolt-gomb');
+    const gomb = document.getElementById('tudatpont-tove-kitolt-gomb');
     if (gomb) {
       const vanEgyenleg = this.felmeres.eemberEgyenleg > 0;
       gomb.disabled = !vanEgyenleg;
@@ -253,63 +253,63 @@ class TudatpontModal {
         : 'Nincs elég tudatpontod a tövek kitöltéséhez';
     }
 
-    console.log('TudatpontModal._felmenoMegjelenites - VÉGE');
+    console.log('TudatpontModal._toveMegjelenites - VÉGE');
   }
 
-  // ===== FELMENŐ-KITÖLTÉS GOMB BEKÖTÉSE =====
-  _felmenoGombBekotese() {
-    const gomb = document.getElementById('tudatpont-felmeno-kitolt-gomb');
-    gomb?.addEventListener('click', () => this._felmenokKitoltese());
+  // ===== TŐ-KITÖLTÉS GOMB BEKÖTÉSE =====
+  _toveGombBekotese() {
+    const gomb = document.getElementById('tudatpont-tove-kitolt-gomb');
+    gomb?.addEventListener('click', () => this._tovekKitoltese());
   }
 
-  // ===== FELMENŐK OPCIONÁLIS KITÖLTÉSE (felmenőnként szerep-kérdéssel) =====
-  // A hiányzó felmenőkre egyenként 1 pontot tesz. MINDEGYIK felmenőnél felugrik a
+  // ===== TÖVEK OPCIONÁLIS KITÖLTÉSE (tövenként szerep-kérdéssel) =====
+  // A hiányzó tövekre egyenként 1 pontot tesz. MINDEGYIK tőnél felugrik a
   // szerep-választó (passzív/aktív) — a tulajdonos döntése: „annyiszor nyíljon fel a
   // modal, ahány entitásra kerül allokáció". Ha valahol Mégse-t nyom, a folyamat
-  // megáll, a már kitöltött felmenők megmaradnak.
-  async _felmenokKitoltese() {
-    console.log('TudatpontModal._felmenokKitoltese - KEZDÉS');
+  // megáll, a már kitöltött tövek megmaradnak.
+  async _tovekKitoltese() {
+    console.log('TudatpontModal._tovekKitoltese - KEZDÉS');
 
     if (!this.felmeres || this.felmeres.hianyzoDb === 0) return;
 
     this.modal.hibaTisztitasa();
 
     // Másolat: a lista a _adatokBetoltese során úgyis frissül a végén
-    const felmenok = [...this.felmeres.hianyzoFelmenok];
+    const tovek = [...this.felmeres.hianyzoTovek];
 
-    for (const felmeno of felmenok) {
-      // Szerep bekérése ERRE a felmenőre
-      const valaszto = new SzerepValasztoModal(`${felmeno.nev} (${felmeno.entitasTipus})`);
+    for (const tove of tovek) {
+      // Szerep bekérése ERRE a tőre
+      const valaszto = new SzerepValasztoModal(`${tove.nev} (${tove.entitasTipus})`);
       const szerep = await valaszto.valaszt();
 
       // Mégse → a folyamat megáll, a már kitöltöttek megmaradnak
       if (szerep === null) {
-        console.log('TudatpontModal._felmenokKitoltese - megszakítva', { felmeno: felmeno.nev });
+        console.log('TudatpontModal._tovekKitoltese - megszakítva', { tove: tove.nev });
         break;
       }
 
-      // 1 pont az adott felmenőre, a választott szereppel
+      // 1 pont az adott tőre, a választott szereppel
       try {
         await apiPost('tudatpont/hozzarendeles', {
-          entitasId:    felmeno.entitasId,
-          entitasTipus: felmeno.entitasTipus,
+          entitasId:    tove.entitasId,
+          entitasTipus: tove.entitasTipus,
           pontok:       1,
           szerep:       szerep
         }, this.token);
-        console.log('TudatpontModal._felmenokKitoltese - felmenő kitöltve', {
-          felmeno: felmeno.nev, szerep
+        console.log('TudatpontModal._tovekKitoltese - tő kitöltve', {
+          tove: tove.nev, szerep
         });
       } catch (hiba) {
-        console.error('TudatpontModal._felmenokKitoltese - HIBA', hiba.message);
-        this.modal.hibaBeallitasa(`A tő kitöltése sikertelen (${felmeno.nev}): ${hiba.message}`);
+        console.error('TudatpontModal._tovekKitoltese - HIBA', hiba.message);
+        this.modal.hibaBeallitasa(`A tő kitöltése sikertelen (${tove.nev}): ${hiba.message}`);
         break;
       }
     }
 
-    // Felmérés frissítése: a kitöltött felmenők eltűnnek, az egyenleg frissül
+    // Felmérés frissítése: a kitöltött tövek eltűnnek, az egyenleg frissül
     await this._adatokBetoltese();
 
-    console.log('TudatpontModal._felmenokKitoltese - VÉGE');
+    console.log('TudatpontModal._tovekKitoltese - VÉGE');
   }
 
   // ===== MENTÉS =====

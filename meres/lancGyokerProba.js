@@ -62,7 +62,7 @@ async function elsoElteres(tar, lanc0) {
 async function elet(kornyezet) {
   await koinoLetrehozasa(kornyezet, 'Lánc-gyökér próba');
   const g1 = await gondolatLetrehozasa(kornyezet, { cim: 'Első' });
-  const g2 = await gondolatLetrehozasa(kornyezet, { cim: 'Második', szulo: g1.azonosito });
+  const g2 = await gondolatLetrehozasa(kornyezet, { cim: 'Második', tove: g1.azonosito });
   await tudatpontRendezese(kornyezet, g1.azonosito, 30);
   await tudatpontRendezese(kornyezet, g2.azonosito, 20);
   await tudatpontRendezese(kornyezet, g1.azonosito, 45);     // átrendezés
@@ -94,7 +94,7 @@ proba('⭐⭐ MINDEN ÚJ ESEMÉNY GYÖKERE = A LÁNCBÓL ÚJRASZÁMOLT — ponto
     // A napló-gyökerek különböznek egymástól (minden esemény más napló-állapotot köt el).
     && new Set(lanc.map((e) => e.lancGyoker.naplo.l)).size === lanc.length
     // ⭐ D81: minden pont-esemény hozza az entitása régi értékének bizonyítékát.
-    && lanc.filter((e) => e.tipus === 'TudatpontRendezes').every((e) => e.adat.bizonyitek && Array.isArray(e.adat.bizonyitek.testverek));
+    && lanc.filter((e) => e.tipus === 'TudatpontRendezes').every((e) => e.adat.bizonyitek && Array.isArray(e.adat.bizonyitek.szomszedok));
 });
 
 // ===================================
@@ -351,7 +351,7 @@ async function egyesitoJavaslat() {
   return { tar, A, g1, g2, j };
 }
 
-/** Amit a csak-G1-tartó lát: a G1 szelete és ami oda bejelentődik (meg a koino születése). */
+/** Amit a csak-G1-tartó lát: a G1 szelete és ami oda bejelentődik (meg a koino létrejötte). */
 const csakEgyNezete = (esemenyek, g) => esemenyek.filter((e) => e.tipus === 'KoinoLetrehozas'
   || szelet(e) === g || bejelentesHelyei(e).includes(g));
 
@@ -407,16 +407,16 @@ proba('⛔⛔ D85 T3 előfeltétele: a hamis bizonyítékú javaslatot a kapu el
 // ⭐ D118/2 (①b): A GYORSÍTÓTÁR A KOINO KERETÉHEZ KÖTÖTT
 // ===================================
 //
-// A keret a koino születéséből jön (`koinoKerete`); amíg a születés nincs meg, a mai érték. Ha a gyorsítótár egy kép
-// után megérkezik a születés (más kerettel), a régi kép nem érvényes — a láncot az új kerettel kell újraszámolni (a
+// A keret a koino létrejöttéből jön (`koinoKerete`); amíg a létrejötte nincs meg, a mai érték. Ha a gyorsítótár egy kép
+// után megérkezik a létrejötte (más kerettel), a régi kép nem érvényes — a láncot az új kerettel kell újraszámolni (a
 // szabály-réteg is azzal ítél). ⚠️ Rontás: a jelölt kerete nélkül (a régi feltétel) a memória és a fájl képe is
 // átmegy, és a gyökér a mai kerettel számolt marad.
-proba('⭐ D118/2 (①b): a lánc-gyökér gyorsítótára a koino keretéhez kötött — a később érkező születés (500) után a memória és a fájl képe sem érvényes',
+proba('⭐ D118/2 (①b): a lánc-gyökér gyorsítótára a koino keretéhez kötött — a később érkező létrejötte (500) után a memória és a fájl képe sem érvényes',
   async () => {
     const alapitoKulcs = await tesztKeszulek();
-    const szuletes = await esemenyLetrehozasa({ koino: '', tipus: 'KoinoLetrehozas', elozo: null, sorszam: 1,
+    const letrejotte = await esemenyLetrehozasa({ koino: '', tipus: 'KoinoLetrehozas', elozo: null, sorszam: 1,
       adat: { nev: 'Kis keretű', leiras: null, alapitok: [], zart: false, szabalyok: { tudatpontKeret: 500 } } }, alapitoKulcs);
-    const K = szuletes.azonosito;
+    const K = letrejotte.azonosito;
     const mappa = await mkdtemp(join(tmpdir(), 'koino-lancgyoker-'));
     const tar = await esemenyTarNyitasa(K, mappa);
     const kulcspar = await tesztKeszulek();
@@ -424,7 +424,7 @@ proba('⭐ D118/2 (①b): a lánc-gyökér gyorsítótára a koino keretéhez k�
     const tarolo = lancTarolo(K, mappa);
     const kornyezet = { koino: K, kulcspar, szerzo, tar, darabTar: fajlBlobTarolo(K, mappa), lancTarolo: tarolo };
 
-    // A születés még nincs meg: a mai keret (10 000) — a 600 pont számít, és a kép ezzel készül el.
+    // A létrejötte még nincs meg: a mai keret (10 000) — a 600 pont számít, és a kép ezzel készül el.
     const g = await gondolatLetrehozasa(kornyezet, { cim: 'Keret előtt' });
     await tudatpontRendezese(kornyezet, g.azonosito, 600);
     const lanc = await sajatLancEsemenyei(tar, kulcspar.keszulek);
@@ -434,8 +434,8 @@ proba('⭐ D118/2 (①b): a lánc-gyökér gyorsítótára a koino keretéhez k�
     const kicsivel = await lancGyokerLancbol(lanc, 500);
     if (!azonosLancGyoker(elotte, maival) || azonosLancGyoker(maival, kicsivel)) return false;
 
-    // Megjön a születés: ugyanaz a tár (a memória képe), és egy újra megnyitott (a fájl képe).
-    if (!(await esemenyMentese(tar, szuletes)).mentve) return false;
+    // Megjön a létrejötte: ugyanaz a tár (a memória képe), és egy újra megnyitott (a fájl képe).
+    if (!(await esemenyMentese(tar, letrejotte)).mentve) return false;
     const memoriabol = await lancGyokerUjEsemenyhez(tar, K, kulcspar.keszulek, kovetkezo, tarolo);
     const ujTar = await esemenyTarNyitasa(K, mappa);
     const fajlbol = await lancGyokerUjEsemenyhez(ujTar, K, kulcspar.keszulek, kovetkezo, lancTarolo(K, mappa));

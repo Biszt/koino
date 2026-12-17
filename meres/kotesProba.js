@@ -47,7 +47,7 @@ proba('⛔⛔ A TÁBLA-KULCS SOHA NEM AZ AZONOSSÁG — két külön kulcs, két
       && a.titkositoNyilvanos !== b.titkositoNyilvanos;
   });
 
-proba('⭐⭐⭐ A KÖZÖS TITOK KÜLDÉS NÉLKÜL SZÜLETIK — mindkét fél ugyanazt számolja ki',
+proba('⭐⭐⭐ A KÖZÖS TITOK KÜLDÉS NÉLKÜL LÉTREJÖN — mindkét fél ugyanazt számolja ki',
   async () => {
     const enyem = await ujTablaKulcs();
     const ove = await ujTablaKulcs();

@@ -5,7 +5,7 @@
 //
 // ===== ⭐ CSABA TERVE (2026-09-12), ÉS ITT A KÖZÉPSŐ DARABJA =====
 //
-// > *„a buli alkalmával, mindenki kiküldi a kérelmeit, ami a böngészés közben született, és
+// > *„a buli alkalmával, mindenki kiküldi a kérelmeit, ami a böngészés közben létrejött, és
 // > megkapja azokat a kéréseket, amik az ő eszközéről kérnek adatot."*
 //
 // A **felderítés** megvan (`js/allapot/fajlIgeny.js`: mi hiányzik), a **szállítás** még

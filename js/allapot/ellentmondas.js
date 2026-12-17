@@ -118,7 +118,7 @@ async function utanaKiosztas(e, elotte, bizonyitek, keret) {
  *   elágazásnál `vesztes` (a kihagyandó ág azonosítója), a többinél `vadpont`
  */
 export async function ellentmondasEllenorzese(adat, koino, beallitas = {}) {
-  const keret = beallitas.tudatpontKeret;   // ⭐ D118/2: a koino kerete (a születéséből — a hívó tudja)
+  const keret = beallitas.tudatpontKeret;   // ⭐ D118/2: a koino kerete (a létrejöttéből — a hívó tudja)
   if (!adat || typeof adat !== 'object' || typeof adat.kit !== 'string') return nem('hiányzik a vádolt (kit)');
   const { kit, fajta } = adat;
   if (!ELLENTMONDAS_FAJTAK.includes(fajta)) return nem('ismeretlen fajta: ' + fajta);

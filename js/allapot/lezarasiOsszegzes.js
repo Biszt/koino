@@ -218,12 +218,12 @@ export function lezarasiSzamokEllenorzese(o, javaslatEsemeny, alapKuszobok = ALA
   if (o.fak.nevezo.d !== sz.nevezo || o.fak.nevezo.o[0] !== sz.nevezo) return { rendben: false, ok: 'a nevező-fa mást számol' };
   if (sz.nevezo < sz.tamogatok + sz.ellenzok + sz.tartozkodok) return { rendben: false, ok: 'a nevező kisebb a szavazóknál' };
   for (const nev of KUSZOB_NEVEK) {
-    // ⭐ D118/2: az alapérték a koinoé (a születéséből — a hívó adja; ha nem, a mai érték).
+    // ⭐ D118/2: az alapérték a koinoé (a létrejöttéből — a hívó adja; ha nem, a mai érték).
     if (o.fak.ertek[nev].d === 0 && o.kuszobok[nev] !== alapKuszobok[nev]) return { rendben: false, ok: 'üres naplóhoz nem alapérték' };
   }
   const allas = allasSzamokbol(javaslatEsemeny, sz, sz.nevezo, o.kuszobok);
   // ⭐⭐ D134 (9.): az ÁLTALÁNOS a határidő ELŐTT is zárulhat — de csak ha a számok szerint a kör (a nevező) minden tagja szavazott,
-  // és nem a javaslat születése előtt. ⚠️ Egy kihagyott nevező-tag (elhallgatás) itt sem látszik — ugyanaz a határ, mint a
+  // és nem a javaslat létrejötte előtt. ⚠️ Egy kihagyott nevező-tag (elhallgatás) itt sem látszik — ugyanaz a határ, mint a
   // kihagyott szavazatnál: aki kimarad, az veszi észre (a fejléc).
   const korai = javaslatEsemeny.adat?.fajta === 'altalanos' && allas.mindenkiSzavazott
     && o.reszLezaras < allas.lezarasIdeje && o.reszLezaras >= javaslatEsemeny.ido;

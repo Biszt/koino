@@ -176,7 +176,7 @@ const ENGEM = 'en';
 
 /** Egy kártya (koino-verzió) a kódjával — a jegyzékben két fájl. */
 function kartya(azonosito, pontok = {}) {
-  return { ...entitas(azonosito, {}, pontok), koinoVerzio: { gyermek: 'G'.repeat(43), kod: { lenyomat: JEGYZEK, bajt: 100, torzs: 5100 } } };
+  return { ...entitas(azonosito, {}, pontok), koinoVerzio: { sarj: 'G'.repeat(43), kod: { lenyomat: JEGYZEK, bajt: 100, torzs: 5100 } } };
 }
 const kodOlvas = async () => ({ fajlok: [['a.js', L5, 2000], ['b.js', L6, 3000]] });
 

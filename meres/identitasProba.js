@@ -106,7 +106,7 @@ async function belepo() {
  */
 async function masikKeszulekkel(x) {
   const eember = await ujEember(KOINO, await tesztKeszulek('telefon', x.eember.kulcspar.azonossagKulcspar));
-  const elso = await eember.tesz('GondolatLetrehozas', { cim: 'A telefonról', meret: 1, szulo: null });
+  const elso = await eember.tesz('GondolatLetrehozas', { cim: 'A telefonról', meret: 1, tove: null });
   return { ...x, eember, elso };
 }
 
@@ -1349,14 +1349,14 @@ proba('⭐⭐ D93/6: a jelzés CSAK SZELETEKBŐL — a tanúsító szelete és a
 });
 
 // ===================================
-// ⭐⭐ D118/2 (①b): A TANÚSÍTÁS-SZÁM A KOINO SZÜLETÉSÉBŐL
+// ⭐⭐ D118/2 (①b): A TANÚSÍTÁS-SZÁM A KOINO LÉTREJÖTTÉBŐL
 // ===================================
 //
-// Az új alakú koino (a neve a születés lenyomata) a születésében kettőt mond: egy újonnan jött e-ember két tanúsítással
-// 2. lépcsős. ⭐ A nézet a tárból olvassa ki (a koino neve a születés azonosítója — egy kérdés). ⚠️ Rontás: ha a nézet a
-// mai állandóval számol (3), bukik; és a kimondott beállítás (a próbák, a mérések) erősebb a születésnél.
+// Az új alakú koino (a neve a létrejötte lenyomata) a létrejöttében kettőt mond: egy újonnan jött e-ember két tanúsítással
+// 2. lépcsős. ⭐ A nézet a tárból olvassa ki (a koino neve a létrejötte azonosítója — egy kérdés). ⚠️ Rontás: ha a nézet a
+// mai állandóval számol (3), bukik; és a kimondott beállítás (a próbák, a mérések) erősebb a létrejötténél.
 
-/** Egy új alakú koino alapító körrel (`db` fő), a születésben a megadott szabályokkal. */
+/** Egy új alakú koino alapító körrel (`db` fő), a létrejöttében a megadott szabályokkal. */
 async function ujAlakuAlapitoKor(db, szabalyok) {
   const tagok = [];
   for (let i = 1; i < db; i++) tagok.push(await ujEember(''));
@@ -1376,7 +1376,7 @@ async function ujAlakuAlapitoKor(db, szabalyok) {
   return { K, kor, esemenyek };
 }
 
-proba('⭐⭐ D118/2 (①b): a koino születése KÉT tanúsítást mond — két tanúsítással 2. lépcsős; a mai (három) koinoban nem, és a kimondott beállítás erősebb',
+proba('⭐⭐ D118/2 (①b): a koino létrejötte KÉT tanúsítást mond — két tanúsítással 2. lépcsős; a mai (három) koinoban nem, és a kimondott beállítás erősebb',
   async () => {
     const eset = async (szabalyok) => {
       const { K, kor, esemenyek } = await ujAlakuAlapitoKor(4, szabalyok);

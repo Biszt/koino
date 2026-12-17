@@ -29,7 +29,7 @@
 
 import { lenyomat, bajtokBase64Url, base64UrlBajtok } from '../esemeny/kanonikusAlak.js';
 import { nyilvanosKulcsSzovegesen, kulcsparLeirasa, kulcsparLeirasbol } from './kulcsTar.js';
-import { szuletesAlakiHibaja, azonossagNeve, kezeloKulcsLanc, lancBejegyzesAlakiHibaja, KULCSCSERE_KORLAT }
+import { letrejotteAlakiHibaja, azonossagNeve, kezeloKulcsLanc, lancBejegyzesAlakiHibaja, KULCSCSERE_KORLAT }
   from './azonossag.js';   // ⭐⭐ D128 (②a — KC1 (A); ②b — a kulcscserék lánca)
 
 const ALGORITMUS = 'Ed25519';
@@ -43,12 +43,12 @@ export const KESZULEK_NEV_KORLAT = 64;
 const AZONOSITO = /^[A-Za-z0-9_-]{43}$/;
 // Egy Ed25519-aláírás 64 bájt → 86 base64url jel.
 const ALAIRAS = /^[A-Za-z0-9_-]{86}$/;
-// ⭐⭐ D128 (②a — KC1 (A)): a tanúsítvány az azonosság SZÜLETÉSÉT is hozza — a név annak lenyomata, az aláíró kulcs az övé.
-const MEZOK = 'alairas,azonossag,ido,keszulek,nev,szuletes,tipus';
+// ⭐⭐ D128 (②a — KC1 (A)): a tanúsítvány az azonosság LÉTREJÖTTÉT is hozza — a név annak lenyomata, az aláíró kulcs az övé.
+const MEZOK = 'alairas,azonossag,ido,keszulek,letrejotte,nev,tipus';
 // ⭐⭐ D128 (②b): egy kulcscsere UTÁN a tanúsítvány a cserék láncát is hozza (`cserek`) — a kezelő kulcs a lánc végén.
-const MEZOK_CSEREKKEL = 'alairas,azonossag,cserek,ido,keszulek,nev,szuletes,tipus';
+const MEZOK_CSEREKKEL = 'alairas,azonossag,cserek,ido,keszulek,letrejotte,nev,tipus';
 
-/** ⭐⭐ D128 (②b): a hozott kulcscserék lánca — alakilag (üres vagy hiányzik: a születés kulcsa kezel). */
+/** ⭐⭐ D128 (②b): a hozott kulcscserék lánca — alakilag (üres vagy hiányzik: a létrejötte kulcsa kezel). */
 function cserekAlakiHibaja(cserek) {
   if (cserek === undefined) return null;
   if (!Array.isArray(cserek) || !cserek.length || cserek.length > KULCSCSERE_KORLAT) {
@@ -62,29 +62,29 @@ function cserekAlakiHibaja(cserek) {
 }
 
 /**
- * ⭐⭐ D128 (②a): az AZONOSSÁG — a kezelő kulcspár és a születése együtt (`kulcsTar.js` adja: a kulcspárra tett `szuletes` mező).
- * A név a születés lenyomata; a tanúsítványok ezt a születést hordozzák.
+ * ⭐⭐ D128 (②a): az AZONOSSÁG — a kezelő kulcspár és a létrejötte együtt (`kulcsTar.js` adja: a kulcspárra tett `letrejotte` mező).
+ * A név a létrejötte lenyomata; a tanúsítványok ezt a létrejöttét hordozzák.
  */
 async function azonossagAdatai(azonossagKulcspar) {
-  const szuletes = azonossagKulcspar?.szuletes;
-  if (szuletesAlakiHibaja(szuletes)) throw new Error('az azonosság születése hiányzik (D128 ②a — kulcs/azonossag.js)');
+  const letrejotte = azonossagKulcspar?.letrejotte;
+  if (letrejotteAlakiHibaja(letrejotte)) throw new Error('az azonosság létrejötte hiányzik (D128 ②a — kulcs/azonossag.js)');
   // ⭐⭐ D128 (②b): a kulcscserék lánca (ha volt csere) — a tanúsítvány ezt hozza, a kezelő kulcs a lánc végén.
   const cserek = Array.isArray(azonossagKulcspar.cserek) && azonossagKulcspar.cserek.length ? azonossagKulcspar.cserek : null;
-  return { szuletes, azonossag: await azonossagNeve(szuletes), cserek };
+  return { letrejotte, azonossag: await azonossagNeve(letrejotte), cserek };
 }
 
 /**
- * ⭐ Egy ellenőrzött kezelő-lánc emlékezete (a születés és a cserék aláírásai + a név → a lánc): a kapu sok tanúsítványt néz, a lánc
+ * ⭐ Egy ellenőrzött kezelő-lánc emlékezete (a létrejötte és a cserék aláírásai + a név → a lánc): a kapu sok tanúsítványt néz, a lánc
  * ugyanaz — egyszer elég. Korlátos (a legrégebbi esik ki). ⭐⭐ D128 (②b): a lánc végén álló kulcs a kezelő kulcs.
  */
 const LANC_EMLEK = new Map();
 const LANC_EMLEK_KORLAT = 4096;
-async function kezeloLancRendben(szuletes, cserek, nev) {
+async function kezeloLancRendben(letrejotte, cserek, nev) {
   // ⛔ A kulcs a TELJES tartalom (nem csak az aláírások): egy átírt, de a régi aláírást hordozó csere különben a korábbi
   // „rendben” eredményt kapná vissza (a próba mérte).
-  const kulcs = JSON.stringify([szuletes ?? null, cserek ?? [], nev]);
+  const kulcs = JSON.stringify([letrejotte ?? null, cserek ?? [], nev]);
   if (LANC_EMLEK.has(kulcs)) return LANC_EMLEK.get(kulcs);
-  const r = await kezeloKulcsLanc(szuletes, cserek ?? [], nev);
+  const r = await kezeloKulcsLanc(letrejotte, cserek ?? [], nev);
   // ⭐⭐ (②e2) a „még nem ismert” helyreállítás nem végleges ítélet: amint a bizonyítéka a kapun átmegy, újra kell nézni.
   if (r.hianyzik) return r;
   LANC_EMLEK.set(kulcs, r);
@@ -118,7 +118,7 @@ export function tanusitvanyAlakiHibaja(t) {
   if (!t || typeof t !== 'object' || Array.isArray(t)) return 'a tanúsítvány egy objektum';
   const mezok = Object.keys(t).sort().join(',');
   if (mezok !== MEZOK && mezok !== MEZOK_CSEREKKEL) {
-    return 'a tanúsítvány mezői: tipus, azonossag, keszulek, nev, ido, szuletes, (cserek,) alairas';
+    return 'a tanúsítvány mezői: tipus, azonossag, keszulek, nev, ido, letrejotte, (cserek,) alairas';
   }
   const ch = cserekAlakiHibaja(t.cserek);
   if (ch) return ch;
@@ -126,9 +126,9 @@ export function tanusitvanyAlakiHibaja(t) {
   if (typeof t.azonossag !== 'string' || !AZONOSITO.test(t.azonossag)) return 'a tanúsítvány azonossága egy nyilvános kulcs';
   if (typeof t.keszulek !== 'string' || !AZONOSITO.test(t.keszulek)) return 'a tanúsítvány készüléke egy nyilvános kulcs';
   if (t.azonossag === t.keszulek) return 'a készülék kulcsa nem lehet az azonosság kulcsa (D128: az azonosság csak kezel)';
-  const sh = szuletesAlakiHibaja(t.szuletes);
-  if (sh) return 'a tanúsítvány az azonosság születését hozza: ' + sh;
-  if (t.szuletes.kulcs === t.keszulek) return 'a készülék kulcsa nem lehet a kezelő kulcs (D128: az azonosság csak kezel)';
+  const sh = letrejotteAlakiHibaja(t.letrejotte);
+  if (sh) return 'a tanúsítvány az azonosság létrejöttét hozza: ' + sh;
+  if (t.letrejotte.kulcs === t.keszulek) return 'a készülék kulcsa nem lehet a kezelő kulcs (D128: az azonosság csak kezel)';
   if (typeof t.nev !== 'string' || !t.nev.length || t.nev.length > KESZULEK_NEV_KORLAT) {
     return 'a készülék neve 1–' + KESZULEK_NEV_KORLAT + ' jel';
   }
@@ -151,11 +151,11 @@ export function tanusitvanyAlakiHibaja(t) {
  */
 export async function tanusitvanyKeszitese(azonossagKulcspar, keszulek, nev, ido = Date.now()) {
   console.log('tanusitvanyKeszitese - KEZDÉS', { nev });
-  const { szuletes, azonossag, cserek } = await azonossagAdatai(azonossagKulcspar);
+  const { letrejotte, azonossag, cserek } = await azonossagAdatai(azonossagKulcspar);
   const t = { tipus: TANUSITVANY_TIPUS, azonossag, keszulek, nev, ido };
   const alairas = await crypto.subtle.sign({ name: ALGORITMUS }, azonossagKulcspar.privateKey,
     new TextEncoder().encode(await lenyomat(t)));
-  const kesz = { ...t, szuletes, ...(cserek ? { cserek } : {}), alairas: bajtokBase64Url(new Uint8Array(alairas)) };
+  const kesz = { ...t, letrejotte, ...(cserek ? { cserek } : {}), alairas: bajtokBase64Url(new Uint8Array(alairas)) };
   const hiba = tanusitvanyAlakiHibaja(kesz);
   if (hiba) throw new Error('tanusitvanyKeszitese: ' + hiba);
   console.log('tanusitvanyKeszitese - VÉGE');
@@ -170,10 +170,10 @@ export async function tanusitvanyKeszitese(azonossagKulcspar, keszulek, nev, ido
 export async function tanusitvanyEllenorzese(t) {
   const hiba = tanusitvanyAlakiHibaja(t);
   if (hiba) return { rendben: false, ok: hiba };
-  // ⭐⭐ D128 (②a): a név a születés lenyomata, és a születést az első kulcs írta alá; ⭐⭐ (②b) a kulcscserék lánca után a
+  // ⭐⭐ D128 (②a): a név a létrejötte lenyomata, és a létrejöttét az első kulcs írta alá; ⭐⭐ (②b) a kulcscserék lánca után a
   // tanúsítványt a lánc VÉGÉN álló kezelő kulcs írja alá (a korszaka a hozott cserék száma).
-  const lanc = await kezeloLancRendben(t.szuletes, t.cserek, t.azonossag);
-  if (!lanc.rendben) return { rendben: false, ok: 'a tanúsítvány születése: ' + lanc.ok };
+  const lanc = await kezeloLancRendben(t.letrejotte, t.cserek, t.azonossag);
+  if (!lanc.rendben) return { rendben: false, ok: 'a tanúsítvány létrejötte: ' + lanc.ok };
   try {
     const kulcs = await crypto.subtle.importKey('raw', base64UrlBajtok(lanc.kulcsok.at(-1)), { name: ALGORITMUS }, false, ['verify']);
     const jo = await crypto.subtle.verify({ name: ALGORITMUS }, kulcs, base64UrlBajtok(t.alairas),
@@ -188,10 +188,10 @@ export async function tanusitvanyEllenorzese(t) {
 // ⭐⭐ D128 (①d — KU7 (A), 9.10): A KIZÁRÁS-TANÚSÍTVÁNY
 // ===================================
 //
-// `{ tipus, azonossag, keszulek, koinok: [{ koino, vagas, orokos }], ido, alairas }` — az azonosság kulcsa írja alá, mint a
+// `{ tipus, azonossag, keszulek, koinok: [{ koino, vagas, atvevo }], ido, alairas }` — az azonosság kulcsa írja alá, mint a
 // készülék-tanúsítványt; koinok fölött. A `keszulek` a KIZÁRT; koinonként a VÁGÁS (a kizárt lánc utolsó még érvényes sorszáma —
-// 0: egy sem) és az ÖRÖKÖS (az azonosság egy másik készüléke, ő folytatja a láncot). ⭐ Ahol egy koino nincs felsorolva, ott a
-// kizárt készülék egyetlen eseménye sem számít (8.2) — a vágás ott 0, örökös nincs. Nem a szabály szigorítása (D47), hanem annak
+// 0: egy sem) és az ÁTVEVŐ (az azonosság egy másik készüléke, ő folytatja a láncot). ⭐ Ahol egy koino nincs felsorolva, ott a
+// kizárt készülék egyetlen eseménye sem számít (8.2) — a vágás ott 0, átvevő nincs. Nem a szabály szigorítása (D47), hanem annak
 // kimondása, hogy azok az események nem tőled jöttek.
 
 /** A kizárás-tanúsítvány fajtája (a lenyomatolt tartalom része). */
@@ -200,8 +200,8 @@ export const KIZARAS_TIPUS = 'KeszulekKizaras';
 /** Egy kizárás legfeljebb ennyi koinot sorol fel. */
 export const KIZARAS_KOINO_KORLAT = 256;
 
-const KIZARAS_MEZOK = 'alairas,azonossag,ido,keszulek,koinok,szuletes,tipus';   // ⭐⭐ (②a): a születéssel
-const KIZARAS_MEZOK_CSEREKKEL = 'alairas,azonossag,cserek,ido,keszulek,koinok,szuletes,tipus';   // ⭐⭐ (②b): és a lánccal
+const KIZARAS_MEZOK = 'alairas,azonossag,ido,keszulek,koinok,letrejotte,tipus';   // ⭐⭐ (②a): a létrejöttével
+const KIZARAS_MEZOK_CSEREKKEL = 'alairas,azonossag,cserek,ido,keszulek,koinok,letrejotte,tipus';   // ⭐⭐ (②b): és a lánccal
 
 /** A kizárás aláírt része. */
 function kizarasTartalma(k) {
@@ -216,12 +216,12 @@ export function kizarasAlakiHibaja(k) {
   if (!k || typeof k !== 'object' || Array.isArray(k)) return 'a kizárás egy objektum';
   const mezok = Object.keys(k).sort().join(',');
   if (mezok !== KIZARAS_MEZOK && mezok !== KIZARAS_MEZOK_CSEREKKEL) {
-    return 'a kizárás mezői: tipus, azonossag, keszulek, koinok, ido, szuletes, (cserek,) alairas';
+    return 'a kizárás mezői: tipus, azonossag, keszulek, koinok, ido, letrejotte, (cserek,) alairas';
   }
   const ch = cserekAlakiHibaja(k.cserek);
   if (ch) return ch;
-  const sh = szuletesAlakiHibaja(k.szuletes);
-  if (sh) return 'a kizárás az azonosság születését hozza: ' + sh;
+  const sh = letrejotteAlakiHibaja(k.letrejotte);
+  if (sh) return 'a kizárás az azonosság létrejöttét hozza: ' + sh;
   if (k.tipus !== KIZARAS_TIPUS) return 'ez nem kizárás-tanúsítvány';
   if (typeof k.azonossag !== 'string' || !AZONOSITO.test(k.azonossag)) return 'a kizárás azonossága egy nyilvános kulcs';
   if (typeof k.keszulek !== 'string' || !AZONOSITO.test(k.keszulek)) return 'a kizárt készülék egy nyilvános kulcs';
@@ -231,15 +231,15 @@ export function kizarasAlakiHibaja(k) {
   }
   let elozo = null;
   for (const x of k.koinok) {
-    if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).sort().join(',') !== 'koino,orokos,vagas') {
-      return 'a kizárás egy koinoja: { koino, vagas, orokos }';
+    if (!x || typeof x !== 'object' || Array.isArray(x) || Object.keys(x).sort().join(',') !== 'atvevo,koino,vagas') {
+      return 'a kizárás egy koinoja: { koino, vagas, atvevo }';
     }
     if (typeof x.koino !== 'string' || !x.koino.length || x.koino.length > 200) return 'a kizárás koinoja egy név';
     if (elozo !== null && !(x.koino > elozo)) return 'a kizárás koinoi rendezve, egyszer';
     elozo = x.koino;
     if (!Number.isSafeInteger(x.vagas) || x.vagas < 0) return 'a vágás egy nemnegatív egész (a még érvényes utolsó sorszám)';
-    if (typeof x.orokos !== 'string' || !AZONOSITO.test(x.orokos) || x.orokos === k.keszulek || x.orokos === k.azonossag) {
-      return 'az örökös az azonosság egy MÁSIK készüléke';
+    if (typeof x.atvevo !== 'string' || !AZONOSITO.test(x.atvevo) || x.atvevo === k.keszulek || x.atvevo === k.azonossag) {
+      return 'az átvevő az azonosság egy MÁSIK készüléke';
     }
   }
   if (!Number.isSafeInteger(k.ido) || k.ido < 0) return 'a kizárás ideje egy nemnegatív egész';
@@ -248,22 +248,22 @@ export function kizarasAlakiHibaja(k) {
 }
 
 /**
- * Az azonosság kulcsa aláírja: „ez a készülék nem az enyém többé — koinonként eddig a sorszámig, onnan az örökös folytatja”.
+ * Az azonosság kulcsa aláírja: „ez a készülék nem az enyém többé — koinonként eddig a sorszámig, onnan az átvevő folytatja”.
  * @param {CryptoKeyPair} azonossagKulcspar
  * @param {string} keszulek - a kizárt készülék kulcsa
- * @param {Array<{koino: string, vagas: number, orokos: string}>} koinok
+ * @param {Array<{koino: string, vagas: number, atvevo: string}>} koinok
  * @param {number} [ido]
  * @returns {Promise<Object>} a kizárás-tanúsítvány
  */
 export async function kizarasKeszitese(azonossagKulcspar, keszulek, koinok, ido = Date.now()) {
   console.log('kizarasKeszitese - KEZDÉS', { koinok: koinok.length });
-  const { szuletes, azonossag, cserek } = await azonossagAdatai(azonossagKulcspar);
-  const rendezett = [...koinok].map((x) => ({ koino: x.koino, vagas: x.vagas, orokos: x.orokos }))
+  const { letrejotte, azonossag, cserek } = await azonossagAdatai(azonossagKulcspar);
+  const rendezett = [...koinok].map((x) => ({ koino: x.koino, vagas: x.vagas, atvevo: x.atvevo }))
     .sort((a, b) => (a.koino < b.koino ? -1 : a.koino > b.koino ? 1 : 0));
   const k = { tipus: KIZARAS_TIPUS, azonossag, keszulek, koinok: rendezett, ido };
   const alairas = await crypto.subtle.sign({ name: ALGORITMUS }, azonossagKulcspar.privateKey,
     new TextEncoder().encode(await lenyomat(k)));
-  const kesz = { ...k, szuletes, ...(cserek ? { cserek } : {}), alairas: bajtokBase64Url(new Uint8Array(alairas)) };
+  const kesz = { ...k, letrejotte, ...(cserek ? { cserek } : {}), alairas: bajtokBase64Url(new Uint8Array(alairas)) };
   const hiba = kizarasAlakiHibaja(kesz);
   if (hiba) throw new Error('kizarasKeszitese: ' + hiba);
   console.log('kizarasKeszitese - VÉGE');
@@ -277,8 +277,8 @@ export async function kizarasKeszitese(azonossagKulcspar, keszulek, koinok, ido 
 export async function kizarasEllenorzese(k) {
   const hiba = kizarasAlakiHibaja(k);
   if (hiba) return { rendben: false, ok: hiba };
-  const lanc = await kezeloLancRendben(k.szuletes, k.cserek, k.azonossag);
-  if (!lanc.rendben) return { rendben: false, ok: 'a kizárás születése: ' + lanc.ok };
+  const lanc = await kezeloLancRendben(k.letrejotte, k.cserek, k.azonossag);
+  if (!lanc.rendben) return { rendben: false, ok: 'a kizárás létrejötte: ' + lanc.ok };
   try {
     const kulcs = await crypto.subtle.importKey('raw', base64UrlBajtok(lanc.kulcsok.at(-1)), { name: ALGORITMUS }, false, ['verify']);
     const jo = await crypto.subtle.verify({ name: ALGORITMUS }, kulcs, base64UrlBajtok(k.alairas),
@@ -290,13 +290,13 @@ export async function kizarasEllenorzese(k) {
 }
 
 /**
- * A kizárás egy koinoban: a vágás és az örökös — ha a koino nincs felsorolva, a vágás 0 (a kizárt egyetlen eseménye sem
- * számít), örökös nincs.
- * @returns {{vagas: number, orokos: string|null}}
+ * A kizárás egy koinoban: a vágás és az átvevő — ha a koino nincs felsorolva, a vágás 0 (a kizárt egyetlen eseménye sem
+ * számít), átvevő nincs.
+ * @returns {{vagas: number, atvevo: string|null}}
  */
 export function kizarasKoinoban(k, koino) {
   const x = (k?.koinok ?? []).find((y) => y.koino === koino);
-  return x ? { vagas: x.vagas, orokos: x.orokos } : { vagas: 0, orokos: null };
+  return x ? { vagas: x.vagas, atvevo: x.atvevo } : { vagas: 0, atvevo: null };
 }
 
 // ===================================
@@ -342,7 +342,7 @@ export async function ujKeszulek(azonossagKulcspar, nev = 'készülék') {
  */
 export async function keszulekBiztositasa(tarolo, azonossagKulcspar, nev = 'készülék') {
   console.log('keszulekBiztositasa - KEZDÉS', { nev });
-  const { azonossag } = await azonossagAdatai(azonossagKulcspar);   // ⭐⭐ D128 (②a): a név a születésből
+  const { azonossag } = await azonossagAdatai(azonossagKulcspar);   // ⭐⭐ D128 (②a): a név a létrejöttéből
   const leiras = await tarolo.olvas();
   if (leiras?.mi === 'koino-keszulek' && leiras.tanusitvany?.azonossag === azonossag
       && (await tanusitvanyEllenorzese(leiras.tanusitvany)).rendben) {

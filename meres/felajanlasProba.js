@@ -27,12 +27,12 @@ const NAP = 24 * 3600 * 1000;
 async function gondolat(cim) {
   const a = await ujEember(KOINO);
   const b = await ujEember(KOINO);
-  const szuletes = await a.tesz('GondolatLetrehozas', { cim, meret: 10 });
+  const letrejotte = await a.tesz('GondolatLetrehozas', { cim, meret: 10 });
   const pontEsemenyek = [
-    await a.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 30 }),
-    await b.tesz('TudatpontRendezes', { entitas: szuletes.azonosito, pont: 20 })
+    await a.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 30 }),
+    await b.tesz('TudatpontRendezes', { entitas: letrejotte.azonosito, pont: 20 })
   ];
-  return { a, b, szuletes, pontEsemenyek, bejegyzesek: bejegyzesekEpitese({ szuletes, pontEsemenyek }) };
+  return { a, b, letrejotte, pontEsemenyek, bejegyzesek: bejegyzesekEpitese({ letrejotte, pontEsemenyek }) };
 }
 
 // Rontás: a csoport kulcsa nem a hely régiója → egy bejegyzés rossz csoportba → bukik.
@@ -82,21 +82,21 @@ proba('⭐ ami fel lett ajánlva, nem megy újra — ami változott (új mélys�
 proba('⭐⭐ a megújítás újrahasznosul, amíg érvényes a mai csomagra és nem esedékes — változáskor és a soros napján új kell', async () => {
   const g = await gondolat('Közös park');
   const esemenyek = g.bejegyzesek[0].esemenyek;
-  const t = csomagTulajdonosai(esemenyek, g.szuletes.azonosito);
-  const elso = sorosRend(g.szuletes.azonosito, t)[0];
+  const t = csomagTulajdonosai(esemenyek, g.letrejotte.azonosito);
+  const elso = sorosRend(g.letrejotte.azonosito, t)[0];
   const ember = elso === g.a.szerzo ? g.a : g.b;
   const jwk = await crypto.subtle.exportKey('jwk', ember.kulcspar.privateKey)   /* ⭐⭐ D128 (③): a készülék kulcsa */;
   const T0 = Date.now();
-  const regi = megujitasKeszitese(jwk, ember.szerzo, ember.keszulek, { koino: KOINO, g: g.szuletes.azonosito, esemenyek, ido: T0 });
-  const alap = { koino: KOINO, g: g.szuletes.azonosito, esemenyek, szerzo: ember.szerzo, regi };
+  const regi = megujitasKeszitese(jwk, ember.szerzo, ember.keszulek, { koino: KOINO, g: g.letrejotte.azonosito, esemenyek, ido: T0 });
+  const alap = { koino: KOINO, g: g.letrejotte.azonosito, esemenyek, szerzo: ember.szerzo, regi };
   const most = megujitasUjrahasznalhato({ ...alap, most: T0 + NAP }) === regi;
   const esedekes = megujitasUjrahasznalhato({ ...alap, most: T0 + 21 * NAP }) === null;
   const harmadik = await ujEember(KOINO);
-  const ujPont = await harmadik.tesz('TudatpontRendezes', { entitas: g.szuletes.azonosito, pont: 90 });
+  const ujPont = await harmadik.tesz('TudatpontRendezes', { entitas: g.letrejotte.azonosito, pont: 90 });
   const masCsomag = megujitasUjrahasznalhato({ ...alap, esemenyek: [...esemenyek, ujPont], most: T0 + NAP }) === null;
-  let j = megujitasFeljegyzese(uresFelajanlasJegyzek(), g.szuletes.azonosito, regi);
+  let j = megujitasFeljegyzese(uresFelajanlasJegyzek(), g.letrejotte.azonosito, regi);
   return most && esedekes && masCsomag && megujitasUjrahasznalhato({ ...alap, regi: null }) === null
-    && j.megujitasok[g.szuletes.azonosito].alairas === regi.alairas;
+    && j.megujitasok[g.letrejotte.azonosito].alairas === regi.alairas;
 });
 
 proba('A kiszolgáló szűrője: a bejegyzés helye a tartó régióinak valamelyikébe esik-e', async () => {

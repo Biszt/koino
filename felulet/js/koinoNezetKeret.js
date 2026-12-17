@@ -134,7 +134,7 @@ export function lapraValtas() {
 
 /**
  * A beépített nézet (ma a síkidom) kerete — a `Modal` helyett, ugyanazzal a felülettel (`init`, `megnyitas`, `bezaras`), hogy az
- * örökölt nézet-osztály alig változzon. A fejléce nincs (Csaba, 2026-08-17: a síkidom fejléce csak helyet vett el a vászontól): a ✕
+ * átvett nézet-osztály alig változzon. A fejléce nincs (Csaba, 2026-08-17: a síkidom fejléce csak helyet vett el a vászontól): a ✕
  * a nézet fölött lebeg, jobbra fent, és a paklira visz vissza.
  */
 export class LapNezetKeret {
@@ -244,7 +244,7 @@ function lapElrejtese(rejt) {
   if (pakli) pakli.hidden = rejt;
   const tovabb = document.getElementById('tovabb');
   if (tovabb && rejt) tovabb.hidden = true;
-  // ⚠️ A testvér-jelző kacsacsőrei a lap aljára (`body`) kerülnek, és a pakli újrakérdezése vissza is teszi őket — a nézet fölött
+  // ⚠️ A szomszéd-jelző kacsacsőrei a lap aljára (`body`) kerülnek, és a pakli újrakérdezése vissza is teszi őket — a nézet fölött
   // ne lebegjenek: amíg a nézet látszik, a lap jele (`koino-nezet-fut`) rejti őket (és a pakli állapot-sorát).
   document.body.classList.toggle('koino-nezet-fut', rejt);
 }

@@ -230,8 +230,8 @@
 }
 
 /* amíg a nézet látszik, a pakli lebegő jelei és állapot-sora rejtve (a pakli újrakérdezése visszatenné őket) */
-body.koino-nezet-fut .testver-jelzo,
-body.koino-nezet-fut .koino-testver-hiany,
+body.koino-nezet-fut .szomszed-jelzo,
+body.koino-nezet-fut .koino-szomszed-hiany,
 body.koino-nezet-fut #allapot {
   display: none !important;
 }

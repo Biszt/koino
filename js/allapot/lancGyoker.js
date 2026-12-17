@@ -49,7 +49,7 @@ import {
   allapotBizonyitek, allapotBizonyitekEllenorzese
 } from '../esemeny/osszegzoFa.js';
 import { lancLepese, ujLancAllas } from './szabalyok.js';
-import { AZONOSITO_MINTA, azonositoAlaku, esemenyKoinoja, koinoSzuleteseE, lancKulcsa, PONT_TIPUSOK } from '../esemeny/esemeny.js';
+import { AZONOSITO_MINTA, azonositoAlaku, esemenyKoinoja, koinoLetrejotteE, lancKulcsa, PONT_TIPUSOK } from '../esemeny/esemeny.js';
 import { alapHorgony, alapokAlapja, HORGONY_TIPUSOK } from './tagsag.js';   // ⭐⭐ D128 (9.9): a lánc alapja
 import { koinoSzabalyai, ALAP_SZABALYOK } from '../esemeny/koinoSzabalyok.js';
 import { lancNezete } from './koinoLanc.js';
@@ -171,7 +171,7 @@ export async function hozottBizonyitekokOnbizonyitasa(e) {
 /**
  * Egy saját esemény hatása az állásra — a szabály ítéletével (`szabalyok.js` `lancLepese` — a szabály-réteg UGYANEZT hívja).
  * ⚠️ A saját láncot itt mindig hézagtalanul ismerjük (különben a lánc-gyökér null), tehát folytonos.
- * ⭐ D118/2: a keret a koinoé — ⭐⭐ D128 (9.9): a láncé (az alap + a kapott). ⭐ D118 (⑤b): a hozott (az ős láncából jött)
+ * ⭐ D118/2: a keret a koinoé — ⭐⭐ D128 (9.9): a láncé (az alap + a kapott). ⭐ D118 (⑤b): a hozott (a tő láncából jött)
  * pont-esemény a számított összeggel — mint a szabály-rétegben.
  * @returns {'pont'|'kapott'|null} melyik fa változott (ami nem számít, az a régi értéket hagyja érvényben)
  */
@@ -244,12 +244,12 @@ export async function lancGyokerLancbol(elozmenyek, alap, nezet = null, alapok =
 }
 
 /**
- * ⭐ D118/2 (①b): a koino tudatpont-kerete a tárból — lenyomat-nevű koinonál a születés azonosítója maga a koino neve
+ * ⭐ D118/2 (①b): a koino tudatpont-kerete a tárból — lenyomat-nevű koinonál a létrejötte azonosítója maga a koino neve
  * (egy kérdés); ha nincs meg (vagy a régi alak), a mai érték.
  */
 export async function koinoKerete(tar, koino) {
-  const szuletes = azonositoAlaku(koino) ? await tar?.esemeny?.(koino) : null;
-  return koinoSzabalyai(szuletes ?? null).tudatpontKeret;
+  const letrejotte = azonositoAlaku(koino) ? await tar?.esemeny?.(koino) : null;
+  return koinoSzabalyai(letrejotte ?? null).tudatpontKeret;
 }
 
 /**
@@ -267,7 +267,7 @@ export async function lancAlapjai(tar, koino, szerzo) {
   const mind = { keret, horgonyLanca: null, kulcs: keret + '|' };
   if (typeof szerzo !== 'string' || typeof tar?.azonossagEsemenyei !== 'function') return mind;
   const horgonyok = (await tar.azonossagEsemenyei(szerzo)).filter((e) => HORGONY_TIPUSOK.has(e?.tipus)
-    && (e.tipus !== 'KoinoLetrehozas' ? esemenyKoinoja(e) === koino : koinoSzuleteseE(e, koino)));
+    && (e.tipus !== 'KoinoLetrehozas' ? esemenyKoinoja(e) === koino : koinoLetrejotteE(e, koino)));
   const h = alapHorgony(horgonyok);
   if (!h) return mind;
   const horgonyLanca = lancKulcsa(h);
@@ -382,12 +382,12 @@ async function allapotIg(tar, koino, lanc, meddig, tarolo) {
   const szerzo = await lancSzerzoje(tar, lanc);
   const alapjai = await lancAlapjai(tar, koino, szerzo);
   const keret = alapokAlapja(alapjai, lanc);
-  // ⭐⭐ D128 (①d, 9.10): a kizárt készülék vágás utáni eseményei nem a lánc részei (az örökös folytatja).
+  // ⭐⭐ D128 (①d, 9.10): a kizárt készülék vágás utáni eseményei nem a lánc részei (az átvevő folytatja).
   const kizarasok = await tarKizarasai(tar, szerzo);
   const lancon = (e) => nezet.tagja(e) && !kizartE(e, kizarasok);
   // ⭐⭐ D118 (⑤b): a szerző LÁNCA a koinoban — a bekapcsolódóé a hozott előtaggal (a napló a teljes láncot fedi), a kiosztás a
   // jelen réteg szerint (a hozott pontok a számított összeggel, az elhagyottak nélkül). Eddig a koino nevére szűrt: a
-  // bekapcsolódó lánca az 1. sorszámon „nem ép” volt, és a gyermekbeli eseményei lánc-gyökér nélkül születtek.
+  // bekapcsolódó lánca az 1. sorszámon „nem ép” volt, és a sarjbeli eseményei lánc-gyökér nélkül létrejöttek.
   const nezet = await lancNezete(tar, koino, lanc);
   let tarbeli = memoria.get(tar);
   if (!tarbeli) { tarbeli = new Map(); memoria.set(tar, tarbeli); }
@@ -397,7 +397,7 @@ async function allapotIg(tar, koino, lanc, meddig, tarolo) {
   // ⚠️ A fájl hibája nem hiba: a gyorsítótár elhagyható, a lánc pótolja.
   const fajlbol = tarolo ? await fajlbolAllapot(await tarolo.olvas().catch(() => null), lanc) : null;
   for (const jelolt of [tarbeli.get(lanc), fajlbol]) {
-    // ⭐ D118/2: a kép a koino keretével készült — ha azóta megjött a születés (más kerettel), a lánc újraszámolja.
+    // ⭐ D118/2: a kép a koino keretével készült — ha azóta megjött a létrejötte (más kerettel), a lánc újraszámolja.
     // ⭐ D118 (⑤b): és a lánc nézetével (ha azóta bekapcsolódtam, más a lánc és a kiosztás).
     if (jelolt && jelolt.sorszam <= meddig && jelolt.keret === keret && (jelolt.nezet ?? '') === nezet.kulcs
         && jelolt.alapKulcs === alapjai.kulcs && await illikALanchoz(tar, nezet, jelolt)) {

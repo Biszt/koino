@@ -33,12 +33,12 @@
 //
 // ===== A MODELL =====
 //
-// N készülék, mindegyiknek K kötése (kölcsönösek — a kötés mindkét oldalon a cseréből születik).
+// N készülék, mindegyiknek K kötése (kölcsönösek — a kötés mindkét oldalon a cseréből létrejön).
 // Mindenki a SAJÁT órája szerinti ablak-határon kezdi a körét; az órák 0…S ms-mal csúsznak. Egy
 // csere D1…D2 ms-ig tart, és a VÉGÉN mindkét fél megkapja, amit a másik a KEZDETÉN tudott. Egy
 // pár között egyszerre egy csere fut (FOGLALT) — aki közben hívná, csatlakozik hozzá. Egy
 // készülék csak a SAJÁT körében kezdeményez (a kapuja közben bárkit kiszolgál). A hír a 0.
-// ablak előtt születik egy véletlen készüléken.
+// ablak előtt létrejön egy véletlen készüléken.
 //
 // ⚠️ AMIT SZÁNDÉKOSAN NEM MODELLEZ: a hálózati hibát, a néma kötést, a NAT-ot, a tábla-olvasást —
 // azokat a terepmérések és a `buliMeres.js` nézik. *Egy műszer, egy kérdés: az IRÁNYOK.*

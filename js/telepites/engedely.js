@@ -16,7 +16,7 @@
  * meghívókban is ez van); a kérdés a telepítő minden további lépése előtt jön, és nemmel a program törlődik (frissítésnél a mostani
  * áll vissza), a csomagokra a telepítő rákérdez (TE3 — más is használhatja őket).
  *
- * Használják: `koino.js` (a `telepites engedely` és `telepites elutasitas` — a kulcs születése ELŐTT, a `termux/telepit.sh` hívja),
+ * Használják: `koino.js` (a `telepites engedely` és `telepites elutasitas` — a kulcs létrejötte ELŐTT, a `termux/telepit.sh` hívja),
  * `meres/engedelyProba.js`.
  */
 

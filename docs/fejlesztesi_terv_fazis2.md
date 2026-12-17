@@ -8205,7 +8205,7 @@ próbák 58 (1922 / 1734).
 6. **A dokumentáció** — a CLAUDE.md és az élő leírások; a korábbi D-szakaszok és az idézetek változatlanok (történet).
 7. **Az újrakezdés** — a push után a teszt koinók elölről (a laptopon és a telefonon).
 
-**A névjegyzék (1. lépés — javaslat, Csaba jóváhagyására):**
+**A névjegyzék (1. lépés — ✅ Csaba jóváhagyta, 2026-12-17: *„Igen, kezdd”*):**
 
 | régi szó | látható szó | azonosító (új) |
 |---|---|---|
@@ -8224,6 +8224,46 @@ próbák 58 (1922 / 1734).
 
 ⚠️ A gépi csere csapdái (a 2026-11-21-i „koinó → koino” csere tanulsága): a szó-részletek (`osok` a `tulajdonosok`-ban, `gyerek` a `gyereksz…`-ban),
 Csaba idézetei, a korábbi D-szakaszok és a más értelmű előfordulások — ezért fájlonként, a mag próbáival lépésenként.
+
+**✅ A 2–6. lépés KÉSZ (2026-12-17 este — Csaba: *„Igen, kezdd”*):** a mag, a program, a felület és a próbák **egy gépi menetben** —
+így a mag csak EGYSZER változott.
+- **Az eszköz** (a scratchpadban, nem a tárban): egy szeletelő (kód / megjegyzés / szöveg / regex), a kódban az azonosítók részenként
+  (`szuloTagsagaEpitese` → `toveTagsagaEpitese`, `KOINO_SZULETES_KULCS` → `KOINO_LETREJOTTE_KULCS`), a szövegben a magyar szóalakok
+  ragozva (≈560 alak — `szülőjéhez` → `tövéhez`, `gyerekeit` → `hajtásait`, `családjába` → `erdejébe`), a névelő igazítva (a/az), az
+  igekötős igék tagadásban, „csak” és kérdőszó után, „itt / ott / akkor” mögött szétválva („nem jön létre”, „itt jön létre”), és
+  ⛔ Csaba idézetei (a „…” egy „Csaba” után) változatlanul. A DHT-részeken (a kosarak fáján) a „szülő” → **tágabb kosár**, a
+  „nagyszülő” → **kettővel tágabb kosár**, a gyerek-kosár → **szűkebb kosár**.
+- **A kör:** 255 fájl, ≈9900 csere (a mag 23 fájlja ≈1440, a program 58 ≈2480, a felület 79 ≈2010, a próbák 95 ≈4000); négy fájl
+  átnevezve: `TestverJelzo.js` → `SzomszedJelzo.js`, `testverJelzo.css` → `szomszedJelzo.css`, `testverRendezes.js` →
+  `szomszedRendezes.js`, `csaladCsereMeres.js` → `erdoCsereMeres.js`. A kézikönyv bejegyzés-nevei is (`kezikonyv/fogalom/koino-sarj`,
+  `…/tudatpont-modositas/tovek`, `…/uj-hajtas`, `…/vissza-az-atvettre`, `…/reszletek/erdo`, `…/athelyezes/tove`, `…/csomag/uj-tove`).
+- **A névjegyzéken túl** (ugyanebben a menetben, a „minden család-szó” elv szerint): **ős** → tő (`osok` → `tovek`, `oslanc` →
+  `tolanc`); **árva** a fában → **tő nélküli** (`toNelkuli`), másutt (gazdátlan író, bejegyzés, pont) → **gazdátlan**; **örökös** (a
+  kizárt készülék láncát folytató — D128) → **átvevő** (`atvevo` — a mag kizárás-mezője is); **öröklődik** → **átszáll**; **nemzedék**
+  (a koino-lánc szintje) → **szint**, a szállítás-nemzedék (D124) → **változat**, a terjedés nemzedéke → **hullám**; **nagyszülő** (a
+  fában) → „a tő töve”.
+- **Kézzel** (ahol a gépi csere ütközött volna, vagy a bájt számít): `szuloje` → `tovetAdo` (az össz-pont minta-ellenőrzésének
+  függvénye), a pakliban `toveEntitas` / `toEntitas`, a koino.js-ben `szulok` → `tovekTerkepe`, `koinoSzuletese()` →
+  `koinoLetrejotteEsemenye()`; a rendezett mező-listák (a kulcsok ábécérendje) igazítva — a készülék-tanúsítvány
+  (`…keszulek,letrejotte,nev,tipus`) és a kizárás egy koinoja (`atvevo,koino,vagas`).
+- ⛔ **Az egyetlen szándékos maradék:** a hirdetőtábla erdő-rekeszének só-címkéje (`tabla.js` `ERDO_SO_CIMKE = '|csalad|'`) — rögzített
+  protokoll-bájt, nem név: a D124 ⑤ szerint az 1-es tábla bájtra a régi (a `nyelvProba.js` a git-ből elővett régi programmal veti
+  össze). Ha egyszer ez is menjen, az a tábla 2-es változata.
+- A prototípusból átvett felület-fájlok közül 21 most szándékosan eltér (`kapuProba.js` `SZANDEKOSAN_MAS`); a „NEM VAK” minta a
+  `HamburgerMenu.js` (bájtra a prototípusé).
+- **Az új mag-név:** `AfDe6QnedJRuOYZZvuMD6TQUzNbx3NzC6mVo-YlVmC0` (a régi: `Y6w6HqDJVSpR9o-7H-xVl7P2GQ4fWEOh_BgP5IvTC-Q`) — a mostani teszt koinók az új programmal nem
+  folytathatók.
+- **A dokumentáció:** a CLAUDE.md jelen-idejű részei (a futtatás és az architektúra) átírva; a korábbi D-szakaszok, az átvizsgálások,
+  a naplók és a dátumos leírások (`alappillerek.md`, `gepezet.md`, `folyamatabra.md` …) történetként változatlanok — bennük a régi
+  nevek a régi kódra utalnak. Csaba idézetei mindenütt szó szerint.
+- **A próbák:** csoportonként (2026-12-17/18 éjjel; Csaba két élő folyamata mellett): alap 166, állapot 416, fa 59, fájl 90, csere 524
+  (+2 ismert), parancssor 292, felület 176 — az 1723-ból 4 bukás, mind megfejtve: a `koino … tove=` paraméter levágása a régi
+  `szulo=` hosszával (javítva — külön zöld), a nézet-leírás (`nezetFeluletLeirasa.md` — a gépi menet kihagyta, javítva — a `nezet`
+  14/14), és a felület két böngészős lap-próbája (`magyarazat`: a „rángatozik” és a Részletes adatok) — ⚠️ ez a kettő a commit ELŐTTI
+  változaton is ugyanígy bukik (külön munkakönyvtárban mérve), tehát nem a D143 ② okozza; külön vizsgálandó. A futás közben két
+  eszköz-hiba is kibukott, és a menet tisztán újrafutott: a regex-határoló és a mondatvégi pont kódnak látszott (`/… hajtasa/`), és a
+  síkidom útja egy sablon-szövegben (`sikidom/hajtások?…`) ékezetet kapott.
+- ⏭️ **7. Az újrakezdés** — a push után a teszt koinók elölről (a laptopon és a telefonon).
 
 ### D144. A MEGHÍVÁS ÉS A ROUTERFAJTÁK: „AZ EGYIK MEGHÍVÁS NEM SIKERŰLT” — MÉRÉS, KIMONDÁS, MEGOLDÁS (2026-12-17)
 

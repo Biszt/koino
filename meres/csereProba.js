@@ -20,7 +20,7 @@ import {
 } from '../js/csere/csere.js';
 // ⚠️ 2026-09-26 óta (D69/2) a vonal-próbák a UDP-résen futnak: a `vonal.js` TCP-nyitói
 // (`figyeloIndulasa`, `csereVonalon`, `tcpNyito`) és a `tcpPajzsfuras` kikerültek.
-import { parbeszed, csaladNyitasbol, CSALAD_KORLAT } from '../js/csere/vonal.js';
+import { parbeszed, erdoNyitasbol, ERDO_KORLAT } from '../js/csere/vonal.js';
 import { pajzsfuras, pajzsfurasTobbfele, stunbolCim } from '../js/csere/pajzsfuro.js';
 import {
   csereUdpResen, udpKapcsolat, fajlRandevu, fajlUdpResen, szeletUdpResen
@@ -659,40 +659,40 @@ proba('⛔ RÉGI PROTOKOLLÚ TÁRS: tiszta törés — a csere megnevezett hibá
   }
 });
 
-// ⭐⭐ A GYEREK-BEJELENTÉS (C 7.) ÉS A RÉSZVÉTEL (a (b) előképe): aki CSAK a szülő szeletében vesz
-// részt, az megkapja a gyerek SZÜLETÉSÉT (a szülő halmazában van) — de a gyerek szeletének többi
+// ⭐⭐ A HAJTÁS-BEJELENTÉS (C 7.) ÉS A RÉSZVÉTEL (a (b) előképe): aki CSAK a tő szeletében vesz
+// részt, az megkapja a hajtás LÉTREJÖTTÉT (a tő halmazában van) — de a hajtás szeletének többi
 // eseményét (egy tudatpontot) nem, mert abban nem vesz részt.
 //
 // ⚠️ KÉT PRÓBA, KÉT ŐR: mi jut át a FOGADÓHOZ (ezt a fogadó szűrője is védi, ha a küldő hibás
 // volna), és mit KÜLD a küldő (ezt a részvétel bemondása védi). Egy próbában a két őr egymást
 // takarná — a rontás-próba így derítette ki.
-async function gyerekCsere() {
+async function hajtasCsere() {
   const anna = await ujEember(KOINO);
-  const szulo = await anna.tesz('GondolatLetrehozas', { cim: 'Szülő', meret: 10 });
-  const gyerek = await anna.tesz('GondolatLetrehozas', { cim: 'Gyerek', meret: 10, szulo: szulo.azonosito });
-  const pont = await anna.tesz('TudatpontRendezes', { entitas: gyerek.azonosito, pont: 2 });
+  const tove = await anna.tesz('GondolatLetrehozas', { cim: 'Tő', meret: 10 });
+  const hajtas = await anna.tesz('GondolatLetrehozas', { cim: 'Hajtás', meret: 10, tove: tove.azonosito });
+  const pont = await anna.tesz('TudatpontRendezes', { entitas: hajtas.azonosito, pont: 2 });
 
-  const egyik = await ujTar(); await ment(egyik, [szulo, gyerek, pont]);
-  const masik = await ujTar(); await ment(masik, [szulo]);
+  const egyik = await ujTar(); await ment(egyik, [tove, hajtas, pont]);
+  const masik = await ujTar(); await ment(masik, [tove]);
 
   const eredmeny = await csereDroton(egyik, masik, '127.0.0.1', {
-    // A másik CSAK a szülő szeletében vesz részt.
-    masikBeallitas: { reszvesz: (k) => k === szulo.azonosito }
+    // A másik CSAK a tő szeletében vesz részt.
+    masikBeallitas: { reszvesz: (k) => k === tove.azonosito }
   });
   const nala = (await koinoEsemenyei(masik, KOINO)).map((e) => e.azonosito);
-  return { eredmeny, nala, gyerek, pont };
+  return { eredmeny, nala, hajtas, pont };
 }
 
-proba('⭐⭐ A GYEREK SZÜLETÉSE A SZÜLŐ KÖRÉBEN TERJED — a gyerek szeletének többi eseménye nem jut át', async () => {
-  const { eredmeny, nala, gyerek, pont } = await gyerekCsere();
+proba('⭐⭐ A HAJTÁS LÉTREJÖTTE A TŐ KÖRÉBEN TERJED — a hajtás szeletének többi eseménye nem jut át', async () => {
+  const { eredmeny, nala, hajtas, pont } = await hajtasCsere();
   return eredmeny.egyeztetoUzenetek >= 1
-    && nala.includes(gyerek.azonosito)          // ⭐ a születés megjött (a szülő köréből)
-    && !nala.includes(pont.azonosito)           // ⛔ a gyerek szeletének többi eseménye nem
+    && nala.includes(hajtas.azonosito)          // ⭐ a létrejötte megjött (a tő köréből)
+    && !nala.includes(pont.azonosito)           // ⛔ a hajtás szeletének többi eseménye nem
     && nala.length === 2;
 });
 
-proba('⭐ …és a küldő nem is küldi: csak a születést (a részvételt a társ bemondta)', async () => {
-  const { eredmeny } = await gyerekCsere();
+proba('⭐ …és a küldő nem is küldi: csak a létrejöttét (a részvételt a társ bemondta)', async () => {
+  const { eredmeny } = await hajtasCsere();
   return eredmeny.kuldott === 1;
 });
 
@@ -718,14 +718,14 @@ proba('⭐⭐ EGY SZELETEN BELÜL MINDKÉT IRÁNYBAN: csak a hiányzó eseménye
 });
 
 // ⛔⛔ A KI NEM MONDHATÓ SZELET-KULCS (2026-09-27, átnézés — mérve). A kapu az `entitas`-t és a
-// születés `szulo`-ját addig BÁRMILYEN szövegként átengedte; a vonal viszont csak 43 jeles kulcsot
+// létrejötte `tove`-ját addig BÁRMILYEN szövegként átengedte; a vonal viszont csak 43 jeles kulcsot
 // fogad el (`tartomany.js`, az ELTERO listája). Mérve: egyetlen ilyen esemény a tárban a csere
 // MINDEN körét megakasztotta azzal a társsal, akinél nincs meg (HIBAS-EGYEZTETES vagy „Hibás
 // ELTERO”) — semmi más nem ment át, a másik fél pedig a tétlenségi óráig várt.
 // ⭐ D77 óta a kapu nem engedi be (a kapu próbája: `esemenyProba.js`). ⚠️ Egy RÉGEBBI programmal
 // tárolt ilyen esemény viszont a tárban lehet — ezt a próba a kapu megkerülésével (`hozzafuz`)
 // teszi be, és azt méri, hogy a csere a 40. mérés elvével távol tartja: nem hirdeti, nem küldi.
-// ⚠️ KÉT PRÓBA, mert két úton kerül ilyen kulcs a szeletek jegyzékébe (a szelet és a szülő).
+// ⚠️ KÉT PRÓBA, mert két úton kerül ilyen kulcs a szeletek jegyzékébe (a szelet és a tő).
 async function kiNemMondhatoCsere(mereg) {
   const anna = await ujEember(KOINO);
   const bela = await ujEember(KOINO);
@@ -746,9 +746,9 @@ async function kiNemMondhatoCsere(mereg) {
   return { rendben: kapuElutasitja && bentVan, m, n, nalaEgyik, nalaMasik };
 }
 
-proba('⛔⛔ A KI NEM MONDHATÓ SZÜLŐ (a születés szulo-ja nem 43 jeles) nem akasztja meg a cserét — és nem utazik', async () => {
+proba('⛔⛔ A KI NEM MONDHATÓ TŐ (a létrejötte tove-ja nem 43 jeles) nem akasztja meg a cserét — és nem utazik', async () => {
   const { rendben, m, n, nalaEgyik, nalaMasik } = await kiNemMondhatoCsere((anna) =>
-    anna.tesz('GondolatLetrehozas', { cim: 'Rossz szülő', meret: 10, szulo: 'x' }));
+    anna.tesz('GondolatLetrehozas', { cim: 'Rossz tő', meret: 10, tove: 'x' }));
   return rendben
     && nalaEgyik.includes(n.azonosito)            // ⭐ a csere lement, az újdonság átjött
     && !nalaMasik.includes(m.azonosito);          // ⛔ amit a kapu nem enged be, azt nem hirdetjük
@@ -807,11 +807,11 @@ proba('⭐ MÁS KOINO: a csere azonnal véget ér, és nem keveredik semmi', asy
 
 proba('⛔ a társ nyitása a nyitó lenyomat számítása KÖZBEN érkezik — nem vész el (az üzenetsor az első await előtt)', async () => {
   // ⚠️ Mérve (2026-10-26, a D119 ③ kézi próbáján, ~6 futásból egyszer): a kapcsolat a megérkezett darabot nyugtázza és
-  // továbbadja; ha az üzenetsor még nem hallgatott rá (a születés halmaz-lenyomatát számoltuk), a társ nyitása elveszett, és az
+  // továbbadja; ha az üzenetsor még nem hallgatott rá (a létrejötte halmaz-lenyomatát számoltuk), a társ nyitása elveszett, és az
   // első olvasott üzenet a következője lett („Várt üzenet: NYITAS, érkezett: CIMEK”).
   const anna = await ujEember(KOINO);
-  const szuletes = await anna.tesz('KoinoLetrehozas', { nev: 'Próba', leiras: null, alapitok: [], zart: false });
-  const mienk = await ujTar(); await ment(mienk, [szuletes]);
+  const letrejotte = await anna.tesz('KoinoLetrehozas', { nev: 'Próba', leiras: null, alapitok: [], zart: false });
+  const mienk = await ujTar(); await ment(mienk, [letrejotte]);
   const { EventEmitter } = await import('node:events');
   const k = new EventEmitter();
   Object.assign(k, { remoteAddress: '127.0.0.1', remotePort: 1, setEncoding() {}, write: () => true,
@@ -820,7 +820,7 @@ proba('⛔ a társ nyitása a nyitó lenyomat számítása KÖZBEN érkezik — 
   setImmediate(() => k.emit('data', JSON.stringify({ uzenet: 'NYITAS', koino: 'masik-koino', lenyomat: 'x' }) + '\n'));
   const ora = setTimeout(() => k.emit('end'), 3000);
   try {
-    const r = await parbeszed(k, mienk, KOINO, { koinoSzuletes: szuletes });
+    const r = await parbeszed(k, mienk, KOINO, { koinoLetrejotte: letrejotte });
     return r.masKoino === 'masik-koino';
   } catch {
     return false;
@@ -829,18 +829,18 @@ proba('⛔ a társ nyitása a nyitó lenyomat számítása KÖZBEN érkezik — 
   }
 });
 
-proba('⭐ D119 (③): a társ családja a nyitásából — a nyitott koinoja és a „cs” lista; a régi és a hibás nyitás nem család', () => {
+proba('⭐ D119 (③): a társ erdeje a nyitásából — a nyitott koinoja és a „cs” lista; a régi és a hibás nyitás nem erdő', () => {
   const k1 = 'A'.repeat(43), k2 = 'B'.repeat(43), k3 = 'C'.repeat(43);
-  const jo = csaladNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: [k2, k3, k2] });
-  const ures = csaladNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: [] });
+  const jo = erdoNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: [k2, k3, k2] });
+  const ures = erdoNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: [] });
   return JSON.stringify(jo) === JSON.stringify([k1, k2, k3])   // a nyitott koino is benne (a két fél így ugyanazt számolja)
     && JSON.stringify(ures) === JSON.stringify([k1])
-    && csaladNyitasbol({ uzenet: 'NYITAS', koino: k1 }) === null                              // a régi program: nincs család
-    && csaladNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: 'x' }) === null
-    && csaladNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: [k2, 7] }) === null
-    && csaladNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: ['x'.repeat(65)] }) === null
-    && csaladNyitasbol({ uzenet: 'NYITAS', cs: [k2] }) === null
-    && csaladNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: Array.from({ length: CSALAD_KORLAT + 1 }, () => k2) }) === null;
+    && erdoNyitasbol({ uzenet: 'NYITAS', koino: k1 }) === null                              // a régi program: nincs erdő
+    && erdoNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: 'x' }) === null
+    && erdoNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: [k2, 7] }) === null
+    && erdoNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: ['x'.repeat(65)] }) === null
+    && erdoNyitasbol({ uzenet: 'NYITAS', cs: [k2] }) === null
+    && erdoNyitasbol({ uzenet: 'NYITAS', koino: k1, cs: Array.from({ length: ERDO_KORLAT + 1 }, () => k2) }) === null;
 });
 
 proba('⭐ A MAPPA is tiszta marad — nem csak a számított állapot', async () => {
@@ -1621,7 +1621,7 @@ proba('⛔ A KORLÁT A RÉTEGBEN VAN — keret nélkül hívva is legfeljebb KER
 });
 
 proba('⭐ D119 (③): a kérő kimondja, hogy végzett (FAJLVEGE) — a kiszolgáló nem várja ki a tétlenségi órát', async () => {
-  // ⚠️ Mérve (a családi csere kézi próbáján): a kiszolgáló a kérő utolsó fájlja után még a tétlenségi óráig (a kezdőnél a
+  // ⚠️ Mérve (az erdőbeli csere kézi próbáján): a kiszolgáló a kérő utolsó fájlja után még a tétlenségi óráig (a kezdőnél a
   // kétszereséig) várt — a két fél 10–20 mp különbséggel ért a munka végére. Itt az óra 4 mp: a kiszolgáló a kérő után
   // legfeljebb 1,5 mp-cel végez (a FAJLVEGE nélkül ≥ 4 mp).
   const { fajlBlobTarolo } = await import('../js/tar/fajlTar.js');
@@ -1728,7 +1728,7 @@ proba('⭐⭐ RONTÁS-PRÓBA: a lezárás NEM dobhatja el az utolsó darabot (5�
   // tizenhat vesztés kell, hanem HAT* — és az már nem „sosem".
   //
   // ⛔ MÉRVE: ez a próba **6 futásból 1-szer bukott** (az eredeti, D67 előtti kódon 5-ből
-  // 1-szer egy testvér-próba) — vagyis kísérletenként ~3–4%. *Egy néha bukó próba nem
+  // 1-szer egy szomszéd-próba) — vagyis kísérletenként ~3–4%. *Egy néha bukó próba nem
   // szeszélyes: igazat mondott, csak nem arról, amiről hittük.*
   //
   // ⛔⛔⛔ ÉS EGY VALÓDI HOLTPONT, AMIT EZ A PRÓBA TALÁLT MEG (2026-09-14, javítva).
@@ -1861,7 +1861,7 @@ proba('A kiáltás alakja: apró és unalmas (a koino rejtett jele, port, jel)',
 });
 
 proba('⭐⭐ D89/7: A KOINO AZONOSÍTÓJA NEM HANGZIK EL a wifin — és a rejtett jel kiáltásonként más', () => {
-  const koino = 'zart-csaladi-koino-azonosito';
+  const koino = 'zart-erdobeli-koino-azonosito';
   const egy = felfedezoUzenet('KOPOGOK', koino, 7373, 'jel-1');
   const ketto = felfedezoUzenet('KOPOGOK', koino, 7373, 'jel-2');
   const sajat = kialtasFeldolgozasa(egy, { address: '192.168.1.7', port: 7374 }, koino, 'enjelem');
@@ -2033,7 +2033,7 @@ proba('⭐ A MÁSIK KOINO készüléke ott sem kerül a listára (valódi foglal
 // ⭐ A BÖNGÉSZŐ-LEKÉRÉS — „add ide EZT az egy entitást"
 // ===================================
 //
-// Csaba észrevételéből született: *„böngészés közben az összes entitásnak elérhetőnek kell
+// Csaba észrevételéből létrejött: *„böngészés közben az összes entitásnak elérhetőnek kell
 // lennie."* A rendes csere MINDENT áthoz, amit a másik tud és mi nem — böngészéskor viszont
 // EGYETLEN entitás kell, most azonnal. Amit itt bizonyítani kell, az nem az, hogy „megy a
 // hálózat", hanem hogy **a lekérés VÁLOGAT**.
@@ -2090,7 +2090,7 @@ proba('⭐⭐ D85: a javaslat és a szavazat a SAJÁT szeletében — és az ér
   const kulcspar = await tesztKeszulek();
   const szerzo = kulcspar.azonossag;
   const kornyezet = { koino: KOINO, kulcspar, szerzo, tar: szolgalo };
-  const szuletes = await koinoLetrehozasa(kornyezet, 'Bejelentés');
+  const letrejotte = await koinoLetrehozasa(kornyezet, 'Bejelentés');
   const g1 = await gondolatLetrehozasa(kornyezet, { cim: 'Első' });
   const g2 = await gondolatLetrehozasa(kornyezet, { cim: 'Második' });
   await tudatpontRendezese(kornyezet, g1.azonosito, 100);
@@ -2113,8 +2113,8 @@ proba('⭐⭐ D85: a javaslat és a szavazat a SAJÁT szeletében — és az ér
 
   // ⭐ A VONALON: a másik készülék csak a második gondolat szeletét kéri.
   const kero = await ujTar();
-  // ⭐⭐ D128: a koino születése minden tagnál megvan (azzal lépett be) — és az alapító készülékének tanúsítványát is hozza.
-  await esemenyMentese(kero, szuletes);
+  // ⭐⭐ D128: a koino létrejötte minden tagnál megvan (azzal lépett be) — és az alapító készülékének tanúsítványát is hozza.
+  await esemenyMentese(kero, letrejotte);
   await szeletResen(szolgalo, kero, g2.azonosito);
   const nala = (await koinoEsemenyei(kero, KOINO)).map((e) => e.azonosito);
   const vonalJo = nala.includes(g2.azonosito) && nala.includes(j.azonosito)
@@ -2285,25 +2285,25 @@ proba('⛔⛔ AZ ABLAKON TÚLI DARABOT NEM NYUGTÁZZUK — a határtalan puffer 
 // ⛔⛔ A STUN-VÁLASZ OLVASÁSA — a 18. mérés által talált hiba őre (2026-09-13)
 // ===================================
 //
-// A `stunbolCim` korábban **vakon négy bájtot olvasott IPv4-ként**, a család-bájt nélkül.
+// A `stunbolCim` korábban **vakon négy bájtot olvasott IPv4-ként**, az erdő-bájt nélkül.
 // Amikor a tükör IPv6-on felelt, ebből `32.1.76.77` lett — ami valójában a saját
 // `2001:4c4d…` cím **első négy bájtja**. ⭐ Ez **érveléssel nem volt megfogható, csak
 // bájtokkal**: a válasz szép volt, a szám hihető, és teljesen hamis.
 
 /** Egy STUN-válasz bájtjai, kézzel összerakva (rögzített tranzakció-azonosítóval). */
-function stunValaszBajtok({ csalad, cim, port }) {
+function stunValaszBajtok({ erdo, cim, port }) {
   const tranz = Buffer.alloc(12);
   for (let i = 0; i < 12; i++) tranz[i] = 0x10 + i;
   const suti = Buffer.from([0x21, 0x12, 0xA4, 0x42]);
 
-  const cimBajtok = csalad === 4
+  const cimBajtok = erdo === 4
     ? Buffer.from(cim.split('.').map(Number))
     : Buffer.from(cim.split(':').flatMap((c) => {
       const n = parseInt(c, 16); return [n >> 8, n & 0xff];
     }));
 
   const ertek = Buffer.alloc(4 + cimBajtok.length);
-  ertek[1] = csalad === 4 ? 0x01 : 0x02;
+  ertek[1] = erdo === 4 ? 0x01 : 0x02;
   ertek.writeUInt16BE(port ^ 0x2112, 2);
   for (let i = 0; i < cimBajtok.length; i++) {
     ertek[4 + i] = cimBajtok[i] ^ (i < 4 ? suti[i] : tranz[i - 4]);
@@ -2324,18 +2324,18 @@ function stunValaszBajtok({ csalad, cim, port }) {
 }
 
 proba('⭐ A STUN IPv4-válaszából a cím és a port pontosan visszajön', async () => {
-  const v = stunbolCim(stunValaszBajtok({ csalad: 4, cim: '31.46.250.205', port: 63495 }));
-  return v !== null && v.cim === '31.46.250.205' && v.port === 63495 && v.csalad === 4;
+  const v = stunbolCim(stunValaszBajtok({ erdo: 4, cim: '31.46.250.205', port: 63495 }));
+  return v !== null && v.cim === '31.46.250.205' && v.port === 63495 && v.erdo === 4;
 });
 
 proba('⛔⛔ Az IPv6-választ NEM olvassuk IPv4-nek — a 18. mérés hibája', async () => {
   const cim = '2001:4c4d:25c3:6300:25f5:3818:439c:d6d4';
-  const v = stunbolCim(stunValaszBajtok({ csalad: 6, cim, port: 7373 }));
+  const v = stunbolCim(stunValaszBajtok({ erdo: 6, cim, port: 7373 }));
   if (v === null) return false;
 
   // ⛔ EZ A LÉNYEG: a régi kód `32.1.76.77`-et adott — a fenti cím első négy bájtját,
-  // pontnak olvasva. Ha valaki kiveszi a család-bájt vizsgálatát, ez a próba bukik.
-  return v.csalad === 6 && v.cim === cim && v.port === 7373 && !v.cim.includes('.');
+  // pontnak olvasva. Ha valaki kiveszi az erdő-bájt vizsgálatát, ez a próba bukik.
+  return v.erdo === 6 && v.cim === cim && v.port === 7373 && !v.cim.includes('.');
 });
 
 // ===================================
@@ -2579,7 +2579,7 @@ proba('⭐⭐ D109 (KK4): az idegennek a csere a keret maradékáig küld — a 
   const esemenyek = await lanc(anna, 6);
   const egyik = await ujTar(); await ment(egyik, esemenyek);
   const masik = await ujTar();
-  // ⭐⭐ D128: a lánc első eseménye a tanúsítványt is hozza (nagyobb — ②a óta a születéssel ~2× egy rendes esemény), és a
+  // ⭐⭐ D128: a lánc első eseménye a tanúsítványt is hozza (nagyobb — ②a óta a létrejöttével ~2× egy rendes esemény), és a
   // későbbi körökben az első küldött esemény a kísérőben viszi ugyanezt — a keret körönként egy ilyet és egy rendeset enged.
   const meret = Buffer.byteLength(JSON.stringify({ uzenet: 'ESEMENY', esemeny: esemenyek[1] })) + 40;
   const elsoMeret = Buffer.byteLength(JSON.stringify({ uzenet: 'ESEMENY', esemeny: esemenyek[0] })) + 40;

@@ -84,7 +84,7 @@ proba('A döntési idő letelte ELŐTT: folyamatban', async () => {
   return j.statusz === 'folyamatban';
 });
 
-proba('Egyöntetű támogatás → ELFOGADVA, és megszületik az egyezmény', async () => {
+proba('Egyöntetű támogatás → ELFOGADVA, és létrejön az egyezmény', async () => {
   const eset = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Tamogat'] });
   const j = await javaslatAllapot(eset, eset.kezdet + 10 * NAP);
   return j.statusz === 'elfogadva' && j.egyezmeny !== null;
@@ -115,12 +115,12 @@ proba('A küszöb ALATT egy hajszállal: ELVETVE (kerekítés nem menti meg)', a
   return j.statusz === 'elvetve' && j.tamogatottsagEzrelek === 509;
 });
 
-// ===== ⭐⭐ D118/2 (①b): A KÜSZÖBÖK ALAPÉRTÉKE A KOINO SZÜLETÉSÉBŐL =====
+// ===== ⭐⭐ D118/2 (①b): A KÜSZÖBÖK ALAPÉRTÉKE A KOINO LÉTREJÖTTÉBŐL =====
 //
-// Ahol egy gondolatra nincs érték javaslat, ott a koino alapértéke dönt — és az a születésben áll, nem a programban.
+// Ahol egy gondolatra nincs érték javaslat, ott a koino alapértéke dönt — és az a létrejöttében áll, nem a programban.
 // ⚠️ Rontás: ha a `javaslatokSzamitasa` a mai `ALAP_KUSZOBOK`-at veszi, a 66%-os koinoban is elfogad.
 
-proba('⭐⭐ D118/2 (①b): a koino küszöb-alapértéke a születéséből — 3 / 5 támogatás a mai (51%) koinoban elfogad, a 66%-osban elvet',
+proba('⭐⭐ D118/2 (①b): a koino küszöb-alapértéke a létrejöttéből — 3 / 5 támogatás a mai (51%) koinoban elfogad, a 66%-osban elvet',
   async () => {
     const eset = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Tamogat', 'Ellenez', 'Ellenez'] });
     const alapito = await ujEember();
@@ -267,21 +267,21 @@ proba('⛔ D134 (ET-2/6): ha mindenki tartózkodik, NINCS elfogadás — a nulla
 
 // ===== AZ EGYEZMÉNY =====
 
-proba('Az egyezmény hordozza a SZÜLETÉSE körülményeit (pillanatkép)', async () => {
+proba('Az egyezmény hordozza a LÉTREJÖTTE körülményeit (pillanatkép)', async () => {
   const eset = await esetFelepitese({ szavazatok: ['Tamogat', 'Tamogat', 'Ellenez'] });
   const j = await javaslatAllapot(eset, eset.kezdet + 10 * NAP);
   const e = j.egyezmeny;
   return e.pillanatkep.tamogatok === 2
       && e.pillanatkep.ellenzok === 1
       && e.muvelet === 'Modositas'
-      && typeof e.megszuletett === 'number';
+      && typeof e.letrejott === 'number';
 });
 
 // ===== A LEZÁRÁS IDŐRENDBEN (Csaba jóváhagyása, 2026-08-28) =====
 //
 // Ez a három próba 2026-08-28-ig BUKOTT volna. Mérve: egy elvetett javaslat egy
 // utólagos szavazattól ELFOGADVA lett, majd egy továbbitól újra elvetve — vagyis az
-// egyezmény megszületett, aztán megszűnt létezni.
+// egyezmény létrejött, aztán megszűnt létezni.
 
 /**
  * Segéd: új e-ember, aki adott IDŐBEN tesz tudatpontot az entitásra, és ugyanakkor
@@ -463,7 +463,7 @@ proba('Ugyanaz az eseményhalmaz MÁS időpontban: más státusz, azonos számok
 
 // ===== ⛔⛔ A SZAVAZÁS JOGOSULTSÁGA — A SZÁMÍTÁSBAN (2026-09-07) =====
 //
-// ⚠️ Ez a szakasz egy VALÓDI rés miatt született: a jogosultságot eddig csak a felület
+// ⚠️ Ez a szakasz egy VALÓDI rés miatt létrejött: a jogosultságot eddig csak a felület
 // nézte (`pakli.js`, `szavazhatok`), a számítás minden szavazatot beleszámolt. *Amit a
 // számítás nem ellenőriz, az nem szabály, csak illemtan* — a másik gépen futó felület
 // nem véd semmitől; egy kézzel írt `Szavazat` eseménnyel bárki dönthetett volna.
@@ -621,7 +621,7 @@ proba('⛔⛔ AKI A DÖNTÉS ALATT KISZÁLL, annak a szavazata OTT MARAD', async
 
 proba('⭐ EGYSZERRE tesz pontot és szavaz: a saját lánc sorrendje dönt, nem az azonosító', async () => {
   // ⚠️ Ezt egy BUKOTT próba hozta ki (2026-09-07): a tudatpont és a szavazat ugyanabban
-  // az ezredmásodpercben születik (a felületen ez a normális), és az azonosító szerinti
+  // az ezredmásodpercben létrejön (a felületen ez a normális), és az azonosító szerinti
   // holtverseny-döntő fordítva is sorolhatta — ilyenkor a szavazat némán kiesett.
   const eset = await esetFelepitese({ szavazatok: [] });
 
@@ -645,8 +645,8 @@ proba('Érték javaslat nélkül az alapértelmezett küszöbök érvényesek', 
 
 // ⭐⭐ D85 T3 (a2), Csaba, 2026-10-03: A DÖNTÉSI CSOMAG TARTALMA — ami a több érintettes döntéshez kell, és
 // semmi más: a javaslat, a szavazatai a lezárásig, az érintettek létrehozása, és az érintettek pont- és
-// küszöb-eseményei — a javaslat születése előttiekből szerzőnként csak a legnagyobb sorszámú (a többit
-// felülírta), az ablakból (születés → lezárás) mind; a lezárás után semmi, más entitásról semmi.
+// küszöb-eseményei — a javaslat létrejötte előttiekből szerzőnként csak a legnagyobb sorszámú (a többit
+// felülírta), az ablakból (létrejötte → lezárás) mind; a lezárás után semmi, más entitásról semmi.
 proba('⭐⭐ D85 T3: a döntési csomag tartalma — a döntés bemenete a lezárásig, a felülírt régi nélkül', async () => {
   const T = Date.UTC(2026, 0, 10), LEZARAS = T + 3600_000;
   const alapito = await ujEember(), a = await ujEember(), b = await ujEember(), c = await ujEember();

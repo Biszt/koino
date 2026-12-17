@@ -5,7 +5,7 @@
 // Csaba (2026-11-19): „az információk, egy "i" jelre kattínva, előjön egy értehtő magyarázat, arra a részre. ilyen i betüket, szinte
 // minden hova rakni kéne, a menübe, az összes modal ősszes részéhez, az alsósáv is kapjon i betüt, meg a fejléc is”.
 //
-//   · A HELYEK (`MAGYARAZAT_HELYEK`): egy CSS-választó (és ha kell, a felirat eleje) → egy kézikönyv-név. ⛔ Az örökölt, a
+//   · A HELYEK (`MAGYARAZAT_HELYEK`): egy CSS-választó (és ha kell, a felirat eleje) → egy kézikönyv-név. ⛔ Az átvett, a
 //     prototípussal BÁJTRA azonos fájlokhoz nem nyúlunk (`meres/kapuProba.js`): a jelet a lap KIRAJZOLÁSA UTÁN tesszük a helyére —
 //     egy figyelő (`MutationObserver`) minden változás után megnézi, hol hiányzik (ahogy a `koinoModalok.js` is a modálok köré
 //     írja a koinos többletet).
@@ -31,7 +31,7 @@ import { aktivEntitasMentese } from './utils/authHelper.js';
 /**
  * Hova kerül ⓘ: a választó (a dokumentumban), ha kell a felirat (`felirat` — az elem szövegének eleje; ha `cimke` is van, annak
  * a belső elemnek a szövege, pontos egyezéssel), a kézikönyv-név, és hogyan (`mod`): `elejere` / `vegere` — az elem belsejébe,
- * elölre / hátra; `utana` — az elem mögé (testvérként: gomb mellé); ⭐ `szovegutan` (2026-12-03, a nagy ⓘ-bővítés) — az elem első
+ * elölre / hátra; `utana` — az elem mögé (szomszédként: gomb mellé); ⭐ `szovegutan` (2026-12-03, a nagy ⓘ-bővítés) — az elem első
  * szövege mögé: egy mezőt magába foglaló címkében (`<label>A címe<input></label>`) a felirat és a mező közé.
  * ⭐ A próba (`meres/kezikonyvProba.js`) nézi, hogy minden itteni név szerepel-e a program alap-tartalmában.
  */
@@ -40,7 +40,7 @@ import { aktivEntitasMentese } from './utils/authHelper.js';
 const menuPont = (felirat, nev) => ({ hely: '#hamburger-menu-kontener .hamburger-menu-pont', cimke: '.hamburger-menu-pont__felirat',
   felirat, nev: 'kezikonyv/menu/' + nev, mod: 'vegere' });
 // ⭐ D129 (④b): a KÁRTYA menüje — ugyanaz az elem, a kártya saját tartójában (a pontjai a kártyát és az ágát érintik). ⭐⭐ D138 ③: a
-// koinó-kártya is az örökölt kártya (a ☰-ja ugyanabban a tartóban) — a pakli kártyáinak ⓘ-i NEM kerülnek rá (`:not`)
+// koinó-kártya is az átvett kártya (a ☰-ja ugyanabban a tartóban) — a pakli kártyáinak ⓘ-i NEM kerülnek rá (`:not`)
 const kartyaMenuPont = (felirat, nev) => ({ hely: '.pakli-kartya:not(.koino-ter-kartya) .pakli-kartya__hamburger-kontener .hamburger-menu-pont',
   cimke: '.hamburger-menu-pont__felirat', felirat, nev: 'kezikonyv/kartya/menu/' + nev, mod: 'vegere' });
 // ⭐⭐ D138 ③: a KOINÓ-KÁRTYA menüje (a tér egy koinójának ☰-ja) — a koino egészére vonatkozó pontok; ahol ugyanaz az ablak nyílik,
@@ -87,7 +87,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.pakli-kartya:not(.koino-ter-kartya) .pakli-kartya__hamburger-kontener .hamburger-menu-panel', nev: 'kezikonyv/kartya/menu',
     mod: 'elejere' },
   // ----- ⭐⭐ D138 ③ a KOINÓ-KÁRTYA (a tér): EGY ⓘ a számai elején (a kártya egésze — a részei a buborékból), a ☰ panel tetején és
-  // minden pontján; a két saját ablaka (a címe mellett), a Részletek családfája és „Csatlakozom…” gombja -----
+  // minden pontján; a két saját ablaka (a címe mellett), a Részletek erdeje és „Csatlakozom…” gombja -----
   { hely: '.koino-ter-kartya__szamok', nev: 'kezikonyv/ter/kartya', mod: 'elejere' },
   { hely: KOINO_MENU + ' .hamburger-menu-panel', nev: 'kezikonyv/ter/kartya/menu', mod: 'elejere' },
   koinoMenuPont('Részletek…', 'reszletek'), koinoMenuPont('Az őrjárat…', 'orjarat'),
@@ -97,7 +97,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { ...koinoMenuPont('Törlés erről a készülékről…', ''), nev: 'kezikonyv/ter/menu/eltavolitas' },
   { hely: '.modal-cim', felirat: 'ℹ️ Részletek — ', nev: 'kezikonyv/ter/kartya/menu/reszletek', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🛰 Az őrjárat — ', nev: 'kezikonyv/ter/kartya/menu/orjarat', mod: 'vegere' },
-  { hely: '.koino-ter-reszletek__csalad-sor:first-child', nev: 'kezikonyv/ter/kartya/menu/reszletek/csalad', mod: 'vegere' },
+  { hely: '.koino-ter-reszletek__erdo-sor:first-child', nev: 'kezikonyv/ter/kartya/menu/reszletek/erdo', mod: 'vegere' },
   { hely: '.koino-ter-reszletek__csatlakozom', nev: 'kezikonyv/ter/menu/csatlakozas', mod: 'vegere' },
   kartyaMenuPont('Értesítések', 'ertesitesek'), kartyaMenuPont('Tudatpontok', 'tudatpontok'),
   kartyaMenuPont('Részvételi beállítások', 'reszveteli-beallitasok'), kartyaMenuPont('Keresés', 'kereses'),
@@ -109,7 +109,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   kartyaMenuPont('Részletes adatok', 'reszletes-adatok'), kartyaMenuPont('Küszöb érték javaslat', 'kuszob-ertek-javaslat'),
   kartyaMenuPont('Értesítési beállítások', 'ertesitesi-beallitasok'), kartyaMenuPont('Felderítés…', 'felderites'),
   // ----- ⭐ D129 (④c) az ablakok: az ablak CÍME mellett egy ⓘ. Ahol a menüpont ⓘ-je már elmondja az ablakot, az ablaké UGYANARRA a
-  // bejegyzésre mutat (egy magyarázat egy dologról — a közösség egy helyen javítja). Az örökölt ablakot a tartalma jelöli
+  // bejegyzésre mutat (egy magyarázat egy dologról — a közösség egy helyen javítja). Az átvett ablakot a tartalma jelöli
   // (`:has(...)` — a kártyáról nyitott, ágra szűkített változat is), a koinosat a címe. -----
   { hely: '.modal-panel:has(.kereses-modal) .modal-cim', nev: 'kezikonyv/menu/kereses', mod: 'vegere' },
   { hely: '.modal-panel:has(.struktura-modal) .modal-cim', nev: 'kezikonyv/menu/struktura', mod: 'vegere' },
@@ -162,7 +162,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-cim', felirat: '📝 Az adataid', nev: 'kezikonyv/menu/eember-beallitasok', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '⚙️ eember beállítások', nev: 'kezikonyv/menu/eember-beallitasok', mod: 'vegere' },
   // ----- ⭐⭐ A NAGY ⓘ-BŐVÍTÉS (2026-12-03 — Csaba: „minden opció mellett lenne i betü, az összes modalt bele értve”;
-  // `docs/magyarazat_bovites.md`): minden választás és mező a saját bejegyzésével, az ablakénak gyermekeként (a két lépéses
+  // `docs/magyarazat_bovites.md`): minden választás és mező a saját bejegyzésével, az ablakénak hajtásaként (a két lépéses
   // választásnál az első gombján). A1 — a program ablaka (a visszaút a telepítés ablakában is ugyanez) -----
   { hely: '.koino-telepites button[data-muvelet="vissza"]', nev: 'kezikonyv/ter/menu/program/vissza', mod: 'vegere' },
   { hely: '.koino-telepites button[data-muvelet="frissites-urlap"]', nev: 'kezikonyv/ter/menu/program/frissites', mod: 'vegere' },
@@ -287,7 +287,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.ertesitesi-beallitas-modal__sor:has(input[value="tudatpontValtozas"]) .ertesitesi-beallitas-modal__felirat', nev: 'kezikonyv/menu/ertesitesi-beallitasok/tudatpont-valtozas', mod: 'vegere' },
   { hely: '.ertesitesi-beallitas-modal__kuszob-sor:has(#tk-sajat-direkt) .ertesitesi-beallitas-modal__kuszob-bazis', nev: 'kezikonyv/menu/ertesitesi-beallitasok/tudatpont-valtozas/sajat', mod: 'vegere' },
   { hely: '.ertesitesi-beallitas-modal__kuszob-sor:has(#tk-ossz-direkt) .ertesitesi-beallitas-modal__kuszob-bazis', nev: 'kezikonyv/menu/ertesitesi-beallitasok/tudatpont-valtozas/ossz', mod: 'vegere' },
-  { hely: '.ertesitesi-beallitas-modal__sor:has(input[value="ujGyerekEntitas"]) .ertesitesi-beallitas-modal__felirat', nev: 'kezikonyv/menu/ertesitesi-beallitasok/uj-gyerek', mod: 'vegere' },
+  { hely: '.ertesitesi-beallitas-modal__sor:has(input[value="ujHajtasEntitas"]) .ertesitesi-beallitas-modal__felirat', nev: 'kezikonyv/menu/ertesitesi-beallitasok/uj-hajtas', mod: 'vegere' },
   { hely: '.ertesitesi-beallitas-modal__sor:has(input[value="kuszobValtozas"]) .ertesitesi-beallitas-modal__felirat', nev: 'kezikonyv/menu/ertesitesi-beallitasok/kuszob-valtozas', mod: 'vegere' },
   { hely: '.ertesitesi-beallitas-modal__tudatpont-szuro .ertesitesi-beallitas-modal__felirat', nev: 'kezikonyv/menu/ertesitesi-beallitasok/csak-ahol-pontom-van', mod: 'vegere' },
   { hely: '.ertesitesi-beallitas-modal__sor:has(#ertesites-email-kapcsolo) .ertesitesi-beallitas-modal__felirat', nev: 'kezikonyv/menu/ertesitesi-beallitasok/keszulek', mod: 'vegere' },
@@ -295,7 +295,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.ertesitesi-beallitas-modal__orakoz-cimke', nev: 'kezikonyv/menu/ertesitesi-beallitasok/gyakorisag', mod: 'vegere' },
   { hely: '.ertesitesi-beallitas-modal__utem-sor:has(#ertesites-email-mod-azonnal) strong', nev: 'kezikonyv/menu/ertesitesi-beallitasok/azonnal', mod: 'vegere' },
   { hely: '#ertesites-beallitas-mentes-gomb', nev: 'kezikonyv/menu/ertesitesi-beallitasok/mentes', mod: 'vegere' },
-  { hely: '#ertesites-beallitas-orokolt-gomb', nev: 'kezikonyv/menu/ertesitesi-beallitasok/vissza-az-orokoltre', mod: 'vegere' },
+  { hely: '#ertesites-beallitas-atvett-gomb', nev: 'kezikonyv/menu/ertesitesi-beallitasok/vissza-az-atvettre', mod: 'vegere' },
   // ----- B2 — a meghívóim (az „Új meghívó” tartósan tiltott lehet → utána; a gombok az első AKTÍV soron, az állás az első soron) -----
   { hely: '.meghivo-modal__nev-cimke', nev: 'kezikonyv/menu/meghivoim/nev', mod: 'vegere' },
   { hely: '.meghivo-modal__tanusitas > span', nev: 'kezikonyv/menu/meghivoim/nyilatkozat', mod: 'vegere' },
@@ -317,7 +317,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-profil button[type="submit"]', nev: 'kezikonyv/menu/eember-beallitasok/mentes', mod: 'vegere' },
   { hely: '.modal-panel:has(.koino-profil) .modal-gomb', felirat: 'Most kihagyom', nev: 'kezikonyv/menu/eember-beallitasok/kihagyom', mod: 'vegere' },
   // ----- ⭐⭐ C1 — az új gondolat, kategória és gondolattípus (a címke nélküli mezők dobozában — a stílus teszi a mező mellé), és a
-  // négy küszöb-mező (a közös „küszöbértékek” gyermekei — mind a négy ablakban, az érték javaslatéban is) -----
+  // négy küszöb-mező (a közös „küszöbértékek” hajtásai — mind a négy ablakban, az érték javaslatéban is) -----
   { hely: '.t-modal-mezo:has(> #gondolat-cim)', nev: 'kezikonyv/menu/uj-gondolat/cim', mod: 'vegere' },
   { hely: '.t-modal-mezo:has(> #gondolat-tipus)', nev: 'kezikonyv/menu/uj-gondolat/tipus', mod: 'vegere' },
   { hely: '.t-modal-mezo:has(> #gondolat-kategoria-valaszto)', nev: 'kezikonyv/menu/uj-gondolat/kategoriak', mod: 'vegere' },
@@ -338,14 +338,14 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: 'label.kuszob-mezo__cimke[for$="-alt-reszveteli-kuszob"]', nev: 'kezikonyv/ablak/kuszobok/altalanos/reszvetel', mod: 'vegere' },
   { hely: 'label.kuszob-mezo__cimke[for$="-szavazasi-ido-ertek"]', nev: 'kezikonyv/ablak/kuszobok/altalanos/szavazasi-ido', mod: 'vegere' },
   // ----- C3 — a döntés ablakai: a küszöb érték javaslat (a jelenlegi medián — üresen is —, a mentés), a tudatpont módosítás (a
-  // felmenők a szakasz címénél: a gomb letiltódhat, és a szövegét átírja), a részvételi szerep (a két szerep mindkét ablakban — az
+  // tövek a szakasz címénél: a gomb letiltódhat, és a szövegét átírja), a részvételi szerep (a két szerep mindkét ablakban — az
   // első pontnál felugró választóban is), a részletes adatok (a „részletek” gombok al-ablakai — a sor felirata mellett; a küszöb-sorok
   // közül csak az elsőn) -----
   { hely: '.ertek-javaslat-modal__aktualis-cim', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/aktualis', mod: 'vegere' },
   { hely: '#ertek-javaslat-aktualis:not(:has(.ertek-javaslat-modal__aktualis-cim))', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/aktualis', mod: 'vegere' },
   { hely: '#ertek-javaslat-mentes-gomb', nev: 'kezikonyv/kartya/menu/kuszob-ertek-javaslat/mentes', mod: 'vegere' },
   { hely: 'label.tudatpont-modal__cimke[for="tudatpont-ertek"]', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/pont', mod: 'vegere' },
-  { hely: '#tudatpont-felmeno-cim', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/felmenok', mod: 'vegere' },
+  { hely: '#tudatpont-tove-cim', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/tovek', mod: 'vegere' },
   { hely: '#tudatpont-modal-mentes-gomb', nev: 'kezikonyv/kartya/menu/tudatpont-modositas/mentes', mod: 'vegere' },
   { hely: '.szerepvalaszto__opcio:has(input[value="passziv"]) > span', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok/passziv', mod: 'vegere' },
   { hely: '.szerepvalaszto__opcio:has(input[value="aktiv"]) > span', nev: 'kezikonyv/kartya/menu/reszveteli-beallitasok/aktiv', mod: 'vegere' },
@@ -362,16 +362,16 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // ⭐⭐ D133 (2026-12-05): a módosítás típus- és kategória-mezője (csak gondolatnál épül — a C2-ben nem épült)
   { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-tipus"]', nev: 'kezikonyv/ablak/javaslat/modositas/tipus', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-kategoria"]', nev: 'kezikonyv/ablak/javaslat/modositas/kategoriak', mod: 'vegere' },
-  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Új tő', nev: 'kezikonyv/ablak/javaslat/athelyezes/szulo', mod: 'vegere' },
+  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Új tő', nev: 'kezikonyv/ablak/javaslat/athelyezes/tove', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-tipus"]', nev: 'kezikonyv/ablak/javaslat/egyesites/tipus', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-nev"]', nev: 'kezikonyv/ablak/javaslat/egyesites/nev', mod: 'vegere' },
-  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Az új', nev: 'kezikonyv/ablak/javaslat/egyesites/szulo', mod: 'vegere' },
+  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Az új', nev: 'kezikonyv/ablak/javaslat/egyesites/tove', mod: 'vegere' },
   { hely: '.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/egyesites/forrasok', mod: 'vegere' },
   { hely: '.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/egyesites/uj-forras', mod: 'vegere' },
   { hely: '.javaslat-modal__csomag-tetel:first-child > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/tetel', mod: 'vegere' },
   { hely: '.javaslat-modal__csomag-tetel:first-child > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/muvelet', mod: 'vegere' },
   { hely: '.javaslat-modal__csomag-tetel:first-child > div > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/uj-cim', mod: 'vegere' },
-  { hely: '.javaslat-modal__csomag-tetel:first-child > div > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/uj-szulo', mod: 'vegere' },
+  { hely: '.javaslat-modal__csomag-tetel:first-child > div > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', nev: 'kezikonyv/ablak/javaslat/csomag/uj-tove', mod: 'vegere' },
   { hely: '.javaslat-modal__csomag-tetel:first-child > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/csomag/tetel-eltavolitasa', mod: 'vegere' },
   { hely: '#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb', nev: 'kezikonyv/ablak/javaslat/csomag/uj-tetel', mod: 'vegere' },
   { hely: '.javaslat-modal__mezo-csoport:has(> #indoklas-szerkeszto-kontener) > .javaslat-modal__cimke', nev: 'kezikonyv/ablak/javaslat/indoklas', mod: 'vegere' },
@@ -463,7 +463,7 @@ function jelKeszitese(nev) {
 //
 // Eddig egy gombra szánt ⓘ a gomb BELSEJÉBE került (`vegere`): a „Létrehozás” gomb jobb fele az ⓘ volt (sötétzöld a sötétzöldön — alig
 // látszott), és az oda eső kattintás a magyarázatot nyitotta a létrehozás helyett. ⭐ Most egy akciógomb (gomb, link, gomb-szerepű elem)
-// ⓘ-je a gomb UTÁN áll, testvérként, kis távolsággal — a gomb egész felülete a gombé. Kivétel: a menü sorai (a sor széles, az ⓘ a jobb
+// ⓘ-je a gomb UTÁN áll, szomszédként, kis távolsággal — a gomb egész felülete a gombé. Kivétel: a menü sorai (a sor széles, az ⓘ a jobb
 // szélén ül, távol a felirattól), a listák kattintható sorai (az értesítések, a tudatpontok), a javaslat-típus csempéi és a struktúra / a síkidom vezérlő-gombjai (a sarkukban — külön stílus).
 
 /** Ezekben az ⓘ a gombon BELÜL marad (a széles menüsor jobb szélén, a csempe sarkában). */
@@ -471,7 +471,7 @@ const GOMBON_BELUL = '.hamburger-menu-pont, .ertesitesek-modal__elem, .tudatpont
   + '.struktura-modal__vezerlo-gomb, .sikidom-modal__vezerlo-gomb';
 
 /**
- * Az elem (vagy egy őse) egy akciógomb-e, aminek az ⓘ-je a gomb mögé kerül — a gomb, vagy null.
+ * Az elem (vagy egy töve) egy akciógomb-e, aminek az ⓘ-je a gomb mögé kerül — a gomb, vagy null.
  * @param {Element} elem
  * @returns {Element|null}
  */
@@ -654,8 +654,8 @@ function buborekRajzolasa(buborek, jel, nev, elozok, b) {
   const pont = kozossegi > 0
     ? ' · ' + kozossegi.toLocaleString() + ' tudatpont van rajta' + (b.sajatPont > 0 ? ' (tőled ' + b.sajatPont.toLocaleString() + ')' : '')
     : '';
-  const reszek = (b.gyerekek ?? []).length
-    ? '<div class="koino-magyarazat__reszek"><span>Részei:</span><ul>' + b.gyerekek.map((g) =>
+  const reszek = (b.hajtasok ?? []).length
+    ? '<div class="koino-magyarazat__reszek"><span>Részei:</span><ul>' + b.hajtasok.map((g) =>
       '<li><button type="button" class="koino-magyarazat__resz" data-nev="' + html(g.nev) + '">' + html(g.cim ?? g.nev) + '</button></li>')
       .join('') + '</ul></div>'
     : '';
@@ -707,7 +707,7 @@ export function magyarazatInditasa() {
     setTimeout(() => { utemezve = false; jelekElhelyezese(); }, 30);
   }).observe(document.body, { childList: true, subtree: true });
 
-  // ⭐ Az ⓘ kattintása (és Enter/szóköz) — a szülő elem (gomb, címke, menüpont) ne kapja meg.
+  // ⭐ Az ⓘ kattintása (és Enter/szóköz) — a tő elem (gomb, címke, menüpont) ne kapja meg.
   const nyit = (esemeny) => {
     const jel = esemeny.target.closest?.('.' + JEL_OSZTALY);
     if (!jel) return false;

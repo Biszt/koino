@@ -17,7 +17,7 @@ rajzolja meg a maga módján: fában, térképen, naptárban vagy listában.
 - A **legelején a nyilatkozat** áll (lent). Nyilatkozat nélkül a fájl nem nézet: a program nem veszi fel.
 - A lapon fut, a pakli helyén, egy **zárt keretben**. Olvas, de nem ír: pontot, javaslatot vagy szavazatot nem tesz. Ha valamit tenni
   kell, a nézet megkérheti a lapot, hogy nyisson meg egy kártyát (`megnyit`), és ott az e-ember cselekszik.
-- A rajza **nem bizonyíték**. A nézet mutat; a döntés a pakli valódi kártyáin születik.
+- A rajza **nem bizonyíték**. A nézet mutat; a döntés a pakli valódi kártyáin jön létre.
 
 ## A nyilatkozat — a fájl legelején
 
@@ -68,7 +68,7 @@ A program a nézet kódja **elé** egy kis klienst tesz. A nézet ezt a `window.
 ## A hiányzó adat
 
 A készülék nem mindig ismeri a koino egészét. Ha egy kérdéshez valami hiányzik, a **program** elkéri a társaktól. Ugyanazt kéri,
-amit egy beépített nézet kérne ugyanerre: a `gyerekek` a síkidom útján, az `entitasok` a pakli útján. A nézet maga soha nem éri el
+amit egy beépített nézet kérne ugyanerre: a `hajtasok` a síkidom útján, az `entitasok` a pakli útján. A nézet maga soha nem éri el
 a hálózatot.
 
 - A válasz `betoltes` mezője igaz, ha a program most elkért valamit.
@@ -80,7 +80,7 @@ a hálózatot.
 
 - Adat: nincs.
 - Válasz: `{ azonosito, nev, szabalyok, felulet, nezet: { kartya, modul, cim } }`.
-  - `azonosito`: a koino neve, a születésének lenyomata.
+  - `azonosito`: a koino neve, a létrejöttének lenyomata.
   - `nev`: a koino olvasható neve.
   - `szabalyok`: a koino szabályai, név szerinti egész számokkal (pl. a tudatpont-keret és a küszöbök). Új szabály is megjelenhet benne.
   - `felulet`: a változat.
@@ -96,12 +96,12 @@ a hálózatot.
 
 - Adat (minden mező elhagyható):
   - `darab`: hányat kér egyszerre (1–100, alapból 100).
-  - `rendezes`: a sorrend: `hierarchikus` (a fa sorrendje, a szülő a gyermekei előtt; ez az alap), `ido`, `sajatPont` vagy
+  - `rendezes`: a sorrend: `hierarchikus` (a fa sorrendje, a tő a hajtásai előtt; ez az alap), `ido`, `sajatPont` vagy
     `agazatiPont`.
   - `irany`: `novekvo` vagy `csokkeno`. A `hierarchikus` alapból növekvő, a többi csökkenő.
   - `kurzor`: a következő oldal, az előző válasz `kovetkezo` mezőjéből. A szűrők a lapozás alatt maradjanak ugyanazok.
   - A szűrők (mind együtt teljesüljenek; egy listán belül elég az egyik):
-    - `ag`: egy kártya azonosítója. Csak ennek az ágnak a kártyái: maga és minden leszármazottja.
+    - `ag`: egy kártya azonosítója. Csak ennek az ágnak a kártyái: maga és minden ágbelije.
     - `tipus`: típus-nevek listája, pl. `["Gondolat", "Egyezmeny"]`.
     - `gondolatTipus`: gondolattípus-azonosítók listája.
     - `kategoria`: kategória-azonosítók listája. Elég, ha a kártya az egyikben benne van.
@@ -110,13 +110,13 @@ a hálózatot.
 - Válasz: `{ entitasok: [ … ], kovetkezo, osszes, betoltes }`.
   - Ha a `kovetkezo` `null`, nincs több oldal.
   - Az `osszes` a szűrőn átmenő ismert kártyák száma.
-  - A `betoltes` igaz, ha a program most elkért valamit (lent: a hiányzó adat). Ilyen például egy felmenő, ami nélkül az `ag` szűrő nem
+  - A `betoltes` igaz, ha a program most elkért valamit (lent: a hiányzó adat). Ilyen például egy tő, ami nélkül az `ag` szűrő nem
     dönthető el.
 - Egy entitás mezői:
   - `azonosito`: a kártya azonosítója (43 jel).
   - `tipus`: pl. `Gondolat`, `Javaslat`, `Egyezmeny`, `Nezet`.
   - `cim`: a kártya címe.
-  - `szulo`: a szülő kártya azonosítója a fában (`null`: legfelső szint).
+  - `tove`: a tő kártya azonosítója a fában (`null`: legfelső szint).
   - `gondolatTipus`: `{ azonosito, nev }` vagy `null`.
   - `kategoriak`: `[{ azonosito, nev }]`.
   - `osszesPont`: a rajta lévő összes tudatpont.
@@ -124,7 +124,7 @@ a hálózatot.
   - `hozzajarulok`: hány e-ember tett rá pontot.
   - `sajatPont`: amennyit az e-ember tett rá.
   - `szerzo`: aki írta (kulcs).
-  - `letrehozva`: mikor született (ezredmásodperc, mint a `Date.now()`), vagy `null`.
+  - `letrehozva`: mikor jött létre (ezredmásodperc, mint a `Date.now()`), vagy `null`.
   - `vanSzoveg`: van-e szövege (a `szoveg` kérdés adja).
   - `javaslat`: ha a kártya javaslat vagy egyezmény, a döntés állása, különben `null`:
     - `fajta`: `szerkesztesi` vagy `altalanos`;
@@ -136,23 +136,23 @@ a hálózatot.
     - `egyezmeny`: igaz, ha elfogadták.
 - ⚠️ A közös kép nagy lehet. A nézet csak annyit lapozzon, amennyit mutat; ne kérje el egyszerre az egészet.
 
-### `gyerekek` — egy kártya gyerekei, a pontjuk szerint
+### `hajtasok` — egy kártya hajtásai, a pontjuk szerint
 
 Ez a síkidom kérdése: ugyanígy, ugyanazzal az adatgyűjtéssel kérdezi a koinot.
 
 - Adat (minden mező elhagyható):
-  - `szulo`: a kártya azonosítója. Ha `null` vagy hiányzik, a legfelső szint.
-  - `minPont`: csak azok a gyerekek, amelyek ágazati pontja legalább ennyi.
+  - `tove`: a kártya azonosítója. Ha `null` vagy hiányzik, a legfelső szint.
+  - `minPont`: csak azok a hajtások, amelyek ágazati pontja legalább ennyi.
   - `darab`: hányat kér egyszerre (1–100, alapból 100).
   - `kurzor`: a folytatás, az előző válasz `kovetkezo` mezőjéből.
-- Válasz: `{ szulo, gyerekek: [ … ], osszesGyerekPont, kovetkezo, teljes, ismert, betoltes }`.
-  - A `gyerekek` elemei ugyanolyanok, mint az `entitasok` elemei, az ágazati pontjuk szerint csökkenő sorrendben.
-  - Az `osszesGyerekPont` az összes gyerek ágazati pontja együtt. A még nem ismert gyerekeké is benne van, ha a program tudja.
-  - Ha a `kovetkezo` `null`, nincs több gyerek a küszöb fölött.
-  - A `teljes` igaz, ha a készülék a szülő minden gyerekét ismeri.
-  - Az `ismert` a már ismert gyerekek száma.
+- Válasz: `{ tove, hajtasok: [ … ], osszesHajtasPont, kovetkezo, teljes, ismert, betoltes }`.
+  - A `hajtasok` elemei ugyanolyanok, mint az `entitasok` elemei, az ágazati pontjuk szerint csökkenő sorrendben.
+  - Az `osszesHajtasPont` az összes hajtás ágazati pontja együtt. A még nem ismert hajtásoké is benne van, ha a program tudja.
+  - Ha a `kovetkezo` `null`, nincs több hajtás a küszöb fölött.
+  - A `teljes` igaz, ha a készülék a tő minden hajtását ismeri.
+  - Az `ismert` a már ismert hajtások száma.
   - A `betoltes` igaz, ha a program most kérte el a hiányzókat.
-- Egy fa vagy egy térkép-szerű nézet így lefelé haladhat: a legfelső szint, aztán egy kártya gyerekei, és így tovább.
+- Egy fa vagy egy térkép-szerű nézet így lefelé haladhat: a legfelső szint, aztán egy kártya hajtásai, és így tovább.
 
 ### `szoveg` — egy kártya szövege
 

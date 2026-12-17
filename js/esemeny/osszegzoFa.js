@@ -113,8 +113,8 @@ export async function uresOsszegzes(fajta, hossz) {
 }
 
 /**
- * Egy BELSŐ csomópont összegzése a két gyerekéből: a darab és az összegek a gyerekekéi, összeadva.
- * @throws {Error} ha a két gyerek összeg-listája eltérő hosszú, vagy az összeg túlcsordul
+ * Egy BELSŐ csomópont összegzése a két hajtásából: a darab és az összegek a hajtásokéi, összeadva.
+ * @throws {Error} ha a két hajtás összeg-listája eltérő hosszú, vagy az összeg túlcsordul
  */
 export async function csomopontOsszegzes(fajta, bal, jobb) {
   if (bal.o.length !== jobb.o.length) throw new Error('osszegzoFa: eltérő hosszú összeg-listák');
@@ -172,7 +172,7 @@ export async function naploGyokere(fajta, levelek, hossz = 0, memo = null) {
   return naploResz(fajta, levelek, 0, levelek.length, hossz, memo);
 }
 
-/** Az index-edik levél útja a [a, b) szakaszban — a testvérek, a levéltől fölfelé. */
+/** Az index-edik levél útja a [a, b) szakaszban — a szomszédok, a levéltől fölfelé. */
 async function naploUt(fajta, levelek, m, a, b, hossz, memo = null) {
   const n = b - a;
   if (n === 1) return [];
@@ -185,7 +185,7 @@ async function naploUt(fajta, levelek, m, a, b, hossz, memo = null) {
 
 /**
  * ⭐ A TAGSÁG BIZONYÍTÉKA: az `index`-edik levél benne van a `levelek` gyökerében.
- * ⚠️ Gyorsítótár nélkül O(n) munka (a testvér-részfákat újraszámolja); a `memo`-val (D98/4) O(log n) részfa-gyökér.
+ * ⚠️ Gyorsítótár nélkül O(n) munka (a szomszéd-részfákat újraszámolja); a `memo`-val (D98/4) O(log n) részfa-gyökér.
  * @param {Map} [memo] - a részfa-gyorsítótár (egy láncé — lásd `MEMO_MERET`)
  * @returns {Promise<{index: number, meret: number, ut: Array<Object>}>}
  */
@@ -349,7 +349,7 @@ export async function naploCsucsGyokere(naplo) {
 // A kanonikus alak: egy S halmaz részfája a d mélységben —
 //   |S| = 0 → üres · |S| = 1 → maga a levél · |S| ≥ 2 → csomópont(a d. bit 0-s fele, az 1-es fele)
 // ⭐ Ebből következik: egy belső csomópont alatt mindig legalább KÉT levél van (az ellenőrzés ezt
-// meg is követeli), és a levél lenyomata nem függ a helyétől (feljebb csúszhat, ha a testvére kiürül).
+// meg is követeli), és a levél lenyomata nem függ a helyétől (feljebb csúszhat, ha a szomszédja kiürül).
 
 /** A kulcs útja: a lenyomata (a bitjei szabják meg a helyét). */
 async function utja(fajta, kulcs) {
@@ -467,22 +467,22 @@ export async function allapotGyokereListabol(fajta, hossz, lista) {
 }
 
 /**
- * ⭐ A BIZONYÍTÉK egy kulcsról: a testvérek a gyökértől lefelé, és a végpont — a kulcs levele, vagy
+ * ⭐ A BIZONYÍTÉK egy kulcsról: a szomszédok a gyökértől lefelé, és a végpont — a kulcs levele, vagy
  * (ha nincs benne) az a levél vagy üres hely, ahol lennie kellene. Így a HIÁNY is bizonyítható.
- * @returns {Promise<{testverek: Array<Object>, vegpont: null|{kulcs, ertek, osszegek}}>}
+ * @returns {Promise<{szomszedok: Array<Object>, vegpont: null|{kulcs, ertek, osszegek}}>}
  */
 export async function allapotBizonyitek(fa, kulcs) {
   const ut = await utja(fa.fajta, kulcs);
-  const testverek = [];
+  const szomszedok = [];
   let cs = fa.gyoker;
   for (let melyseg = 0; cs !== null && !cs.level; melyseg++) {
     const balra = bitje(ut, melyseg) === 0;
-    testverek.push(await osszegzese(fa, balra ? cs.jobb : cs.bal));
+    szomszedok.push(await osszegzese(fa, balra ? cs.jobb : cs.bal));
     cs = balra ? cs.bal : cs.jobb;
   }
   const vegpont = cs === null ? null
     : { kulcs: cs.level.kulcs, ertek: cs.level.ertek, osszegek: [...cs.level.osszegek] };
-  return { testverek, vegpont };
+  return { szomszedok, vegpont };
 }
 
 /** A végpont összegzése és az útja (vagy null, ha a végpont alakja hibás). */
@@ -502,29 +502,29 @@ async function vegpontja(fajta, hossz, vegpont) {
 
 /** A bizonyíték alapellenőrzése, és a végpont összegzése — vagy az ok, amiért elutasítjuk. */
 async function bizonyitekAlapja(fajta, hossz, kulcs, bizonyitek) {
-  const { testverek, vegpont } = bizonyitek ?? {};
-  if (!Array.isArray(testverek) || testverek.length > ALLAPOT_UT_KORLAT) return { ok: 'túl hosszú vagy hibás testvér-lista' };
-  if (!testverek.every((t) => osszegzesAlakja(t, hossz))) return { ok: 'hibás testvér-lista' };
+  const { szomszedok, vegpont } = bizonyitek ?? {};
+  if (!Array.isArray(szomszedok) || szomszedok.length > ALLAPOT_UT_KORLAT) return { ok: 'túl hosszú vagy hibás szomszéd-lista' };
+  if (!szomszedok.every((t) => osszegzesAlakja(t, hossz))) return { ok: 'hibás szomszéd-lista' };
   if (vegpont === undefined) return { ok: 'hiányzó végpont' };
   const vp = await vegpontja(fajta, hossz, vegpont);
   if (!vp) return { ok: 'hibás végpont' };
   const ut = await utja(fajta, kulcs);
-  const m = testverek.length;
+  const m = szomszedok.length;
   // ⛔ Egy MÁSIK kulcs levele csak ott állhat, ahol a mi kulcsunk útja is jár (az első m bit közös).
   if (vp.ut !== null && vegpont.kulcs !== kulcs) {
     for (let i = 0; i < m; i++) if (bitje(vp.ut, i) !== bitje(ut, i)) return { ok: 'a végpont nem a kulcs útján áll' };
   }
   // ⛔ A kanonikus alak: a végpont fölötti csomópontban legalább két levél van (üres végpontnál a
-  // testvér legalább kettőt, levél-végpontnál legalább egyet hordoz).
-  if (m > 0 && testverek[m - 1].d < (vegpont === null ? 2 : 1)) return { ok: 'nem kanonikus fa' };
-  return { ut, vp, m, testverek };
+  // szomszéd legalább kettőt, levél-végpontnál legalább egyet hordoz).
+  if (m > 0 && szomszedok[m - 1].d < (vegpont === null ? 2 : 1)) return { ok: 'nem kanonikus fa' };
+  return { ut, vp, m, szomszedok };
 }
 
 /** Az útvonal fölfelé: a végponttól a gyökérig. */
-async function felfele(fajta, ut, testverek, also) {
+async function felfele(fajta, ut, szomszedok, also) {
   let r = also;
-  for (let i = testverek.length - 1; i >= 0; i--) {
-    r = bitje(ut, i) === 0 ? await csomopontOsszegzes(fajta, r, testverek[i]) : await csomopontOsszegzes(fajta, testverek[i], r);
+  for (let i = szomszedok.length - 1; i >= 0; i--) {
+    r = bitje(ut, i) === 0 ? await csomopontOsszegzes(fajta, r, szomszedok[i]) : await csomopontOsszegzes(fajta, szomszedok[i], r);
   }
   return r;
 }
@@ -538,8 +538,8 @@ export async function allapotBizonyitekEllenorzese(fajta, hossz, gyoker, kulcs, 
   if (!osszegzesAlakja(gyoker, hossz) || typeof kulcs !== 'string') return { rendben: false, ok: 'hibás gyökér vagy kulcs' };
   const alap = await bizonyitekAlapja(fajta, hossz, kulcs, bizonyitek);
   if (alap.ok) return { rendben: false, ok: alap.ok };
-  const { ut, vp, testverek } = alap;
-  if (!azonosOsszegzes(await felfele(fajta, ut, testverek, vp.osszegzes), gyoker)) {
+  const { ut, vp, szomszedok } = alap;
+  if (!azonosOsszegzes(await felfele(fajta, ut, szomszedok, vp.osszegzes), gyoker)) {
     return { rendben: false, ok: 'a bizonyíték nem a gyökérhez tartozik' };
   }
   const van = bizonyitek.vegpont !== null && bizonyitek.vegpont.kulcs === kulcs;
@@ -579,7 +579,7 @@ export async function allapotValtozasa(fajta, hossz, gyoker, kulcs, bizonyitek, 
   const regi = await allapotBizonyitekEllenorzese(fajta, hossz, gyoker, kulcs, bizonyitek);
   if (!regi.rendben) return regi;
   if (uj !== null && (!uj || !osszegekRendben(uj.osszegek, hossz))) return { rendben: false, ok: 'hibás új érték' };
-  const { ut, vp, testverek } = await bizonyitekAlapja(fajta, hossz, kulcs, bizonyitek);
+  const { ut, vp, szomszedok } = await bizonyitekAlapja(fajta, hossz, kulcs, bizonyitek);
   const ures = await uresOsszegzes(fajta, hossz);
 
   // ----- A végpont helyén álló új részfa -----
@@ -595,15 +595,15 @@ export async function allapotValtozasa(fajta, hossz, gyoker, kulcs, bizonyitek, 
   if (regi.van || bizonyitek.vegpont === null) {
     also = ujLevel ? ujLevel.osszegzes : ures;          // felülírás / törlés / beszúrás üres helyre
   } else if (ujLevel) {
-    also = await ketLevelOsszegzese(fajta, hossz, vp, ujLevel, testverek.length);   // a két levél szétválik
+    also = await ketLevelOsszegzese(fajta, hossz, vp, ujLevel, szomszedok.length);   // a két levél szétválik
   } else {
     return { rendben: true, gyoker };                     // nem volt benne, és törölnénk: nincs változás
   }
 
   // ----- Fölfelé, a kanonikus alakkal: ha egy csomópontban csak egy levél marad, az feljebb csúszik -----
   let r = also;
-  for (let i = testverek.length - 1; i >= 0; i--) {
-    const t = testverek[i];
+  for (let i = szomszedok.length - 1; i >= 0; i--) {
+    const t = szomszedok[i];
     if (r.d + t.d <= 1) {
       r = r.d === 1 ? r : t.d === 1 ? t : ures;
     } else {
@@ -619,7 +619,7 @@ export async function allapotValtozasa(fajta, hossz, gyoker, kulcs, bizonyitek, 
 //
 // Az állapot-fa levelei egy-egy összeg-szeletet fednek (a kulcsok sorrendje a fában — a lenyomat bitjei szerint):
 // az r-edik egység (0 ≤ r < a gyökér összege) pontosan egy levélre esik. ⭐ A levél bizonyítékából a levél
-// TARTOMÁNYA is kiszámolható — a bal testvérek összege az út mentén —, tehát aki egy felfújt gyökeret mond be, annak
+// TARTOMÁNYA is kiszámolható — a bal szomszédok összege az út mentén —, tehát aki egy felfújt gyökeret mond be, annak
 // a felfújt rész hamis levelekben van, és egy véletlen r f eséllyel oda esik: k mintából 1 − (1 − f)^k eséllyel
 // lebukik. ⚠️ Az r-t a KÉRDEZŐ választja, a gyökér bemondása UTÁN (különben a fa építője addig próbálkozik, amíg a
 // minták el nem kerülik a hamis leveleket).
@@ -647,7 +647,7 @@ export async function allapotSulyozottKeresese(fa, r, i = 0) {
 
 /**
  * ⭐ A súlyozott minta ELLENŐRZÉSE: a bizonyíték a gyökérhez tartozik, a kulcs benne van, és a levél tartománya
- * — [a bal testvérek összege, + a levél összege) — lefedi r-t. ⛔ Az út mentén minden testvér összege és a levél
+ * — [a bal szomszédok összege, + a levél összege) — lefedi r-t. ⛔ Az út mentén minden szomszéd összege és a levél
  * összege nem negatív (különben a tartományok átfednék egymást).
  * @returns {Promise<{rendben: boolean, ok?: string, ertek?: *, osszegek?: Array<number>, tol?: number, ig?: number}>}
  */
@@ -660,10 +660,10 @@ export async function allapotSulyozottEllenorzese(fajta, hossz, gyoker, kulcs, b
   if (!e.van) return { rendben: false, ok: 'a kulcs nincs a fában' };
   const ut = await utja(fajta, kulcs);
   let tol = 0;
-  for (let m = 0; m < bizonyitek.testverek.length; m++) {
-    const t = bizonyitek.testverek[m];
+  for (let m = 0; m < bizonyitek.szomszedok.length; m++) {
+    const t = bizonyitek.szomszedok[m];
     if (t.o[i] < 0) return { rendben: false, ok: 'negatív összeg az úton' };
-    if (bitje(ut, m) === 1) tol += t.o[i];             // jobbra mentünk: a testvér a bal oldalon áll
+    if (bitje(ut, m) === 1) tol += t.o[i];             // jobbra mentünk: a szomszéd a bal oldalon áll
   }
   const sajat = e.osszegek[i];
   if (sajat < 0) return { rendben: false, ok: 'negatív levél' };

@@ -4,10 +4,10 @@
 // eséllyel bukik le a felfújt össz-pont, és mennyi munka a tartónak.
 //
 // A modell (D92/5): az X entitás tartója egy állapot-fát épít X RÉSZFÁJÁRÓL — levelenként egy szerző saját pontja
-// ('p:' + szerző → az aláírt pont-esemény azonosítója) és egy gyerek bemondott össz-pontja ('g:' + gyerek); a gyökér
+// ('p:' + szerző → az aláírt pont-esemény azonosítója) és egy hajtás bemondott össz-pontja ('g:' + hajtás); a gyökér
 // összege az össz-pont. A kérdező a gyökér bemondása UTÁN k véletlen egységet választ, és mindegyikhez elkéri a levél
 // bizonyítékát (`allapotSulyozottKeresese`), egy szerzői levélhez az aláírt pont-eseményt is (53. mérés: 1,15–1,86
-// KB). Gyerek-levélnél a bemondás a gyerek tartóinál ellenőrizhető, amikor a nézet oda lép.
+// KB). Hajtás-levélnél a bemondás a hajtás tartóinál ellenőrizhető, amikor a nézet oda lép.
 //
 // ⚠️ NEM ÖNPRÓBA (számokat ad).  node meres/osszPontMeres.js
 
@@ -33,19 +33,19 @@ function veletlenGyar(mag) {
   };
 }
 
-/** X részfájának fája: n szerző (1..100 pont) és c gyerek (bemondott össz-pont). */
+/** X részfájának fája: n szerző (1..100 pont) és c hajtás (bemondott össz-pont). */
 async function reszfaFa(n, c, v) {
   const fa = ujAllapotFa('osszpont', 1);
   const t0 = performance.now();
   for (let i = 0; i < n; i++) await allapotBeallitas(fa, 'p:' + AZ('szerzo' + i), AZ('esemeny' + i), [1 + Math.floor(v() * 100)]);
-  for (let i = 0; i < c; i++) await allapotBeallitas(fa, 'g:' + AZ('gyerek' + i), null, [1 + Math.floor(v() * 1000)]);
+  for (let i = 0; i < c; i++) await allapotBeallitas(fa, 'g:' + AZ('hajtas' + i), null, [1 + Math.floor(v() * 1000)]);
   return { fa, epites: performance.now() - t0 };
 }
 
 kiir('62. MÉRÉS — AZ ÖSSZ-PONT BIZONYÍTÉKA (D92/5)\n');
 
 // ===== ① EGY MINTA ÉS EGY FEJLÉC-VÁLASZ MÉRETE =====
-kiir('① A minta (a levél bizonyítéka) és a fejléc-válasz, n szerző + 10 gyerek:');
+kiir('① A minta (a levél bizonyítéka) és a fejléc-válasz, n szerző + 10 hajtás:');
 kiir('  n szerző │ építés  │ minta: bizonyíték │ + pont-esemény │ fejléc k=0 │ k=4      │ k=8      │ k=16');
 for (const n of [1, 10, 100, 1000, 10000]) {
   const v = veletlenGyar(62 + n);
@@ -104,7 +104,7 @@ kiir('\n② A felfújt össz-pont lebukása — a többlet f aránya hamis level
 }
 
 // ===== ③ A TARTÓ TERHE =====
-kiir('\n③ A tartó terhe: a részfa-fa egy változása (egy szerző új pontja vagy egy gyerek új össz-pontja):');
+kiir('\n③ A tartó terhe: a részfa-fa egy változása (egy szerző új pontja vagy egy hajtás új össz-pontja):');
 for (const n of [100, 1000, 10000]) {
   const v = veletlenGyar(6200 + n);
   const { fa } = await reszfaFa(n, 100, v);

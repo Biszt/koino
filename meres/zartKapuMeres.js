@@ -58,9 +58,9 @@ async function udpParos() {
 /** Egy `melyseg` mély meghívási lánc, és a legmélyebb tag tagsági csomagja (valódi, aláírt események). */
 async function lancCsomaggal(melyseg) {
   const alapito = await ujEember(KOINO);
-  const szuletes = await alapito.tesz('KoinoLetrehozas', { nev: 'Mérés', leiras: null, alapitok: [], zart: true });
-  const esemenyek = [szuletes];
-  let elozo = alapito, elozoH = szuletes.azonosito, utolso = null, utolsoB = null;
+  const letrejotte = await alapito.tesz('KoinoLetrehozas', { nev: 'Mérés', leiras: null, alapitok: [], zart: true });
+  const esemenyek = [letrejotte];
+  let elozo = alapito, elozoH = letrejotte.azonosito, utolso = null, utolsoB = null;
   for (let i = 0; i < melyseg; i++) {
     const tag = await ujEember(KOINO);
     const b = await tag.tesz('Belepes', {});
@@ -70,13 +70,13 @@ async function lancCsomaggal(melyseg) {
   }
   const lanc = tagsagiLanc(tagsagiIndex(esemenyek, KOINO), utolsoB.azonosito);
   const csomag = await utolso.tesz(TAGSAGI_CSOMAG, { lanc }, undefined, { entitas: utolsoB.azonosito });
-  return { szuletes, csomag, tag: utolso, horgony: utolsoB.azonosito };
+  return { letrejotte, csomag, tag: utolso, horgony: utolsoB.azonosito };
 }
 
-/** Egy tár a koino születésével (mindkét félnél ugyanaz — „nincs újdonság”). */
-async function tarSzuletessel(szuletes) {
+/** Egy tár a koino létrejöttével (mindkét félnél ugyanaz — „nincs újdonság”). */
+async function tarLetrejottevel(letrejotte) {
   const tar = await esemenyTarNyitasa(KOINO, await mkdtemp(join(tmpdir(), 'koino-zartkapu-')));
-  await esemenyMentese(tar, szuletes);
+  await esemenyMentese(tar, letrejotte);
   return tar;
 }
 
@@ -89,14 +89,14 @@ async function alairo(r, horgony) {
 /** Egy kapu-utánzat: ismeri-e a társat a tábla-kulcsáról; ha nem, kér, és a bizonyítás után beengedi. */
 const kapu = (ismeri) => async (x) => (ismeri || x.ki ? { szabad: true } : { szabad: false, kell: true, szeletek: [] });
 
-async function csere(szuletes, a, b) {
+async function csere(letrejotte, a, b) {
   const p = await udpParos();
   const tA = await ujTablaKulcs(), tB = await ujTablaKulcs();
   const oldal = (t) => ({ tablaKulcs: nyilvanosResz(t), tablaAlairo: (atirat) => kezfogasAlairasa(t, atirat) });
   try {
     await Promise.all([
-      csereUdpResen(p.egyik, '127.0.0.1', p.masikPort, await tarSzuletessel(szuletes), KOINO, { ...oldal(tA), ...a }),
-      csereUdpResen(p.masik, '127.0.0.1', p.egyikPort, await tarSzuletessel(szuletes), KOINO, { ...oldal(tB), ...b })
+      csereUdpResen(p.egyik, '127.0.0.1', p.masikPort, await tarLetrejottevel(letrejotte), KOINO, { ...oldal(tA), ...a }),
+      csereUdpResen(p.masik, '127.0.0.1', p.egyikPort, await tarLetrejottevel(letrejotte), KOINO, { ...oldal(tB), ...b })
     ]);
     await new Promise((t) => setTimeout(t, 300));
     return { ...p.meres };
@@ -109,16 +109,16 @@ kiir('A 64. MÉRÉS — a zárt koino kapuja a dróton (egy „nincs újdonság�
 kiir('');
 const alap = await lancCsomaggal(1);
 const tagAlairo = await alairo(alap.tag, alap.horgony);
-const nyilt = await csere(alap.szuletes, {}, {});
+const nyilt = await csere(alap.letrejotte, {}, {});
 const sor = (nev, m) => kiir('  ' + nev.padEnd(60) + String(m.bajt).padStart(7) + ' B   ' + String(m.csomag).padStart(3)
   + ' csomag   ' + (m.bajt - nyilt.bajt >= 0 ? '+' : '') + (m.bajt - nyilt.bajt) + ' B');
 sor('nyílt (nincs kapu) — a mérce', nyilt);
-sor('zárt, ismert társ (a tábla-kulcsáról)', await csere(alap.szuletes, { zartKapu: kapu(true) }, { szemelyesAlairo: tagAlairo }));
-sor('zárt, első találkozás, csomag nélkül', await csere(alap.szuletes, { zartKapu: kapu(false) },
+sor('zárt, ismert társ (a tábla-kulcsáról)', await csere(alap.letrejotte, { zartKapu: kapu(true) }, { szemelyesAlairo: tagAlairo }));
+sor('zárt, első találkozás, csomag nélkül', await csere(alap.letrejotte, { zartKapu: kapu(false) },
   { szemelyesAlairo: tagAlairo, tagsagiCsomag: async () => null }));
 for (const k of [1, 5, 13, 30, 64, 256]) {
   const l = k === 1 ? alap : await lancCsomaggal(k);
-  const m = await csere(l.szuletes, { zartKapu: kapu(false) },
+  const m = await csere(l.letrejotte, { zartKapu: kapu(false) },
     { szemelyesAlairo: await alairo(l.tag, l.horgony), tagsagiCsomag: async () => l.csomag });
   sor('zárt, első találkozás, csomaggal (mélység ' + k + ', ' + (bajt(l.csomag) / 1024).toFixed(1) + ' KB)', m);
 }
@@ -126,7 +126,7 @@ for (const k of [1, 5, 13, 30, 64, 256]) {
   const l1 = await lancCsomaggal(13);
   // A másik fél egy másik 13 mélységű ágon (ugyanabban a koinoban — itt elég, hogy mindkettő küld egy csomagot).
   const l2 = await lancCsomaggal(13);
-  const m = await csere(l1.szuletes,
+  const m = await csere(l1.letrejotte,
     { zartKapu: kapu(false), szemelyesAlairo: await alairo(l1.tag, l1.horgony), tagsagiCsomag: async () => l1.csomag },
     { zartKapu: kapu(false), szemelyesAlairo: await alairo(l2.tag, l2.horgony), tagsagiCsomag: async () => l2.csomag });
   sor('kölcsönös első találkozás (2 × mélység 13)', m);

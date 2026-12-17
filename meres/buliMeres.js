@@ -16,7 +16,7 @@
 // előre nyitogatás nem opció, hanem az egyetlen út.
 //
 // ⚠️⚠️ **AZ 1. ÉS A 3. VISZONT SZÁMÍTVA VAN, NEM MÉRVE** — a terv szó szerint kimondja:
-// *„a nemzedék-számítás levezetett, nem mért"*. Ez a lap ezt a két darabot méri meg.
+// *„a hullám-számítás levezetett, nem mért"*. Ez a lap ezt a két darabot méri meg.
 //
 // ===== MIÉRT NEM A `felszabaditasMeres.js` MÉRI EZT =====
 //
@@ -38,7 +38,7 @@
 // ⭐ ÉS A 3. DARAB KÜLÖNBSÉGE, PONTOSAN: egy átfedés alatt
 //   · **egy menet** — a pár kicseréli, amit tud (EGY lépés a láncban);
 //   · **ismételt menet** — az egyszerre ébren lévő, összefüggő csoport **kiegyenlítődik**
-//     (ez a „nemzedékenkénti" terjedés: amit az 5. társtól kaptam, azt az 1. is megkapja,
+//     (ez a „hullámonkénti" terjedés: amit az 5. társtól kaptam, azt az 1. is megkapja,
 //     még ugyanabban az ablakban).
 //
 // ⚠️ AMIT SZÁNDÉKOSAN NEM MODELLEZ: a csere protokollját (azt a `csereProba.js` őrzi), a
@@ -320,7 +320,7 @@ kiir('');
 //
 // ⛔ A KÉRDÉS: a friss UDP-címek terjesztése MÉRHETŐEN DRÁGA — egy cím ~96 bájt körönként,
 // tíz címmel a „nincs újdonság" kör 386 → 1346 bájt (33. mérés). Tehát nem mindegy, hány
-// cím utazik. *A korlát ma 10, de azt a `CIM_KORLAT` örökölte — nem mérés.*
+// cím utazik. *A korlát ma 10, de azt a `CIM_KORLAT` átvette — nem mérés.*
 //
 // ===== A MODELL, ÉS AMI BENNE A LÉNYEG =====
 //

@@ -19,7 +19,7 @@ import SzavazasFul from './SzavazasFul.js';   // ⭐⭐ D134 (10.): az általán
 
 // --- EGYEZMÉNY KÁRTYA OSZTÁLY ---
 // Felelőssége:
-// 1. Örökli a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
+// 1. Átveszi a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
 // 2. Feltölti a fejlécet: javaslatTípus, támogatottsági arány, bizonyossági mutató
 // 3. Feltölti a body-t (csak kiválasztott kártyán): külső fülsáv — Lecserélt
 //    gondolat (Módosításnál) / Indoklás. (A részvételi arány sor kikerült: a fejléc mutatja.)
@@ -181,7 +181,7 @@ class EgyezmenyKartya extends Kartya {
 
     // --- 2. fül — INDOKLÁS ---
     // Az egyezmény indoklása a lezárt javaslat szövegmezőjének pillanatképe.
-    // FONTOS: a megjelenítő saját gyerek-konténerre kerül (nem közvetlenül a
+    // FONTOS: a megjelenítő saját hajtás-konténerre kerül (nem közvetlenül a
     // panelra), különben a panel `szoveg-mezo-megjelenito` (display:flex) osztálya
     // felülírná a fülváltás rejtő `display:none`-ját.
     if (adatok.szovegMezo) {
@@ -275,7 +275,7 @@ class EgyezmenyKartya extends Kartya {
 
   // ----- ÚJ GONDOLAT LÉTREHOZÁSA EBBŐL ÁGAZTATVA -----
   // A közös GondolatModal-t nyitja meg létrehozás módban, az egyezményt
-  // szülőként átadva (szuloId + szuloTipus: 'Egyezmeny').
+  // tőként átadva (toveId + toveTipus: 'Egyezmeny').
   async _ujGondolatLetrehozasa(entitas) {
     console.log('EgyezmenyKartya._ujGondolatLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -283,9 +283,9 @@ class EgyezmenyKartya extends Kartya {
 
     const gondolatModal = new GondolatModal(this.modalKontenerAzon, {
       mod: 'letrehozas',
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'Egyezmeny'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'Egyezmeny'
       },
       onSiker: () => {
         if (typeof this.onUjratoltes === 'function') this.onUjratoltes();
@@ -388,7 +388,7 @@ class EgyezmenyKartya extends Kartya {
   // Megnyitja a közös JavaslatModal-t erre az egyezményre. A domain-szabály szerint
   // egyezményre KIZÁRÓLAG áthelyezési javaslat indítható — a modal a típusgombokat
   // az entitástípus (Egyezmeny) alapján szűri, a backend pedig külön kikényszeríti.
-  // A szülőt (egyezmény-tárhely) itt NEM adjuk át: az áthelyezésből létrejövő egyezmény
+  // A tövet (egyezmény-tárhely) itt NEM adjuk át: az áthelyezésből létrejövő egyezmény
   // tárhelye opcionális (a felhasználó a modalban állíthatja, egyébként null/gyökér).
   async _javaslatLetrehozasa(entitas) {
     console.log('EgyezmenyKartya._javaslatLetrehozasa - KEZDÉS', {
@@ -401,7 +401,7 @@ class EgyezmenyKartya extends Kartya {
         entitasTipus: 'Egyezmeny',
         adatok:       entitas.adatok
       },
-      szuloAdatok: null,
+      toveAdatok: null,
       onSiker: (ujJavaslat) => {
         console.log('EgyezmenyKartya._javaslatLetrehozasa - onSiker', {
           javaslatId: ujJavaslat?._id
@@ -420,7 +420,7 @@ class EgyezmenyKartya extends Kartya {
 
   // ----- ÉRTESÍTÉSI BEÁLLÍTÁSOK -----
   // Megnyitja a közös ErtesitesiBeallitasModal-t erre az egyezményre. A modal maga
-  // kéri le az érvényes (örökölt vagy saját) beállítást és menti a változást.
+  // kéri le az érvényes (átvett vagy saját) beállítást és menti a változást.
   async _ertesitesiBeallitasok(entitas) {
     console.log('EgyezmenyKartya._ertesitesiBeallitasok - KEZDÉS', {
       entitasId: entitas?.entitasId

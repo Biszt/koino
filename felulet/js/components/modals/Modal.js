@@ -293,7 +293,7 @@ async _templateBetoltese(kontener) {
 
     // Akadálymentesség: ha a fókusz a panelen belül van (pl. a bezáró vagy egy
     // lábléc gombon), ELŐBB elvesszük a fókuszt. Különben az aria-hidden="true"
-    // egy fókuszált elem ősére kerülne, amit a böngésző hibával blokkol
+    // egy fókuszált elem tövére kerülne, amit a böngésző hibával blokkol
     // (WAI-ARIA szabály: fókuszált elem nem rejthető el segítő technológia elől).
     if (this.panel.contains(document.activeElement)) {
       document.activeElement.blur();
@@ -426,7 +426,7 @@ async _templateBetoltese(kontener) {
   // @param {KeyboardEvent} esemeny
   _billentyuFigyelo(esemeny) {
     // Csak a verem TETEJÉN lévő (legfelső, aktív) modal reagáljon az ESC-re.
-    // Így beágyazott modálnál egy ESC csak a felső al-modalt zárja, a szülőt nem.
+    // Így beágyazott modálnál egy ESC csak a felső al-modalt zárja, a tövet nem.
     const legfelsoModal = nyitottModalVerem[nyitottModalVerem.length - 1];
 
     if (esemeny.key === 'Escape' && this.nyitottE && !this.betoltesbenE && legfelsoModal === this) {

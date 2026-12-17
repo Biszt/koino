@@ -192,15 +192,15 @@ function FaFelepitese($fa) {
       $i = $f.Ut.LastIndexOf('/')
       $mappa = $(if ($i -lt 0) { '' } else { $f.Ut.Substring(0, $i) })
       if (-not $csomopontok.ContainsKey($mappa)) {
-        # a hiányzó ősök felülről lefelé
+        # a hiányzó tövek felülről lefelé
         $reszek = $mappa.Split('/')
         $ut = ''
         foreach ($resz in $reszek) {
-          $szulo = $csomopontok[$ut]
+          $tove = $csomopontok[$ut]
           $ut = $(if ($ut) { $ut + '/' + $resz } else { $resz })
           if (-not $csomopontok.ContainsKey($ut)) {
             $o = $osszesito[$ut]
-            $csomopontok[$ut] = $szulo.Nodes.Add($resz + ' — ' + $o.F + ' fájl, ' + (MeretSzovege $o.B))
+            $csomopontok[$ut] = $tove.Nodes.Add($resz + ' — ' + $o.F + ' fájl, ' + (MeretSzovege $o.B))
           }
         }
       }

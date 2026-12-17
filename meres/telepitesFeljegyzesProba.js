@@ -8,7 +8,7 @@
 //   · az összefésülés: a Windows „elotte” csak a LEGELSŐ telepítéskor jelent „már a gépen volt”-at, egy régi, feljegyzés nélküli
 //     telepítésen „nem tudni”; ⭐ az új tény felülírja a régit, a „nem tudni” soha (a frissítéskor a Node.js már a gépen van —
 //     ez nem tény, nem írja át);
-//   · ⛔ a parancs a kulcs születése ELŐTT fut: egy friss adat-mappában nem születik azonosság (különben a párosítás egy meglévő
+//   · ⛔ a parancs a kulcs létrejötte ELŐTT fut: egy friss adat-mappában nem jön létre azonosság (különben a párosítás egy meglévő
 //     azonosságot találna); a Termux-ág a `$PREFIX` naplóját olvassa; a rossz rendszer-névre kimondott hibával kilép.
 // Viselkedést mérünk (a fájlt és a kimenetet), nem feliratot.
 
@@ -91,7 +91,7 @@ proba('⭐ Az összefésülés: az ÚJ tény felülírja a régit — a koino ú
 
 // ===== A PARANCS (külön folyamatban) =====
 
-proba('⛔ A parancs a kulcs születése ELŐTT fut: friss adat-mappában nem születik azonosság — és a frissítés nem írja át', async () => {
+proba('⛔ A parancs a kulcs létrejötte ELŐTT fut: friss adat-mappában nem jön létre azonosság — és a frissítés nem írja át', async () => {
   const hely = await mkdtemp(join(tmpdir(), 'koino-telepites-'));
   try {
     const elso = await fut({ KOINO_ADAT: hely }, 'telepites', 'feljegyez', 'rendszer=windows', 'node=koino');

@@ -39,7 +39,7 @@
 // A néma kör nem bizonyít semmit — attól, hogy senki nem vette fel, még nem ért körbe.
 //
 // ⭐⭐ ÉS A MÁSIK FELE, AMI NÉLKÜL A SZÁMLÁLÁS CSALÓKA LENNE: a döntés **jele**. Minden
-// tételhez eltesszük, MELYIK egyezmény, és MIKORRA született (`javaslat|megszuletett`). Ha
+// tételhez eltesszük, MELYIK egyezmény, és MIKORRA létrejött (`javaslat|letrejott`). Ha
 // ez megváltozik — mert egy késve érkező szavazat átírta a lezárás idejét —, a számláló
 // **nulláról indul**. *Nem a bulik gyűlnek, hanem a MOSTANI döntés melletti bulik.*
 //
@@ -96,7 +96,7 @@ function jegyzetNormalizalas(jegyzet) {
  *
  * ⚠️ Miért nem a sikeres társak SZÁMA? Mert egy kör során ugyanaz a hír jár körbe: öt
  * társtól hallani ugyanazt a „nincs újdonság"-ot nem öt bizonyíték. A körök viszont
- * időben elválnak — közben új esemény születhetett és terjedhetett.
+ * időben elválnak — közben új esemény létrejöhetett és terjedhetett.
  *
  * @param {Object} jegyzet
  * @param {number} sikeresTarsak - hány társsal sikerült a csere ebben a körben

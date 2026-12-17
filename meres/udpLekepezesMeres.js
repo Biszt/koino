@@ -97,7 +97,7 @@ async function foglalat(helyiPort) {
 async function kerdez(halo, tukor) {
   try {
     const cim = await kulsoCimFoglalaton(halo, tukor.hoszt, tukor.port, IDOKORLAT);
-    return cim.csalad === 6 ? null : cim;      // IPv6-on nincs NAT — a kérdésre nem felel
+    return cim.erdo === 6 ? null : cim;      // IPv6-on nincs NAT — a kérdésre nem felel
   } catch {
     return null;
   }

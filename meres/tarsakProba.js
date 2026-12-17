@@ -3,7 +3,7 @@
 // Felelősség: bizonyítani, hogy a TÁRS-LISTA azt csinálja, amiért a D33 létrehozta.
 //
 // ⭐ MIT KELL ITT BIZONYÍTANI? Nem azt, hogy „működik a hálózat" — azt a csereProba és a
-// vizsgaProba méri. Hanem azt az EGY dolgot, amiért az A. lépés megszületett:
+// vizsgaProba méri. Hanem azt az EGY dolgot, amiért az A. lépés létrejött:
 //
 //   ⭐ EGY TÁRS BUKÁSA NEM DÖNTI EL A KÖRT.
 //
@@ -211,7 +211,7 @@ proba('Üres eredménnyel nincs megfigyelés (és nem is dob)', () =>
 // ⛔⛔⛔ A KÖR MEGFIGYELÉSEI A FRISS LISTÁRA (2026-09-22)
 // ===================================
 //
-// ⛔ MIÉRT SZÜLETETT: az őrjárat a kör eleji listát írta ki a kör végén, és ezzel
+// ⛔ MIÉRT JÖTT LÉTRE: az őrjárat a kör eleji listát írta ki a kör végén, és ezzel
 // elsöpörte, amit egy másik ág közben írt (mérve: a napló „+1 cím"-et írt, a lemezen
 // mégsem volt ott). ⭐ A válasz nem zárolás, hanem szerkezet: a kör csak MEGFIGYEL, a friss
 // listára pedig RÁVEZETÜNK. *2026-09-26 óta a megfigyelés a kopogásból jön.*
@@ -277,10 +277,10 @@ proba('⭐ Megfigyelés nélkül a friss lista VÁLTOZATLAN (nincs kárt okozó 
 
 // ===== ÖNMAGUNK KISZŰRÉSE — hogy a készülék ne hívogassa saját magát =====
 //
-// ⚠️ MÉRÉSBŐL SZÜLETETT (2026-08-30). A fejlesztő laptopja minden körben ÖNMAGÁVAL cserélt
+// ⚠️ MÉRÉSBŐL LÉTREJÖTT (2026-08-30). A fejlesztő laptopja minden körben ÖNMAGÁVAL cserélt
 // (707 bájt, 0 esemény), mert a saját IPv6-címe rákerült a társ-listára — és mivel a hívás
 // mindig „sikerült", a rendezés a lista ÉLÉRE tette, a valódi társ elé. A cserén tovább is
-// terjedt: a telefon is megörökölte.
+// terjedt: a telefon is átvette.
 
 proba('A cím-alak normalizálva: kis/nagybetű és zóna-utótag nem különböztet meg', () => {
   return cimNormalizalasa('2001:AB::1') === '2001:ab::1'
@@ -326,11 +326,11 @@ proba('Ha nem tudjuk a saját címeinket, semmit nem szűrünk ki (nem találgat
 // ⛔ A BAJ: a NAT miatt egy egész háztartás EGYETLEN külső címet mutat, és a készülékeket
 // csak a PORT különbözteti meg; mobilon (CGNAT) ez több ezer idegen előfizetőre is igaz.
 // Amíg a tükör-címet puszta cím szerint szűrtük, minden velünk egy NAT-on lévő társ
-// **láthatatlan volt** — a testvér-telefon (D22) és egy CGNAT alatti vadidegen is.
+// **láthatatlan volt** — a szomszéd-telefon (D22) és egy CGNAT alatti vadidegen is.
 
 proba('⭐⭐⭐ A VELÜNK EGY NAT-ON LÉVŐ TÁRS BEKERÜL — ugyanaz a cím, MÁS port', () => {
   const kapott = [
-    { hoszt: '31.46.250.22', port: 31573 },   // ⭐ a testvér-telefon (vagy egy CGNAT-társ)
+    { hoszt: '31.46.250.22', port: 31573 },   // ⭐ a szomszéd-telefon (vagy egy CGNAT-társ)
     { hoszt: '31.46.250.22', port: 7373 }     // ⛔ MI magunk: a pontos pár
   ];
   const { cimek, kihagyott } = sajatCimekKiszurese(kapott,

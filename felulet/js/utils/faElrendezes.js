@@ -1,14 +1,14 @@
 // frontend/js/utils/faElrendezes.js
 
 // ===== FA-ELRENDEZÉS (a Struktúra nézet elrendezés-motorja) =====
-// Felelősség: a backend lapos sor-listájából (entitasId, szuloId, ...) fa-struktúra
+// Felelősség: a backend lapos sor-listájából (entitasId, toveId, ...) fa-struktúra
 // építése és minden csomópont (x, y) VILÁG-koordinátájának kiszámítása.
-//   - x: a levelek balról jobbra sorszámozódnak; a belső csomópont a gyerekei
+//   - x: a levelek balról jobbra sorszámozódnak; a belső csomópont a hajtásai
 //     közepéhez igazodik (klasszikus, egyszerű "tidy" fa-elrendezés, O(n)).
-//   - y: a mélységi szint — a GYÖKÉR VAN ALUL (y=0), a gyerekek FELFELÉ
+//   - y: a mélységi szint — a GYÖKÉR VAN ALUL (y=0), a hajtások FELFELÉ
 //     (negatív y) ágaznak, mert a pakli is így mutatja a hierarchiát
 //     (gyökér legalul, levél legfelül) — Csaba jelzése, 2026-07-19.
-//   - A testvérek sorrendje a KÖZÖS testverRendezes szabálya (hierarchikus pont
+//   - A szomszédok sorrendje a KÖZÖS szomszedRendezes szabálya (hierarchikus pont
 //     csökkenő → régebbi előrébb → entitasId) — ugyanaz, mint a pakliban.
 // A feldolgozás GENERÁTORRAL darabolt (elhelyezesLepesekben): a hívó minden
 // darab után frissítheti a folyamatjelzőt, és bármikor abbahagyhatja (return)
@@ -16,9 +16,9 @@
 // SZÁNDÉKOSAN nincs DOM-függése: Node-ból egység-tesztelhető.
 // Használja: StrukturaModal.
 
-import { testverOsszehasonlitas } from './testverRendezes.js';
+import { szomszedOsszehasonlitas } from './szomszedRendezes.js';
 
-// Világ-koordináta lépésközök (px): testvérek között vízszintesen, szintek között
+// Világ-koordináta lépésközök (px): szomszédok között vízszintesen, szintek között
 // függőlegesen. A zoom/pan transzformáció ezekre épül a rajzolásnál.
 export const FA_TAVOLSAG_X = 140;
 export const FA_TAVOLSAG_Y = 120;
@@ -27,9 +27,9 @@ export const FA_TAVOLSAG_Y = 120;
 class FaElrendezes {
 
 // ----- KONSTRUKTOR -----
-// Felépíti az indexeket (csomópont-térkép, gyerek-térkép, gyökerek), de még
+// Felépíti az indexeket (csomópont-térkép, hajtás-térkép, gyökerek), de még
 // NEM helyez el semmit — azt az elhelyezesLepesekben generátor végzi.
-// @param {Array} sorok - a backend sorai: { entitasId, entitasTipus, szuloId,
+// @param {Array} sorok - a backend sorai: { entitasId, entitasTipus, toveId,
 //   hierarchikusOsszesPont, letrehozva, cim }
 // @param {string|null} agEntitasId - ÁG-SZŰRŐ: ha meg van adva, csak ennek az
 //   entitásnak a részfáját rendezzük el (a többi sor kimarad)
@@ -52,7 +52,7 @@ constructor(sorok, agEntitasId = null) {
       cim:                    sor.cim ?? null,
       hierarchikusOsszesPont: sor.hierarchikusOsszesPont ?? 0,
       letrehozva:             sor.letrehozva ?? null,
-      szuloKulcs:             sor.szuloId ? sor.szuloId.toString() : null,
+      toveKulcs:             sor.toveId ? sor.toveId.toString() : null,
       // Mellék-ikon adatok (Struktúra nézet közeli nézet): Gondolat kategóriái/típusa,
       // illetve Javaslat/Egyezmény művelet-típusa — a backend tölti fel.
       kategoriaIkonok:        sor.kategoriaIkonok ?? [],
@@ -63,30 +63,30 @@ constructor(sorok, agEntitasId = null) {
     });
   }
 
-  // Gyerek-térkép: szülő-kulcs → gyerek-csomópontok (közös szabállyal rendezve)
-  this.gyerekMap = new Map();
+  // Hajtás-térkép: tő-kulcs → hajtás-csomópontok (közös szabállyal rendezve)
+  this.hajtasMap = new Map();
   for (const csomopont of this.csomopontMap.values()) {
-    if (!csomopont.szuloKulcs) continue;
-    if (!this.gyerekMap.has(csomopont.szuloKulcs)) {
-      this.gyerekMap.set(csomopont.szuloKulcs, []);
+    if (!csomopont.toveKulcs) continue;
+    if (!this.hajtasMap.has(csomopont.toveKulcs)) {
+      this.hajtasMap.set(csomopont.toveKulcs, []);
     }
-    this.gyerekMap.get(csomopont.szuloKulcs).push(csomopont);
+    this.hajtasMap.get(csomopont.toveKulcs).push(csomopont);
   }
-  for (const gyerekek of this.gyerekMap.values()) {
-    gyerekek.sort(testverOsszehasonlitas);
+  for (const hajtasok of this.hajtasMap.values()) {
+    hajtasok.sort(szomszedOsszehasonlitas);
   }
 
   // Gyökerek meghatározása:
   //  - ÁG-MÓD: egyetlen gyökér, az ág entitása (ha nincs a sorok közt → üres fa);
-  //  - GLOBÁLIS: a szülő nélküli sorok + az ÁRVÁK (a szülőjük nincs a sorok közt
+  //  - GLOBÁLIS: a tő nélküli sorok + a TŐ NÉLKÜLIEK (a tövük nincs a sorok közt
   //    — adathiba ellen védve gyökérként kezeljük őket, ne tűnjenek el a fáról).
   if (this.agEntitasId) {
     const agGyoker = this.csomopontMap.get(this.agEntitasId);
     this.gyokerek = agGyoker ? [agGyoker] : [];
   } else {
     this.gyokerek = [...this.csomopontMap.values()]
-      .filter(cs => !cs.szuloKulcs || !this.csomopontMap.has(cs.szuloKulcs))
-      .sort(testverOsszehasonlitas);
+      .filter(cs => !cs.toveKulcs || !this.csomopontMap.has(cs.toveKulcs))
+      .sort(szomszedOsszehasonlitas);
   }
 
   // Az elrendezés eredménye (a generátor tölti fel)
@@ -123,7 +123,7 @@ constructor(sorok, agEntitasId = null) {
 
   // Kiindulási csomópontok: előbb a gyökerek, majd — CSAK globális módban —
   // maradék-söprésként az összes többi csomópont. Erre a körkörös (hibás)
-  // szülő-láncok miatt van szükség: egy kör egyik tagja sem gyökér, így a
+  // tő-láncok miatt van szükség: egy kör egyik tagja sem gyökér, így a
   // gyökerekből sosem érnénk el őket — a söprés nélkül eltűnnének a struktúra nézetről.
   // A már bejárt csomópontokat a ciklus eleje úgyis átugorja, ezért a söprés
   // a normál (kör nélküli) esetben nem csinál semmit.
@@ -137,38 +137,38 @@ constructor(sorok, agEntitasId = null) {
     if (bejarva.has(gyoker.kulcs)) continue;
     bejarva.add(gyoker.kulcs);
 
-    // Verem-elem: { csomopont, melyseg, gyerekIndex }
-    const verem = [{ csomopont: gyoker, melyseg: 0, gyerekIndex: 0 }];
+    // Verem-elem: { csomopont, melyseg, hajtasIndex }
+    const verem = [{ csomopont: gyoker, melyseg: 0, hajtasIndex: 0 }];
 
     while (verem.length > 0) {
       const keret = verem[verem.length - 1];
-      const gyerekek = this.gyerekMap.get(keret.csomopont.kulcs) ?? [];
+      const hajtasok = this.hajtasMap.get(keret.csomopont.kulcs) ?? [];
 
-      // Van még feldolgozatlan gyerek → azt vesszük elő (mélységi bejárás)
-      if (keret.gyerekIndex < gyerekek.length) {
-        const gyerek = gyerekek[keret.gyerekIndex];
-        keret.gyerekIndex++;
+      // Van még feldolgozatlan hajtás → azt vesszük elő (mélységi bejárás)
+      if (keret.hajtasIndex < hajtasok.length) {
+        const hajtas = hajtasok[keret.hajtasIndex];
+        keret.hajtasIndex++;
 
-        // Kör-védelem: hibás adatnál (körkörös szülő-lánc) nem járjuk be kétszer
-        if (bejarva.has(gyerek.kulcs)) continue;
-        bejarva.add(gyerek.kulcs);
+        // Kör-védelem: hibás adatnál (körkörös tő-lánc) nem járjuk be kétszer
+        if (bejarva.has(hajtas.kulcs)) continue;
+        bejarva.add(hajtas.kulcs);
 
-        verem.push({ csomopont: gyerek, melyseg: keret.melyseg + 1, gyerekIndex: 0 });
+        verem.push({ csomopont: hajtas, melyseg: keret.melyseg + 1, hajtasIndex: 0 });
         continue;
       }
 
-      // Minden gyerek kész → a csomópont VÉGLEGESÍTHETŐ
+      // Minden hajtás kész → a csomópont VÉGLEGESÍTHETŐ
       verem.pop();
 
-      const elhelyezettGyerekek = gyerekek.filter(gy => bejarva.has(gy.kulcs));
-      if (elhelyezettGyerekek.length === 0) {
+      const elhelyezettHajtasok = hajtasok.filter(gy => bejarva.has(gy.kulcs));
+      if (elhelyezettHajtasok.length === 0) {
         // Levél: a következő szabad oszlopba kerül
         keret.csomopont.x = levelSzamlalo * FA_TAVOLSAG_X;
         levelSzamlalo++;
       } else {
-        // Belső csomópont: az első és utolsó gyereke közé, középre
-        const elso = elhelyezettGyerekek[0];
-        const utolso = elhelyezettGyerekek[elhelyezettGyerekek.length - 1];
+        // Belső csomópont: az első és utolsó hajtása közé, középre
+        const elso = elhelyezettHajtasok[0];
+        const utolso = elhelyezettHajtasok[elhelyezettHajtasok.length - 1];
         keret.csomopont.x = (elso.x + utolso.x) / 2;
       }
       // NEGATÍV y: a gyökér alul (y=0), a mélyebb szintek felfelé — mint a pakliban

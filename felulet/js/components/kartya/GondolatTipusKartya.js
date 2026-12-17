@@ -16,7 +16,7 @@ import SzovegMezoMegjelenito from '../szoveg/SzovegMezoMegjelenito.js';
 
 // --- GONDOLAT TÍPUS KÁRTYA OSZTÁLY ---
 // Felelőssége:
-// 1. Örökli a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
+// 1. Átveszi a Kartya.js teljes váz logikáját (hamburger, koppintás, állapot)
 // 2. Feltölti a fejlécet: ikon, név, saját tudatpont, hierarchikus tudatpont
 // 3. Feltölti a body-t (csak kiválasztott kártyán): leírás blokkok megjelenítése
 // 4. Megadja a hamburger menü opcióit
@@ -178,7 +178,7 @@ class GondolatTipusKartya extends Kartya {
   // ----- HAMBURGER MENÜ OPCIÓK -----
   // ----- ÚJ GONDOLAT LÉTREHOZÁSA EBBŐL ÁGAZTATVA -----
   // A közös GondolatModal-t nyitja meg létrehozás módban, a gondolattípust
-  // szülőként átadva (szuloId + szuloTipus: 'GondolatTipus').
+  // tőként átadva (toveId + toveTipus: 'GondolatTipus').
   async _ujGondolatLetrehozasa(entitas) {
     console.log('GondolatTipusKartya._ujGondolatLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -186,9 +186,9 @@ class GondolatTipusKartya extends Kartya {
 
     const gondolatModal = new GondolatModal(this.modalKontenerAzon, {
       mod: 'letrehozas',
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'GondolatTipus'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'GondolatTipus'
       },
       onSiker: () => {
         if (typeof this.onUjratoltes === 'function') this.onUjratoltes();
@@ -256,7 +256,7 @@ class GondolatTipusKartya extends Kartya {
 
   // ----- ÉRTESÍTÉSI BEÁLLÍTÁSOK -----
   // Megnyitja a közös ErtesitesiBeallitasModal-t erre a gondolattípusra. A modal maga
-  // kéri le az érvényes (örökölt vagy saját) beállítást és menti a változást.
+  // kéri le az érvényes (átvett vagy saját) beállítást és menti a változást.
   async _ertesitesiBeallitasok(entitas) {
     console.log('GondolatTipusKartya._ertesitesiBeallitasok - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -340,12 +340,12 @@ class GondolatTipusKartya extends Kartya {
 
   // ----- JAVASLAT LÉTREHOZÁSA -----
   // A GondolatKartya mintájára: a JavaslatModal-t nyitja meg.
-  // A javaslat szülő gondolata a gondolat típus szülője (a pakli
+  // A javaslat tő gondolata a gondolat típus töve (a pakli
   // hierarchiában felette álló gondolat) — a backend ellenőrzi.
   async _javaslatLetrehozasa(entitas) {
     console.log('GondolatTipusKartya._javaslatLetrehozasa - KEZDÉS', {
       entitasId: entitas?.entitasId,
-      szuloId:   entitas?.szuloId
+      toveId:   entitas?.toveId
     });
 
     const javaslatModal = new JavaslatModal(this.modalKontenerAzon, {
@@ -354,9 +354,9 @@ class GondolatTipusKartya extends Kartya {
         entitasTipus: 'GondolatTipus',
         adatok:       entitas.adatok
       },
-      szuloAdatok: {
-        szuloId:    entitas.szuloId,
-        szuloTipus: 'Gondolat'
+      toveAdatok: {
+        toveId:    entitas.toveId,
+        toveTipus: 'Gondolat'
       },
       onSiker: (ujJavaslat) => {
         console.log('GondolatTipusKartya._javaslatLetrehozasa - onSiker', {

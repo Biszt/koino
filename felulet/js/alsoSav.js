@@ -139,7 +139,7 @@ export class AlsoSav {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this._csereKerdezese(); });
     this.ketyego = setInterval(() => this._csereKiirasa(), 1000);
     this._csereKerdezese();
-    // ⭐⭐ D119 (①b): a programverzió — egyszer (a futó program és a koino születése futás közben nem változik)
+    // ⭐⭐ D119 (①b): a programverzió — egyszer (a futó program és a koino létrejötte futás közben nem változik)
     this._programKerdezese();
 
     this.adatokBetoltese();
@@ -546,10 +546,10 @@ export class AlsoSav {
   }
 
   /**
-   * ⭐⭐ D119 (①b), D123 (PR3): ha ezen a készüléken MÁS program fut, mint amivel a koino született, a sáv kimondja — KÉT SZINTEN,
+   * ⭐⭐ D119 (①b), D123 (PR3): ha ezen a készüléken MÁS program fut, mint amivel a koino létrejött, a sáv kimondja — KÉT SZINTEN,
    * és egyiket sem tiltja (CS3). A MAG (a számítás) eltérése figyelmeztetés: ebben a koinoban mást láthatsz, mint a többiek. Ha csak a
    * teljes program tér el (a felület, a protokoll, a helyi viselkedés), az tájékoztatás. A magot és programot nem nevező
-   * (régi) születésnél nincs jelzés.
+   * (régi) létrejötténél nincs jelzés.
    */
   async _programKerdezese() {
     console.log('AlsoSav._programKerdezese - KEZDÉS');
@@ -565,15 +565,15 @@ export class AlsoSav {
         elem.textContent = '⚠ más számítás';
         elem.classList.remove('also-sav__program--info');
         elem.title = p.mag?.koinoe
-          ? 'Ez a koino ezzel a számítással (a program MAGJÁVAL) született: ' + rovid(p.mag.koinoe) + '. Ezen a készüléken más mag fut: '
+          ? 'Ez a koino ezzel a számítással (a program MAGJÁVAL) létrejött: ' + rovid(p.mag.koinoe) + '. Ezen a készüléken más mag fut: '
             + rovid(p.mag.sajat) + ' — ebben a koinoban itt mást láthatsz (más szerkesztési vagy általános egyezményt, más pontszámot), mint a többiek. Nem '
             + 'tiltjuk; a koino magjával futó program a koino-verzió kártyáján ellenőrizhető.'
-          : 'Ez a koino ezzel a kóddal született: ' + rovid(p.koinoe) + ' (a koino-verzió kártyáján ellenőrizhető). Ezen a készüléken '
+          : 'Ez a koino ezzel a kóddal létrejött: ' + rovid(p.koinoe) + ' (a koino-verzió kártyáján ellenőrizhető). Ezen a készüléken '
             + 'más fut: ' + rovid(p.sajat) + '. Nem tiltjuk — de ha a két verzió szabálya eltér, a számításuk is eltérhet.';
       } else {
         elem.textContent = 'ℹ más felület';
         elem.classList.add('also-sav__program--info');
-        elem.title = 'A számítás (a program magja) ugyanaz, mint amivel ez a koino született — a képe itt is ugyanaz. A program többi '
+        elem.title = 'A számítás (a program magja) ugyanaz, mint amivel ez a koino létrejött — a képe itt is ugyanaz. A program többi '
           + 'része (a felület, a protokoll vagy a helyi viselkedés) más: a koino kártyáján ' + rovid(p.koinoe) + ', ezen a '
           + 'készüléken ' + rovid(p.sajat) + '.';
       }
@@ -601,7 +601,7 @@ export class AlsoSav {
     const u = a.utolsoCsere;
     const utolso = u ? '🔄 ' + mennyiIdeje(most - u.ido) + (u.uj ? ' +' + u.uj : '') : '🔄 még nem volt csere';
     let kovetkezo;
-    if (!o.fut) kovetkezo = o.csaladbol ? 'az őrjárat a következő körben felveszi' : 'az őrjárat nem fut';
+    if (!o.fut) kovetkezo = o.erdobol ? 'az őrjárat a következő körben felveszi' : 'az őrjárat nem fut';
     else if (o.korFut) kovetkezo = '⏳ csere most';
     else if (o.kovetkezo) kovetkezo = o.kovetkezo > most ? '⏭ ' + visszaszamlalo(o.kovetkezo - most) : '⏳ csere most';
     else kovetkezo = '⏭ –';
@@ -618,8 +618,8 @@ export class AlsoSav {
         sorok.push('Az utolsó kör: ' + oraPerc(o.utolsoKor.ido) + ' — ' + o.utolsoKor.sikeres + ' társ felelt'
           + (o.utolsoKor.celok ? ' ' + o.utolsoKor.celok + ' címből' : '') + ', ' + o.utolsoKor.uj + ' új esemény.');
       }
-    } else if (o.csaladbol) {
-      // ⭐ D119 (⑥): a koino a családjáé — a család őrjárata fut, és a következő körében felveszi (újraindítás nélkül).
+    } else if (o.erdobol) {
+      // ⭐ D119 (⑥): a koino az erdejéé — az erdő őrjárata fut, és a következő körében felveszi (újraindítás nélkül).
       sorok.push('Ennek a koinonak az erdejéhez fut őrjárat — a következő körében felveszi, és onnan magától cserél.');
     } else {
       // ⭐ D119 (⑥): a parancs ennek a koinonak szól (a becenevével, egy szabad porttal — a tér kártyáján másolható).

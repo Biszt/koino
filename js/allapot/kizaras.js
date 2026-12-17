@@ -6,16 +6,16 @@
 // ===== A SZABÁLY =====
 //
 // A kizárás-tanúsítványt (`kulcs/keszulek.js` — az azonosság kulcsa írja alá) egy `Kizaras` esemény hozza a koinoba: a
-// felsorolt koinokba az örökös írja, és BÁRKI beviheti, akihez eljutott (a tartalma önmagát igazolja — mint az ellentmondás
+// felsorolt koinokba az átvevő írja, és BÁRKI beviheti, akihez eljutott (a tartalma önmagát igazolja — mint az ellentmondás
 // bizonyítéka, D80). Ahol megvan, ott a KIZÁRT kulccsal aláírt események a vágás UTÁN nem számítanak — a fel nem sorolt
 // koinoban egyik sem (a vágás 0). ⭐ Nem elágazások és nem vádak: egyszerűen nem a te eseményeid (8.2 — nem a szabály
-// szigorítása, D47, hanem annak kimondása, hogy nem tőled jöttek). A vágás után a láncot az örökös folytatja (`lanc` mező —
+// szigorítása, D47, hanem annak kimondása, hogy nem tőled jöttek). A vágás után a láncot az átvevő folytatja (`lanc` mező —
 // `esemeny.js`): az ő eseményeit az ő kulcsa írja alá, ezek számítanak.
 //
 // ⭐⭐ D128 (③f — KH3 (A), Csaba, 2026-11-16): A KULCSCSERE UTÁN csak a MOSTANI kezelő kulccsal aláírt kizárás számít (a nyertes ágon,
 // ugyanannyi kulcsváltással — `kizarasMostaniE`): egy RÉGI kulccsal aláírt (a tolvajé is, akinél a régi kulcs volt) a megmaradónak
 // felsorolt készüléket nem zárhatja ki. És a mostani kulccsal kizárt RÉGI készülék múltja a vágásig megmarad — a kulcscsere nem ejti
-// ki (`cserenKivulE`): a kizárás vágása itt is érvényes, az örökös folytatja a láncát. Kizárás nélkül a fel nem sorolt régi
+// ki (`cserenKivulE`): a kizárás vágása itt is érvényes, az átvevő folytatja a láncát. Kizárás nélkül a fel nem sorolt régi
 // készülék minden eseménye kiesik, mint eddig (a tolvaj ismeretlen készülékei).
 //
 // ⭐ Ha egy készülékről több kizárás is van, a LEGKÉSŐBBI számít (az idő, holtversenyben a nagyobb aláírás) — az azonosság
@@ -32,7 +32,7 @@ import { esemenyKoinoja } from '../esemeny/esemeny.js';
 /** A kizárás eseménytípusa. */
 export const KIZARAS_ESEMENY = 'Kizaras';
 
-/** ⭐⭐ D128 (②b): a kulcscsere eseménytípusa — a születést és a cserék láncát hozza (bárki beviheti, mint a kizárást). */
+/** ⭐⭐ D128 (②b): a kulcscsere eseménytípusa — a létrejöttét és a cserék láncát hozza (bárki beviheti, mint a kizárást). */
 export const KULCSCSERE_ESEMENY = 'Kulcscsere';
 
 /** Későbbi-e az `a` kizárás, mint a `b` (az idő, holtversenyben a nagyobb aláírás)? */
@@ -51,7 +51,7 @@ function kesobbiKizaras(a, b) {
 export function kizarasMostaniE(k, kulcscserek) {
   const c = kulcscserek?.get(k?.azonossag);
   if (!c) return true;
-  return lancElejeE(k.cserek ?? [], c.alairasok) && kulcsKorszak(k.szuletes?.kulcs, k.cserek).korszak === c.korszak;
+  return lancElejeE(k.cserek ?? [], c.alairasok) && kulcsKorszak(k.letrejotte?.kulcs, k.cserek).korszak === c.korszak;
 }
 
 /**
@@ -118,11 +118,11 @@ export function kulcscserekEsemenyekbol(esemenyek) {
     if (!Array.isArray(cs) || !cs.length || cs.some((c) => lancBejegyzesAlakiHibaja(c))) continue;
     const nev = cs[0].azonossag;
     const eddigi = lancok.get(nev);
-    if (!eddigi || lancErosebbE(cs, eddigi.cs)) lancok.set(nev, { cs, szuletesKulcs: e.adat?.szuletes?.kulcs });
+    if (!eddigi || lancErosebbE(cs, eddigi.cs)) lancok.set(nev, { cs, letrejotteKulcs: e.adat?.letrejotte?.kulcs });
   }
   const ki = new Map();
-  for (const [nev, { cs, szuletesKulcs }] of lancok) {
-    const k = kulcsKorszak(szuletesKulcs, cs);
+  for (const [nev, { cs, letrejotteKulcs }] of lancok) {
+    const k = kulcsKorszak(letrejotteKulcs, cs);
     ki.set(nev, { korszak: k.korszak, marado: k.marado ? new Set(k.marado) : null, alairasok: cs.map(bejegyzesJele) });
   }
   return ki;
@@ -130,7 +130,7 @@ export function kulcscserekEsemenyekbol(esemenyek) {
 
 /** Egy tanúsítvány korszaka és a lánca (a tanúsítványban hozott kulcscserék). */
 export function tanusitvanyKorszaka(t) {
-  return { korszak: kulcsKorszak(t?.szuletes?.kulcs, t?.cserek).korszak, cserek: t?.cserek ?? [] };
+  return { korszak: kulcsKorszak(t?.letrejotte?.kulcs, t?.cserek).korszak, cserek: t?.cserek ?? [] };
 }
 
 /**

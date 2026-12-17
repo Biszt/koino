@@ -71,9 +71,9 @@ proba('⭐⭐ A REKESZ MINDKÉT OLDALON UGYANAZ — különben elbeszélnénk eg
     return Buffer.compare(hova, honnan) === 0;
   });
 
-// ⭐⭐ D119 (⑤c): a rekesz a CSALÁDÉ — két független család (két őrjárat, két port) egy készüléken ugyanannak a társnak külön
-// rekeszbe ír, különben a későbbi felülírná a korábbi címét. A két fél ugyanazt a rekeszt számolja (a család a só része).
-proba('⭐⭐ D119 (⑤c): a rekesz a családé — családonként más hely, és a családon belül mindkét oldalon ugyanaz', async () => {
+// ⭐⭐ D119 (⑤c): a rekesz az ERDŐÉ — két független erdő (két őrjárat, két port) egy készüléken ugyanannak a társnak külön
+// rekeszbe ír, különben a későbbi felülírná a korábbi címét. A két fél ugyanazt a rekeszt számolja (az erdő a só része).
+proba('⭐⭐ D119 (⑤c): a rekesz az erdőé — erdőnként más hely, és az erdőn belül mindkét oldalon ugyanaz', async () => {
   const { anna, bela, annaNy, belaNy } = await ketKeszulek();
   const cel = async (r) => valtozoCel(r.kulcs, r.so);
   const irP = await cimBejegyzes(anna, belaNy, { hoszt: '10.0.0.1', port: 7373 }, Date.now(), 'P');

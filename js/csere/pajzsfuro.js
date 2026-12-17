@@ -101,7 +101,7 @@ export function stunValaszE(adat) {
 /**
  * Kiolvassa a leképezett címet egy STUN-válaszból (null, ha nincs benne).
  *
- * ⛔⛔ A CSALÁD-BÁJTOT MEG KELL NÉZNI — és ezt a 18. mérés tanította meg (2026-09-13).
+ * ⛔⛔ AZ ERDŐ-BÁJTOT MEG KELL NÉZNI — és ezt a 18. mérés tanította meg (2026-09-13).
  *
  * Ez a függvény korábban **vakon négy bájtot olvasott IPv4-ként**. Amikor a tükör
  * **IPv6-on** felelt, ebből `32.1.76.77` lett — ami valójában a saját `2001:4c4d…` címem
@@ -113,17 +113,17 @@ export function stunValaszE(adat) {
  * ⚠️ **Kifelé adva a próba kedvéért** — ez a hiba érveléssel nem volt megfogható, csak
  * bájtokkal; a próba tehát kézzel összerakott STUN-válaszokat olvastat vele.
  *
- * @returns {{cim: string, port: number, csalad: 4|6}|null}
+ * @returns {{cim: string, port: number, erdo: 4|6}|null}
  */
 export function stunbolCim(v) {
   let p = 20;
   while (p + 4 <= v.length) {
     const tipus = v.readUInt16BE(p), hossz = v.readUInt16BE(p + 2);
     if (tipus === 0x0020) {                  // XOR-MAPPED-ADDRESS
-      const csalad = v[p + 5];               // 0x01 = IPv4, 0x02 = IPv6
+      const erdo = v[p + 5];               // 0x01 = IPv4, 0x02 = IPv6
       const port = v.readUInt16BE(p + 6) ^ 0x2112;
 
-      if (csalad === 0x02) {
+      if (erdo === 0x02) {
         // ⚠️ Az IPv6 első 4 bájtja a sütivel, a maradék 12 a TRANZAKCIÓ-AZONOSÍTÓVAL
         // van XOR-olva (RFC 5389) — az a válasz 8..19. bájtján áll.
         const b = [];
@@ -132,12 +132,12 @@ export function stunbolCim(v) {
         }
         const cim = Array.from({ length: 8 }, (_, i) =>
           ((b[i * 2] << 8) | b[i * 2 + 1]).toString(16)).join(':');
-        return { cim, port, csalad: 6 };
+        return { cim, port, erdo: 6 };
       }
 
       const cim = [0, 1, 2, 3]
         .map((i) => v[p + 8 + i] ^ ((SUTI >> (24 - 8 * i)) & 0xff)).join('.');
-      return { cim, port, csalad: 4 };
+      return { cim, port, erdo: 4 };
     }
     p += 4 + hossz + ((4 - (hossz % 4)) % 4);
   }
@@ -322,8 +322,8 @@ export async function pajzsfurasTobbfele(sajatPort, celok, beallitas = {}) {
   // KOPOG-ágnál). Alapból 0: a régi viselkedés, amíg a hívó ki nem mondja, hogy kéri.
   let bekopogoHely = Math.max(0, beallitas.bekopogoFogadas ?? 0);
 
-  // ⚠️ EGY FOGLALAT — EGY CSALÁD. Az `udp4` foglalat nem tud IPv6-címre küldeni, és
-  // fordítva. A többségi családot visszük, a kimaradókat pedig **kimondjuk** (D19),
+  // ⚠️ EGY FOGLALAT — EGY ERDŐ. Az `udp4` foglalat nem tud IPv6-címre küldeni, és
+  // fordítva. A többségi erdőt visszük, a kimaradókat pedig **kimondjuk** (D19),
   // nem hallgatjuk el: aki kimaradt, arra ebben az ablakban nem fúrunk.
   const lista = (celok ?? []).map((c) => ({ cim: String(c.cim), port: Number(c.port) }))
     .filter((c) => c.cim && Number.isFinite(c.port));

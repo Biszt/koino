@@ -13,8 +13,8 @@
    látszott, pedig a HTML-ben ott volt a `hidden`. Egy helyen zárjuk le, hogy a váltás megbízható legyen. */
 [hidden] { display: none !important; }
 
-/* ===== ⭐⭐ D138 ③: A KOINÓ-KÁRTYA — a pakli kártyáinak alakja (az örökölt `Kartya` — `koinoKartya.js`) =====
-   Csaba (2026-12-13): „nem tetszik, hogy a fő tér stílusa elüt a többi nézettől” — a koino most az örökölt kártya: a keretét, a fejlécét,
+/* ===== ⭐⭐ D138 ③: A KOINÓ-KÁRTYA — a pakli kártyáinak alakja (az átvett `Kartya` — `koinoKartya.js`) =====
+   Csaba (2026-12-13): „nem tetszik, hogy a fő tér stílusa elüt a többi nézettől” — a koino most az átvett kártya: a keretét, a fejlécét,
    a ☰-ját és a törzsét a prototípus stílusa adja (`kartya.css`); itt csak a koino saját jelei és a tér listája. */
 
 /* A lista: a pakli lapos rendezésének tartója (`.pakli-wrapper`) — a kártyák közt kis hézaggal (egy koino egy önálló kártya, nem lánc).
@@ -29,7 +29,7 @@
 
 .koino-ter-kartya { cursor: pointer; }
 
-/* ⚠️ A NYITOTT ☰ A TÖBBI KÁRTYA FÖLÖTT (a böngészős kipróbálás mutatta): az örökölt kártya belseje saját réteg (`z-index: 2` —
+/* ⚠️ A NYITOTT ☰ A TÖBBI KÁRTYA FÖLÖTT (a böngészős kipróbálás mutatta): az átvett kártya belseje saját réteg (`z-index: 2` —
    `kartya.css`), így egy KÉSŐBBI kártya az előző kártya nyitott menüjét és hátterét eltakarta. A nyitott menüjű kártya egy réteggel
    feljebb kerül. */
 .koino-ter-kartya:has(.hamburger-menu-panel.latható) .pakli-kartya__belso { z-index: 3; }
@@ -62,8 +62,8 @@
   font-size: var(--text-sm, .9rem);
 }
 
-/* ----- ℹ️ A RÉSZLETEK ABLAKA: a számok, az idők, a családfa (⭐⭐ D118 (⑥)) -----
-   A nevek gombok (oda lépünk); a készüléken nem ismert családtag halványan és dőlten (D19: hiány, nem vád). */
+/* ----- ℹ️ A RÉSZLETEK ABLAKA: a számok, az idők, az erdő (⭐⭐ D118 (⑥)) -----
+   A nevek gombok (oda lépünk); a készüléken nem ismert erdőbeli koino halványan és dőlten (D19: hiány, nem vád). */
 .koino-ter-reszletek__szamok {
   display: flex;
   flex-wrap: wrap;
@@ -85,14 +85,14 @@
   font-size: var(--text-sm, .9rem);
   color: var(--color-text-faint);
 }
-.koino-ter-reszletek__csalad {
+.koino-ter-reszletek__erdo {
   margin: .75rem 0 0;
   padding-top: .6rem;
   border-top: 1px solid var(--color-divider);
   font-size: var(--text-sm, .9rem);
 }
-.koino-ter-reszletek__csalad-sor { margin: .15rem 0; }
-.koino-ter-reszletek__csalad-nev {
+.koino-ter-reszletek__erdo-sor { margin: .15rem 0; }
+.koino-ter-reszletek__erdo-nev {
   background: none;
   border: none;
   padding: 0;
@@ -101,12 +101,12 @@
   text-decoration: underline dotted;
   cursor: pointer;
 }
-.koino-ter-reszletek__csalad-nev:disabled {
+.koino-ter-reszletek__erdo-nev:disabled {
   color: var(--color-text);
   text-decoration: none;
   cursor: default;
 }
-.koino-ter-reszletek__csalad-nev--ismeretlen {
+.koino-ter-reszletek__erdo-nev--ismeretlen {
   color: var(--color-text-faint);
   font-style: italic;
   text-decoration: none;
@@ -144,7 +144,7 @@
   color: var(--color-primary);
 }
 
-/* ⭐ D116 (Csaba, 2026-10-23): a leszármazottak (▾) és a testvérek (↔) ismert száma a tudatpont-sor számainak stílusában
+/* ⭐ D116 (Csaba, 2026-10-23): az ágbeliek (▾) és a szomszédok (↔) ismert száma a tudatpont-sor számainak stílusában
    (`pakli-kartya__ikon-elem`), és mellettük a FELDERÍTETLEN rész („+N”) — halványan, mint a forrás jele (D19: nem vád). A
    `koinoFelderitetlen.js` teszi rá; a magyarázat a `title`-ben. */
 .pakli-kartya__koino-szam { cursor: help; }
@@ -156,18 +156,18 @@
   white-space: nowrap;
 }
 
-/* ⭐⭐ (2026-12-14, a D138 ⑤ böngészős kipróbálásának lelete — Csaba: „Igen, javítsd”): A TESTVÉR-JELZŐ NE LEBEGJEN A NYITOTT MENÜ FÖLÖTT.
-   A kacsacsőrök (`testverJelzo.css` — 150: „a hamburger (200) … alatt”) és a „+? testvér” (lent, 150) a lap gyökerében állnak, a ☰
+/* ⭐⭐ (2026-12-14, a D138 ⑤ böngészős kipróbálásának lelete — Csaba: „Igen, javítsd”): A SZOMSZÉD-JELZŐ NE LEBEGJEN A NYITOTT MENÜ FÖLÖTT.
+   A kacsacsőrök (`szomszedJelzo.css` — 150: „a hamburger (200) … alatt”) és a „+? szomszéd” (lent, 150) a lap gyökerében állnak, a ☰
    panelje (200/201) viszont egy saját rétegben: az alsó sávéban (`foOldal.css` — 100) vagy egy kártyáéban (`kartya.css` — 2). Egy réteg
    belseje a lap egészén nem kerülhet a réteg szintje fölé — így a jelzők a menü FÖLÖTT látszottak (telefonon, ahol a panel a kártyára lóg),
    és rájuk lehetett koppintani. Amíg bármelyik ☰ nyitva van, a jelzők nem látszanak (a menü háttere úgyis eltakarja a lapot); bezárva
    visszajönnek. (A rétegek emelése menünként más-más volna — egy szabály mindegyikre szól.) */
-body:has(.hamburger-menu-panel.latható) :is(.testver-jelzo, .koino-testver-hiany) {
+body:has(.hamburger-menu-panel.latható) :is(.szomszed-jelzo, .koino-szomszed-hiany) {
   visibility: hidden;
 }
 
-/* ⭐ D116: a nem ismert testvérek száma a testvér-jelző alatt (a képernyő jobb szélén, mint a kacsacsőrök — nem gomb). */
-.koino-testver-hiany {
+/* ⭐ D116: a nem ismert szomszédok száma a szomszéd-jelző alatt (a képernyő jobb szélén, mint a kacsacsőrök — nem gomb). */
+.koino-szomszed-hiany {
   position: fixed;
   right: 1rem;
   top: calc(50% + 4.2rem);

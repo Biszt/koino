@@ -44,7 +44,7 @@
 // Használják: a felület kezelője (`koino.js`), és bármely másik kliens.
 
 import { koinoEsemenyei, koinoBemenete } from '../tar/esemenyTar.js';
-// ⭐⭐ D118 (③): a koino képe két rétegben (a múlt az ős szabályaival, a jelen a koinoéval).
+// ⭐⭐ D118 (③): a koino képe két rétegben (a múlt a tő szabályaival, a jelen a koinoéval).
 import { koinoKepe } from './ketReteg.js';
 import { programFrissitesekRaTetele } from './programFrissites.js';   // ⭐ D132 (④d — KV7): a programfrissítés-kártyák kódja
 import { szetosztottPontok } from './allapotSzamitas.js';
@@ -57,8 +57,8 @@ function torzsMerete(entitas) {
   const m = (h) => (szovegHivatkozasE(h) && Number.isSafeInteger(h.torzs) ? h.torzs : 0);
   return (m(entitas?.szoveg) + m(entitas?.koinoVerzio?.kod)) || null;
 }
-import { osszPontokSzamitasa, gyerekJegyzek, ismertAlattaSzamitasa } from './osszPont.js';
-// ⭐ D102: a gyökér kulcsa a fejléc-tudásban (a kérelem válasza ez alatt jegyzi a gyökér gyerekszámát és levágását) — egy
+import { osszPontokSzamitasa, hajtasJegyzek, ismertAlattaSzamitasa } from './osszPont.js';
+// ⭐ D102: a gyökér kulcsa a fejléc-tudásban (a kérelem válasza ez alatt jegyzi a gyökér hajtásszámát és levágását) — egy
 // forrásból, a csere rétegéből (csak az állandó; hálózatot nem hoz).
 import { GYOKER_KULCS as GYOKER_TUDAS_KULCS } from '../csere/szeletEgyeztetes.js';
 import { pillanatkep } from './ertesites.js';
@@ -119,7 +119,7 @@ export const SZERKESZTO_KORLAT = 20;
  * @param {Object} [beallitas]
  * @param {Function|null} [beallitas.osszegzesek] - async () → Map('javaslat|entitás' → { osszegzes, allas })
  * @param {Function|null} [beallitas.tartott] - async () → Set (a vállalt szeleteim) vagy null („mindent”) — a szigorú (b)
- *   alatt a D14 csak a tartott szeletre ítél (72. mérés: a csak születéséből ismert gondolat különben eltűnne a lapról is)
+ *   alatt a D14 csak a tartott szeletre ítél (72. mérés: a csak létrejöttéből ismert gondolat különben eltűnne a lapról is)
  */
 export function ujPakliNezet({ osszegzesek = null, tartott = null } = {}) {
   return { horgony: null, kep: null, szamitasok: 0, osszegzesek, tartott };
@@ -184,8 +184,8 @@ function entitasDontese(entitas, javaslatok) {
 // ⭐⭐ D138 ②: A KÁRTYA DÁTUMA — az utolsó tartalmi módosítás
 // ===================================
 //
-// A prototípus kártyájának fejlécén 📅 a módosítás napja áll, és a SZÍNE a szülőhöz méri (`Kartya._datumFejlecElem` — bájtra a
-// prototípusé, a lapon is): piros, ha a kártya a szülő utolsó módosítása ELŐTTRŐL való (a szülő azóta változott), zöld, ha utána.
+// A prototípus kártyájának fejlécén 📅 a módosítás napja áll, és a SZÍNE a tőhöz méri (`Kartya._datumFejlecElem` — bájtra a
+// prototípusé, a lapon is): piros, ha a kártya a tő utolsó módosítása ELŐTTRŐL való (a tő azóta változott), zöld, ha utána.
 // Eddig a program nem adta a két mezőt, és a dátum nem látszott. Csaba (2026-12-14, (A)): mint a prototípusban (`modositasiVegrehajto.js`),
 // csak a TARTALMI módosítás számít — egy végrehajtott szerkesztési egyezmény `Modositas` művelete (cím, szöveg, típus, kategóriák —
 // D133); az áthelyezés és az egyesítés nem. Az ideje a döntés lezárása (a javaslat ideje + a számított döntési idő); ha nem volt
@@ -232,7 +232,7 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok 
     azonosito: entitas.azonosito,
     tipus: kartyaTipusa(entitas, dontes),
     cim: entitas.cim,
-    szulo: entitas.szulo,
+    tove: entitas.tove,
 
     // ----- A BESOROLÁS, FELOLDVA (5.4) -----
     // A kártya nevet és ikont mutat, nem azonosítót — tehát a feloldás ide tartozik.
@@ -243,11 +243,11 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok 
       .filter((k) => k !== null),
     szerzo: entitas.szerzo,
     letrehozva: entitas.letrehozva,
-    // ⭐⭐ D138 ②: a fejléc 📅 dátuma, és a színéhez a szülőé — ha a szülőt ez a készülék nem ismeri (vagy nincs), null: a szín
+    // ⭐⭐ D138 ②: a fejléc 📅 dátuma, és a színéhez a tőé — ha a tövet ez a készülék nem ismeri (vagy nincs), null: a szín
     // semleges (D19 — a rendszer bejelentő, nem bíró: nem találunk ki)
     ...(modositasok ? {
       modositva: kartyaDatuma(entitas, modositasok),
-      szuloModositva: entitas.szulo && entitasok.has(entitas.szulo) ? kartyaDatuma(entitasok.get(entitas.szulo), modositasok) : null
+      toveModositva: entitas.tove && entitasok.has(entitas.tove) ? kartyaDatuma(entitasok.get(entitas.tove), modositasok) : null
     } : {}),
     osszesPont: entitas.osszesPont,
     agazatiPont,
@@ -257,7 +257,7 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok 
     // ki vagy. ⚠️ A `pakli.js` ezt nem találhatja ki: a hívó adja meg (`beallitas.szerzo`),
     // mert a személyazonosság a kulcs-rétegé, nem az állapoté.
     sajatPont: en ? (entitas.hozzajarulok.get(en)?.pont ?? 0) : 0,
-    // ⭐⭐ D119 (①b): a koino-verzió kártya a gyermeket és a kódot nevezi meg (a lap a „Kód” fület ebből építi).
+    // ⭐⭐ D119 (①b): a koino-verzió kártya a sarjat és a kódot nevezi meg (a lap a „Kód” fület ebből építi).
     ...(entitas.koinoVerzio ? { koinoVerzio: entitas.koinoVerzio } : {}),
     // ⭐⭐ D120: a TÖRZS mérete (a hivatkozásból — a szerző bemondása): a szöveg és a fájljai, a kártyánál a kód is. A fejlécen
     // ebből látszik, mekkora, mielőtt kérném; csak ha a hivatkozás mondja (fájl nélkül a törzs maga a szöveg — nem jelezzük).
@@ -265,7 +265,7 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok 
 
     // ----- ⭐ A DÖNTÉS, HA EZ EGY JAVASLAT -----
     //
-    // ⚠️ KÉT RÉTEG, EGY AZONOSÍTÓ. A javaslat **entitás** (tudatpont, küszöbök, gyerekek —
+    // ⚠️ KÉT RÉTEG, EGY AZONOSÍTÓ. A javaslat **entitás** (tudatpont, küszöbök, hajtások —
     // ez a fenti rész) ÉS **döntés** (szavazatok, státusz, egyezmény — ez itt). A kettő
     // ugyanarra az azonosítóra vonatkozik, de más réteg számolja: az entitást az
     // `allapotSzamitas.js`, a döntést a `javaslatSzamitas.js`.
@@ -347,7 +347,7 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok 
 
       // ⭐⭐ D134 (10.): az ÁLTALÁNOS egyezmény élő állása is (a lezárás utáni szavazatokkal) — a kártya „most:” sora; ha a döntés
       // csak az ellenőrzött összegzésből ismert, a mostani állás nem ismert (`eloAllasIsmert: false`)
-      egyezmeny: dontes.egyezmeny ? { megszuletett: dontes.egyezmeny.megszuletett,
+      egyezmeny: dontes.egyezmeny ? { letrejott: dontes.egyezmeny.letrejott,
         ...(dontes.fajta === 'altalanos' ? { eloAllas: dontes.egyezmeny.eloAllas ?? null,
           eloAllasIsmert: dontes.egyezmeny.eloAllasIsmert ?? null } : {}) } : null
     } : null,
@@ -362,13 +362,13 @@ function kartya(entitas, agazatiPont, en, entitasok, dontes = null, modositasok 
 // ===================================
 
 /**
- * Minden entitáshoz: a saját pontja + a leszármazottaié.
+ * Minden entitáshoz: a saját pontja + az ágbelijeié.
  *
  * ⚠️ Az `allapotSzamitas.js` `agMeretSzamitasa` ugyanezt a bejárást csinálja, de a
  * **tárolási vállalásra** (`meret`), nem a pontra. Nem írtam át azt a függvényt, mert a
  * mag viselkedését változtatná; itt a pakli a saját kérdését teszi fel.
  *
- * ⚠️⚠️ ÉS EGY ŐR, AMI NEM DÍSZ: a `szulo`-lánc **körbe mutathat** (a→b→a). Nem szabályos,
+ * ⚠️⚠️ ÉS EGY ŐR, AMI NEM DÍSZ: a `tove`-lánc **körbe mutathat** (a→b→a). Nem szabályos,
  * de egy hibás vagy rosszindulatú esemény előállíthatja, és egy naiv bejárás **végtelen
  * ciklusba** futna. A látogatott halmaz ezt zárja ki.
  */
@@ -390,7 +390,7 @@ async function tartottKerdes(nezet) {
  * A hierarchikus rendezés kulcsa: a gyökértől idáig vezető út, összefűzve.
  *
  * ⭐ Miért út, és nem mélység? Mert **összehasonlítható**: a szöveges rendezés pontosan a
- * mélységi bejárást adja vissza, tehát a gyerek mindig a szülője után jön, és a testvérek
+ * mélységi bejárást adja vissza, tehát a hajtás mindig a töve után jön, és a szomszédok
  * együtt maradnak. És mert **kurzorozható** — a kurzornak összehasonlítható érték kell.
  */
 function utvonalak(entitasok) {
@@ -398,11 +398,11 @@ function utvonalak(entitasok) {
   for (const e of entitasok.values()) {
     const ut = [e.azonosito];
     const latott = new Set([e.azonosito]);
-    let szulo = e.szulo;
-    while (szulo && entitasok.has(szulo) && !latott.has(szulo)) {
-      latott.add(szulo);
-      ut.unshift(szulo);
-      szulo = entitasok.get(szulo).szulo;
+    let tove = e.tove;
+    while (tove && entitasok.has(tove) && !latott.has(tove)) {
+      latott.add(tove);
+      ut.unshift(tove);
+      tove = entitasok.get(tove).tove;
     }
     eredmeny.set(e.azonosito, ut.join('/'));
   }
@@ -475,7 +475,7 @@ function kurzorDekodolas(kurzor) {
  * @param {number} [beallitas.darab]
  * @param {Object} [beallitas.nezet] - `ujPakliNezet()`, a kép megtartásához
  * @param {string} [beallitas.agazat] - ⭐ D101: csak ennek az ágnak az entitásai (a kártya menüjének Rendezése)
- * @param {Map} [beallitas.fejlecTudas] - ⭐ D102: a fejléc-tudás (a gyerekszám és a levágás határa — `koino.js`)
+ * @param {Map} [beallitas.fejlecTudas] - ⭐ D102: a fejléc-tudás (a hajtásszám és a levágás határa — `koino.js`)
  * @param {Object} [beallitas.szuro] - ⭐⭐ D137 ④: a nézet-felület szűrői — `{ tipusok, gondolatTipusok, kategoriak }` (listák vagy null)
  *   és `minPont` (az ágazati pont küszöbe); mind ÉS-sel, egy listán belül VAGY
  * @returns {Promise<Object>} { kartyak, kovetkezoKurzor, horgony, ujdonsag, osszes, agazat, nemEldontheto, hianyzik, biztos }
@@ -528,12 +528,12 @@ export async function pakliOldal(tar, koino, beallitas = {}) {
     return utak.get(e.azonosito) ?? e.azonosito;      // hierarchikus
   };
 
-  // ⭐ D101 (a Rendezés modál): ÁG-SZŰRVE csak az ág alattiak (a közös `agHelyzete` — a felmenő-láncon). ⚠️ Ami nem
-  // eldönthető (egy felmenője nincs meg), az kimarad, megszámoljuk, és a hiányzó felmenőt kérendőnek mondjuk (D19). A
+  // ⭐ D101 (a Rendezés modál): ÁG-SZŰRVE csak az ág alattiak (a közös `agHelyzete` — a tő-láncon). ⚠️ Ami nem
+  // eldönthető (egy töve nincs meg), az kimarad, megszámoljuk, és a hiányzó tövet kérendőnek mondjuk (D19). A
   // lista a helyben ismert entitásokból áll (D101/M2 — végleges alak: ami nem monoton, az csak helyből rendezhető).
   const agazat = typeof beallitas.agazat === 'string' && beallitas.agazat ? beallitas.agazat : null;
   // ⭐⭐ D137 ④: a nézet-felület szűrői (a típus, a gondolattípus, a kategória, a pontküszöb) — az ág-szűrés ELŐTT, hogy csak a
-  // szűrőn átmenők felmenőit kérjük el
+  // szűrőn átmenők töveit kérjük el
   const sz = beallitas.szuro ?? null;
   const halmaz = (x) => (Array.isArray(x) && x.length ? new Set(x) : null);
   const tipusok = halmaz(sz?.tipusok);
@@ -565,11 +565,11 @@ export async function pakliOldal(tar, koino, beallitas = {}) {
 
   // ⭐⭐ A JAVASLATOK MÁR NINCSENEK KÜLÖN (2026-09-06): mióta a javaslat is ENTITÁS
   // (llapotSzamitas.js), a fenti ciklus **magától** hozza őket — saját tudatponttal,
-  // saját rendezési értékkel, és a szülőjük az érintett entitás.
+  // saját rendezési értékkel, és a tövük az érintett entitás.
   //
   // ⚠️ Ez egy KÉNYSZER-MEGOLDÁST szüntetett meg: előtte a javaslat rendezési értékét
   // kézzel az érintettétől kölcsönöztük, mert magának nem volt. Most nem kell — a
-  // szerkezet megoldotta. *A javaslat a gondolata GYEREKE, tehát a hierarchikus rendezés
+  // szerkezet megoldotta. *A javaslat a gondolata HAJTÁSA, tehát a hierarchikus rendezés
   // amúgy is mellé teszi.*
   mind.sort((a, b) => sorrendben(a, b, irany));
 
@@ -686,22 +686,22 @@ export async function pakliOldal(tar, koino, beallitas = {}) {
  * @param {Object} [beallitas.nezet] - `ujPakliNezet()`, a kép megtartásához
  */
 // ===================================
-// ⭐⭐ A HÁZ (D100, 2026-10-10): A HIERARCHIKUS PAKLI — „láncos-testvéres”, a helyi tudásból
+// ⭐⭐ A HÁZ (D100, 2026-10-10): A HIERARCHIKUS PAKLI — „láncos-szomszédos”, a helyi tudásból
 // ===================================
 //
-// A prototípus pakli-nézete (`pakliService.js`) egy KIVÁLASZTOTT entitás köré épül: fölötte a FELMENŐI a gyökérig, alatta
-// a „BOGÁRLOGIKA” (mindig a legerősebb gyerek, lefelé), oldalra a TESTVÉREI. Itt ugyanez a helyi tudásból — a két tár
+// A prototípus pakli-nézete (`pakliService.js`) egy KIVÁLASZTOTT entitás köré épül: fölötte a TÖVEI a gyökérig, alatta
+// a „BOGÁRLOGIKA” (mindig a legerősebb hajtás, lefelé), oldalra a SZOMSZÉDAI. Itt ugyanez a helyi tudásból — a két tár
 // állapotából és a bemondott össz-pontokból (D92/5). ⭐ A szigorú (b) alatt a tudás hiányos: ami nem tartott, annak a
-// gyerekeit nem ismerjük (a kérelem — `fejlecek` — hozza), a megnyitott kártya szövege hiányozhat (`torzs`). Ezt a
+// hajtásait nem ismerjük (a kérelem — `fejlecek` — hozza), a megnyitott kártya szövege hiányozhat (`torzs`). Ezt a
 // lekérdezés nem hallgatja el: a `hianyzik` lista megmondja, mit kellene elkérni (H1: az őrjárat függő kérelemként hozza),
 // és minden kártya megmondja, honnan tudjuk, amit mutat (H2).
 //
-// ⛔ 9. szabály: a testvérek korlátosak (`TESTVER_KORLAT` — a kérelem fejléc-korlátja), a bogár is (`BOGAR_KORLAT`), a
-// felmenők is (`FELMENO_KORLAT`); a lista nem hordoz szöveget (az a `/api/pakli/szoveg`-en jön).
+// ⛔ 9. szabály: a szomszédok korlátosak (`SZOMSZED_KORLAT` — a kérelem fejléc-korlátja), a bogár is (`BOGAR_KORLAT`), a
+// tövek is (`TOVE_KORLAT`); a lista nem hordoz szöveget (az a `/api/pakli/szoveg`-en jön).
 
-export const TESTVER_KORLAT = 50;
+export const SZOMSZED_KORLAT = 50;
 export const BOGAR_KORLAT = 50;
-export const FELMENO_KORLAT = 64;
+export const TOVE_KORLAT = 64;
 /** ⭐ D102: a bejáró legfeljebb ennyi kérést javasol egy lekérdezésre (a lap kérés-korlátjával egyezik). */
 export const ELORE_KERES = 16;
 const GYOKER = '';                                     // a bejáró jelölése a gyökérre (a lap ''-ként kéri — `kerendo`)
@@ -712,7 +712,7 @@ const GYOKER = '';                                     // a bejáró jelölése 
  */
 function forrasJelolese(e, o, bemondasok, tartott) {
   const tartom = !!tartott(e.azonosito) && !e.pontokIsmeretlenek;
-  // ⭐ Ha a saját pontjait sem láttuk (csak a születését), a kártya saját száma és a hozzájárulók száma is „nem tudom”, nem 0.
+  // ⭐ Ha a saját pontjait sem láttuk (csak a létrejöttét), a kártya saját száma és a hozzájárulók száma is „nem tudom”, nem 0.
   const pontokIsmeretlenek = e.pontokIsmeretlenek === true;
   let osszPontForras = 'szamolt';
   if (o?.forras === 'bemondott') osszPontForras = bemondasok.get(e.azonosito)?.ellenorzott ? 'ellenorzott' : 'bemondas';
@@ -725,28 +725,28 @@ function forrasJelolese(e, o, bemondasok, tartott) {
 /**
  * ⭐⭐ D116 (Csaba, 2026-10-22: „(B) Gyerekszám + össz-darab”): MI MARADT FELDERÍTETLEN egy csomópont alatt — EGY helyen (a
  * ház, a Struktúra, a Síkidom és a felderítés ugyanezt kérdezi; két másolat csendben szétcsúszna). A tartó szerinti szám (a
- * gyerekszám: amit tartok, azt magam tudom, a többit a fejléc-tudás — `gy`; az alatta: az össz-darab — `osszPont.js`) és amit
- * ebből helyben ismerek (`ismertAlattaSzamitasa`). A gyökér jele a `GYOKER` (''): a gyerekei a legfelső szintűek.
+ * hajtásszám: amit tartok, azt magam tudom, a többit a fejléc-tudás — `gy`; az alatta: az össz-darab — `osszPont.js`) és amit
+ * ebből helyben ismerek (`ismertAlattaSzamitasa`). A gyökér jele a `GYOKER` (''): a hajtásai a legfelső szintűek.
  *
- *   · `gyerek` — hány közvetlen gyereke nem ismert (null: nem tudom — nem tartom, és a tartója nem mondta meg);
+ *   · `hajtas` — hány közvetlen hajtása nem ismert (null: nem tudom — nem tartom, és a tartója nem mondta meg);
  *   · `alatta` — hány entitás nem ismert alatta összesen (ha `legalabb`, alsó korlát: valahol lent nem tudom pontosan).
  *
  * ⚠️ Ami a tartónál kevesebb, mint amit ismerek (egy régebbi bemondás), az 0 — nem negatív. A lap csak megmutatja.
- * @returns {Function} az → null (ha mindent ismerek, és ez biztos) | { gyerek, alatta, legalabb, osszesGyerek, osszesAlatta,
- *   ismertGyerek, ismertAlatta } — és a `.szamok(az)`: ugyanez mindig (a `teljes` jellel; a felderítés „N / összes”-éhez)
+ * @returns {Function} az → null (ha mindent ismerek, és ez biztos) | { hajtás, alatta, legalabb, osszesHajtas, osszesAlatta,
+ *   ismertHajtas, ismertAlatta } — és a `.szamok(az)`: ugyanez mindig (a `teljes` jellel; a felderítés „N / összes”-éhez)
  */
 function felderitetlenTudas(entitasok, osszPontok, { tartott, gyokerTeljes = false, tudas = new Map(),
-  gyerekek = gyerekJegyzek(entitasok) } = {}) {
-  const ismertAlatta = ismertAlattaSzamitasa(entitasok, gyerekek);
-  // ⭐⭐ D129: a kézikönyv (a program hozza — nincs születése, a tartó bemondásában sincs) nem számít a gyökér ismert részébe — különben
+  hajtasok = hajtasJegyzek(entitasok) } = {}) {
+  const ismertAlatta = ismertAlattaSzamitasa(entitasok, hajtasok);
+  // ⭐⭐ D129: a kézikönyv (a program hozza — nincs létrejötte, a tartó bemondásában sincs) nem számít a gyökér ismert részébe — különben
   // a „még nem ismert” szám a kézikönyv méretével kevesebbet mondana
-  const gyokerek = [...entitasok.values()].filter((e) => !e.szulo && e.rendszer === undefined).map((e) => e.azonosito);
+  const gyokerek = [...entitasok.values()].filter((e) => !e.tove && e.rendszer === undefined).map((e) => e.azonosito);
   const tudasa = (az) => tudas.get(az === GYOKER ? GYOKER_TUDAS_KULCS : az);
   const szamok = (az) => {
-    const ismertek = az === GYOKER ? gyokerek : (gyerekek.get(az) ?? []);
+    const ismertek = az === GYOKER ? gyokerek : (hajtasok.get(az) ?? []);
     const t = tudasa(az);
     const tartja = az === GYOKER ? gyokerTeljes : tartott(az);
-    const osszesGyerek = tartja ? ismertek.length : (Number.isSafeInteger(t?.gy) && t.gy >= 0 ? t.gy : null);
+    const osszesHajtas = tartja ? ismertek.length : (Number.isSafeInteger(t?.gy) && t.gy >= 0 ? t.gy : null);
     let osszesAlatta = null;
     let legalabb = true;
     let ismert;
@@ -764,10 +764,10 @@ function felderitetlenTudas(entitasok, osszPontok, { tartott, gyokerTeljes = fal
       const o = osszPontok.get(az);
       if (o) { osszesAlatta = o.alatta; legalabb = o.alattaBizonytalan > 0; }
     }
-    const gyerek = osszesGyerek === null ? null : Math.max(0, osszesGyerek - ismertek.length);
+    const hajtas = osszesHajtas === null ? null : Math.max(0, osszesHajtas - ismertek.length);
     const alatta = osszesAlatta === null ? 0 : Math.max(0, osszesAlatta - ismert);
-    return { gyerek, alatta, legalabb, osszesGyerek, osszesAlatta, ismertGyerek: ismertek.length, ismertAlatta: ismert,
-      teljes: gyerek === 0 && alatta === 0 && !legalabb };
+    return { hajtas, alatta, legalabb, osszesHajtas, osszesAlatta, ismertHajtas: ismertek.length, ismertAlatta: ismert,
+      teljes: hajtas === 0 && alatta === 0 && !legalabb };
   };
   const hianya = (az) => {
     const x = szamok(az);
@@ -780,8 +780,8 @@ function felderitetlenTudas(entitasok, osszPontok, { tartott, gyokerTeljes = fal
 }
 
 /**
- * ⭐⭐ A HIERARCHIKUS PAKLI egy kiválasztott entitás köré: felmenők + a kiválasztott + a bogár (a `pakli` lista, a
- * gyökértől lefelé, `melysegiSzint`-tel), és a kiválasztott testvérei — a prototípus alakjában, koinos kártyákkal.
+ * ⭐⭐ A HIERARCHIKUS PAKLI egy kiválasztott entitás köré: tövek + a kiválasztott + a bogár (a `pakli` lista, a
+ * gyökértől lefelé, `melysegiSzint`-tel), és a kiválasztott szomszédai — a prototípus alakjában, koinos kártyákkal.
  *
  * @param {Object} tar - a két tár nézete (a felületé: `ketTarNezet`)
  * @param {string} koino
@@ -790,14 +790,14 @@ function felderitetlenTudas(entitasok, osszPontok, { tartott, gyokerTeljes = fal
  * @param {string} [beallitas.szerzo] - a néző (a saját pontjához)
  * @param {Map} [beallitas.bemondasok] - a bemondott össz-pontok (D92/5)
  * @param {Function} [beallitas.tartott] - az → tartom-e a szeletét (a vállalás; „mindent” módban mindig igaz)
- * @param {boolean} [beallitas.gyokerTeljes] - a gyökér összes gyerekét ismerem-e („mindent” mód) — ha nem, a gyökér
+ * @param {boolean} [beallitas.gyokerTeljes] - a gyökér összes hajtását ismerem-e („mindent” mód) — ha nem, a gyökér
  *   szintje is kérendő
  * @param {Function} [beallitas.darabOlvas] - a szöveg-darab olvasása (a hiányzó törzs felismeréséhez)
- * @param {Map} [beallitas.fejlecTudas] - ⭐ D116: a fejléc-tudás (a bemondott gyerekszámok) — a felderítetlen rész jeléhez
- * @returns {Promise<{kivalasztott: string|null, pakli: Array<Object>, testverek: Array<Object>,
- *   hianyzik: Array<{fajta: string, kulcs: string, ok: string}>, horgony: number, most: number, testverHiany: Object|null}>}
- *   — ⭐ D116: minden kártyán a `hiany` (null, ha alatta mindent ismerek), és a kiválasztott szülőjéé a `testverHiany`
- *   (hány testvére nem ismert — a testvér-jelzőnek)
+ * @param {Map} [beallitas.fejlecTudas] - ⭐ D116: a fejléc-tudás (a bemondott hajtásszámok) — a felderítetlen rész jeléhez
+ * @returns {Promise<{kivalasztott: string|null, pakli: Array<Object>, szomszedok: Array<Object>,
+ *   hianyzik: Array<{fajta: string, kulcs: string, ok: string}>, horgony: number, most: number, szomszedHiany: Object|null}>}
+ *   — ⭐ D116: minden kártyán a `hiany` (null, ha alatta mindent ismerek), és a kiválasztott tövéé a `szomszedHiany`
+ *   (hány szomszédja nem ismert — a szomszéd-jelzőnek)
  */
 export async function pakliHierarchia(tar, koino, beallitas = {}) {
   console.log('pakli.pakliHierarchia - KEZDÉS', { entitas: beallitas.entitas ?? null });
@@ -815,61 +815,61 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
   const entitasok = kep.entitasok;
   const osszPontok = osszPontokSzamitasa(entitasok, bemondasok, tartott);
   const pontja = (az) => osszPontok.get(az)?.osszPont ?? 0;
-  const gyerekek = gyerekJegyzek(entitasok);
-  // ⭐ D116: a felderítetlen rész — a kártyák jele és a testvér-jelző
+  const hajtasok = hajtasJegyzek(entitasok);
+  // ⭐ D116: a felderítetlen rész — a kártyák jele és a szomszéd-jelző
   const hianya = felderitetlenTudas(entitasok, osszPontok, { tartott, gyokerTeljes, tudas: beallitas.fejlecTudas ?? new Map(),
-    gyerekek });
-  const kartyaSzamai = (az) => leszarmazottEsTestverSzamok(hianya, entitasok, az);
+    hajtasok });
+  const kartyaSzamai = (az) => agbeliEsSzomszedSzamok(hianya, entitasok, az);
   // ⭐ Az erősebb előbb, holtversenyben az azonosító (mint a kérelem fejléceinél — egy sorrend). ⭐⭐ D129 (Csaba, 2026-11-19:
   // „ugyan úgy kell rendezni a rendszer entitás típusú kártyákat is, mint az többit”): a kézikönyv kártyáira is ugyanez — nincs
   // külön szabály.
   const erosseg = (a, b) => (pontja(b) - pontja(a)) || (a < b ? -1 : a > b ? 1 : 0);
-  const gyokerek = [...entitasok.values()].filter((e) => !e.szulo).map((e) => e.azonosito).sort(erosseg);
+  const gyokerek = [...entitasok.values()].filter((e) => !e.tove).map((e) => e.azonosito).sort(erosseg);
   const hianyzik = [];
   const kerendo = (fajta, kulcs, ok, extra = {}) => {
     if (!hianyzik.some((h) => h.fajta === fajta && h.kulcs === kulcs)) hianyzik.push({ fajta, kulcs, ok, ...extra });
   };
-  // A nem tartott entitás gyerekeit nem ismerjük biztosan (a kérelem hozza); a gyökérét csak „mindent” módban.
-  const gyerekeiKerendok = (az) => (az === null ? !gyokerTeljes : !tartott(az));
+  // A nem tartott entitás hajtásait nem ismerjük biztosan (a kérelem hozza); a gyökérét csak „mindent” módban.
+  const hajtasaiKerendok = (az) => (az === null ? !gyokerTeljes : !tartott(az));
 
   // ----- A KIVÁLASZTOTT -----
   const kert = beallitas.entitas ?? null;
   const kivalasztott = kert && entitasok.has(kert) ? kert : (gyokerek[0] ?? null);
   if (kert && !entitasok.has(kert)) kerendo('szelet', kert, 'a kért entitást nem ismerem');
-  if (gyerekeiKerendok(null)) kerendo('fejlecek', '', 'a gyökér szintjét csak részben ismerem');
+  if (hajtasaiKerendok(null)) kerendo('fejlecek', '', 'a gyökér szintjét csak részben ismerem');
   if (!kivalasztott) {
     console.log('pakli.pakliHierarchia - VÉGE (üres)', { hianyzik: hianyzik.length });
-    return { kivalasztott: null, pakli: [], testverek: [], hianyzik, horgony: esemenyek.length, most };
+    return { kivalasztott: null, pakli: [], szomszedok: [], hianyzik, horgony: esemenyek.length, most };
   }
 
-  // ----- A FELMENŐK (a szülő-láncon, körbiztosan, korlátosan) -----
-  const felmenok = [];
+  // ----- A TÖVEK (a tő-láncon, körbiztosan, korlátosan) -----
+  const tovek = [];
   {
     const latott = new Set([kivalasztott]);
-    let sz = entitasok.get(kivalasztott).szulo;
-    while (sz && felmenok.length < FELMENO_KORLAT) {
+    let sz = entitasok.get(kivalasztott).tove;
+    while (sz && tovek.length < TOVE_KORLAT) {
       if (latott.has(sz)) break;
       if (!entitasok.has(sz)) { kerendo('szelet', sz, 'egy tövet nem ismerek'); break; }
       latott.add(sz);
-      felmenok.unshift(sz);
-      sz = entitasok.get(sz).szulo;
+      tovek.unshift(sz);
+      sz = entitasok.get(sz).tove;
     }
   }
 
-  // ----- A BOGÁR: lefelé mindig a legerősebb ismert gyerek -----
+  // ----- A BOGÁR: lefelé mindig a legerősebb ismert hajtás -----
   const bogar = [];
   {
-    const latott = new Set([...felmenok, kivalasztott]);
+    const latott = new Set([...tovek, kivalasztott]);
     let az = kivalasztott;
     let kerve = false;
     while (bogar.length < BOGAR_KORLAT) {
       // ⭐ Az ELSŐ bizonytalan pontnál egy MÉLY fejléc-kérés (D102: a tartó maga jár be legjobb-először — a bogár, a
-      // legerősebb gyerekek lánca, a válasz elején áll): a bogár többi szintjét ugyanaz a válasz fedi.
-      if (!kerve && gyerekeiKerendok(az)) {
+      // legerősebb hajtások lánca, a válasz elején áll): a bogár többi szintjét ugyanaz a válasz fedi.
+      if (!kerve && hajtasaiKerendok(az)) {
         kerendo('fejlecek', az, 'a hajtásait nem ismerem biztosan', { m: true });
         kerve = true;
       }
-      const legjobb = (gyerekek.get(az) ?? []).filter((g) => !latott.has(g)).sort(erosseg)[0];
+      const legjobb = (hajtasok.get(az) ?? []).filter((g) => !latott.has(g)).sort(erosseg)[0];
       if (!legjobb) break;
       latott.add(legjobb);
       bogar.push(legjobb);
@@ -877,11 +877,11 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
     }
   }
 
-  // ----- A TESTVÉREK (a kiválasztott szülőjének többi gyereke; a gyökérnél a többi gyökér) -----
-  const szulo = entitasok.get(kivalasztott).szulo ?? null;
-  if (szulo && gyerekeiKerendok(szulo)) kerendo('fejlecek', szulo, 'a szomszédait nem ismerem biztosan');
-  const testverAz = (szulo ? (gyerekek.get(szulo) ?? []) : gyokerek).filter((x) => x !== kivalasztott).sort(erosseg)
-    .slice(0, TESTVER_KORLAT);
+  // ----- A SZOMSZÉDOK (a kiválasztott tövének többi hajtása; a gyökérnél a többi gyökér) -----
+  const tove = entitasok.get(kivalasztott).tove ?? null;
+  if (tove && hajtasaiKerendok(tove)) kerendo('fejlecek', tove, 'a szomszédait nem ismerem biztosan');
+  const szomszedAz = (tove ? (hajtasok.get(tove) ?? []) : gyokerek).filter((x) => x !== kivalasztott).sort(erosseg)
+    .slice(0, SZOMSZED_KORLAT);
 
   // ----- A KÁRTYÁK -----
   const idok = modositasIdok(kep);   // ⭐⭐ D138 ②: a kártyák dátuma (egyszer a képre)
@@ -891,11 +891,11 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
     return { ...k, melysegiSzint, ...forrasJelolese(e, osszPontok.get(az), bemondasok, tartott), hiany: hianya(az),
       szamok: kartyaSzamai(az) };
   };
-  const lanc = [...felmenok, kivalasztott, ...bogar];
+  const lanc = [...tovek, kivalasztott, ...bogar];
   const pakli = lanc.map((az, i) => kartyaja(az, i + 1));
-  const testverek = testverAz.map((az) => kartyaja(az, felmenok.length + 1));
+  const szomszedok = szomszedAz.map((az) => kartyaja(az, tovek.length + 1));
   // ⭐ D72: a javaslat-kártyák változásaiban a szöveg-hivatkozás szöveggé (mint a lapozó paklinál).
-  for (const k of [...pakli, ...testverek]) {
+  for (const k of [...pakli, ...szomszedok]) {
     if (!k.javaslat) continue;
     k.javaslat.valtozas = await valtozasFeloldasa(k.javaslat.valtozas, beallitas.darabOlvas);
     for (const r of k.javaslat.erintettek) r.valtozas = await valtozasFeloldasa(r.valtozas, beallitas.darabOlvas);
@@ -908,10 +908,10 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
     if (f.hianyzik) kerendo('torzs', kivalasztott, 'a szövege még nincs meg');
   }
 
-  console.log('pakli.pakliHierarchia - VÉGE', { pakli: pakli.length, testverek: testverek.length, hianyzik: hianyzik.length });
-  // ⭐ D116: a testvérek közül hány nem ismert (a kiválasztott szülőjének — a gyökérnél a gyökér szintjének — hiánya)
-  const testverHiany = hianya(szulo ?? GYOKER);
-  return { kivalasztott, pakli, testverek, hianyzik, horgony: esemenyek.length, most, testverHiany };
+  console.log('pakli.pakliHierarchia - VÉGE', { pakli: pakli.length, szomszedok: szomszedok.length, hianyzik: hianyzik.length });
+  // ⭐ D116: a szomszédok közül hány nem ismert (a kiválasztott tövének — a gyökérnél a gyökér szintjének — hiánya)
+  const szomszedHiany = hianya(tove ?? GYOKER);
+  return { kivalasztott, pakli, szomszedok, hianyzik, horgony: esemenyek.length, most, szomszedHiany };
 }
 
 async function lapKepe(tar, koino, beallitas) {
@@ -982,7 +982,7 @@ export async function entitasSzovege(tar, koino, azonosito, beallitas = {}) {
 
 /**
  * ⭐ A SZERKESZTÉSI JAVASLAT „MÓDOSÍTOTT GONDOLAT” FÜLE (Csaba, 2026-11-20: „nincsen olyan füle, ami a módosított verziót
- * megmutatná”): az örökölt `JavaslatKartya` a fület a szöveg-válasz `modositottGondolat` mezőjéből (`{ cim, szoveg }`) rajzolja
+ * megmutatná”): az átvett `JavaslatKartya` a fület a szöveg-válasz `modositottGondolat` mezőjéből (`{ cim, szoveg }`) rajzolja
  * — a prototípus háttere ezt küldte, a koino eddig nem, ezért a fül soha nem jelent meg. A javasolt cím és szöveg a javaslat
  * (töredéknél a saját része) `valtozas`-ából jön; ami nem változik, az a gondolat mostani állapotából (a kártya kommentje szerint:
  * „a backend a jelenlegi gondolattal olvassa össze”). Csak módosításnál, és csak a szerkesztési javaslatnál.
@@ -1020,8 +1020,8 @@ function besorolasNevekkel(entitasok, tipus, kategoriak) {
 }
 
 /**
- * ⭐ A SZERKESZTÉSI EGYEZMÉNY „LECSERÉLT GONDOLAT” FÜLE — a „Módosított gondolat” ikertestvére (2026-11-20, ugyanaz a rés: az
- * örökölt `EgyezmenyKartya` a szöveg-válasz `lecsereltGondolat` mezőjéből rajzolja, a koino nem küldte). A módosítás előtti cím és
+ * ⭐ A SZERKESZTÉSI EGYEZMÉNY „LECSERÉLT GONDOLAT” FÜLE — a „Módosított gondolat” párja (2026-11-20, ugyanaz a rés: az
+ * átvett `EgyezmenyKartya` a szöveg-válasz `lecsereltGondolat` mezőjéből rajzolja, a koino nem küldte). A módosítás előtti cím és
  * szöveg a végrehajtásból jön (`szerkesztesiVegrehajtas.js` — a végrehajtott rész `regi`-je), töredéknél a saját részéé.
  * @param {Object} entitas - az egyezmény (a javaslat entitása vagy a töredéke)
  * @param {Object|null} dontes
@@ -1048,7 +1048,7 @@ async function lecsereltValtozat(entitas, dontes, alkalmazasok, darabOlvas, enti
  * Egy entitás tudatpont-képe — szintén külön kérdésre.
  *
  * ⚠️ A VÁLASZ ALAKJA `{ data: … }`, és ez SZÁNDÉKOS ELTÉRÉS a többi végponttól. A prototípus
- * `GET /api/tudatpont/entitas/:tipus/:id`-je így válaszolt, és az örökölt `Kartya.js` így
+ * `GET /api/tudatpont/entitas/:tipus/:id`-je így válaszolt, és az átvett `Kartya.js` így
  * olvassa (`valasz?.data?.eemberHozzajarulas`). ⭐ Két rossz és egy jó út volt: átírni a
  * kártyát (elveszne, hogy változatlanul jött), a felületen fordítani (egy mezőért új réteg),
  * vagy **itt megtartani a prototípus alakját** ezen az egy végponton. *A hívó a régi; a
@@ -1077,7 +1077,7 @@ export async function kezikonyvBejegyzese(tar, koino, beallitas = {}) {
   const esemenyek = new Map((kep.kezikonyvEsemenyek ?? []).map((x) => [x.azonosito, x]));
   const ajanlat = programJavaslatai({ allapot: kep, javaslatok: kep.javaslatok ?? new Map(), esemenyek, index })
     .find((x) => x.nev === beallitas.nev) ?? null;
-  const gyerekek = [...kep.entitasok.values()].filter((x) => x.szulo === e.azonosito && x.rendszer !== undefined)
+  const hajtasok = [...kep.entitasok.values()].filter((x) => x.tove === e.azonosito && x.rendszer !== undefined)
     .map((x) => ({ nev: x.rendszer, cim: x.cim }));
   // ⭐ D129 (④b): a szöveg a kártyáé — a szerkesztő blokkjai (a sima szöveg is bekezdésenként, `kezikonyvKepbe`); ha a közösség
   // hosszú szövege külön darab, a darab-tárból oldjuk fel (mint a kártya — `entitasSzovege`), és ha még nincs meg, kimondjuk.
@@ -1090,7 +1090,7 @@ export async function kezikonyvBejegyzese(tar, koino, beallitas = {}) {
     // ⭐⭐ a koinon pontja külön (a buborék a közösség pontjait mondja — a koinoné mindig 1)
     koinonPont: e.hozzajarulok?.get(KOINON)?.pont ?? 0,
     programJavaslat: ajanlat ? { cim: ajanlat.cim } : null,
-    gyerekek
+    hajtasok
   };
 }
 
@@ -1202,7 +1202,7 @@ export function kuszobokBefele(kulso) {
 const MODOSITAS_MEZOK = { cim: 'a címe', szoveg: 'a szövege', gondolatTipus: 'a típusa', kategoriak: 'a kategóriái' };
 
 /**
- * Egy érintett változása röviden (a lapnak): a módosításnál a megnevezett mezők (az új cím is), az áthelyezésnél az új szülő.
+ * Egy érintett változása röviden (a lapnak): a módosításnál a megnevezett mezők (az új cím is), az áthelyezésnél az új tő.
  * @returns {string|null}
  */
 export function valtozasLeirasa(muvelet, valtozas, entitasok) {
@@ -1212,7 +1212,7 @@ export function valtozasLeirasa(muvelet, valtozas, entitasok) {
     return 'változik ' + mezok.join(', ') + (typeof valtozas.cim === 'string' ? ' (az új cím: „' + valtozas.cim + '”)' : '');
   }
   if (muvelet === 'Athelyezes') {
-    const sz = valtozas?.szulo ?? null;
+    const sz = valtozas?.tove ?? null;
     if (sz === null) return 'a fa legfelső szintjére kerül';
     const cim = entitasok.get(sz)?.cim ?? null;
     return 'az új töve: ' + (cim ? '„' + cim + '”' : sz.slice(0, 8) + '… (a készülékeden nem ismert)');
@@ -1270,7 +1270,7 @@ function lezarasHatarai(dontes) {
 // ⭐⭐ D140: A RÉSZLETES ADATOK INDEXEI — kép-építésenként EGYSZER
 // ===================================
 //
-// ⚠️ 9. szabály: egy megnyitás ne olvassa végig a képet (a `modositasIdok` mintája) — a gyerekek száma és a tulajdonosok érték
+// ⚠️ 9. szabály: egy megnyitás ne olvassa végig a képet (a `modositasIdok` mintája) — a hajtások száma és a tulajdonosok érték
 // javaslatai a kép első kérdésekor készülnek el, utána minden megnyitás csak kikeresi.
 
 const reszletIndexTara = new WeakMap();
@@ -1283,17 +1283,17 @@ const esemenyCelja = (e) => (typeof e?.adat?.entitas === 'string' ? e.adat.entit
   : (typeof e?.adat?.javaslat === 'string' ? e.adat.javaslat : (e?.entitas ?? e?.azonosito ?? null)));
 
 /**
- * A kép indexei: szülőnként az ismert gyerekek száma, entitásonként a TULAJDONOSOK érték javaslatai — ugyanaz a bemenet, amiből a
+ * A kép indexei: tövenként az ismert hajtások száma, entitásonként a TULAJDONOSOK érték javaslatai — ugyanaz a bemenet, amiből a
  * medián (`allapotSzamitas.js` KÜSZÖBÖK: szerzőnként az utolsó, és csak akinek pontja van rajta) —, és entitásonként a legutóbbi
  * (számító) esemény (②: „mikor történt rajta utoljára bármi” — pont, szavazat, érték javaslat).
  * @param {Object} kep - a `kepetKerni` eredménye
- * @returns {{gyerekek: Map<string, number>, ertekek: Map<string, Array<Object>>, utolso: Map<string, {ido: number, tipus: string}>}}
+ * @returns {{hajtasok: Map<string, number>, ertekek: Map<string, Array<Object>>, utolso: Map<string, {ido: number, tipus: string}>}}
  */
 function reszletIndexe(kep) {
   let ix = reszletIndexTara.get(kep);
   if (ix) return ix;
-  const gyerekek = new Map();
-  for (const e of kep.entitasok.values()) if (e.szulo) gyerekek.set(e.szulo, (gyerekek.get(e.szulo) ?? 0) + 1);
+  const hajtasok = new Map();
+  for (const e of kep.entitasok.values()) if (e.tove) hajtasok.set(e.tove, (hajtasok.get(e.tove) ?? 0) + 1);
   const utolso = new Map();
   for (const e of kep.szamitok ?? []) {
     const cel = esemenyCelja(e);
@@ -1310,7 +1310,7 @@ function reszletIndexe(kep) {
     if (!ertekek.has(az)) ertekek.set(az, []);
     ertekek.get(az).push(ertek);
   }
-  ix = { gyerekek, ertekek, utolso };
+  ix = { hajtasok, ertekek, utolso };
   reszletIndexTara.set(kep, ix);
   return ix;
 }
@@ -1318,7 +1318,7 @@ function reszletIndexe(kep) {
 /**
  * Egy entitás részletei — a `ReszletekModal` ezt kéri.
  *
- * ⚠️ A VÁLASZ `{ data: … }` alakú, mint a tudatpont-képnél: az örökölt modal így olvassa.
+ * ⚠️ A VÁLASZ `{ data: … }` alakú, mint a tudatpont-képnél: az átvett modal így olvassa.
  * *A hívó a régi; a válasz alkalmazkodik hozzá.*
  */
 export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
@@ -1372,16 +1372,16 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
     szerkesztok.push({ szerzo: ki, en: ki === en, szavazat: utolso ? szavazata(utolso.azonosito, ki) : null });
   }
 
-  // ⭐⭐ D140 (RA1): a kézikönyv-bejegyzés szerzője a PROGRAM — nincs születési eseménye (`kezikonyv.js` `kezikonyvKepbe`): a lista
-  // alján áll (a közösség módosítói fölötte), és a létrehozása a koino születése (a kézikönyv a koinoval együtt jött).
+  // ⭐⭐ D140 (RA1): a kézikönyv-bejegyzés szerzője a PROGRAM — nincs létrehozó eseménye (`kezikonyv.js` `kezikonyvKepbe`): a lista
+  // alján áll (a közösség módosítói fölötte), és a létrehozása a koino létrejötte (a kézikönyv a koinoval együtt jött).
   const kk = e.kezikonyv ?? null;
   if (kk && !e.szerzo && szerkesztok.length < SZERKESZTO_KORLAT) {
     szerkesztok.push({ szerzo: null, program: true, en: false, szavazat: null });
   }
-  const koinoSzuletese = kk && !e.letrehozva ? ((await tar.esemeny?.(koino))?.ido ?? null) : null;
-  // ⭐⭐ D140: a szülő (a címével, ha ismert a készüléken) és az ismert gyerekek száma — a kép indexéből
+  const koinoLetrejotteEsemenye = kk && !e.letrehozva ? ((await tar.esemeny?.(koino))?.ido ?? null) : null;
+  // ⭐⭐ D140: a tő (a címével, ha ismert a készüléken) és az ismert hajtások száma — a kép indexéből
   const ix = reszletIndexe(kep);
-  const szuloje = e.szulo ? (kep.entitasok.get(e.szulo) ?? null) : null;
+  const toveEntitas = e.tove ? (kep.entitasok.get(e.tove) ?? null) : null;
   // ⭐⭐ D140 (RA2): a nevek — a profil BECENEVE, ha a darabja nálam van (`eemberNeve.js`); a többinél a lap a kulcsot írja
   const nevek = await eemberekBecenevei(tar, koino,
     [...szerkesztok.map((s) => s.szerzo), javaslat?.letrehozo ?? null], beallitas.darabOlvas);
@@ -1396,16 +1396,16 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
       // ⭐⭐ D130 (③e): a kézikönyv-bejegyzés neve (a program ebből tudja, hogy a koinon-darabját kell kérni, ha nem tartom)
       rendszer: e.rendszer ?? null,
       // ⭐⭐ D140 (RA1): a kézikönyv jele (a neve, és hogy a szöveg a programé vagy a közösség módosította — `kezikonyvKepbe`), és a
-      // koino születésének ideje (a bejegyzés létrehozása)
+      // koino létrejöttének ideje (a bejegyzés létrehozása)
       kezikonyv: kk ? { nev: kk.nev, forras: kk.forras, ismert: kk.ismert !== false } : null,
-      koinoSzuletese,
+      koinoLetrejotteEsemenye,
       javaslat,
       szerkesztok,
       nevek,
-      // ⭐⭐ D140: a szülő (ha a készüléken nem ismert, a címe null) és az ismert gyerekek; a saját szerepem (aktív / passzív)
-      szulo: e.szulo ? { azonosito: e.szulo, cim: szuloje?.cim ?? null, tipus: szuloje ? kartyaTipusa(szuloje,
-        entitasDontese(szuloje, kep.javaslatok)) : null } : null,
-      gyerekekSzama: ix.gyerekek.get(e.azonosito) ?? 0,
+      // ⭐⭐ D140: a tő (ha a készüléken nem ismert, a címe null) és az ismert hajtások; a saját szerepem (aktív / passzív)
+      tove: e.tove ? { azonosito: e.tove, cim: toveEntitas?.cim ?? null, tipus: toveEntitas ? kartyaTipusa(toveEntitas,
+        entitasDontese(toveEntitas, kep.javaslatok)) : null } : null,
+      hajtasokSzama: ix.hajtasok.get(e.azonosito) ?? 0,
       sajatSzerep: en ? (e.hozzajarulok.get(en)?.szerep ?? null) : null,
       // ⭐⭐ D140 (②): az utolsó esemény rajta (a kép eseményeiből — ha nincs ilyen, a lap a létrehozást és a módosítást nézi), és a
       // mérete: a törzse (a szöveg és a fájljai, a kártyánál a kód is — D120), ha a hivatkozás mondja; különben a bemondott mérete
@@ -1419,7 +1419,7 @@ export async function entitasReszletei(tar, koino, azonosito, beallitas = {}) {
       szoveg: reszletSzoveg.szoveg,
       ...(reszletSzoveg.hianyzik ? { szovegHianyzik: true, szovegLenyomat: reszletSzoveg.lenyomat } : {}),
       ikon: e.ikon ?? null,
-      szuloId: e.szulo ?? null,
+      toveId: e.tove ?? null,
       letrehozva: e.letrehozva,
       szerzo: e.szerzo,
       meret: e.meret,
@@ -1448,7 +1448,7 @@ export const HOZZAJARULO_OLDAL_KORLAT = 50;
 /**
  * Egy entitás hozzájárulóinak egy oldala — pont szerint csökkenő (holtversenyben a kulcs szerint), a szereppel, és a becenévvel, ha a
  * profilja nálam van. A `HozzajarulokModal` alakjában (`{ eemberId: { eemberNev }, szerep, tudatPontok }`) — a fordítás itt, egy
- * helyen, mint a többi örökölt ablaknál.
+ * helyen, mint a többi átvett ablaknál.
  * @param {Object} beallitas - `{ szerzo, limit, skip, darabOlvas, horgony, most, nezet, … }`
  * @returns {Promise<{data: Array<Object>, osszes: number}|null>} null, ha nincs ilyen entitás
  */
@@ -1501,19 +1501,19 @@ export async function entitasErtekEloszlasa(tar, koino, azonosito, beallitas = {
 }
 
 /**
- * „Hány felmenőre kell még tudatpont?" — a `TudatpontModal` ezt kéri megnyitáskor.
+ * „Hány tőre kell még tudatpont?" — a `TudatpontModal` ezt kéri megnyitáskor.
  *
- * ⭐ MIT JELENT: ha egy gyerekre teszel pontot, a felmenőire is illik — különben az ág
- * összesítése (`agazatiPont`) félrevezető lenne, és a gyerek „lebegne" a fában. A
+ * ⭐ MIT JELENT: ha egy hajtásra teszel pontot, a töveire is illik — különben az ág
+ * összesítése (`agazatiPont`) félrevezető lenne, és a hajtás „lebegne" a fában. A
  * prototípus ugyanezt kérdezte; a modal ebből ajánlja fel, hogy kitöltse őket.
  *
- * ⚠️ EZ NEM SZABÁLY, HANEM SEGÍTSÉG. A koino nem tiltja, hogy csak a gyerekre tegyél
+ * ⚠️ EZ NEM SZABÁLY, HANEM SEGÍTSÉG. A koino nem tiltja, hogy csak a hajtásra tegyél
  * pontot — a `szabalyok.js` nem is tud róla. *A program bejelent, nem bíráskodik (D19).*
  *
- * ⚠️⚠️ És a kör-őr itt is kell: a `szulo`-lánc körbe mutathat.
+ * ⚠️⚠️ És a kör-őr itt is kell: a `tove`-lánc körbe mutathat.
  */
-export async function hianyzoFelmenok(tar, koino, azonosito, beallitas = {}) {
-  console.log('pakli.hianyzoFelmenok - KEZDÉS', { azonosito });
+export async function hianyzoTovek(tar, koino, azonosito, beallitas = {}) {
+  console.log('pakli.hianyzoTovek - KEZDÉS', { azonosito });
 
   const kep = await lapKepe(tar, koino, beallitas);
 
@@ -1524,19 +1524,19 @@ export async function hianyzoFelmenok(tar, koino, azonosito, beallitas = {}) {
   const hianyzok = [];
   const latott = new Set([azonosito]);
 
-  let szulo = e.szulo;
-  while (szulo && kep.entitasok.has(szulo) && !latott.has(szulo)) {
-    latott.add(szulo);
-    const felmeno = kep.entitasok.get(szulo);
-    const sajat = en ? (felmeno.hozzajarulok.get(en)?.pont ?? 0) : 0;
+  let tove = e.tove;
+  while (tove && kep.entitasok.has(tove) && !latott.has(tove)) {
+    latott.add(tove);
+    const toEntitas = kep.entitasok.get(tove);
+    const sajat = en ? (toEntitas.hozzajarulok.get(en)?.pont ?? 0) : 0;
     if (sajat <= 0) {
       hianyzok.push({
-        entitasId: felmeno.azonosito,
-        entitasTipus: felmeno.tipus,
-        nev: felmeno.cim
+        entitasId: toEntitas.azonosito,
+        entitasTipus: toEntitas.tipus,
+        nev: toEntitas.cim
       });
     }
-    szulo = felmeno.szulo;
+    tove = toEntitas.tove;
   }
 
   // Mennyi tudatpontom maradt még kiosztatlanul? (A keretből, ami már ki van osztva.)
@@ -1546,10 +1546,10 @@ export async function hianyzoFelmenok(tar, koino, azonosito, beallitas = {}) {
   // marad a keretben), és a lap olyan műveletet ajánlana fel, amit a számítás elutasít.
   const kiosztva = en ? szetosztottPontok(kep, en) : 0;
 
-  console.log('pakli.hianyzoFelmenok - VÉGE', { hianyzo: hianyzok.length });
+  console.log('pakli.hianyzoTovek - VÉGE', { hianyzo: hianyzok.length });
   return {
     data: {
-      hianyzoFelmenok: hianyzok,
+      hianyzoTovek: hianyzok,
       hianyzoDb: hianyzok.length,
       eemberEgyenleg: (kep.koino?.szabalyok?.tudatpontKeret ?? TUDATPONT_KERET) - kiosztva   // ⭐ D118/2: a koino kerete
     }
@@ -1561,10 +1561,10 @@ export async function hianyzoFelmenok(tar, koino, azonosito, beallitas = {}) {
 // ===================================
 //
 // A legjobb-először bejárás a KÉRŐ oldalán nem külön gépezet: a helyi tudás össz-pont szerint rendezett listája maga a
-// bejárás sorrendje — csak azt kell tudni, MEDDIG végleges. Egy csomópont gyerekeit akkor ismerem mind, ha tartom a
-// szeletét (a születések oda vannak bejelentve), vagy a fejléc-válasz bemondta a gyerekszámát (J2), és ennyit ismerek is.
-// Ha nem, egy még nem ismert gyereke legfeljebb ekkora lehet: az össz-pontja − a saját pontja (legalább 1 — D14) − az
-// ismert gyerekei össz-pontja; és ha egy válasz levágta, a levágás határánál sem nagyobb. A lista addig biztos, amíg a
+// bejárás sorrendje — csak azt kell tudni, MEDDIG végleges. Egy csomópont hajtásait akkor ismerem mind, ha tartom a
+// szeletét (a létrejöttek oda vannak bejelentve), vagy a fejléc-válasz bemondta a hajtásszámát (J2), és ennyit ismerek is.
+// Ha nem, egy még nem ismert hajtása legfeljebb ekkora lehet: az össz-pontja − a saját pontja (legalább 1 — D14) − az
+// ismert hajtásai össz-pontja; és ha egy válasz levágta, a levágás határánál sem nagyobb. A lista addig biztos, amíg a
 // következő elem e határok legnagyobbjánál NAGYOBB.
 //
 // ⭐ Az előre kérés: a blokkoló (kiadott, de nem teljes) csomópontok, aztán a biztos rész utáni következők — MÉLY
@@ -1577,7 +1577,7 @@ export async function hianyzoFelmenok(tar, koino, azonosito, beallitas = {}) {
  * @param {Map<string, number>} agazati - az ágazati (össz-)pontok
  * @param {Object} b
  * @param {Function} b.tartott - az → tartom-e a szeletét
- * @param {boolean} [b.gyokerTeljes] - a gyökér minden gyerekét ismerem-e („mindent” mód)
+ * @param {boolean} [b.gyokerTeljes] - a gyökér minden hajtását ismerem-e („mindent” mód)
  * @param {Map} [b.tudas] - a fejléc-tudás: az (vagy `GYOKER_KULCS`) → { gy?, levag?: 'teljes' | { p, az } }
  * @param {string|null} [b.agazat] - az ág gyökere (null: az egész koino)
  * @param {number} [b.szukseges] - ⭐ hány helynek kell biztosnak lennie (amit a nézet MUTAT: az oldal vége, a Struktúra kerete,
@@ -1585,21 +1585,21 @@ export async function hianyzoFelmenok(tar, koino, azonosito, beallitas = {}) {
  * @returns {{biztos: number, kerendo: Array<Object>}}
  */
 /**
- * ⭐ D102, D101 ④: amit egy csomópont gyerekeiről tudok — EGY helyen (a bejáró és a Síkidom közös segédje; két másolat
+ * ⭐ D102, D101 ④: amit egy csomópont hajtásairól tudok — EGY helyen (a bejáró és a Síkidom közös segédje; két másolat
  * csendben szétcsúszna). A gyökér jele a `GYOKER` ('').
  *
- *   · `teljes(az)` — ismerem-e mind: tartom a szeletét (a gyökérnél: „mindent” mód), vagy a tartó bemondott gyerekszámnyit
+ *   · `teljes(az)` — ismerem-e mind: tartom a szeletét (a gyökérnél: „mindent” mód), vagy a tartó bemondott hajtásszámnyit
  *     ismerek (`fejlectudas.json` — `gy`);
- *   · `maradek(az)` — a még nem ismert gyerekek össz-pontjának ÖSSZEGE legfeljebb: az össz-pont − a saját pont (≥ 1, ha
- *     nem láttam — D14) − az ismert gyerekek össz-pontja (a gyökérnél és ismeretlen össz-pontnál végtelen);
- *   · `hatar(az)` — EGY még nem ismert gyerek legfeljebb: a maradék, és a tartó levágásánál sem nagyobb;
- *   · `keres(az, ok)` — a kérés a gyerekeiért: mély (a tartó maga jár be — D102), és ha a levágás határa ismert, folytatással.
+ *   · `maradek(az)` — a még nem ismert hajtások össz-pontjának ÖSSZEGE legfeljebb: az össz-pont − a saját pont (≥ 1, ha
+ *     nem láttam — D14) − az ismert hajtások össz-pontja (a gyökérnél és ismeretlen össz-pontnál végtelen);
+ *   · `hatar(az)` — EGY még nem ismert hajtás legfeljebb: a maradék, és a tartó levágásánál sem nagyobb;
+ *   · `keres(az, ok)` — a kérés a hajtásaiért: mély (a tartó maga jár be — D102), és ha a levágás határa ismert, folytatással.
  */
-function gyerekTudas(entitasok, agazati, { tartott, gyokerTeljes = false, tudas = new Map() } = {}) {
-  const gyerekek = gyerekJegyzek(entitasok);
-  const gyokerek = [...entitasok.values()].filter((e) => !e.szulo).map((e) => e.azonosito);
+function hajtasTudas(entitasok, agazati, { tartott, gyokerTeljes = false, tudas = new Map() } = {}) {
+  const hajtasok = hajtasJegyzek(entitasok);
+  const gyokerek = [...entitasok.values()].filter((e) => !e.tove).map((e) => e.azonosito);
   const ertek = (az) => agazati.get(az) ?? 0;
-  const ismertek = (az) => (az === GYOKER ? gyokerek : (gyerekek.get(az) ?? []));
+  const ismertek = (az) => (az === GYOKER ? gyokerek : (hajtasok.get(az) ?? []));
   const tudasa = (az) => tudas.get(az === GYOKER ? GYOKER_TUDAS_KULCS : az);
   const teljes = (az) => {
     if (az === GYOKER ? gyokerTeljes : tartott(az)) return true;
@@ -1612,7 +1612,7 @@ function gyerekTudas(entitasok, agazati, { tartott, gyokerTeljes = false, tudas 
     const sajat = e && !e.pontokIsmeretlenek ? Math.max(1, e.osszesPont) : 1;
     return Math.max(0, ertek(az) - sajat - ismertek(az).reduce((s, g) => s + ertek(g), 0));
   };
-  // Egy még nem ismert gyerek legfeljebb ekkora lehet.
+  // Egy még nem ismert hajtás legfeljebb ekkora lehet.
   const hatar = (az) => {
     const t = tudasa(az);
     // a gyökérnél a tartó teljes tudása a legjobb, amit tudhatunk (D19)
@@ -1630,7 +1630,7 @@ function gyerekTudas(entitasok, agazati, { tartott, gyokerTeljes = false, tudas 
 
 export function biztosElotag(lista, entitasok, agazati, { tartott, gyokerTeljes = false, tudas = new Map(), agazat = null,
   elore = ELORE_KERES, szukseges = Infinity } = {}) {
-  const { ertek, teljes, hatar, keres } = gyerekTudas(entitasok, agazati, { tartott, gyokerTeljes, tudas });
+  const { ertek, teljes, hatar, keres } = hajtasTudas(entitasok, agazati, { tartott, gyokerTeljes, tudas });
   const kerendo = [];
   const kerj = (az, ok) => {
     if (kerendo.length >= elore || kerendo.some((x) => x.kulcs === az)) return;
@@ -1645,7 +1645,7 @@ export function biztosElotag(lista, entitasok, agazati, { tartott, gyokerTeljes 
     korlat = Infinity;
     kerj(agazat, 'az ágat még nem ismerem');
   }
-  // ⭐ Egy hely biztosságát csak az ELŐTTE álló nem teljes csomópontok rontják (egy későbbi csomópont gyereke nála kisebb):
+  // ⭐ Egy hely biztosságát csak az ELŐTTE álló nem teljes csomópontok rontják (egy későbbi csomópont hajtása nála kisebb):
   // a `szukseges` helyen túl nincs mit kérni.
   let biztos = 0;
   for (const az of lista) {
@@ -1657,7 +1657,7 @@ export function biztosElotag(lista, entitasok, agazati, { tartott, gyokerTeljes 
       if (biztos <= szukseges) kerj(az, 'a hajtásait nem ismerem mind (a sorrend innen bizonytalan)');
     }
   }
-  // Előre: a biztos rész utáni következők, amiknek a gyerekei hiányoznak (a sorban ők jönnek legközelebb) — a szükséges
+  // Előre: a biztos rész utáni következők, amiknek a hajtásai hiányoznak (a sorban ők jönnek legközelebb) — a szükséges
   // helyekig.
   for (let i = biztos; i < Math.min(lista.length, szukseges) && kerendo.length < elore; i++) {
     if (ertek(lista[i]) > 0 && !teljes(lista[i])) kerj(lista[i], 'előre: a sorban a következők közt');
@@ -1671,10 +1671,10 @@ export function biztosElotag(lista, entitasok, agazati, { tartott, gyokerTeljes 
 //
 // A prototípus Struktúra nézete a TELJES fát töltötte le (`/api/struktura`, 2000 soros lapokban) — a szigorú (b) és a
 // 9. szabály alatt a teljes fa sehol nincs meg, és nem is lehet. ⭐ Itt a fa a bejáró sorrendjéből jön (az ágazati pont
-// szerint csökkenően — a legerősebb ágaktól kifelé): mivel egy szülő mindig nagyobb a gyerekénél (a saját pontja
-// legalább 1 — D14), a sorrend minden előtagja ZÁRT FA (minden csomópont szülője előtte áll — ha ismerjük). A keret
+// szerint csökkenően — a legerősebb ágaktól kifelé): mivel egy tő mindig nagyobb a hajtásánál (a saját pontja
+// legalább 1 — D14), a sorrend minden előtagja ZÁRT FA (minden csomópont töve előtte áll — ha ismerjük). A keret
 // (`STRUKTURA_KERET`) a megjelenítést korlátozza; a darabszám helyén „ismert N (keret: B)” áll (D101/M2), és a bejáró a
-// hiányzót elkéri (M1). Az örökölt `StrukturaModal` sorai (`sorok`) a prototípus alakjában jönnek (`faElrendezes.js`).
+// hiányzót elkéri (M1). Az átvett `StrukturaModal` sorai (`sorok`) a prototípus alakjában jönnek (`faElrendezes.js`).
 
 /** ⭐ A Struktúra legfeljebb ennyi csomópontot mutat (a legerősebbeket) — a megjelenítés kerete. */
 export const STRUKTURA_KERET = 5000;
@@ -1702,8 +1702,8 @@ async function strukturaSorrend(tar, koino, beallitas = {}) {
   const maxMelyseg = Number.isInteger(beallitas.maxMelyseg) && beallitas.maxMelyseg >= 0 ? beallitas.maxMelyseg : null;
   const gyokerMelysege = (az) => {
     let x = kep.entitasok.get(az);
-    for (let m = 0; m <= FELMENO_KORLAT; m++) { if (!x?.szulo) return m; x = kep.entitasok.get(x.szulo); if (!x) return m + 1; }
-    return FELMENO_KORLAT + 1;
+    for (let m = 0; m <= TOVE_KORLAT; m++) { if (!x?.tove) return m; x = kep.entitasok.get(x.tove); if (!x) return m + 1; }
+    return TOVE_KORLAT + 1;
   };
   let nemEldontheto = 0;
   const hianyzik = [];
@@ -1757,7 +1757,7 @@ export async function felderitesAllasa(tar, koino, beallitas = {}) {
   // ⭐ A felderítés a saját K-jáig kér (nem a Struktúra magától kért első 200-áig).
   const s = await strukturaSorrend(tar, koino, { ...beallitas, szukseges: beallitas.keret });
   // ⚠️ A gyökér (2026-10-19, a böngészős próba lelete): ha a tartó TELJES választ adott a gyökér szintjére (`levag: 'teljes'`),
-  // a sorrend már biztos (a határ 0), de a gyerekszámot a gyökérre nem mondja — a bejáró ezért tovább kérendőnek tartja (a
+  // a sorrend már biztos (a határ 0), de a hajtásszámot a gyökérre nem mondja — a bejáró ezért tovább kérendőnek tartja (a
   // lapnak ez jó: új legfelső szintűek jöhetnek). Egy pillanatképnek a tartó teljes válasza elég — különben az egész koino
   // felderítése soha nem lenne kész.
   const gyokerTeljesValasz = beallitas.fejlecTudas?.get?.(GYOKER_TUDAS_KULCS)?.levag === 'teljes';
@@ -1804,7 +1804,7 @@ function strukturaSora(e, agazati, entitasok, javaslatok) {
   return {
     entitasId: e.azonosito,
     entitasTipus: kartyaTipusa(e, dontes),
-    szuloId: e.szulo ?? null,
+    toveId: e.tove ?? null,
     hierarchikusOsszesPont: agazati.get(e.azonosito) ?? 0,
     letrehozva: e.letrehozva ?? null,
     cim: e.cim ?? null,
@@ -1838,22 +1838,22 @@ export async function strukturaLap(tar, koino, beallitas = {}) {
 }
 
 // ===================================
-// ⭐⭐ D101 ④: A SÍKIDOM — egy szülő gyerekei egy küszöb fölött, és az ős-lánc
+// ⭐⭐ D101 ④: A SÍKIDOM — egy tő hajtásai egy küszöb fölött, és a tő-lánc
 // ===================================
 //
-// A prototípus Síkidom nézete képernyő-vezérelten tölt: egy síkidom gyerekeit akkor kéri, amikor elég nagyra nőtt, és csak
-// azokat, amelyek elérik a küszöböt (`sikidom/gyerekek` — pont szerint csökkenően, kurzorral); a kártya-menüből indítva az
-// ős-láncot is (`sikidom/oslanc`). ⭐ Ez a bejáró sorrendjének EGY szintje: egy csomópont ismert gyerekei az ágazati pont
+// A prototípus Síkidom nézete képernyő-vezérelten tölt: egy síkidom hajtásait akkor kéri, amikor elég nagyra nőtt, és csak
+// azokat, amelyek elérik a küszöböt (`sikidom/hajtasok` — pont szerint csökkenően, kurzorral); a kártya-menüből indítva az
+// tő-láncot is (`sikidom/tolanc`). ⭐ Ez a bejáró sorrendjének EGY szintje: egy csomópont ismert hajtásai az ágazati pont
 // szerint (holtversenyben az azonosító — mint a fejléc-kérdésnél, `elobbJon`). A szigorú (b) alatt egy nem tartott
-// csomópont gyerekeit nem mind ismerem: a válasz ilyenkor a helyben ismerteket adja (D19 — kimondva), a hiányzót a ház
-// útján elkéri (mélyen — a tartó maga jár be, D102), és az `osszesGyerekPont` a még nem ismert gyerekek helyét is
-// tartalmazza (a prototípus ebből foglal helyet a később érkezőknek — a pakolási mag). A `vanGyereke` igaz, ha ismerek
-// gyereket, ha a tartó gyerekszámot mondott, vagy ha az össz-pontból hely marad egy még nem ismertnek.
+// csomópont hajtásait nem mind ismerem: a válasz ilyenkor a helyben ismerteket adja (D19 — kimondva), a hiányzót a ház
+// útján elkéri (mélyen — a tartó maga jár be, D102), és az `osszesHajtasPont` a még nem ismert hajtások helyét is
+// tartalmazza (a prototípus ebből foglal helyet a később érkezőknek — a pakolási mag). A `vanHajtasa` igaz, ha ismerek
+// hajtást, ha a tartó hajtásszámot mondott, vagy ha az össz-pontból hely marad egy még nem ismertnek.
 
-/** Egy kérésre legfeljebb ennyi gyerek (a prototípus síkidom-szolgáltatásának `MAX_DARAB`-ja). */
+/** Egy kérésre legfeljebb ennyi hajtás (a prototípus síkidom-szolgáltatásának `MAX_DARAB`-ja). */
 export const SIKIDOM_DARAB = 300;
 
-/** A Síkidom közös alapja: a friss kép (mindig a tár mai vége — a nézet újrakérdez), az ágazati pontok, a gyerek-tudás. */
+/** A Síkidom közös alapja: a friss kép (mindig a tár mai vége — a nézet újrakérdez), az ágazati pontok, a hajtás-tudás. */
 async function sikidomAlap(tar, koino, beallitas = {}) {
   const nezet = beallitas.nezet ?? ujPakliNezet();
   const esemenyek = await koinoBemenete(tar, koino);   // ⭐ D118 (③): a koino-szabály szerint
@@ -1862,7 +1862,7 @@ async function sikidomAlap(tar, koino, beallitas = {}) {
   // ⭐ D116: az össz-pontok egyszer (az ágazati pont és a felderítetlen rész is ebből)
   const osszPontok = osszPontokSzamitasa(kep.entitasok, beallitas.bemondasok, tartottak ? (az) => tartottak.has(az) : null);
   const agazati = new Map([...osszPontok].map(([az, o]) => [az, o.osszPont]));
-  const t = gyerekTudas(kep.entitasok, agazati, {
+  const t = hajtasTudas(kep.entitasok, agazati, {
     tartott: tartottak ? (az) => tartottak.has(az) : () => true,
     gyokerTeljes: !tartottak,
     tudas: beallitas.fejlecTudas ?? new Map()
@@ -1875,52 +1875,52 @@ async function sikidomAlap(tar, koino, beallitas = {}) {
 }
 
 /**
- * ⭐ (Csaba, 2026-10-23): a leszármazottak és a testvérek ismert száma, és mellette, ami még nincs meg — nem csak a hiány. A
- * testvérek a szülő gyerekei (a gyökér-szintűeké a gyökér szintje) önmaga nélkül; ha a szülő nem ismert, a testvérekről nem
+ * ⭐ (Csaba, 2026-10-23): az ágbeliek és a szomszédok ismert száma, és mellette, ami még nincs meg — nem csak a hiány. A
+ * szomszédok a tő hajtásai (a gyökér-szintűeké a gyökér szintje) önmaga nélkül; ha a tő nem ismert, a szomszédokról nem
  * tudunk (null). EGY forrás a kártya fejlécének és (Csaba, 2026-11-20: „síkidom nézetben is mutatni kéne a leszármazottak
  * számát, akárcsak a kártyák fejlécében, ugyanazzal az ikonnal. a testvérek számát is”) a síkidomnak.
  * @param {Function} hianya - `felderitetlenTudas` (a `.szamok`-kal)
  * @param {Map} entitasok
  * @param {string} az
  */
-function leszarmazottEsTestverSzamok(hianya, entitasok, az) {
+function agbeliEsSzomszedSzamok(hianya, entitasok, az) {
   const sz = hianya.szamok(az);
-  const szulo = entitasok.get(az)?.szulo ?? null;
-  const p = szulo && !entitasok.has(szulo) ? null : hianya.szamok(szulo ?? GYOKER);
+  const tove = entitasok.get(az)?.tove ?? null;
+  const p = tove && !entitasok.has(tove) ? null : hianya.szamok(tove ?? GYOKER);
   return {
-    leszarmazott: sz.ismertAlatta, leszarmazottHiany: sz.alatta, leszarmazottOsszes: sz.osszesAlatta,
-    leszarmazottLegalabb: sz.legalabb,
-    testver: p ? Math.max(0, p.ismertGyerek - 1) : null, testverHiany: p ? p.gyerek : null,
-    testverOsszes: p ? p.osszesGyerek : null
+    agbeli: sz.ismertAlatta, agbeliHiany: sz.alatta, agbeliOsszes: sz.osszesAlatta,
+    agbeliLegalabb: sz.legalabb,
+    szomszed: p ? Math.max(0, p.ismertHajtas - 1) : null, szomszedHiany: p ? p.hajtas : null,
+    szomszedOsszes: p ? p.osszesHajtas : null
   };
 }
 
-/** Egy entitás Síkidom-sora (a prototípus `sikidomService` alakja): a Struktúra sora + van-e gyereke + a számok. */
+/** Egy entitás Síkidom-sora (a prototípus `sikidomService` alakja): a Struktúra sora + van-e hajtása + a számok. */
 function sikidomSora(e, s) {
-  const { szuloId, ...sor } = strukturaSora(e, s.agazati, s.kep.entitasok, s.kep.javaslatok);
+  const { toveId, ...sor } = strukturaSora(e, s.agazati, s.kep.entitasok, s.kep.javaslatok);
   const az = e.azonosito;
   const gy = s.t.tudasa(az)?.gy;
-  return { ...sor, vanGyereke: s.t.ismertek(az).length > 0 || (Number.isSafeInteger(gy) && gy > 0)
+  return { ...sor, vanHajtasa: s.t.ismertek(az).length > 0 || (Number.isSafeInteger(gy) && gy > 0)
     || (!s.t.teljes(az) && s.t.hatar(az) > 0), koinoHiany: s.hianya(az),
-    koinoSzamok: leszarmazottEsTestverSzamok(s.hianya, s.kep.entitasok, az) };
+    koinoSzamok: agbeliEsSzomszedSzamok(s.hianya, s.kep.entitasok, az) };
 }
 
 /**
- * ⭐ Egy szülő gyerekei a küszöb fölött — a prototípus alakjában (`{ gyerekek, osszesGyerekPont, kurzor, vanTovabb }`),
+ * ⭐ Egy tő hajtásai a küszöb fölött — a prototípus alakjában (`{ hajtasok, osszesHajtasPont, kurzor, vanTovabb }`),
  * és a koinos többlet: ismerem-e mind (`teljes`), hányat ismerek, és mit kell elkérni (`hianyzik`).
- * @param {Object} [beallitas] - { szulo (null: a gyökér szintje), minPont, kurzor: {pont, id}, darab, osszesKell, nezet,
+ * @param {Object} [beallitas] - { tove (null: a gyökér szintje), minPont, kurzor: {pont, id}, darab, osszesKell, nezet,
  *   bemondasok, fejlecTudas, ⭐ D137 ④ kartyaval + szerzo (a pakli kártyái is — a nézet-felületnek) }
  * @returns {Promise<Object>}
  */
-export async function sikidomGyerekek(tar, koino, beallitas = {}) {
+export async function sikidomHajtasok(tar, koino, beallitas = {}) {
   const s = await sikidomAlap(tar, koino, beallitas);
   const { t } = s;
-  const szulo = typeof beallitas.szulo === 'string' && beallitas.szulo ? beallitas.szulo : null;
-  const kulcs = szulo ?? GYOKER;
+  const tove = typeof beallitas.tove === 'string' && beallitas.tove ? beallitas.tove : null;
+  const kulcs = tove ?? GYOKER;
   const hianyzik = [];
-  if (szulo && !s.kep.entitasok.has(szulo)) {
-    hianyzik.push({ fajta: 'szelet', kulcs: szulo, ok: 'a síkidomot még nem ismerem' });
-    return { gyerekek: [], osszesGyerekPont: beallitas.osszesKell === false ? null : 0, kurzor: null, vanTovabb: false,
+  if (tove && !s.kep.entitasok.has(tove)) {
+    hianyzik.push({ fajta: 'szelet', kulcs: tove, ok: 'a síkidomot még nem ismerem' });
+    return { hajtasok: [], osszesHajtasPont: beallitas.osszesKell === false ? null : 0, kurzor: null, vanTovabb: false,
       teljes: false, ismert: 0, hianyzik, mindentTart: s.mindentTart };
   }
   const rendezett = [...t.ismertek(kulcs)].sort((a, b) => t.ertek(b) - t.ertek(a) || (a < b ? -1 : a > b ? 1 : 0));
@@ -1933,21 +1933,21 @@ export async function sikidomGyerekek(tar, koino, beallitas = {}) {
   const darab = Math.max(1, Math.min(Number.isInteger(beallitas.darab) ? beallitas.darab : SIKIDOM_DARAB, SIKIDOM_DARAB));
   const adag = kuszobFolott.slice(0, darab);
   const teljes = t.teljes(kulcs);
-  if (!teljes) hianyzik.push(t.keres(kulcs, szulo ? 'a hajtásait nem ismerem mind' : 'a gyökér szintjét csak részben ismerem'));
-  // ⭐ Az összes gyerek pontja: az ismertek, és ha nem ismerem mind, a még nem ismertek helye (az össz-pontból — a gyökérnél
+  if (!teljes) hianyzik.push(t.keres(kulcs, tove ? 'a hajtásait nem ismerem mind' : 'a gyökér szintjét csak részben ismerem'));
+  // ⭐ Az összes hajtás pontja: az ismertek, és ha nem ismerem mind, a még nem ismertek helye (az össz-pontból — a gyökérnél
   // nincs ilyen szám, ott az ismertek).
   const ismertOsszeg = rendezett.reduce((x, az) => x + t.ertek(az), 0);
   const maradek = teljes ? 0 : t.maradek(kulcs);
   const utolso = adag[adag.length - 1];
   return {
-    gyerekek: adag.map((az) => sikidomSora(s.kep.entitasok.get(az), s)),
-    // ⭐⭐ D137 ④: a nézet-felület kérdése (`gyerekek`) a pakli kártyáinak alakjában is kéri — a `nezetEntitasa` ebből formál
+    hajtasok: adag.map((az) => sikidomSora(s.kep.entitasok.get(az), s)),
+    // ⭐⭐ D137 ④: a nézet-felület kérdése (`hajtasok`) a pakli kártyáinak alakjában is kéri — a `nezetEntitasa` ebből formál
     ...(beallitas.kartyaval ? { kartyak: adag.map((az) => {
       const e = s.kep.entitasok.get(az);
       return kartya(e, s.agazati.get(az) ?? 0, beallitas.szerzo ?? null, s.kep.entitasok, entitasDontese(e, s.kep.javaslatok),
         modositasIdok(s.kep));
     }) } : {}),
-    osszesGyerekPont: beallitas.osszesKell === false ? null : ismertOsszeg + (Number.isFinite(maradek) ? maradek : 0),
+    osszesHajtasPont: beallitas.osszesKell === false ? null : ismertOsszeg + (Number.isFinite(maradek) ? maradek : 0),
     kurzor: utolso ? { pont: t.ertek(utolso), id: utolso } : null,
     vanTovabb: kuszobFolott.length > adag.length,
     teljes,
@@ -1958,13 +1958,13 @@ export async function sikidomGyerekek(tar, koino, beallitas = {}) {
 }
 
 /**
- * ⭐ Egy entitás ős-lánca (elöl maga, a végén a legfelső ismert felmenő) — a prototípus alakjában
- * (`{ oslanc, legerosebbGyokerPont }`). Ha egy felmenő nincs meg, a lánc ott véget ér (`teljesLanc: false`), és a hiányzót
- * elkéri; a legerősebb gyökér pontja ilyenkor a legfelső ismert felmenőét is figyelembe veszi (a nézet a VILÁG alá fűzi).
+ * ⭐ Egy entitás tő-lánca (elöl maga, a végén a legfelső ismert tő) — a prototípus alakjában
+ * (`{ tolanc, legerosebbGyokerPont }`). Ha egy tő nincs meg, a lánc ott véget ér (`teljesLanc: false`), és a hiányzót
+ * elkéri; a legerősebb gyökér pontja ilyenkor a legfelső ismert tőét is figyelembe veszi (a nézet a VILÁG alá fűzi).
  * @param {Object} [beallitas] - { entitas, nezet, bemondasok, fejlecTudas }
  * @returns {Promise<Object>}
  */
-export async function sikidomOslanc(tar, koino, beallitas = {}) {
+export async function sikidomTolanc(tar, koino, beallitas = {}) {
   const s = await sikidomAlap(tar, koino, beallitas);
   const { t } = s;
   const lanc = [];
@@ -1972,7 +1972,7 @@ export async function sikidomOslanc(tar, koino, beallitas = {}) {
   const latott = new Set();
   let az = typeof beallitas.entitas === 'string' && beallitas.entitas ? beallitas.entitas : null;
   let teljesLanc = false;
-  while (az && lanc.length < FELMENO_KORLAT && !latott.has(az)) {
+  while (az && lanc.length < TOVE_KORLAT && !latott.has(az)) {
     const e = s.kep.entitasok.get(az);
     if (!e) {
       hianyzik.push({ fajta: 'szelet', kulcs: az, ok: lanc.length ? 'egy tövét nem ismerem' : 'még nem ismerem' });
@@ -1980,14 +1980,14 @@ export async function sikidomOslanc(tar, koino, beallitas = {}) {
     }
     latott.add(az);
     lanc.push(e);
-    az = e.szulo ?? null;
+    az = e.tove ?? null;
     if (!az) teljesLanc = true;
   }
   let legerosebb = 0;
   for (const g of t.ismertek(GYOKER)) legerosebb = Math.max(legerosebb, t.ertek(g));
   if (lanc.length) legerosebb = Math.max(legerosebb, t.ertek(lanc[lanc.length - 1].azonosito));
   return {
-    oslanc: lanc.map((e) => sikidomSora(e, s)),
+    tolanc: lanc.map((e) => sikidomSora(e, s)),
     legerosebbGyokerPont: legerosebb,
     teljesLanc,
     hianyzik,
@@ -2148,11 +2148,11 @@ export async function helyiStatisztika(tar, koino, beallitas = {}) {
 // ===================================
 //
 // A Tudatpontok, a Keresés, a Rendezés helyi módjai és az értesítések részfa-szűrése mind ezt kérdezi (D101). A
-// felmenő-láncon dől el — a szülő-mutatókon, körbiztosan, legfeljebb `FELMENO_KORLAT` lépés (mint a ház felmenői); az
+// tő-láncon dől el — a tő-mutatókon, körbiztosan, legfeljebb `TOVE_KORLAT` lépés (mint a ház tövei); az
 // entitás maga is az ágához tartozik (a prototípus ág-szűrése is így számolt).
 //
-// ⚠️ A HIÁNY NEM TÉNY (D19): ha a lánc egy ismeretlen felmenőnél megszakad, a válasz „nem eldönthető” (`null`), és a
-// hiányzó felmenő megnevezve — a hívó elkérheti (a ház útján, `szelet`). Ha a lánc a korlát után is folytatódna,
+// ⚠️ A HIÁNY NEM TÉNY (D19): ha a lánc egy ismeretlen tőnél megszakad, a válasz „nem eldönthető” (`null`), és a
+// hiányzó tő megnevezve — a hívó elkérheti (a ház útján, `szelet`). Ha a lánc a korlát után is folytatódna,
 // ugyanígy nem eldönthető (a 64 mélységet a tagsági lánc is korlátnak veszi — D59).
 
 /**
@@ -2165,15 +2165,15 @@ export async function helyiStatisztika(tar, koino, beallitas = {}) {
 export function agHelyzete(entitasok, az, ag) {
   const latott = new Set();
   let x = az;
-  for (let lepes = 0; lepes <= FELMENO_KORLAT; lepes++) {
+  for (let lepes = 0; lepes <= TOVE_KORLAT; lepes++) {
     if (!x) return { alatta: false, hianyzo: null };               // a gyökérig értünk, az ág nem jött
     if (x === ag) return { alatta: true, hianyzo: null, melyseg: lepes };   // ⭐ D112 ③: hány szinttel az ág alatt
-    // ⚠️ Kör a szülő-láncon: minden felmenő a körön van, és az ág nem volt köztük — tehát nem alatta.
+    // ⚠️ Kör a tő-láncon: minden tő a körön van, és az ág nem volt köztük — tehát nem alatta.
     if (latott.has(x)) return { alatta: false, hianyzo: null };
     latott.add(x);
     const e = entitasok.get(x);
     if (!e) return { alatta: null, hianyzo: x };
-    x = e.szulo ?? null;
+    x = e.tove ?? null;
   }
   return { alatta: null, hianyzo: null };
 }
@@ -2196,7 +2196,7 @@ export const HOZZARENDELES_KORLAT = 100;
  *
  * A sorrend a prototípusé (a legutóbb rendezett elöl) — de a SAJÁT láncom sorszáma szerint, nem az óra szerint. Ág-szűrve
  * (`ag`): csak ami az ág alatt van (`agHelyzete`); ami nem eldönthető, azt kihagyjuk, megszámoljuk (`nemEldontheto`), és
- * a hiányzó felmenőt kérendőnek mondjuk (`hianyzik` — a ház útja hozza el).
+ * a hiányzó tövet kérendőnek mondjuk (`hianyzik` — a ház útja hozza el).
  *
  * @param {Object} tar
  * @param {string} koino
@@ -2318,13 +2318,13 @@ export async function entitasKuszobei(tar, koino, azonosito, beallitas = {}) {
  * darab eseményt kapja.
  *
  * ⭐ **Egy lapozás alatt EGYSZER fut le** — a további oldalak ÉS a hozzájuk tartozó
- * kártya-kérések (szöveg, tudatpont, részletek, küszöbök, felmenők) mind ugyanabból a
+ * kártya-kérések (szöveg, tudatpont, részletek, küszöbök, tövek) mind ugyanabból a
  * képből jönnek, mert mind ugyanazt a `horgony`-t és `most`-ot hozzák.
  *
  * ⚠️⚠️ **A `most` a kulcs harmadik tagja, és ez érzékeny hely.** Aki friss `Date.now()`-val
  * hívja, az minden kéréssel ÚJRASZÁMOLTATJA az egész koinot — 2026-09-12-ig pontosan ez
  * történt az öt kártya-végponton. Ezért megy mind az öt a `lapKepe`-n keresztül; ha új
- * kártya-végpont születik, **azt is oda kösd**, ne ide közvetlenül.
+ * kártya-végpont létrejön, **azt is oda kösd**, ne ide közvetlenül.
  */
 async function kepetKerni(nezet, koino, horgony, most, esemenyek, csakAtmeneti = null) {
   // ⭐ A szigorú (b) alatt: amit nem tartok, annak a pontjai ismeretlenek — a D14 nem tüntetheti el (`koino.js`
@@ -2336,7 +2336,7 @@ async function kepetKerni(nezet, koino, horgony, most, esemenyek, csakAtmeneti =
   // ⭐ „Az első N esemény" — és ez azért stabil halmaz, mert a tár HOZZÁFŰZHETŐ: ami egyszer
   // beírt, az ott marad, azon a helyen.
   const bemenet = horgony >= esemenyek.length ? esemenyek : esemenyek.slice(0, horgony);
-  // ⭐⭐ A HÁROM FÁZIS — D118 (③) óta a koino képe (`ketReteg.js`): szülőre épülő koinonál két rétegben. ⚠️ A harmadik
+  // ⭐⭐ A HÁROM FÁZIS — D118 (③) óta a koino képe (`ketReteg.js`): tőre épülő koinonál két rétegben. ⚠️ A harmadik
   // fázis (az elfogadott szerkesztési egyezmények rávezetése) nélkül a pakli elfogadott egyezmény után is a régi címet
   // mutatná — pontosan az a hiba, amit a Szakasz 5.3 első órájában mértünk. ⭐ B/2: ha a tár a két tár nézete, a D14
   // kivételéhez megmondja, mi van csak az átmenetiben.

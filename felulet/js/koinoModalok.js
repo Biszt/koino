@@ -6,14 +6,14 @@
 //
 // A modálok a prototípusból **bájtra változatlanul** jönnek át (D101, M5/A — a ház H3/A-ja szerint). A pakli koinos
 // többlete alosztály lett (`koinoPakli.js`), mert a pakliT a lap maga példányosítja. Ezeket a modálokat viszont az
-// ÖRÖKÖLT kártyák példányosítják (`Kartya.js`: `new TudatpontokModal(…)`), tehát alosztályt nem tudunk a helyükbe
+// ÁTVETT kártyák példányosítják (`Kartya.js`: `new TudatpontokModal(…)`), tehát alosztályt nem tudunk a helyükbe
 // tenni anélkül, hogy a kártyához nyúlnánk. ⭐ Ezért a többlet a prototípus-osztály egy meglévő metódusa KÖRÉ kerül
 // (`koruleIr`: az eredeti lefut, UTÁNA jön a koinos rész) — ugyanaz a „körülötte, nem benne” elv, mint a
 // `koinoPakli.js`-é, csak a metódus becsomagolásával.
 //
 // ===== ⭐ A TUDÁS HATÁRA (D19, D101/M2) =====
 //
-// A szigorú (b) alatt a készülék nem tud mindent: egy ág-szűrésnél egy felmenő hiányozhat, egy lista csak a helyben
+// A szigorú (b) alatt a készülék nem tud mindent: egy ág-szűrésnél egy tő hiányozhat, egy lista csak a helyben
 // ismert entitásokból áll. Ezt a PROGRAM mondja ki (a válasz `koinoMegjegyzes` mezője — a számítás és a megfogalmazás
 // a programé), az `apiHelper.js` a `koino:megjegyzes` eseménnyel adja tovább, és ez a fájl a modál listája alá írja.
 // ⚠️ A lap itt sem számol: csak megmutatja, amit a program mondott.
@@ -45,7 +45,7 @@ const utolsoMegjegyzes = new Map();
 const utolsoBetoltes = new Map();
 // ⭐ (2026-10-23) a lapozás útvonalanként: a következő oldal kurzora és az összes (a Tudatpontok „További” gombja)
 const utolsoLapozas = new Map();
-// ⭐ D101 ④: a Síkidom gyerek-kéréseinek `betoltes` jele, szülőnként (a gyökér szintje: 'vilag' — a modál jele).
+// ⭐ D101 ④: a Síkidom hajtás-kéréseinek `betoltes` jele, tövenként (a gyökér szintje: 'vilag' — a modál jele).
 const SIKIDOM_VILAG = 'vilag';
 const sikidomBetoltes = new Map();
 // ⭐ A kereső-réteg ⑦: a Keresés `betoltes` jele — melyik kérdésre fut még a hálózati keresés (a lap újrakérdez); null: semmire.
@@ -64,8 +64,8 @@ document.addEventListener('koino:megjegyzes', (e) => {
     while (m.size > MEGJEGYZES_KORLAT) m.delete(m.keys().next().value);
   }
   if (ut === 'kereses') keresesBetoltes = betoltes === true ? (new URLSearchParams(kerdes).get('q') ?? '').trim() : null;
-  if (ut === 'sikidom/gyerekek') {
-    sikidomBetoltes.set(new URLSearchParams(kerdes).get('szulo') || SIKIDOM_VILAG, betoltes === true);
+  if (ut === 'sikidom/hajtasok') {
+    sikidomBetoltes.set(new URLSearchParams(kerdes).get('tove') || SIKIDOM_VILAG, betoltes === true);
   }
 });
 
@@ -78,7 +78,7 @@ export function megjegyzes(utvonal) {
 }
 
 /**
- * A megjegyzés kirajzolása egy elem UTÁN (a szülőjében) — egy helyen, ugyanazzal az osztállyal minden modálnál.
+ * A megjegyzés kirajzolása egy elem UTÁN (a tövében) — egy helyen, ugyanazzal az osztállyal minden modálnál.
  * Ha nincs mit mondani, a korábbi megjegyzés eltűnik (egy újratöltés után ne maradjon ott a régi).
  * @param {HTMLElement|null} elem - amelyik után jön (jellemzően a modál listája)
  * @param {string|null} szoveg
@@ -129,7 +129,7 @@ function ertekUtan(Osztaly, metodus, utana) {
 // ===================================
 //
 // A program a Struktúra és a Síkidom soraiban megmondja, mi maradt felderítetlen egy csomópont alatt (`koinoHiany`); az
-// örökölt modálok ezt a mezőt nem viszik tovább a saját csomópontjaikba. Ezért itt jegyezzük fel (a legutóbbit, korlátosan),
+// átvett modálok ezt a mezőt nem viszik tovább a saját csomópontjaikba. Ezért itt jegyezzük fel (a legutóbbit, korlátosan),
 // és a modálok rajzolása UTÁN tesszük ki a jelet (`koinoFelderitetlen.js`).
 const HIANY_KORLAT = 20000;
 const hianyok = new Map();
@@ -139,7 +139,7 @@ function hianyokFeljegyzese(parok) {
 }
 document.addEventListener('koino:hiany', (e) => hianyokFeljegyzese(Array.isArray(e.detail) ? e.detail : []));
 
-// ⭐ (Csaba, 2026-11-20): a leszármazottak és a testvérek száma a síkidomon is (`koinoSzamok` — a sorokból, ugyanígy feljegyezve).
+// ⭐ (Csaba, 2026-11-20): az ágbeliek és a szomszédok száma a síkidomon is (`koinoSzamok` — a sorokból, ugyanígy feljegyezve).
 const szamok = new Map();
 document.addEventListener('koino:szamok', (e) => {
   for (const [az, sz] of Array.isArray(e.detail) ? e.detail : []) { szamok.delete(az); szamok.set(az, sz); }
@@ -150,8 +150,8 @@ document.addEventListener('koino:szamok', (e) => {
 // ⭐ A TUDATPONTOK (D101, az I. csoport)
 // ===================================
 //
-// Ág-szűrve egy hozzárendelésről nem mindig dönthető el, hogy az ág alatt van-e (egy felmenője nincs meg ezen a
-// készüléken): a program kimondja, hánynál nem, és hogy elkérte-e a felmenőt. A lista üres-felirata
+// Ág-szűrve egy hozzárendelésről nem mindig dönthető el, hogy az ág alatt van-e (egy töve nincs meg ezen a
+// készüléken): a program kimondja, hánynál nem, és hogy elkérte-e a tövet. A lista üres-felirata
 // („Ebben az ágazatban nincs tudatpontod.”) a prototípusé — a megjegyzés alatta mondja meg, ha ez nem a teljes igazság.
 koruleIr(TudatpontokModal, '_listaRenderelese', function () {
   megjegyzesKirajzolasa(document.getElementById('tudatpontok-lista'), megjegyzes('tudatpont/aktiv-hozzarendelesek'));
@@ -221,9 +221,9 @@ koruleIr(StrukturaModal, '_svgFrissitese', function () {
 // ⭐ A SÍKIDOM (D101 ④)
 // ===================================
 //
-// A prototípus egy síkidom gyerekeit képernyő-vezérelten kéri (`_gyerekekBetoltese`), és „kész”-nek jegyzi, ha a válasz
-// szerint nincs több (`mindenLetoltve`, `betoltottKuszob`, a kurzor). A szigorú (b) alatt egy nem tartott síkidom gyerekei
-// a kérelem útján jönnek — később. ⭐ Ezért ha a program azt mondja, hogy egy síkidom hiányzó gyerekeit elkérte
+// A prototípus egy síkidom hajtásait képernyő-vezérelten kéri (`_hajtasokBetoltese`), és „kész”-nek jegyzi, ha a válasz
+// szerint nincs több (`mindenLetoltve`, `betoltottKuszob`, a kurzor). A szigorú (b) alatt egy nem tartott síkidom hajtásai
+// a kérelem útján jönnek — később. ⭐ Ezért ha a program azt mondja, hogy egy síkidom hiányzó hajtásait elkérte
 // (`betoltes`), a lap csendben újrakérdez (4 → 60 mp, mint a pakli): a síkidom „kész” jegyét és a kurzorát visszaállítja, és
 // a prototípus a SZOKÁSOS útján kéri újra — ha a síkidom épp látszik; ha nem, akkor, amikor látszani fog. A már meglévőket
 // a modál saját szűrője kihagyja (`_varolistaraFuzes`). A megjegyzés a vászon tetejére kerül.
@@ -231,7 +231,7 @@ const SIKIDOM_UJRA_ELSO = 4000;
 const SIKIDOM_UJRA_LEGFELJEBB = 60000;
 
 function sikidomMegjegyzesKirajzolasa(modal) {
-  const szoveg = [megjegyzes('sikidom/gyerekek'), modal._koinoLancMegjegyzes].filter(Boolean).join(' ') || null;
+  const szoveg = [megjegyzes('sikidom/hajtasok'), modal._koinoLancMegjegyzes].filter(Boolean).join(' ') || null;
   // a kész nézetben a vászon tetején; amíg a nézet tölt (vagy még semmit nem ismer), a töltő felirat alatt
   megjegyzesKirajzolasa(document.querySelector('#sikidom-nezet .sikidom-modal__sugo'), szoveg);
   megjegyzesKirajzolasa(document.getElementById('sikidom-betoltes-szoveg'), szoveg);
@@ -247,7 +247,7 @@ function sikidomUjrakerdezesUtemezese(modal) {
     // ⚠️ Az üres világ (még semmit nem ismertem — „Még nincs megjeleníthető entitás.”): a prototípus a megnyitáskor dönt
     // erről, a vászon ilyenkor méretezetlen — ugyanazt az utat futtatjuk újra.
     const vilag = modal._tar.get(SIKIDOM_VILAG);
-    if (!vilag?.gyerekIdk.length && !vilag?.varolista.length) {
+    if (!vilag?.hajtasIdk.length && !vilag?.varolista.length) {
       modal._koinoFuggok.clear();
       modal.megnyitas();
       return;
@@ -255,34 +255,34 @@ function sikidomUjrakerdezesUtemezese(modal) {
     for (const id of modal._koinoFuggok) {
       const cs = modal._tar.get(id);
       if (!cs) continue;
-      // A „kész” jegy és a kurzor vissza: a következő kérés elölről jön (az új, nagyobb gyerek is a sorba kerülhet), az
+      // A „kész” jegy és a kurzor vissza: a következő kérés elölről jön (az új, nagyobb hajtás is a sorba kerülhet), az
       // összes pontot is újra elkérjük.
       cs.kurzorPont = null;
       cs.kurzorId = null;
       cs.betoltottKuszob = Infinity;
       cs.mindenLetoltve = false;
-      cs.osszesGyerekPont = 0;
+      cs.osszesHajtasPont = 0;
     }
     modal._koinoFuggok.clear();
     modal._tennivalokFeldolgozasa();
   }, koz);
 }
 
-koruleIr(SikidomModal, '_gyerekekBetoltese', function (szuloId) {
+koruleIr(SikidomModal, '_hajtasokBetoltese', function (toveId) {
   sikidomMegjegyzesKirajzolasa(this);
-  if (sikidomBetoltes.get(szuloId) === true) {
-    (this._koinoFuggok ??= new Set()).add(szuloId);
+  if (sikidomBetoltes.get(toveId) === true) {
+    (this._koinoFuggok ??= new Set()).add(toveId);
     sikidomUjrakerdezesUtemezese(this);
   }
 });
 
 koruleIr(SikidomModal, '_osLancFelfuzese', function () {
-  this._koinoLancMegjegyzes = megjegyzes('sikidom/oslanc');
+  this._koinoLancMegjegyzes = megjegyzes('sikidom/tolanc');
   sikidomMegjegyzesKirajzolasa(this);
 });
 
 // ⭐ D116: a jel a síkidomokon — a prototípus menetei UTÁN, ugyanazokon az alakzatokon, amiket épp kirajzolt. ⭐ (Csaba,
-// 2026-11-20): ahol a leszármazottak és a testvérek száma ismert, a sáv azt mondja (a kártya fejlécének jeleivel — „▾ 12 +3 ·
+// 2026-11-20): ahol az ágbeliek és a szomszédok száma ismert, a sáv azt mondja (a kártya fejlécének jeleivel — „▾ 12 +3 ·
 // ↔ 4”), és a felderítetlen részt („+3”) magában foglalja; ahol nem, marad a D116 jele.
 koruleIr(SikidomModal, '_rajzolas', function () {
   if (!this.kontextus || (!hianyok.size && !szamok.size)) return;
@@ -297,7 +297,7 @@ koruleIr(SikidomModal, '_rajzolas', function () {
 
 // ⭐ A SZERKESZTÉSI ÉS AZ ÁLTALÁNOS JAVASLAT TÍPUSA A SÍKIDOMON (Csaba, 2026-11-20: „a módosítási javaslat, ami egy 5 szög,
 // tartalmaz egy kört, módosítás felirattal. az nem kell, hanem a cím mezőjébe, a cím után legyen egy ikon, a javaslat típusának
-// megfelelően”). Az örökölt rajzoló a típust (`javaslatTipus` — a nyers „Modositas”) a mellék-ikonok közé tette, egy korongba;
+// megfelelően”). Az átvett rajzoló a típust (`javaslatTipus` — a nyers „Modositas”) a mellék-ikonok közé tette, egy korongba;
 // ⭐ itt a korong kimarad, és az ikon a cím után áll, a cím kártyáján belül. Az ikonok a Struktúra nézetéi (`StrukturaModal.js`),
 // az általános javaslaté (álláspont) a 📢. A rajzoló bájtra a prototípusé marad (a metódusait itt írjuk körül).
 const JAVASLAT_TIPUS_IKON = { Torles: '🗑️', Modositas: '✏️', Egyesites: '🔗', Athelyezes: '➡️', Csomag: '📦', Allaspont: '📢' };
@@ -457,7 +457,7 @@ koruleIr(SikidomModal, '_takaritasBezaraskor', function () {
 // ===================================
 //
 // Csaba (2026-11-20): „legyen a (B)”. A három ablak a négy küszöb-mezőt a prototípus alapértékeivel tölti ki (51 %, 51 %, 0 mp,
-// 1 év — `kuszobErtekMezok.js` `KUSZOB_ALAPERTEKEK`); a koinoé a születésében áll (`alapKuszobok`). Az ablak megnyitása UTÁN a
+// 1 év — `kuszobErtekMezok.js` `KUSZOB_ALAPERTEKEK`); a koinoé a létrejöttében áll (`alapKuszobok`). Az ablak megnyitása UTÁN a
 // mezőkbe a koinoét írjuk (a program mondja meg — `/api/koino/alapkuszobok`), és ha a létrehozó nem változtat rajtuk, a program
 // nem ment érték javaslatot (`koino.js` `letrehozoKuszobJavaslata`): a gondolat a koino alapját követi. ⚠️ Ha a létrehozó már
 // írt a mezőkbe, mielőtt a válasz megjött, nem írjuk felül (az övé az utolsó szó).

@@ -20,13 +20,13 @@
 //
 // A tag a SAJÁT azonosság-szeletébe tesz egy aláírt csomagot a legrövidebb lánca eseményeinek másolatával az alapítóig
 // (a D85 T3 döntési csomag mintája). A kapu ellenőrzi (`tagsagiCsomagEllenorzese`: minden belső esemény hiteles, egy
-// koinoé, és a lánc ezen a szabályon tagságot ad), az index a tartalmát is beolvassa — így a tagság a lánc ősei
+// koinoé, és a lánc ezen a szabályon tagságot ad), az index a tartalmát is beolvassa — így a tagság a lánc tövei
 // szeleteinek tartása nélkül is számítható.
 //
 // Használják: a szabály-réteg (`szabalyok.js`), az `identitas.js`, a kapu (`esemenyTar.js`), a művelet-réteg (a
 // csomag kiadása), a próbák.
 
-import { esemenyEllenorzese, azonositoAlaku, esemenyKoinoja, koinoSzuleteseListabol, tanusitvanyKereso, lancKulcsa }
+import { esemenyEllenorzese, azonositoAlaku, esemenyKoinoja, koinoLetrejotteListabol, tanusitvanyKereso, lancKulcsa }
   from '../esemeny/esemeny.js';
 
 /**
@@ -42,10 +42,10 @@ export const PROFIL = 'Profil';
 /** Egy tagsági csomagban legfeljebb ennyi esemény (lépésenként a belépés, a meghívás, a profil + a gyökér). */
 export const CSOMAG_ESEMENY_KORLAT = 3 * (MELYSEG_KORLAT + 1) + 2;
 
-// ⭐⭐ D118 (④a): a BEKAPCSOLÓDÁS is a lánc része — a gyermekben a bekapcsolódó horgonya, és tagságot ad (a szülőbeli tagsága —
-// ⭐⭐ D132 (KV1 (A)): bármikori, nem csak a vágáskori —; a kapu a szülő születésével ellenőrzi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
+// ⭐⭐ D118 (④a): a BEKAPCSOLÓDÁS is a lánc része — a sarjban a bekapcsolódó horgonya, és tagságot ad (a tőbeli tagsága —
+// ⭐⭐ D132 (KV1 (A)): bármikori, nem csak a vágáskori —; a kapu a tő létrejöttével ellenőrzi, `koinoLanc.js` `bekapcsolodasEllenorzese`).
 export const LANC_TIPUSOK = new Set(['KoinoLetrehozas', 'Belepes', 'Meghivas', PROFIL, 'Bekapcsolodas']);
-/** Az azonosság-horgonyok típusai: a koino születése (az alapítóé), a belépés, és a bekapcsolódás (a bekapcsolódóé — D118). */
+/** Az azonosság-horgonyok típusai: a koino létrejötte (az alapítóé), a belépés, és a bekapcsolódás (a bekapcsolódóé — D118). */
 export const HORGONY_TIPUSOK = new Set(['KoinoLetrehozas', 'Belepes', 'Bekapcsolodas']);
 
 /**
@@ -60,16 +60,16 @@ export function tagsagiIndex(esemenyek, koino = null) {
   const lista = Array.isArray(esemenyek) ? esemenyek : [];
   const csomagokbol = lista.flatMap((e) => (e?.tipus === TAGSAGI_CSOMAG && Array.isArray(e.adat?.lanc)
     ? e.adat.lanc.slice(0, CSOMAG_ESEMENY_KORLAT) : []));
-  // ⭐⭐ D118/2: a koino születése EGY szabállyal (`koinoSzuleteseListabol` — az állapot, a kapu és a belépő tér is ezt
+  // ⭐⭐ D118/2: a koino létrejötte EGY szabállyal (`koinoLetrejotteListabol` — az állapot, a kapu és a belépő tér is ezt
   // hívja). Lenyomat-nevű koinonál csak az az esemény lehet, amelyiknek az azonosítója maga a név: egy második, azonos
-  // nevű születés nem veheti át az alapító helyét (a lelet — eddig a lista ELSŐ születése lett az alapító).
-  const szuletes = koinoSzuleteseListabol([...lista, ...csomagokbol], idx.koinoAzonosito);
-  if (!idx.koinoAzonosito) idx.koinoAzonosito = szuletes ? esemenyKoinoja(szuletes) : null;
-  idx.koino = szuletes;
+  // nevű létrejötte nem veheti át az alapító helyét (a lelet — eddig a lista ELSŐ létrejötte lett az alapító).
+  const letrejotte = koinoLetrejotteListabol([...lista, ...csomagokbol], idx.koinoAzonosito);
+  if (!idx.koinoAzonosito) idx.koinoAzonosito = letrejotte ? esemenyKoinoja(letrejotte) : null;
+  idx.koino = letrejotte;
   const felvesz = (e) => {
     if (!e || typeof e !== 'object' || esemenyKoinoja(e) !== idx.koinoAzonosito) return;
     if (e.tipus === 'KoinoLetrehozas') {
-      if (e !== szuletes && e.azonosito !== szuletes?.azonosito) return;   // nem a koino születése: nem horgony
+      if (e !== letrejotte && e.azonosito !== letrejotte?.azonosito) return;   // nem a koino létrejötte: nem horgony
       idx.horgonyok.set(e.azonosito, e);
       szerzohoz(idx, e.szerzo, e.azonosito);
     } else if (e.tipus === 'Belepes' || e.tipus === 'Bekapcsolodas') {
@@ -97,7 +97,7 @@ export function tagsagiIndex(esemenyek, koino = null) {
 // ===================================
 //
 // Egy azonosság több készülékkel ír; a tudatpont-keret készülékenként osztott (KU1 (B)). Az ALAP — a koino teljes kerete —
-// annak a láncnak jár, amelyik az azonosság HORGONYÁT írta ebben a koinoban (a belépés, a születés, a bekapcsolódás); minden más
+// annak a láncnak jár, amelyik az azonosság HORGONYÁT írta ebben a koinoban (a belépés, a létrejötte, a bekapcsolódás); minden más
 // láncé 0, és az átvétellel kap (9.9). ⭐ Ha több horgony van (pl. két készülékről lépett be), a LEGKORÁBBI (idő, holtversenyben a
 // kisebb azonosító) — EGY szabály a szabály-rétegnek és a műveletnek (`lancGyoker.js` `lancAlapjai`).
 
@@ -140,13 +140,13 @@ export function profilKell(idx) {
 }
 
 /**
- * ⭐⭐ D132 (KV8 (A)): a bekapcsolódó szülőbeli tagsága FEDI-e a gyermek profil-kérését — a gyermek minden kötelező mezőjét a szülő
- * is kérte (a bekapcsolódás `szuloProfil`-ja — a kapu a szülő születésével nézte, hogy nem mond többet). Ha igen, a szülőbeli
+ * ⭐⭐ D132 (KV8 (A)): a bekapcsolódó tőbeli tagsága FEDI-e a sarj profil-kérését — a sarj minden kötelező mezőjét a tő
+ * is kérte (a bekapcsolódás `toveProfil`-ja — a kapu a tő létrejöttével nézte, hogy nem mond többet). Ha igen, a tőbeli
  * meghívása már ezekkel a mezőkkel tanúsította a profilját.
  */
-export function szuloProfilFedi(idx, bekapcsolodas) {
+export function toveProfilFedi(idx, bekapcsolodas) {
   const kert = idx.koino?.adat?.profil ?? [];
-  const mondott = Array.isArray(bekapcsolodas?.adat?.szuloProfil) ? bekapcsolodas.adat.szuloProfil : [];
+  const mondott = Array.isArray(bekapcsolodas?.adat?.toveProfil) ? bekapcsolodas.adat.toveProfil : [];
   return kert.every((m) => mondott.includes(m));
 }
 
@@ -166,12 +166,12 @@ export function horgonyTagsaga(idx, horgony, folyamatban = new Set()) {
         ? { igen: true, ok: 'a koino létrehozója', ellenorizheto: true, melyseg: 0 }
         : { igen: false, ok: 'más koino létrehozása', ellenorizheto: true });
     }
-    // ⭐⭐ D118 (④a), D132 (KV1 (A)): a bekapcsolódás TAG — a szülő tagja, aki bekapcsolódott (a bizonyítékát a kapu nézte).
-    // ⭐⭐ D132 (KV8 (A)) — Csaba: a szigorúbb felvételt „a csatlakozásnál, kell megtennie, mindenkinek”: ha a gyermek profilt kér,
-    // és a szülő nem kérte ugyanazokat a mezőket, a bekapcsolódó úgy lesz tag, mint egy belépő — egy tag meghívásával, ami a
+    // ⭐⭐ D118 (④a), D132 (KV1 (A)): a bekapcsolódás TAG — a tő tagja, aki bekapcsolódott (a bizonyítékát a kapu nézte).
+    // ⭐⭐ D132 (KV8 (A)) — Csaba: a szigorúbb felvételt „a csatlakozásnál, kell megtennie, mindenkinek”: ha a sarj profilt kér,
+    // és a tő nem kérte ugyanazokat a mezőket, a bekapcsolódó úgy lesz tag, mint egy belépő — egy tag meghívásával, ami a
     // profilját tanúsítja (a meghívás a bekapcsolódás szeletébe szól; lent, a meghívások ciklusa).
-    if (e.tipus === 'Bekapcsolodas' && (!profilKell(idx) || szuloProfilFedi(idx, e))) {
-      return veg(idx, horgony, { igen: true, ok: 'bekapcsolódott (a szülő tagja)', ellenorizheto: true, melyseg: 0 });
+    if (e.tipus === 'Bekapcsolodas' && (!profilKell(idx) || toveProfilFedi(idx, e))) {
+      return veg(idx, horgony, { igen: true, ok: 'bekapcsolódott (a tő tagja)', ellenorizheto: true, melyseg: 0 });
     }
     if (e.tipus !== 'Belepes' && e.tipus !== 'Bekapcsolodas') {
       return veg(idx, horgony, { igen: false, ok: 'a horgony nem belépés', ellenorizheto: true });
@@ -211,9 +211,9 @@ export function horgonyTagsaga(idx, horgony, folyamatban = new Set()) {
     }
     const ered = legjobb ?? { igen: false, ellenorizheto: !nemEllenorizheto,
       ok: nemEllenorizheto ? 'nem ellenőrizhető: a meghívási lánc egy része hiányzik'
-        : e.tipus === 'Bekapcsolodas' ? 'bekapcsolódott, de a koino profilt kér, amit a szülő nem — egy tag tanúsítása (meghívása) kell (D132 KV8)'
+        : e.tipus === 'Bekapcsolodas' ? 'bekapcsolódott, de a koino profilt kér, amit a tő nem — egy tag tanúsítása (meghívása) kell (D132 KV8)'
           : 'nincs érvényes meghívása tagtól' };
-    // ⚠️ Ami egy kör közepén született „nem”, az nem végleges (egy másik úton lehet „igen”) — azt nem jegyezzük meg.
+    // ⚠️ Ami egy kör közepén létrejött „nem”, az nem végleges (egy másik úton lehet „igen”) — azt nem jegyezzük meg.
     if (kor && !ered.igen) return { ...ered, kor: true };
     return veg(idx, horgony, ered);
   } finally {

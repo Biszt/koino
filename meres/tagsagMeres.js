@@ -1,13 +1,13 @@
 // meres/tagsagMeres.js
 
 // Felelősség: A 63. MÉRÉS — A TAGSÁGI LÁNC A SZELETELT VILÁGBAN (az E pillér átvizsgálása): milyen mély a meghívási
-// lánc, mekkora egy tagsági bizonyíték (a tag belépése és meghívása, ősönként, az alapítóig), és mennyi munkát spórol
-// a gyorsítótár (a már ellenőrzött tagok ősei közösek).
+// lánc, mekkora egy tagsági bizonyíték (a tag belépése és meghívása, tövenként, az alapítóig), és mennyi munkát spórol
+// a gyorsítótár (a már ellenőrzött tagok tövei közösek).
 //
 // A modell: a koino meghívással nő (D56: egy meghívó elég). Három növekedési mód:
 //   · 'egyenletes'  — az új tagot egy véletlen meglévő tag hívja be (véletlen rekurzív fa);
 //   · 'aktiv'       — a hívók népszerűsége a meghívottjaik számával nő (néhány nagy meghívó — „preferenciális”);
-//   · 'friss'       — a legutóbb belépettek hívnak (lánc-szerű, a legmélyebb eset: családról családra).
+//   · 'friss'       — a legutóbb belépettek hívnak (lánc-szerű, a legmélyebb eset: erdőről erdőre).
 // Egy lépés a bizonyítékban: a tag `Belepes`-e és a `Meghivas` (a meghívó aláírásával) — valódi aláírt eseményekből
 // mérve (a lánc-gyökérrel: +~155 B, 53. mérés).
 //
@@ -32,22 +32,22 @@ function veletlenGyar(mag) {
   };
 }
 
-/** Egy meghívási fa: szulo[i] = ki hívta be az i-ediket (0 az alapító). */
+/** Egy meghívási fa: tove[i] = ki hívta be az i-ediket (0 az alapító). */
 function fa(N, mod, v) {
-  const szulo = new Int32Array(N);
+  const tove = new Int32Array(N);
   const melyseg = new Int32Array(N);
-  szulo[0] = -1;
+  tove[0] = -1;
   const sulyLista = [0];             // az 'aktiv' módhoz: minden meghívás után a hívó még egyszer bekerül
   for (let i = 1; i < N; i++) {
     let p;
     if (mod === 'egyenletes') p = Math.floor(v() * i);
     else if (mod === 'aktiv') p = sulyLista[Math.floor(v() * sulyLista.length)];
     else p = Math.max(0, i - 1 - Math.floor(v() * Math.min(i, 20)));   // a 20 legutóbbi közül
-    szulo[i] = p;
+    tove[i] = p;
     melyseg[i] = melyseg[p] + 1;
     if (mod === 'aktiv') { sulyLista.push(p); sulyLista.push(i); }
   }
-  return { szulo, melyseg };
+  return { tove, melyseg };
 }
 
 function statisztika(melyseg) {
@@ -57,13 +57,13 @@ function statisztika(melyseg) {
 }
 
 /** A gyorsítótár: M véletlen tag ellenőrzése — hány KÜLÖNBÖZŐ lépést kell valóban megnézni? */
-function gyorsitotar(szulo, M, v) {
+function gyorsitotar(tove, M, v) {
   const ellenorzott = new Set([0]);
   let lepes = 0;
-  const N = szulo.length;
+  const N = tove.length;
   for (let k = 0; k < M; k++) {
     let x = Math.floor(v() * N);
-    while (!ellenorzott.has(x)) { ellenorzott.add(x); lepes++; x = szulo[x]; }
+    while (!ellenorzott.has(x)) { ellenorzott.add(x); lepes++; x = tove[x]; }
   }
   return lepes;
 }
@@ -98,10 +98,10 @@ kiir('\n② A GYORSÍTÓTÁR: M véletlen tag ellenőrzése — hány lépést k
 kiir('  N = 1 000 000 │ M = 10            │ M = 100           │ M = 1000          │ M = 10000');
 for (const mod of ['egyenletes', 'aktiv', 'friss']) {
   const v = veletlenGyar(630);
-  const { szulo } = fa(1000000, mod, v);
+  const { tove } = fa(1000000, mod, v);
   const sor = [];
   for (const M of [10, 100, 1000, 10000]) {
-    const l = gyorsitotar(szulo, M, veletlenGyar(631 + M));
+    const l = gyorsitotar(tove, M, veletlenGyar(631 + M));
     sor.push((l + ' (' + (l / M).toFixed(1) + '/tag)').padEnd(17));
   }
   kiir('  ' + mod.padEnd(13) + ' │ ' + sor.join(' │ '));

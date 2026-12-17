@@ -41,9 +41,9 @@
 //
 // A szállítás (a kézfogás, a titkosított csomag — `titkositas.js`) nem fordítható: egy régi társsal a RÉGI kézfogás kell. A közös
 // szállítást a kopogás jele adja (D124 ②, `udpKapu.js`); a kapu társanként feljegyzi (`szallitasFeljegyzese` — a foglalathoz és a
-// címhez), és a kézfogás (`udpVonal.js` `kezfogasUdpResen`) onnan olvassa, és annak a nemzedéknek a RÉSZEIVEL fog kezet
+// címhez), és a kézfogás (`udpVonal.js` `kezfogasUdpResen`) onnan olvassa, és annak a változatnak a RÉSZEIVEL fog kezet
 // (`szallitasReszei`) — az őr a rétegben van, nem a hívókban (egy út megtenné, a másik elfelejtené). A lépés, a dátum és a
-// legrégebbi beszélt nemzedék ugyanúgy megy, mint a nyelvnél (`legregebbiBeszelt`). ⭐ MA ÜRES; a próbák egy kitalált 2-essel
+// legrégebbi beszélt változat ugyanúgy megy, mint a nyelvnél (`legregebbiBeszelt`). ⭐ MA ÜRES; a próbák egy kitalált 2-essel
 // mérik (`kitalaltSzallitasKeszlet`, `KOINO_PROBASZALLITAS`): más címkékkel más kulcs — a régi kulccsal a társ nem érti.
 //
 // Használják: csere/nyelvValtozat.js (a készletek és a legrégebbi változat), csere/vonal.js (a szél — az üzenetsorban),
@@ -147,12 +147,12 @@ export function vonalSzele(keszlet, sajat, nyelv) {
   };
 }
 
-// ===== ⭐⭐ A SZÁLLÍTÁS NEMZEDÉKEI =====
+// ===== ⭐⭐ A SZÁLLÍTÁS VÁLTOZATAI =====
 
-/** ⭐ A régi szállítás-nemzedékek jegyzéke — MA ÜRES (a program csak az 1-es szállítást beszéli). */
+/** ⭐ A régi szállítás-változatok jegyzéke — MA ÜRES (a program csak az 1-es szállítást beszéli). */
 export const REGI_SZALLITASOK = Object.freeze({});
 
-/** A szállítás részei — a kézfogás és a védett rés ezeket kéri a közös nemzedéktől. */
+/** A szállítás részei — a kézfogás és a védett rés ezeket kéri a közös változattól. */
 export const SZALLITAS_RESZEK = Object.freeze(['ujEgyszeriKulcs', 'kezfogasCsomag', 'kezfogasCsomagbol', 'munkamenetKulcsai',
   'csomagTitkositasa', 'csomagKititkositasa']);
 const MAI_SZALLITAS_RESZEI = Object.freeze({ ujEgyszeriKulcs, kezfogasCsomag, kezfogasCsomagbol, munkamenetKulcsai,
@@ -161,7 +161,7 @@ const MAI_SZALLITAS_RESZEI = Object.freeze({ ujEgyszeriKulcs, kezfogasCsomag, ke
 /** ⛔ Egy szállítás-készlet alakja (mint a nyelvé, de a lépésnek fordító helyett részei vannak). Hibánál DOB. */
 export function szallitasKeszletEllenorzese(k) {
   const hiba = (m) => { throw new Error('A szállítás-készlet hibás: ' + m); };
-  if (!k || typeof k !== 'object' || !Number.isSafeInteger(k.legujabb) || k.legujabb < 1) hiba('a legújabb nemzedék nem pozitív egész');
+  if (!k || typeof k !== 'object' || !Number.isSafeInteger(k.legujabb) || k.legujabb < 1) hiba('a legújabb változat nem pozitív egész');
   const reszek = (r, hol) => {
     for (const [nev, f] of Object.entries(r ?? {})) {
       if (!SZALLITAS_RESZEK.includes(nev)) hiba(hol + ' „' + nev + '” része ismeretlen');

@@ -97,10 +97,10 @@ async function meres() {
   const t1 = performance.now();
   const sz = await parancs(hely, adat, 'koino', 'Kártya-próba');
   const ko = await parancs(hely, adat, 'koino');
-  const magSor = (ko.ki.match(/A születése nem nevez meg magot[^\n]*|A számítás magja: [^\n]*/) ?? [''])[0];
-  console.log('(d) a kiírt program fut: a születés kilépési kódja ' + sz.kod + ', a `koino` parancsé ' + ko.kod + ' ('
+  const magSor = (ko.ki.match(/A létrejötte nem nevez meg magot[^\n]*|A számítás magja: [^\n]*/) ?? [''])[0];
+  console.log('(d) a kiírt program fut: a létrejötte kilépési kódja ' + sz.kod + ', a `koino` parancsé ' + ko.kod + ' ('
     + Math.round(performance.now() - t1) + ' ms) — ' + (magSor ? '„' + magSor.slice(0, 110) + '”' : '⛔ nincs mag-sor: ' + ko.ki.slice(0, 200)));
-  const programSor = (ko.ki.match(/A programja: [^\n]*|A születése nem nevez meg teljes programot[^\n]*/) ?? [''])[0];
+  const programSor = (ko.ki.match(/A programja: [^\n]*|A létrejötte nem nevez meg teljes programot[^\n]*/) ?? [''])[0];
   if (programSor) console.log('    „' + programSor.slice(0, 140) + '”');
 
   // (e) a git nélküli másolat (mint a GitHub zip-je: a követett fájlok)

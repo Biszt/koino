@@ -253,7 +253,7 @@ proba('⭐⭐ az összegző tartó a döntést az ELLENŐRZÖTT összegzésből 
     && vele.lezarasIdeje === teljes.lezarasIdeje && vele.reszek[0].ismert === true;
 });
 
-// ⛔ Az összegző tartó a SAJÁT pont-eseményét mindig tartja (D95/1: a születés, a saját eseményeim, az összegzés) — ha a
+// ⛔ Az összegző tartó a SAJÁT pont-eseményét mindig tartja (D95/1: a létrejötte, a saját eseményeim, az összegzés) — ha a
 // döntés-számítás csak a „semmit nem látok” esetben venné az összegzést, nála soha nem érvényesülne, és a nevezőt (a
 // tulajdonosokat) a részleges bemenetből számolná. *(Ez a hiba élt: a parancssor-próba írásakor derült ki.)*
 proba('⭐⭐ a SAJÁT pont-eseményével együtt is az összegzés dönt — a részleges bemenetből a nevező hamis volna', async () => {

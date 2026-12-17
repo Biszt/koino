@@ -151,6 +151,12 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   szomszéd (hajtás), felmenők → a tövei, leszármazott → az ága; gyermek-koino → koino-sarj, szülő koino → a sarj töve, család(fa) → erdő.
   Új fogalom: `kezikonyv/fogalom/to-es-hajtas` („tő és hajtás”); a `kezikonyv/fogalom/gyermek-koino` címe „koino-sarj és erdő”.
   ⭐ Javítva: `kezikonyv/menu/rendezes/hierarchikus` fordítva írta a paklit (a gyökér legalul áll). 316 bejegyzés.
+- 🌳 **D143 ② — 2026-12-17, a (b) úton, a programban:** a „születés” → „létrejötte” (a koino, a sarj, az azonosság létrejötte —
+  „a létrejöttébe kerül”, „mikor jött létre”), „örökölt” → „átvett” (a „Vissza az átvettre” gomb is), „öröklődik” → „átszáll”, és
+  a bejegyzések nevei: `kezikonyv/fogalom/gyermek-koino` → `kezikonyv/fogalom/koino-sarj`, `…/tudatpont-modositas/felmenok` →
+  `…/tovek`, `…/ertesitesi-beallitasok/uj-gyerek` → `…/uj-hajtas`, `…/vissza-az-orokoltre` → `…/vissza-az-atvettre`,
+  `…/reszletek/csalad` → `…/reszletek/erdo`, `…/athelyezes/szulo` és `…/egyesites/szulo` → `…/tove`, `…/csomag/uj-szulo` →
+  `…/uj-tove`. Az újrakezdéssel jön (új mag — a régi koinókba nem kell átvezetni).
 
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 

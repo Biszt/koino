@@ -54,7 +54,7 @@ export function alapHely() {
 // ⭐⭐ D118/2: A BECENEVEK — melyik helyi becenév melyik koinoé
 // ===================================
 //
-// A koino neve a születése lenyomata (43 jel) — kézzel beírni kényelmetlen, ezért a készüléken a koinonak becenevet adunk
+// A koino neve a létrejötte lenyomata (43 jel) — kézzel beírni kényelmetlen, ezért a készüléken a koinonak becenevet adunk
 // (a `KOINO_AZONOSITO`, alapból `sajat`). A jegyzék HELYI: sosem utazik, és semmit nem dönt el a koinoban (a vonalon, az
 // eseményekben és a mappa nevében a lenyomat jár). Egy lenyomat-alakú becenév maga a név; a nem jegyzett szabad becenév a
 // régi alak (a régi adat és a próbák).
@@ -201,8 +201,8 @@ export async function esemenyTarNyitasa(koino, hely = alapHely(), beallitas = {}
   // ⭐⭐ D128 (①d, ②b): azonosság → a KEZELÉS-eseményei (a `Kizaras` és a `Kulcscsere` események — bárki hozta be; az azonosság szerint).
   let kizarasSzerint = new Map();
   let szeletSzerint = new Map();          // szelet-kulcs → bejegyzések
-  // ⭐ A C 7. pontja (a gyerek-bejelentés), D85/1, D85/3 óta általánosan: szelet → a hozzá BEJELENTETT
-  // események (a gyerekek születése, a javaslatok, a szavazatok — `bejelentesHelyei`). A legfelső szintű
+  // ⭐ A C 7. pontja (a hajtás-bejelentés), D85/1, D85/3 óta általánosan: szelet → a hozzá BEJELENTETT
+  // események (a hajtások létrejötte, a javaslatok, a szavazatok — `bejelentesHelyei`). A legfelső szintű
   // gondolaté a '' (a gyökér) alatt.
   let bejelentesSzerint = new Map();
   // ⭐ szerző → (sorszám → bejegyzések; elágazásnál több). KÉRÉSRE épül, szerzőnként: csak az
@@ -356,7 +356,7 @@ export async function esemenyTarNyitasa(koino, hely = alapHely(), beallitas = {}
 
   /** Érvényes alakú-e a pillanatkép? (Egy gyorsítótárban sem bízunk vakon.) */
   function kepAlakjaRendben(kep) {
-    // ⚠️ A 2. változat (2026-09-27, a C 7. pontja) a születés szülőjét is tartja; a 3. (D85, 2026-10-02)
+    // ⚠️ A 2. változat (2026-09-27, a C 7. pontja) a létrejötte tövét is tartja; a 3. (D85, 2026-10-02)
     // a bejelentés helyeinek LISTÁJÁT — a régebbit eldobjuk, és a mutató a fájlból épül újra (egyszer).
     if (!kep || kep.v !== KEP_VALTOZAT || !Number.isInteger(kep.fedett) || kep.fedett < 0) return false;
     if (!Array.isArray(kep.szerzok) || !Array.isArray(kep.szeletek) || !Array.isArray(kep.e)) return false;
@@ -660,7 +660,7 @@ export async function esemenyTarNyitasa(koino, hely = alapHely(), beallitas = {}
     },
 
     /**
-     * ⭐ A C 7. pontja, D85/1, D85/3: egy szeletbe BEJELENTETT események — a gyerekei születése, a
+     * ⭐ A C 7. pontja, D85/1, D85/3: egy szeletbe BEJELENTETT események — a hajtásai létrejötte, a
      * javaslatai, a rá szóló szavazatok (`esemeny.js`: `bejelentesHelyei`). A legfelső szintű
      * gondolatoké a '' alatt. *A szelet köre ebből tudja meg, mi történt körülötte — a saját szeletén
      * kívül élő eseményekből is (a szöveg nélkül, D72).*
@@ -1199,7 +1199,7 @@ export function koinonTarolo(koino, hely = alapHely()) {
 
 /**
  * ⭐⭐ D130 (④b): A KOSARAIM LÁTOTT TARTÓI — a helyi jegyzék (`<koino>/koinon-tartok.json`): `{ kosarak: { <darab-kulcs>: { latott,
- * cel, szulovel, ido } } }` — a legutóbbi számlálás kosaranként (az őrjárat címjegyzék-köre írja, a `vallalas` ebből mondja ki).
+ * cel, tagabbal, ido } } }` — a legutóbbi számlálás kosaranként (az őrjárat címjegyzék-köre írja, a `vallalas` ebből mondja ki).
  * ⚠️ HELYI megfigyelés (nem esemény, nem terjed — 3. szabály): a ④c pótlása ebből indul, de a szám tájékoztató, nem bizonyíték. Ha
  * elveszik, a következő kör újraszámolja. Az írás átnevezéssel kerül a helyére.
  * @returns {{olvas: Function, ir: Function, fajl: string}}
@@ -1280,8 +1280,8 @@ export function koinonSzerepTarolo(koino, hely = alapHely()) {
     /**
      * ⭐⭐ D130 (④c2): a `fuggo` — a még meg nem nézett felkérések (`{ <darab-kulcs>: { ido, honnan, tabla } }`): a jelölt a
      * címjegyzék-körében maga is megnézi a hiányt, és csak utána vállal. ⭐⭐ D130 (④c4): a `melyseg` és a `darab` — a legutóbb látott
-     * mélységem és saját kosaram; a `kettevalas` — az utolsó kettéválás (mikor, honnan hová, mi lett örökölt); egy segítő szerep
-     * `orokolt: true`-val a kettéválásból jött (KO18 (C) — átadom, ha nélkülem is megvan).
+     * mélységem és saját kosaram; a `kettevalas` — az utolsó kettéválás (mikor, honnan hová, mi lett átvett); egy segítő szerep
+     * `atvett: true`-val a kettéválásból jött (KO18 (C) — átadom, ha nélkülem is megvan).
      * @returns {Promise<{segito: Object, fuggo: Object, melyseg?: number, darab?: string, kettevalas?: Object}>}
      */
     async olvas() {
@@ -2382,7 +2382,7 @@ export function tablaKulcsTarolo(hely = alapHely()) {
 
     /**
      * ⭐ D119 (⑤): az írás CSAK HA MÉG NINCS — kizárólagos létrehozással (`wx`). ⛔ Két egyszerre induló folyamat (két független
-     * család őrjárata egy friss készüléken — CS4) mindkettő „nincs még” választ kapott, mindkettő új kulcsot írt, és a
+     * erdő őrjárata egy friss készüléken — CS4) mindkettő „nincs még” választ kapott, mindkettő új kulcsot írt, és a
      * készülék a társainak két különböző társnak látszott (mérve, a D119 ⑤ próbáján).
      * @returns {Promise<boolean>} mi írtuk-e (false: a másik folyamat már létrehozta)
      */
@@ -2405,20 +2405,20 @@ export function tablaKulcsTarolo(hely = alapHely()) {
  * ⚠️ Sosem terjed, és semmit nem dönt el a koinoban — ha elveszik, a következő bulikon
  * újraépül. *Ezért nem is baj, hogy sima JSON: a 4. szabály kézi útja is ez.*
  *
- * ⭐⭐ D119 (⑤c, Csaba: „elfogadom a javaslatodat”): A JEGYZÉK A CSALÁDÉ — `kotesek/<a család gyökere>.json`, családonként
- * K = 3 (legfeljebb 5). A kötés a csere társa, és egy család társa a másik család adatát nem viszi; a közös jegyzékben két
- * független család 3 + 3 társa egymást szorította ki (mérve: senki nem jutott egy találkozásnál tovább, így senki nem lett
- * rendszeres). A terhe a készülék saját családjaival nő, amiket ő választott (9. szabály). Külön fájl, nem egy fájl jelölt
- * sorokkal: a két család őrjárata két folyamat, a körük a fal órájához igazodik — egy közös fájlon egyszerre írnának, és az
- * egyik írása elveszne. ⚠️ A régi, készülék-szintű `kotesek.json` (csalad nélkül — a régi program és a próbák kézi útja):
- * amíg a családé nincs meg, abból indulunk, és az első írás után `kotesek-regi.json` lesz (az átvevő családé a tartalma;
+ * ⭐⭐ D119 (⑤c, Csaba: „elfogadom a javaslatodat”): A JEGYZÉK AZ ERDŐÉ — `kotesek/<a erdő gyökere>.json`, erdőnként
+ * K = 3 (legfeljebb 5). A kötés a csere társa, és egy erdő társa a másik erdő adatát nem viszi; a közös jegyzékben két
+ * független erdő 3 + 3 társa egymást szorította ki (mérve: senki nem jutott egy találkozásnál tovább, így senki nem lett
+ * rendszeres). A terhe a készülék saját erdeivel nő, amiket ő választott (9. szabály). Külön fájl, nem egy fájl jelölt
+ * sorokkal: a két erdő őrjárata két folyamat, a körük a fal órájához igazodik — egy közös fájlon egyszerre írnának, és az
+ * egyik írása elveszne. ⚠️ A régi, készülék-szintű `kotesek.json` (erdo nélkül — a régi program és a próbák kézi útja):
+ * amíg az erdőé nincs meg, abból indulunk, és az első írás után `kotesek-regi.json` lesz (az átvevő erdőé a tartalma;
  * kézzel törölhető).
  * @param {string} [hely]
- * @param {string|null} [csalad] - a család gyökere (a koino neve; régi alakú koinonál maga a koino); null: a régi fájl
+ * @param {string|null} [erdo] - az erdő gyökere (a koino neve; régi alakú koinonál maga a koino); null: a régi fájl
  */
-export function kotesTarolo(hely = alapHely(), csalad = null) {
+export function kotesTarolo(hely = alapHely(), erdo = null) {
   const regi = join(hely, 'kotesek.json');
-  const fajl = csalad == null ? regi : join(hely, 'kotesek', csalad + '.json');
+  const fajl = erdo == null ? regi : join(hely, 'kotesek', erdo + '.json');
   const olvasas = async (f) => {
     const adat = JSON.parse(await readFile(f, 'utf8'));
     const lista = Array.isArray(adat) ? adat : adat.kotesek;

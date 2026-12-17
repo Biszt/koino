@@ -35,7 +35,7 @@ class GondolatModal {
   // @param {Object}   beallitasok                    – a modal viselkedése
   // @param {string}   beallitasok.mod                – 'letrehozas' | 'modositas'
   // @param {Object}   beallitasok.gondolatAdatok     – meglévő gondolat (csak módosításnál)
-  // @param {Object}   beallitasok.szuloAdatok        – { szuloId, szuloTipus } (opcionális)
+  // @param {Object}   beallitasok.toveAdatok        – { toveId, toveTipus } (opcionális)
   // @param {Function} beallitasok.onSiker            – sikeres mentés után hívódik meg
   constructor(kontenerAzonosito, beallitasok = {}) {
     console.log('GondolatModal.constructor - KEZDÉS', {
@@ -47,7 +47,7 @@ class GondolatModal {
     this.token             = tokenLekerese();
     this.mod               = beallitasok.mod || 'letrehozas';
     this.gondolatAdatok    = beallitasok.gondolatAdatok || null;
-    this.szuloAdatok       = beallitasok.szuloAdatok    || null;
+    this.toveAdatok       = beallitasok.toveAdatok    || null;
     this.onSiker           = beallitasok.onSiker        || null;
 
     this.modal    = null;
@@ -284,42 +284,42 @@ class GondolatModal {
 
   // ===== KATEGÓRIÁK FA-SORRENDBE RENDEZÉSE =====
   // A lapos kategória-listát HIERARCHIKUS sorrendbe teszi: minden kategória a
-  // szülője után jön, és megkapja a MÉLYSÉGÉT (0 = gyökér). Így a legördülőben
-  // az alkategóriák a szülőjük alatt, behúzva jelenhetnek meg.
+  // töve után jön, és megkapja a MÉLYSÉGÉT (0 = gyökér). Így a legördülőben
+  // az alkategóriák a tövük alatt, behúzva jelenhetnek meg.
   // A mélységet a TELJES fából számoljuk (a kiválasztott, épp elrejtett kategóriák
-  // is beleszámítanak), hogy egy gyerek behúzása akkor is helyes maradjon, ha a
-  // szülője épp ki van választva.
+  // is beleszámítanak), hogy egy hajtás behúzása akkor is helyes maradjon, ha a
+  // töve épp ki van választva.
   // @returns {Array<{kat: Object, melyseg: number}>} fa-sorrendű lista mélységgel
   _kategoriakFaSorrendbe() {
     console.log('GondolatModal._kategoriakFaSorrendbe - KEZDÉS', {
       osszes: this.kategoriak.length
     });
 
-    // Gyerekek csoportosítása szülő szerint (kulcs: szuloId string, gyökérnél 'null')
-    const gyerekekMap = new Map();
+    // Hajtások csoportosítása tő szerint (kulcs: toveId string, gyökérnél 'null')
+    const hajtasokMap = new Map();
     this.kategoriak.forEach(kat => {
-      const kulcs = kat.szuloId ? kat.szuloId.toString() : 'null';
-      if (!gyerekekMap.has(kulcs)) gyerekekMap.set(kulcs, []);
-      gyerekekMap.get(kulcs).push(kat);
+      const kulcs = kat.toveId ? kat.toveId.toString() : 'null';
+      if (!hajtasokMap.has(kulcs)) hajtasokMap.set(kulcs, []);
+      hajtasokMap.get(kulcs).push(kat);
     });
 
     const eredmeny = [];
     const bejart   = new Set(); // kör-védelem + duplikáció ellen
 
     // Mélységi bejárás (DFS): a gyökerektől lefelé, mélységgel
-    const bejar = (szuloKulcs, melyseg) => {
-      const gyerekek = gyerekekMap.get(szuloKulcs) || [];
-      gyerekek.forEach(kat => {
+    const bejar = (toveKulcs, melyseg) => {
+      const hajtasok = hajtasokMap.get(toveKulcs) || [];
+      hajtasok.forEach(kat => {
         const id = kat._id.toString();
         if (bejart.has(id)) return; // már bejártuk (kör vagy duplikáció)
         bejart.add(id);
         eredmeny.push({ kat, melyseg });
-        bejar(id, melyseg + 1); // a gyerekei eggyel beljebb
+        bejar(id, melyseg + 1); // a hajtásai eggyel beljebb
       });
     };
     bejar('null', 0);
 
-    // Árvák: olyan kategória, amelynek szülője NINCS a listában (nem értük el) →
+    // Tő nélküliek: olyan kategória, amelynek töve NINCS a listában (nem értük el) →
     // gyökérként a lista végére fűzzük, hogy egyetlen kategória se maradjon ki.
     this.kategoriak.forEach(kat => {
       if (!bejart.has(kat._id.toString())) {
@@ -565,9 +565,9 @@ class GondolatModal {
       kategoriaIds:    [...this.kivalasztottKategoriaIds]
     };
 
-    if (this.szuloAdatok?.szuloId) {
-      adatok.szuloId    = this.szuloAdatok.szuloId;
-      adatok.szuloTipus = this.szuloAdatok.szuloTipus;
+    if (this.toveAdatok?.toveId) {
+      adatok.toveId    = this.toveAdatok.toveId;
+      adatok.toveTipus = this.toveAdatok.toveTipus;
     }
 
     if (this.mod === 'letrehozas') {

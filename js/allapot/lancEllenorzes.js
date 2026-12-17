@@ -228,7 +228,7 @@ export async function lancValaszokFeldolgozasa({ tar, koino, tarolo }, kerdesek,
     let ok = new Set(st.ok);
     let gy = st.gy, fejAz = st.fej;
     if (fejRendben) {
-      if (st.gy && !azonosOsszegzes(st.gy, R) && !kovetkezetes) ok = new Set();   // a régi ellenőrzések nem öröklődnek
+      if (st.gy && !azonosOsszegzes(st.gy, R) && !kovetkezetes) ok = new Set();   // a régi ellenőrzések nem szállnak át
       gy = R;
       fejAz = q.f;
       ok.add(q.f);

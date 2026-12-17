@@ -39,7 +39,7 @@ async function udpParos() {
 
 /**
  * A világ: az alapító gondolata (G), rajta B és C pontja; mindenki tag (az alapító hívta meg őket). A mindent tart (és ha
- * `csomaggal`, C tagsági csomagját is); B a koino születését, G-t (C pontja nélkül, ha `bNalCPont` hamis) és a saját
+ * `csomaggal`, C tagsági csomagját is); B a koino létrejöttét, G-t (C pontja nélkül, ha `bNalCPont` hamis) és a saját
  * azonosság-szeletét — C (és X) belépését NEM. `bNalMind`: B a többit is tudja (G minden pontját és a meghívásokat — ezek az
  * alapító azonosság-szeletébe is bejelentődnek), csak a belépéseket nem: a szeletek így egyeznek.
  */
@@ -75,7 +75,7 @@ async function vilag({ csomaggal = true, bNalMind = false } = {}) {
     || e.azonosito === bPont.azonosito || bSajat.has(e.entitas ?? e.azonosito)
     || (bNalMind && (e.tipus === 'Meghivas' || e.azonosito === cPont.azonosito || e.azonosito === xPont.azonosito)));
   for (const e of bNal) await esemenyMentese(tarB, e);
-  // B a szigorú (b) alatt csak ezekben vesz részt (a koino születése, G, a saját azonosság-szelete).
+  // B a szigorú (b) alatt csak ezekben vesz részt (a koino létrejötte, G, a saját azonosság-szelete).
   const bReszvesz = new Set([letrehozas.azonosito, g.azonosito, horgonya(b)]);
   return { tarA, tarB, mappaB, g, cPont, xCsomag, cCsomag, c, x, letrehozas, bReszvesz, alapito };
 }
@@ -83,13 +83,13 @@ async function vilag({ csomaggal = true, bNalMind = false } = {}) {
 /** A csere: A felel (a válaszoló), B kérdez — B csak a vállalt szeletekben vesz részt. */
 async function csere(v, { kerdez = true, jelez = true, aReszvesz = null } = {}) {
   const kerdo = tagsagKerdo({ tar: v.tarB, koino: KOINO, tarolo: tagsagFuggoTarolo(KOINO, v.mappaB),
-    koinoSzuletes: async () => v.letrehozas, mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
+    koinoLetrejotte: async () => v.letrehozas, mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
   const p = await udpParos();
   try {
     const [a, b] = await Promise.all([
       csereUdpResen(p.egyik, '127.0.0.1', p.masikPort, v.tarA, KOINO, {
         ...(aReszvesz ? { reszvesz: (k) => aReszvesz.has(k) } : {}),
-        tagsagValasz: (szerzok) => tagsagiKiserok(v.tarA, KOINO, szerzok, { koinoSzuletes: v.letrehozas }) }),
+        tagsagValasz: (szerzok) => tagsagiKiserok(v.tarA, KOINO, szerzok, { koinoLetrejotte: v.letrehozas }) }),
       csereUdpResen(p.masik, '127.0.0.1', p.egyikPort, v.tarB, KOINO, {
         reszvesz: (k) => v.bReszvesz.has(k),
         ...(jelez ? { tagsagFuggo: () => kerdo.fuggoDarab() } : {}),
@@ -182,9 +182,9 @@ async function melyVilag() {
 
 proba('⭐ D113: a válasz egy szerző kísérőit EGÉSZBEN adja — a korlátnál ülő tag teljes lánca (513 esemény) belefér, a csonka nem megy', async () => {
   const v = await melyVilag();
-  const teljes = await tagsagiKiserok(v.tar, KOINO, [v.mely], { koinoSzuletes: v.letrehozas });
-  const szuk = await tagsagiKiserok(v.tar, KOINO, [v.mely], { koinoSzuletes: v.letrehozas, korlat: 300 });
-  // A teljes lánc a túloldalon tagságot ad (az ősök szeletei nélkül):
+  const teljes = await tagsagiKiserok(v.tar, KOINO, [v.mely], { koinoLetrejotte: v.letrehozas });
+  const szuk = await tagsagiKiserok(v.tar, KOINO, [v.mely], { koinoLetrejotte: v.letrehozas, korlat: 300 });
+  // A teljes lánc a túloldalon tagságot ad (a tövek szeletei nélkül):
   const tag = szerzoTagsaga(tagsagiIndex(teljes, KOINO), v.mely);
   return teljes.length === 2 * MELYSEG_KORLAT + 1 && tag.igen && tag.melyseg === MELYSEG_KORLAT && szuk.length === 0;
 });
@@ -192,9 +192,9 @@ proba('⭐ D113: a válasz egy szerző kísérőit EGÉSZBEN adja — a korlátn
 proba('⭐ D113: a válasz BÁJT-korlátja — ami nem fér bele, a következő válaszban jön (a sorrendtől függetlenül a beférő megy)', async () => {
   const v = await melyVilag();
   const cBajt = Buffer.byteLength(JSON.stringify(v.cCsomag), 'utf8');
-  const elol = await tagsagiKiserok(v.tar, KOINO, [v.mely, v.c], { koinoSzuletes: v.letrehozas, bajtKorlat: cBajt + 1000 });
-  const hatul = await tagsagiKiserok(v.tar, KOINO, [v.c, v.mely], { koinoSzuletes: v.letrehozas, bajtKorlat: cBajt + 1000 });
-  const egyben = await tagsagiKiserok(v.tar, KOINO, [v.c, v.mely], { koinoSzuletes: v.letrehozas, bajtKorlat: Infinity });
+  const elol = await tagsagiKiserok(v.tar, KOINO, [v.mely, v.c], { koinoLetrejotte: v.letrehozas, bajtKorlat: cBajt + 1000 });
+  const hatul = await tagsagiKiserok(v.tar, KOINO, [v.c, v.mely], { koinoLetrejotte: v.letrehozas, bajtKorlat: cBajt + 1000 });
+  const egyben = await tagsagiKiserok(v.tar, KOINO, [v.c, v.mely], { koinoLetrejotte: v.letrehozas, bajtKorlat: Infinity });
   return elol.length === 1 && elol[0].azonosito === v.cCsomag.azonosito
     && hatul.length === 1 && hatul[0].azonosito === v.cCsomag.azonosito
     && egyben.length === 1 + 2 * MELYSEG_KORLAT + 1;
@@ -205,7 +205,7 @@ proba('⭐ EGYEZŐ szeleteknél is lemegy, ha B-nek függő kérdése van (a nyi
     const v = await vilag({ bNalMind: true });
     // B már tudja C pontját, de a tagságát nem: a jegyzékébe kerül (a korábbi csere így hagyta).
     const kerdo0 = tagsagKerdo({ tar: v.tarB, koino: KOINO, tarolo: tagsagFuggoTarolo(KOINO, v.mappaB),
-      koinoSzuletes: async () => v.letrehozas, mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
+      koinoLetrejotte: async () => v.letrehozas, mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
     await kerdo0.kerdesek([v.cPont.azonosito]);
     // A is a szigorú (b) szerint vesz részt (C azonosság-szeletét ő sem egyezteti) — így a szeletek egyeznek.
     const { b } = await csere(v, { jelez, aReszvesz: v.bReszvesz });
@@ -219,7 +219,7 @@ proba('⭐ EGYEZŐ szeleteknél is lemegy, ha B-nek függő kérdése van (a nyi
 proba('⛔ csak a KÉRT szerző csomagját veszi át — egy kéretlen (X) csomagja nem kerül a tárba', async () => {
   const v = await vilag();
   const kerdo = tagsagKerdo({ tar: v.tarB, koino: KOINO, tarolo: tagsagFuggoTarolo(KOINO, v.mappaB),
-    koinoSzuletes: async () => v.letrehozas, mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
+    koinoLetrejotte: async () => v.letrehozas, mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
   const r = await kerdo.fogadas([v.cCsomag, v.xCsomag], [v.c.szerzo]);
   return r.megtudott === 1 && !!(await v.tarB.esemeny(v.cCsomag.azonosito)) && !(await v.tarB.esemeny(v.xCsomag.azonosito));
 });
@@ -227,7 +227,7 @@ proba('⛔ csak a KÉRT szerző csomagját veszi át — egy kéretlen (X) csoma
 proba('⭐ a függő jegyzék LEJÁR: a sokszor hiába kérdezett szerző kiesik, és a nyitás jele elmarad', async () => {
   const v = await vilag({ bNalMind: true });
   const tarolo = tagsagFuggoTarolo(KOINO, v.mappaB);
-  const kerdo = tagsagKerdo({ tar: v.tarB, koino: KOINO, tarolo, koinoSzuletes: async () => v.letrehozas,
+  const kerdo = tagsagKerdo({ tar: v.tarB, koino: KOINO, tarolo, koinoLetrejotte: async () => v.letrehozas,
     mentes: (lista) => beolvasztas(v.tarB, lista, KOINO) });
   const elso = await kerdo.kerdesek([v.cPont.azonosito]);
   const egy = await kerdo.fuggoDarab();

@@ -1,7 +1,7 @@
 // felulet/js/koinoCsatlakozas.js
 
 // Felelősség: ⭐⭐ D119 (⑥) — A TÉR KÉT ABLAKA (koinos többlet, a prototípusban nincs ilyen): „🔗 Csatlakozás egy koinohoz…”
-// (a koino neve — beillesztve, vagy a tér kártyájáról, ha egy koino-verzió kártyáról ismert gyermek —, és egy nem kötelező
+// (a koino neve — beillesztve, vagy a tér kártyájáról, ha egy koino-verzió kártyáról ismert sarj —, és egy nem kötelező
 // becenév) és „🤝 Társak…” (az induló címek: a felvétel és a levétel). Eddig mindkettő csak parancs volt (`csatlakoz`, `tars`) —
 // a kézi próba 2. lelete (Csaba, 2. (A)).
 //
@@ -11,10 +11,10 @@
 //
 // ⭐ A lap csak rajzol (7. szabály): a csatlakozást és a társakat a program végzi (`koino.js` `koinoCsatlakozas`, `tarsFelvetele`,
 // `tarsLevetele` — ugyanaz, mint a parancsoké), a lap a kapu útvonalain kérdez (`/api/csatlakozas`, `/api/tarsak`). ⚠️ Ami a
-// lapon nem megy, azt kimondjuk: egy koinonak, aminek a családjához nem fut őrjárat, a parancsot kiírjuk (CS5 (A): két külön
+// lapon nem megy, azt kimondjuk: egy koinonak, aminek az erdejéhez nem fut őrjárat, a parancsot kiírjuk (CS5 (A): két külön
 // indítás marad), a belépés és a meghívás ma még parancs.
 //
-// Használja: `index.html` (a tér sávja), `terNezet.js` (a kártyáról ismert gyermek „Csatlakozom…” gombja).
+// Használja: `index.html` (a tér sávja), `terNezet.js` (a kártyáról ismert sarj „Csatlakozom…” gombja).
 
 import Modal from './components/modals/Modal.js';
 import { apiGet, apiPost } from './utils/apiHelper.js';
@@ -24,8 +24,8 @@ const MODAL_KONTENER = 'modal-kontener';
 const LENYOMAT = /^[A-Za-z0-9_-]{43}$/;
 const MEGHIVO_ELOTAG = 'koino-meghivo:';
 const VARAKOZAS_MS = 5000;
-// ⚠️ D118/3 (4.6): a gyermekben az a tag, aki a szülőben tag volt ÉS bekapcsolódott, vagy akit a gyermekben meghívtak — a csatlakozás
-// egyik sem: egy ZÁRT gyermek a tartalmát csak tagnak adja ki.
+// ⚠️ D118/3 (4.6): a sarjban az a tag, aki a tőben tag volt ÉS bekapcsolódott, vagy akit a sarjban meghívtak — a csatlakozás
+// egyik sem: egy ZÁRT sarj a tartalmát csak tagnak adja ki.
 
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const rovid = (az) => String(az ?? '').slice(0, 8) + '…';
@@ -60,7 +60,7 @@ export function masoloGombok(kontener) {
 /** Az őrjárat állása egy szövegben (a csatlakozás eredményéhez és a tér kártyájához). @returns {string} HTML */
 export function orjaratHtml(o) {
   if (!o) return '';
-  if (o.fut && o.csaladbol) {
+  if (o.fut && o.erdobol) {
     return '<p class="koino-orjarat koino-orjarat--fut">↻ Az erdeje őrjárata fut (' + html(o.port) + '-es port) — a következő körében '
       + 'felveszi, és onnan magától cserél.</p>';
   }
@@ -81,7 +81,7 @@ export function orjaratHtml(o) {
 /**
  * A csatlakozás ablaka.
  * @param {{koino?: string, nev?: string|null, utana?: Function|null, uresKeszulek?: boolean}} [b] - a `koino` előre
- *   kitöltve (a tér kártyájáról ismert gyermek); az `utana` a sikeres csatlakozás után (a tér frissítése); ⭐ (2026-12-05) az
+ *   kitöltve (a tér kártyájáról ismert sarj); az `utana` a sikeres csatlakozás után (a tér frissítése); ⭐ (2026-12-05) az
  *   `uresKeszulek` az első megnyitásé (a készülék még egy koinot sem ismer): az ablak az új koino útját is mondja — aki maga indít
  *   egyet, annak nincs meghívója (az új teszt koino előtt mérve: az ablak csak a meghívót kérte)
  */
@@ -103,7 +103,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
 
   let tagsag = null;           // ⭐ D121: a meghívó elfogadása után — a várakozás (a kód, és hogy tag lettem-e)
   let ora = null;
-  let kerdes = null;           // ⭐⭐ D132 (①c (A)): a szülő tagja — a bekapcsolódás kérdése (a meghívóval, a becenévvel)
+  let kerdes = null;           // ⭐⭐ D132 (①c (A)): a tő tagja — a bekapcsolódás kérdése (a meghívóval, a becenévvel)
 
   const rajzol = () => {
     // ⭐ (2026-12-10 — Csaba: „azt sem szeretném, hogy ha ugyan azt az eszközt használná, több e-ember is, akkor azzok szabotálják
@@ -123,10 +123,10 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
       return;
     }
     if (kerdes) {
-      // ⭐⭐ D132 (①c (A) — Csaba: „bekapcsolódjon”): a meghívó egy olyan koino gyermekéé, aminek tagja vagyok — belépés helyett
+      // ⭐⭐ D132 (①c (A) — Csaba: „bekapcsolódjon”): a meghívó egy olyan koino sarjáé, aminek tagja vagyok — belépés helyett
       // bekapcsolódás; előbb kimondva és megkérdezve (aláírt esemény, nem vonható vissza)
       // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a helyzet és a figyelmeztetés marad — hogy mi jön át és mi marad, az ablak címénél az ⓘ mondja el
-      tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌿 Ez a koino a(z) <strong>' + html(kerdes.szuloNev ?? rovid(kerdes.szulo))
+      tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌿 Ez a koino a(z) <strong>' + html(kerdes.toveNev ?? rovid(kerdes.tove))
         + '</strong> sarja, aminek tagja vagy: belépés helyett <strong>bekapcsolódsz</strong>.</p>'
         + '<p class="koino-csatlakozas__leiras">A bekapcsolódás aláírt esemény — nem vonható vissza.</p>'
         + '<div class="koino-csatlakozas__gombok">'
@@ -138,12 +138,12 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
     }
     if (siker?.meghivo) {
       // ⭐⭐ D122: a meghívóval — a társ és a belépés megvan; a várakozás (a meghívó gépe magától meghív), és az adataim
-      // ⭐⭐ D132 (①c (A)): a szülő tagja bekapcsolódott (vagy a bekapcsolódása a gyermek születésére vár)
+      // ⭐⭐ D132 (①c (A)): a tő tagja bekapcsolódott (vagy a bekapcsolódása a sarj létrejöttére vár)
       const bk = siker.bekapcsolodas ?? null;
       tartalom.innerHTML = '<p class="koino-csatlakozas__siker">✅ Csatlakoztál és ' + (bk ? (bk.halasztva ? 'a bekapcsolódásod a koino '
-        + 'születésére vár (az első csere hozza, utána magától bekapcsolódsz)' : 'bekapcsolódtál — a tőbeli múltad és a pontjaid jöttek')
+        + 'létrejöttére vár (az első csere hozza, utána magától bekapcsolódsz)' : 'bekapcsolódtál — a tőbeli múltad és a pontjaid jöttek')
         : 'beléptél') + (siker.nev ? ': <strong>' + html(siker.nev) + '</strong>' : '') + '.</p>'
-        // ⭐ D132: a halasztott bekapcsolódásnál a horgony csak a születés után lesz — addig a „még nincs belépésed” félrevinne
+        // ⭐ D132: a halasztott bekapcsolódásnál a horgony csak a létrejötte után lesz — addig a „még nincs belépésed” félrevinne
         + (bk?.halasztva && !tagsag?.horgony ? '' : varakozasHtml(tagsag ?? { horgony: siker.horgony, tag: false }))
         + orjaratHtml(tagsag?.orjarat ?? siker.orjarat)
         + '<div class="koino-csatlakozas__gombok"><button type="button" class="koino-csatlakozas__gomb" data-muvelet="adatok">'
@@ -159,18 +159,18 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
           + 'lépj be a téren a koinoba.');
       }
       if (!siker.ismert) {
-        kovetkezo.push('A születése még nincs a készüléken: egy társ hozza, akinél megvan — vedd fel a meghívód címét a '
+        kovetkezo.push('A létrejötte még nincs a készüléken: egy társ hozza, akinél megvan — vedd fel a meghívód címét a '
           + '<button type="button" class="koino-csatlakozas__link" data-muvelet="tarsak">🤝 Társak…</button> ablakban.');
       }
-      // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): a zárt gyermek magyarázata (a csatlakozástól még nem leszel tag) a meghívó-mező ⓘ-jében
+      // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): a zárt sarj magyarázata (a csatlakozástól még nem leszel tag) a meghívó-mező ⓘ-jében
       if (!siker.kartyarol) {
-        // a kártyáról ismert gyermekben a tagság a szülőből öröklődik (D118/3) — ott nincs mit tenni
+        // a kártyáról ismert sarjban a tagság a tőből átszáll (D118/3) — ott nincs mit tenni
         kovetkezo.push('Ha még nem vagy tag: a belépés ma még parancs (<code>node koino.js belep</code>) — a kiírt horgonyodat '
           + 'add meg annak, aki meghív.');
       }
       tartalom.innerHTML = '<p class="koino-csatlakozas__siker">✅ Csatlakoztál: <strong>' + html(siker.nev ?? rovid(siker.koino))
         + '</strong>' + (siker.becenev ? ' (becenév ezen a készüléken: ' + html(siker.becenev) + ')' : '') + '.</p>'
-        + (siker.kartyarol ? '<p class="koino-csatlakozas__leiras">A születése a koino-verzió kártyájáról megvan.</p>' : '')
+        + (siker.kartyarol ? '<p class="koino-csatlakozas__leiras">A létrejötte a koino-verzió kártyájáról megvan.</p>' : '')
         + orjaratHtml(siker.orjarat)
         + '<ul class="koino-csatlakozas__lepesek">' + kovetkezo.map((s) => '<li>' + s + '</li>').join('') + '</ul>';
       return;
@@ -235,7 +235,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
         return;
       }
       folyamatban = false;
-      // ⭐⭐ D132 (①c (A)): a szülő tagja — a kérdés (még semmi nem íródott); az igennel ugyanez a meghívó megy újra
+      // ⭐⭐ D132 (①c (A)): a tő tagja — a kérdés (még semmi nem íródott); az igennel ugyanez a meghívó megy újra
       if (siker?.kerdes === 'bekapcsolodas' || siker?.kerdes === 'ugyanaz') {
         kerdes = { ...siker, meghivo: k, becenev, valaszok };
         siker = null;
@@ -304,9 +304,9 @@ export function becenevJavaslat(nev) {
 }
 
 /**
- * A „🌱 Új koino…” ablaka (a tér sávjáról) — egy FÜGGETLEN koino: új család, üres múlttal; csak a létrehozója a tagja, a többieket
- * meghívóval hívja be. A születés után a lap belép, és felkínálja a meghívást.
- * @param {{belepes?: Function|null}} [b] - a belépés (a tér `_belepes`-e) — a születés után
+ * A „🌱 Új koino…” ablaka (a tér sávjáról) — egy FÜGGETLEN koino: új erdő, üres múlttal; csak a létrehozója a tagja, a többieket
+ * meghívóval hívja be. A létrejötte után a lap belép, és felkínálja a meghívást.
+ * @param {{belepes?: Function|null}} [b] - a belépés (a tér `_belepes`-e) — a létrejötte után
  */
 export async function ujKoinoMegnyitasa({ belepes = null } = {}) {
   console.log('ujKoinoMegnyitasa - KEZDÉS');

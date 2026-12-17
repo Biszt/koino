@@ -302,7 +302,7 @@ proba('⭐⭐ A HAMIS ELŐKÉPŰ PONT-ESEMÉNY — önmagában következetes, cs
     { entitas: g2.azonosito, pont: 30, szerep: 'aktiv', kiosztva: 75 },   // 45 − 0 + 30: a hamis fához hibátlan
     { entitas: g2.azonosito, lancGyoker: lancGyokerGyokerekbol(igaz.naploGyoker, await allapotGyokere(hamisFa), igaz.kapottGyoker),
       bizonyitek: await allapotBizonyitek(hamisFa, g2.azonosito) });
-  // Hézag a csaló láncában (a g2 születése hiányzik): a láncból számolt ellenőrzés nem ítélhet.
+  // Hézag a csaló láncában (a g2 létrejötte hiányzik): a láncból számolt ellenőrzés nem ítélhet.
   const hezagos = async () => (await koinoEsemenyei(k.tar, KOINO)).filter((e) => !(e.szerzo === k.szerzo && e.sorszam === 3));
   const kiesett = (a, e, jel) => a.kivetelek.some((x) => x.azonosito === e.azonosito && String(x.ok).includes(jel));
   const elotte = allapotSzamitasa(await hezagos());

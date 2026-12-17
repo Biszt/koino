@@ -21,8 +21,8 @@
 //     2-es nyelvvel a résen (a csere, a szelet, a fájl a cserénél és a randevún, a válasz): az [1,2] az 1-essel a régin, a
 //     2-essel (akinek az 1-es lépése lejárt) a 2-esen cserél, a régi szelet-párokkal (a vegyes pár szeletei nem térnek el), a
 //     2-es és az 1-es megnevezve áll meg — és a VALÓDI régi program (a git-ből) a kitalált [1,2]-vel cserél;
-//   · ⭐⭐ (④) A KÉZFOGÁS-VÁLASZTÓ: a szállítás nemzedékének részei a jegyzékből, a kapu feljegyzése a kézfogásnak; egy kitalált
-//     2-es szállítással két kapu a közös nemzedékkel fog kezet (az 1-essel a régi kulcsokkal, a 2-essel az újakkal); és a kézi
+//   · ⭐⭐ (④) A KÉZFOGÁS-VÁLASZTÓ: a szállítás változatának részei a jegyzékből, a kapu feljegyzése a kézfogásnak; egy kitalált
+//     2-es szállítással két kapu a közös változattal fog kezet (az 1-essel a régi kulcsokkal, a 2-essel az újakkal); és a kézi
 //     PAJZSFÚRÓ kopogása is viszi a jelet: közös szállításon a rés után kezet fog, közös nélkül mindkét fél megnevezve kész;
 //   · ⭐⭐ (④, a ⑦ dátuma) AKIVEL MÉG A RÉGIN BESZÉLÜNK: a lement munka feljegyzi (a legújabbon törli), és a kép csak akkor mondja ki,
 //     ha a régi lépés dátuma 30 napon belül jön — rétegenként, a nappal és a teendővel;
@@ -373,7 +373,7 @@ proba('⭐⭐⭐ a VALÓDI régi program (a PR6 előtti, a git-ből) a maival: c
   const ok = Object.values(jo).every(Boolean);
   if (!ok) process.stderr.write('    (' + JSON.stringify(jo) + ' | ' + JSON.stringify([csA, csB, rk, mk, ketto].map((r) => r.ok ? 'rendben' : r.kod + ' ' + r.uzenet)) + ')\n');
   return ok;
-}, { ismertHiba: '⭐⭐ D128 (a kulcs: több készülék) ÚJ KOINO-CSALÁDOT indít: a git-ből vett régi program (a D128 előtti) a mai eseményt (a KÉSZÜLÉK írja alá) elveti, a mai kapu a régit (a szerző kulcsa írta alá, tanúsítvány nélkül) — a nyelvváltozat-próba az első D128 utáni régi programmal áll helyre (a REGI_PROGRAM átírásával)' });
+}, { ismertHiba: '⭐⭐ D128 (a kulcs: több készülék) ÚJ KOINO-ERDŐT indít: a git-ből vett régi program (a D128 előtti) a mai eseményt (a KÉSZÜLÉK írja alá) elveti, a mai kapu a régit (a szerző kulcsa írta alá, tanúsítvány nélkül) — a nyelvváltozat-próba az első D128 utáni régi programmal áll helyre (a REGI_PROGRAM átírásával)' });
 
 // ===== ⭐⭐ A SZÁLLÍTÁS JELE A KOPOGÁSBAN (az építés ②-e) =====
 
@@ -867,19 +867,19 @@ proba('⭐⭐⭐ a VALÓDI régi program (a git-ből) és a KITALÁLT [1,2]: cse
   const ok = Object.values(jo).every(Boolean);
   if (!ok) process.stderr.write('    (' + JSON.stringify(jo) + ' | ' + JSON.stringify([csA, csB, rk, mk].map((r) => r.ok ? 'rendben' : r.kod + ' ' + r.uzenet)) + ')\n');
   return ok;
-}, { ismertHiba: '⭐⭐ D128 (a kulcs: több készülék) ÚJ KOINO-CSALÁDOT indít: a git-ből vett régi program (a D128 előtti) a mai eseményt (a KÉSZÜLÉK írja alá) elveti, a mai kapu a régit (a szerző kulcsa írta alá, tanúsítvány nélkül) — a nyelvváltozat-próba az első D128 utáni régi programmal áll helyre (a REGI_PROGRAM átírásával)' });
+}, { ismertHiba: '⭐⭐ D128 (a kulcs: több készülék) ÚJ KOINO-ERDŐT indít: a git-ből vett régi program (a D128 előtti) a mai eseményt (a KÉSZÜLÉK írja alá) elveti, a mai kapu a régit (a szerző kulcsa írta alá, tanúsítvány nélkül) — a nyelvváltozat-próba az első D128 utáni régi programmal áll helyre (a REGI_PROGRAM átírásával)' });
 
 // ===== ⭐⭐ A KÉZFOGÁS-VÁLASZTÓ (az építés ④-e) =====
 
-// Rontás: (a) a részek nem a nemzedéké (mindig a mai) → az 1-es lépés a kitalált kulcsot adná → bukik; (b) a legrégebbi
+// Rontás: (a) a részek nem a változaté (mindig a mai) → az 1-es lépés a kitalált kulcsot adná → bukik; (b) a legrégebbi
 // szállítás nem a dátumból → a lejárt is [1,2] → bukik; (c) a feljegyzés más foglalatra is átlát → bukik; (d) a kitalált
 // szállítás nem a környezetből → bukik.
-proba('⭐⭐ a SZÁLLÍTÁS nemzedékei: a részek a közös nemzedéké (a lépésé, különben a mai); a legrégebbi a dátumból; a kapu feljegyzése foglalatonként és címenként, korlátosan; a készlet alakja ellenőrizve', () => {
+proba('⭐⭐ a SZÁLLÍTÁS változatai: a részek a közös változaté (a lépésé, különben a mai); a legrégebbi a dátumból; a kapu feljegyzése foglalatonként és címenként, korlátosan; a készlet alakja ellenőrizve', () => {
   const most = Date.now();
   const k = kitalaltSzallitasKeszlet(200, most);
   const r1 = szallitasReszei(k, 1), r2 = szallitasReszei(k, 2);
   const a = ujEgyszeriKulcs(), b = ujEgyszeriKulcs();
-  // az 1-es részei a mai kulcsot adják, a 2-esé mást (mindkét oldal a saját nemzedékével ugyanazt)
+  // az 1-es részei a mai kulcsot adják, a 2-esé mást (mindkét oldal a saját változatával ugyanazt)
   const kulcs1 = r1.munkamenetKulcsai(a, b.nyilvanos).kuldo, kulcs2 = r2.munkamenetKulcsai(a, b.nyilvanos).kuldo;
   const mai = munkamenetKulcsai(a, b.nyilvanos).kuldo;
   const halo1 = {}, halo2 = {};
@@ -959,9 +959,9 @@ async function valasztoKopogas(kA, kB, elotte = null) {
 
 // Rontás: (a) a kapu nem jegyzi fel a közös szállítást → mindkét fél a legrégebbijével fog kezet → az [1,2] és a [2,2] nem
 // érti egymást → bukik; (b) a kézfogás a feljegyzést nem olvassa → ugyanígy bukik; (c) a kézfogás a legújabbal fog kezet (nem
-// a közössel) → az [1,2] és az 1-es nem érti egymást → bukik; (d) a részek nem a közös nemzedékéi → bukik; (e) a kapu a saját
+// a közössel) → az [1,2] és az 1-es nem érti egymást → bukik; (d) a részek nem a közös változatéi → bukik; (e) a kapu a saját
 // szállítását csak a nyitáskor számolja → a futó kapun lejárt régi lépést is mondja, a kézfogás némán bukik → bukik.
-proba('⭐⭐⭐ a KÉZFOGÁS-VÁLASZTÓ a kapun: egy kitalált 2-es szállítással a kopogás után a közös nemzedékkel fognak kezet — az 1-essel az 1-essel, a csak 2-essel a 2-essel —, és a csere mindkét esetben lemegy; a FUTÓ kapun lejárt régi lépés után megnevezve nincs közös', async () => {
+proba('⭐⭐⭐ a KÉZFOGÁS-VÁLASZTÓ a kapun: egy kitalált 2-es szállítással a kopogás után a közös változattal fognak kezet — az 1-essel az 1-essel, a csak 2-essel a 2-essel —, és a csere mindkét esetben lemegy; a FUTÓ kapun lejárt régi lépés után megnevezve nincs közös', async () => {
   const egyes = await valasztoKopogas(kitalaltSzallitasKeszlet(200), null);
   const kettes = await valasztoKopogas(kitalaltSzallitasKeszlet(200), kitalaltSzallitasKeszlet(-1));
   // ⭐ a régi lépés dátuma a már nyitott kapun jön el (mint egy napokig futó postaládán): a kopogás már a [2,2]-t mondja
@@ -997,7 +997,7 @@ async function ketFuro(kA, kB, portA, portB, indulA = null) {
 // Rontás: (a) a fúró kopogása jel nélkül megy → a „2-es” a fúrót 1-esnek látja, és kezet fogna → bukik; (b) a fúró nem jegyzi
 // fel a közöset → a kézfogás a legrégebbivel → bukik; (c) a közös nélküli cél nem „kész” → a fúrás az ablak végéig tart, és nem
 // nevez meg → bukik; (d) a fúró a saját szállítását csak egyszer számolja → a fúrás alatt lejárt régit is mondja → bukik.
-proba('⭐⭐ a kézi PAJZSFÚRÓ is viszi a szállítás jelét: közös szállításon a rés után a közös nemzedékkel fog kezet; közös nélkül mindkét fúró megnevezve, az ablak vége előtt kész', async () => {
+proba('⭐⭐ a kézi PAJZSFÚRÓ is viszi a szállítás jelét: közös szállításon a rés után a közös változattal fog kezet; közös nélkül mindkét fúró megnevezve, az ablak vége előtt kész', async () => {
   const kozos = await ketFuro(kitalaltSzallitasKeszlet(200), kitalaltSzallitasKeszlet(-1), 7991, 7993);
   const kezdet = Date.now();
   const nincs = await ketFuro(kitalaltSzallitasKeszlet(-1), null, 7995, 7997);
@@ -1135,7 +1135,7 @@ proba('⭐⭐⭐ a mai TÁBLA és MEGHÍVÓ-REKESZ bájtra a régi (a git-ből e
   const egyik = await ujTablaKulcs(), masik = await ujTablaKulcs();
   const egyikNy = nyilvanosResz(egyik), masikNy = nyilvanosResz(masik);
   const cim = { hoszt: '203.0.113.7', port: 41001 };
-  const CS = 'csalad-proba';
+  const CS = 'erdo-proba';
   // a tábla: egyik ír (a masik rekeszébe), masik olvas
   const ma1 = await cimBejegyzes(egyik, masikNy, cim, 1e12, CS);
   const ma2 = await cimBejegyzes(egyik, masikNy, cim, 1e12, CS, 2);

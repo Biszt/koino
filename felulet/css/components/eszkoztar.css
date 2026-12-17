@@ -5,7 +5,7 @@
    ESZKÖZTÁR - FŐ KONTÉNER
    ============================================= */
 /* A három sávot összefogó külső konténer.
-   A szoveg-szerkeszto közvetlen gyereke. */
+   A szoveg-szerkeszto közvetlen hajtása. */
 .eszkoztar {
     display: flex;
     flex-direction: column;
@@ -513,7 +513,7 @@
 }
 
 
-/* Hex input mező — az eszkoztar-input stílusát örökli, de rövidebb */
+/* Hex input mező — az eszkoztar-input stílusát átveszi, de rövidebb */
 .eszkoztar-szin-picker__hex-input {
     flex: 1;
     min-width: 0;

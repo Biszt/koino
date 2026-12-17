@@ -6,12 +6,12 @@
 // Csaba: „ha létrehozzuk azt, hogy az összes i betü tartalmát, a rendszer létrehozza, strukturában, és az e-emberek javaslatokkal
 // tudják módosítani. ezek lennének az első témák.”
 //
-// ⭐ A rendszer-entitásnak NINCS születési eseménye: a program hozza (az alap-tartalom — a mag NEM olvassa, lásd lent). Az
-// azonosítója a NEVÉBŐL számolódik — mindenkinél, minden koinoban ugyanaz (a gyermek koino így a szülő kézikönyvét folytatja,
+// ⭐ A rendszer-entitásnak NINCS létrehozó eseménye: a program hozza (az alap-tartalom — a mag NEM olvassa, lásd lent). Az
+// azonosítója a NEVÉBŐL számolódik — mindenkinél, minden koinoban ugyanaz (a koino-sarj így a tő kézikönyvét folytatja,
 // ahogy a gondolatokét is) —, így bárki tehet rá tudatpontot és javaslatot, mint egy e-ember gondolatára.
 //
 // ⭐ A NÉV ÚTVONAL: `kezikonyv` a gyökér, alatta `/`-rel elválasztott szakaszok (kisbetű, szám, kötőjel) — pl.
-// `kezikonyv/menu/kereses`. A szülő az útvonalból jön (`kezikonyv/menu`), tehát a fa helyét is minden program ugyanúgy számolja.
+// `kezikonyv/menu/kereses`. A tő az útvonalból jön (`kezikonyv/menu`), tehát a fa helyét is minden program ugyanúgy számolja.
 //
 // ⛔⛔ A MAG NEM KAPJA MEG AZ ALAP-TARTALMAT (a szövegeket, sőt a nevek listáját sem): ha megkapná, minden új ⓘ (egy új menüpont
 // magyarázata) „más számítás” lenne (D123), pedig az MA5 (A) szerint magától, költözés nélkül lép be. A mag annyit tud, hogy egy
@@ -55,21 +55,21 @@ export function rendszerNevE(nev) {
 }
 
 /**
- * A név szülőjének neve — a gyökérnek nincs (null).
+ * A név tövének neve — a gyökérnek nincs (null).
  * @param {string} nev
  * @returns {string|null}
  */
-export function szuloNeve(nev) {
+export function toveNeve(nev) {
   const i = nev.lastIndexOf('/');
   return i < 0 ? null : nev.slice(0, i);
 }
 
 /**
- * A név és MINDEN felmenője, a gyökértől lefelé (`kezikonyv`, `kezikonyv/menu`, `kezikonyv/menu/kereses`).
+ * A név és MINDEN töve, a gyökértől lefelé (`kezikonyv`, `kezikonyv/menu`, `kezikonyv/menu/kereses`).
  * @param {string} nev
  * @returns {Array<string>}
  */
-export function nevEsFelmenoi(nev) {
+export function nevEsTovei(nev) {
   const szakaszok = nev.split('/');
   return szakaszok.map((_, i) => szakaszok.slice(0, i + 1).join('/'));
 }

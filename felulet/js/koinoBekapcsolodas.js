@@ -1,13 +1,13 @@
 // felulet/js/koinoBekapcsolodas.js
 
-// Felelősség: ⭐⭐ A BEKAPCSOLÓDÁS A FELÜLETEN (D118 ⑥) — koinos többlet, a prototípusban nincs ilyen: a GYERMEK koinó-kártyájának ☰
-// „🌿 Bekapcsolódom ide…” pontja ezt az ablakot nyitja (D138 ③, ④ — előtte a fő menü „🌿 Bekapcsolódás…”-a). A mostani koino ismert gyermekei (ezen a készüléken), mindegyiknél: bekapcsolódhatok-e (ha nem,
-// miért — a program mondja ki), a gyermek kerete, a hozott pontjaim; ha nem férnek a kerethez (KZ3), az elhagyandók
-// kiválasztása; és a megerősítés után a bekapcsolódás (egy esemény a gyermekben — itt semmi nem íródik: megmaradsz, D127).
+// Felelősség: ⭐⭐ A BEKAPCSOLÓDÁS A FELÜLETEN (D118 ⑥) — koinos többlet, a prototípusban nincs ilyen: a SARJ koinó-kártyájának ☰
+// „🌿 Bekapcsolódom ide…” pontja ezt az ablakot nyitja (D138 ③, ④ — előtte a fő menü „🌿 Bekapcsolódás…”-a). A mostani koino ismert sarjai (ezen a készüléken), mindegyiknél: bekapcsolódhatok-e (ha nem,
+// miért — a program mondja ki), a sarj kerete, a hozott pontjaim; ha nem férnek a kerethez (KZ3), az elhagyandók
+// kiválasztása; és a megerősítés után a bekapcsolódás (egy esemény a sarjban — itt semmi nem íródik: megmaradsz, D127).
 //
 // ⭐ A lap csak rajzol (7. szabály): az előkészítést és a bekapcsolódást a program végzi (`koino.js` `bekapcsolodasElonezete`,
 // `bekapcsolodasVegrehajtasa` — ugyanaz, mint a `bekapcsolodas` parancsé), a lap a kapu útvonalán kérdez (`GET` / `POST /api/bekapcsolodas`).
-// ⚠️ A hatókör kimondva: csak a készüléken ismert gyermekek látszanak (a gyermek születését a csere vagy egy fájl hozza).
+// ⚠️ A hatókör kimondva: csak a készüléken ismert sarjak látszanak (a sarj létrejöttét a csere vagy egy fájl hozza).
 //
 // Használja: `terNezet.js`.
 
@@ -21,11 +21,11 @@ const rovid = (az) => String(az ?? '').slice(0, 8) + '…';
 
 /**
  * A bekapcsolódás ablaka.
- * @param {{terMegnyitasa?: Function|null, gyermek?: string|null}} [b] - a sikeres bekapcsolódás után a tér nyitható (ott a
- *   családfa); ⭐⭐ D138 ③: a `gyermek` — a koinó-kártya ☰-jából („🌿 Bekapcsolódom ide…”, a GYERMEK kártyáján): csak az ő sora látszik
+ * @param {{terMegnyitasa?: Function|null, sarj?: string|null}} [b] - a sikeres bekapcsolódás után a tér nyitható (ott a
+ *   erdő); ⭐⭐ D138 ③: a `sarj` — a koinó-kártya ☰-jából („🌿 Bekapcsolódom ide…”, a SARJ kártyáján): csak az ő sora látszik
  */
-export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = null } = {}) {
-  console.log('bekapcsolodasMegnyitasa - KEZDÉS', { gyermek });
+export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, sarj = null } = {}) {
+  console.log('bekapcsolodasMegnyitasa - KEZDÉS', { sarj });
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-bekapcsolodas';
   const modal = new Modal(MODAL_KONTENER, {
@@ -36,18 +36,18 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
   });
 
   let elonezet = null;
-  let megerosites = null;          // a gyermek, akinél a megerősítés látszik
+  let megerosites = null;          // a sarj, akinél a megerősítés látszik
   let folyamatban = false;
   let siker = null;                // a sikeres bekapcsolódás válasza
-  const elhagyott = new Map();     // gyermek → Set(entitás) — amit a gyermekbe NEM hozok (KZ3)
+  const elhagyott = new Map();     // sarj → Set(entitás) — amit a sarjba NEM hozok (KZ3)
 
   const elhagyottja = (g) => elhagyott.get(g.azonosito) ?? new Set();
   const osszeg = (g) => g.pontok.filter((p) => !elhagyottja(g).has(p.azonosito)).reduce((s, p) => s + p.pont, 0);
 
-  // ----- EGY GYERMEK SORA -----
-  const gyermekSora = (g) => {
+  // ----- EGY SARJ SORA -----
+  const sarjSora = (g) => {
     const nev = g.nev ? html(g.nev) : '<em>nem ismert a neve</em>';
-    let resz = '<div class="koino-bekapcsolodas-sor' + (g.lehet ? '' : ' koino-bekapcsolodas-sor--nem') + '" data-gyermek="'
+    let resz = '<div class="koino-bekapcsolodas-sor' + (g.lehet ? '' : ' koino-bekapcsolodas-sor--nem') + '" data-sarj="'
       + html(g.azonosito) + '">'
       + '<div class="koino-bekapcsolodas-sor__cim">' + nev + ' <span class="koino-bekapcsolodas-sor__az">' + html(rovid(g.azonosito)) + '</span></div>';
     if (!g.lehet) {
@@ -59,19 +59,19 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
     resz += '<div class="koino-bekapcsolodas-sor__allas">A kerete: <strong>' + g.keret + '</strong> tudatpont · a hozott pontjaid: <strong>'
       + ossz + '</strong>' + (nemFer ? ' — <span class="koino-bekapcsolodas-sor__hiba">nem fér: hagyj el legalább ' + (ossz - g.keret)
       + ' pontnyit</span>' : '') + (g.lancPont !== null
-        ? ' · a lánc-pontod: a ' + g.lancPont + '. eseményed (a sarj születése előtti utolsó)'
-        // ⭐⭐ D132 (KV1 (A)): a szülő minden tagja bekapcsolódhat — aki a gyermek születése után lépett be, annak elölről indul
-        : ' · a sarj születése után léptél ide — a sarjban a láncod elölről indul') + '</div>';
+        ? ' · a lánc-pontod: a ' + g.lancPont + '. eseményed (a sarj létrejötte előtti utolsó)'
+        // ⭐⭐ D132 (KV1 (A)): a tő minden tagja bekapcsolódhat — aki a sarj létrejötte után lépett be, annak elölről indul
+        : ' · a sarj létrejötte után léptél ide — a sarjban a láncod elölről indul') + '</div>';
     if (g.pontok.length) {
       resz += '<ul class="koino-bekapcsolodas-sor__pontok">' + g.pontok.map((p) => '<li><label>'
-        + '<input type="checkbox" data-gyermek="' + html(g.azonosito) + '" data-az="' + html(p.azonosito) + '"'
+        + '<input type="checkbox" data-sarj="' + html(g.azonosito) + '" data-az="' + html(p.azonosito) + '"'
         + (elhagyottja(g).has(p.azonosito) ? ' checked' : '') + (folyamatban ? ' disabled' : '') + '> elhagyom · '
         + (p.cim ? html(p.cim) : '<em>' + html(rovid(p.azonosito)) + '</em>') + ' — ' + p.pont + ' pont</label></li>').join('')
         + '</ul>';
     } else {
-      resz += '<p class="koino-megjegyzes">A sarj születése előtti entitásokon most nincs pontod — súlyt nem hozol, a tagságodat igen.</p>';
+      resz += '<p class="koino-megjegyzes">A sarj létrejötte előtti entitásokon most nincs pontod — súlyt nem hozol, a tagságodat igen.</p>';
     }
-    // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit ez a koino nem, a tagsághoz ott egy tag tanúsítása kell — előre kimondva
+    // ⭐⭐ D132 (KV8 (A)): ha a sarj olyan profil-mezőt kér, amit ez a koino nem, a tagsághoz ott egy tag tanúsítása kell — előre kimondva
     if ((g.hianyzoMezok ?? []).length) {
       resz += '<p class="koino-bekapcsolodas-sor__figyelem">A sarj profilt kér (' + html(g.hianyzoMezok.join(', ')) + '), amit ez a '
         + 'koino nem — a bekapcsolódás után a tagságodhoz egy sarjbeli tagnak tanúsítania kell: add meg ott a profilodat, és kérj '
@@ -79,8 +79,8 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
     }
     if (megerosites === g.azonosito) {
       resz += '<p class="koino-bekapcsolodas-sor__figyelem">Biztos? A bekapcsolódás a sarjban aláírt esemény — '
-        + 'nem vonható vissza. A sarjba a MOSTANI pontjaid jönnek, a sarj születése előtti entitásokra (az elhagyottak nélkül), és a tagságod; '
-        + 'a születése utáni tevékenységed itt marad. Ebben a koinoban a pontjaid megmaradnak — a két koinoban külön kereted van.</p>'
+        + 'nem vonható vissza. A sarjba a MOSTANI pontjaid jönnek, a sarj létrejötte előtti entitásokra (az elhagyottak nélkül), és a tagságod; '
+        + 'a létrejötte utáni tevékenységed itt marad. Ebben a koinoban a pontjaid megmaradnak — a két koinoban külön kereted van.</p>'
         + '<div class="koino-bekapcsolodas-sor__gombok">'
         + '<button type="button" class="koino-bekapcsolodas-sor__gomb" data-muvelet="megse"' + (folyamatban ? ' disabled' : '') + '>Mégse</button>'
         + '<button type="button" class="koino-bekapcsolodas-sor__gomb koino-bekapcsolodas-sor__gomb--fo" data-muvelet="bekapcsolodom"'
@@ -95,7 +95,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
   // ----- AZ ABLAK TARTALMA -----
   const rajzol = () => {
     if (siker) {
-      tartalom.innerHTML = '<p class="koino-bekapcsolodas__siker">✅ Bekapcsolódtál: <strong>' + html(siker.nev ?? rovid(siker.gyermek))
+      tartalom.innerHTML = '<p class="koino-bekapcsolodas__siker">✅ Bekapcsolódtál: <strong>' + html(siker.nev ?? rovid(siker.sarj))
         + '</strong>.</p><p class="koino-bekapcsolodas__leiras">' + (siker.lancPont !== null ? 'A lánc-pontod: a ' + siker.lancPont
           + '. eseményed' : 'A sarjban a láncod elölről indult') + ' · a hozott pontjaid: '
         + siker.hozottOsszeg + ' (' + siker.hozott + ' entitáson' + (siker.elhagyva ? ', elhagyva ' + siker.elhagyva : '')
@@ -107,11 +107,11 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
           + 'koino-bekapcsolodas-sor__gomb--fo" data-muvelet="ter">A tér megnyitása</button></div>' : '');
       return;
     }
-    const gyermekek = (elonezet?.gyermekek ?? []).filter((g) => !gyermek || g.azonosito === gyermek);
+    const sarjak = (elonezet?.sarjak ?? []).filter((g) => !sarj || g.azonosito === sarj);
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető kikerült — az ablak címénél az ⓘ mondja el
     tartalom.innerHTML = (elonezet?.megjegyzes ? '<p class="koino-megjegyzes">' + html(elonezet.megjegyzes) + '</p>' : '')
-      + (gyermekek.length ? gyermekek.map(gyermekSora).join('')
-        // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): honnan jön egy gyermek, az ablak ⓘ-je mondja
+      + (sarjak.length ? sarjak.map(sarjSora).join('')
+        // ⭐ (D129 13. (B) — Csaba, 2026-12-06: a tipp az ⓘ-ben): honnan jön egy sarj, az ablak ⓘ-je mondja
         : '<p class="koino-megjegyzes">Ennek a koinonak nincs ismert sarja ezen a készüléken.</p>');
   };
 
@@ -124,7 +124,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
   tartalom.addEventListener('change', (e) => {
     const jelolo = e.target.closest('input[type="checkbox"][data-az]');
     if (!jelolo) return;
-    const g = jelolo.dataset.gyermek;
+    const g = jelolo.dataset.sarj;
     if (!elhagyott.has(g)) elhagyott.set(g, new Set());
     if (jelolo.checked) elhagyott.get(g).add(jelolo.dataset.az);
     else elhagyott.get(g).delete(jelolo.dataset.az);
@@ -141,9 +141,9 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
       await terMegnyitasa?.();
       return;
     }
-    const sor = gomb.closest('[data-gyermek]');
+    const sor = gomb.closest('[data-sarj]');
     if (!sor) return;
-    const g = (elonezet?.gyermekek ?? []).find((x) => x.azonosito === sor.dataset.gyermek);
+    const g = (elonezet?.sarjak ?? []).find((x) => x.azonosito === sor.dataset.sarj);
     if (!g) return;
     if (muvelet === 'megerosites') { megerosites = g.azonosito; rajzol(); return; }
     if (muvelet === 'megse') { megerosites = null; rajzol(); return; }
@@ -151,7 +151,7 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
       folyamatban = true;
       rajzol();
       try {
-        siker = await apiPost('bekapcsolodas', { gyermek: g.azonosito, elhagy: [...elhagyottja(g)] });
+        siker = await apiPost('bekapcsolodas', { sarj: g.azonosito, elhagy: [...elhagyottja(g)] });
       } catch (hiba) {
         modal.hibaBeallitasa(hiba.message ?? 'A bekapcsolódás nem sikerült.');
         folyamatban = false;
@@ -171,6 +171,6 @@ export async function bekapcsolodasMegnyitasa({ terMegnyitasa = null, gyermek = 
   } catch (hiba) {
     tartalom.innerHTML = '<p class="koino-megjegyzes">A bekapcsolódás előnézete most nem kérdezhető le: ' + html(hiba.message) + '</p>';
   }
-  console.log('bekapcsolodasMegnyitasa - VÉGE', { gyermekek: elonezet?.gyermekek?.length ?? 0 });
+  console.log('bekapcsolodasMegnyitasa - VÉGE', { sarjak: elonezet?.sarjak?.length ?? 0 });
   return modal;
 }

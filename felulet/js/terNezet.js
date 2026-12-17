@@ -2,14 +2,14 @@
 
 // Felelősség: A BELÉPŐ TÉR kirakása — koinó-KÁRTYÁK a `GET /api/ter`-ből.
 //
-// ===== ⚠️ MIÉRT ÚJ KÓD, ÉS NEM ÖRÖKÖLT =====
+// ===== ⚠️ MIÉRT ÚJ KÓD, ÉS NEM ÁTVETT =====
 //
 // A kártyák (`components/kartya/`) **változatlanul** jöttek a prototípusból, és ez az 5.3
-// legnagyobb nyeresége volt. ⛔ **A tér logikájának viszont nincs őse:** a prototípus egyetlen
+// legnagyobb nyeresége volt. ⛔ **A tér logikájának viszont nincs töve:** a prototípus egyetlen
 // központi szerver volt, ott a „koino" mint fogalom **nem létezett**. Ezért ez a fájl új.
 //
 // ⭐⭐ D138 ③ (Csaba, 2026-12-13): *„a koino-knak is kártyáknak kéne lenniük, saját hamburger ikonnal, fejléccel body-val”* — a tér
-// eddig saját dobozokat rajzolt; most a koino is az ÖRÖKÖLT kártyából épül (`koinoKartya.js`): a pakli kártyáinak alakja és stílusa,
+// eddig saját dobozokat rajzolt; most a koino is az ÁTVETT kártyából épül (`koinoKartya.js`): a pakli kártyáinak alakja és stílusa,
 // a fejlécen a név és a ☰, a jelek két sorban, a törzsben a leírás; rákattintva belépsz. A ☰ pontjai a koino EGÉSZÉRE vonatkoznak
 // (D138 2., 3.) — ezeket itt adjuk (`menuOpciok`), mert a tér tudja, melyik koinoban vagyunk. ⭐⭐ D138 ④: a tér SAJÁT ☰-ja (a készülék
 // pontjai — a rendezés, az új koino, a csatlakozás, a társak, a program) a `terMenu.js`-é; a régi felső sáv megszűnt. ⭐⭐ D138 ⑤: a lap
@@ -103,7 +103,7 @@ export class TerNezet {
     let elozo = null;
     for (const koino of ter.kartyak) {
       const aktiv = koino.azonosito === this.aktiv;
-      // ⚠️ a lap koinója is a lenyomatban — nemcsak a sajátja: a ☰ pontjai (a bekapcsolódás a szülőből, a belépéshez kötöttek) attól is
+      // ⚠️ a lap koinója is a lenyomatban — nemcsak a sajátja: a ☰ pontjai (a bekapcsolódás a tőből, a belépéshez kötöttek) attól is
       // függnek, hol áll a lap
       const lenyomat = JSON.stringify([koino, this.aktiv]);
       let meglevo = this.kartyak.get(koino.azonosito);
@@ -161,7 +161,7 @@ export class TerNezet {
   // ===================================
   //
   // Amit egy koinónál nem lehet, az szürke, az okkal (mint a gondolat-kártyán a tudatpont-függő pontok): a koino-verzió és a felderítés
-  // a lap KOINOJÁRÓL kérdez — ezekhez előbb be kell lépni; a bekapcsolódás a GYERMEK kártyáján áll (oda, ahová vezet), és a szülőjéből
+  // a lap KOINOJÁRÓL kérdez — ezekhez előbb be kell lépni; a bekapcsolódás a SARJ kártyáján áll (oda, ahová vezet), és a tövéből
   // indul.
 
   /**
@@ -179,13 +179,13 @@ export class TerNezet {
       { ikon: '🧬', felirat: 'Új koino-sarj (koino-verzió)…', elvalaszto: true, ...tiltva(!aktiv, BELEPES_KELL),
         akcio: () => koinoVerzioMegnyitasa({ terMegnyitasa: frissit }) }
     ];
-    if (koino.szulo) {
-      const szuloben = koino.szulo === this.aktiv;
+    if (koino.tove) {
+      const toveben = koino.tove === this.aktiv;
       opciok.push({ ikon: '🌿', felirat: 'Bekapcsolódom ide…',
-        ...tiltva(koino.enTagVagyok || koino.enBekapcsolodtam || !szuloben, koino.enTagVagyok || koino.enBekapcsolodtam
+        ...tiltva(koino.enTagVagyok || koino.enBekapcsolodtam || !toveben, koino.enTagVagyok || koino.enBekapcsolodtam
           ? 'Ebben a koinoban már benne vagy.'
-          : 'A bekapcsolódás a tövéből indul — előbb lépj be oda' + (koino.szuloNev ? ' („' + koino.szuloNev + '”)' : '') + '.'),
-        akcio: () => bekapcsolodasMegnyitasa({ gyermek: koino.azonosito, terMegnyitasa: frissit }) });
+          : 'A bekapcsolódás a tövéből indul — előbb lépj be oda' + (koino.toveNev ? ' („' + koino.toveNev + '”)' : '') + '.'),
+        akcio: () => bekapcsolodasMegnyitasa({ sarj: koino.azonosito, terMegnyitasa: frissit }) });
     }
     opciok.push(
       { ikon: '📷', felirat: 'Az egész koino felderítése…', elvalaszto: true, ...tiltva(!aktiv, BELEPES_KELL),

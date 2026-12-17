@@ -20,7 +20,7 @@
 
 // ===== IMPORTOK =====
 import { LEFELE_KUSZOB } from './sikidomHorgony.js';
-import { LEGNAGYOBB_GYEREK_ARANY } from './sikidomMeret.js';
+import { LEGNAGYOBB_HAJTAS_ARANY } from './sikidomMeret.js';
 
 // ===== A +/− GOMBOK LÉPÉSE =====
 export const ZOOM_LEPES = 1.2;
@@ -67,29 +67,29 @@ export const KIFELE_HATAR = 0.25;   // az illesztési skála negyedénél megál
 // ===== BEFELÉ NAGYÍTÁS FELSŐ HATÁRA (Csaba böngészős mérése, 2026-08-11) =====
 // Sokáig az volt a szabály, hogy „befelé nincs korlát, arra való a horgonyváltás".
 // Ez IGAZ — de csak addig, amíg a horgony le TUD lépni. Ha olyan csomóponton áll,
-// aminek nincs (betöltött) gyereke, akkor nincs mibe lelépnie, kifelé viszont már
+// aminek nincs (betöltött) hajtása, akkor nincs mibe lelépnie, kifelé viszont már
 // túl nagy: ott ragad, és a befelé nagyítást SEMMI nem fogja meg.
 //
 // MÉRVE a böngészőben (2026-08-11, Csaba vezetett, a nézetet kívülről mértük):
-// a horgony az 1. szinten megállt `gyerekDb: 0`-val, és onnantól a skála
+// a horgony az 1. szinten megállt `hajtasDb: 0`-val, és onnantól a skála
 // 1,18·10³-ról 1,81·10¹⁴-re szaladt. A mély síkidomok helye `eltolás + skála · x`
 // alakban áll elő; 10¹⁴ nagyságrendű skálánál a `double` 16 jegye elfogy, és a kép
 // REMEGNI kezd. Pontosan ez volt a „19-20. szint után szétesik" tünet.
 //
 // A SZABÁLY: a befelé nagyítás nem viheti a horgonyt túl azon a ponton, ahol a
 // váltás esedékes LENNE. A határt nem önkényesen választjuk, hanem a meglévő két
-// állandóból vezetjük le: a horgony akkor váltana le, ha egy gyereke elérné a
-// képernyő `LEFELE_KUSZOB`-szorosát, és a lehető legnagyobb gyerek a szülője
-// sugarának `LEGNAGYOBB_GYEREK_ARANY`-szorosa (1/√20). Ennél nagyobbra tehát még
+// állandóból vezetjük le: a horgony akkor váltana le, ha egy hajtása elérné a
+// képernyő `LEFELE_KUSZOB`-szorosát, és a lehető legnagyobb hajtás a töve
+// sugarának `LEGNAGYOBB_HAJTAS_ARANY`-szorosa (1/√20). Ennél nagyobbra tehát még
 // a legkedvezőbb esetben sem kellene nőnie:
 //
-//   maxHorgonyÁtmérő = képernyő × LEFELE_KUSZOB / LEGNAGYOBB_GYEREK_ARANY
+//   maxHorgonyÁtmérő = képernyő × LEFELE_KUSZOB / LEGNAGYOBB_HAJTAS_ARANY
 //                    = képernyő × 2 / 0,2236 ≈ képernyő × 8,94
 //
-// Ez a korlát CSAK akkor él, ha a horgonynak nincs betöltött gyereke. Amint
+// Ez a korlát CSAK akkor él, ha a horgonynak nincs betöltött hajtása. Amint
 // megérkeznek, a korlát magától felenged, és a horgony lelép — vagyis a betöltésre
 // váró e-ember nem falba ütközik, csak megvárja az adatot.
-export const BEFELE_HATAR = LEFELE_KUSZOB / LEGNAGYOBB_GYEREK_ARANY;
+export const BEFELE_HATAR = LEFELE_KUSZOB / LEGNAGYOBB_HAJTAS_ARANY;
 
 // ===== A GÖRGETÉS SZORZÓJA =====
 // Egy `wheel` eseményből a kért nagyítás-szorzó. Az érintőpad CSIPPENTÉSE is
@@ -134,17 +134,17 @@ export function kifeleHatarolas({ szorzo, vilagSzinten, alapSkala, skala }) {
 
 // ===== A BEFELÉ NAGYÍTÁS FELSŐ HATÁRA =====
 // Lásd `BEFELE_HATAR`. A korlát CSAK akkor él, ha a horgonynak nincs betöltött
-// gyereke — ilyenkor a horgonyváltás nem tud dolgozni, tehát semmi más nem
+// hajtása — ilyenkor a horgonyváltás nem tud dolgozni, tehát semmi más nem
 // fogná meg a nagyítást, és a skála elszaladna a `double` pontossága fölé.
 //
-// Ha VAN betöltött gyerek, nem korlátozunk: a váltást a `_horgonyEllenorzes`
-// úgyis elvégzi, amint a gyerek eléri a küszöböt. Egy nagyon gyenge (parányi)
-// gyerekhez nagy skála kell — ez rendben van, mert az ő helye `skála · relR`
+// Ha VAN betöltött hajtás, nem korlátozunk: a váltást a `_horgonyEllenorzes`
+// úgyis elvégzi, amint a hajtás eléri a küszöböt. Egy nagyon gyenge (parányi)
+// hajtáshoz nagy skála kell — ez rendben van, mert az ő helye `skála · relR`
 // szorzatként marad épp akkora, amekkorának látszik.
 //
 // @param {Object} beallitasok
 // @param {number} beallitasok.szorzo           - a kért nagyítás-szorzó
-// @param {boolean} beallitasok.vanHovaLelepni  - van-e a horgonynak betöltött gyereke?
+// @param {boolean} beallitasok.vanHovaLelepni  - van-e a horgonynak betöltött hajtása?
 // @param {number} beallitasok.kepernyoMeret    - a képernyő kisebbik oldala
 // @param {number} beallitasok.skala            - a mostani nagyítás
 // @returns {number} a ténylegesen alkalmazható szorzó (1 = nincs mozgás)

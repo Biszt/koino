@@ -47,7 +47,7 @@
 // Használják: `koino.js` (a `kivisz` és a `behoz` parancs).
 
 import { esemenyKoinoja, azonositoAlaku } from '../esemeny/esemeny.js';
-import { szuletesLanc } from '../allapot/koinoLanc.js';   // ⭐ D118 (②a)
+import { letrejotteLanc } from '../allapot/koinoLanc.js';   // ⭐ D118 (②a)
 import { koinoEsemenyei, azonossagEsemenyei } from '../tar/esemenyTar.js';
 import { egyeztetettEsemenyek, vonalKulcsa } from './szeletEgyeztetes.js';
 import { beolvasztas } from './csere.js';
@@ -107,20 +107,20 @@ export async function kivitelSzovege(tar, koino, beallitas = {}) {
       .filter((e) => esemenyKoinoja(e) === koino);
 
   } else if (hatokor === 'mind') {
-    // ⚠️ EZ AZ EGYETLEN ÁG, AMI VÉGIGOLVASSA A TÁRAT — és ugyanazt a korlátot örökli, amit
+    // ⚠️ EZ AZ EGYETLEN ÁG, AMI VÉGIGOLVASSA A TÁRAT — és ugyanazt a korlátot átveszi, amit
     // a `koinoEsemenyei` fejléce kimond. Kis koinonál ez a helyes és legegyszerűbb válasz
     // („add ide az egészet, viszem"); nagyban a másik két hatókör a járható út.
     esemenyek = await koinoEsemenyei(tar, koino);
-    // ⭐⭐ D118 (②a): a koino őseinek születése is utazik (a gyökértől, előre) — a túloldal kapuja a gyermek születését csak
-    // a szülőével ellenőrizheti.
+    // ⭐⭐ D118 (②a): a koino töveinek létrejötte is utazik (a gyökértől, előre) — a túloldal kapuja a sarj létrejöttét csak
+    // a tőével ellenőrizheti.
     if (azonositoAlaku(koino)) {
-      const osok = (await szuletesLanc(tar, koino)).lanc.slice(1).reverse();
-      if (osok.length) esemenyek = [...osok, ...esemenyek];
+      const tovek = (await letrejotteLanc(tar, koino)).lanc.slice(1).reverse();
+      if (tovek.length) esemenyek = [...tovek, ...esemenyek];
     }
 
   } else {
     // ⭐ EGY ENTITÁS SZELETE — szintén célzott kérdés, a szelet-mutatóból. ⭐ D85: UGYANAZ a halmaz,
-    // amit a csere egyeztet (a saját események + a hozzá bejelentettek: a gyerekei születése, a javaslatai
+    // amit a csere egyeztet (a saját események + a hozzá bejelentettek: a hajtásai létrejötte, a javaslatai
     // és a szavazataik) — különben egy gondolat kivitele a róla szóló döntések nélkül menne.
     esemenyek = await egyeztetettEsemenyek(tar, koino, vonalKulcsa(hatokor));
   }

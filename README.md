@@ -64,7 +64,7 @@ node koino.js
 | `node koino.js csere <hoszt> <port>` | csere egy megadott készülékkel — rákopog a kapujára. ⚠️ NAT mögött csak akkor megy át, ha a másik is kopog (vagy egy wifin vagytok) — két idegen router között a `pajzsfuro` az út |
 | `node koino.js csere` | ⭐ csere **minden induló címmel**, egyszerre a kapun — egy elérhetetlen társ nem dönti el a kört |
 | `node koino.js hozd <azonosító> [cím] [port]` | ⭐ **böngésző-lekérés** (3.4): „add ide EZT az egy entitást" — a rendes csere mindent hoz, ez **válogat**. A szelet-címjegyzékből (a raj), ha az nem ismer tartót, a DHT-n hirdetőkből (D91/3), és az induló címekből keres, egyszerre kopog |
-| `node koino.js kerelem fejlecek <az\|gyoker> [cím] [port] [n] [d]` · `kerelem torzs <az> [cím] [port]` | ⭐⭐ **a kérelem** (D92): a gyerekek fejlécei össz-pont szerint, a legjobb ággal — a kérő a gyökerek után mintát kér és ellenőriz; a törzs (szöveg-darab, fájlok) csak a vállalótól. Ami jön, az átmeneti tárba |
+| `node koino.js kerelem fejlecek <az\|gyoker> [cím] [port] [n] [d]` · `kerelem torzs <az> [cím] [port]` | ⭐⭐ **a kérelem** (D92): a hajtások fejlécei össz-pont szerint, a legjobb ággal — a kérő a gyökerek után mintát kér és ellenőriz; a törzs (szöveg-darab, fájlok) csak a vállalótól. Ami jön, az átmeneti tárba |
 | `node koino.js cimjegyzek [hirdet [port] \| keres <az> \| gyoker [darab] \| hirdetes <n>]` | ⭐⭐ **a címjegyzék a DHT-n** (D91/3): mit hirdetek (a gyökér-darabomat; vállalt szeletet csak a `hirdetes <n>` beállítással), és ki tartja, amit keresek — vakított témán, név nélkül |
 | `node koino.js tarsak` | az **induló címeim** (`indulocimek.json` — 2026-09-26-tól tiszta lap), és melyikkel mikor sikerült |
 | `node koino.js tars <hoszt> [port] [név]` | társ felvétele (levétel: `tars torol <hoszt> [port]`) |
@@ -90,8 +90,8 @@ Az azonosítókból elég a **rövidítés** (mint a gitben). Az adat helye alap
 napló `KOINO_NAPLO=1`-gyel kapcsolható be.
 
 ⚠️ **A parancssori arc fejlesztői eszköz**, nem a koino felülete — ugyanúgy, ahogy a
-korábbi böngészős nézet is az volt. A valódi felület a prototípus pakli-nézetéből
-öröklődik (D22), amikor a modell megállapodott: [`../docs/felulet_terv.md`](../docs/felulet_terv.md).
+korábbi böngészős nézet is az volt. A valódi felület a prototípus pakli-nézetét
+veszi át (D22), amikor a modell megállapodott: [`../docs/felulet_terv.md`](../docs/felulet_terv.md).
 
 ## Önpróbák
 
@@ -142,7 +142,7 @@ find koino -type f -printf '%s\n' | awk '{n++; s+=$1} END {printf "%d fajl, %.1f
 | `meres/fajlIgenyProba.js` | ⭐ **a fájl-igény** (a szállítás első fele): a felderítés **nem kíván új adatot** — az események már elmondják, mely fájlok tartoznak a koinohoz; ⛔ és a **tudatpont tárolási vállalás** (D3): amire pontot tettem, azt vállaltam |
 | `meres/fajlKerelemProba.js` | ⭐ **a fájl-kérelem**: ⛔ **csak arra felelünk, amit kérdeztek** (a fájl-listám elárulná, mit néztem meg — D6), a kérdés és a válasz is korlátos, és ⭐ **a ritkábbat előbb** — de a **vállalás erősebb** a ritkaságnál (D3) |
 | `meres/fajlAtvitelProba.js` | ⭐⭐ **a bájtok átvitele** (5.7/B): a részleges fájl **mérete maga az állapot** (onnan folytatódik), ⛔ a lezárás **újra lenyomatol** — a meghamisított letöltés **nem kerül a végleges nevére, és nem hagy hátra semmit**; és a munka szétterül (társanként egy átvitel) |
-| `meres/terProba.js` | ⭐ **a belépő tér** (5.6): a koinok FÖLÖTTI nézet — ⛔ **létszám szerint nem lehet rendezni** (D18/2), ⭐ a létszám súlya **három számban** van (tag · nem ellenőrizhető · belépő), és a hiány (ismeretlen születés) **megnevezve** jelenik meg |
+| `meres/terProba.js` | ⭐ **a belépő tér** (5.6): a koinok FÖLÖTTI nézet — ⛔ **létszám szerint nem lehet rendezni** (D18/2), ⭐ a létszám súlya **három számban** van (tag · nem ellenőrizhető · belépő), és a hiány (ismeretlen létrejötte) **megnevezve** jelenik meg |
 | `meres/egyezmenyProba.js` | ⭐⭐ **a hurok bezárul**: az elfogadott szerkesztési egyezmény ÁTÍRJA az entitást — a folyamatban lévő és az általános (D27) nem; a sorrend a **lejárat** szerint dől el; ⛔ a kört csináló áthelyezés kimarad |
 | `meres/pakliProba.js` | ⛔⛔ **a 9. szabály** (5.2): a `darab` felülről korlátos, a lista nem hordoz szövegeket, és ⭐ **a lapozás nem csúszik el**, ha közben átrendezik a tudatpontot — a **horgony** tartja együtt a képet |
 | `meres/vizsgaProba.js` | ⭐ **a Szakasz 2 vizsgája**: kevert események, csere, **azonos állapot** — és a **postaláda** (D34) |
@@ -205,7 +205,7 @@ Az eredmények: [`meres/eredmenyek.md`](meres/eredmenyek.md).
 | `js/allapot/javaslatSzamitas.js` | a döntéshozatal; **a szerkesztési vagy általános egyezmény mint számítás** |
 | `js/allapot/osszehasonlitas.js` | **„ugyanazt látjuk-e?"** — az állapot ujjlenyomata, és hol tér el |
 | `js/csere/csere.js` | a csere-protokoll **logikája, hálózat nélkül** (`ALLAS` → `KEREK` → `ESEMENY`) |
-| `js/csere/szeletEgyeztetes.js` | ⭐ **mit egyeztetünk szeletenként** (a C 7–8. pontja): egy szelet halmaza = az érvényes eseményei + a gyerekei **születése** (a gyerek-bejelentés); a „szelet:lenyomat” párok; a fogadó szűrője |
+| `js/csere/szeletEgyeztetes.js` | ⭐ **mit egyeztetünk szeletenként** (a C 7–8. pontja): egy szelet halmaza = az érvényes eseményei + a hajtásai **létrejötte** (a hajtás-bejelentés); a „szelet:lenyomat” párok; a fogadó szűrője |
 | `js/csere/tartomany.js` | ⭐ **a tartomány-egyeztetés** (S4, D74): két azonosító-halmaz különbsége az eltérések számával arányos forgalommal — hálózat nélkül; 2026-09-27 óta a párbeszéd ezen fut (két szinten) |
 | `js/esemeny/halmaz.js` | ⭐ az azonosító-halmaz **rendezése és lenyomata egy helyen** (a tár `szeletLenyomata()`-ja és a tartomány-egyeztetés is ezt használja) |
 | `js/allapot/eszlelo.js` | ⭐⭐ **az észlelő** (D82): a beérkezett események szomszédságában bizonyítható ellentmondást keres (elágazás · bemondás · folytonosság) — a csere és a `behoz` után magától, kézzel az `ellenoriz` paranccsal; a bejelentés ismétlés nélkül a vádolt azonosság-szeletébe |

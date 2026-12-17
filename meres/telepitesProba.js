@@ -817,14 +817,14 @@ proba('⭐⭐ D132 (④c — KV6 (A)): a GYORS PRÓBÁK a másolatban — a hib�
     return ok;
   });
 
-// ===== ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS-KÁRTYA — gyermek nélkül, ha a mag ugyanaz =====
+// ===== ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS-KÁRTYA — sarj nélkül, ha a mag ugyanaz =====
 //
 // A létrehozza a koinot (a saját programjával); B (A másolata, más felülettel — a mag ugyanaz) programfrissítést tölt fel: a kártya a
-// MOSTANI koinoban, gyermek nélkül; A előnézi és kiírja a kódját (a kártya kódja a képen — a koino-verzió alakjában, a mag nélkül). A
-// MÁS magú (új számítás — csak koino-verzió) nem tölthet fel. (Az „ugyanaz a program” csak gyermek koinoban mérhető: egy független
-// koino születése a programot nem nevezi meg, csak a magot.) Rontás: a kép a kártyára nem teszi rá a kódot → A nem találja → bukik; a
+// MOSTANI koinoban, sarj nélkül; A előnézi és kiírja a kódját (a kártya kódja a képen — a koino-verzió alakjában, a mag nélkül). A
+// MÁS magú (új számítás — csak koino-verzió) nem tölthet fel. (Az „ugyanaz a program” csak koino-sarjban mérhető: egy független
+// koino létrejötte a programot nem nevezi meg, csak a magot.) Rontás: a kép a kártyára nem teszi rá a kódot → A nem találja → bukik; a
 // mag-ellenőrzés kiesik → a más magú is feltölt → bukik.
-proba('⭐⭐ D132 (④d — KV7 (A)): a PROGRAMFRISSÍTÉS — a csak felületében más program kártyán, gyermek nélkül; a más magú nem tölthet fel; A a kártyáról kiírja',
+proba('⭐⭐ D132 (④d — KV7 (A)): a PROGRAMFRISSÍTÉS — a csak felületében más program kártyán, sarj nélkül; a más magú nem tölthet fel; A a kártyáról kiírja',
   async () => {
     const otthon = await ujMappa('koino-friss-');
     const A = join(otthon, 'koino');
@@ -846,17 +846,17 @@ proba('⭐⭐ D132 (④d — KV7 (A)): a PROGRAMFRISSÍTÉS — a csak felület�
     const kiir = kartya ? await parancs(A, adat, ['telepit', kartya, 'kiir']) : '';
     const bNev = (await kodCsomagKeszitese(B)).hivatkozas.lenyomat;
     const ujNev = await kodCsomagKeszitese(join(otthon, 'koino-uj')).then((c) => c.hivatkozas.lenyomat, () => null);
-    const gyermekek = (await readFile(join(adat, 'becenevek.json'), 'utf8').catch(() => '{}'));
+    const sarjak = (await readFile(join(adat, 'becenevek.json'), 'utf8').catch(() => '{}'));
     const jo = {
       masMag: /magja más/.test(masMag) && !/kártyán/.test(masMag),
       feltolt: !!kartya && /új sarj nem lesz/.test(b),
       elonezet: /TELEPÍTÉS A KÁRTYÁRÓL/.test(elonezet) && /A B felülete/.test(elonezet),
       kiir: /kártya kódja kiírva/.test(kiir) && ujNev === bNev,
-      gyermekNelkul: Object.keys(JSON.parse(gyermekek)).length === 1
+      sarjNelkul: Object.keys(JSON.parse(sarjak)).length === 1
     };
     const ok = Object.values(jo).every(Boolean);
     if (!ok) process.stderr.write('    (' + JSON.stringify({ jo, masMag: masMag.slice(-200), b: b.slice(0, 300),
-      elonezet: elonezet.slice(0, 300), kiir: kiir.slice(-300), gyermekek }) + ')\n');
+      elonezet: elonezet.slice(0, 300), kiir: kiir.slice(-300), sarjak }) + ')\n');
     return ok;
   });
 
@@ -906,7 +906,7 @@ function gitIndexFajljai(mappa) {
 // Csaba kézi próbája: (a) a „nincs mit kipróbálni” nem mondta, mi a teendő, és az ablak az előnézetet csak megnyitáskor kérte — egy
 // változtatás után be kellett zárni; (b) a próba-sáv („🧪 Most egy KIPRÓBÁLT változat fut”) csak az új koino-verziót ajánlotta, pedig
 // azonos maggal a megosztás útja a programfrissítés (KV7 (A), a ④d óta). A próba a VALÓDI lapon (fej nélküli Chrome): egy git nélküli,
-// próba-jelölős program, egy koino (a mag a születésben — ugyanaz), egy fejlesztési másolat. (1) az ablak: a sáv a programfrissítést
+// próba-jelölős program, egy koino (a mag a létrejöttében — ugyanaz), egy fejlesztési másolat. (1) az ablak: a sáv a programfrissítést
 // mondja; a „nincs mit kipróbálni” mellett a teendő és a ↻; (2) egy fájl a másolat felületén, a ↻ — az ablak BEZÁRÁSA NÉLKÜL: a
 // felület rétege 1 fájlt mond, és ott a „▶ Kipróbálom…”. Rontás: a ↻ nem kér új előnézetet → (2) bukik; a sáv a régi szöveget mondja →
 // (1) bukik.
@@ -1044,11 +1044,11 @@ async function adataidBezarasa(lap) {
 // amelyek mellett nincs ⓘ. Egy választás „fedett”, ha az ⓘ:
 //   · benne ül, közvetlenül utána áll, a címkéjében (a befoglaló vagy a `for`-os), a csoportja `legend`-jében, vagy a dobozában
 //     (a mező mellett);
-//   · a CSOPORTJA CÍMÉNÉL: egy legfeljebb öt szinttel feljebb álló ős első eleme (`legend`, vagy az osztálya: …cimke, …bazis,
+//   · a CSOPORTJA CÍMÉNÉL: egy legfeljebb öt szinttel feljebb álló tő első eleme (`legend`, vagy az osztálya: …cimke, …bazis,
 //     …alcim, …felirat — egy sima `label` nem: az egy mező sajátja) — vagy a választás előtt álló címke —, és benne az ⓘ (pl. a kereső-mező címkéje, az
 //     értesítés küszöb-sorának neve, a források listájának címe);
 //   · a TÁRSA: az előtte álló mező fedett (az idő mértékegysége az értékéhez tartozik);
-//   · ⭐ a LISTA-szabály: egy ismétlődő sor (ő maga vagy egy őse — a testvérei ugyanolyan osztályúak) nem első példányában akkor,
+//   · ⭐ a LISTA-szabály: egy ismétlődő sor (ő maga vagy egy töve — a szomszédai ugyanolyan osztályúak) nem első példányában akkor,
 //     ha az ELSŐ sor megfelelője fedett;
 //   · egy EGÉSZÉBEN magyarázott rész belsejében, ha annak megvan az ⓘ-je: a szöveg-szerkesztő (D129 ④c 2a — egy közös ⓘ).
 // Kivétel az általános gomb (Mégse, Bezárás, Rendben, a megerősítő „Igen…”, a lépegető „Tovább →” / „← Vissza”, a bezáró ✕), és
@@ -1069,7 +1069,7 @@ function fedetlenek(gyokerValaszto) {
     return e.getClientRects().length > 0 && r.width > 2 && r.height > 2 && st.visibility !== 'hidden' && st.opacity !== '0';
   };
   const cimSzeru = (e) => !!e && (e.tagName === 'LABEL' || e.tagName === 'LEGEND' || /(cimke|bazis|alcim|felirat)/.test(String(e.className)));
-  // (egy ős ELSŐ eleme csak akkor csoport-cím, ha az osztálya szerint az — egy mező saját címkéje nem magyarázza a szomszédait)
+  // (egy tő ELSŐ eleme csak akkor csoport-cím, ha az osztálya szerint az — egy mező saját címkéje nem magyarázza a szomszédait)
   const csoportCim = (e) => !!e && (e.tagName === 'LEGEND' || /(cimke|bazis|alcim|felirat)/.test(String(e.className)));
   const vezerlo = (e) => !!e && /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName);
   const sajatFedett = (c) => {
@@ -1090,7 +1090,7 @@ function fedetlenek(gyokerValaszto) {
     }
     return false;
   };
-  // az ismétlődő sor: a választás maga vagy egy őse, amelynek testvérei közt ugyanilyen osztályú van, és nem ő az első
+  // az ismétlődő sor: a választás maga vagy egy töve, amelynek szomszédai közt ugyanilyen osztályú van, és nem ő az első
   const ismetlodoSora = (c) => {
     for (let a = c; a && a !== gyoker && gyoker.contains(a); a = a.parentElement) {
       const p = a.parentElement;
@@ -1398,18 +1398,18 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
         [sor('szavazasiHatarido'), B + 'hatarido'], [sor('tudatpontValtozas'), B + 'tudatpont-valtozas'],
         ['.ertesitesi-beallitas-modal__kuszob-sor:has(#tk-sajat-direkt) .ertesitesi-beallitas-modal__kuszob-bazis', B + 'tudatpont-valtozas/sajat'],
         ['.ertesitesi-beallitas-modal__kuszob-sor:has(#tk-ossz-direkt) .ertesitesi-beallitas-modal__kuszob-bazis', B + 'tudatpont-valtozas/ossz'],
-        [sor('ujGyerekEntitas'), B + 'uj-gyerek'], [sor('kuszobValtozas'), B + 'kuszob-valtozas'],
+        [sor('ujHajtasEntitas'), B + 'uj-hajtas'], [sor('kuszobValtozas'), B + 'kuszob-valtozas'],
         ['.ertesitesi-beallitas-modal__tudatpont-szuro .ertesitesi-beallitas-modal__felirat', B + 'csak-ahol-pontom-van'],
         ['.ertesitesi-beallitas-modal__sor:has(#ertesites-email-kapcsolo) .ertesitesi-beallitas-modal__felirat', B + 'keszulek'],
         ['.ertesitesi-beallitas-modal__utem-sor:has(#ertesites-email-mod-osszefoglalo) strong', B + 'osszefoglalo'],
         ['.ertesitesi-beallitas-modal__orakoz-cimke', B + 'gyakorisag'],
         ['.ertesitesi-beallitas-modal__utem-sor:has(#ertesites-email-mod-azonnal) strong', B + 'azonnal'], ['#ertesites-beallitas-mentes-gomb', B + 'mentes']]);
       await bezar();
-      // (3) egy kártya értesítési beállítása — a „Vissza az örököltre” (a gomb csak itt van)
+      // (3) egy kártya értesítési beállítása — a „Vissza az átvettre” (a gomb csak itt van)
       await lap.ertekel("import('./js/components/modals/ErtesitesiBeallitasModal.js').then(async (m) => { const x = new m.default('modal-kontener', "
         + "{ entitasId: '" + 'A'.repeat(43) + "', entitasTipus: 'Gondolat' }); await x.init(); await x.megnyitas(); return 'nyitva'; })");
-      await varVmire("!!document.querySelector('#ertesites-beallitas-orokolt-gomb')");
-      await nezd([['#ertesites-beallitas-orokolt-gomb', B + 'vissza-az-orokoltre']]);
+      await varVmire("!!document.querySelector('#ertesites-beallitas-atvett-gomb')");
+      await nezd([['#ertesites-beallitas-atvett-gomb', B + 'vissza-az-atvettre']]);
       await bezar();
       // (4) az értesítések — két sor a modál saját rajzolójával; az első soron a sor és a törlés, a másodikon semmi
       const T = 'kezikonyv/menu/ertesitesek/';
@@ -1474,7 +1474,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (B) a valódi lapon: az adataid, az értesí
   });
 
 // C: a létrehozás és a döntés ablakai a valódi lapon. C1 — az új gondolat, kategória és gondolattípus (a mezők, az ikon, a
-// létrehozás), és a négy küszöb-mező (a közös „küszöbértékek” gyermekei — mindhárom ablakban ugyanaz). Rontás: (a) egy mező
+// létrehozás), és a négy küszöb-mező (a közös „küszöbértékek” sarjai — mindhárom ablakban ugyanaz). Rontás: (a) egy mező
 // dobozának stílusa elhagyva → az ⓘ a mező alá csúszik → bukik; (b) a küszöb-mező helye elírva → bukik.
 proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kategória és gondolattípus, a döntés ablakaiban (érték javaslat, tudatpont, részvétel, részletes adatok), és a szerkesztési javaslat ablakában (típusonként; a tárhely nélkül — ⭐⭐ D133: a módosítás típus- és kategória-mezőjével) minden mező és választás mellett a saját ⓘ-je — a címke nélküli mező mellett, nem alatta',
   async () => {
@@ -1575,7 +1575,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
       const TM = 'kezikonyv/kartya/menu/tudatpont-modositas/';
       await nyitE('TudatpontModal', '{ entitasAdatok: e }');
       await varVmire("!!document.querySelector('#tudatpont-ertek')");
-      await nezd([['label[for="tudatpont-ertek"]', TM + 'pont'], ['#tudatpont-felmeno-cim', TM + 'felmenok'], ['#tudatpont-modal-mentes-gomb', TM + 'mentes']]);
+      await nezd([['label[for="tudatpont-ertek"]', TM + 'pont'], ['#tudatpont-tove-cim', TM + 'tovek'], ['#tudatpont-modal-mentes-gomb', TM + 'mentes']]);
       await bezar();
       const RB = 'kezikonyv/kartya/menu/reszveteli-beallitasok/';
       await nyitE('ReszveteliBeallitasokModal', '{ entitasAdatok: e }');
@@ -1615,10 +1615,10 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
         ['.javaslat-modal__mezo-csoport:has(> #javaslat-modositas-szoveg-kontener) > .javaslat-modal__cimke', JA + 'modositas/szoveg'],
         ['label[for="javaslat-modositas-tipus"]', JA + 'modositas/tipus'], ['label[for="javaslat-modositas-kategoria"]', JA + 'modositas/kategoriak']]);
       await tipusra('Athelyezes', "!!document.querySelector('#javaslat-forma-kontener .entitas-kereso-mezo')");
-      await nezd([[KM, JA + 'athelyezes/szulo']]);
+      await nezd([[KM, JA + 'athelyezes/tove']]);
       await tipusra('Egyesites', "!!document.querySelector('#javaslat-egyesites-uj-nev')");
       await nezd([['label[for="javaslat-egyesites-uj-tipus"]', JA + 'egyesites/tipus'], ['label[for="javaslat-egyesites-uj-nev"]', JA + 'egyesites/nev'],
-        [KM, JA + 'egyesites/szulo'],
+        [KM, JA + 'egyesites/tove'],
         ['.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__cimke', JA + 'egyesites/forrasok'],
         ['.javaslat-modal__mezo-csoport:has(> #javaslat-egyesites-forras-lista) > .javaslat-modal__masodlagos-gomb', JA + 'egyesites/uj-forras']]);
       if (await jelBenne('#javaslat-egyesites-forras-lista')) hibak.push('a források mezőiben is van ⓘ (a lista címe magyarázza)');
@@ -1631,7 +1631,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (C) a valódi lapon: az új gondolat, kateg�
         [T1 + ' > div > .javaslat-modal__cimke', JA + 'csomag/uj-cim'], [T1 + ' > .javaslat-modal__masodlagos-gomb', JA + 'csomag/tetel-eltavolitasa'],
         ['#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb', JA + 'csomag/uj-tetel']]);
       await muveletre('Athelyezes');
-      await nezd([[T1 + ' > div > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', JA + 'csomag/uj-szulo']]);
+      await nezd([[T1 + ' > div > div > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', JA + 'csomag/uj-tove']]);
       await lap.ertekel("(document.querySelector('#javaslat-forma-kontener > .javaslat-modal__masodlagos-gomb').click(), 'ok')");
       if (!(await varVmire("document.querySelectorAll('.javaslat-modal__csomag-tetel').length === 2"))) hibak.push('a második tétel nem jött létre');
       await varj(300);
@@ -1839,7 +1839,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (D) a valódi lapon: a keresés, a rendezés
 // A bővítés vége — a csak fájl-szinten nézett ablakok a valódi lapon: a koino-verzió kártya „🧬 Kód” füle (a telepítés gombja és
 // a kód elhozása), a telepítés a kártyáról, a bekapcsolódás, a nézet-kártya „👁️ Kód” füle, a nézet bekapcsolása, a nézetek listája
 // és a „További tudatpontok”. A kártyák valódiak (`koinoverzio`, `nezet uj`); ahol egy ÁLLAPOT egy próba-koinoban nem áll elő (a
-// kártyán épp a futó program van; a létrehozó már tagja a gyermeknek; a kód megvan; 100-nál kevesebb tudatpont), a próba a program
+// kártyán épp a futó program van; a létrehozó már tagja a sarjnak; a kód megvan; 100-nál kevesebb tudatpont), a próba a program
 // VALÓDI válaszát módosítja a lapon (`fetch`) — a rajzolás és az ⓘ-k a lapé. És a lefedettség: minden ablakban minden választás
 // mellett ⓘ (a kivételekkel).
 // ===== ⭐⭐ D135: A NÉZETEK EGY HELYEN — a valódi lapon =====
@@ -2333,7 +2333,7 @@ proba('⭐⭐ D138 ① a valódi lapon: a „📷 Felderítések” ablak csak a
       await adataidBezarasa(lap);
       const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
       // A figyelők: (a) a `/api/felderitesek` kérdései (számolva, és ha a próba kéri, a válasz megváltoztatva); (b) az ⓘ-k levétele az
-      // ablakon belül (a levett elem maga a jel, vagy jel van benne — a `target` az a szülő, ahonnan levették).
+      // ablakon belül (a levett elem maga a jel, vagy jel van benne — a `target` az a tő, ahonnan levették).
       await lap.ertekel("(() => { window.__kerdesek = 0; window.__modosit = null; window.__jelLe = 0; const eredeti = window.fetch;"
         + " window.fetch = async (...a) => { const v = await eredeti(...a); if (!String(a[0]).includes('/api/felderitesek')) return v;"
         + " window.__kerdesek++; if (!window.__modosit) return v; const j = window.__modosit(await v.json());"
@@ -2387,14 +2387,14 @@ proba('⭐⭐ D138 ① a valódi lapon: a „📷 Felderítések” ablak csak a
     }
   });
 
-// ===== ⭐⭐ D138 ②: A KÁRTYA DÁTUMA A VALÓDI LAPON — a 📅 a fejlécen, a szülőhöz mért színnel =====
+// ===== ⭐⭐ D138 ②: A KÁRTYA DÁTUMA A VALÓDI LAPON — a 📅 a fejlécen, a tőhöz mért színnel =====
 //
-// A szám-forrást (a `modositva`, a `szuloModositva`, a módosítás és az áthelyezés) a `pakliProba.js` méri; itt az, hogy a LAPON is
-// látszik: a kártya (bájtra a prototípusé) a program két mezőjéből rajzolja a dátumot és a színét. Egy gyökér és alatta egy gyerek
-// (a gyerek a szülője után született, módosítás nincs): a gyerek dátuma ZÖLD (`--friss`), a gyökéré színtelen (nincs szülője), és
-// mindkettő a mai napot mondja. Rontás: a lap nem adja tovább a két mezőt → bukik (nincs dátum); a szülőé nem jön → bukik (a gyerek
+// A szám-forrást (a `modositva`, a `toveModositva`, a módosítás és az áthelyezés) a `pakliProba.js` méri; itt az, hogy a LAPON is
+// látszik: a kártya (bájtra a prototípusé) a program két mezőjéből rajzolja a dátumot és a színét. Egy gyökér és alatta egy hajtás
+// (a hajtás a töve után létrejött, módosítás nincs): a hajtás dátuma ZÖLD (`--friss`), a gyökéré színtelen (nincs töve), és
+// mindkettő a mai napot mondja. Rontás: a lap nem adja tovább a két mezőt → bukik (nincs dátum); a tőé nem jön → bukik (a hajtás
 // színtelen).
-proba('⭐⭐ D138 ② a valódi lapon: a gondolat-kártya fejlécén 📅 a dátum — a szülője után született gyereké zöld, a gyökéré színtelen',
+proba('⭐⭐ D138 ② a valódi lapon: a gondolat-kártya fejlécén 📅 a dátum — a töve után létrejött hajtásé zöld, a gyökéré színtelen',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
@@ -2414,26 +2414,26 @@ proba('⭐⭐ D138 ② a valódi lapon: a gondolat-kártya fejlécén 📅 a dá
       const post = async (ut, b) => (await fetch('http://127.0.0.1:' + PORT + ut, { method: 'POST',
         headers: { 'X-Koino-Kulcs': kulcs, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json();
       const gyoker = (await post('/api/gondolat', { cim: 'Dátum-gyökér', kezdoTudatpont: 50 }))?.data?._id;
-      // ⚠️ a kártya MÁSODPERC pontossággal hasonlít (a prototípusé): ugyanabban a másodpercben született gyerek „egyidős” — színtelen
+      // ⚠️ a kártya MÁSODPERC pontossággal hasonlít (a prototípusé): ugyanabban a másodpercben létrejött hajtás „egyidős” — színtelen
       await varj(1100);
-      const gyerek =(await post('/api/gondolat', { cim: 'Dátum-gyerek', szuloId: gyoker, kezdoTudatpont: 20 }))?.data?._id;
+      const hajtas =(await post('/api/gondolat', { cim: 'Dátum-hajtás', toveId: gyoker, kezdoTudatpont: 20 }))?.data?._id;
       lap = await fejNelkuliLap(chrome, 'http://127.0.0.1:' + PORT + '/?kulcs=' + kulcs);
       await adataidBezarasa(lap);
       const varVmire = async (kif, db = 60) => { for (let i = 0; i < db; i++) { if (await lap.ertekel(kif)) return true; await varj(250); } return false; };
-      // a pakli a legerősebb gyökéren nyílik (a koino kézikönyve — annak bejegyzéseinek nincs születése, így dátuma sem): a gyerekre lépünk
+      // a pakli a legerősebb gyökéren nyílik (a koino kézikönyve — annak bejegyzéseinek nincs létrejötte, így dátuma sem): a hajtásra lépünk
       await varVmire('!!window.aktivPakli?.init');
-      await lap.ertekel('window.aktivPakli.init(' + JSON.stringify(gyerek) + ", 'Gondolat').then(() => 'ok')");
+      await lap.ertekel('window.aktivPakli.init(' + JSON.stringify(hajtas) + ", 'Gondolat').then(() => 'ok')");
       const kartyaDatuma = (cim) => "(() => { const k = [...document.querySelectorAll('.pakli-kartya')].find((x) =>"
         + " x.querySelector('.pakli-kartya__fejlec-cim')?.textContent.includes(" + JSON.stringify(cim) + "));"
         + " const d = k?.querySelector('.pakli-kartya__datum'); return d ? { osztaly: d.className, szoveg: d.textContent,"
         + " ma: '📅 ' + new Date().toLocaleDateString('hu-HU') } : null; })()";
-      const latszik = await varVmire(kartyaDatuma('Dátum-gyerek') + ' !== null && ' + kartyaDatuma('Dátum-gyökér') + ' !== null', 80);
-      const gy = await lap.ertekel(kartyaDatuma('Dátum-gyerek'));
+      const latszik = await varVmire(kartyaDatuma('Dátum-hajtás') + ' !== null && ' + kartyaDatuma('Dátum-gyökér') + ' !== null', 80);
+      const gy = await lap.ertekel(kartyaDatuma('Dátum-hajtás'));
       const gk = await lap.ertekel(kartyaDatuma('Dátum-gyökér'));
       const jo = {
-        letrejott: !!gyoker && !!gyerek,
+        letrejott: !!gyoker && !!hajtas,
         latszik,
-        gyerek: !!gy && gy.szoveg === gy.ma && gy.osztaly.includes('pakli-kartya__datum--friss') && !gy.osztaly.includes('--elavult'),
+        hajtas: !!gy && gy.szoveg === gy.ma && gy.osztaly.includes('pakli-kartya__datum--friss') && !gy.osztaly.includes('--elavult'),
         gyoker: !!gk && gk.szoveg === gk.ma && gk.osztaly.trim() === 'pakli-kartya__datum'
       };
       const ok = Object.values(jo).every(Boolean);
@@ -2455,9 +2455,9 @@ proba('⭐⭐ D138 ② a valódi lapon: a gondolat-kártya fejlécén 📅 a dá
 //
 // Csaba (2026-12-13): *„a koino-knak is kártyáknak kéne lenniük, saját hamburger ikonnal, fejléccel body-val”*. Két koino (a második a
 // lap „🌱 Új koino…” útján, leírással); a lap az elsőben áll. A próba a tért nézi:
-//   (1) KÁRTYÁK — két koinó-kártya az örökölt kártyából (`.pakli-kartya`), a név, a 📅, a számok elején az ⓘ; az elsőn „📍 itt vagy” és a
+//   (1) KÁRTYÁK — két koinó-kártya az átvett kártyából (`.pakli-kartya`), a név, a 📅, a számok elején az ⓘ; az elsőn „📍 itt vagy” és a
 //       kiemelés, a másodikon a leírás a törzsben;
-//   (2) A MÁSIK ☰-JA — a koino egészének pontjai, mindegyik mellett ⓘ; ami a lap koinójához kötött (a felderítések, a gyermek-koino),
+//   (2) A MÁSIK ☰-JA — a koino egészének pontjai, mindegyik mellett ⓘ; ami a lap koinójához kötött (a felderítések, a koino-sarj),
 //       az szürke, az okkal; sem a ☰ gombja, sem egy pontja nem léptet be;
 //   (3) CSAK A VÁLTOZÁS RAJZOL — egy frissítés után mindkét kártya ugyanaz az elem, egy ⓘ sem kerül le;
 //   (4) A NYITOTT ☰ MARAD — az első kártya ☰-ja nyitva, közben egy új gondolat (változik a száma), frissítés: a kártya nem rajzolódik
@@ -2468,7 +2468,7 @@ proba('⭐⭐ D138 ② a valódi lapon: a gondolat-kártya fejlécén 📅 a dá
 // bukik (nyitva); (d) a szürke pontok nem szürkék → bukik (menu); (e) a pakli kártyáinak ⓘ-je a koinó-kártyára is kerül → bukik (menu);
 // (f) a nyitott ☰-jú kártya nem kerül feljebb → bukik (fedes — a későbbi kártya letakarta a menüt, a böngészős kipróbálás lelete);
 // (g) a háttérben újrakérdező pakli a tér állapot-sorát is írja → bukik (terSor).
-proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az örökölt kártyából) — a név, a jelek, a leírás, az ⓘ; a ☰ a koino egészének pontjaival (a lap koinójához kötöttek szürkék, az okkal; a ☰ nem léptet be); csak a változott kártya rajzolódik újra, a nyitott ☰-jú akkor sem; a Részletek; rákoppintva belépsz',
+proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az átvett kártyából) — a név, a jelek, a leírás, az ⓘ; a ☰ a koino egészének pontjaival (a lap koinójához kötöttek szürkék, az okkal; a ☰ nem léptet be); csak a változott kártya rajzolódik újra, a nyitott ☰-jú akkor sem; a Részletek; rákoppintva belépsz',
   async () => {
     const chrome = chromeHelye();
     if (!chrome) { process.stdout.write('    (nincs Chrome/Edge — kihagyva)\n'); return true; }
@@ -2533,7 +2533,7 @@ proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az örökölt k
         + " panelJel: !!m.querySelector('.hamburger-menu-panel > .koino-magyarazat__jel[data-nev=\"kezikonyv/ter/kartya/menu\"]'),"
         + " pakliMenuJel: !!m.querySelector('.koino-magyarazat__jel[data-nev^=\"kezikonyv/kartya/menu\"]'),"
         + " felderitesTiltva: p('Felderítések')?.classList.contains('hamburger-menu-pont--tiltva') && /lépj be/.test(p('Felderítések')?.title ?? ''),"
-        + " gyermekTiltva: p('Új koino-sarj (koino-verzió)…')?.classList.contains('hamburger-menu-pont--tiltva'),"
+        + " sarjTiltva: p('Új koino-sarj (koino-verzió)…')?.classList.contains('hamburger-menu-pont--tiltva'),"
         + " torlesSzabad: !p('Törlés erről a készülékről…')?.classList.contains('hamburger-menu-pont--tiltva') }; })()");
       await lap.ertekel("[...(" + K(M) + ")?.querySelectorAll('.hamburger-menu-pont') ?? []].find((x) => x.textContent.includes('Felderítések'))?.click(), 'ok'");
       await varj(800);
@@ -2563,8 +2563,8 @@ proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az örökölt k
       // a tér állapot-sora: a háttérben újrakérdező pakli közben sem írja át — és jelet sem rak ki. ⚠️ A pakli írását a próba maga
       // indítja: a tér minden frissítése visszaírja a saját sorát, így egy véletlenül elkapott pillanat semmit nem bizonyítana (a rontás
       // mellett is zöld volt)
-      const terSor = await lap.ertekel("(() => { window.aktivPakli?._allapotSor?.(); window.aktivPakli?.testverJelzoFrissitese?.();"
-        + " return /\\d+ koino/.test(document.getElementById('allapot')?.textContent ?? '') && !document.querySelector('.koino-testver-hiany'); })()");
+      const terSor = await lap.ertekel("(() => { window.aktivPakli?._allapotSor?.(); window.aktivPakli?.szomszedJelzoFrissitese?.();"
+        + " return /\\d+ koino/.test(document.getElementById('allapot')?.textContent ?? '') && !document.querySelector('.koino-szomszed-hiany'); })()");
       const esemenyUtana = Number((await lap.ertekel(K(E) + "?.querySelector('.koino-ter-kartya__szamok')?.textContent ?? ''")).match(/🧾\s*([\d\s]+)/)?.[1]?.replace(/\s/g, '') ?? NaN);
       // (5) A RÉSZLETEK
       await lap.ertekel(K(E) + "?.querySelector('.hamburger-gomb')?.click(), 'ok'");
@@ -2591,7 +2591,7 @@ proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az örökölt k
           && kartyak.eAllas.includes('itt vagy') && kartyak.mLeiras === 'a második leírása' && kartyak.mDatum.startsWith('📅') && !kartyak.pakliJel,
         menu: JSON.stringify(menu.feliratok) === JSON.stringify(['Részletek…', 'Az őrjárat…', 'Új koino-sarj (koino-verzió)…',
           'Az egész koino felderítése…', 'Felderítések', 'Törlés erről a készülékről…']) && menu.jelek === 6 && menu.panelJel && !menu.pakliMenuJel
-          && menu.felderitesTiltva && menu.gyermekTiltva && menu.torlesSzabad && nemLepettBe,
+          && menu.felderitesTiltva && menu.sarjTiltva && menu.torlesSzabad && nemLepettBe,
         fedes,
         terSor,
         valtozas,
@@ -2807,7 +2807,7 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
 //   (1) A NÉV — a sáv elején E neve (nem az állandó „koino”);
 //   (2) A ☰ — a névre kattintva a menü nyílik: ugyanazok a pontok, mint E kártyáján a téren (egyik sem szürke — a lap itt áll), mindegyiken
 //       ⓘ, a panel tetején is; a menü saját gombja nem látszik; egy pont (Részletek…) a koino ablakát nyitja, és a menü bezárul; (2b) egy
-//       testvér-jelző (kacsacsőr) a sáv és egy kártya nyitott menüje alatt rejtve, bezárva látszik;
+//       szomszéd-jelző (kacsacsőr) a sáv és egy kártya nyitott menüje alatt rejtve, bezárva látszik;
 //   (3) A FELDERÍTÉS — kezdetben nincs jel; a sáv menüjéből indítva az indítás jelez a sávnak (nem a következő 10 másodperces kérdést
 //       várja — és a jelzésre a sáv kérdez); ⚠️ egy friss, kicsi koinóban a felderítés az indításkor kész, ezért a futó állapotot a próba a
 //       koino jegyzékébe írja (a program abból számol): a jel „📷 felderítés: 25%” — ugyanaz a szám, mint a csere állapotában; rákattintva
@@ -2819,7 +2819,7 @@ proba('⭐⭐ D138 ④ a valódi lapon: a MENÜK SZÉTVÁLASZTÁSA — a fő men
 // Rontás: (a) a koino-váltás nem frissíti a nevet → bukik (masik); (b) a sáv menüje nem a lap koinójaként kéri a pontokat → bukik (menu,
 // egyezik); (c) az ⓘ-k nem kerülnek a sáv menüjére → bukik (menu); (d) a program nem adja a futó felderítéseket → bukik (felderites); (e) az
 // indítás nem jelez a sávnak → bukik (jelzes); (f) a sáv nem kérdez a jelzésre → bukik (jelzes); (g) a jel kattintása semmit nem nyit →
-// bukik (felderites); (h) a helyzet-váltás nem zárja a sáv menüjét → bukik (bezarul); (i) a testvér-jelző a nyitott menü alatt is látszik
+// bukik (felderites); (h) a helyzet-váltás nem zárja a sáv menüjét → bukik (bezarul); (i) a szomszéd-jelző a nyitott menü alatt is látszik
 // (a lelet — telefonon a menü fölött lebegett) → bukik (jelzo); (j) a belépő sáv a régi módon dönt (`innerHTML` — az ⓘ miatt sosem egyezik)
 // → bukik (belepes); (k) a belépő sáv mindig újraírja a tartalmát → bukik (belepes).
 proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv elején a lap koinójának neve, rákattintva a koino ☰-ja (ugyanaz, mint a kártyájáé, ⓘ-kkel); amíg egy felderítés fut, a sáv kiírja, hol tart, és rákattintva a Felderítések ablak; a koino-váltással a név is vált',
@@ -2891,8 +2891,8 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
       const reszletek = { cim: await lap.ertekel(MODAL_CIM), menuZarva: !(await lap.ertekel(MENU(SAV)))?.nyitva,
         kinyitva: await lap.ertekel("document.getElementById('info-koino').getAttribute('aria-expanded')") };
       await zar();
-      // (2b) a testvér-jelző (egy kacsacsőr, a próba teszi ki) nem lebeg a nyitott menü fölött — a sávé és egy kártyáé alatt rejtve
-      await lap.ertekel("(() => { const b = document.createElement('button'); b.className = 'testver-jelzo testver-jelzo--jobb'; b.id = 'proba-jelzo';"
+      // (2b) a szomszéd-jelző (egy kacsacsőr, a próba teszi ki) nem lebeg a nyitott menü fölött — a sávé és egy kártyáé alatt rejtve
+      await lap.ertekel("(() => { const b = document.createElement('button'); b.className = 'szomszed-jelzo szomszed-jelzo--jobb'; b.id = 'proba-jelzo';"
         + " b.textContent = '1 ›'; document.body.appendChild(b); return 'ok'; })()");
       const JELZO = "getComputedStyle(document.getElementById('proba-jelzo')).visibility";
       const jelzo = { elotte: await lap.ertekel(JELZO) };
@@ -3072,7 +3072,7 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
 //
 // A tér ☰ „🗑 A program törlése erről a készülékről…” pontja (⭐⭐ D138 ④ — előtte a fő menü „🗑 A koino törlése…”-je) és az ablaka
 // (D136 ② — a nagy ⓘ-bővítés után épült, ezért itt): a két
-// kör, a csomag (a Node.js), a csere-kulcs nyugtázása (a próba-koino ezen a készüléken született: ez a kezelő), a „🗑 Törlés…” és a
+// kör, a csomag (a Node.js), a csere-kulcs nyugtázása (a próba-koino ezen a készüléken létrejött: ez a kezelő), a „🗑 Törlés…” és a
 // megerősítő „🗑 Igen, törlöm” (a felirata nem „Igen”-nel kezdődik — nem általános gomb). ⛔ A törlést a próba NEM indítja: csak a
 // megerősítésig megy, és az ⓘ-t nyomja meg, nem a gombot. Csak Windowson (Linuxon a törlés nincs megépítve — az ablak csak kimondja).
 // Rontás: (a) egy hely kimarad (pl. a nyugtázásé) → bukik (hianyzik, lefedes); (b) a megerősítő gomb ⓘ-je kimarad → bukik (lefedes);
@@ -3168,7 +3168,7 @@ proba('⭐⭐ D136 a valódi lapon: a tér ☰ „🗑 A program törlése errő
 
 // ===== ⭐⭐ D133 (Csaba, 2026-12-05: „lehessen, módosítani, és csináljuk most”): A BESOROLÁS A VALÓDI LAPON =====
 //
-// A szerkesztési javaslat ablaka (az örökölt `JavaslatModal`) a mostani típust és kategóriákat a KÁRTYA adatából tölti elő, és MINDIG
+// A szerkesztési javaslat ablaka (az átvett `JavaslatModal`) a mostani típust és kategóriákat a KÁRTYA adatából tölti elő, és MINDIG
 // küldi őket. ⛔ A próba lelete: a kártya a besorolást `{ azonosito, nev, ikon }` alakban adta, az ablak `id`-t keresett — az előtöltés
 // üres maradt, és egy puszta címjavítás KIVETTE volna a gondolat típusát és kategóriáit (`kartyaAdat.js` most `id`-t is ad). A próba: a
 // valódi kártyáról nyitott ablak előtöltése; a puszta címjavítás után a besorolás marad; a besorolás módosítása az ablakon át
@@ -3281,7 +3281,7 @@ proba('⭐⭐ D133 a valódi lapon: a szerkesztési javaslat ablaka a kártyár�
         // (az ALMA besorolás-javaslatának azonosítóját a valódi ablak adta vissza a beküldés után — `onSiker`)
         + " return { jid: j?.javaslat?._id ?? null, eid: window.__probaUjJavaslat ?? null, etipus: 'Javaslat' }; })()");
       if (!fulek.jid || !fulek.eid) hibak.push('(4) a két kártya: ' + JSON.stringify(fulek));
-      // …és a kártya ki is írja (a két örökölt kártya a fülön)
+      // …és a kártya ki is írja (a két átvett kártya a fülön)
       const fulSzovege = async (azonosito, tipus, felirat) => lap.ertekel("(async () => { const varj = (ms) => new Promise((r) => setTimeout(r, ms)); const p = window.aktivPakli;"
         + " await p.ugrasKartyara(" + JSON.stringify(azonosito) + ", " + JSON.stringify(tipus) + ");"
         + " let f = null; for (let i = 0; i < 40 && !f; i++) { f = [...document.querySelectorAll('.pakli-kartya--kivalasztott .kartya-fulsav__ful')]"
@@ -3316,7 +3316,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (a vége) a valódi lapon: a koino-verzió �
     const adat = join(otthon, 'koino-adat');
     await parancs(GYOKER, adat, ['koino', 'Zárás-próba']);
     await parancs(GYOKER, adat, ['gondolat', 'Alma gondolat', 'az alma szövege']);
-    await parancs(GYOKER, adat, ['koinoverzio', 'Gyermek-próba']);
+    await parancs(GYOKER, adat, ['koinoverzio', 'Sarj-próba']);
     const nezetFajl = join(otthon, 'proba-nezet.html');
     await writeFile(nezetFajl, '<!-- koino-nezet {"nev": "Próbanézet", "felulet": 1, "kerdesek": ["koino", "entitasok"]} -->\n'
       + '<!doctype html><meta charset="utf-8"><title>Próbanézet</title><p>A próba nézete.</p>\n');
@@ -3379,7 +3379,7 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (a vége) a valódi lapon: a koino-verzió �
       // (1) A KOINO-VERZIÓ KÁRTYÁJÁNAK „🧬 Kód” FÜLE — más program fut (a telepítés gombja), egy fájl hiányzik (a kód elhozása)
       await csonk('kod?kartya=', "(j) => ({ ...j, egyezik: false, mag: { ...(j.mag ?? {}), egyezik: true }, megvan: Math.max(0, (j.jegyzek ?? []).length - 1) })");
       await csonk('torzs?entitas=', "(j) => ({ ...j, kerhetok: [{ kod: true, meret: 20480 }], kertek: [] })");
-      const kv = await kartyara('Gyermek-próba');
+      const kv = await kartyara('Sarj-próba');
       if (!kv) hibak.push('a koino-verzió kártyája nincs a pakliban');
       if (!(await fulre('🧬 Kód'))) hibak.push('a koino-verzió kártyáján nincs „🧬 Kód” fül');
       await varVmire("!!document.querySelector('" + K + ".koino-kod__keres .koino-torzs-kerheto') && !!document.querySelector('" + K + ".koino-kod__telepites button')");
@@ -3410,11 +3410,11 @@ proba('⭐⭐ A NAGY ⓘ-BŐVÍTÉS (a vége) a valódi lapon: a koino-verzió �
       await nezd([['.koino-telepites .koino-torzs-kerheto', 'kezikonyv/ablak/telepites/kod-elhozasa', true]]);
       await zar();
 
-      // (3) A BEKAPCSOLÓDÁS — egy gyermek, ahová bekapcsolódhatsz, két hozott ponttal (az „elhagyom” az elsőn), majd a megerősítés
-      await csonk('bekapcsolodas', "(j) => ({ ...j, gyermekek: ((j.gyermekek ?? []).length ? j.gyermekek : [{ azonosito: 'g'.repeat(43), nev: 'Gyermek-próba' }])"
+      // (3) A BEKAPCSOLÓDÁS — egy sarj, ahová bekapcsolódhatsz, két hozott ponttal (az „elhagyom” az elsőn), majd a megerősítés
+      await csonk('bekapcsolodas', "(j) => ({ ...j, sarjak: ((j.sarjak ?? []).length ? j.sarjak : [{ azonosito: 'g'.repeat(43), nev: 'Sarj-próba' }])"
         + ".map((g) => ({ ...g, lehet: true, ok: null, keret: 1000, lancPont: 3, hianyzoMezok: [], pontok: [{ azonosito: 'a'.repeat(43), cim: 'Alma gondolat', pont: 10 },"
         + " { azonosito: 'b'.repeat(43), cim: 'Körte gondolat', pont: 5 }] })) })");
-      // (⭐⭐ D138 ④: a bekapcsolódás a gyermek koinó-kártyájának ☰-jába költözött — a próba gyermeke csak a válaszban él, kártyája nincs:
+      // (⭐⭐ D138 ④: a bekapcsolódás a sarj koinó-kártyájának ☰-jába költözött — a próba sarja csak a válaszban él, kártyája nincs:
       // az ablakot a kódból nyitjuk)
       await lap.ertekel("import('./js/koinoBekapcsolodas.js').then((m) => m.bekapcsolodasMegnyitasa()).then(() => 'nyitva')");
       if (!(await varVmire("!!document.querySelector('.koino-bekapcsolodas-sor button[data-muvelet=\"megerosites\"]')"))) hibak.push('a bekapcsolódás sora nem jött');

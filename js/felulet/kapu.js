@@ -77,14 +77,14 @@ const TIPUSOK = {
 /**
  * ⭐ 1. ŐR — A JELSZÓ.
  *
- * Indításkor születik, és csak a képernyőn jelenik meg (meg a címben, amit megnyitsz).
+ * Indításkor létrejön, és csak a képernyőn jelenik meg (meg a címben, amit megnyitsz).
  * Sehol nem tároljuk: ha újraindítod a felületet, új jelszó lesz. ⚠️ *Ettől nem is
  * szivároghat el egy fájlból.*
  *
  * Kétféleképpen fogadjuk el, és ennek oka van: a **címsorból** (`?kulcs=…`) az első
  * megnyitásnál — mert a böngésző címsora az egyetlen, amit kézzel át tudsz adni —, és
  * **fejlécből** (`X-Koino-Kulcs`) utána, mert a lap `fetch`-jei azt küldik. ⭐ D101 (M5): a
- * fejléc `Authorization: Bearer <jelszó>` alakban is jöhet — az örökölt `StrukturaModal` a
+ * fejléc `Authorization: Bearer <jelszó>` alakban is jöhet — az átvett `StrukturaModal` a
  * letöltését nyers `fetch`-csel, így küldi (a prototípus JWT-jének helyén ugyanaz a jelszó).
  */
 function jelszoRendben(keres, kereses, jelszo) {
@@ -278,7 +278,7 @@ async function kereskezeles(keres, valasz, { gyoker, kezelo, kulcs, port, testKo
   //
   // ⚠️⚠️ EZ A HATÁR 2026-09-06-ÁN TOLÓDOTT IDE (5.3), ÉS AZ INDOKLÁS FONTOS.
   //
-  // Eddig MINDEN kérés jelszót kívánt. Amikor az örökölt kártyák átjöttek, kiderült, hogy
+  // Eddig MINDEN kérés jelszót kívánt. Amikor az átvett kártyák átjöttek, kiderült, hogy
   // ez nem tartható: a `Kartya.js` sima `fetch('./html/components/kartya/kartya.html')`-lel
   // tölti a sablonját, a CSS pedig `<link>`-kel jön — **egyik sem küld fejlécet**, és a
   // címükbe sem tudunk jelszót tenni. Két rossz út és egy jó volt:

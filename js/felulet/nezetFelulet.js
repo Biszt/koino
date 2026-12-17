@@ -74,7 +74,7 @@ export const NEZET_OR = '(function () { ["RTCPeerConnection", "webkitRTCPeerConn
 /**
  * ⭐ A KLIENS — a `koinoNezet` objektum a nézetben: `kerdez(kerdes, adat)` → ígéret a válaszra; `figyel(esemeny, fv)` (ma a
  * `valtozas`: a csere újat hozott); `valtozat` (a felület változata). A lapnak `postMessage`-en szól (`{ koinoNezet: <változat>, id,
- * kerdes, adat }`), és csak a szülője üzenetére figyel. Nem írható felül (a nézet kódja ez után fut). ⭐ D137 ③: a nyilatkozat
+ * kerdes, adat }`), és csak a töve üzenetére figyel. Nem írható felül (a nézet kódja ez után fut). ⭐ D137 ③: a nyilatkozat
  * változatával.
  * @param {number} [v] - a felület változata
  */
@@ -126,7 +126,7 @@ export function nezetEntitasa(k) {
     azonosito: szoveg(k?.azonosito),
     tipus: szoveg(k?.tipus),
     cim: szoveg(k?.cim) ?? '',
-    szulo: szoveg(k?.szulo),
+    tove: szoveg(k?.tove),
     gondolatTipus: besorolas(k?.gondolatTipus),
     kategoriak: (Array.isArray(k?.kategoriak) ? k.kategoriak : []).map(besorolas).filter(Boolean),
     osszesPont: egesz(k?.osszesPont),
@@ -161,7 +161,7 @@ export const NEZET_KERDES_MEZOI = Object.freeze({
   koino: Object.freeze([]),
   en: Object.freeze([]),
   entitasok: Object.freeze(['kurzor', 'darab', 'rendezes', 'irany', 'ag', 'tipus', 'gondolatTipus', 'kategoria', 'minPont']),
-  gyerekek: Object.freeze(['szulo', 'minPont', 'kurzor', 'darab']),
+  hajtasok: Object.freeze(['tove', 'minPont', 'kurzor', 'darab']),
   szoveg: Object.freeze(['azonosito'])
 });
 
@@ -172,17 +172,17 @@ const AZONOSITO = /^[A-Za-z0-9_-]{43}$/;
 const TIPUS_NEV = /^[A-Za-z]{1,40}$/;
 
 /**
- * ⭐⭐ D137 ④: a `gyerekek` kérdés kurzora — a síkidomé (`{ pont, id }`), a nézetnek egy átlátszatlan szövegként (amit a válasz
+ * ⭐⭐ D137 ④: a `hajtasok` kérdés kurzora — a síkidomé (`{ pont, id }`), a nézetnek egy átlátszatlan szövegként (amit a válasz
  * `kovetkezo`-ja ad, azt adja vissza).
  * @param {{pont: number, id: string}|null} k
  * @returns {string|null}
  */
-export function gyerekKurzor(k) {
+export function hajtasKurzor(k) {
   if (!k || !Number.isFinite(k.pont) || typeof k.id !== 'string') return null;
   return Buffer.from(JSON.stringify({ p: k.pont, i: k.id }), 'utf8').toString('base64url');
 }
 
-function gyerekKurzorbol(sz) {
+function hajtasKurzorbol(sz) {
   try {
     const o = JSON.parse(Buffer.from(String(sz), 'base64url').toString('utf8'));
     return Number.isFinite(o?.p) && typeof o?.i === 'string' && AZONOSITO.test(o.i) ? { pont: o.p, id: o.i } : null;
@@ -210,7 +210,7 @@ function pontKuszob(x) {
 /**
  * Egy kérdés alakja (a lapról jön, a nézet szava): melyik kérdés, és az adata — a hibásat megnevezve elutasítjuk. ⭐ D137 ③: a nézet
  * változata szerint (a program a `NEZET_KERDESEK`-et válaszolja abból, ami a változatban van). ⭐⭐ D137 ④: az adat mezői szigorúan
- * (`NEZET_KERDES_MEZOI`); az `entitasok` szűrői és a `gyerekek` (a síkidom kérdése).
+ * (`NEZET_KERDES_MEZOI`); az `entitasok` szűrői és a `hajtasok` (a síkidom kérdése).
  * @param {*} kerdes
  * @param {*} adat
  * @param {number} [felulet] - a nézet nyilatkozatának változata
@@ -235,7 +235,7 @@ export function nezetKerdesAlakja(kerdes, adat, felulet = NEZET_FELULET) {
   }
   const darabja = (x) => (Number.isSafeInteger(x) ? Math.min(Math.max(x, 1), NEZET_LAP_DARAB) : NEZET_LAP_DARAB);
   if (kerdes === 'entitasok') {
-    // a sorrend a pakli négy rendezése közül (alapból a fa sorrendje: a szülő a gyermekei előtt)
+    // a sorrend a pakli négy rendezése közül (alapból a fa sorrendje: a tő a hajtásai előtt)
     const rendezes = a.rendezes === undefined || a.rendezes === null ? 'hierarchikus' : a.rendezes;
     if (!RENDEZESEK.includes(rendezes)) return { hiba: 'Ismeretlen rendezés: ' + String(rendezes).slice(0, 40) + ' — választható: ' + RENDEZESEK.join(', ') };
     const irany = a.irany === 'csokkeno' || (a.irany == null && rendezes !== 'hierarchikus') ? 'csokkeno' : 'novekvo';
@@ -252,16 +252,16 @@ export function nezetKerdesAlakja(kerdes, adat, felulet = NEZET_FELULET) {
     return { kerdes, adat: { kurzor: typeof a.kurzor === 'string' ? a.kurzor.slice(0, 1024) : null, darab: darabja(a.darab), rendezes, irany,
       ag: a.ag ?? null, szuro: { tipusok: tipus.lista, gondolatTipusok: gondolatTipus.lista, kategoriak: kategoria.lista, minPont: min.pont } } };
   }
-  if (kerdes === 'gyerekek') {
-    // ⭐⭐ D137 ④: a síkidom kérdése — egy szülő (null: a legfelső szint) gyerekei a pontjuk szerint, a küszöb fölött
-    if (a.szulo !== undefined && a.szulo !== null && (typeof a.szulo !== 'string' || !AZONOSITO.test(a.szulo))) {
-      return { hiba: 'A `szulo` egy entitás azonosítója (vagy null: a legfelső szint).' };
+  if (kerdes === 'hajtasok') {
+    // ⭐⭐ D137 ④: a síkidom kérdése — egy tő (null: a legfelső szint) hajtásai a pontjuk szerint, a küszöb fölött
+    if (a.tove !== undefined && a.tove !== null && (typeof a.tove !== 'string' || !AZONOSITO.test(a.tove))) {
+      return { hiba: 'A `tove` egy entitás azonosítója (vagy null: a legfelső szint).' };
     }
     const min = pontKuszob(a.minPont);
     if (min.hiba) return { hiba: min.hiba };
-    const kurzor = a.kurzor === undefined || a.kurzor === null ? null : gyerekKurzorbol(a.kurzor);
+    const kurzor = a.kurzor === undefined || a.kurzor === null ? null : hajtasKurzorbol(a.kurzor);
     if (a.kurzor !== undefined && a.kurzor !== null && !kurzor) return { hiba: 'Értelmezhetetlen kurzor — az előző válasz `kovetkezo`-ját add vissza.' };
-    return { kerdes, adat: { szulo: a.szulo ?? null, minPont: min.pont, kurzor, darab: darabja(a.darab) } };
+    return { kerdes, adat: { tove: a.tove ?? null, minPont: min.pont, kurzor, darab: darabja(a.darab) } };
   }
   return { kerdes, adat: kerdes === 'szoveg' ? { azonosito: a.azonosito } : {} };
 }

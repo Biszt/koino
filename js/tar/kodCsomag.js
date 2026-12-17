@@ -1,7 +1,7 @@
 // js/tar/kodCsomag.js
 
 // Felelősség: ⭐⭐ D119 (①a) — A KÓD-CSOMAG: a futó program teljes kódja tartalom-címzetten — a koino-verzió kártya „Kód”
-// fülének és a gyermek születésének (`program`) alapja (Csaba: „az egyik fülben ott kéne hogy legyen a teljes kód, hogy
+// fülének és a sarj létrejöttének (`program`) alapja (Csaba: „az egyik fülben ott kéne hogy legyen a teljes kód, hogy
 // mindenki le tudja ellenőrizni”).
 //
 // ===== A JEGYZÉK =====
@@ -204,7 +204,7 @@ export async function kodJegyzekOlvasasa(hivatkozas, olvas) {
 //
 // A MAG JEGYZÉKE: `{ fajta: 'koino-mag-1', belepok, fajlok: [[út, lenyomat, bájt], …], kulsok }` — a fájlok sorvég nélkül (mint a
 // kód-csomagban), a `kulsok` a beépített modulok neve (`node:crypto` …; a Node változatát nem köti — kimondott határ). A
-// lenyomata a MAG NEVE: ezt nevezi meg a koino születése (PR1), és a lap ezzel veti össze a futó programot (PR3).
+// lenyomata a MAG NEVE: ezt nevezi meg a koino létrejötte (PR1), és a lap ezzel veti össze a futó programot (PR3).
 // ⚠️ A jegyzék a fájlok BÁJTJAIT köti, a kommentjeiket is: egy csak kommentet érintő javítás a magban is „más számítás” — a 89.
 // mérés szerint ritka, és a mag a közösség életében amúgy is a legritkábban változó réteg.
 

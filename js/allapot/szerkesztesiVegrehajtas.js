@@ -2,11 +2,11 @@
 
 // Felelősség: RÁVEZETNI az elfogadott egyezményeket az entitásokra.
 //
-// ===== ⛔⛔ MIÉRT SZÜLETETT EZ A FÁJL (2026-09-06, mérve) =====
+// ===== ⛔⛔ MIÉRT JÖTT LÉTRE EZ A FÁJL (2026-09-06, mérve) =====
 //
 // A Szakasz 5.3 (a kártyák) első órájában kiderült, hogy hiányzik a talaj alóluk:
 //
-//     javaslat: „MEGVALTOZTATOTT CIM"  →  ELFOGADVA  →  📜 EGYEZMÉNY megszületett
+//     javaslat: „MEGVALTOZTATOTT CIM"  →  ELFOGADVA  →  📜 EGYEZMÉNY létrejött
 //     a gondolat viszont továbbra is:      tiFKe5ig  EREDETI CIM
 //
 // A `javaslatSzamitas.js` kiszámolta az egyezményt és megőrizte benne a `valtozas`-t — de
@@ -44,7 +44,7 @@ import { ervenyesSzovegErtek, azonosSzoveg } from '../esemeny/szovegDarab.js';
 // ⭐⭐⭐ A SZÁRMAZTATOTT AZONOSÍTÓ
 // ===================================
 //
-// A különváláskor **új entitás születik**, amihez nem tartozik esemény — se a
+// A különváláskor **új entitás létrejön**, amihez nem tartozik esemény — se a
 // különválóknak, se senkinek. Kell tehát egy név, amit **minden készülék ugyanúgy számol
 // ki**.
 //
@@ -73,7 +73,7 @@ async function szarmaztatottAzonosito(forras, egyezmeny) {
 //
 // ✅ 2026-09-07 óta MIND A NÉGY meg van építve. Az `Egyesites` jött utoljára, mert az az
 // egyetlen, ami entitásokat von össze — és mert azonosító-kérdést vetett fel: Csaba
-// döntése szerint **nem születik új azonosító, az ELSŐ érintett olvasztja be a többit**
+// döntése szerint **nem jön létre új azonosító, az ELSŐ érintett olvasztja be a többit**
 // (lásd az `egyesites` függvénynél).
 export const ISMERT_MUVELETEK = ['Modositas', 'Athelyezes', 'Torles', 'Egyesites'];
 
@@ -182,42 +182,42 @@ function modositas(entitas, valtozas) {
 }
 
 /**
- * ÁTHELYEZÉS — más szülő alá.
+ * ÁTHELYEZÉS — más tő alá.
  *
  * ⚠️⚠️ ÉS A CSAPDA, AMI MIATT NEM EGYSORNYI: egy áthelyezés **kört** csinálhat a fában
- * (A alá kerül B, miközben B már A leszármazottja). Egy kör az ág-összesítéseket és a
+ * (A alá kerül B, miközben B már Az ágbelije). Egy kör az ág-összesítéseket és a
  * hierarchikus rendezést végtelen bejárásba vinné. ⭐ A `pakli.js` ugyan véd magát látogatott
  * halmazzal, de a helyes válasz az, hogy **a kört létre se hozzuk**.
  */
 function athelyezes(entitas, valtozas, entitasok) {
-  const ujSzulo = valtozas?.szulo ?? null;
+  const ujTove = valtozas?.tove ?? null;
 
-  if (ujSzulo !== null && typeof ujSzulo !== 'string') {
-    return { rendben: false, ok: 'az áthelyezés nem nevezett meg szülőt' };
+  if (ujTove !== null && typeof ujTove !== 'string') {
+    return { rendben: false, ok: 'az áthelyezés nem nevezett meg tövet' };
   }
-  if (ujSzulo === entitas.azonosito) {
-    return { rendben: false, ok: 'egy entitás nem lehet a saját szülője' };
+  if (ujTove === entitas.azonosito) {
+    return { rendben: false, ok: 'egy entitás nem lehet a saját töve' };
   }
-  // A gyökérre helyezés (szulo: null) mindig rendben van.
-  if (ujSzulo !== null) {
-    if (!entitasok.has(ujSzulo)) {
-      return { rendben: false, ok: 'a megnevezett szülő nem létezik (talán elfelejtették)' };
+  // A gyökérre helyezés (tove: null) mindig rendben van.
+  if (ujTove !== null) {
+    if (!entitasok.has(ujTove)) {
+      return { rendben: false, ok: 'a megnevezett tő nem létezik (talán elfelejtették)' };
     }
-    // ⛔ Kör-ellenőrzés: az új szülő nem lehet a saját leszármazottunk.
+    // ⛔ Kör-ellenőrzés: az új tő nem lehet a saját ágbelink.
     const latott = new Set([entitas.azonosito]);
-    let jaro = ujSzulo;
+    let jaro = ujTove;
     while (jaro && entitasok.has(jaro)) {
       if (jaro === entitas.azonosito) {
         return { rendben: false, ok: '⛔ az áthelyezés KÖRT csinálna a fában' };
       }
       if (latott.has(jaro)) break;              // már meglévő kör: nem a mi dolgunk
       latott.add(jaro);
-      jaro = entitasok.get(jaro).szulo;
+      jaro = entitasok.get(jaro).tove;
     }
   }
 
-  entitas.szulo = ujSzulo;
-  return { rendben: true, mezok: ['szulo'] };
+  entitas.tove = ujTove;
+  return { rendben: true, mezok: ['tove'] };
 }
 
 /**
@@ -253,15 +253,15 @@ function kuszobokKorre(allapot, entitasAzonosito, kor) {
 }
 
 /**
- * ⭐⭐⭐ A LESZÁRMAZOTTAK SZÉTOSZTÁSA — egyenként, három kimenettel.
+ * ⭐⭐⭐ AZ ÁGBELIEK SZÉTOSZTÁSA — egyenként, három kimenettel.
  *
- * A prototípus `_leszarmazottakSzetosztasa`-ja: minden leszármazottnál külön megnézzük, kinek
+ * A prototípus `_agbeliekSzetosztasa`-ja: minden ágbelinél külön megnézzük, kinek
  * van rajta pontja, és ebből három eset lehet:
  *
- *   · **MARAD** — a különválók közül senkinek nincs rajta pontja. ⚠️ Ha a szülője elköltözött,
- *     ez árván maradna: a legközelebbi MEGMARADT ősre kötjük át (Csaba, 2026-08-25).
+ *   · **MARAD** — a különválók közül senkinek nincs rajta pontja. ⚠️ Ha a töve elköltözött,
+ *     ez tő nélkül maradna: a legközelebbi MEGMARADT tőre kötjük át (Csaba, 2026-08-25).
  *   · **KÖLTÖZIK** — csak a különválóknak van rajta pontja: az egész entitás átvándorol,
- *     a pontjaival együtt. Nincs pont-mozgatás, csak a szülője változik.
+ *     a pontjaival együtt. Nincs pont-mozgatás, csak a töve változik.
  *   · **DUPLÁZÓDIK** — mindkét oldalnak van rajta pontja, tehát mindkét ágon kell egy példány.
  *
  * ⭐⭐ ÉS A DUPLÁZÓDÁSNÁL A FEJSZÁM DÖNT (Csaba, 2026-09-08): *„ha többen vannak valahol a
@@ -271,67 +271,67 @@ function kuszobokKorre(allapot, entitasAzonosito, kor) {
  * senkit nem jutalmazó választás (ugyanaz a mintázat, mint az elágazás-feloldásnál).
  *
  * ⚠️ **A gyökérnél NEM a fejszám dönt, hanem a főág tartja az azonosítót** — ez a prototípus
- * viselkedése, és Csaba a fejszám-szabályt a duplázódó leszármazottakra mondta ki. ⏸️ Ha a
+ * viselkedése, és Csaba a fejszám-szabályt a duplázódó ágbeliekre mondta ki. ⏸️ Ha a
  * gyökérre is ki kell terjeszteni, az külön döntés.
  *
  * @returns {Promise<{marad: number, koltozott: number, duplazodott: number, ujak: Array}>}
  */
-async function leszarmazottakSzetosztasa(allapot, foag, ujAg, kulonvalok, egyezmeny) {
+async function agbeliekSzetosztasa(allapot, foag, ujAg, kulonvalok, egyezmeny) {
   const entitasok = allapot.entitasok;
 
-  // ----- A GYEREK-TÉRKÉP, DETERMINISZTIKUS SORRENDBEN -----
-  // ⚠️ A sorrend nem mindegy: a duplázódásnál új entitások születnek, és két gépnek
+  // ----- A HAJTÁS-TÉRKÉP, DETERMINISZTIKUS SORRENDBEN -----
+  // ⚠️ A sorrend nem mindegy: a duplázódásnál új entitások létrejönnek, és két gépnek
   // ugyanazokat a neveket kell adnia. Az azonosító szerinti rendezés ezt garantálja.
-  const gyerekek = new Map();
+  const hajtasok = new Map();
   for (const e of entitasok.values()) {
-    if (!e.szulo) continue;
-    // ⛔ CSAK A GONDOLATOK (a prototípus `kulonvalasService.js`-e: `findBySzuloId(…, 'Gondolat')`). A
+    if (!e.tove) continue;
+    // ⛔ CSAK A GONDOLATOK (a prototípus `kulonvalasService.js`-e: `findByToveId(…, 'Gondolat')`). A
     // javaslat és az egyezmény a FŐÁGON marad — nem költözik és nem duplázódik. ⭐ Ez D85/2 óta látszik:
     // az ellenzőknek is pontjuk van a javaslaton (a szavazati jogukhoz), és enélkül az elfogadott
     // egyezmény a külön ágra is átmásolódna — arra az ágra, amelyik épp elutasította.
     if ((e.tipus ?? 'Gondolat') !== 'Gondolat') continue;
-    if (!gyerekek.has(e.szulo)) gyerekek.set(e.szulo, []);
-    gyerekek.get(e.szulo).push(e);
+    if (!hajtasok.has(e.tove)) hajtasok.set(e.tove, []);
+    hajtasok.get(e.tove).push(e);
   }
-  for (const lista of gyerekek.values()) {
+  for (const lista of hajtasok.values()) {
     lista.sort((a, b) => (a.azonosito < b.azonosito ? -1 : a.azonosito > b.azonosito ? 1 : 0));
   }
 
-  // A két „legközelebbi ős" nyilvántartás — a gyökér mindkettőben önmaga párja.
-  const ujAgSzuloje = new Map([[foag.azonosito, ujAg.azonosito]]);
-  const foagSzuloje = new Map([[foag.azonosito, foag.azonosito]]);
+  // A két „legközelebbi tő" nyilvántartás — a gyökér mindkettőben önmaga párja.
+  const ujAgTove = new Map([[foag.azonosito, ujAg.azonosito]]);
+  const foagTove = new Map([[foag.azonosito, foag.azonosito]]);
 
   const eredmeny = { marad: 0, koltozott: 0, duplazodott: 0, ujak: [] };
 
-  // ----- BEJÁRÁS: SZÜLŐ ELŐBB, MINT A GYEREK -----
+  // ----- BEJÁRÁS: TŐ ELŐBB, MINT A HAJTÁS -----
   // ⛔ Kör-őrrel: egy kör itt végtelen ciklus lenne.
-  const sor = [...(gyerekek.get(foag.azonosito) ?? [])];
+  const sor = [...(hajtasok.get(foag.azonosito) ?? [])];
   const latott = new Set([foag.azonosito]);
 
   while (sor.length) {
     const e = sor.shift();
     if (latott.has(e.azonosito)) continue;
     latott.add(e.azonosito);
-    for (const gy of (gyerekek.get(e.azonosito) ?? [])) sor.push(gy);
+    for (const gy of (hajtasok.get(e.azonosito) ?? [])) sor.push(gy);
 
     const viszik = kulonvalok.filter((sz) => (e.hozzajarulok.get(sz)?.pont ?? 0) > 0);
     const maradok = [...e.hozzajarulok.keys()].filter((sz) => !viszik.includes(sz));
 
     // ----- (1) MARAD -----
     if (!viszik.length) {
-      const hova = foagSzuloje.get(e.szulo) ?? foag.azonosito;
-      if (e.szulo !== hova) e.szulo = hova;          // árva lett → átkötés
-      foagSzuloje.set(e.azonosito, e.azonosito);
-      ujAgSzuloje.set(e.azonosito, ujAgSzuloje.get(e.szulo) ?? ujAg.azonosito);
+      const hova = foagTove.get(e.tove) ?? foag.azonosito;
+      if (e.tove !== hova) e.tove = hova;          // tő nélküli lett → átkötés
+      foagTove.set(e.azonosito, e.azonosito);
+      ujAgTove.set(e.azonosito, ujAgTove.get(e.tove) ?? ujAg.azonosito);
       eredmeny.marad++;
       continue;
     }
 
     // ----- (2) KÖLTÖZIK -----
     if (!maradok.length) {
-      e.szulo = ujAgSzuloje.get(e.szulo) ?? ujAg.azonosito;
-      ujAgSzuloje.set(e.azonosito, e.azonosito);
-      foagSzuloje.set(e.azonosito, foagSzuloje.get(e.szulo) ?? foag.azonosito);
+      e.tove = ujAgTove.get(e.tove) ?? ujAg.azonosito;
+      ujAgTove.set(e.azonosito, e.azonosito);
+      foagTove.set(e.azonosito, foagTove.get(e.tove) ?? foag.azonosito);
       eredmeny.koltozott++;
       continue;
     }
@@ -350,13 +350,13 @@ async function leszarmazottakSzetosztasa(allapot, foag, ujAg, kulonvalok, egyezm
       cim: e.cim,
       szoveg: e.szoveg,
       // A másolat a MÁSIK ágra kerül, mint az eredeti.
-      szulo: kulonvaloTartja
-        ? (foagSzuloje.get(e.szulo) ?? foag.azonosito)
-        : (ujAgSzuloje.get(e.szulo) ?? ujAg.azonosito),
+      tove: kulonvaloTartja
+        ? (foagTove.get(e.tove) ?? foag.azonosito)
+        : (ujAgTove.get(e.tove) ?? ujAg.azonosito),
       ikon: e.ikon ?? null,
       gondolatTipus: e.gondolatTipus ?? null,
       kategoriak: [...(e.kategoriak ?? [])],
-      ...(e.koinoVerzio ? { koinoVerzio: e.koinoVerzio } : {}),   // ⭐ D119: a koino-verzió gyermeke és kódja
+      ...(e.koinoVerzio ? { koinoVerzio: e.koinoVerzio } : {}),   // ⭐ D119: a koino-verzió sarja és kódja
       meret: e.meret,
       agMeret: e.meret,
       // ⭐ A SZERZŐ MÁSOLÓDIK (Csaba) — attól függetlenül, hogy tulajdonos-e még.
@@ -375,27 +375,27 @@ async function leszarmazottakSzetosztasa(allapot, foag, ujAg, kulonvalok, egyezm
       e.hozzajarulok.delete(sz);
     }
 
-    // Az eredeti a saját oldalán marad — a szülője a megfelelő ághoz kötve.
-    e.szulo = kulonvaloTartja
-      ? (ujAgSzuloje.get(e.szulo) ?? ujAg.azonosito)
-      : (foagSzuloje.get(e.szulo) ?? foag.azonosito);
+    // Az eredeti a saját oldalán marad — a töve a megfelelő ághoz kötve.
+    e.tove = kulonvaloTartja
+      ? (ujAgTove.get(e.tove) ?? ujAg.azonosito)
+      : (foagTove.get(e.tove) ?? foag.azonosito);
 
     entitasok.set(masolatAzonosito, masolat);
 
-    // ⭐ A KÉT PÉLDÁNY IS TESTVÉR — ugyanaz a „Másik ág" fül, mint a gyökérnél.
-    const mikor = egyezmeny.megszuletett;
+    // ⭐ A KÉT PÉLDÁNY IS SZOMSZÉD — ugyanaz a „Másik ág" fül, mint a gyökérnél.
+    const mikor = egyezmeny.letrejott;
     e.kulonvalasok = [...(e.kulonvalasok ?? []), {
-      testverId: masolatAzonosito, testverTipus: masolat.tipus, testverCim: masolat.cim,
+      szomszedId: masolatAzonosito, szomszedTipus: masolat.tipus, szomszedCim: masolat.cim,
       agSzerep: 'foag', kulonvalasIdeje: mikor, egyezmeny: egyezmeny.javaslat
     }];
     masolat.kulonvalasok = [{
-      testverId: e.azonosito, testverTipus: e.tipus, testverCim: e.cim,
+      szomszedId: e.azonosito, szomszedTipus: e.tipus, szomszedCim: e.cim,
       agSzerep: 'mellekag', kulonvalasIdeje: mikor, egyezmeny: egyezmeny.javaslat
     }];
 
     // A két ág horgonyai: melyik példány folytatja hol.
-    ujAgSzuloje.set(e.azonosito, kulonvaloTartja ? e.azonosito : masolatAzonosito);
-    foagSzuloje.set(e.azonosito, kulonvaloTartja ? masolatAzonosito : e.azonosito);
+    ujAgTove.set(e.azonosito, kulonvaloTartja ? e.azonosito : masolatAzonosito);
+    foagTove.set(e.azonosito, kulonvaloTartja ? masolatAzonosito : e.azonosito);
 
     eredmeny.duplazodott++;
     eredmeny.ujak.push({
@@ -419,7 +419,7 @@ async function leszarmazottakSzetosztasa(allapot, foag, ujAg, kulonvalok, egyezm
  * szétválás ára.*
  *
  * ⭐ ÉS A KÉT ÁG ÖSSZE VAN KÖTVE: mindkettő jegyzi, melyik egyezményből vált szét, és hol a
- * testvére (`kulonvalasok`). ⚠️ Ez a mező **a prototípus kártyájának alakja** — a
+ * szomszédja (`kulonvalasok`). ⚠️ Ez a mező **a prototípus kártyájának alakja** — a
  * `GondolatKartya.js` „Másik ág" füle pontosan ezt olvassa. *Nem kell kitalálni.*
  *
  * @param {Object} entitas - a főág (MÁR módosítva)
@@ -455,12 +455,12 @@ async function kulonvalas(entitas, regi, kulonvalok, egyezmeny, allapot) {
     tipus: entitas.tipus,
     cim: regi.cim,
     szoveg: regi.szoveg,
-    szulo: entitas.szulo,
+    tove: entitas.tove,
     ikon: entitas.ikon ?? null,
     // ⭐⭐ D133 (5.): a besorolás is a vitt változaté (elfogadottnál a régi, elvetettnél a javasolt) — ha az megnevezi
     gondolatTipus: 'gondolatTipus' in regi ? regi.gondolatTipus : (entitas.gondolatTipus ?? null),
     kategoriak: [...('kategoriak' in regi ? regi.kategoriak : (entitas.kategoriak ?? []))],
-    ...(entitas.koinoVerzio ? { koinoVerzio: entitas.koinoVerzio } : {}),   // ⭐ D119: a koino-verzió gyermeke és kódja
+    ...(entitas.koinoVerzio ? { koinoVerzio: entitas.koinoVerzio } : {}),   // ⭐ D119: a koino-verzió sarja és kódja
     // ⭐⭐ D129: a kézikönyv-entitásból különvált ág HÉTKÖZNAPI gondolat (nem kézikönyv — a D14 alá esik), de megjegyzi, melyik
     // kézikönyv-névből vált ki: ha a közösség még nem módosította (a cím és a szöveg üres), a lap az eredeti szöveget rajzolja.
     ...(entitas.rendszer !== undefined ? { rendszerbol: entitas.rendszer } : {}),
@@ -498,19 +498,19 @@ async function kulonvalas(entitas, regi, kulonvalok, egyezmeny, allapot) {
   allapot.entitasok.set(ujAzonosito, ujAg);
 
   // ----- A KÉT ÁG ÖSSZEKÖTÉSE (a kártya „Másik ág" füle) -----
-  const mikor = egyezmeny.megszuletett;
+  const mikor = egyezmeny.letrejott;
   entitas.kulonvalasok = [...(entitas.kulonvalasok ?? []), {
-    testverId: ujAzonosito, testverTipus: ujAg.tipus, testverCim: ujAg.cim,
+    szomszedId: ujAzonosito, szomszedTipus: ujAg.tipus, szomszedCim: ujAg.cim,
     agSzerep: 'foag', kulonvalasIdeje: mikor, egyezmeny: egyezmeny.javaslat
   }];
   ujAg.kulonvalasok = [{
-    testverId: entitas.azonosito, testverTipus: entitas.tipus, testverCim: entitas.cim,
+    szomszedId: entitas.azonosito, szomszedTipus: entitas.tipus, szomszedCim: entitas.cim,
     agSzerep: 'mellekag', kulonvalasIdeje: mikor, egyezmeny: egyezmeny.javaslat
   }];
 
-  // ----- ⭐⭐ ÉS A LESZÁRMAZOTTAK, EGYENKÉNT -----
-  // ⚠️ A gyökér szétválasztása UTÁN, mert a leszármazottak a két ág horgonyaihoz kötődnek.
-  const leszarmazottak = await leszarmazottakSzetosztasa(
+  // ----- ⭐⭐ ÉS AZ ÁGBELIEK, EGYENKÉNT -----
+  // ⚠️ A gyökér szétválasztása UTÁN, mert az ágbeliek a két ág horgonyaihoz kötődnek.
+  const agbeliek = await agbeliekSzetosztasa(
     allapot, entitas, ujAg, viszik.map((v) => v.szerzo), egyezmeny);
 
   return {
@@ -519,7 +519,7 @@ async function kulonvalas(entitas, regi, kulonvalok, egyezmeny, allapot) {
     kulonvaltAg: ujAzonosito,
     atvittEmberek: viszik.length,
     atvittPontok: viszik.reduce((ossz, v) => ossz + v.adat.pont, 0),
-    leszarmazottak
+    agbeliek
   };
 }
 
@@ -540,13 +540,13 @@ async function kulonvalas(entitas, regi, kulonvalok, egyezmeny, allapot) {
  *     veszi őket egy `TudatpontRendezes(entitás, 0)` eseménnyel — ez a **kézi út**
  *     (4. szabály), és a felület fel is ajánlhatja.
  *
- * ⭐ A gyerekek NEM tűnnek el: a `szerkezetIgazitasa` felviszi őket a legközelebbi élő
- * felmenőhöz — pontosan a prototípus kaszkádja.
+ * ⭐ A hajtások NEM tűnnek el: a `szerkezetIgazitasa` felviszi őket a legközelebbi élő
+ * tőhöz — pontosan a prototípus kaszkádja.
  *
  * ⭐ És ezzel **az egyezmény helye is megoldódik magától** (a leltár 2.2 pontja: *„Törlés →
- * az érintett szülője"*): a szerkesztési egyezmény ugyanaz az entitás, mint a javaslat, a
- * szülője pedig az érintett — ha az érintett eltűnik, az árva-szabály **felviszi a törölt
- * entitás szülőjéhez**. Külön eset nélkül, ugyanabból a szabályból.
+ * az érintett töve"*): a szerkesztési egyezmény ugyanaz az entitás, mint a javaslat, a
+ * töve pedig az érintett — ha az érintett eltűnik, a tő nélküli hajtás szabálya **felviszi a törölt
+ * entitás tövéhez**. Külön eset nélkül, ugyanabból a szabályból.
  */
 function torles(entitas, allapot, egyezmeny) {
   allapot.entitasok.delete(entitas.azonosito);
@@ -581,8 +581,8 @@ function torles(entitas, allapot, egyezmeny) {
   allapot.torlesek.push({
     entitas: entitas.azonosito,
     javaslat: egyezmeny.javaslat,
-    megszuletett: egyezmeny.megszuletett,
-    allas: [egyezmeny.javaslat, egyezmeny.megszuletett,
+    letrejott: egyezmeny.letrejott,
+    allas: [egyezmeny.javaslat, egyezmeny.letrejott,
       p.tamogatok, p.ellenzok, p.tartozkodok, p.szavazok, p.nevezo].join('|'),
     // ⭐⭐ ÉS KIK VOLTAK A GAZDÁI — a felszabadítás BIZONYÍTÉKÁHOZ (2026-09-08).
     //
@@ -592,7 +592,7 @@ function torles(entitas, allapot, egyezmeny) {
     // idő lenne, amit a koino felsorol. *Bizonyíték, nem valószínűség.*
     //
     // ⚠️ A törlés UTÁN már nem olvasható ki, ezért itt kell feljegyezni — ugyanaz a
-    // sorrend-kényszer, mint a prototípus `torlesiVegrehajto`-jánál a szülővel.
+    // sorrend-kényszer, mint a prototípus `torlesiVegrehajto`-jánál a tővel.
     gazdak: [...entitas.hozzajarulok.keys()]
   });
 
@@ -606,14 +606,14 @@ function torles(entitas, allapot, egyezmeny) {
 }
 
 /**
- * A LEGKÖZELEBBI KÖZÖS ŐS — a prototípus `_legkozelebbiKozosSzulo`-ja.
+ * A LEGKÖZELEBBI KÖZÖS TŐ — a prototípus `_legkozelebbiKozosTove`-ja.
  *
- * *„Minden forráshoz felépítjük az ős-láncot (a forrásokat kihagyva), és az első olyan őst
- * választjuk, ami MINDEGYIK láncban szerepel (a legmélyebbet)."* Ha nincs közös ős, a
+ * *„Minden forráshoz felépítjük a tő-láncot (a forrásokat kihagyva), és az első olyan tövet
+ * választjuk, ami MINDEGYIK láncban szerepel (a legmélyebbet)."* Ha nincs közös tő, a
  * gyökér (`null`).
  *
  * ⭐ Ide kerül az egyesített gondolat, ha a javaslat nem mond mást. Ha a források egy
- * szülő alatt vannak, ez pontosan az a szülő — vagyis a szokásos esetben **semmi nem
+ * tő alatt vannak, ez pontosan az a tő — vagyis a szokásos esetben **semmi nem
  * mozdul**.
  */
 function legkozelebbiKozosOs(entitasok, forrasAzonositok) {
@@ -621,20 +621,20 @@ function legkozelebbiKozosOs(entitasok, forrasAzonositok) {
   for (const azonosito of forrasAzonositok) {
     const lanc = [];
     const latott = new Set([azonosito]);
-    let jaro = entitasok.get(azonosito)?.szulo ?? null;
+    let jaro = entitasok.get(azonosito)?.tove ?? null;
     while (jaro !== null && entitasok.has(jaro)) {
       if (latott.has(jaro)) break;                       // ⛔ kör-őr
       latott.add(jaro);
       if (!forrasAzonositok.has(jaro)) lanc.push(jaro);  // a forrásokat kihagyjuk
-      jaro = entitasok.get(jaro).szulo ?? null;
+      jaro = entitasok.get(jaro).tove ?? null;
     }
     lancok.push(lanc);
   }
   if (!lancok.length) return null;
 
   const [elso, ...tobbi] = lancok;
-  for (const os of elso) {
-    if (tobbi.every((lanc) => lanc.includes(os))) return os;
+  for (const to of elso) {
+    if (tobbi.every((lanc) => lanc.includes(to))) return to;
   }
   return null;
 }
@@ -642,24 +642,24 @@ function legkozelebbiKozosOs(entitasok, forrasAzonositok) {
 /**
  * ⛔ AZ EGYESÍTÉS KIMONDOTT HELYE — miért nem lehet az (a nagy ⓘ-bővítés C2, 2026-12-04).
  *
- * A gyökér (`null`) mindig jó. Egyébként a szülőnek léteznie kell, nem lehet maga is egyesítendő forrás (az beolvad
- * vagy megmarad, de az egyesített nem kerülhet alá), és nem lehet egy forrás LESZÁRMAZOTTJA (kör lenne a fában).
+ * A gyökér (`null`) mindig jó. Egyébként a tőnek léteznie kell, nem lehet maga is egyesítendő forrás (az beolvad
+ * vagy megmarad, de az egyesített nem kerülhet alá), és nem lehet egy forrás ÁGBELIJE (kör lenne a fában).
  *
  * @param {Map<string, Object>} entitasok - az elfogadáskori fa (a források még benne vannak)
- * @param {*} szulo - a javaslat `valtozas.szulo`-ja
+ * @param {*} tove - a javaslat `valtozas.tove`-ja
  * @param {Set<string>} forrasAzonositok
  * @returns {string|null} a hiba szövege, vagy `null`, ha a hely jó
  */
-export function egyesitesHelyenekHibaja(entitasok, szulo, forrasAzonositok) {
-  if (szulo === null) return null;
-  if (typeof szulo !== 'string') return 'az egyesítés megnevezett szülője nem azonosító';
-  if (!entitasok.has(szulo)) return 'az egyesítés megnevezett szülője nem létezik (talán elfelejtették)';
-  if (forrasAzonositok.has(szulo)) return 'az egyesítés megnevezett szülője maga is egyesítendő';
+export function egyesitesHelyenekHibaja(entitasok, tove, forrasAzonositok) {
+  if (tove === null) return null;
+  if (typeof tove !== 'string') return 'az egyesítés megnevezett töve nem azonosító';
+  if (!entitasok.has(tove)) return 'az egyesítés megnevezett töve nem létezik (talán elfelejtették)';
+  if (forrasAzonositok.has(tove)) return 'az egyesítés megnevezett töve maga is egyesítendő';
   const latott = new Set();
-  for (let jaro = entitasok.get(szulo).szulo ?? null; jaro !== null && entitasok.has(jaro); jaro = entitasok.get(jaro).szulo ?? null) {
+  for (let jaro = entitasok.get(tove).tove ?? null; jaro !== null && entitasok.has(jaro); jaro = entitasok.get(jaro).tove ?? null) {
     if (latott.has(jaro)) break;                         // már meglévő kör: nem a mi dolgunk
     latott.add(jaro);
-    if (forrasAzonositok.has(jaro)) return '⛔ az egyesítés megnevezett szülője egy forrás leszármazottja — KÖRT csinálna a fában';
+    if (forrasAzonositok.has(jaro)) return '⛔ az egyesítés megnevezett töve egy forrás ágbelije — KÖRT csinálna a fában';
   }
   return null;
 }
@@ -669,11 +669,11 @@ export function egyesitesHelyenekHibaja(entitasok, szulo, forrasAzonositok) {
  *
  * A prototípus `egyesitesiVegrehajto.js`-e hét lépésben dolgozik: összesíti emberenként a
  * pontokat MINDEN forrásról → kiüríti a forrásokat (azok eltűnnek) → **létrehoz egy új
- * entitást** → ráteszi az összesített pontokat → a források gyerekeit **az ÚJ entitás alá**
- * köti (⭐ szándékosan NEM a nagyszülőhöz — ezért gyűjti össze őket a törlés ELŐTT) → és
+ * entitást** → ráteszi az összesített pontokat → a források hajtásait **az ÚJ entitás alá**
+ * köti (⭐ szándékosan NEM a tő tövéhez — ezért gyűjti össze őket a törlés ELŐTT) → és
  * az egyezményt is oda helyezi.
  *
- * ⚠️⚠️ EGY DOLGOT VÁLTOZTATTUNK, ÉS EZ CSABA DÖNTÉSE (2026-09-07): **nem születik új
+ * ⚠️⚠️ EGY DOLGOT VÁLTOZTATTUNK, ÉS EZ CSABA DÖNTÉSE (2026-09-07): **nem jön létre új
  * azonosító — az ELSŐ érintett olvasztja be a többit.**
  *
  * Miért: a koinoban **minden azonosító egy aláírt esemény lenyomata**, és ezen áll az egész
@@ -684,11 +684,11 @@ export function egyesitesHelyenekHibaja(entitasok, szulo, forrasAzonositok) {
  *
  *   · a rá mutató RÉGI HIVATKOZÁSOK megmaradnak — ugyanaz az elv, mint a különválásnál:
  *     *„a főág tartja meg az azonosítót"*;
- *   · az EGYEZMÉNY HELYE is jó lesz külön szabály nélkül (a javaslat szülője úgyis az első
+ *   · az EGYEZMÉNY HELYE is jó lesz külön szabály nélkül (a javaslat töve úgyis az első
  *     érintett), pedig a prototípusban ehhez placeholder-feloldás kellett.
  *
  * ⚠️ Az ára: az egyesített gondolat az elnyelő **történetét folytatja** (szerző, létrehozás
- * ideje, mérete), nem a javaslattevőét — a prototípusban új entitás születik új szerzővel.
+ * ideje, mérete), nem a javaslattevőét — a prototípusban új entitás létrejön új szerzővel.
  */
 async function egyesites(allapot, egyezmeny, kik, alkalmazottak, kihagyottak, kulonvalasok = []) {
   const entitasok = allapot.entitasok;
@@ -725,35 +725,35 @@ async function egyesites(allapot, egyezmeny, kik, alkalmazottak, kihagyottak, ku
   const forrasAzonositok = new Set(kik.map((r) => r.entitas));
   const vesztesek = jelenlevok.filter((e) => e !== gyoztes);
 
-  // ----- 3. ⭐ A GYEREKEK ÖSSZEGYŰJTÉSE — MÉG A FORRÁSOK ELTŰNÉSE ELŐTT -----
-  // ⛔ A SORREND ITT LÉNYEG: ha később gyűjtenénk, az árva-szabály már felvitte volna őket
-  // a NAGYSZÜLŐHÖZ. Az egyesítésnél a gyerekek helye a GYŐZTES: *ami a beolvasztott
+  // ----- 3. ⭐ A HAJTÁSOK ÖSSZEGYŰJTÉSE — MÉG A FORRÁSOK ELTŰNÉSE ELŐTT -----
+  // ⛔ A SORREND ITT LÉNYEG: ha később gyűjtenénk, a tő nélküli hajtás szabálya már felvitte volna őket
+  // a TŐ TÖVÉHEZ. Az egyesítésnél a hajtások helye a GYŐZTES: *ami a beolvasztott
   // gondolat alatt volt, az az egyesített gondolat alá tartozik.*
   const atkotendok = [];
   for (const e of entitasok.values()) {
-    if (e.szulo && forrasAzonositok.has(e.szulo) && !forrasAzonositok.has(e.azonosito)) {
+    if (e.tove && forrasAzonositok.has(e.tove) && !forrasAzonositok.has(e.azonosito)) {
       atkotendok.push(e);
     }
   }
 
-  // ----- 4. A HELY: a legközelebbi közös ős (vagy amit a javaslat mond) -----
+  // ----- 4. A HELY: a legközelebbi közös tő (vagy amit a javaslat mond) -----
   //
-  // ⛔⛔ A KIMONDOTT SZÜLŐT ITT, A VÉGREHAJTÁSKOR IS ELLENŐRIZZÜK (a nagy ⓘ-bővítés C2, 2026-12-04). A lap eddig
-  // nem adta át, ezért ez az ág sosem futott; a végrehajtás vakon elfogadta. ⚠️ Ha a szülő egy FORRÁS
-  // LESZÁRMAZOTTJA, az egyesített entitás a saját ágába kerülne: KÖR a fában (a beolvasztott forrás gyerekei a
+  // ⛔⛔ A KIMONDOTT TÖVET ITT, A VÉGREHAJTÁSKOR IS ELLENŐRIZZÜK (a nagy ⓘ-bővítés C2, 2026-12-04). A lap eddig
+  // nem adta át, ezért ez az ág sosem futott; a végrehajtás vakon elfogadta. ⚠️ Ha a tő egy FORRÁS
+  // ÁGBELIJE, az egyesített entitás a saját ágába kerülne: KÖR a fában (a beolvasztott forrás hajtásai a
   // győzteshez kötődnek, a győztes pedig az egyikük alá). A lap a beküldéskor is ellenőriz, de a javaslat és az
-  // elfogadás között a fa változhat (egy áthelyezés a szülőt egy forrás alá viheti), ezért a döntő ellenőrzés
+  // elfogadás között a fa változhat (egy áthelyezés a tövet egy forrás alá viheti), ezért a döntő ellenőrzés
   // ITT van, az elfogadáskori fán — ahogy az áthelyezésnél (`athelyezes`), és ahogy a prototípus is tette
   // („a beküldéskor ÉS a végrehajtáskor is”). ⭐ A rossz hely nem dönti el az egyesítést (bejelent, nem
-  // bíráskodik, D19): az egyesítés megtörténik, a hely a legközelebbi közös ős, a `kihagyottak` megmondja, miért.
-  const kimondottSzulo = kik[0].valtozas?.szulo;
-  let ujSzulo = kimondottSzulo === undefined ? legkozelebbiKozosOs(entitasok, forrasAzonositok) : kimondottSzulo;
-  const helyHibaja = kimondottSzulo === undefined ? null : egyesitesHelyenekHibaja(entitasok, kimondottSzulo, forrasAzonositok);
+  // bíráskodik, D19): az egyesítés megtörténik, a hely a legközelebbi közös tő, a `kihagyottak` megmondja, miért.
+  const kimondottTove = kik[0].valtozas?.tove;
+  let ujTove = kimondottTove === undefined ? legkozelebbiKozosOs(entitasok, forrasAzonositok) : kimondottTove;
+  const helyHibaja = kimondottTove === undefined ? null : egyesitesHelyenekHibaja(entitasok, kimondottTove, forrasAzonositok);
   if (helyHibaja) {
-    ujSzulo = legkozelebbiKozosOs(entitasok, forrasAzonositok);
+    ujTove = legkozelebbiKozosOs(entitasok, forrasAzonositok);
     kihagyottak.push({
       javaslat: egyezmeny.javaslat, erintett: kik[0].entitas, muvelet: 'Egyesites',
-      ok: helyHibaja + ' — az egyesített entitás a források legközelebbi közös őse alá került'
+      ok: helyHibaja + ' — az egyesített entitás a források legközelebbi közös töve alá került'
     });
   }
 
@@ -802,36 +802,36 @@ async function egyesites(allapot, egyezmeny, kik, alkalmazottak, kihagyottak, ku
     }
     vesztes.osszesPont = [...vesztes.hozzajarulok.values()].reduce((o, a) => o + a.pont, 0);
 
-    // ⭐ A leszármazottak ugyanezzel a szabállyal, EGYENKÉNT: akin nincs radikális pont, az
+    // ⭐ Az ágbeliek ugyanezzel a szabállyal, EGYENKÉNT: akin nincs radikális pont, az
     // a győzteshez megy; akin van, marad; ha mindkettő, DUPLÁZÓDIK (és ott a fejszám dönt).
-    const leszarmazottak = await leszarmazottakSzetosztasa(
+    const agbeliek = await agbeliekSzetosztasa(
       allapot, vesztes, gyoztes, koltozok, egyezmeny);
 
     // ⭐ A két ág össze van kötve — ugyanaz a „Másik ág" fül, mint a különválásnál.
-    const mikor = egyezmeny.megszuletett;
+    const mikor = egyezmeny.letrejott;
     vesztes.kulonvalasok = [...(vesztes.kulonvalasok ?? []), {
-      testverId: gyoztes.azonosito, testverTipus: gyoztes.tipus, testverCim: gyoztes.cim,
+      szomszedId: gyoztes.azonosito, szomszedTipus: gyoztes.tipus, szomszedCim: gyoztes.cim,
       agSzerep: 'mellekag', kulonvalasIdeje: mikor, egyezmeny: egyezmeny.javaslat
     }];
     gyoztes.kulonvalasok = [...(gyoztes.kulonvalasok ?? []), {
-      testverId: vesztes.azonosito, testverTipus: vesztes.tipus, testverCim: vesztes.cim,
+      szomszedId: vesztes.azonosito, szomszedTipus: vesztes.tipus, szomszedCim: vesztes.cim,
       agSzerep: 'foag', kulonvalasIdeje: mikor, egyezmeny: egyezmeny.javaslat
     }];
 
     megmaradtak.push({ entitas: vesztes.azonosito, radikalisok: radikalisok.length,
-      atkoltozott: koltozok.length, leszarmazottak });
+      atkoltozott: koltozok.length, agbeliek });
     kulonvalasok.push({
       javaslat: egyezmeny.javaslat, egyesitesnel: true,
       foag: gyoztes.azonosito, kulonvaltAg: vesztes.azonosito,
-      atvittEmberek: koltozok.length, leszarmazottak
+      atvittEmberek: koltozok.length, agbeliek
     });
   }
 
   gyoztes.osszesPont = [...gyoztes.hozzajarulok.values()].reduce((ossz, a) => ossz + a.pont, 0);
 
-  // ----- 6. A GYEREKEK A GYŐZTESHEZ (csak a teljesen beolvadt forrásoké) -----
-  for (const gyerek of atkotendok) {
-    if (!entitasok.has(gyerek.szulo)) gyerek.szulo = gyoztes.azonosito;
+  // ----- 6. A HAJTÁSOK A GYŐZTESHEZ (csak a teljesen beolvadt forrásoké) -----
+  for (const hajtas of atkotendok) {
+    if (!entitasok.has(hajtas.tove)) hajtas.tove = gyoztes.azonosito;
   }
 
   // ----- 7. AZ EGYESÍTETT CÍM ÉS SZÖVEG, ÉS A HELY -----
@@ -852,9 +852,9 @@ async function egyesites(allapot, egyezmeny, kik, alkalmazottak, kihagyottak, ku
   const { gondolatTipus: _tipus, kategoriak: _kategoriak, ...cimEsSzoveg } = egyesitesValtozasa ?? {};
   const cimCsere = modositas(gyoztes, cimEsSzoveg);
   if (cimCsere.rendben) mezok.push(...cimCsere.mezok);
-  if (ujSzulo !== gyoztes.szulo && ujSzulo !== gyoztes.azonosito) {
-    gyoztes.szulo = ujSzulo ?? null;
-    mezok.push('szulo');
+  if (ujTove !== gyoztes.tove && ujTove !== gyoztes.azonosito) {
+    gyoztes.tove = ujTove ?? null;
+    mezok.push('tove');
   }
 
   alkalmazottak.push({
@@ -913,9 +913,9 @@ export async function szerkesztesiEgyezmenyekAlkalmazasa(allapot, javaslatok) {
       javaslat: j.azonosito,
       fajta: j.fajta,
       erintettek: j.erintettek,
-      // ⭐ A „megszületett" itt a LEZÁRÁS ideje — ugyanaz a szám, amit az egyezmény visz,
+      // ⭐ A „létrejött" itt a LEZÁRÁS ideje — ugyanaz a szám, amit az egyezmény visz,
       // tehát a közös sorrendezés változatlanul működik.
-      megszuletett: j.lezarasIdeje,
+      letrejott: j.lezarasIdeje,
       kulonvalok: j.erintettekKulonvaloi,
       elvetett: true
     });
@@ -928,9 +928,9 @@ export async function szerkesztesiEgyezmenyekAlkalmazasa(allapot, javaslatok) {
   // gépen eltérhet — és akkor **a két gép más címet mutatna**. Ugyanaz a hiba-fajta, amit
   // az `allapotSzamitas.js` `rendezettBemenet`-je zárt ki.
   //
-  // A `megszuletett` MINDEN gépen ugyanaz a szám (a javaslat eseményéből számoljuk), tehát
+  // A `letrejott` MINDEN gépen ugyanaz a szám (a javaslat eseményéből számoljuk), tehát
   // itt használható — a holtversenyt a javaslat azonosítója dönti el.
-  sorban.sort((a, b) => (a.megszuletett - b.megszuletett)
+  sorban.sort((a, b) => (a.letrejott - b.letrejott)
     || (a.javaslat < b.javaslat ? -1 : a.javaslat > b.javaslat ? 1 : 0));
 
   // ----- 3. VÉGREHAJTÁS -----
@@ -939,11 +939,11 @@ export async function szerkesztesiEgyezmenyekAlkalmazasa(allapot, javaslatok) {
   // hordoz. Ezért a lista minden elemét külön hajtjuk végre, és külön is számoljuk be az
   // alkalmazottak/kihagyottak közé: egy elem elakadása nem dönti el a többit.
   //
-  // ⭐ A SZÜLŐKET ELŐRE FELJEGYEZZÜK, mert a `Torles` után már nem olvashatók ki — pontosan
-  // úgy, ahogy a prototípus `torlesiVegrehajto`-ja is a törlés ELŐTT olvassa ki a szülőt
+  // ⭐ A TÖVEKET ELŐRE FELJEGYEZZÜK, mert a `Torles` után már nem olvashatók ki — pontosan
+  // úgy, ahogy a prototípus `torlesiVegrehajto`-ja is a törlés ELŐTT olvassa ki a tövet
   // (*„a törlés UTÁN már nem olvasható ki"*).
-  const eredetiSzulok = new Map();
-  for (const [azonosito, e] of allapot.entitasok) eredetiSzulok.set(azonosito, e.szulo ?? null);
+  const eredetiTovek = new Map();
+  for (const [azonosito, e] of allapot.entitasok) eredetiTovek.set(azonosito, e.tove ?? null);
   let eltunt = false;
 
   for (const egyezmeny of sorban) {
@@ -966,15 +966,15 @@ export async function szerkesztesiEgyezmenyekAlkalmazasa(allapot, javaslatok) {
         kihagyottak, kulonvalasok);
       if (eredmeny?.eltunt) eltunt = true;
     }
-    // ⭐ A különválás új entitásokat szül és szülőket köt át — az ág-méretek elavulnak.
+    // ⭐ A különválás új entitásokat szül és töveket köt át — az ág-méretek elavulnak.
     if (kulonvalasok.length) eltunt = true;
   }
 
   // ----- 4. ⭐ A SZERKEZET ÚJRAIGAZÍTÁSA, HA TŰNT EL ENTITÁS -----
-  // A törlés és az egyesítés entitásokat vesz ki a térképből — az árváknak fel kell
-  // kerülniük a legközelebbi élő felmenőhöz, és az ág-méretek elavultak. ⭐ Ugyanaz a
+  // A törlés és az egyesítés entitásokat vesz ki a térképből — a tő nélkülieknek fel kell
+  // kerülniük a legközelebbi élő tőhöz, és az ág-méretek elavultak. ⭐ Ugyanaz a
   // lépés, mint a felejtésnél (D14): egy forrásból, hogy a kettő ne csúszhasson szét.
-  if (eltunt) szerkezetIgazitasa(allapot.entitasok, eredetiSzulok);
+  if (eltunt) szerkezetIgazitasa(allapot.entitasok, eredetiTovek);
 
   // ⭐ A KIHAGYOTTAKAT FELSOROLJUK, NEM ELHALLGATJUK — ugyanaz a minta, mint a
   // `szabalyok.js` szabálysértő eseményeinél (D19): a program bejelent, nem bíráskodik.

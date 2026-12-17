@@ -12,9 +12,9 @@
 // a `double` pedig ~15-16 értékes jegyet tud. A koino_1.0 ezt a teljes vászon
 // újraépítésével kerülte meg — innen jött a PISLOGÁS.
 //
-// A MEGOLDÁS: nincs abszolút koordináta-rendszer. Minden síkidom a SZÜLŐJÉHEZ
-// képest van tárolva (relX, relY a szülő SUGARÁNAK egységében, relR = a saját
-// sugara a szülőéhez képest). A rajzoláshoz kijelölünk egy HORGONYT, és mindent
+// A MEGOLDÁS: nincs abszolút koordináta-rendszer. Minden síkidom a TÖVÉHEZ
+// képest van tárolva (relX, relY a tő SUGARÁNAK egységében, relR = a saját
+// sugara a tőéhez képest). A rajzoláshoz kijelölünk egy HORGONYT, és mindent
 // ahhoz képest számolunk. Mivel egyszerre csak néhány szintet látunk, a számok
 // mindig 1 körüli nagyságrendben maradnak.
 //
@@ -36,7 +36,7 @@
 // A két küszöb SZÁNDÉKOSAN eltér (hiszterézis): így a határon ácsorogva sem
 // kapkod oda-vissza a nézet.
 
-// Lefelé váltunk, ha egy gyerek képernyő-átmérője ennyiszerese a képernyőnek
+// Lefelé váltunk, ha egy hajtás képernyő-átmérője ennyiszerese a képernyőnek
 export const LEFELE_KUSZOB = 2.0;
 
 // Fölfelé váltunk, ha a horgony képernyő-átmérője ennyi alá esik
@@ -50,12 +50,12 @@ export const FOLFELE_KUSZOB = 0.5;
 //   hely  ← hely + méret × relHely
 //   méret ← méret × relSugár
 //
-// @param {Map} tar - csomópont-tár: id → {szuloId, relX, relY, relR}
+// @param {Map} tar - csomópont-tár: id → {toveId, relX, relY, relR}
 // @param {string} horgonyId - a horgony csomópont azonosítója
 // @param {string} csomopontId - a keresett csomópont azonosítója
-// @returns {{x:number, y:number, r:number}|null} null, ha nem a horgony leszármazottja
+// @returns {{x:number, y:number, r:number}|null} null, ha nem a horgony ágbelije
 export function keretbenCsomopont(tar, horgonyId, csomopontId) {
-  // Az ős-lánc összegyűjtése a csomóponttól FÖLFELÉ a horgonyig
+  // A tő-lánc összegyűjtése a csomóponttól FÖLFELÉ a horgonyig
   const lanc = [];
   let aktualis = csomopontId;
 
@@ -63,10 +63,10 @@ export function keretbenCsomopont(tar, horgonyId, csomopontId) {
     const cs = tar.get(aktualis);
     if (!cs) return null;
     lanc.push(cs);
-    aktualis = cs.szuloId;
+    aktualis = cs.toveId;
   }
 
-  // Ha nem értünk el a horgonyig, a csomópont nem a leszármazottja
+  // Ha nem értünk el a horgonyig, a csomópont nem az ágbelije
   if (aktualis !== horgonyId) return null;
 
   // A láncot most FENTRŐL LEFELÉ alkalmazzuk (a lánc fordítva gyűlt össze)
@@ -81,19 +81,19 @@ export function keretbenCsomopont(tar, horgonyId, csomopontId) {
   return { x, y, r };
 }
 
-// ===== A SZÜLŐ A GYEREK KERETÉBEN =====
-// A fölfelé váltáshoz kell: ha a gyerekre horgonyzunk, hol van hozzá képest a
-// szülő? A gyerek a szülő keretében (relX, relY) helyen, relR sugárral van —
+// ===== A TŐ A HAJTÁS KERETÉBEN =====
+// A fölfelé váltáshoz kell: ha a hajtásra horgonyzunk, hol van hozzá képest a
+// tő? A hajtás a tő keretében (relX, relY) helyen, relR sugárral van —
 // ezt megfordítva:
-//   a szülő helye  = −(relX, relY) / relR
-//   a szülő sugara = 1 / relR
+//   a tő helye  = −(relX, relY) / relR
+//   a tő sugara = 1 / relR
 //
 // @param {Map} tar
-// @param {string} gyerekId
-// @returns {{x:number, y:number, r:number}|null} null, ha nincs szülő
-export function szuloKeretben(tar, gyerekId) {
-  const gy = tar.get(gyerekId);
-  if (!gy || !gy.szuloId) return null;
+// @param {string} hajtasId
+// @returns {{x:number, y:number, r:number}|null} null, ha nincs tő
+export function toveKeretben(tar, hajtasId) {
+  const gy = tar.get(hajtasId);
+  if (!gy || !gy.toveId) return null;
 
   return {
     x: -gy.relX / gy.relR,
@@ -131,8 +131,8 @@ export function kepernyore(nezet, keret) {
 
 // ===== KELL-E HORGONYT VÁLTANI? =====
 // Eldönti, hogy a jelenlegi nagyításnál váltani kell-e, és merre.
-//   'le'  — egy gyerek akkora ÉS ott van, ahova nézel: ő legyen az új horgony
-//   'fel' — a horgony már túl kicsi, a szülője legyen az
+//   'le'  — egy hajtás akkora ÉS ott van, ahova nézel: ő legyen az új horgony
+//   'fel' — a horgony már túl kicsi, a töve legyen az
 //   null  — marad minden
 //
 // ===== A LEFELÉ VÁLTÁS KÉT FELTÉTELE (Csaba, 2026-08-11) =====
@@ -144,29 +144,29 @@ export function kepernyore(nezet, keret) {
 //   2. POZÍCIÓ — `distanceFromCenter <= content.radius`, vagyis a KÉPERNYŐ KÖZEPE
 //                a síkidomon BELÜL van.
 //
-// MIÉRT KELL A MÁSODIK. Enélkül a döntés csak azt nézte, melyik gyerek a
+// MIÉRT KELL A MÁSODIK. Enélkül a döntés csak azt nézte, melyik hajtás a
 // LEGNAGYOBB — akkor is, ha az közben rég kicsúszott a képből. Böngészőben mérve
 // (2026-08-11): a képernyőn a „2. szint — mély lánc" látszott, a horgony viszont a
-// mező legerősebb gyerekére („Helyi energiaközösség — Alsóvár", 550 pont) állt,
-// mert az volt a legnagyobb testvér. Így a horgony nem abba a részfába ment,
+// mező legerősebb hajtására („Helyi energiaközösség — Alsóvár", 550 pont) állt,
+// mert az volt a legnagyobb szomszéd. Így a horgony nem abba a részfába ment,
 // amelyikbe az e-ember nagyított — a nézett ág soha nem lett horgony, a skála
 // elszaladt, és a kép remegni kezdett.
 //
-// MELLÉKHASZON: a testvérek nem fedik át egymást, ezért a képernyő közepét
-// LEGFELJEBB EGY gyerek tartalmazhatja. A választás így egyértelmű — nem kell
+// MELLÉKHASZON: a szomszédok nem fedik át egymást, ezért a képernyő közepét
+// LEGFELJEBB EGY hajtás tartalmazhatja. A választás így egyértelmű — nem kell
 // „a legnagyobbat" választani, nincs holtverseny.
 //
 // @param {Object} nezet - {skala, eltolasX, eltolasY}
 // @param {number} kepernyoMeret - a képernyő KISEBBIK oldala képpontban
-// @param {Array} gyerekKeretek - a horgony gyerekei a horgony keretében:
+// @param {Array} hajtasKeretek - a horgony hajtásai a horgony keretében:
 //   [{ id, keret:{x,y,r} }]
-// @param {boolean} vanSzulo - van-e a horgonynak szülője (fölfelé váltható-e)
+// @param {boolean} vanTove - van-e a horgonynak töve (fölfelé váltható-e)
 // @param {{x:number, y:number}} kepKozep - a képernyő közepe képpontban
-// @returns {{irany:'le', gyerekId:string}|{irany:'fel'}|null}
-export function horgonyValtasSzukseges(nezet, kepernyoMeret, gyerekKeretek, vanSzulo, kepKozep) {
+// @returns {{irany:'le', hajtasId:string}|{irany:'fel'}|null}
+export function horgonyValtasSzukseges(nezet, kepernyoMeret, hajtasKeretek, vanTove, kepKozep) {
   // --- LEFELÉ: elég nagy ÉS a képernyő közepe rajta van ---
   let legnagyobb = null;
-  for (const gy of gyerekKeretek) {
+  for (const gy of hajtasKeretek) {
     const kep = kepernyore(nezet, gy.keret);
 
     // 1. MÉRET
@@ -181,12 +181,12 @@ export function horgonyValtasSzukseges(nezet, kepernyoMeret, gyerekKeretek, vanS
 
     if (!legnagyobb || gy.keret.r > legnagyobb.keret.r) legnagyobb = gy;
   }
-  if (legnagyobb) return { irany: 'le', gyerekId: legnagyobb.id };
+  if (legnagyobb) return { irany: 'le', hajtasId: legnagyobb.id };
 
   // --- FÖLFELÉ: maga a horgony zsugorodott a küszöb alá ---
   // (a horgony sugara a saját keretében definíció szerint 1)
   const horgonyKepAtmero = 2 * nezet.skala;
-  if (vanSzulo && horgonyKepAtmero < kepernyoMeret * FOLFELE_KUSZOB) {
+  if (vanTove && horgonyKepAtmero < kepernyoMeret * FOLFELE_KUSZOB) {
     return { irany: 'fel' };
   }
 
@@ -194,5 +194,5 @@ export function horgonyValtasSzukseges(nezet, kepernyoMeret, gyerekKeretek, vanS
 }
 
 export default {
-  keretbenCsomopont, szuloKeretben, horgonyValtasNezet, kepernyore, horgonyValtasSzukseges
+  keretbenCsomopont, toveKeretben, horgonyValtasNezet, kepernyore, horgonyValtasSzukseges
 };

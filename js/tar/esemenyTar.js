@@ -43,8 +43,8 @@ import { CSOMAG_TIPUS, dontesiCsomagEllenorzese } from '../allapot/dontesiCsomag
 import { LEZARASI_OSSZEGZES, lezarasiOsszegzesAlakja } from '../allapot/lezarasiOsszegzes.js';
 // ⭐ D93/2: a tagsági csomag tartalma is a kapun megy át.
 import { TAGSAGI_CSOMAG, tagsagiCsomagEllenorzese } from '../allapot/tagsag.js';
-// ⭐⭐ D118 (②a): a gyermek születésének bizonyítéka (a szülő születésével együtt).
-import { gyermekSzuleteseE, gyermekSzuletesEllenorzese, koinoNezete, bekapcsolodasE, bekapcsolodasEllenorzese,
+// ⭐⭐ D118 (②a): a sarj létrejöttének bizonyítéka (a tő létrejöttével együtt).
+import { sarjLetrejotteE, sarjLetrejotteEllenorzese, koinoNezete, bekapcsolodasE, bekapcsolodasEllenorzese,
   bekapcsolodasokEllenorzese, lancNezete, koinoVerzioEllenorzese } from '../allapot/koinoLanc.js';
 
 // ===================================
@@ -131,8 +131,8 @@ function beagyazottak(e) {
   const hozza = (x) => { if (x && typeof x === 'object' && !Array.isArray(x)) lista.push(x); };
   if (Array.isArray(a.lanc)) a.lanc.slice(0, 1024).forEach(hozza);
   if (Array.isArray(a.esemenyek)) a.esemenyek.slice(0, 1024).forEach(hozza);
-  if (Array.isArray(a.szuloTagsag?.lanc)) a.szuloTagsag.lanc.slice(0, 1024).forEach(hozza);
-  for (const mezo of ['szuletes', 'esemeny', 'masik', 'kovetkezo', 'atadas']) hozza(a[mezo]);   // ⭐⭐ D128: az átvétel átadása
+  if (Array.isArray(a.toveTagsag?.lanc)) a.toveTagsag.lanc.slice(0, 1024).forEach(hozza);
+  for (const mezo of ['letrejotte', 'esemeny', 'masik', 'kovetkezo', 'atadas']) hozza(a[mezo]);   // ⭐⭐ D128: az átvétel átadása
   return lista;
 }
 
@@ -188,8 +188,8 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
   }
   // ----- ⭐⭐ D128 (①d, 9.10): A KIZÁRÁS ÉS A FOLYTATOTT LÁNC -----
   // A kizárás tanúsítványát az azonosság kulcsa írta alá — önmagát igazolja, ezért bárki beviheti (mint az ellentmondás
-  // bizonyítékát, D80). A folytatott láncon (`lanc` mező) csak az ÖRÖKÖS írhat, csak a VÁGÁS UTÁN, és csak ha a koinoban az azonosság
-  // kizárása ezt mondja (a felsorolt koinokba az örökös maga hozza, a folytatás előtt).
+  // bizonyítékát, D80). A folytatott láncon (`lanc` mező) csak az ÁTVEVŐ írhat, csak a VÁGÁS UTÁN, és csak ha a koinoban az azonosság
+  // kizárása ezt mondja (a felsorolt koinokba az átvevő maga hozza, a folytatás előtt).
   if (esemeny.tipus === KIZARAS_ESEMENY) {
     const kv = await kizarasEllenorzese(esemeny.adat.kizaras);
     if (!kv.rendben) {
@@ -197,12 +197,12 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
       return { mentve: false, ok: 'a kizárás nem hiteles: ' + kv.ok };
     }
   }
-  // ⭐⭐ D128 (②b): a KULCSCSERE — a lánc a születésből indul, és minden cserét a lekötött csere-kulcs írt alá (önmagát igazolja:
+  // ⭐⭐ D128 (②b): a KULCSCSERE — a lánc a létrejöttéből indul, és minden cserét a lekötött csere-kulcs írt alá (önmagát igazolja:
   // bárki beviheti). És a kulcscsere UTÁN egy régebbi korszakban tanúsított, nem felsorolt készülék új eseménye nem jön be.
   if (esemeny.tipus === KULCSCSERE_ESEMENY) {
-    const lc = await kezeloKulcsLanc(esemeny.adat.szuletes, esemeny.adat.cserek, await azonossagNeve(esemeny.adat.szuletes));
-    if (!lc.rendben || esemeny.adat.cserek[0].azonossag !== await azonossagNeve(esemeny.adat.szuletes)) {
-      const ok = 'a kulcscsere nem hiteles: ' + (lc.ok ?? 'a lánc nem ennek a születésnek a része');
+    const lc = await kezeloKulcsLanc(esemeny.adat.letrejotte, esemeny.adat.cserek, await azonossagNeve(esemeny.adat.letrejotte));
+    if (!lc.rendben || esemeny.adat.cserek[0].azonossag !== await azonossagNeve(esemeny.adat.letrejotte)) {
+      const ok = 'a kulcscsere nem hiteles: ' + (lc.ok ?? 'a lánc nem ennek a létrejöttének a része');
       console.log('esemenyMentese - VÉGE (ELUTASÍTVA)', { ok });
       return { mentve: false, ok };
     }
@@ -222,8 +222,8 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
   if (esemeny.lanc !== undefined) {
     const k = (await tarKizarasai(tar, esemeny.szerzo)).get(esemeny.lanc);
     const v = k ? kizarasKoinoban(k, esemenyKoinoja(esemeny)) : null;
-    if (!v || v.orokos !== esemeny.keszulek || !(esemeny.sorszam > v.vagas)) {
-      const ok = 'a folytatott láncot csak a kizárás örököse írhatja, a vágás után (D128 ①d)';
+    if (!v || v.atvevo !== esemeny.keszulek || !(esemeny.sorszam > v.vagas)) {
+      const ok = 'a folytatott láncot csak a kizárás átvevője írhatja, a vágás után (D128 ①d)';
       console.log('esemenyMentese - VÉGE (ELUTASÍTVA)', { ok });
       return { mentve: false, ok };
     }
@@ -288,7 +288,7 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
   // ----- 1/a3. ⭐ D93/2: A TAGSÁGI CSOMAG — a lánc másolatai is ugyanazon a próbán, és tagságot kell adniuk -----
   if (esemeny.tipus === TAGSAGI_CSOMAG) {
     const csomag = await tagsagiCsomagEllenorzese(esemeny, tar);
-    // ⛔ D118 (④a): a csomagban utazó bekapcsolódás is a születésekkel (különben egy hamis bekapcsolódás ingyen tagságot adna).
+    // ⛔ D118 (④a): a csomagban utazó bekapcsolódás is a létrejöttekkel (különben egy hamis bekapcsolódás ingyen tagságot adna).
     const bek = csomag.rendben ? await bekapcsolodasokEllenorzese(esemeny.adat?.lanc, tar) : csomag;
     if (!bek.rendben) {
       console.log('esemenyMentese - VÉGE (ELUTASÍTVA)', { ok: bek.ok });
@@ -296,19 +296,19 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
     }
   }
 
-  // ----- 1/a4. ⭐⭐ D118 (②a): A GYERMEK SZÜLETÉSE — a szülő születésével együtt, a létrehozó tagsági bizonyítékával -----
-  // KZ2: gyermeket a szülő vágáskori tagja hozhat létre; D118/5: zárt szülőnek csak zárt gyermeke. ⚠️ Ha a szülő születése
+  // ----- 1/a4. ⭐⭐ D118 (②a): A SARJ LÉTREJÖTTE — a tő létrejöttével együtt, a létrehozó tagsági bizonyítékával -----
+  // KZ2: sarjat a tő vágáskori tagja hozhat létre; D118/5: zárt tőnek csak zárt sarja. ⚠️ Ha a tő létrejötte
   // még nincs a tárban, az elutasítás nem végleges — a csere és a kézi út a láncot a gyökértől hozza.
-  if (gyermekSzuleteseE(esemeny)) {
-    const gy = await gyermekSzuletesEllenorzese(esemeny, (await tar.esemeny(esemeny.adat.szulo)) ?? null, tar);
+  if (sarjLetrejotteE(esemeny)) {
+    const gy = await sarjLetrejotteEllenorzese(esemeny, (await tar.esemeny(esemeny.adat.tove)) ?? null, tar);
     if (!gy.rendben) {
       console.log('esemenyMentese - VÉGE (ELUTASÍTVA)', { ok: gy.ok });
       return { mentve: false, ok: gy.ok, ...(gy.hianyzik ? { hianyzik: true } : {}) };
     }
   }
 
-  // ----- 1/a4b. ⭐⭐ D119 (①a): A KOINO-VERZIÓ — a beágyazott gyermek-születés a koino (a szülő) születésével -----
-  // Ugyanaz a próba, mint a gyermek saját kapuján: egy hamis vagy nem tagtól jött születés nem lesz a szülőben „gyermek”.
+  // ----- 1/a4b. ⭐⭐ D119 (①a): A KOINO-VERZIÓ — a beágyazott sarj-létrejötte a koino (a tő) létrejöttével -----
+  // Ugyanaz a próba, mint a sarj saját kapuján: egy hamis vagy nem tagtól jött létrejötte nem lesz a tőben „sarj”.
   if (koinoVerzioE(esemeny)) {
     const kv = await koinoVerzioEllenorzese(esemeny, (await tar.esemeny(esemenyKoinoja(esemeny))) ?? null, tar);
     if (!kv.rendben) {
@@ -317,10 +317,10 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
     }
   }
 
-  // ----- 1/a5. ⭐⭐ D118 (④a): A BEKAPCSOLÓDÁS — a koino és a szülő születésével, a tagsági bizonyítékkal (D132: bármikori) -----
+  // ----- 1/a5. ⭐⭐ D118 (④a): A BEKAPCSOLÓDÁS — a koino és a tő létrejöttével, a tagsági bizonyítékkal (D132: bármikori) -----
   if (bekapcsolodasE(esemeny)) {
     const bk = await bekapcsolodasEllenorzese(esemeny, (await tar.esemeny(esemenyKoinoja(esemeny))) ?? null,
-      (await tar.esemeny(esemeny.adat.szulo)) ?? null, tar);
+      (await tar.esemeny(esemeny.adat.tove)) ?? null, tar);
     if (!bk.rendben) {
       console.log('esemenyMentese - VÉGE (ELUTASÍTVA)', { ok: bk.ok });
       return { mentve: false, ok: bk.ok, ...(bk.hianyzik ? { hianyzik: true } : {}) };
@@ -332,7 +332,7 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
   // szabály-réteg ennek alapján hagyja ki a pontjait (D79). ⛔ Ezért a tartalmát is itt ellenőrizzük,
   // az egyetlen kapun (3. szabály): hamis vád nem kerül a tárba, és a szabály a tárban lévőt hiszi el.
   if (esemeny.tipus === 'Ellentmondas') {
-    // ⭐ D118/2: a koino kerete a tárból (a születés azonosítója maga a koino neve); ha nincs meg, a mai érték.
+    // ⭐ D118/2: a koino kerete a tárból (a létrejötte azonosítója maga a koino neve); ha nincs meg, a mai érték.
     const vad = await ellentmondasEllenorzese(esemeny.adat, esemeny.koino,
       // ⭐⭐ D128 (9.9): a vádolt LÁNCÁNAK kerete (az alap — a horgony lánca kapja).
       { tudatpontKeret: await lancAlapKerete(tar, esemeny.koino, lancKulcsa(esemeny.adat?.esemeny), esemeny.adat?.kit),
@@ -371,7 +371,7 @@ async function esemenyMenteseEgy(tar, esemeny, beallitas = {}) {
   // Szintén célzott kérdés: elég a szerző láncának EGYETLEN pontját megnézni — oda
   // ütközhet be egy második esemény.
   // ⭐⭐ D128: a lánc a készüléké — két készülék azonos sorszáma nem ütközés.
-  // ⭐⭐ D128 (①d): a kizárt készülék vágás utáni eseménye nem ütközik az örökös folytatásával (nem a szerző eseménye).
+  // ⭐⭐ D128 (①d): a kizárt készülék vágás utáni eseménye nem ütközik az átvevő folytatásával (nem a szerző eseménye).
   const kizarasok = await tarKizarasai(tar, esemeny.szerzo);
   const ottLevok = (await tar.sorszamSzerint(lancKulcsa(esemeny), esemeny.sorszam)).filter((m) => !kizartE(m, kizarasok));
   const utkozo = kizartE(esemeny, kizarasok) ? undefined : ottLevok.find((meglevo) => elagazasE(meglevo, esemeny));
@@ -482,7 +482,7 @@ export async function sorszamSzerint(tar, lanc, sorszam) {
  */
 export async function sajatLancEsemenyei(tar, lanc) {
   const lista = (await tar.lancEsemenyei(lanc)).sort((a, b) => a.sorszam - b.sorszam);
-  // ⭐⭐ D128 (①d, 9.10): a kizárt készülék vágás utáni eseményei nem a lánc részei — a láncot az örökös folytatja.
+  // ⭐⭐ D128 (①d, 9.10): a kizárt készülék vágás utáni eseményei nem a lánc részei — a láncot az átvevő folytatja.
   const kizarasok = lista.length ? await tarKizarasai(tar, lista[0].szerzo) : new Map();
   return kizarasok.size ? lista.filter((e) => !kizartE(e, kizarasok)) : lista;
 }
@@ -514,8 +514,8 @@ export async function azonossagEsemenyei(tar, szerzo) {
  * @returns {Promise<Array<Object>>}
  */
 /**
- * ⭐⭐ D118 (③): a koino BEMENETE a koino-szabály szerint (`koinoLanc.js` — ②b) — a saját eseményei, a születések lánca
- * és az ősök vágás előtti eseményei. A koino képe ebből számol (`ketReteg.js`); szülő nélküli koinonál ugyanaz, mint a
+ * ⭐⭐ D118 (③): a koino BEMENETE a koino-szabály szerint (`koinoLanc.js` — ②b) — a saját eseményei, a létrejöttek lánca
+ * és a tövek vágás előtti eseményei. A koino képe ebből számol (`ketReteg.js`); tő nélküli koinonál ugyanaz, mint a
  * `koinoEsemenyei`. ⚠️ Ugyanaz a végigolvasás, mint ott (lásd a fejlécét).
  * @returns {Promise<Array<Object>>}
  */
@@ -630,9 +630,9 @@ export async function horgonyok(tar, koino, entitas, sajatSzerzo, darab = 1) {
 
 /**
  * ⭐⭐ D118 (⑤b): HOVA KERÜL a szerző új saját eseménye egy koinoban — a koinobeli LÁNCA végére (`koinoLanc.js`
- * `lancNezete`: a koino saját eseményei, és ha bekapcsolódott, a hozott előtag); a bekapcsolódásé a saját adatából (a szülőbeli
- * lánc-pontja után — a láncom ott még nem a gyermeké, a kapu ellenőrizte). ⛔ A nem bekapcsolódó szülőbeli múltja nem a
- * gyermekbeli lánca: az ott 1-ről indul (különben a tár legnagyobb sorszáma után folytatná, akármelyik koinoé — és ha a
+ * `lancNezete`: a koino saját eseményei, és ha bekapcsolódott, a hozott előtag); a bekapcsolódásé a saját adatából (a tőbeli
+ * lánc-pontja után — a láncom ott még nem a sarjé, a kapu ellenőrizte). ⛔ A nem bekapcsolódó tőbeli múltja nem a
+ * sarjbeli lánca: az ott 1-ről indul (különben a tár legnagyobb sorszáma után folytatná, akármelyik koinoé — és ha a
  * múltja később érkezik, a két lánc azonos sorszámai elágazásnak látszanának). A művelet és az író (az ELAVULT) ezt hívja.
  * @param {Object} tar
  * @param {string} lancKulcs - ⭐⭐ D128: a saját lánc kulcsa (a készülékem kulcsa — `lancKulcsa`)
@@ -645,9 +645,9 @@ export async function ujSajatHelye(tar, lancKulcs, koino, tipus = null, adat = n
   if (tipus === 'Bekapcsolodas' && typeof adat?.lanc?.azonosito === 'string' && Number.isSafeInteger(adat.lanc.sorszam)) {
     return { elozo: adat.lanc.azonosito, sorszam: adat.lanc.sorszam + 1 };
   }
-  // ⭐ A koino SZÜLETÉSE (új alakban a koino-mezője üres — a koino még nincs): a helyét a hívó adja a tárral — a gyermekéé a
-  // létrehozó szülőbeli láncának vége után (`koino.js` `ujKoinoSzuletese` az ideiglenes tárba csak azt teszi), a szülő
-  // nélkülié 1. ⛔ A koino láncán keresve semmit nem találna (mérve: a gyermek születése 1-es sorszámot kapott, és a
+  // ⭐ A koino LÉTREJÖTTE (új alakban a koino-mezője üres — a koino még nincs): a helyét a hívó adja a tárral — a sarjáé a
+  // létrehozó tőbeli láncának vége után (`koino.js` `ujKoinoLetrejotte` az ideiglenes tárba csak azt teszi), a tő
+  // nélkülié 1. ⛔ A koino láncán keresve semmit nem találna (mérve: a sarj létrejötte 1-es sorszámot kapott, és a
   // létrehozó hozott múltja nem jutott át a kapun).
   if (tipus === 'KoinoLetrehozas') return lancVege(tar, lancKulcs);
   const nezet = await lancNezete(tar, koino, lancKulcs);

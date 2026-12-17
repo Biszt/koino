@@ -79,9 +79,9 @@ async function elagazas() {
     const aMarad = A.filter((e) => marad.has(e.azonosito)).length;
     const bMarad = B.filter((e) => marad.has(e.azonosito)).length;
     // értelmetlen: megmaradt pont, aminek a gondolata elveszett
-    const arva = [...A, ...B].filter((e) => e.tipus === 'TudatpontRendezes' && marad.has(e.azonosito) && !marad.has(e.adat.entitas)).length;
+    const gazdatlan = [...A, ...B].filter((e) => e.tipus === 'TudatpontRendezes' && marad.has(e.azonosito) && !marad.has(e.adat.entitas)).length;
     kiir('  a laptop ' + A.length + ', a telefon ' + B.length + ' eseményt írt → megmaradt ' + aMarad + ' + ' + bMarad + ', elveszett '
-      + (A.length + B.length - aMarad - bMarad) + ' · ütköző sorszám: ' + ellentmondasok.length + ' · árva pont (a gondolata elveszett): ' + arva);
+      + (A.length + B.length - aMarad - bMarad) + ' · ütköző sorszám: ' + ellentmondasok.length + ' · gazdátlan pont (a gondolata elveszett): ' + gazdatlan);
   }
   kiir('  ⭐ sorszámonként EGY marad (a kisebb azonosító) — a két ágból vegyesen; ami csak az egyikben van (a hosszabb vége), megmarad.');
 }

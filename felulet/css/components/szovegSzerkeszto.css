@@ -11,7 +11,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  /* FIGYELEM: NINCS overflow: hidden. Ez szándékos: egy overflow:hidden szülő
+  /* FIGYELEM: NINCS overflow: hidden. Ez szándékos: egy overflow:hidden tő
      megtörné az eszköztár position: sticky viselkedését (a modál görgetéséhez
      kell ragadnia). A felső sarkokat ehelyett az eszköztár kerekíti le. */
   overflow: visible;
@@ -25,7 +25,7 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  /* A szerkesztő lekerekített felső sarkaihoz igazodva (mivel a szülő már nem
+  /* A szerkesztő lekerekített felső sarkaihoz igazodva (mivel a tő már nem
      vágja le az overflow-t) */
   border-top-left-radius: var(--radius-md);
   border-top-right-radius: var(--radius-md);

@@ -61,7 +61,7 @@ import {
 import { KERELEM_KORLAT } from './fajlKerelem.js';
 // ⭐ D89/1: a csere titkosítása — a kézfogás és a csomagok kriptográfiája (hálózat nélkül).
 import { kezfogasAlairasEllenorzese, keszulekKezfogasEllenorzese } from './titkositas.js';
-// ⭐⭐ D124 ④: A KÉZFOGÁS-VÁLASZTÓ — a kézfogás és a védett rés a KÖZÖS szállítás-nemzedék részeivel dolgozik (a kapu a kopogásból
+// ⭐⭐ D124 ④: A KÉZFOGÁS-VÁLASZTÓ — a kézfogás és a védett rés a KÖZÖS szállítás-változat részeivel dolgozik (a kapu a kopogásból
 // feljegyzi, `nyelvValtozat.js`); a részek a szállítás jegyzékéből (`forditoSzel.js`).
 import { sajatSzallitas, szallitasKeszlet, feljegyzettSzallitas } from './nyelvValtozat.js';
 import { szallitasReszei } from './forditoSzel.js';
@@ -264,7 +264,7 @@ const GYORS_KUSZOB = 3;
 // `csereVonalon` használ TCP-n — a hívó felülírhatja (`beallitas.varakozasiIdo`).
 const TETLENSEG_ALAP = 10000;
 
-// ⭐ D119 (③): az UTÓLAGOS kézfogás türelme (a családi munka következő koinojánál). Mérve: a két fél nem egyszerre ér a munka
+// ⭐ D119 (③): az UTÓLAGOS kézfogás türelme (az erdőbeli munka következő koinojánál). Mérve: a két fél nem egyszerre ér a munka
 // végére — a fájl-randevú kiszolgálója a társ utolsó kérése után még a tétlenségi óráig vár (a kezdő fél kétszereséig —
 // `kiszolgaloFazis`), a korábban végző fél kézfogása tehát ennyit is kivár, és még egy tétlenségi órát.
 export const UTOLAGOS_KEZFOGAS_IDO = 3 * TETLENSEG_ALAP;
@@ -287,7 +287,7 @@ const UTOHANG = 2000;
 // rétegben van — ha a hívóra bíznánk, az egyik út megtenné, a másik elfelejtené.* Egy munkán belül (csere,
 // aztán randevú) a hívó egyszer fog kezet, és a védett rést adja tovább: a kézfogás munkánként EGY.
 //
-// ⭐⭐ D124 ④: A KÉZFOGÁS-VÁLASZTÓ — a kézfogás a KÖZÖS szállítás-nemzedékkel fog kezet: amit a kapu a kopogás jeléből ehhez a
+// ⭐⭐ D124 ④: A KÉZFOGÁS-VÁLASZTÓ — a kézfogás a KÖZÖS szállítás-változattal fog kezet: amit a kapu a kopogás jeléből ehhez a
 // társhoz feljegyzett (`nyelvValtozat.js` `feljegyzettSzallitas`), annak a részeivel (`forditoSzel.js` `szallitasReszei` — az
 // egyszeri kulcs, a kézfogás-csomag, a kulcsok, a csomag titkosítása); feljegyzés nélkül a legrégebbivel, amit beszélünk. A védett
 // rés ugyanazokkal a részekkel dolgozik.
@@ -311,7 +311,7 @@ const KF_VALASZ_KOZ = 200;
  * @param {{kuldo: Buffer, fogado: Buffer, atirat: Buffer}} kulcsok
  * @param {Buffer} kf - a saját kézfogás-csomagunk (a késve kezet fogó társnak)
  * @param {{kuldott: number, kapott: number}} [kezdo] - a kézfogás bájtjai (a mérésnek)
- * @param {Object} [reszek] - ⭐ D124 ④: a közös szállítás-nemzedék részei (`szallitasReszei`; alapból a mai)
+ * @param {Object} [reszek] - ⭐ D124 ④: a közös szállítás-változat részei (`szallitasReszei`; alapból a mai)
  * @param {number|null} [szallitas] - ⭐ D124 ④: a közös szállítás száma (a próbáknak és a naplónak)
  */
 export function vedettHalo(halo, tarsCim, tarsPort, kulcsok, kf, kezdo = { kuldott: 0, kapott: 0 },
@@ -984,7 +984,7 @@ export function udpKapcsolat(halo, tarsCim, tarsPort, beallitas = {}) {
         clearTimeout(tetel.ora);
         uton.delete(uzenet.ny);
 
-        // ⭐⭐ ITT SZÜLETIK A MÉRÉS — és MINDEN nyugtából, mert tudjuk, melyikre felel.
+        // ⭐⭐ ITT JÖN LÉTRE A MÉRÉS — és MINDEN nyugtából, mert tudjuk, melyikre felel.
         //
         // ⭐ A nyugta visszamondja a küldés sorszámát (`k`); ha nincs benne, az az ELSŐ
         // küldésre felel. Így nincs kétértelműség, tehát Karn szabályára sincs szükség:
@@ -1453,9 +1453,9 @@ export async function fajlRandevu(nyersHalo, tarsCim, tarsPort, beallitas = {}) 
         if (munka) kozosMunka.kilep(lenyomat);
       }
     }
-    // ⭐⭐ D119 (③): A KÉRŐ KIMONDJA, HOGY VÉGZETT — mérve (a családi csere kézi próbáján): a kiszolgáló eddig a tétlenségi
+    // ⭐⭐ D119 (③): A KÉRŐ KIMONDJA, HOGY VÉGZETT — mérve (az erdőbeli csere kézi próbáján): a kiszolgáló eddig a tétlenségi
     // óráig (a kezdőnél a kétszereséig) várta a következő kérést, a két fél így 10–20 mp különbséggel ért a munka végére — a
-    // családi munka következő koinojának kézfogása és a társ következő kérése („foglalt”) ezt várta ki. ⭐ A kiszolgáló épp akkor
+    // erdőbeli munka következő koinojának kézfogása és a társ következő kérése („foglalt”) ezt várta ki. ⭐ A kiszolgáló épp akkor
     // vár, ha nekem volt mit kérnem (az én kérhetőim az ő adhatói — a két fél ugyanarra jut). CSAK KÜLDŐ kapcsolaton
     // (`csakKuld`): a nyugtára vár (legfeljebb az utóhangig), de adatot nem fogad — egy fogadó a társ következő fázisának első
     // kérését a sajátjának olvasná (a sorszámok minden kapcsolatban 1-től indulnak); azt a társ megismétli, mire a mi
@@ -1628,7 +1628,7 @@ export async function szeletUdpResen(halo, tarsCim, tarsPort, tar, koino, entita
 /**
  * ⭐ A ⑦ lelete (az ütközés — `vonal.js` `kerelemUtkozes`): ha a társ is kérelemmel nyitott, és az övé megy elöl, a hívó
  * (`beallitas.utkozesben`) szolgálja ki ugyanazon a kapcsolaton — a kézfogás hitelesítése a KÉRELEM koinojára szól (mint a
- * cserében a családi átadásnál). Kiszolgáló nélkül null (a kérő akkor `KESZ`-t mond).
+ * cserében az erdőbeli átadásnál). Kiszolgáló nélkül null (a kérő akkor `KESZ`-t mond).
  */
 function utkozesKiszolgalo(res, beallitas) {
   return typeof beallitas.utkozesben === 'function'
@@ -1734,7 +1734,7 @@ export async function csereUdpResen(halo, tarsCim, tarsPort, tar, koino, beallit
   try {
     const eredmeny = await parbeszed(kapcsolat, tar, koino,
       { ...beallitas, kezfogas: kezfogasHitelesitese(res, beallitas, koino),
-        // ⭐⭐ D119 (③): a család másik koinojának szóló kérés átadásakor a kézfogás hitelesítése AZ a koino (a személyes
+        // ⭐⭐ D119 (③): az erdő másik koinojának szóló kérés átadásakor a kézfogás hitelesítése AZ a koino (a személyes
         // aláírás a koinoval együtt szól — a zárt kapu annak a koinonak a tagságát nézi).
         ...(typeof beallitas.atadas === 'function' ? { atadas: (u, x) => beallitas.atadas(u,
           { ...x, kezfogas: (k, b) => kezfogasHitelesitese(res, b, k) }) } : {}) });

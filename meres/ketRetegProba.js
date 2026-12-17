@@ -1,9 +1,9 @@
 // meres/ketRetegProba.js — ⭐⭐ D118 (a bekapcsolódás ③): a koino képe két rétegben
 //
-// Azt bizonyítja, hogy egy szülőre épülő koino a szülő múltját a SZÜLŐ szabályaival, a vágás pillanatára számolja, és a
-// lezárt döntések rögzítve jönnek át (D118/3 — a gyermek szigorúbb küszöbe sem fordítja meg őket); hogy a jelenben a
+// Azt bizonyítja, hogy egy tőre épülő koino a tő múltját a TŐ szabályaival, a vágás pillanatára számolja, és a
+// lezárt döntések rögzítve jönnek át (D118/3 — a sarj szigorúbb küszöbe sem fordítja meg őket); hogy a jelenben a
 // szerkezet mindenkié, a súly csak a bekapcsolódóké (D118/1 — a nem bekapcsolódó pontja és szavazata nem számít, a D14 itt ítél);
-// hogy a nem bekapcsolódó nyitott javaslata nem folytatódik, a bekapcsolódóé a gyermek küszöbeivel igen (KZ6 (A)); és hogy a szülő
+// hogy a nem bekapcsolódó nyitott javaslata nem folytatódik, a bekapcsolódóé a sarj küszöbeivel igen (KZ6 (A)); és hogy a tő
 // nélküli koino képe ugyanaz, mint eddig.
 
 import { probaGyujtemeny, ujEember } from './probaFuttato.js';
@@ -30,16 +30,16 @@ const T0 = Date.UTC(2026, 0, 1);
 const VAGAS = T0 + 10 * NAP;
 
 /**
- * A szülő és a gyermek: A az alapító (és a gyermek létrehozója — a születésével bekapcsolódik), B és C tag a szülőben.
+ * A tő és a sarj: A az alapító (és a sarj létrehozója — a létrejöttével bekapcsolódik), B és C tag a tőben.
  * X: csak A pontja · Y: csak B pontja · Z: A és B pontja. J1: A javaslata X-re, 2/3-dal elfogadva a vágás előtt. J2: B
- * javaslata Z-re, nyitott a vágáskor. J3: A javaslata Z-re, nyitott a vágáskor (A támogatja, B ellenzi). A gyermek
- * elfogadási küszöbe 80% (a szülőé 51%).
+ * javaslata Z-re, nyitott a vágáskor. J3: A javaslata Z-re, nyitott a vágáskor (A támogatja, B ellenzi). A sarj
+ * elfogadási küszöbe 80% (a tőé 51%).
  * @param {Object} [b]
- * @param {boolean} [b.bBekapcsolodik] - B is bekapcsolódik (a gyermekben tag, a ③-ban paraméterként bekapcsolódó)
+ * @param {boolean} [b.bBekapcsolodik] - B is bekapcsolódik (a sarjban tag, a ③-ban paraméterként bekapcsolódó)
  */
-async function szuloEsGyermek({ bBekapcsolodik = false } = {}) {
+async function toveEsSarj({ bBekapcsolodik = false } = {}) {
   const A = await ujEember('');
-  const P = await A.tesz('KoinoLetrehozas', { nev: 'Szülő', leiras: null, alapitok: [], zart: true,
+  const P = await A.tesz('KoinoLetrehozas', { nev: 'Tő', leiras: null, alapitok: [], zart: true,
     szabalyok: teljesSzabalyok() }, T0);
   A.koinotValt(P.azonosito);
   const p = [P];
@@ -75,7 +75,7 @@ async function szuloEsGyermek({ bBekapcsolodik = false } = {}) {
   await szavaz(A, J1, 'Tamogat', T0 + 1100);
   await szavaz(B, J1, 'Tamogat', T0 + 1200);
   await szavaz(C, J1, 'Ellenez', T0 + 1300);
-  // J4: A javaslata X-re, a szülőben ELVETVE (1/3) — a bekapcsolódó egyedül elfogadná.
+  // J4: A javaslata X-re, a tőben ELVETVE (1/3) — a bekapcsolódó egyedül elfogadná.
   const J4 = await javaslat(A, X, 'X elvetett', T0 + 2000);
   await szavaz(A, J4, 'Tamogat', T0 + 2100);
   await szavaz(B, J4, 'Ellenez', T0 + 2200);
@@ -86,23 +86,23 @@ async function szuloEsGyermek({ bBekapcsolodik = false } = {}) {
   await szavaz(A, J3, 'Tamogat', VAGAS - ORA + 110);
   await szavaz(B, J3, 'Ellenez', VAGAS - ORA + 120);
 
-  // ----- A gyermek: A születése (a láncát folytatja) -----
+  // ----- A sarj: A létrejötte (a láncát folytatja) -----
   A.koinotValt('');
-  const K = await A.tesz('KoinoLetrehozas', { nev: 'Gyermek', leiras: null, alapitok: [], zart: true,
-    szulo: P.azonosito, szuloTagsag: { horgony: P.azonosito, lanc: [] },
+  const K = await A.tesz('KoinoLetrehozas', { nev: 'Sarj', leiras: null, alapitok: [], zart: true,
+    tove: P.azonosito, toveTagsag: { horgony: P.azonosito, lanc: [] },
     szabalyok: teljesSzabalyok({ alapKuszobok: { elfogadasiKuszob: 80 } }) }, VAGAS);
-  // ⛔ A létrehozó vágás UTÁNI szülőbeli pont-eseménye (a lánc-pontja után — a sorszáma a gyermekbeli láncáé fölött, hogy ne
+  // ⛔ A létrehozó vágás UTÁNI tőbeli pont-eseménye (a lánc-pontja után — a sorszáma a sarjbeli láncáé fölött, hogy ne
   // ütközzön vele: egy elágazást a kép a kisebb azonosító szerint oldana fel, és az a próbát véletlenné tenné) — a kapu nem
-  // engedi a gyermekbe; ha mégis a bemenetbe kerülne, a kép akkor sem számolhatja. Az órája a vágás ELŐTT jár.
+  // engedi a sarjba; ha mégis a bemenetbe kerülne, a kép akkor sem számolhatja. Az órája a vágás ELŐTT jár.
   const utana = await esemenyLetrehozasa({ koino: P.azonosito, tipus: 'TudatpontRendezes',
     adat: { entitas: X.azonosito, pont: 300, kiosztva: 300 }, elozo: null, sorszam: 1000, ido: VAGAS - 10,
     entitas: X.azonosito, entitasSorszam: 99, latott: [] }, A.kulcspar);
   A.koinotValt(K.azonosito);
   const k = [K];
-  k.push(await A.tesz('GondolatLetrehozas', { cim: 'A gyermekben', meret: 10 }, VAGAS + 100));
+  k.push(await A.tesz('GondolatLetrehozas', { cim: 'A sarjban', meret: 10 }, VAGAS + 100));
   k.push(await A.tesz('TudatpontRendezes', { entitas: k[1].azonosito, pont: 50 }, VAGAS + 101));
-  // ⚠️ B a gyermekben TAG (A meghívja) — különben a nem tag súlya a D93/1 miatt amúgy sem számítana, és a próba nem a
-  // bekapcsolódás szabályát mérné. Bekapcsolódni csak a `bBekapcsolodik`-kal bekapcsolódik (a lánc-pontja az első gyermekbeli eseménye — a
+  // ⚠️ B a sarjban TAG (A meghívja) — különben a nem tag súlya a D93/1 miatt amúgy sem számítana, és a próba nem a
+  // bekapcsolódás szabályát mérné. Bekapcsolódni csak a `bBekapcsolodik`-kal bekapcsolódik (a lánc-pontja az első sarjbeli eseménye — a
   // ④-ig paraméter).
   B.koinotValt(K.azonosito);
   const bBe = await B.tesz('Belepes', {}, VAGAS + 200);
@@ -120,11 +120,11 @@ async function haromFazis(esemenyek, most) {
 }
 
 // ===================================
-// 1. A SZÜLŐ NÉLKÜLI KOINO: ugyanaz, mint eddig
+// 1. A TŐ NÉLKÜLI KOINO: ugyanaz, mint eddig
 // ===================================
 
-proba('⭐ D118 (③): a szülő nélküli koino képe UGYANAZ, mint a három fázis eddig (az ujjlenyomat bájtra)', async () => {
-  const { p, P } = await szuloEsGyermek();
+proba('⭐ D118 (③): a tő nélküli koino képe UGYANAZ, mint a három fázis eddig (az ujjlenyomat bájtra)', async () => {
+  const { p, P } = await toveEsSarj();
   const most = VAGAS + 30 * NAP;
   const regi = await haromFazis(p, most);
   const uj = await koinoKepe(p, { koino: P.azonosito, most });
@@ -133,17 +133,17 @@ proba('⭐ D118 (③): a szülő nélküli koino képe UGYANAZ, mint a három f�
 });
 
 // ===================================
-// 2. A MÚLT: a lezárt döntés rögzítve, a szülő szabályaival
+// 2. A MÚLT: a lezárt döntés rögzítve, a tő szabályaival
 // ===================================
 
-proba('⭐⭐ D118/3: a vágás előtt LEZÁRT döntések rögzítve jönnek át — az elfogadott az egyezményével, az elvetett elvetve; se a bekapcsolódók egyedül, se a gyermek szigorúbb küszöbe (80%) nem fordítja meg',
+proba('⭐⭐ D118/3: a vágás előtt LEZÁRT döntések rögzítve jönnek át — az elfogadott az egyezményével, az elvetett elvetve; se a bekapcsolódók egyedül, se a sarj szigorúbb küszöbe (80%) nem fordítja meg',
   async () => {
-    const s = await szuloEsGyermek();
+    const s = await toveEsSarj();
     const most = VAGAS + 30 * NAP;
     const kep = await koinoKepe([...s.p, ...s.k], { koino: s.K.azonosito, most });
     const j1 = kep.javaslatok.get(s.J1.azonosito);
     const j4 = kep.javaslatok.get(s.J4.azonosito);
-    // ⚠️ A próba nem vak: a múlt adataira a gyermek küszöbét téve a J1 elbukna (667‰ < 800‰), a jelen bemenetéből (csak a
+    // ⚠️ A próba nem vak: a múlt adataira a sarj küszöbét téve a J1 elbukna (667‰ < 800‰), a jelen bemenetéből (csak a
     // bekapcsolódó szavazatával) a J4 átmenne.
     const szigorubb = javaslatokSzamitasa(kep.mult.allapot.szamitok, kep.mult.allapot, most,
       { alapKuszobok: { ...kep.mult.allapot.koino.szabalyok.alapKuszobok, elfogadasiKuszob: 80 } }).get(s.J1.azonosito);
@@ -158,9 +158,9 @@ proba('⭐⭐ D118/3: a vágás előtt LEZÁRT döntések rögzítve jönnek át
 // 3. A JELEN: a súly csak a bekapcsolódóké
 // ===================================
 
-proba('⭐⭐ D118/1: a súly csak a bekapcsolódóké — a nem bekapcsolódó pontja nem számít (a csak az övé entitás a gyermekben nem él), a szerkezet mindenkié',
+proba('⭐⭐ D118/1: a súly csak a bekapcsolódóké — a nem bekapcsolódó pontja nem számít (a csak az övé entitás a sarjban nem él), a szerkezet mindenkié',
   async () => {
-    const s = await szuloEsGyermek();
+    const s = await toveEsSarj();
     const kep = await koinoKepe([...s.p, s.utana, ...s.k], { koino: s.K.azonosito, most: VAGAS + 30 * NAP });
     const e = kep.allapot.entitasok;
     if (!(s.utana.sorszam > s.K.sorszam) || !(s.utana.ido < s.K.ido)) return false;   // a próba nem vak: a lánc-pont után, az óra előtte
@@ -168,29 +168,29 @@ proba('⭐⭐ D118/1: a súly csak a bekapcsolódóké — a nem bekapcsolódó 
       && !e.has(s.Y.azonosito) && kep.allapot.elfelejtettek.includes(s.Y.azonosito)
       && e.get(s.Z.azonosito)?.osszesPont === 100 && !e.get(s.Z.azonosito).hozzajarulok.has(s.B.szerzo)
       && e.get(s.sajat.azonosito)?.osszesPont === 50
-      // a szülő a vágáskor mindhármat ismerte, B pontjaival
+      // a tő a vágáskor mindhármat ismerte, B pontjaival
       && kep.mult.allapot.entitasok.get(s.Y.azonosito)?.osszesPont === 100;
   });
 
-proba('⭐⭐ KZ6 (A): a NEM BEKAPCSOLÓDÓ nyitott javaslata nem folytatódik; a BEKAPCSOLÓDÓÉ igen — a nem bekapcsolódó szavazata nélkül, a gyermek küszöbével',
+proba('⭐⭐ KZ6 (A): a NEM BEKAPCSOLÓDÓ nyitott javaslata nem folytatódik; a BEKAPCSOLÓDÓÉ igen — a nem bekapcsolódó szavazata nélkül, a sarj küszöbével',
   async () => {
-    const s = await szuloEsGyermek();
+    const s = await toveEsSarj();
     const most = VAGAS + 30 * NAP;
     const kep = await koinoKepe([...s.p, ...s.k], { koino: s.K.azonosito, most });
     const multban = kep.mult.javaslatok;
     const j3 = kep.javaslatok.get(s.J3.azonosito);
-    // ⚠️ A próba nem vak: a vágáskor mindkettő nyitott volt; a szülőben a J3 1:1-re állna (elvetve).
-    const szuloben = (await haromFazis(s.p, most)).javaslatok.get(s.J3.azonosito);
+    // ⚠️ A próba nem vak: a vágáskor mindkettő nyitott volt; a tőben a J3 1:1-re állna (elvetve).
+    const toveben = (await haromFazis(s.p, most)).javaslatok.get(s.J3.azonosito);
     return multban.get(s.J2.azonosito)?.statusz === 'folyamatban' && multban.get(s.J3.azonosito)?.statusz === 'folyamatban'
       && !kep.javaslatok.has(s.J2.azonosito)
       && j3 && !j3.mult && j3.statusz === 'elfogadva' && j3.ellenzok === 0
       && kep.allapot.entitasok.get(s.Z.azonosito)?.cim === 'Z a bekapcsolódótól'
-      && szuloben?.statusz === 'elvetve';
+      && toveben?.statusz === 'elvetve';
   });
 
 proba('⭐ D118 (③): egy MÁSIK bekapcsolódó (a ④-ig paraméter) a pontjait és a szavazatát is hozza — az ő entitása él, és a szavazata számít',
   async () => {
-    const s = await szuloEsGyermek({ bBekapcsolodik: true });
+    const s = await toveEsSarj({ bBekapcsolodik: true });
     const most = VAGAS + 30 * NAP;
     const kep = await koinoKepe([...s.p, ...s.k], { koino: s.K.azonosito, most, bekapcsolodok: s.bekapcsolodok });
     const j3 = kep.javaslatok.get(s.J3.azonosito);
@@ -201,13 +201,13 @@ proba('⭐ D118 (③): egy MÁSIK bekapcsolódó (a ④-ig paraméter) a pontjai
   });
 
 // ===================================
-// 4. TÖBB NEMZEDÉK
+// 4. TÖBB SZINT
 // ===================================
 
-proba('⭐ D118 (③): több nemzedéken át — a nagyszülőben lezárt döntés a szülőn át az unokába is rögzítve jön, a súly a bekapcsolódókkal halad',
+proba('⭐ D118 (③): több szinten át — a tő tövében lezárt döntés a tövön át a sarj sarjába is rögzítve jön, a súly a bekapcsolódókkal halad',
   async () => {
     const A = await ujEember('');
-    const G = await A.tesz('KoinoLetrehozas', { nev: 'Nagyszülő', leiras: null, alapitok: [], zart: true,
+    const G = await A.tesz('KoinoLetrehozas', { nev: 'Tő töve', leiras: null, alapitok: [], zart: true,
       szabalyok: teljesSzabalyok() }, T0);
     A.koinotValt(G.azonosito);
     const g = await A.tesz('GondolatLetrehozas', { cim: 'G gondolat', meret: 10 }, T0 + 10);
@@ -216,14 +216,14 @@ proba('⭐ D118 (③): több nemzedéken át — a nagyszülőben lezárt dönt�
       valtozas: { cim: 'G gondolat, módosítva' }, indoklas: 'próba' }, T0 + 100);
     const szav = await A.szavaz(j, { szavazat: 'Tamogat' }, T0 + 110);
     A.koinotValt('');
-    const P = await A.tesz('KoinoLetrehozas', { nev: 'Szülő', leiras: null, alapitok: [], zart: true, szulo: G.azonosito,
-      szuloTagsag: { horgony: G.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, T0 + 10 * NAP);
+    const P = await A.tesz('KoinoLetrehozas', { nev: 'Tő', leiras: null, alapitok: [], zart: true, tove: G.azonosito,
+      toveTagsag: { horgony: G.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, T0 + 10 * NAP);
     A.koinotValt(P.azonosito);
     const p = await A.tesz('GondolatLetrehozas', { cim: 'P gondolat', meret: 10 }, T0 + 10 * NAP + 10);
     const pp = await A.tesz('TudatpontRendezes', { entitas: p.azonosito, pont: 100 }, T0 + 10 * NAP + 11);
     A.koinotValt('');
-    const K = await A.tesz('KoinoLetrehozas', { nev: 'Unoka', leiras: null, alapitok: [], zart: true, szulo: P.azonosito,
-      szuloTagsag: { horgony: P.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, T0 + 20 * NAP);
+    const K = await A.tesz('KoinoLetrehozas', { nev: 'Sarj sarja', leiras: null, alapitok: [], zart: true, tove: P.azonosito,
+      toveTagsag: { horgony: P.azonosito, lanc: [] }, szabalyok: teljesSzabalyok() }, T0 + 20 * NAP);
     const kep = await koinoKepe([G, g, gp, j, ...szav, P, p, pp, K], { koino: K.azonosito, most: T0 + 30 * NAP });
     const jk = kep.javaslatok.get(j.azonosito);
     return jk?.mult === true && jk.statusz === 'elfogadva'
@@ -232,12 +232,12 @@ proba('⭐ D118 (③): több nemzedéken át — a nagyszülőben lezárt dönt�
       && kep.mult?.mult?.javaslatok.get(j.azonosito)?.statusz === 'elfogadva';
   });
 
-// ⭐ A súly nemzedékenként: aki a nagyszülőből a szülőbe bekapcsolódott, de onnan az unokába nem, annak a nagyszülőbeli súlya az
-// unokában nem számít — és aki a szülőbe csak meghívással jött (nem bekapcsolódott), annak a nagyszülőbeli súlya sem.
-proba('⭐ D118 (③): a súly NEMZEDÉKENKÉNT — a nagyszülőből a szülőbe bekapcsolódott, de tovább nem bekapcsolódott szerző nagyszülőbeli pontja az unokában nem él',
+// ⭐ A súly szintenként: aki a tő tövéből a tőbe bekapcsolódott, de onnan a sarj sarjába nem, annak a tő tövében szerzett súlya az
+// sarj sarjában nem számít — és aki a tőbe csak meghívással jött (nem bekapcsolódott), annak a tő tövében szerzett súlya sem.
+proba('⭐ D118 (③): a súly SZINTENKÉNT — a tő tövéből a tőbe bekapcsolódott, de tovább nem bekapcsolódott szerző tő tövében szerzett pontja a sarj sarjában nem él',
   async () => {
     const A = await ujEember('');
-    const G = await A.tesz('KoinoLetrehozas', { nev: 'Nagyszülő', leiras: null, alapitok: [], zart: true,
+    const G = await A.tesz('KoinoLetrehozas', { nev: 'Tő töve', leiras: null, alapitok: [], zart: true,
       szabalyok: teljesSzabalyok() }, T0);
     A.koinotValt(G.azonosito);
     const D = await ujEember(G.azonosito);
@@ -247,31 +247,31 @@ proba('⭐ D118 (③): a súly NEMZEDÉKENKÉNT — a nagyszülőből a szülőb
     const qp = await D.tesz('TudatpontRendezes', { entitas: q.azonosito, pont: 100 }, T0 + 21);
     const g = await A.tesz('GondolatLetrehozas', { cim: 'g az alapítótól', meret: 10 }, T0 + 30);
     const gp = await A.tesz('TudatpontRendezes', { entitas: g.azonosito, pont: 100 }, T0 + 31);
-    // D hozza létre a szülőt (bekapcsolódik G → P); A a szülőben csak meghívott tag.
+    // D hozza létre a tövet (bekapcsolódik G → P); A a tőben csak meghívott tag.
     D.koinotValt('');
-    const P = await D.tesz('KoinoLetrehozas', { nev: 'Szülő', leiras: null, alapitok: [], zart: true, szulo: G.azonosito,
-      szuloTagsag: { horgony: dBe.azonosito, lanc: [dBe, dM] }, szabalyok: teljesSzabalyok() }, T0 + 10 * NAP);
+    const P = await D.tesz('KoinoLetrehozas', { nev: 'Tő', leiras: null, alapitok: [], zart: true, tove: G.azonosito,
+      toveTagsag: { horgony: dBe.azonosito, lanc: [dBe, dM] }, szabalyok: teljesSzabalyok() }, T0 + 10 * NAP);
     D.koinotValt(P.azonosito);
     A.koinotValt(P.azonosito);
     const aBe = await A.tesz('Belepes', {}, T0 + 10 * NAP + 10);
     const aM = await D.tesz('Meghivas', { kit: A.szerzo, sajatBelepes: P.azonosito }, T0 + 10 * NAP + 11, { entitas: aBe.azonosito });
-    const r = await A.tesz('GondolatLetrehozas', { cim: 'R a szülőben', meret: 10 }, T0 + 10 * NAP + 20);
+    const r = await A.tesz('GondolatLetrehozas', { cim: 'R a tőben', meret: 10 }, T0 + 10 * NAP + 20);
     const rp = await A.tesz('TudatpontRendezes', { entitas: r.azonosito, pont: 100 }, T0 + 10 * NAP + 21);
-    // A hozza létre az unokát (bekapcsolódik P → K).
+    // A hozza létre a sarj sarját (bekapcsolódik P → K).
     A.koinotValt('');
-    const K = await A.tesz('KoinoLetrehozas', { nev: 'Unoka', leiras: null, alapitok: [], zart: true, szulo: P.azonosito,
-      szuloTagsag: { horgony: aBe.azonosito, lanc: [aBe, aM] }, szabalyok: teljesSzabalyok() }, T0 + 20 * NAP);
-    // ⚠️ D az unokában TAG (A meghívja, nem bekapcsolódik) — a nem tag súlya amúgy sem számítana (D93/1).
+    const K = await A.tesz('KoinoLetrehozas', { nev: 'Sarj sarja', leiras: null, alapitok: [], zart: true, tove: P.azonosito,
+      toveTagsag: { horgony: aBe.azonosito, lanc: [aBe, aM] }, szabalyok: teljesSzabalyok() }, T0 + 20 * NAP);
+    // ⚠️ D a sarj sarjában TAG (A meghívja, nem bekapcsolódik) — a nem tag súlya amúgy sem számítana (D93/1).
     A.koinotValt(K.azonosito);
     D.koinotValt(K.azonosito);
     const dKBe = await D.tesz('Belepes', {}, T0 + 20 * NAP + 10);
     const dKM = await A.tesz('Meghivas', { kit: D.szerzo, sajatBelepes: K.azonosito }, T0 + 20 * NAP + 11, { entitas: dKBe.azonosito });
     const most = T0 + 30 * NAP;
     const kep = await koinoKepe([G, dBe, dM, q, qp, g, gp, P, aBe, aM, r, rp, K, dKBe, dKM], { koino: K.azonosito, most });
-    // ⚠️ A próba nem vak: a szülőben D (a bekapcsolódó) nagyszülőbeli pontja él, A-é nem.
-    const szulo = kep.mult.allapot.entitasok;
+    // ⚠️ A próba nem vak: a tőben D (a bekapcsolódó) tő tövében szerzett pontja él, A-é nem.
+    const tove = kep.mult.allapot.entitasok;
     const e = kep.allapot.entitasok;
-    return szulo.get(q.azonosito)?.osszesPont === 100 && !szulo.has(g.azonosito)
+    return tove.get(q.azonosito)?.osszesPont === 100 && !tove.has(g.azonosito)
       && !e.has(q.azonosito) && !e.has(g.azonosito) && e.get(r.azonosito)?.osszesPont === 100;
   });
 
@@ -279,12 +279,12 @@ proba('⭐ D118 (③): a súly NEMZEDÉKENKÉNT — a nagyszülőből a szülőb
 // 5. A MŰVELET UGYANAZT SZÁMOLJA — a hozott pontokkal
 // ===================================
 //
-// ⛔ A létrehozó a gyermekben új pontot tesz: a bemondott összegnek (`kiosztva`) a HOZOTT pontjait is tartalmaznia kell —
-// ugyanazt, amit a koino képe a jelen rétegében lát. Ha a művelet csak a gyermek eseményeit nézné, a bemondás ellentmondana
+// ⛔ A létrehozó a sarjban új pontot tesz: a bemondott összegnek (`kiosztva`) a HOZOTT pontjait is tartalmaznia kell —
+// ugyanazt, amit a koino képe a jelen rétegében lát. Ha a művelet csak a sarj eseményeit nézné, a bemondás ellentmondana
 // a láncának (rontás-próba: a régi szűrővel a szabály-réteg jelzést ad, és a bemondott összeg elmarad a láncából).
-proba('⛔⛔ D118 (③): a létrehozó új pontja a gyermekben a HOZOTT pontjaival együtt mondja be az összegét — a művelet és a kép egy szabályból',
+proba('⛔⛔ D118 (③): a létrehozó új pontja a sarjban a HOZOTT pontjaival együtt mondja be az összegét — a művelet és a kép egy szabályból',
   async () => {
-    const s = await szuloEsGyermek();
+    const s = await toveEsSarj();
     const tar = await esemenyTarNyitasa(s.K.azonosito, await mkdtemp(join(tmpdir(), 'koino-ketreteg-')));
     for (const e of [...s.p, ...s.k]) {
       const m = await esemenyMentese(tar, e);
@@ -306,7 +306,7 @@ proba('⛔⛔ D118 (③): a létrehozó új pontja a gyermekben a HOZOTT pontjai
 
 proba('⭐ D118 (③): a pakli (a felület) ugyanazt a két réteget látja — a hozott entitás a vágáskori alakjával, a nem bekapcsolódóé nincs',
   async () => {
-    const s = await szuloEsGyermek();
+    const s = await toveEsSarj();
     const tar = await esemenyTarNyitasa(s.K.azonosito, await mkdtemp(join(tmpdir(), 'koino-ketreteg-')));
     for (const e of [...s.p, ...s.k]) if (!(await esemenyMentese(tar, e)).mentve) return false;
     const oldal = await pakliOldal(tar, s.K.azonosito, { nezet: ujPakliNezet(), most: VAGAS + 30 * NAP, darab: 50 });

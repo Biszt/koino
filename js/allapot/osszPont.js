@@ -6,23 +6,23 @@
 //
 // ===== MI AZ ÖSSZ-PONT =====
 //
-//   össz-pont(X) = Σ a szerzők pontja X-en  +  Σ a gyerekek össz-pontja
+//   össz-pont(X) = Σ a szerzők pontja X-en  +  Σ a hajtások össz-pontja
 //
-// ⭐ A pakli ez szerint rendez (D76/2). A szeletelt világban a leszármazottak pontjait a leszármazottak szeleteiben
+// ⭐ A pakli ez szerint rendez (D76/2). A szeletelt világban az ágbeliek pontjait az ágbeliek szeleteiben
 // tartják — senki nem látja egyben (a „végtelen” szerint nem is láthatja). Ezért FELFELÉ ÖSSZEGZŐDIK (D92/5): X
-// tartója a saját pontokból és a gyerekek össz-pontjából számol — amelyik gyereket tartja, azét maga számolja,
+// tartója a saját pontokból és a hajtások össz-pontjából számol — amelyik hajtást tartja, azét maga számolja,
 // amelyiket nem, annak a BEMONDOTT össz-pontját veszi (egy korábbi fejléc-válaszból, a kérelmezés gyorsítótárából).
 // ⛔ Ami se nem ismert, se nem bemondott, az 0 — és ezt kimondjuk (`bizonytalan`, D19), nem hallgatjuk el.
 //
 // ===== AZ ELLENŐRZÉS (D78: az össz-pont a NÉZETÉ, nem a döntésé) =====
 //
 // X tartója egy állapot-fát épít X részfájáról: levelenként egy szerző saját pontja ('p:' + szerző → az aláírt
-// pont-esemény azonosítója) és egy gyerek össz-pontja ('g:' + gyerek); a gyökér összege az össz-pont. A kérdező a
+// pont-esemény azonosítója) és egy hajtás össz-pontja ('g:' + hajtás); a gyökér összege az össz-pont. A kérdező a
 // gyökér bemondása UTÁN k véletlen egységet választ (`mintaHelyek`), a tartó a levelek bizonyítékát adja
 // (`fejlecMintai`), a kérdező ellenőrzi (`fejlecEllenorzese`): a levél tartománya fedi a mintát, és egy szerzői
 // levélhez az aláírt pont-esemény ugyanazt mondja. A felfújt rész hamis levelekben van, és k mintából 1 − (1 − f)^k
-// eséllyel lebukik (62. mérés). ⚠️ A határai, kimondva: (1) egy gyerek-levél bemondás — akkor ellenőrizhető, amikor
-// a nézet oda lép (a gyerek tartóinál); (2) az egyezmény által ÁTVITT pontnak (egyesítés, különválás) nincs saját
+// eséllyel lebukik (62. mérés). ⚠️ A határai, kimondva: (1) egy hajtás-levél bemondás — akkor ellenőrizhető, amikor
+// a nézet oda lép (a hajtás tartóinál); (2) az egyezmény által ÁTVITT pontnak (egyesítés, különválás) nincs saját
 // eseménye — az ilyen minta „nem ellenőrizhető”, nem csalás; (3) a frissesség törekvés: egy régi pont-esemény
 // is hiteles aláírás (a tartó a későbbit elhallgathatja) — ezért a „legnagyobb ellenőrzött válasz” számít.
 //
@@ -31,16 +31,16 @@
 // A fa egy változása logaritmikus (< 1 ms), a nulláról építés 10 000 szerzőnél ~7 s — ezért a karbantartó
 // (`reszfaKarbantarto`) a fát nem építi újra, hanem a levelek KÜLÖNBSÉGÉT vezeti rá.
 //
-// ===== ⭐⭐ D116: AZ ÖSSZ-DARAB ÉS A GYEREKSZÁM (2026-10-22, Csaba: „(B) Gyerekszám + össz-darab”) =====
+// ===== ⭐⭐ D116: AZ ÖSSZ-DARAB ÉS A HAJTÁSSZÁM (2026-10-22, Csaba: „(B) Gyerekszám + össz-darab”) =====
 //
-// Ugyanaz a felfelé összegzés a DARABRA: alatta(X) = Σ a gyerekek (1 + alatta) — hány entitás van X alatt összesen. A
-// részfa-fa ezért három összeget visz levelenként: [pont, darab, gyerek] — a szerzői levél [pont, 0, 0], a gyerek-levél
-// [össz-pont, 1 + alatta, 1]; a gyökérben így az össz-pont, az alatta és a gyerekszám áll, és mind a hármat ugyanaz a fa köti.
+// Ugyanaz a felfelé összegzés a DARABRA: alatta(X) = Σ a hajtások (1 + alatta) — hány entitás van X alatt összesen. A
+// részfa-fa ezért három összeget visz levelenként: [pont, darab, hajtás] — a szerzői levél [pont, 0, 0], a hajtás-levél
+// [össz-pont, 1 + alatta, 1]; a gyökérben így az össz-pont, az alatta és a hajtásszám áll, és mind a hármat ugyanaz a fa köti.
 // ⭐ Ebből tudja a készülék, hogy egy csomópont alatt mennyi van, amit még nem ismer (a cím nélkül — a 9. szabály szerint a
 // koino teljes szerkezetét senki nem tarthatja, a darabszámát irányonként igen). ⛔ A szúrópróba a darabra is kell: a DARAB
-// szerinti minta (a nagy ágra nagyobb eséllyel esik) a darabot hordozó szerzői levelet és a kitalált gyereket fogja meg, a
-// GYEREK szerinti (egyenletes a gyerekek közt) a gyerekszámot felfújó levelet — és az eltalált gyerek aláírt születése (a
-// szülője X) a válaszban jön. ⚠️ A határ ugyanaz, mint az össz-pontnál: egy valódi gyerek felfújt darabja bemondás — ott
+// szerinti minta (a nagy ágra nagyobb eséllyel esik) a darabot hordozó szerzői levelet és a kitalált hajtást fogja meg, a
+// HAJTÁS szerinti (egyenletes a hajtások közt) a hajtásszámot felfújó levelet — és az eltalált hajtás aláírt létrejötte (a
+// töve X) a válaszban jön. ⚠️ A határ ugyanaz, mint az össz-pontnál: egy valódi hajtás felfújt darabja bemondás — ott
 // ellenőrizhető, ahová a nézet lép.
 //
 // Használják: a kérelmezés (a fejléc-válasz és az ellenőrzése), a pakli, a próbák.
@@ -55,11 +55,11 @@ import { esemenyEllenorzese, lancKulcsa } from '../esemeny/esemeny.js';
 /** A részfa-fa típusa (a lenyomatokban — más fa-típussal nem keverhető). */
 export const OSSZPONT_FA = 'osszpont';
 
-/** ⭐ D116: a részfa-fa összegei levelenként — [pont, darab, gyerek] (a hossz a lenyomatban is benne van). */
+/** ⭐ D116: a részfa-fa összegei levelenként — [pont, darab, hajtás] (a hossz a lenyomatban is benne van). */
 export const RESZFA_HOSSZ = 3;
 export const RESZFA_PONT = 0;
 export const RESZFA_DARAB = 1;
-export const RESZFA_GYEREK = 2;
+export const RESZFA_HAJTAS = 2;
 
 /** Hány részfa-fát tart a karbantartó a memóriában (a legrégebben használt megy). */
 export const RESZFA_FA_KORLAT = 256;
@@ -74,13 +74,13 @@ export const PONT_LANC_KORLAT = 16;
 // A FELFELÉ ÖSSZEGZÉS
 // ===================================
 
-/** A gyerekek jegyzéke (szülő → gyerekek), a meglévő entitásokból. */
-export function gyerekJegyzek(entitasok) {
+/** A hajtások jegyzéke (tő → hajtások), a meglévő entitásokból. */
+export function hajtasJegyzek(entitasok) {
   const ki = new Map();
   for (const e of entitasok.values()) {
-    if (!e.szulo || !entitasok.has(e.szulo)) continue;
-    if (!ki.has(e.szulo)) ki.set(e.szulo, []);
-    ki.get(e.szulo).push(e.azonosito);
+    if (!e.tove || !entitasok.has(e.tove)) continue;
+    if (!ki.has(e.tove)) ki.set(e.tove, []);
+    ki.get(e.tove).push(e.azonosito);
   }
   for (const lista of ki.values()) lista.sort();
   return ki;
@@ -98,15 +98,15 @@ const bemondottAlatta = (b) => (alattaErvenyes(b)
  * ⭐ AZ ÖSSZ-PONT minden ismert entitásra, felfelé összegezve.
  *
  * Egy entitás SAJÁT pontja akkor ismert, ha a szeletét tartjuk (nincs `pontokIsmeretlenek` jelzése); ha nem, a
- * bemondott össz-pontját vesszük (és a gyerekeit nem járjuk be — azok benne vannak a bemondásban); ha az sincs, a saját
- * pontja 0, de az ISMERT gyerekei számítanak (`bizonytalan` +1).
+ * bemondott össz-pontját vesszük (és a hajtásait nem járjuk be — azok benne vannak a bemondásban); ha az sincs, a saját
+ * pontja 0, de az ISMERT hajtásai számítanak (`bizonytalan` +1).
  * ⛔ D101 ④ (a Síkidom bekötés-próbája mérte): a NEM TARTOTT entitásnál akkor is a bemondás számít, ha a saját pontjait
- * véletlenül ismerjük (pl. a gyökér-darabbal jöttek) — a gyerekeit ilyenkor sem ismerjük mind, és a „saját + az ismert
- * gyerekek” alulszámol (egy ág a fele értékén állt, és a bejáró biztos előtagja ettől hibásan bővült). Ehhez kell a
+ * véletlenül ismerjük (pl. a gyökér-darabbal jöttek) — a hajtásait ilyenkor sem ismerjük mind, és a „saját + az ismert
+ * hajtások” alulszámol (egy ág a fele értékén állt, és a bejáró biztos előtagja ettől hibásan bővült). Ehhez kell a
  * `tartott`; nélküle (vagy ha mindent tartok) csak a `pontokIsmeretlenek` jelzés dönt, mint eddig.
- * ⚠️ A `szulo`-lánc körbe mutathat (hibás vagy rosszindulatú esemény): a körbe eső entitás csak egyszer számít.
+ * ⚠️ A `tove`-lánc körbe mutathat (hibás vagy rosszindulatú esemény): a körbe eső entitás csak egyszer számít.
  * ⭐ D116: ugyanebben a bejárásban az ALATTA (hány entitás van alatta): a bemondott a bemondásból (a régi bemondásban nincs —
- * akkor „nem tudom”), a többi a gyerekekből; az `alattaBizonytalan` megmondja, hány csomópont gyerekeit nem ismerjük
+ * akkor „nem tudom”), a többi a hajtásokból; az `alattaBizonytalan` megmondja, hány csomópont hajtásait nem ismerjük
  * biztosan a részfában (a nem tartott, és a bemondás nélküli) — 0, ha az alatta pontos, különben alsó korlát.
  *
  * @param {Map<string, Object>} entitasok - az állapot entitásai
@@ -118,7 +118,7 @@ const bemondottAlatta = (b) => (alattaErvenyes(b)
  *   nem ismert és nincs bemondva
  */
 export function osszPontokSzamitasa(entitasok, bemondasok = new Map(), tartott = null) {
-  const gyerekek = gyerekJegyzek(entitasok);
+  const hajtasok = hajtasJegyzek(entitasok);
   const ki = new Map();
   const folyamatban = new Set();
 
@@ -140,9 +140,9 @@ export function osszPontokSzamitasa(entitasok, bemondasok = new Map(), tartott =
         if (folyamatban.has(az)) continue;          // kör: ez az ág már a veremben van
         folyamatban.add(az);
         verem.push([az, true]);
-        // A bemondott (nem tartott) entitás gyerekeit nem járjuk be — a bemondás az egész részfát fedi.
+        // A bemondott (nem tartott) entitás hajtásait nem járjuk be — a bemondás az egész részfát fedi.
         const bemondott = (ismeretlen && bemondasErvenyes(bemondasok.get(az))) || osszegzett;
-        if (!bemondott) for (const g of gyerekek.get(az) ?? []) if (!ki.has(g) && !folyamatban.has(g)) verem.push([g, false]);
+        if (!bemondott) for (const g of hajtasok.get(az) ?? []) if (!ki.has(g) && !folyamatban.has(g)) verem.push([g, false]);
         continue;
       }
       folyamatban.delete(az);
@@ -158,12 +158,12 @@ export function osszPontokSzamitasa(entitasok, bemondasok = new Map(), tartott =
       }
       let osszPont = ismeretlen ? 0 : e.osszesPont;
       let bizonytalan = ismeretlen ? 1 : 0;
-      // ⭐ D116: a nem tartott (és nem bemondott) csomópont gyerekeit nem ismerjük biztosan — az alatta alsó korlát.
+      // ⭐ D116: a nem tartott (és nem bemondott) csomópont hajtásait nem ismerjük biztosan — az alatta alsó korlát.
       let alatta = 0;
       let alattaBizonytalan = ismeretlen || (typeof tartott === 'function' && !tartott(az)) ? 1 : 0;
-      for (const g of gyerekek.get(az) ?? []) {
+      for (const g of hajtasok.get(az) ?? []) {
         const gy = ki.get(g);
-        if (!gy) continue;                             // körbe eső gyerek: egyszer már számított
+        if (!gy) continue;                             // körbe eső hajtás: egyszer már számított
         osszPont += gy.osszPont;
         bizonytalan += gy.bizonytalan;
         alatta += 1 + gy.alatta;
@@ -177,13 +177,13 @@ export function osszPontokSzamitasa(entitasok, bemondasok = new Map(), tartott =
 }
 
 /**
- * ⭐ D116: hány entitást ISMEREK egy csomópont alatt (a helyben meglévő leszármazottak) — a bemondott alatta párja: a kettő
+ * ⭐ D116: hány entitást ISMEREK egy csomópont alatt (a helyben meglévő ágbeliek) — a bemondott alatta párja: a kettő
  * különbsége az, amit ebben az irányban még nem derítettem fel. Iteratív, körbiztos (a körbe eső csak egyszer számít).
  * @param {Map<string, Object>} entitasok
- * @param {Map<string, Array<string>>} [gyerekek] - `gyerekJegyzek` (ha a hívónál már megvan)
+ * @param {Map<string, Array<string>>} [hajtasok] - `hajtasJegyzek` (ha a hívónál már megvan)
  * @returns {Map<string, number>}
  */
-export function ismertAlattaSzamitasa(entitasok, gyerekek = gyerekJegyzek(entitasok)) {
+export function ismertAlattaSzamitasa(entitasok, hajtasok = hajtasJegyzek(entitasok)) {
   const ki = new Map();
   const folyamatban = new Set();
   for (const kezdo of entitasok.keys()) {
@@ -196,12 +196,12 @@ export function ismertAlattaSzamitasa(entitasok, gyerekek = gyerekJegyzek(entita
         if (folyamatban.has(az)) continue;
         folyamatban.add(az);
         verem.push([az, true]);
-        for (const g of gyerekek.get(az) ?? []) if (!ki.has(g) && !folyamatban.has(g)) verem.push([g, false]);
+        for (const g of hajtasok.get(az) ?? []) if (!ki.has(g) && !folyamatban.has(g)) verem.push([g, false]);
         continue;
       }
       folyamatban.delete(az);
       let n = 0;
-      for (const g of gyerekek.get(az) ?? []) if (ki.has(g)) n += 1 + ki.get(g);
+      for (const g of hajtasok.get(az) ?? []) if (ki.has(g)) n += 1 + ki.get(g);
       ki.set(az, n);
     }
   }
@@ -214,17 +214,17 @@ export function ismertAlattaSzamitasa(entitasok, gyerekek = gyerekJegyzek(entita
 
 /**
  * X részfájának levelei: a szerzők saját pontja (az aláírt pont-esemény azonosítójával, vagy `atvitt` jelzéssel, ha
- * a pontot egyezmény vitte át — annak nincs saját eseménye) és a gyerekek össz-pontja. A 0 pontú szerzői levél kimarad.
- * ⭐ D116: minden levél három összeget visz ([pont, darab, gyerek] — `RESZFA_HOSSZ`): a szerzői [pont, 0, 0], a gyerek
- * [össz-pont, 1 + alatta, 1] — ezért a gyerek-levél akkor is a fában van, ha az össz-pontja 0 (a darabja nem az).
+ * a pontot egyezmény vitte át — annak nincs saját eseménye) és a hajtások össz-pontja. A 0 pontú szerzői levél kimarad.
+ * ⭐ D116: minden levél három összeget visz ([pont, darab, hajtás] — `RESZFA_HOSSZ`): a szerzői [pont, 0, 0], a hajtás
+ * [össz-pont, 1 + alatta, 1] — ezért a hajtás-levél akkor is a fában van, ha az össz-pontja 0 (a darabja nem az).
  *
  * @param {string} azonosito
  * @param {Object} allapot - az állapot (`entitasok`, `pontEsemenyek`)
  * @param {Map} osszPontok - `osszPontokSzamitasa`
- * @param {Map} [gyerekek] - `gyerekJegyzek` (ha a hívónál már megvan)
+ * @param {Map} [hajtasok] - `hajtasJegyzek` (ha a hívónál már megvan)
  * @returns {Array<{kulcs: string, ertek: *, osszegek: Array<number>}>}
  */
-export function reszfaLevelei(azonosito, allapot, osszPontok, gyerekek = gyerekJegyzek(allapot.entitasok)) {
+export function reszfaLevelei(azonosito, allapot, osszPontok, hajtasok = hajtasJegyzek(allapot.entitasok)) {
   const e = allapot.entitasok.get(azonosito);
   if (!e || e.pontokIsmeretlenek) return [];
   const ki = [];
@@ -234,7 +234,7 @@ export function reszfaLevelei(azonosito, allapot, osszPontok, gyerekek = gyerekJ
     const esemeny = allapot.pontEsemenyek?.get(szerzo + '|' + azonosito);
     ki.push({ kulcs: 'p:' + szerzo, ertek: esemeny ? { e: esemeny } : { atvitt: true }, osszegek: [h.pont, 0, 0] });
   }
-  for (const g of gyerekek.get(azonosito) ?? []) {
+  for (const g of hajtasok.get(azonosito) ?? []) {
     const o = osszPontok.get(g);
     if (o) ki.push({ kulcs: 'g:' + g, ertek: null, osszegek: [o.osszPont, 1 + (o.alatta ?? 0), 1] });
   }
@@ -292,7 +292,7 @@ export function mintaHelyek(osszeg, k) {
 }
 
 /**
- * ⭐ D116: minta-helyek egy MÁSIK összeg szerint (a darab — `RESZFA_DARAB` —, vagy a gyerek — `RESZFA_GYEREK`): a hely
+ * ⭐ D116: minta-helyek egy MÁSIK összeg szerint (a darab — `RESZFA_DARAB` —, vagy a hajtás — `RESZFA_HAJTAS`): a hely
  * egy pár, [összeg, r] — a puszta szám továbbra is a pont szerinti hely (a régi alak).
  * @returns {Array<[number, number]>}
  */
@@ -303,7 +303,7 @@ export function mintaHelyekOsszegre(i, osszeg, k) {
 /** Egy minta-hely alakja: { i, r } — a puszta szám a pont szerinti; a pár [i, r] a többi összeg szerinti. */
 function helyAlakja(h) {
   if (Number.isSafeInteger(h) && h >= 0) return { i: RESZFA_PONT, r: h };
-  if (Array.isArray(h) && h.length === 2 && (h[0] === RESZFA_DARAB || h[0] === RESZFA_GYEREK)
+  if (Array.isArray(h) && h.length === 2 && (h[0] === RESZFA_DARAB || h[0] === RESZFA_HAJTAS)
       && Number.isSafeInteger(h[1]) && h[1] >= 0) return { i: h[0], r: h[1] };
   return null;
 }
@@ -327,27 +327,27 @@ export async function fejlecMintai(fa, helyek) {
  * ⭐ A KÉRDEZŐ ELLENŐRZÉSE: minden kért helyre jött-e minta, a bizonyíték a bemondott gyökérhez tartozik-e és a
  * levél tartománya fedi-e a helyet; egy szerzői levélnél az aláírt pont-esemény ugyanazt mondja-e (a szerző, az
  * entitás, a pont). ⛔ Egyetlen hamis minta az egész fejlécet elveti (a tartó hazudott); az átvitt pont és a
- * gyerek-levél nem hiba, hanem kimondott korlát.
+ * hajtás-levél nem hiba, hanem kimondott korlát.
  *
  * @param {Object} b
  * @param {string} b.azonosito - X
  * @param {Object} b.gyoker - a bemondott gyökér összegzése ({l, d, o})
  * @param {Array<number>} b.helyek - amiket a kérdező kért
  * @param {Array} b.mintak - a tartó válasza (`fejlecMintai`)
- * ⭐ D116: a darab és a gyerek szerinti mintánál (a hely egy pár — `mintaHelyekOsszegre`) a levél alakja is kötött (a
- * szerzői [x, 0, 0], a gyerek [x, ≥ 1, 1]), és az eltalált gyerek SZÜLETÉSE kell: hiteles, az övé, és a szülője X (ha nem
- * X, az egyezmény helyezte át — `athelyezett`, kimondott korlát, nem csalás). ⛔ A hiányzó születés itt hiba: e nélkül egy
- * kitalált gyerek levele átmenne (a pont-mintánál a hiányzó esemény csak kimondott, mert a levél az azonosítóját köti).
+ * ⭐ D116: a darab és a hajtás szerinti mintánál (a hely egy pár — `mintaHelyekOsszegre`) a levél alakja is kötött (a
+ * szerzői [x, 0, 0], a hajtás [x, ≥ 1, 1]), és az eltalált hajtás LÉTREJÖTTE kell: hiteles, az övé, és a töve X (ha nem
+ * X, az egyezmény helyezte át — `athelyezett`, kimondott korlát, nem csalás). ⛔ A hiányzó létrejötte itt hiba: e nélkül egy
+ * kitalált hajtás levele átmenne (a pont-mintánál a hiányzó esemény csak kimondott, mert a levél az azonosítóját köti).
  *
  * @param {Map<string, Object>} b.esemenyek - a kapott (vagy már meglévő) pont-események azonosító szerint
- * @param {Map<string, Object>} [b.szuletesek] - D116: a gyerekek létrehozó eseményei (gyerek → esemény)
- * @param {Function} [b.szuloje] - D116: (létrehozó esemény, gyerek) → a szülője (null: legfelső szintű), undefined: nem az övé
- * @returns {Promise<{rendben: boolean, ok?: string, ellenorzott: number, atvitt: number, gyerek: number,
+ * @param {Map<string, Object>} [b.letrejottek] - D116: a hajtások létrehozó eseményei (hajtás → esemény)
+ * @param {Function} [b.tovetAdo] - D116: (létrehozó esemény, hajtás) → a töve (null: legfelső szintű), undefined: nem az övé
+ * @returns {Promise<{rendben: boolean, ok?: string, ellenorzott: number, atvitt: number, hajtas: number,
  *   hianyzoEsemeny: number, darabEllenorzott: number, athelyezett: number}>}
  */
-export async function fejlecEllenorzese({ azonosito, gyoker, helyek, mintak, esemenyek = new Map(), szuletesek = new Map(),
-  szuloje = null }) {
-  const ered = { rendben: true, ellenorzott: 0, atvitt: 0, gyerek: 0, hianyzoEsemeny: 0, darabEllenorzott: 0, athelyezett: 0 };
+export async function fejlecEllenorzese({ azonosito, gyoker, helyek, mintak, esemenyek = new Map(), letrejottek = new Map(),
+  tovetAdo = null }) {
+  const ered = { rendben: true, ellenorzott: 0, atvitt: 0, hajtas: 0, hianyzoEsemeny: 0, darabEllenorzott: 0, athelyezett: 0 };
   const hiba = (ok) => ({ ...ered, rendben: false, ok });
   if (!Array.isArray(helyek) || !Array.isArray(mintak) || mintak.length !== helyek.length) return hiba('nem minden helyre jött minta');
   for (let i = 0; i < helyek.length; i++) {
@@ -358,23 +358,23 @@ export async function fejlecEllenorzese({ azonosito, gyoker, helyek, mintak, ese
     }
     const e = await allapotSulyozottEllenorzese(OSSZPONT_FA, RESZFA_HOSSZ, gyoker, m.kulcs, m.bizonyitek, m.r, hely.i);
     if (!e.rendben) return hiba('hamis minta: ' + e.ok);
-    // ⭐ D116: a levél alakja — a szerzői nem hordoz darabot, a gyerek-levél egy gyerek, legalább önmaga.
-    const [, darab, gyerek] = e.osszegek;
-    if (m.kulcs.startsWith('p:') && (darab !== 0 || gyerek !== 0)) return hiba('a szerzői levél darabot hordoz');
-    if (m.kulcs.startsWith('g:') && (gyerek !== 1 || !(darab >= 1))) return hiba('hibás gyerek-levél');
+    // ⭐ D116: a levél alakja — a szerzői nem hordoz darabot, a hajtás-levél egy hajtás, legalább önmaga.
+    const [, darab, hajtas] = e.osszegek;
+    if (m.kulcs.startsWith('p:') && (darab !== 0 || hajtas !== 0)) return hiba('a szerzői levél darabot hordoz');
+    if (m.kulcs.startsWith('g:') && (hajtas !== 1 || !(darab >= 1))) return hiba('hibás hajtás-levél');
     if (m.kulcs.startsWith('g:') && hely.i !== RESZFA_PONT) {
       const gy = m.kulcs.slice(2);
-      const sz = szuletesek.get(gy);
-      if (!sz || typeof szuloje !== 'function') return hiba('a minta gyerekének születése nem jött meg');
-      const szulo = szuloje(sz, gy);
-      if (szulo === undefined) return hiba('a születés nem a minta gyereké');
+      const sz = letrejottek.get(gy);
+      if (!sz || typeof tovetAdo !== 'function') return hiba('a minta hajtásának létrejötte nem jött meg');
+      const tove = tovetAdo(sz, gy);
+      if (tove === undefined) return hiba('a létrejötte nem a minta hajtásé');
       const al = await esemenyEllenorzese(sz);
-      if (!al.rendben) return hiba('a minta gyerekének születése nem hiteles: ' + al.ok);
-      if (szulo === azonosito) ered.darabEllenorzott++;
+      if (!al.rendben) return hiba('a minta hajtásának létrejötte nem hiteles: ' + al.ok);
+      if (tove === azonosito) ered.darabEllenorzott++;
       else ered.athelyezett++;
       continue;
     }
-    if (m.kulcs.startsWith('g:')) { ered.gyerek++; continue; }
+    if (m.kulcs.startsWith('g:')) { ered.hajtas++; continue; }
     if (!m.kulcs.startsWith('p:')) return hiba('ismeretlen levél-fajta');
     if (hely.i !== RESZFA_PONT) return hiba('a szerzői levélre darab-minta esett');
     if (e.ertek?.atvitt === true) { ered.atvitt++; continue; }

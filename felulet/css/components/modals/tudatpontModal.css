@@ -23,10 +23,10 @@
   color: var(--color-text-muted);
 }
 
-/* ===== FELMENŐ FIGYELMEZTETÉS ===== */
-/* Figyelmeztető (hiba-tónusú) doboz: a felmenőkön hiányzó pontokat jelzi. */
-/* Felmenő-figyelmeztetés doboz — NEM hiba (opcionális), ezért semleges tónus */
-.tudatpont-modal__felmeno {
+/* ===== TŐ FIGYELMEZTETÉS ===== */
+/* Figyelmeztető (hiba-tónusú) doboz: a töveken hiányzó pontokat jelzi. */
+/* Tő-figyelmeztetés doboz — NEM hiba (opcionális), ezért semleges tónus */
+.tudatpont-modal__tove {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -37,19 +37,19 @@
 }
 
 /* A hidden attribútum megbízhatóan rejtsen (a flex felülírná) */
-.tudatpont-modal__felmeno[hidden] {
+.tudatpont-modal__tove[hidden] {
   display: none;
 }
 
 /* Figyelmeztetés címsora */
-.tudatpont-modal__felmeno-cim {
+.tudatpont-modal__tove-cim {
   font-size: var(--text-sm);
   color: var(--color-text);
   line-height: 1.4;
 }
 
-/* Hiányzó felmenők listája */
-.tudatpont-modal__felmeno-lista {
+/* Hiányzó tövek listája */
+.tudatpont-modal__tove-lista {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -58,13 +58,13 @@
   list-style: disc;
 }
 
-.tudatpont-modal__felmeno-elem {
+.tudatpont-modal__tove-elem {
   font-size: var(--text-sm);
   color: var(--color-text);
 }
 
-/* Opcionális felmenő-kitöltés gomb */
-.tudatpont-modal__felmeno-gomb {
+/* Opcionális tő-kitöltés gomb */
+.tudatpont-modal__tove-gomb {
   align-self: flex-start;
   padding: var(--space-2) var(--space-4);
   min-height: 44px; /* Érintési felület mobilon */
@@ -76,11 +76,11 @@
   cursor: pointer;
 }
 
-.tudatpont-modal__felmeno-gomb:hover:not(:disabled) {
+.tudatpont-modal__tove-gomb:hover:not(:disabled) {
   background: var(--color-primary-highlight);
 }
 
-.tudatpont-modal__felmeno-gomb:disabled {
+.tudatpont-modal__tove-gomb:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   border-color: var(--color-border);

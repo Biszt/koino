@@ -16,28 +16,28 @@ const ERTESITES_TIPUSOK = [
   { ertek: 'javaslatElvetve',   felirat: 'Szerkesztési vagy általános javaslat elvetve' },
   { ertek: 'szavazasiHatarido', felirat: 'Szavazási határidő' },
   { ertek: 'tudatpontValtozas', felirat: 'Tudatpont-változás' },
-  { ertek: 'ujGyerekEntitas',   felirat: 'Új hajtás' },
+  { ertek: 'ujHajtasEntitas',   felirat: 'Új hajtás' },
   { ertek: 'kuszobValtozas',    felirat: 'Küszöbváltozás' },
 ];
 
 // A forrás (honnan jön az érvényes beállítás) → emberi magyarázat a felület tetejére
 const FORRAS_SZOVEG = {
-  // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) csak az állapot — a teendőt (a mentés, az öröklés) az ⓘ mondja el
+  // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) csak az állapot — a teendőt (a mentés, az átvétel) az ⓘ mondja el
   sajat:    '🔒 Saját beállítás ezen a csomóponton.',
-  orokolt:  '↳ A legközelebbi tő beállítását örökli.',
-  globalis: '🌐 A globális (fő menüs) alapbeállítást örökli.',
+  atvett:  '↳ A legközelebbi tő beállítását átveszi.',
+  globalis: '🌐 A globális (fő menüs) alapbeállítást átveszi.',
   nincs:    'Nincs még beállítás sem itt, sem a töveken.',
 };
 
 // ===== ÉRTESÍTÉSI BEÁLLÍTÁS MODAL OSZTÁLY =====
 // Felelősség: egy entitáson (csomóponton) az e-ember beállítja, milyen eseményekről
-//   kér értesítést ebben az ágazatban. A beállítás a szülőkön FELFELÉ öröklődik; a
+//   kér értesítést ebben az ágazatban. A beállítás a töveken FELFELÉ átszáll; a
 //   legközelebbi csomópont beállítása nyer (teljes felülírás).
 // Viselkedés:
-//   - Megnyitáskor az ÉPP ÉRVÉNYES (örökölt vagy saját) állapotot tölti be és pipálja elő.
+//   - Megnyitáskor az ÉPP ÉRVÉNYES (átvett vagy saját) állapotot tölti be és pipálja elő.
 //   - „Mentés” MINDIG saját rekordot hoz létre ezen a csomóponton (fixálás), akkor is,
-//      ha semmi nem változott az örököltekhez képest.
-//   - „Vissza az örököltre” (csak ha van saját rekord) törli a saját rekordot → újra örököl.
+//      ha semmi nem változott az átvettekhez képest.
+//   - „Vissza az átvettre” (csak ha van saját rekord) törli a saját rekordot → újra átvesz.
 // Használják: a kártyák hamburger menüjének „Értesítési beállítások” pontja.
 class ErtesitesiBeallitasModal {
 
@@ -63,11 +63,11 @@ class ErtesitesiBeallitasModal {
     this.onSiker           = beallitasok.onSiker ?? null;
 
     // GLOBÁLIS mód: a fő menüből nyílik, az e-ember alapbeállítását szerkeszti.
-    // Ilyenkor nincs entitás, nincs „vissza az örököltre” (ez a lánc alja).
+    // Ilyenkor nincs entitás, nincs „vissza az átvettre” (ez a lánc alja).
     this.globalis          = beallitasok.globalis === true;
 
     this.modal = null;
-    // A saját rekord azonosítója (ha van) – a „vissza az örököltre” törléshez
+    // A saját rekord azonosítója (ha van) – a „vissza az átvettre” törléshez
     this.beallitasId = null;
 
     console.log('ErtesitesiBeallitasModal.constructor - VÉGE', {
@@ -82,8 +82,8 @@ class ErtesitesiBeallitasModal {
     const tartalomHtml = await this._templateBetoltese();
     if (!tartalomHtml) return;
 
-    // A gombok: a „Vissza az örököltre” CSAK csomóponti módban van (globálisan
-    // nincs mit örökölni – ez a lánc alja).
+    // A gombok: a „Vissza az átvettre” CSAK csomóponti módban van (globálisan
+    // nincs mit átvenni – ez a lánc alja).
     const gombok = [
       {
         felirat:   'Mentés',
@@ -93,10 +93,10 @@ class ErtesitesiBeallitasModal {
       },
       ...(this.globalis ? [] : [{
         // Csak akkor látszik, ha van saját rekord ezen a csomóponton (megnyitáskor dől el)
-        felirat:   'Vissza az örököltre',
+        felirat:   'Vissza az átvettre',
         tipus:     'masodlagos',
-        azonosito: 'ertesites-beallitas-orokolt-gomb',
-        akcio:     () => this._visszaAzOrokoltre()
+        azonosito: 'ertesites-beallitas-atvett-gomb',
+        akcio:     () => this._visszaAzAtvettre()
       }]),
       {
         felirat:   'Mégse',
@@ -233,10 +233,10 @@ class ErtesitesiBeallitasModal {
   }
 
   // ===== ADATOK BETÖLTÉSE =====
-  // Lekéri az ÉPP ÉRVÉNYES (örökölt vagy saját) beállítást, és eszerint tölti fel:
+  // Lekéri az ÉPP ÉRVÉNYES (átvett vagy saját) beállítást, és eszerint tölti fel:
   //   - a checkboxokat (ertesitesTipusok szerint bepipálva),
   //   - a forrás-magyarázatot,
-  //   - a „vissza az örököltre” gomb láthatóságát (csak ha van saját rekord).
+  //   - a „vissza az átvettre” gomb láthatóságát (csak ha van saját rekord).
   async _adatokBetoltese() {
     console.log('ErtesitesiBeallitasModal._adatokBetoltese - KEZDÉS', {
       globalis: this.globalis, entitasId: this.entitasId, entitasTipus: this.entitasTipus
@@ -276,7 +276,7 @@ class ErtesitesiBeallitasModal {
         return;
       }
 
-      // --- CSOMÓPONTI MÓD: az érvényes (örökölt vagy saját) beállítás ---
+      // --- CSOMÓPONTI MÓD: az érvényes (átvett vagy saját) beállítás ---
       const valasz = await apiGet(
         `ertesitesi-beallitasok/ervenyes/${this.entitasTipus}/${this.entitasId}`,
         this.token
@@ -300,8 +300,8 @@ class ErtesitesiBeallitasModal {
         infoElem.dataset.forras = adatok.forras ?? '';
       }
 
-      // A „vissza az örököltre” gomb csak akkor látszik, ha van saját rekord itt
-      this._orokoltGombLathatosaga(!!adatok.vanSajat);
+      // A „vissza az átvettre” gomb csak akkor látszik, ha van saját rekord itt
+      this._atvettGombLathatosaga(!!adatok.vanSajat);
 
       console.log('ErtesitesiBeallitasModal._adatokBetoltese - VÉGE', {
         forras: adatok.forras, vanSajat: adatok.vanSajat, bekapcsoltDarab: bekapcsolt.length
@@ -328,9 +328,9 @@ class ErtesitesiBeallitasModal {
     return Array.from(kivalasztott).map((pipa) => pipa.value);
   }
 
-  // ===== „VISSZA AZ ÖRÖKÖLTRE” GOMB LÁTHATÓSÁGA =====
-  _orokoltGombLathatosaga(lathato) {
-    const gomb = document.getElementById('ertesites-beallitas-orokolt-gomb');
+  // ===== „VISSZA AZ ÁTVETTRE” GOMB LÁTHATÓSÁGA =====
+  _atvettGombLathatosaga(lathato) {
+    const gomb = document.getElementById('ertesites-beallitas-atvett-gomb');
     if (gomb) gomb.style.display = lathato ? '' : 'none';
   }
 
@@ -593,17 +593,17 @@ class ErtesitesiBeallitasModal {
     }
   }
 
-  // ===== VISSZA AZ ÖRÖKÖLTRE =====
-  // Törli a saját rekordot ezen a csomóponton → újra a felmenőt örökli.
-  // Sikeres törlés után a modalt a friss (örökölt) állapotra frissítjük, nyitva hagyva.
-  async _visszaAzOrokoltre() {
-    console.log('ErtesitesiBeallitasModal._visszaAzOrokoltre - KEZDÉS', {
+  // ===== VISSZA AZ ÁTVETTRE =====
+  // Törli a saját rekordot ezen a csomóponton → újra a tövet átveszi.
+  // Sikeres törlés után a modalt a friss (átvett) állapotra frissítjük, nyitva hagyva.
+  async _visszaAzAtvettre() {
+    console.log('ErtesitesiBeallitasModal._visszaAzAtvettre - KEZDÉS', {
       beallitasId: this.beallitasId
     });
 
     if (!this.beallitasId) {
       // Nincs saját rekord – elvileg a gomb ilyenkor rejtve van, de biztos ami biztos
-      console.warn('ErtesitesiBeallitasModal._visszaAzOrokoltre - nincs saját rekord, kihagyva');
+      console.warn('ErtesitesiBeallitasModal._visszaAzAtvettre - nincs saját rekord, kihagyva');
       return;
     }
 
@@ -614,14 +614,14 @@ class ErtesitesiBeallitasModal {
       await apiDelete(`ertesitesi-beallitasok/${this.beallitasId}`, {}, this.token);
       this.modal.betoltesBeallitasa(false);
 
-      // A modal nyitva marad, és a friss (most már örökölt) állapotot mutatja
+      // A modal nyitva marad, és a friss (most már átvett) állapotot mutatja
       await this._adatokBetoltese();
 
       if (typeof this.onSiker === 'function') this.onSiker();
 
-      console.log('ErtesitesiBeallitasModal._visszaAzOrokoltre - VÉGE (sikeres)');
+      console.log('ErtesitesiBeallitasModal._visszaAzAtvettre - VÉGE (sikeres)');
     } catch (hiba) {
-      console.error('ErtesitesiBeallitasModal._visszaAzOrokoltre - HIBA', hiba.message);
+      console.error('ErtesitesiBeallitasModal._visszaAzAtvettre - HIBA', hiba.message);
       this.modal.betoltesBeallitasa(false);
       this.modal.hibaBeallitasa(hiba.message ?? 'A visszaállítás sikertelen.');
     }

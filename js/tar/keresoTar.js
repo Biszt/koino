@@ -11,13 +11,13 @@
 // ===== A BEJEGYZÉS (a kereső-átvizsgálás 12. szakasza) =====
 //
 // Egy gondolat EGY fiókban: `{ k, s, g, esemenyek, m }` — a fiók kulcsa (`e:…` / `p:…` — K2 (C)), az osztódás mélysége
-// (K7), a gondolat azonosítója, a csomag (a születés, a címadó javaslat — K9 —, a pont-események — K3), és a megújítás
+// (K7), a gondolat azonosítója, a csomag (a létrejötte, a címadó javaslat — K9 —, a pont-események — K3), és a megújítás
 // (L3 — `keresoMegujitas.js`; null, ha még nincs). ⭐ A régió halmazának eleme a bejegyzés AZONOSÍTÓJA (a tartalmának lenyomata): egy gondolat
 // több fiókban él ugyanazokkal az eseményekkel, a megújítás nem esemény, és egy pont-eseményről (címe nincs) a fogadó nem
 // tudná, melyik régióba tartozik. A megújított vagy bővült bejegyzés ÚJ elem — a tár gondolatonként és fiókonként a
 // FRISSEBBET tartja (a régi kiesik), így két tartó a különbség után ugyanazt tartja.
 //
-// ⭐ A TAGSÁG (K3 — a ④b): a bejegyzés csak akkor kerül az INDEXBE (a régió halmazába, a kérdés válaszába), ha a születés
+// ⭐ A TAGSÁG (K3 — a ④b): a bejegyzés csak akkor kerül az INDEXBE (a régió halmazába, a kérdés válaszába), ha a létrejötte
 // szerzője és a csomag minden tulajdonosa ellenőrzött tag — a tagság-ellenőrzőt a hívó adja (`beallitas.tagE`: a `koino.js`
 // tagsági kérdezője, ami a nem tudott szerzőt a függő tagság-kérdések közé is felveszi — így a következő csere tagsági köre
 // elhozza a csomagját, D95/2). Amíg nem tudjuk, a bejegyzés FÜGGŐ: a tár egy korlátos részében (`FUGGO_HANYAD`), és ha a hely
@@ -50,7 +50,7 @@ import { DARAB_MAX_MELYSEG } from '../csere/cimjegyzek.js';
 /** A kereső-tár mérete — kiinduló érték (a 75. mérés: a legtöbbet tartó készülék ~1,4 MB; ennek a sokszorosa). */
 export const KERESO_KORLAT = 16 * 1024 * 1024;
 
-/** Egy bejegyzés legfeljebb ennyi eseményt hoz (a születés, egy címadó javaslat, legfeljebb hat pont-esemény). */
+/** Egy bejegyzés legfeljebb ennyi eseményt hoz (a létrejötte, egy címadó javaslat, legfeljebb hat pont-esemény). */
 export const BEJEGYZES_ESEMENY_KORLAT = 8;
 
 /** ⭐ K3: ennyi különböző tulajdonos pontja kell (a tagságuk a ④b-ben). */
@@ -84,11 +84,11 @@ export function tippekAlakja(lista, most = Date.now()) {
   return ki;
 }
 
-/** A bejegyzés szerzői, akiknek tagnak kell lenniük (K3): a születés szerzője és a csomag pont-eseményeinek szerzői. */
+/** A bejegyzés szerzői, akiknek tagnak kell lenniük (K3): a létrejötte szerzője és a csomag pont-eseményeinek szerzői. */
 export function bejegyzesSzerzoi(b) {
   const sz = new Set();
-  const szuletes = (b?.esemenyek ?? []).find((e) => e?.azonosito === b?.g);
-  if (szuletes?.szerzo) sz.add(szuletes.szerzo);
+  const letrejotte = (b?.esemenyek ?? []).find((e) => e?.azonosito === b?.g);
+  if (letrejotte?.szerzo) sz.add(letrejotte.szerzo);
   for (const e of b?.esemenyek ?? []) if (e?.tipus === 'TudatpontRendezes' && e.szerzo) sz.add(e.szerzo);
   return [...sz];
 }
@@ -148,7 +148,7 @@ function javasoltCim(e, g) {
 }
 
 /**
- * ⭐ A bejegyzés TARTALMA (az aláírásokat a kapu ellenőrzi — ez a jelentést): a születés ez a gondolat (kereshető típus, ebben
+ * ⭐ A bejegyzés TARTALMA (az aláírásokat a kapu ellenőrzi — ez a jelentést): a létrejötte ez a gondolat (kereshető típus, ebben
  * a koinoban); legfeljebb egy címadó javaslat (K9 — ha van, az ő címe számít); a pont-események erre a gondolatra szólnak,
  * pozitívak, és legalább `BEJEGYZES_TULAJDONOS_MIN` különböző szerzőtől (K3); más esemény nincs benne; és a fiók kulcsa a
  * cím egyik kulcsa (a tartó maga számolja — K1: hamisítani nem lehet, csak elhallgatni).
@@ -158,18 +158,18 @@ function javasoltCim(e, g) {
  * @param {Object} b - `bejegyzesAlakja` kimenete
  * @param {string} koino
  * @param {number} [most] - a tartó órája
- * @param {Set<string>} [osok] - ⭐ D118 (⑤a): a koino őseinek nevei — a hozott entitás bejegyzése az ős eseményeit hordozza
- *        (a születését, a bekapcsolódók hozott pontjait); a szerzők tagságát a tartó külön nézi (④b — a nem bekapcsolódó nem tag)
+ * @param {Set<string>} [tovek] - ⭐ D118 (⑤a): a koino töveinek nevei — a hozott entitás bejegyzése a tő eseményeit hordozza
+ *        (a létrejöttét, a bekapcsolódók hozott pontjait); a szerzők tagságát a tartó külön nézi (④b — a nem bekapcsolódó nem tag)
  * @returns {{rendben: boolean, ok?: string, cim?: string, hely?: bigint, frissesseg?: number}}
  */
-export function bejegyzesTartalma(b, koino, most = Date.now(), osok = null) {
-  if (!b.esemenyek.every((e) => esemenyKoinoja(e) === koino || osok?.has(esemenyKoinoja(e)))) {
+export function bejegyzesTartalma(b, koino, most = Date.now(), tovek = null) {
+  if (!b.esemenyek.every((e) => esemenyKoinoja(e) === koino || tovek?.has(esemenyKoinoja(e)))) {
     return { rendben: false, ok: 'más koino eseménye' };
   }
-  const szuletes = b.esemenyek.find((e) => e.azonosito === b.g);
-  if (!szuletes || szuletes.tipus !== 'GondolatLetrehozas' || typeof szuletes.adat?.cim !== 'string'
-    || !KERESHETO_TIPUSOK.includes(szuletes.adat.tipus ?? 'Gondolat')) {
-    return { rendben: false, ok: 'nincs benne a gondolat (kereshető) születése' };
+  const letrejotte = b.esemenyek.find((e) => e.azonosito === b.g);
+  if (!letrejotte || letrejotte.tipus !== 'GondolatLetrehozas' || typeof letrejotte.adat?.cim !== 'string'
+    || !KERESHETO_TIPUSOK.includes(letrejotte.adat.tipus ?? 'Gondolat')) {
+    return { rendben: false, ok: 'nincs benne a gondolat (kereshető) létrejötte' };
   }
   const javaslatok = b.esemenyek.filter((e) => e.tipus === 'Javaslat');
   if (javaslatok.length > 1) return { rendben: false, ok: 'egynél több javaslat' };
@@ -182,7 +182,7 @@ export function bejegyzesTartalma(b, koino, most = Date.now(), osok = null) {
   }
   if (new Set(pontok.map((e) => e.szerzo)).size !== pontok.length) return { rendben: false, ok: 'egy szerzőtől két pont-esemény' };
   if (pontok.length < BEJEGYZES_TULAJDONOS_MIN) return { rendben: false, ok: 'kevesebb tulajdonos, mint ' + BEJEGYZES_TULAJDONOS_MIN };
-  const cim = ujCim ?? szuletes.adat.cim;
+  const cim = ujCim ?? letrejotte.adat.cim;
   if (!cimKulcsai(cim).includes(b.k)) return { rendben: false, ok: 'a fiók kulcsa nem a cím kulcsa' };
   if (b.m) {
     const r = megujitasEllenorzese(b.m, { koino, g: b.g, esemenyek: b.esemenyek, most });
@@ -197,16 +197,16 @@ export function bejegyzesTartalma(b, koino, most = Date.now(), osok = null) {
  * osztódását a tartó mondja meg a ④-ben). A pont-eseményekből a legtöbb pontú `BEJEGYZES_TULAJDONOS_MIN`… legfeljebb hat
  * tulajdonosét veszi (holtversenynél a kisebb szerző-azonosítóét) — az átadott pont-események a NYERTESEK legyenek (a hívó
  * az állapot főkönyvéből adja).
- * @param {{szuletes: Object, javaslat?: Object|null, pontEsemenyek: Array<Object>}} adatok
+ * @param {{letrejotte: Object, javaslat?: Object|null, pontEsemenyek: Array<Object>}} adatok
  * @param {{tulajdonosok?: number}} [beallitas]
  * @returns {Array<Object>} a bejegyzések (üres, ha nincs elég tulajdonos vagy a cím nem ad kulcsot)
  */
-export function bejegyzesekEpitese({ szuletes, javaslat = null, pontEsemenyek, megujitas = null },
+export function bejegyzesekEpitese({ letrejotte, javaslat = null, pontEsemenyek, megujitas = null },
   { tulajdonosok = BEJEGYZES_TULAJDONOS_MIN } = {}) {
-  if (szuletes?.tipus !== 'GondolatLetrehozas') return [];
-  const g = szuletes.azonosito;
+  if (letrejotte?.tipus !== 'GondolatLetrehozas') return [];
+  const g = letrejotte.azonosito;
   const ujCim = javaslat ? javasoltCim(javaslat, g) : null;
-  const cim = ujCim ?? szuletes.adat?.cim;
+  const cim = ujCim ?? letrejotte.adat?.cim;
   if (typeof cim !== 'string') return [];
   const pontok = (pontEsemenyek ?? [])
     .filter((e) => e?.tipus === 'TudatpontRendezes' && e.adat?.entitas === g && Number.isInteger(e.adat?.pont) && e.adat.pont > 0)
@@ -220,7 +220,7 @@ export function bejegyzesekEpitese({ szuletes, javaslat = null, pontEsemenyek, m
     if (valasztott.length >= Math.min(Math.max(tulajdonosok, BEJEGYZES_TULAJDONOS_MIN), BEJEGYZES_ESEMENY_KORLAT - 2)) break;
   }
   if (valasztott.length < BEJEGYZES_TULAJDONOS_MIN) return [];
-  const esemenyek = [szuletes, ...(ujCim !== null ? [javaslat] : []), ...valasztott];
+  const esemenyek = [letrejotte, ...(ujCim !== null ? [javaslat] : []), ...valasztott];
   // ⭐ D107 L3 (④a): a megújítást (ha a hívó ad — egy függvény a kész csomagra) a csomag tulajdonosa írja alá; egy aláírás a
   // gondolat minden fiók-bejegyzésére szól.
   const m = typeof megujitas === 'function' ? megujitas(esemenyek) : null;
@@ -247,8 +247,8 @@ export async function keresoTarNyitasa(koino, mappa, beallitas = {}) {
   const korlat = beallitas.korlat ?? KERESO_KORLAT;
   const most = beallitas.most ?? (() => Date.now());
   const tagE = typeof beallitas.tagE === 'function' ? beallitas.tagE : null;
-  // ⭐ D118 (⑤a): a koino őseinek nevei (függvény — a lánc később is megjöhet)
-  const osok = () => (typeof beallitas.osok === 'function' ? beallitas.osok() : beallitas.osok) ?? null;
+  // ⭐ D118 (⑤a): a koino töveinek nevei (függvény — a lánc később is megjöhet)
+  const tovek = () => (typeof beallitas.tovek === 'function' ? beallitas.tovek() : beallitas.tovek) ?? null;
   /** ⭐ ④b: minden szerzője ellenőrzött tag-e? (mindet megkérdezzük — a nem tudottak így mind a függő kérdések közé kerülnek) */
   const mindTag = async (b) => {
     if (!tagE) return true;
@@ -354,7 +354,7 @@ export async function keresoTarNyitasa(koino, mappa, beallitas = {}) {
       try { j = JSON.parse(sor); } catch { continue; }
       const b = bejegyzesAlakja(j?.b);
       if (!b) continue;
-      const t = bejegyzesTartalma(b, koino, most(), osok());
+      const t = bejegyzesTartalma(b, koino, most(), tovek());
       if (!t.rendben) continue;
       // ⭐ ④b: a függő jel a sorból (a régi, jel nélküli sor függő, ha van tagság-ellenőrző — a `fuggokFrissitese` emeli)
       memoriaba(b, t, Buffer.byteLength(sor) + 1, Number.isInteger(j.erkezett) ? j.erkezett : 0, tagE ? j.f !== 0 : false);
@@ -430,7 +430,7 @@ export async function keresoTarNyitasa(koino, mappa, beallitas = {}) {
     async felvesz(nyers) {
       const b = bejegyzesAlakja(nyers);
       if (!b) return { uj: false, ok: 'nem bejegyzés alakú' };
-      const t = bejegyzesTartalma(b, koino, most(), osok());
+      const t = bejegyzesTartalma(b, koino, most(), tovek());
       if (!t.rendben) return { uj: false, ok: t.ok };
       const erkezett = most();
       // ⭐ ④b: a szerzők tagsága — ha valamelyik nem ellenőrzött, a bejegyzés FÜGGŐ (nem kerül az indexbe, nem megy tovább).
@@ -590,7 +590,7 @@ export async function bejegyzesBefogadasa(keresoTar, nyers) {
   const b = bejegyzesAlakja(nyers);
   if (!b) return { uj: false, ok: 'nem bejegyzés alakú' };
   try {
-    // ⭐⭐ D128: a bejegyzés eseményeinek tanúsítványai — a láncuk első eseményei (pl. a születés) és a kísérők hozzák; a
+    // ⭐⭐ D128: a bejegyzés eseményeinek tanúsítványai — a láncuk első eseményei (pl. a létrejötte) és a kísérők hozzák; a
     // kereső-tár nem tart láncot, ezért a bejegyzés egészéből adjuk minden eseménynek.
     const tanusitvanyok = b.esemenyek.flatMap((e) => [e.tanusitvany, e.kiseroTanusitvany]).filter((t) => t && typeof t === 'object');
     for (const e of b.esemenyek) {

@@ -7,7 +7,7 @@
 // - Üres állapot placeholder megjelenítése ID megadása előtt
 // - ID megadása után a koppintható hivatkozás megjelenítése
 // - Koppintásra az adott entitás legyen az új kiválasztott
-// - Fókuszkezelés — jelzi a szülőnek, melyik blokk aktív
+// - Fókuszkezelés — jelzi a tőnek, melyik blokk aktív
 // =============================================
 
 class EntitasHivatkozasBlokk {
@@ -60,12 +60,12 @@ letrehozas() {
   // Fókuszálhatóvá tesszük, hogy kattintásra aktív blokk legyen
   wrapper.tabIndex = 0;
 
-  // Kattintáskor fókuszt kap → _blokkFokuszba() lefut a szülőben
+  // Kattintáskor fókuszt kap → _blokkFokuszba() lefut a tőben
   wrapper.addEventListener('click', () => {
     wrapper.focus();
   });
 
-  // Fókuszkor jelezzük a szülőnek, hogy ez az aktív blokk
+  // Fókuszkor jelezzük a tőnek, hogy ez az aktív blokk
   wrapper.addEventListener('focus', () => {
     if (this.onFokusz) this.onFokusz(this.blokk.id);
   }, true); // capture: true, hogy a belső elemek fókusza is elkapható legyen

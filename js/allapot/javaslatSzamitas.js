@@ -1,7 +1,7 @@
 // js/allapot/javaslatSzamitas.js
 
 // Felelősség: a javaslatok állapotának KISZÁMÍTÁSA az aláírt eseményekből — és ezzel
-// az EGYEZMÉNY megszületése.
+// az EGYEZMÉNY létrejötte.
 //
 // ===== KÉT FAJTA JAVASLAT, EGY GÉPEZET (D27) =====
 //
@@ -22,7 +22,7 @@
 // szereplő, aki eldönthetné, mi lett a döntés — ez az egész Fázis 2 értelme.
 //
 // A képletek a prototípusból származnak (javaslatSzamitasService), változatlan
-// jelentéssel — a D22 szerint a domain-logika ÖRÖKSÉG, nem újratervezendő.
+// jelentéssel — a D22 szerint a domain-logika ÁTVETT, nem újratervezendő.
 //
 // ⚠️ EGY DOLGOT VÁLTOZTATTUNK: az összehasonlítások EGÉSZ ARITMETIKÁVAL mennek
 // (kereszt-szorzással), nem századokra kerekített százalékkal. Így kerekítési kérdés
@@ -33,10 +33,10 @@
 
 import { median } from './allapotSzamitas.js';
 import { ALAP_SZABALYOK, koinoSzabalyai } from '../esemeny/koinoSzabalyok.js';
-import { koinoSzuleteseListabol, kesobbiAllitas, lancKulcsa } from '../esemeny/esemeny.js';
+import { koinoLetrejotteListabol, kesobbiAllitas, lancKulcsa } from '../esemeny/esemeny.js';
 import { erintettek, javaslatEntitasai, szavazatSajatPontjai } from './szabalyok.js';
 // ⭐⭐ D129: a kézikönyv-entitások (a nevükből az azonosító) — a saját, óvatosabb alap-küszöbükhöz
-import { esemenyRendszerNevei, nevEsFelmenoi, rendszerAzonosito } from '../esemeny/rendszerEntitas.js';
+import { esemenyRendszerNevei, nevEsTovei, rendszerAzonosito } from '../esemeny/rendszerEntitas.js';
 
 // ===================================
 // ALAPÉRTELMEZETT KÜSZÖBÖK
@@ -52,7 +52,7 @@ import { esemenyRendszerNevei, nevEsFelmenoi, rendszerAzonosito } from '../eseme
 // az egyetlen tudatpont-tulajdonos. Egy nappal a koino szigorúbb lett volna a
 // prototípusnál — nem elvből, csak egy elfelejtett állandó miatt.
 //
-// ⭐ MIÉRT NEM 0, HANEM 1: a nulla ablak **elfajult** — a javaslat a születése
+// ⭐ MIÉRT NEM 0, HANEM 1: a nulla ablak **elfajult** — a javaslat a létrejötte
 // pillanatában zárna, tehát rajtam kívül **senki más nem tudna beleszavazni**, akármilyen
 // gyors. Az 1 másodperc ugyanúgy „azonnali" egytulajdonosnál, de **nem zárja ki** a
 // többieket elvi szinten. *(A saját támogató szavazatom amúgy is a javaslat időbélyegét
@@ -67,7 +67,7 @@ import { esemenyRendszerNevei, nevEsFelmenoi, rendszerAzonosito } from '../eseme
 // változtatjuk, a régi és az új program **mást számol** ugyanabból az eseményhalmazból.
 // Az `ALAP_KUSZOBOK` a hat ilyen egyike — vagyis ez a sor **együtt mozog a koino nevével**.
 //
-// ⭐⭐ D118/2 (①b, 2026-10-24): az értékek a `koinoSzabalyok.js`-ben élnek (EGY forrás) — és a koino a SZÜLETÉSÉBEN mást
+// ⭐⭐ D118/2 (①b, 2026-10-24): az értékek a `koinoSzabalyok.js`-ben élnek (EGY forrás) — és a koino a LÉTREJÖTTÉBEN mást
 // mondhat (`szabalyok.alapKuszobok`); a döntés onnan veszi (`javaslatokSzamitasa`, `lezarasiPillanatkep`). Ez itt a mai
 // érték: elfogadás 51%, részvétel 0%, a döntési idő 1 mp – 7 nap.
 export const ALAP_KUSZOBOK = ALAP_SZABALYOK.alapKuszobok;
@@ -322,7 +322,7 @@ export function allasSzamokbol(javaslatEsemeny, { tamogatok, ellenzok, tartozkod
 // bizonyosság a szavazatokból — a szavazatok viszont a határidő UTÁN is megérkezhetnek.
 // Emiatt a határidő visszamenőleg mozgott: mérve (2026-08-28) egy elvetett javaslat egy
 // utólagos szavazattól ELFOGADVA lett, majd egy továbbitól újra elvetve. Az egyezmény
-// megszületett, majd megszűnt létezni.
+// létrejött, majd megszűnt létezni.
 //
 // A SZABÁLY. A szavazatokat idő szerint (azonos időnél azonosító szerint) sorba
 // rendezzük, és lépésenként újraszámoljuk a határidőt az addigi állásból. Az első
@@ -349,7 +349,7 @@ export function allasSzamokbol(javaslatEsemeny, { tamogatok, ellenzok, tartozkod
 // Egy több entitást érintő javaslat a prototípusban **nem egy szavazás**. A
 // `javaslatService.js` minden érintetthez KÜLÖN TÖREDÉK-JAVASLATOT hoz létre, és onnantól:
 //
-//   - a töredék típusa **az adott entitás művelete**, a szülője **az adott entitás**;
+//   - a töredék típusa **az adott entitás művelete**, a töve **az adott entitás**;
 //   - **szavazni töredékenként lehet**, és a jogosultság ott már csak arra az EGY
 //     entitásra kérdez rá (`szavazatService.js`: végigmegy a csoport töredékein, a
 //     jogosultakra leadja, a többit **átugorja** — hibát csak akkor dob, ha egyikre sem);
@@ -489,8 +489,8 @@ function reszekSzamitasa(javaslatEsemeny, kik, szavazatok, tudatpontok, ertekJav
       if ((tulajdonosok.get(entitas).get(szerzo)?.pont ?? 0) > 0) ervenyesek.push(bejegyzes.ertekek);
     }
 
-    // ⭐ D118/2: a koino alapértékei (a születéséből); ⭐⭐ D129 (MA8 (B)): a kézikönyv-entitásé a kézikönyv óvatosabb alap-küszöbe
-    // — ⭐ D134: az alappal kiegészítve (a kézikönyv állandói az általános küszöböket nem viszik; a régi születés sem)
+    // ⭐ D118/2: a koino alapértékei (a létrejöttéből); ⭐⭐ D129 (MA8 (B)): a kézikönyv-entitásé a kézikönyv óvatosabb alap-küszöbe
+    // — ⭐ D134: az alappal kiegészítve (a kézikönyv állandói az általános küszöböket nem viszik; a régi létrejötte sem)
     const eredmeny = { ...alapKuszobok, ...(kezikonyv?.azonositok.has(entitas) ? kezikonyv.kuszobok : {}) };
     for (const nev of KUSZOB_NEVEK) {
       const szamok = ervenyesek
@@ -756,7 +756,7 @@ function csoportSzamitasa(e, kik, { szavazatok, tudatpontok, ertekJavaslatok }, 
 
 /**
  * ⭐⭐ D134 (10.; ET-1/2, ET-1/6): AZ ÁLTALÁNOS EGYEZMÉNY ÉLŐ ÁLLÁSA a részek mostani állásából — hányan állnak mögötte MOST.
- * A TÉNY (a születéskori számok) a `pillanatkep`-ben marad; ez a másik fele. Címke nincs: ha a mostani a küszöb alá esik, csak
+ * A TÉNY (a létrejöttekori számok) a `pillanatkep`-ben marad; ez a másik fele. Címke nincs: ha a mostani a küszöb alá esik, csak
  * a számok mutatják (`kuszobTeljesul` — „most teljesülne-e”, nem ítélet). ⛔ És semmi nem következik belőle automatikusan
  * (D27/6, D19 — bejelent, nem bíráskodik). Az összefoglaló számok az első részé, mint a javaslatnál.
  * @param {Array<Object>|null} eloReszek - a `reszekSzamitasa` élő részei
@@ -774,7 +774,7 @@ function eloAllasa(eloReszek) {
 }
 
 /**
- * ⭐⭐ D129 (MA8 (B)): A KÉZIKÖNYV a döntéshez — a kézikönyv-entitások azonosítói (minden esemény neveiből és a felmenőikből,
+ * ⭐⭐ D129 (MA8 (B)): A KÉZIKÖNYV a döntéshez — a kézikönyv-entitások azonosítói (minden esemény neveiből és a töveikből,
  * ugyanúgy, mint az állapot — `allapotSzamitas.js`) és az óvatosabb alap-küszöbük. ⛔ NEM a javaslat saját állításából: egy
  * javaslattevő a név elhagyásával különben megkerülhetné a küszöböt. A kézikönyv nélküli koinoban null.
  * @param {Array<Object>} esemenyek
@@ -784,7 +784,7 @@ function eloAllasa(eloReszek) {
 function kezikonyvDonteshez(esemenyek, kuszobok) {
   if (!kuszobok) return null;
   const nevek = new Set();
-  for (const e of esemenyek) for (const n of esemenyRendszerNevei(e)) for (const f of nevEsFelmenoi(n)) nevek.add(f);
+  for (const e of esemenyek) for (const n of esemenyRendszerNevei(e)) for (const f of nevEsTovei(n)) nevek.add(f);
   return { azonositok: new Set([...nevek].map(rendszerAzonosito)), kuszobok };
 }
 
@@ -794,8 +794,8 @@ function kezikonyvDonteshez(esemenyek, kuszobok) {
  * @returns {{lezarasIdeje: number, reszek: Array<Object>, pillanatkepek: Map<string, Object>}}
  */
 export function lezarasiPillanatkep(esemenyek, javaslatEsemeny,
-  alapKuszobok = koinoSzabalyai(koinoSzuleteseListabol(esemenyek)).alapKuszobok,
-  kezikonyvKuszobok = koinoSzabalyai(koinoSzuleteseListabol(esemenyek)).kezikonyv?.alapKuszobok) {
+  alapKuszobok = koinoSzabalyai(koinoLetrejotteListabol(esemenyek)).alapKuszobok,
+  kezikonyvKuszobok = koinoSzabalyai(koinoLetrejotteListabol(esemenyek)).kezikonyv?.alapKuszobok) {
   const gyujtott = {
     szavazatok: szavazatokGyujtese(esemenyek),
     tudatpontok: tudatpontokGyujtese(esemenyek),
@@ -815,19 +815,19 @@ export function lezarasiPillanatkep(esemenyek, javaslatEsemeny,
  *   szeletekét adja (`koino.js` `ellenorzottOsszegzesek`): ahol megvan, az összegzés dönt — a helyben látott részleges
  *   bemenet (a saját pont-eseményem, a javaslat szavazatai) nem.
  * @param {Map<string, Object>} [beallitas.rogzitettek] - ⭐⭐ D118 (③): a MÚLT lezárt döntései (javaslat → a döntés, ahogy
- *   a szülő a vágás pillanatában számolta — `ketReteg.js`). Nem számolódnak újra (D118/3: a lezárt döntés múlt — nem
- *   fordulhat meg a gyermek szabályaitól vagy szavazóitól); ⚠️ az általános egyezmény ÉLŐ ÁLLÁSA viszont a jelenből jön
+ *   a tő a vágás pillanatában számolta — `ketReteg.js`). Nem számolódnak újra (D118/3: a lezárt döntés múlt — nem
+ *   fordulhat meg a sarj szabályaitól vagy szavazóitól); ⚠️ az általános egyezmény ÉLŐ ÁLLÁSA viszont a jelenből jön
  *   (D27/2, D134 10.): a jelen szavazataiból.
  */
 export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beallitas = {}) {
   const osszegzesek = beallitas.osszegzesek instanceof Map ? beallitas.osszegzesek : new Map();
   const rogzitettek = beallitas.rogzitettek instanceof Map ? beallitas.rogzitettek : null;
-  // ⭐⭐ D118/2 (①b): a küszöbök alapértékei a koino születéséből (az állapotban, vagy a bemenetben).
+  // ⭐⭐ D118/2 (①b): a küszöbök alapértékei a koino létrejöttéből (az állapotban, vagy a bemenetben).
   const alapKuszobok = beallitas.alapKuszobok ?? allapot?.koino?.szabalyok?.alapKuszobok
-    ?? koinoSzabalyai(koinoSzuleteseListabol(esemenyek)).alapKuszobok;
+    ?? koinoSzabalyai(koinoLetrejotteListabol(esemenyek)).alapKuszobok;
   // ⭐⭐ D129 (MA8 (B)): a kézikönyv-entitások azonosítói és az óvatosabb alap-küszöbük (a kézikönyv nélküli koinoban null)
   const kezikonyv = kezikonyvDonteshez(esemenyek, (allapot?.koino?.szabalyok
-    ?? koinoSzabalyai(koinoSzuleteseListabol(esemenyek))).kezikonyv?.alapKuszobok);
+    ?? koinoSzabalyai(koinoLetrejotteListabol(esemenyek))).kezikonyv?.alapKuszobok);
   console.log('javaslatokSzamitasa - KEZDÉS', { esemenyDarab: esemenyek.length });
 
   const szavazatok = szavazatokGyujtese(esemenyek);
@@ -848,7 +848,7 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
     // vesszük — ez a mai koino összes javaslata.
     const fajta = e.adat.fajta === 'altalanos' ? 'altalanos' : 'szerkesztesi';
     // ⭐⭐ TÖBB ÉRINTETT (2026-09-07). Az ELSŐ az elsődleges — a szelet gazdája és a
-    // javaslat szülője (`szabalyok.js`: `elsoErintett`) —, de a döntés bemenete MINDEGYIK.
+    // javaslat töve (`szabalyok.js`: `elsoErintett`) —, de a döntés bemenete MINDEGYIK.
     const kik = erintettek(e.adat);
     const erintettAzonositok = kik.map((r) => r.entitas);
     const erintettAzonosito = erintettAzonositok[0] ?? null;
@@ -911,7 +911,7 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
     else statusz = kuszobTeljesul ? 'elfogadva' : 'elvetve';
 
     // ----- 3. AZ EGYEZMÉNY -----
-    // Nem külön esemény: az elfogadott javaslatból SZÁMÍTÁSSAL keletkezik. A születés
+    // Nem külön esemény: az elfogadott javaslatból SZÁMÍTÁSSAL keletkezik. A létrejötte
     // körülményei (a szavazás állása) vele maradnak — a D8 „tény ↔ hatály" szerint ez
     // a TÉNY része, és az adat-osztályozás szerint PILLANATKÉP (nem újraszámolható,
     // mert a szavazatok később elfelejtődhetnek alóla).
@@ -928,7 +928,7 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
       muvelet: kik[0]?.muvelet ?? null,
       valtozas: kik[0]?.valtozas ?? null,
       letrehozo: e.szerzo,
-      megszuletett: lezarasIdeje,
+      letrejott: lezarasIdeje,
       // ⭐⭐ AZ ÉLŐ ÁLLÁS — csak az ÁLTALÁNOS egyezménynél él (D27, D134 10.: a csatlakozás és a tiltakozás SZAVAZAT — ET-1/4;
       // az ütközést egy gondolat mondja ki — ET-1/5). A szerkesztésinél értelmetlen: az egyszeri, eldőlt és végrehajtódott.
       // ⚠️ Ha egy rész döntése az ellenőrzött lezárási összegzésből jött (D95/1 — a szeletet csak összegezve tartjuk, vagy a koinon
@@ -1027,7 +1027,7 @@ export function javaslatokSzamitasa(esemenyek, allapot, most = Date.now(), beall
  * Megmondja, hogyan szavazott egy e-ember egy javaslatra (a felülethez).
  *
  * A SAJÁT LÁNCÁBAN AZ UTOLSÓT adja vissza — akkor is, ha az már a lezárás után
- * született. Ez szándékos: azt mutatjuk meg, amit az illető LEADOTT. Hogy a szavazat
+ * létrejött. Ez szándékos: azt mutatjuk meg, amit az illető LEADOTT. Hogy a szavazat
  * bele SZÁMÍT-e, azt a javaslat állása mondja meg (`kesoiSzavazatok`).
  *
  * @param {Array<Object>} esemenyek

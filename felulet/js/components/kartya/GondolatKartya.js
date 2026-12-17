@@ -10,13 +10,13 @@ import ErtekJavaslatModal from '../modals/ErtekJavaslatModal.js';
 import ErtesitesiBeallitasModal from '../modals/ErtesitesiBeallitasModal.js';
 import { altalanosJavaslatMegnyitasa } from '../../koinoAltalanos.js';   // ⭐⭐ D134 (②c): az általános javaslat ablaka
 import SzovegMezoMegjelenito from '../szoveg/SzovegMezoMegjelenito.js';
-// Külső fül-réteg + entitás-hivatkozás a testvér-ághoz (különválás, 7. lépés)
+// Külső fül-réteg + entitás-hivatkozás a szomszéd-ághoz (különválás, 7. lépés)
 import KartyaFulsav from './KartyaFulsav.js';
 import EntitasHivatkozasBlokk from '../szovegSzerkeszto/blokkok/EntitasHivatkozasBlokk.js';
 
 // --- GONDOLAT KÁRTYA OSZTÁLY ---
 // Felelőssége:
-// 1. Örökli a Kartya.js teljes váz logikáját
+// 1. Átveszi a Kartya.js teljes váz logikáját
 // 2. Feltölti a fejlécet: cím, ikonok, tudatpontok
 // 3. Feltölti a body-t: rich text blokkok renderelése
 // 4. Megadja a hamburger menü opcióit
@@ -153,7 +153,7 @@ class GondolatKartya extends Kartya {
   //
   // KÜLÖNVÁLÁS (2026-08-25): ha ez a gondolat valaha kettévált, a body egy KÜLSŐ
   // fülsávot kap (KartyaFulsav) — az első fül maga a gondolat, a második(ok) a
-  // testvér-ág(ak)ra mutató hivatkozás. Ha nincs szétválás, a fülsáv EGYETLEN füllel
+  // szomszéd-ág(ak)ra mutató hivatkozás. Ha nincs szétválás, a fülsáv EGYETLEN füllel
   // épül fel, és olyankor nem is rajzol sávot — vagyis a megjelenés változatlan.
   // @param {HTMLElement} body - A .pakli-kartya__body elem
   _bodyFeltoltese(body) {
@@ -200,7 +200,7 @@ class GondolatKartya extends Kartya {
       fulek.push({ id: 'gondolat', felirat: 'Gondolat', tartalomElem: szovegKontener });
     }
 
-    // --- TOVÁBBI FÜLEK — A TESTVÉR-ÁGAK ---
+    // --- TOVÁBBI FÜLEK — A SZOMSZÉD-ÁGAK ---
     // Szétválásonként egy fül. Több szétválásnál sorszámozzuk a feliratot, hogy
     // meg lehessen különböztetni őket („Másik ág 1", „Másik ág 2").
     kulonvalasok.forEach((kulonvalas, index) => {
@@ -231,15 +231,15 @@ class GondolatKartya extends Kartya {
 
   // ----- „MÁSIK ÁG" FÜL GONDOLATA -----
   // Egy szétválás-esemény megjelenítése: mondat arról, melyik oldalon állunk és mikor
-  // vált szét, alatta koppintható hivatkozás a testvér-ágra.
+  // vált szét, alatta koppintható hivatkozás a szomszéd-ágra.
   //
   // A NYELV (a domain-döntés szerint): nincs „győztes" és „vesztes" — csak FŐÁG és
   // KÜLÖNVÁLT ÁG. Senki nem veszít, csak külön útra lép.
-  // @param {Object} kulonvalas - { testverId, testverCim, agSzerep, kulonvalasIdeje, ... }
+  // @param {Object} kulonvalas - { szomszedId, szomszedCim, agSzerep, kulonvalasIdeje, ... }
   // @returns {HTMLElement} a fül gondolat-eleme
   _masikAgFul(kulonvalas) {
     console.log('GondolatKartya._masikAgFul - KEZDÉS', {
-      testverId: kulonvalas?.testverId,
+      szomszedId: kulonvalas?.szomszedId,
       agSzerep:  kulonvalas?.agSzerep
     });
 
@@ -257,7 +257,7 @@ class GondolatKartya extends Kartya {
     // Melyik oldalon állunk? A főág tartotta meg az eredeti azonosítót.
     const oldalSzoveg = kulonvalas.agSzerep === 'foag'
       ? 'Ez a gondolat kettévált: egy részük külön ágon folytatta.'
-      : 'Ez a gondolat egy szétválásból született: egy másik ágból vált ki.';
+      : 'Ez a gondolat egy szétválásból létrejött: egy másik ágból vált ki.';
 
     magyarazat.textContent = datumSzoveg
       ? `${oldalSzoveg} (${datumSzoveg})`
@@ -265,16 +265,16 @@ class GondolatKartya extends Kartya {
 
     kontener.appendChild(magyarazat);
 
-    // --- HIVATKOZÁS A TESTVÉR-ÁGRA ---
-    if (kulonvalas.testverCim) {
+    // --- HIVATKOZÁS A SZOMSZÉD-ÁGRA ---
+    if (kulonvalas.szomszedCim) {
       // Ugyanaz a blokk, amit a szövegszerkesztő is használ entitás-hivatkozásra —
       // megjelenítés módban (koppintásra a pakli odanavigál).
       const hivatkozasBlokk = new EntitasHivatkozasBlokk(
         {
-          id:           `kulonvalas-${kulonvalas.testverId}`,
-          entitasId:    kulonvalas.testverId,
-          entitasTipus: kulonvalas.testverTipus ?? 'Gondolat',
-          felirat:      kulonvalas.testverCim
+          id:           `kulonvalas-${kulonvalas.szomszedId}`,
+          entitasId:    kulonvalas.szomszedId,
+          entitasTipus: kulonvalas.szomszedTipus ?? 'Gondolat',
+          felirat:      kulonvalas.szomszedCim
         },
         {
           megjelenitesMod: true,
@@ -288,7 +288,7 @@ class GondolatKartya extends Kartya {
       );
       kontener.appendChild(hivatkozasBlokk.letrehozas());
     } else {
-      // A testvér-ág időközben megszűnt (0 tudatpontra esett és törlődött)
+      // A szomszéd-ág időközben megszűnt (0 tudatpontra esett és törlődött)
       const megszunt = document.createElement('p');
       megszunt.className   = 'gondolat-kartya__masik-ag-megszunt';
       megszunt.textContent = 'A másik ág időközben megszűnt.';
@@ -318,7 +318,7 @@ class GondolatKartya extends Kartya {
       this.kartyaFulsav = null;
     }
 
-    // Szülő destroy() meghívása (eseményfigyelők eltávolítása stb.)
+    // Tő destroy() meghívása (eseményfigyelők eltávolítása stb.)
     super.destroy?.();
 
     console.log('GondolatKartya.destroy - VÉGE');
@@ -380,7 +380,7 @@ class GondolatKartya extends Kartya {
 
   // ----- ÉRTESÍTÉSI BEÁLLÍTÁSOK -----
   // Megnyitja a közös ErtesitesiBeallitasModal-t erre a gondolatra. A modal maga
-  // kéri le az érvényes (örökölt vagy saját) beállítást és menti a változást.
+  // kéri le az érvényes (átvett vagy saját) beállítást és menti a változást.
   async _ertesitesiBeallitasok(entitas) {
     console.log('GondolatKartya._ertesitesiBeallitasok - KEZDÉS', {
       entitasId: entitas?.entitasId
@@ -485,9 +485,9 @@ class GondolatKartya extends Kartya {
 
     const gondolatModal = new GondolatModal(this.modalKontenerAzon, {
       mod: 'letrehozas',
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'Gondolat'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'Gondolat'
       },
       onSiker: (ujGondolat) => {
         console.log('GondolatKartya._ujGondolatLetrehozasa - onSiker KEZDÉS', {
@@ -531,9 +531,9 @@ class GondolatKartya extends Kartya {
         entitasTipus: 'Gondolat',
         adatok:       entitas.adatok
       },
-      szuloAdatok: {
-        szuloId:    entitas.entitasId,
-        szuloTipus: 'Gondolat'
+      toveAdatok: {
+        toveId:    entitas.entitasId,
+        toveTipus: 'Gondolat'
       },
       onSiker: (ujJavaslat) => {
         console.log('GondolatKartya._javaslatLetrehozasa - onSiker KEZDÉS', {
@@ -555,7 +555,7 @@ class GondolatKartya extends Kartya {
 
   // ----- TUDATPONT MÓDOSÍTÁS -----
   // Megnyitja a TudatpontModal-t erre a gondolatra. A modal maga méri fel
-  // a felmenőket és kezeli a hozzárendelést.
+  // a töveket és kezeli a hozzárendelést.
   async _tudatpontModositas(entitas) {
     console.log('GondolatKartya._tudatpontModositas - KEZDÉS', {
       entitasId: entitas?.entitasId

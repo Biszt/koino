@@ -6,9 +6,9 @@
 // ===== A DÖNTÉS (D91, Csaba, 2026-10-03) =====
 //
 // ⭐ A „mi kinél van" FŐ ÚTJA a FA és a RAJ (a skálázási terv 4.2): a tartók a szelet cseréjekor egymás
-// készülék-azonosítóját adják át, a szülő tartói a gyerekekét is — a böngészés a fa bejárása, a titkosított
+// készülék-azonosítóját adják át, a tágabb kosár tartói a hajtásokét is — a böngészés a fa bejárása, a titkosított
 // cserén belül. ⭐ A HASH-ELHELYEZÉS CSAK KÉT HELYEN: a GYÖKÉR DARABJAI (D90 — a legfelső szintnek nincs
-// szülője) és a KÖZVETLEN KERESÉS azonosító alapján (gyorsító, elhagyható). A közege most a BitTorrent-DHT
+// tágabb kosara) és a KÖZVETLEN KERESÉS azonosító alapján (gyorsító, elhagyható). A közege most a BitTorrent-DHT
 // (BEP 5) VAKÍTOTT témával: a téma a koino azonosítójával sózott lenyomat — aki nem ismeri a koinot, nem tudja
 // kiszámolni, hol keresse (a Hyperswarm mintája; D89/2: a zárt koino címjegyzéke nem olvasható ki).
 //
@@ -18,7 +18,7 @@
 // Használják: koino.js (a hirdetés és a keresés), a mérések, a próbák.
 
 import { createHash } from 'node:crypto';
-// ⭐⭐ D130 (③f): a koinon példányszámának alapértéke a koino szabályai közül (EGY forrás — a mező nélküli születésé is ez)
+// ⭐⭐ D130 (③f): a koinon példányszámának alapértéke a koino szabályai közül (EGY forrás — a mező nélküli létrejötté is ez)
 import { ALAP_SZABALYOK } from '../esemeny/koinoSzabalyok.js';
 // ⭐⭐ D130 (④b): egy cím összehasonlítható alakja (a látott tartók címenként egyszer — hálózat nélküli, tiszta függvény)
 import { cimNormalizalasa } from './tarsak.js';
@@ -158,10 +158,10 @@ export function sajatGyokerDarabjai(alairo, bitek, darab = 1) {
 // ⭐⭐ D95/4: A GYÖKÉR DARABJAI A CSERÉBEN
 // ===================================
 //
-// A gyökér (a legfelső szintű gondolatok születése) nem egészében cserélődik, hanem darabonként: egy darab „szeletként”
+// A gyökér (a legfelső szintű gondolatok létrejötte) nem egészében cserélődik, hanem darabonként: egy darab „szeletként”
 // megy a vonalon. A KULCSA egy felismerhető, 43 jeles (a vonal kulcs-mintájának megfelelő) szöveg — nullák, egy jel (`g`),
 // a mélység (2 hex), a darab (hexa jegyek) és két nulla —, amit egyetlen esemény azonosítója sem vehet fel, és amiből bárki
-// visszafejti, mit jelent: a halmazát bárki kiszámolja a saját tárából (a gyökérhez bejelentett születések közül a darabba
+// visszafejti, mit jelent: a halmazát bárki kiszámolja a saját tárából (a gyökérhez bejelentett létrejöttek közül a darabba
 // esők). ⭐ D106: a darab jegyeinek száma a mélységből jön — 16 mélységig négy (34 nullával, bájtra a D106 előtti kulcs),
 // fölötte annyi, amennyi a darabhoz kell (a 144-es mélységen 36, két nullával); a nullák a 43 jelet töltik ki. Egy darabnak
 // egyetlen kulcsa van (a jegyek száma kötött). ⭐ D105: a kereső-réteg régiójának kulcsa ugyanez az alak, `k` jellel; ⭐⭐ D130
@@ -172,7 +172,7 @@ export function sajatGyokerDarabjai(alairo, bitek, darab = 1) {
 const KULCS_HOSSZ = 43;
 /**
  * A darab-kulcsok jele: `g` — a gyökér darabja (D95/4), `k` — a kereső-réteg régiója (D105), `n` — a koinon darabja (D130).
- * ⛔ Nem lehet hexa jegy (a nullák és a mélység közt állna), és nem lehet `s` (a koino születésének kulcsa — `szeletEgyeztetes.js`).
+ * ⛔ Nem lehet hexa jegy (a nullák és a mélység közt állna), és nem lehet `s` (a koino létrejöttének kulcsa — `szeletEgyeztetes.js`).
  */
 export const DARAB_JELEK = ['g', 'k', 'n'];
 const DARAB_MINTA = /^(0+)([gkn])([0-9a-f]{2})([0-9a-f]{4,36})00$/;
@@ -286,13 +286,13 @@ export function darabMelysege(elemek, cel) {
 
 /**
  * ⭐ A GYÖKÉR MÉLYSÉGÉNEK BECSLÉSE (`melysegBecslese` a gyökér céljával).
- * @param {Array<bigint>} szuletesek - az ismert gyökér-születések gyökér-lenyomata (`gyokerLenyomata(az)`)
+ * @param {Array<bigint>} letrejottek - az ismert gyökér-létrejöttek gyökér-lenyomata (`gyokerLenyomata(az)`)
  * @param {bigint} sajat - a készülék gyökér-lenyomata (`gyokerLenyomata('keszulek|' + aláíró)`)
  * @param {number} [cel]
  * @returns {{melyseg: number, becsles: number}}
  */
-export function gyokerMelysegBecslese(szuletesek, sajat, cel = GYOKER_DARAB_CEL) {
-  return melysegBecslese(szuletesek, sajat, Number.isFinite(cel) && cel > 0 ? cel : GYOKER_DARAB_CEL);
+export function gyokerMelysegBecslese(letrejottek, sajat, cel = GYOKER_DARAB_CEL) {
+  return melysegBecslese(letrejottek, sajat, Number.isFinite(cel) && cel > 0 ? cel : GYOKER_DARAB_CEL);
 }
 
 /**
@@ -361,8 +361,8 @@ export function gyokerJelOlvasasa(szoveg) {
 
 const KOINON_SO = 'koino-koinon-darab-1';
 /**
- * ⭐ KO4: a koinon példányszáma (egy darab ennyi tartója) — az ALAPÉRTÉK (20). ⭐⭐ D130 (③f): a koino a születésében mondja ki
- * (`koinoSzabalyok.js` `koinonPeldany`); ez csak a mező nélküli születésé és a megadott nélküli hívásé.
+ * ⭐ KO4: a koinon példányszáma (egy darab ennyi tartója) — az ALAPÉRTÉK (20). ⭐⭐ D130 (③f): a koino a létrejöttében mondja ki
+ * (`koinoSzabalyok.js` `koinonPeldany`); ez csak a mező nélküli létrejötté és a megadott nélküli hívásé.
  */
 export const KOINON_PELDANY = ALAP_SZABALYOK.koinonPeldany;
 
@@ -569,13 +569,13 @@ export function koinonHirdetendoTemak({ koino, kosarak = [], valtozatok = [1] })
 
 /**
  * ⭐⭐ D130 (④a — `koinon_atvizsgalas.md` 11., 7. pont): HOL KERESI A KÉRŐ egy koinon-darab tartóit — a darab saját témáján, és a
- * SZÜLŐJÉÉN: a sekélyebb tartó az egész szülőt tartja, benne a kért darabot is (a mélység csak nő, és egy új tag sekélyebben kezd —
- * kevesebb tagot ismer). ⛔ A gyermekekén NEM (a gyökértől eltérően): a mélyebb tartó a darabnak csak a felét tartja, és a fél válasz
- * a kérelmet „megjött”-nek jelölné. A 0. mélységű szülőt senki nem hirdeti (ott mindenki mindent tart), arra nem kell jelentkezni.
- * ⭐⭐ D130 (④c4 — KO19 (A), a 99. mérés): és a NAGYSZÜLŐJÉÉN (a 3. mélységtől): egy kettéválás átmenetében a durvább szerepek a
- * nagyszülő szintjére kerülnek — az adat megvan, csak a szülőnél tovább senki nem keresett (a kettéválás utáni gödör láthatóság volt).
+ * TÁGABB KOSARÁÉN: a sekélyebb tartó az egész tágabb kosarat tartja, benne a kért darabot is (a mélység csak nő, és egy új tag sekélyebben kezd —
+ * kevesebb tagot ismer). ⛔ A szűkebb kosarakén NEM (a gyökértől eltérően): a mélyebb tartó a darabnak csak a felét tartja, és a fél válasz
+ * a kérelmet „megjött”-nek jelölné. A 0. mélységű tágabb kosarat senki nem hirdeti (ott mindenki mindent tart), arra nem kell jelentkezni.
+ * ⭐⭐ D130 (④c4 — KO19 (A), a 99. mérés): és a KETTŐVEL TÁGABB KOSARÁÉN (a 3. mélységtől): egy kettéválás átmenetében a durvább szerepek a
+ * kettővel tágabb kosár szintjére kerülnek — az adat megvan, csak a tágabb kosárnál tovább senki nem keresett (a kettéválás utáni gödör láthatóság volt).
  * @param {string} kulcs - egy koinon-darab kulcsa
- * @returns {Array<string>} a darab-kulcsok, elöl a kért, utána a szülő és a nagyszülő — nem koinon-darab kulcsra üres
+ * @returns {Array<string>} a darab-kulcsok, elöl a kért, utána a tágabb kosár és a kettővel tágabb kosár — nem koinon-darab kulcsra üres
  */
 export function koinonKeresoKulcsai(kulcs) {
   const d = typeof kulcs === 'string' ? koinonDarabBol(kulcs) : null;
@@ -591,8 +591,8 @@ export function koinonKeresoKulcsai(kulcs) {
 // ===================================
 //
 // Csaba (2026-11-26): „azt kéne számon tartani, hogy mennyien vannak online, egy adott egyezménynél”. A tartó a kosara témáján a
-// DHT-n látott hirdetőket számolja (a hirdetés saját keresésének találatából — többlet-forgalom nélkül), és ha kevés, a SZÜLŐ-kosár
-// hirdetőit is (a sekélyebb tartó az egész szülőt tartja — `koinonKeresoKulcsai`). Két szabály (`koinon_atvizsgalas.md` 11.):
+// DHT-n látott hirdetőket számolja (a hirdetés saját keresésének találatából — többlet-forgalom nélkül), és ha kevés, a TÁGABB KOSÁR-kosár
+// hirdetőit is (a sekélyebb tartó az egész tágabb kosarat tartja — `koinonKeresoKulcsai`). Két szabály (`koinon_atvizsgalas.md` 11.):
 // - **egy IPv4-cím egynek számít**, akárhány porton hirdet (6. pont): egy hamis hirdető-sereghez így annyi cím kell, amennyi a cél. Az
 //   alulszámolás a biztonságos irány — két telefon egy router mögött egynek látszik, az egy fölösleges tartót hoz, nem kevesebbet;
 // - **a saját címeim nem számítanak** (a korábbi hirdetésem még a DHT-n van — a 30–60 perces felejtés): helyettük egyszer magamat. A
@@ -614,17 +614,17 @@ export function koinonLatottCel(r = KOINON_PELDANY) {
 }
 
 /**
- * A kosár LÁTOTT TARTÓI: a saját témája és (ha megnézte) a szülő-kosár hirdetőinek különböző címei — a saját címeim nélkül —, és
+ * A kosár LÁTOTT TARTÓI: a saját témája és (ha megnézte) a tágabb kosár hirdetőinek különböző címei — a saját címeim nélkül —, és
  * egyszer én magam.
  * @param {Object} b
  * @param {Array<{cim: string, port: number}>} [b.tarsak] - a kosár témájának hirdetői
- * @param {Array<{cim: string, port: number}>} [b.szuloTarsak] - a szülő-kosár témájának hirdetői (a második pillantás)
+ * @param {Array<{cim: string, port: number}>} [b.tagabbTarsak] - a tágabb kosár témájának hirdetői (a második pillantás)
  * @param {Array<string>} [b.sajatCimek] - a gépem címei és a mért külső címem
  * @returns {number} legalább 1 (én)
  */
-export function koinonLatottTartok({ tarsak = [], szuloTarsak = [], sajatCimek = [], sajatIs = true } = {}) {
+export function koinonLatottTartok({ tarsak = [], tagabbTarsak = [], sajatCimek = [], sajatIs = true } = {}) {
   // ⭐⭐ D130 (④c2): a felkért jelölt még nem tartó — ő magát nem számolja (`sajatIs: false`)
-  return (sajatIs === false ? 0 : 1) + koinonLatottCimek({ tarsak, szuloTarsak, sajatCimek }).size;
+  return (sajatIs === false ? 0 : 1) + koinonLatottCimek({ tarsak, tagabbTarsak, sajatCimek }).size;
 }
 
 /**
@@ -632,10 +632,10 @@ export function koinonLatottTartok({ tarsak = [], szuloTarsak = [], sajatCimek =
  * terep számlálás-naplója pontosan ezeket jegyzi fel (lenyomatként), amiket a számlálás számol.
  * @returns {Set<string>} a normalizált címek
  */
-export function koinonLatottCimek({ tarsak = [], szuloTarsak = [], sajatCimek = [] } = {}) {
+export function koinonLatottCimek({ tarsak = [], tagabbTarsak = [], sajatCimek = [] } = {}) {
   const sajat = new Set((Array.isArray(sajatCimek) ? sajatCimek : []).map(cimNormalizalasa));
   const cimek = new Set();
-  for (const t of [...(Array.isArray(tarsak) ? tarsak : []), ...(Array.isArray(szuloTarsak) ? szuloTarsak : [])]) {
+  for (const t of [...(Array.isArray(tarsak) ? tarsak : []), ...(Array.isArray(tagabbTarsak) ? tagabbTarsak : [])]) {
     const c = cimNormalizalasa(t?.cim);
     if (c && !sajat.has(c)) cimek.add(c);
   }
@@ -1039,65 +1039,65 @@ export function potlasEredmenySzovege(e) {
 // ===================================
 //
 // A mélység csak nő (az ismert tagok száma csak nő). Ha EGGYEL nő, a régi saját kosaram két félre válik: az egyik az új saját kosaram,
-// a MÁSIK FELE (és minden segítő kosaram mindkét fele) ÖRÖKÖLT szerep lesz — a szerep finomodik, különben a kérő és a számláló nem
-// látná (a 99. mérés: a nagyszülőnél tovább senki nem keres). ⚠️ Csak az a fél, amelyben TÉNYLEG van eseményem: amit nem kaptam meg
+// a MÁSIK FELE (és minden segítő kosaram mindkét fele) ÁTVETT szerep lesz — a szerep finomodik, különben a kérő és a számláló nem
+// látná (a 99. mérés: a kettővel tágabb kosárnál tovább senki nem keres). ⚠️ Csak az a fél, amelyben TÉNYLEG van eseményem: amit nem kaptam meg
 // (egy friss tag a sekély becslésén semmit nem kap egy nagy koinoban — a közös kosár csak szomszéd mélységen van), azt nem hirdethetem
-// tartóként. Több szint ugrásnál (egy friss tag tanul, vagy sokáig nem voltam fent) nincs örökölt szerep: a régi mélységem nem volt
-// kiforrott, a segítőim maradnak (a nagyszülő-pillantás látja őket). Az ÁTADÁS (KO18 (C) — Csaba szabályának egyetlen kivétele: „leadni
+// tartóként. Több szint ugrásnál (egy friss tag tanul, vagy sokáig nem voltam fent) nincs átvett szerep: a régi mélységem nem volt
+// kiforrott, a segítőim maradnak (a kettővel tágabb kosár-pillantás látja őket). Az ÁTADÁS (KO18 (C) — Csaba szabályának egyetlen kivétele: „leadni
 // csak a megtelt készülék ad le”): ha nélkülem is legalább a látott cél látszik 12 egymás utáni ellenőrzésen (óránként legfeljebb egy
-// számít — a 99. mérés ellenőrzése egy fent töltött óra), az örökölt szerepet leadom; ha egyszer kevés, a sor elölről kezdődik.
+// számít — a 99. mérés ellenőrzése egy fent töltött óra), az átvett szerepet leadom; ha egyszer kevés, a sor elölről kezdődik.
 
-/** KO18 (C): ennyi egymás utáni ellenőrzés után adom át az örökölt szerepet. */
+/** KO18 (C): ennyi egymás utáni ellenőrzés után adom át az átvett szerepet. */
 export const KOINON_ATADAS_SOR = 12;
 /** Egy ellenőrzés legfeljebb ennyi időnként számít (a címjegyzék-kör ~20 percenként fut). */
 export const KOINON_ELLENORZES_KOZ = 50 * 60 * 1000;
 
 /**
  * A KETTÉVÁLÁS SZEREPEI: ha a mélységem pontosan eggyel nőtt, a régi saját kosaram másik fele és a régi mélységemen (vagy fölötte)
- * lévő segítő kosaraim mindkét fele örökölt szerep — de csak az a fél, amelyben van eseményem; a mélyebb segítők változatlanok.
+ * lévő segítő kosaraim mindkét fele átvett szerep — de csak az a fél, amelyben van eseményem; a mélyebb segítők változatlanok.
  * @param {Object} b
  * @param {number} b.regi - a régi mélységem
  * @param {number} b.uj - az új mélységem
  * @param {string} b.regiSajat - a régi saját kosaram kulcsa
  * @param {string} b.ujSajat - az új saját kosaram kulcsa
- * @param {Object} [b.segito] - a segítő szerepeim: { <kulcs>: { ido, ok, orokolt? } }
+ * @param {Object} [b.segito] - a segítő szerepeim: { <kulcs>: { ido, ok, atvett? } }
  * @param {Function} [b.vanBenne] - (kulcs) → van-e eseményem ebben a kosárban
  * @param {number} [b.most]
- * @returns {{segito: Object, orokolt: Array<string>, elengedett: Array<string>}} az új jegyzék, az új örökölt kulcsok, és a segítő
+ * @returns {{segito: Object, atvett: Array<string>, elengedett: Array<string>}} az új jegyzék, az új átvett kulcsok, és a segítő
  *   szerepek, amelyeknek egyik felében sincs eseményem (azok megszűnnek)
  */
 export function kettevalasSzerepei({ regi, uj, regiSajat, ujSajat, segito = {}, vanBenne = () => true, most = Date.now() }) {
   const ki = { ...segito };
-  const orokolt = [], elengedett = [];
-  if (!Number.isInteger(regi) || uj !== regi + 1) return { segito: ki, orokolt, elengedett };
+  const atvett = [], elengedett = [];
+  if (!Number.isInteger(regi) || uj !== regi + 1) return { segito: ki, atvett, elengedett };
   const felei = (k) => { const d = koinonDarabBol(k); return d ? [koinonDarabKulcsa(d.melyseg + 1, 2n * d.darab), koinonDarabKulcsa(d.melyseg + 1, 2n * d.darab + 1n)] : []; };
   const felvesz = (k, x) => {
     if (k === ujSajat || ki[k] || !vanBenne(k)) return false;
     ki[k] = x;
-    orokolt.push(k);
+    atvett.push(k);
     return true;
   };
   // a régi saját kosaram másik fele
-  for (const f of felei(regiSajat)) if (f !== ujSajat) felvesz(f, { ido: most, ok: 'kettéválás', orokolt: true });
+  for (const f of felei(regiSajat)) if (f !== ujSajat) felvesz(f, { ido: most, ok: 'kettéválás', atvett: true });
   // a segítő kosaraim a régi mélységemen vagy fölötte: mindkét fele (az eredeti idejével — a keret a legújabbat adja le előbb)
   for (const [k, x] of Object.entries(segito)) {
     const d = koinonDarabBol(k);
     if (!d || d.melyseg > regi || d.melyseg >= DARAB_MAX_MELYSEG) continue;
     delete ki[k];
     let marad = false;
-    for (const f of felei(k)) marad = felvesz(f, { ido: x?.ido ?? most, ok: x?.ok ?? 'kettéválás', orokolt: true }) || marad || f === ujSajat;
+    for (const f of felei(k)) marad = felvesz(f, { ido: x?.ido ?? most, ok: x?.ok ?? 'kettéválás', atvett: true }) || marad || f === ujSajat;
     if (!marad) elengedett.push(k);
   }
-  return { segito: ki, orokolt, elengedett };
+  return { segito: ki, atvett, elengedett };
 }
 
 /**
- * Egy örökölt kosár ELLENŐRZÉSE a számláláskor: ha nélkülem (`latott − 1`) is legalább a cél látszik, az ellenőrzés számít (óránként
+ * Egy átvett kosár ELLENŐRZÉSE a számláláskor: ha nélkülem (`latott − 1`) is legalább a cél látszik, az ellenőrzés számít (óránként
  * legfeljebb egy); ha nem, a sor elölről kezdődik. A `KOINON_ATADAS_SOR`-adik után átadom.
  * @param {{sor?: number, sorIdo?: number, latott: number, cel: number, most?: number}} b - a `latott` velem együtt
  * @returns {{sor: number, sorIdo: number, atad: boolean}}
  */
-export function orokoltEllenorzese({ sor = 0, sorIdo = 0, latott = 0, cel, most = Date.now() } = {}) {
+export function atvettEllenorzese({ sor = 0, sorIdo = 0, latott = 0, cel, most = Date.now() } = {}) {
   let s = Number.isInteger(sor) && sor > 0 ? sor : 0;
   let t = Number.isFinite(sorIdo) ? sorIdo : 0;
   if (latott - 1 >= cel) {
@@ -1110,25 +1110,25 @@ export function orokoltEllenorzese({ sor = 0, sorIdo = 0, latott = 0, cel, most 
 
 /**
  * Egy kettéválás mondata (a napló és a `koinon kosarak`).
- * @param {{regi: number, uj: number, orokolt?: Array<string>, elengedett?: Array<string>, levagott?: Array<string>}} x
+ * @param {{regi: number, uj: number, atvett?: Array<string>, elengedett?: Array<string>, levagott?: Array<string>}} x
  * @returns {string}
  */
 export function kettevalasSzovege(x) {
   const jel = (k) => { const d = koinonDarabBol(k); return d ? d.melyseg + ':' + d.darab : '?'; };
   if (x?.uj !== x?.regi + 1) {
-    return 'a koinon-mélységem ' + x?.regi + ' → ' + x?.uj + ' (több szint egyszerre — örökölt szerep nélkül; KO18 (C))';
+    return 'a koinon-mélységem ' + x?.regi + ' → ' + x?.uj + ' (több szint egyszerre — átvett szerep nélkül; KO18 (C))';
   }
-  return 'kettéválás (a koinon-mélységem ' + x.regi + ' → ' + x.uj + '): ' + (x.orokolt?.length
-    ? x.orokolt.length + ' örökölt szerep (' + x.orokolt.map(jel).join(', ') + ') — átadom, ha nélkülem is megvan'
-    : 'örökölt szerep nincs (a másik félben nincs eseményem)')
+  return 'kettéválás (a koinon-mélységem ' + x.regi + ' → ' + x.uj + '): ' + (x.atvett?.length
+    ? x.atvett.length + ' átvett szerep (' + x.atvett.map(jel).join(', ') + ') — átadom, ha nélkülem is megvan'
+    : 'átvett szerep nincs (a másik félben nincs eseményem)')
     + (x.elengedett?.length ? ' · ' + x.elengedett.length + ' segítő szerep megszűnt (egyik felében sincs eseményem)' : '')
     + (x.levagott?.length ? ' · a jel határán ' + x.levagott.length + ' levágva (a legújabbak)' : '') + ' (KO18 (C))';
 }
 
 /**
  * Egy kosár számlálásának mondata — a napló, a `cimjegyzek hirdet` és a `vallalas` ugyanígy mondja (egy helyen).
- * ⭐⭐ D130 (④c4 — KO19 (A)): ha a nagyszülőre is ránézett, azt is.
- * @param {{latott: number, cel: number, szulovel?: boolean, nagyszulovel?: boolean}} x
+ * ⭐⭐ D130 (④c4 — KO19 (A)): ha a kettővel tágabb kosárra is ránézett, azt is.
+ * @param {{latott: number, cel: number, tagabbal?: boolean, kettovelTagabbal?: boolean}} x
  * @returns {string}
  */
 export function kosarSzamlalasSzovege(x) {
@@ -1138,8 +1138,8 @@ export function kosarSzamlalasSzovege(x) {
     return x.latott + ' tartó (én és ' + x.megerositett + ' megerősített — a kérdésre „már tartom”-mal felelt)' + ', a cél ' + x.cel
       + (x.latott < x.cel ? ' — kevés' : '');
   }
-  return x.latott + ' tartó látszik a DHT-n' + (x.nagyszulovel ? ' (a két tágabb kosáréval együtt)'
-    : x.szulovel ? ' (a tágabb kosáréval együtt)' : '') + ', a cél ' + x.cel + (x.latott < x.cel ? ' — kevés' : '');
+  return x.latott + ' tartó látszik a DHT-n' + (x.kettovelTagabbal ? ' (a két tágabb kosáréval együtt)'
+    : x.tagabbal ? ' (a tágabb kosáréval együtt)' : '') + ', a cél ' + x.cel + (x.latott < x.cel ? ' — kevés' : '');
 }
 
 // ===================================

@@ -133,7 +133,7 @@
 /* =============================================
    LINK BLOKK – MEGJELENÍTŐ MÓD
    =============================================
-   A link stílusát a szövegszerkesztő CSS-ből örökli.
+   A link stílusát a szövegszerkesztő CSS-ből átveszi.
    Törlő gomb biztonsági elrejtése.
    ============================================= */
 .szoveg-mezo-megjelenito .link-blokk + .blokk-torlo-gomb {

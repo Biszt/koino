@@ -45,7 +45,7 @@
 // összeérnek, mert nincs szabad tanúsítgatás.
 //
 // ⚠️ A GYORSÍTÓTÁR NEM KÉNYELEM, HANEM A LÉNYEG. Nélküle a bejárás 3^mélység volna; vele az
-// ŐS-HALMAZ mérete, mert mindenkit CSAK EGYSZER nézünk meg.
+// TŐ-HALMAZ mérete, mert mindenkit CSAK EGYSZER nézünk meg.
 //
 // Használják: a **parancssor** (`koino.js` — az AZONOSSÁG szakasz és a hét identitás-parancs)
 // és a próbája.
@@ -59,7 +59,7 @@
 // ⛔ Ha egyszer kérdezni fog, a válasz nem lehet „kidobom": P2P-n a *„nem tag"* és a *„még nem
 // láttam a bizonyítékát"* ugyanaz — a koinonak van erre szava (`nemEllenorizhetok`, D19).
 
-import { esemenyKoinoja, koinoSzuleteseE, azonositoAlaku } from '../esemeny/esemeny.js';
+import { esemenyKoinoja, koinoLetrejotteE, azonositoAlaku } from '../esemeny/esemeny.js';
 import { ALAP_SZABALYOK, koinoSzabalyai } from '../esemeny/koinoSzabalyok.js';
 import { esemenyLekerese, entitasEsemenyei, sajatLancEsemenyei } from '../tar/esemenyTar.js';
 import { lancKulcsa, kesobbiAllitas } from '../esemeny/esemeny.js';
@@ -79,7 +79,7 @@ import { randomInt } from 'node:crypto';
 export const MEGHIVO_KELL = 1;
 
 // Hány tanúsítás kell a 2. LÉPCSŐHÖZ (a pénztárcához)?
-export const TANUSITAS_KELL = ALAP_SZABALYOK.tanusitasKell;   // ⭐ D118/2: a mai érték — a koino születése mást mondhat
+export const TANUSITAS_KELL = ALAP_SZABALYOK.tanusitasKell;   // ⭐ D118/2: a mai érték — a koino létrejötte mást mondhat
 
 // ⭐ `N`: hány felhatalmazás kell ahhoz, hogy valaki TANÚSÍTHASSON?
 //
@@ -90,7 +90,7 @@ export const TANUSITAS_KELL = ALAP_SZABALYOK.tanusitasKell;   // ⭐ D118/2: a m
 // *A „felső harmadban vagy-e?" globális tudást kívánna; a „van-e legalább N" csak a saját
 // szeletemet.* A közösségi érték bekötése ezért később cserélhető — a hívók változtatása
 // nélkül.
-export const FELHATALMAZAS_KELL = ALAP_SZABALYOK.felhatalmazasKell;   // ⭐ D118/2: az alapérték a születésből jöhet
+export const FELHATALMAZAS_KELL = ALAP_SZABALYOK.felhatalmazasKell;   // ⭐ D118/2: az alapérték a létrejöttéből jöhet
 
 // ⭐⭐ D94 (Csaba, 2026-10-04 — a 65. mérés után): A 2. LÉPCSŐ IGAZOLÁSA SZÚRÓPRÓBÁVAL.
 //
@@ -122,9 +122,9 @@ export const LEPCSO_BEMONDAS = 'LepcsoBemondas';
  * @param {Object} [beallitas] - a küszöbök felülírása (a közösségi értékek bekötéséhez)
  */
 /**
- * ⭐⭐ D118/2 (①b): a nézet küszöbei (a tanúsítás-szám, a felhatalmazás alapértéke) a koino SZÜLETÉSÉBŐL — egyszer
- * nézetenként, és csak ami a hívó nem mondott ki. Lenyomat-nevű koinonál a születés azonosítója maga a koino neve (egy
- * tár-kérdés); ha nincs meg (vagy a régi alak), a mai értékek. ⚠️ A meghívó-szám nem a születésé: a tagság egy meghívás
+ * ⭐⭐ D118/2 (①b): a nézet küszöbei (a tanúsítás-szám, a felhatalmazás alapértéke) a koino LÉTREJÖTTÉBŐL — egyszer
+ * nézetenként, és csak ami a hívó nem mondott ki. Lenyomat-nevű koinonál a létrejötte azonosítója maga a koino neve (egy
+ * tár-kérdés); ha nincs meg (vagy a régi alak), a mai értékek. ⚠️ A meghívó-szám nem a létrejötté: a tagság egy meghívás
  * és a legrövidebb lánc (`tagsag.js`; a 11–12. mérés: a több meghívó nem véd).
  */
 async function nezetSzabalyai(tar, koino, nezet) {
@@ -140,7 +140,7 @@ export function ujIdentitasNezet(beallitas = {}) {
     meghivoKell: beallitas.meghivoKell ?? MEGHIVO_KELL,
     tanusitasKell: beallitas.tanusitasKell ?? TANUSITAS_KELL,
     felhatalmazasKell: beallitas.felhatalmazasKell ?? FELHATALMAZAS_KELL,
-    // ⭐ D118/2: amit a hívó nem mondott ki, azt a koino születése adja (`nezetSzabalyai` — egyszer nézetenként).
+    // ⭐ D118/2: amit a hívó nem mondott ki, azt a koino létrejötte adja (`nezetSzabalyai` — egyszer nézetenként).
     kifejezett: { tanusitasKell: beallitas.tanusitasKell !== undefined, felhatalmazasKell: beallitas.felhatalmazasKell !== undefined },
     szabalyokBetoltve: false,
 
@@ -285,33 +285,33 @@ const KERDES_NEVE = { tag: 'tagE', tanusithat: 'tanusithatE', lepcso2: 'lepcso2E
  * alapító kör, végső döntés), és nem csak azt, hogy „hamis".
  */
 // ===================================
-// ⭐⭐ D118 (④c): AZ ÖRÖKÖLT ÁLLAPOT — a gyermekben a bekapcsolódott és a létrehozó a szülőbeli (vágáskori) állapotát hozza
+// ⭐⭐ D118 (④c): AZ ÁTVETT ÁLLAPOT — a sarjban a bekapcsolódott és a létrehozó a tőbeli (vágáskori) állapotát hozza
 // ===================================
 //
-// A gyermekben a bekapcsolódott horgonya a bekapcsolódása, a létrehozóé a gyermek születése; mindkettő megnevezi a szülőbeli
-// horgonyát (`szuloTagsag.horgony`). A tanúsíthat-e és a 2. lépcsős-e kérdés ilyenkor a SZÜLŐBEN folytatódik, a szülő
-// szabályaival — a gyermek tárában a szülő eseményei a kapu miatt a vágás előttiek, tehát ez a VÁGÁSKORI állapot (D118/3,
-// 4.6; a D25 kivétele: születéskor örökölhet, utána soha — ⭐ D132: a TAGSÁGRA már nem áll (az bármikori, KV1 (A)), a 2. lépcsőre
-// igen: ami a szülőben a születés után történt, az a szülőé). A gyermekben szerzett tanúsítások ezen felül számítanak.
-// ⛔ És az alapító kör a gyermekben nem kap hatalmat (4.2): a létrehozó maga is örökölt tag, nem a fa gyökere.
+// A sarjban a bekapcsolódott horgonya a bekapcsolódása, a létrehozóé a sarj létrejötte; mindkettő megnevezi a tőbeli
+// horgonyát (`toveTagsag.horgony`). A tanúsíthat-e és a 2. lépcsős-e kérdés ilyenkor a TŐBEN folytatódik, a tő
+// szabályaival — a sarj tárában a tő eseményei a kapu miatt a vágás előttiek, tehát ez a VÁGÁSKORI állapot (D118/3,
+// 4.6; a D25 kivétele: létrejöttekor átvehet, utána soha — ⭐ D132: a TAGSÁGRA már nem áll (az bármikori, KV1 (A)), a 2. lépcsőre
+// igen: ami a tőben a létrejötte után történt, az a tőé). A sarjban szerzett tanúsítások ezen felül számítanak.
+// ⛔ És az alapító kör a sarjban nem kap hatalmat (4.2): a létrehozó maga is átvett tag, nem a fa gyökere.
 
-/** Az örökölt állapot forrása: a szülő koino és a szülőbeli horgony — vagy null. */
-function oroklesForrasa(e) {
+/** Az átvett állapot forrása: a tő és a tőbeli horgony — vagy null. */
+function atvetelForrasa(e) {
   if (!e || typeof e !== 'object') return null;
-  const gyermekSzuletes = e.tipus === 'KoinoLetrehozas' && typeof e.adat?.szulo === 'string';
-  if (e.tipus !== 'Bekapcsolodas' && !gyermekSzuletes) return null;
-  const szulo = e.adat?.szulo;
-  const horgony = e.adat?.szuloTagsag?.horgony;
-  return azonositoAlaku(szulo) && azonositoAlaku(horgony) ? { szulo, horgony } : null;
+  const sarjLetrejotte = e.tipus === 'KoinoLetrehozas' && typeof e.adat?.tove === 'string';
+  if (e.tipus !== 'Bekapcsolodas' && !sarjLetrejotte) return null;
+  const tove = e.adat?.tove;
+  const horgony = e.adat?.toveTagsag?.horgony;
+  return azonositoAlaku(tove) && azonositoAlaku(horgony) ? { tove, horgony } : null;
 }
 
-/** A szülő kérdéseihez külön nézet (a szülő szabályai mások lehetnek — `nezetSzabalyai` nézetenként egyszer tölt). */
-function szuloNezete(nezet, szulo) {
-  nezet.szuloNezetek ??= new Map();
-  let n = nezet.szuloNezetek.get(szulo);
+/** A tő kérdéseihez külön nézet (a tő szabályai mások lehetnek — `nezetSzabalyai` nézetenként egyszer tölt). */
+function toveNezete(nezet, tove) {
+  nezet.toveNezetek ??= new Map();
+  let n = nezet.toveNezetek.get(tove);
   if (!n) {
     n = ujIdentitasNezet({ keret: nezet.keret, setak: nezet.setak, valaszto: nezet.valaszto });
-    nezet.szuloNezetek.set(szulo, n);
+    nezet.toveNezetek.set(tove, n);
   }
   return n;
 }
@@ -361,19 +361,19 @@ async function kerdes(kulcs, tar, koino, horgony, nezet, vizsgalat) {
       return vege({ igen: false, ok: 'a horgony egy MÁSIK koinohoz tartozik', ellenorizheto: true });
     }
 
-    // ----- ⭐⭐ D118 (④c): AZ ÖRÖKÖLT ÁLLAPOT — a szülőben, a vágáskor -----
-    const orokles = oroklesForrasa(esemeny);
-    let oroklesOka = null;
-    if (orokles) {
+    // ----- ⭐⭐ D118 (④c): AZ ÁTVETT ÁLLAPOT — a tőben, a vágáskor -----
+    const atvetel = atvetelForrasa(esemeny);
+    let atvetelOka = null;
+    if (atvetel) {
       const fv = kulcs === 'tanusithat' ? tanusithatE : kulcs === 'lepcso2' ? lepcso2E : null;
       if (fv) {
-        const r = await fv(tar, orokles.szulo, orokles.horgony, szuloNezete(nezet, orokles.szulo));
+        const r = await fv(tar, atvetel.tove, atvetel.horgony, toveNezete(nezet, atvetel.tove));
         if (r.igen) {
-          const eredmeny = { ...r, ok: 'a szülőből örökölt (a vágáskor): ' + r.ok, orokolt: true };
+          const eredmeny = { ...r, ok: 'a tőből átvett (a vágáskor): ' + r.ok, atvett: true };
           nezet.igenek.set(gyorsKulcs, eredmeny);
           return vege(eredmeny);
         }
-        oroklesOka = r;
+        atvetelOka = r;
       }
     }
 
@@ -384,15 +384,15 @@ async function kerdes(kulcs, tar, koino, horgony, nezet, vizsgalat) {
       return vege({ igen: true, ok: 'alapító kör', ellenorizheto: true });
     }
 
-    if (esemeny.tipus !== 'Belepes' && !orokles) {
+    if (esemeny.tipus !== 'Belepes' && !atvetel) {
       return vege({ igen: false, ok: 'a horgony nem belépési esemény', ellenorizheto: true });
     }
 
-    // ⭐ D118 (④c): ha nem örökölte, a gyermekben szerzett állítások döntenek (a bekapcsolódás és a gyermek születése is horgony).
+    // ⭐ D118 (④c): ha nem vette át, a sarjban szerzett állítások döntenek (a bekapcsolódás és a sarj létrejötte is horgony).
     const eredmeny = await vizsgalat(esemeny);
-    if (!eredmeny.igen && oroklesOka) {
-      return vege({ ...eredmeny, ok: eredmeny.ok + ' · a szülőből nem örökölt: ' + oroklesOka.ok,
-        ellenorizheto: eredmeny.ellenorizheto && oroklesOka.ellenorizheto !== false });
+    if (!eredmeny.igen && atvetelOka) {
+      return vege({ ...eredmeny, ok: eredmeny.ok + ' · a tőből nem átvett: ' + atvetelOka.ok,
+        ellenorizheto: eredmeny.ellenorizheto && atvetelOka.ellenorizheto !== false });
     }
     if (eredmeny.igen) nezet.igenek.set(gyorsKulcs, eredmeny);
     return vege(eredmeny);
@@ -413,18 +413,18 @@ async function kerdes(kulcs, tar, koino, horgony, nezet, vizsgalat) {
  *
  * ⚠️⚠️ MIÉRT KELL TÖBB ALAPÍTÓ? Mert **egyetlen alapítóval a 2. lépcső el sem tudna
  * indulni**: a pénztárcához három tanúsítás kell, de egy alapító csak egyet tud adni — és
- * új tanúsító sem születhetne, mert ahhoz `N` felhatalmazás kellene 2. lépcsősöktől,
- * akikből szintén csak egy van. ⭐ A koino tehát **születésétől befagyna**.
+ * új tanúsító sem jöhetne létre, mert ahhoz `N` felhatalmazás kellene 2. lépcsősöktől,
+ * akikből szintén csak egy van. ⭐ A koino tehát **létrejöttétől befagyna**.
  *
  * ⭐ Ezért a koino-létrehozás megnevezheti az alapító kört (`adat.alapitok`), és ez a
  * REKURZIÓ ALAPESETE — nem kivétel, hanem a lánc gyökere. *(A régi, alapító-lista nélküli
  * koino-létrehozásoknál a lista üres: csak a létrehozó alapító. Visszafelé kompatibilis.)*
  */
 async function alapitoE(tar, koino, horgony, esemeny, nezet) {
-  // Ő maga hozta létre a koinot. ⭐ D118/2: és ez a koino születése (lenyomat-nevű koinonál csak az az esemény, amelyiknek
-  // az azonosítója maga a név — egy második, azonos nevű születés nem alapító).
-  // ⛔ D118 (④c, 4.2): a GYERMEK létrehozója nem alapító kör — a szülőbeli állapotát hozza (`oroklesForrasa`).
-  if (esemeny.tipus === 'KoinoLetrehozas') return koinoSzuleteseE(esemeny, koino) && typeof esemeny.adat?.szulo !== 'string';
+  // Ő maga hozta létre a koinot. ⭐ D118/2: és ez a koino létrejötte (lenyomat-nevű koinonál csak az az esemény, amelyiknek
+  // az azonosítója maga a név — egy második, azonos nevű létrejötte nem alapító).
+  // ⛔ D118 (④c, 4.2): a SARJ létrehozója nem alapító kör — a tőbeli állapotát hozza (`atvetelForrasa`).
+  if (esemeny.tipus === 'KoinoLetrehozas') return koinoLetrejotteE(esemeny, koino) && typeof esemeny.adat?.tove !== 'string';
   if (esemeny.tipus !== 'Belepes') return false;
 
   // Megnevezett alapító: a belépése az alapítás eseményére hivatkozik.
@@ -434,9 +434,9 @@ async function alapitoE(tar, koino, horgony, esemeny, nezet) {
   const alapitasEsemeny = await esemenyLekerese(tar, alapitas);
   nezet.olvasasok++;
   if (!alapitasEsemeny) return false;
-  if (!koinoSzuleteseE(alapitasEsemeny, koino)) return false;
-  // ⛔ D118 (④c, 4.2): a gyermek születése alapító kört sem nevezhet meg (a hatalom nem a születésből jön, hanem a szülőből).
-  if (typeof alapitasEsemeny.adat?.szulo === 'string') return false;
+  if (!koinoLetrejotteE(alapitasEsemeny, koino)) return false;
+  // ⛔ D118 (④c, 4.2): a sarj létrejötte alapító kört sem nevezhet meg (a hatalom nem a létrejöttéből jön, hanem a tőből).
+  if (typeof alapitasEsemeny.adat?.tove === 'string') return false;
 
   // ⚠️ És tényleg őt nevezték meg — nem elég ráhivatkozni.
   const alapitok = alapitasEsemeny.adat?.alapitok;
@@ -493,8 +493,8 @@ export async function tagsagiEsemenyekGyujtese(tar, koino, horgony, nezet = ujId
         const k = await esemenyLekerese(tar, e.adat.alapitas);
         if (k) ki.push(k);
       }
-      // ⭐⭐ D132 (KV8 (A)): a bekapcsolódó horgonyánál a lánc itt véget érhet (a 0. szint) — a koino születése kell hozzá, mert
-      // abból látszik, kér-e a koino profilt (ha kér, és a szülő mezői nem fedik, a bekapcsolódót egy tagnak tanúsítania kell).
+      // ⭐⭐ D132 (KV8 (A)): a bekapcsolódó horgonyánál a lánc itt véget érhet (a 0. szint) — a koino létrejötte kell hozzá, mert
+      // abból látszik, kér-e a koino profilt (ha kér, és a tő mezői nem fedik, a bekapcsolódót egy tagnak tanúsítania kell).
       // ⛔ Nélküle a gyűjtés a profil-kérést nem látta, és a még nem tanúsított bekapcsolódót tagnak mondta (a rontás mérte).
       if (e.tipus === 'Bekapcsolodas') {
         const k = await esemenyLekerese(tar, koino);
@@ -613,7 +613,7 @@ function lepcso2Teljes(tar, koino, horgony, nezet) {
  *
  * ⚠️ ENÉLKÜL KIZÁRÁS-TÁMADÁS LENNE: néhány ember összebeszélve visszavonná a
  * felhatalmazásokat egy tanúsítótól, és ezzel **becsületes emberek tömegétől** venné el a
- * pénztárcát. Pontosan az, ami ellen a D46 megszületett.
+ * pénztárcát. Pontosan az, ami ellen a D46 létrejött.
  *
  * ⭐ ÉS HOGYAN TUDJUK MEG, MI VOLT IGAZ AKKOR, GLOBÁLIS ÓRA NÉLKÜL? A **D42 mintájával**:
  * a tanúsítás **BEMONDJA**, mire támaszkodott — `adat.felhatalmazasok` a felhatalmazás-
@@ -878,13 +878,13 @@ async function setaCsomopont(tar, koino, horgony, nezet, teljes) {
   if (!e) return { hianyzik: true, ok: 'hiányzik egy horgony-esemény' };
   if (esemenyKoinoja(e) !== koino) return { bukott: true, ok: 'egy horgony más koinoé' };
   if (await alapitoE(tar, koino, horgony, e, nezet)) return { cel: true, ok: 'alapító kör' };
-  // ⭐ D118 (④c): az örökölt horgonynál a séta a szülőben folytatódik (a vágáskori állapot).
-  const orokles = oroklesForrasa(e);
-  if (orokles) {
-    const r = await lepcso2E(tar, orokles.szulo, orokles.horgony, szuloNezete(nezet, orokles.szulo));
-    if (r.igen) return { cel: true, ok: 'a szülőből örökölt' };
+  // ⭐ D118 (④c): az átvett horgonynál a séta a tőben folytatódik (a vágáskori állapot).
+  const atvetel = atvetelForrasa(e);
+  if (atvetel) {
+    const r = await lepcso2E(tar, atvetel.tove, atvetel.horgony, toveNezete(nezet, atvetel.tove));
+    if (r.igen) return { cel: true, ok: 'a tőből átvett' };
   }
-  if (e.tipus !== 'Belepes' && !orokles) return { bukott: true, ok: 'egy horgony nem belépés' };
+  if (e.tipus !== 'Belepes' && !atvetel) return { bukott: true, ok: 'egy horgony nem belépés' };
   if (nezet.igenek.get('lepcso2|' + horgony)?.igen) return { cel: true, ok: 'már igazolt' };
 
   const b = await lepcsoBemondasa(tar, koino, horgony, e, nezet);
@@ -981,7 +981,7 @@ export async function alapitoHorgony(tar, koino, horgony) {
 export async function ervenyesTanusitasaim(tar, koino, horgony, nezet = ujIdentitasNezet()) {
   await nezetSzabalyai(tar, koino, nezet);   // ⭐ D118/2
   const e = await esemenyLekerese(tar, horgony);
-  if (!e || (e.tipus !== 'Belepes' && !oroklesForrasa(e))) return [];   // ⭐ D118 (④c): a bekapcsolódás is horgony
+  if (!e || (e.tipus !== 'Belepes' && !atvetelForrasa(e))) return [];   // ⭐ D118 (④c): a bekapcsolódás is horgony
   const kivalasztott = new Map();
   for (const t of await entitasEsemenyei(tar, koino, horgony)) {
     if (t.tipus !== 'Tanusitas' || kivalasztott.has(t.szerzo)) continue;

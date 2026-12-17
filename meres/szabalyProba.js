@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { allapotSzamitasa } from '../js/allapot/allapotSzamitas.js';
 import { javaslatokSzamitasa } from '../js/allapot/javaslatSzamitas.js';
 import { szabalyokErvenyesitese, TUDATPONT_KERET, toredekAzonosito, egyesithetoTipus } from '../js/allapot/szabalyok.js';
-// ⭐⭐ D133 (8.): a lap saját szabály-listája (örökölt fájl) — a próba a kettőt összeveti
+// ⭐⭐ D133 (8.): a lap saját szabály-listája (átvett fájl) — a próba a kettőt összeveti
 import { engedelyezettJavaslatTipusok } from '../felulet/js/utils/javaslatSzabalyok.js';
 import { esemenyLetrehozasa } from '../js/esemeny/esemeny.js';
 import { esemenyTarNyitasa } from '../js/tar/fajlTar.js';
@@ -177,7 +177,7 @@ proba('⭐ D85: a kezdő pont elosztása a prototípusé — és kevesebb pont, 
 
 // ===== 2. SZABÁLY: JAVASLATOT CSAK A GAZDA TEHET =====
 
-proba('⭐ AZ IDEGEN KULCS javaslata nem számít — és így nem születik egyezmény sem', async () => {
+proba('⭐ AZ IDEGEN KULCS javaslata nem számít — és így nem jön létre egyezmény sem', async () => {
   const kezdet = Date.UTC(2026, 0, 1);
   const gazda = await ujEember();
   const idegen = await ujEember();
@@ -278,7 +278,7 @@ async function ketGazda(kezdet) {
 // prototípus Csomag-validátora). Egy érvényes vegyes csomag: módosítás + áthelyezés.
 const ketErintett = (a, b) => [
   { entitas: a.azonosito, muvelet: 'Modositas', valtozas: { cim: 'X' } },
-  { entitas: b.azonosito, muvelet: 'Athelyezes', valtozas: { szulo: null } }
+  { entitas: b.azonosito, muvelet: 'Athelyezes', valtozas: { tove: null } }
 ];
 
 proba('⛔⛔ CSAK AZ EGYIKEN VAN PONTOM: a két entitást érintő javaslatom NEM számít', async () => {
@@ -448,7 +448,7 @@ proba('⛔ KATEGÓRIÁT NEM LEHET ÁTHELYEZNI', async () => {
   const k = await entitas(ki, 'Kategoria', 'Egy kategória', kezdet);
 
   const kivetel = await javaslatKivetel(ki,
-    [{ entitas: k.e.azonosito, muvelet: 'Athelyezes', valtozas: { szulo: null } }],
+    [{ entitas: k.e.azonosito, muvelet: 'Athelyezes', valtozas: { tove: null } }],
     k.esemenyek, kezdet);
 
   return kivetel !== null && kivetel.ok.includes('Kategoria');
@@ -480,7 +480,7 @@ proba('⛔ GONDOLATTÍPUST NEM LEHET EGYESÍTENI (se áthelyezni)', async () => 
   ], alap, kezdet);
 
   const athelyezes = await javaslatKivetel(ki,
-    [{ entitas: t1.e.azonosito, muvelet: 'Athelyezes', valtozas: { szulo: null } }],
+    [{ entitas: t1.e.azonosito, muvelet: 'Athelyezes', valtozas: { tove: null } }],
     alap, kezdet);
 
   return egyesites !== null && athelyezes !== null;
@@ -506,7 +506,7 @@ proba('⛔⛔ A SZERKESZTÉSI JAVASLAT/EGYEZMÉNY SZÖVEGÉT NEM LEHET ÁTÍRNI 
   const modositas = await javaslatKivetel(ki,
     [{ entitas: j.azonosito, muvelet: 'Modositas', valtozas: { cim: 'Átírva' } }], alap, kezdet);
   const athelyezes = await javaslatKivetel(ki,
-    [{ entitas: j.azonosito, muvelet: 'Athelyezes', valtozas: { szulo: null } }], alap, kezdet);
+    [{ entitas: j.azonosito, muvelet: 'Athelyezes', valtozas: { tove: null } }], alap, kezdet);
 
   return modositas !== null && modositas.ok.includes('Javaslat') && athelyezes === null;
 });
@@ -520,7 +520,7 @@ proba('⭐⭐ …DE ÁLLÁSPONTOT FEL LEHET VETNI EGY EGYEZMÉNY ALATT (D27/4)',
   //
   // ⚠️ Ha az általános javaslatot `Modositas`-ként adnánk be (ahogy először terveztem), ez
   // az eset **kivételre futna**: a koino nem engedné, hogy a közösség állást foglaljon egy
-  // már megszületett egyezményről. *A hazug művelet-név nem csak csúnya lett volna — hibás.*
+  // már létrejött egyezményről. *A hazug művelet-név nem csak csúnya lett volna — hibás.*
   const kezdet = Date.UTC(2026, 0, 1);
   const ki = await ujEember();
   const g = await entitas(ki, 'Gondolat', 'Alap', kezdet);
@@ -616,7 +616,7 @@ proba('⚠️ AZ ISMERETLEN TÍPUS NEM VÁD, HANEM JELZÉS (D19)', async () => {
   const p = await ki.tesz('TudatpontRendezes', { entitas: ismeretlen, pont: 10 }, kezdet);
   const j = await ki.tesz('Javaslat', {
     fajta: 'szerkesztesi',
-    erintettek: [{ entitas: ismeretlen, muvelet: 'Athelyezes', valtozas: { szulo: null } }]
+    erintettek: [{ entitas: ismeretlen, muvelet: 'Athelyezes', valtozas: { tove: null } }]
   }, kezdet);
 
   const all = allapotSzamitasa(await tagokkal([p, j]));
@@ -755,7 +755,7 @@ proba('⭐⭐ D93/1: a NEM TAG pontja nem számít — függőben (nem vád), é
   const nelkule = allapotSzamitasa([t, p]);
   const vele = await tagokkal([t, p]);
   const tagkent = allapotSzamitasa(vele);
-  // Csak a tagsági csomag (a koino születése és a meghívás külön esemény nélkül — a csomag hozza őket):
+  // Csak a tagsági csomag (a koino létrejötte és a meghívás külön esemény nélkül — a csomag hozza őket):
   const { tagsagiIndex, tagsagiLanc, TAGSAGI_CSOMAG } = await import('../js/allapot/tagsag.js');
   const belepes = vele.find((e) => e.tipus === 'Belepes' && e.szerzo === anna.szerzo);
   const lanc = tagsagiLanc(tagsagiIndex(vele), belepes.azonosito);
@@ -768,28 +768,28 @@ proba('⭐⭐ D93/1: a NEM TAG pontja nem számít — függőben (nem vád), é
 });
 
 // ===================================
-// ⭐⭐ D118/2 (①b): A KOINO SZABÁLYAI A SZÜLETÉSBEN
+// ⭐⭐ D118/2 (①b): A KOINO SZABÁLYAI A LÉTREJÖTTÉBEN
 // ===================================
 //
-// Ugyanazok az események két koinoban: az egyik születése kisebb keretet és kategória-korlátot mond. ⭐ A szabály-réteg a
-// születésből ítél — a programban nincs más szám. ⚠️ Rontás: ha a `szabalyokErvenyesitese` a mai állandót veszi, bukik.
+// Ugyanazok az események két koinoban: az egyik létrejötte kisebb keretet és kategória-korlátot mond. ⭐ A szabály-réteg a
+// létrejöttéből ítél — a programban nincs más szám. ⚠️ Rontás: ha a `szabalyokErvenyesitese` a mai állandót veszi, bukik.
 
-/** Egy próba-koino születése a megadott szabályokkal (a régi alakban — a `tagokkal` ehhez építi a tagságot). */
+/** Egy próba-koino létrejötte a megadott szabályokkal (a régi alakban — a `tagokkal` ehhez építi a tagságot). */
 async function koinoSzabalyokkal(szabalyok) {
   const alapito = await ujEember();
   return alapito.tesz('KoinoLetrehozas', { nev: 'Szabályos koino', leiras: null, alapitok: [], zart: true, szabalyok });
 }
 
-proba('⭐⭐ D118/2 (①b): a koino KERETE a születéséből — 500-as keretnél a 600 pont nem számít, a 450 igen; ugyanez a mai koinoban számít',
+proba('⭐⭐ D118/2 (①b): a koino KERETE a létrejöttéből — 500-as keretnél a 600 pont nem számít, a 450 igen; ugyanez a mai koinoban számít',
   async () => {
-    const szuletes = await koinoSzabalyokkal({ tudatpontKeret: 500 });
+    const letrejotte = await koinoSzabalyokkal({ tudatpontKeret: 500 });
     const anna = await ujEember();
     const t = await anna.tesz('GondolatLetrehozas', { cim: 'Keret', meret: 10 });
     const sok = await anna.tesz('TudatpontRendezes', { entitas: t.azonosito, pont: 600 });
     const kevesebb = await anna.tesz('TudatpontRendezes', { entitas: t.azonosito, pont: 450 });
 
-    const kicsiben = allapotSzamitasa(await tagokkal([szuletes, t, sok]));
-    const utana = allapotSzamitasa(await tagokkal([szuletes, t, sok, kevesebb]));
+    const kicsiben = allapotSzamitasa(await tagokkal([letrejotte, t, sok]));
+    const utana = allapotSzamitasa(await tagokkal([letrejotte, t, sok, kevesebb]));
     const maiban = allapotSzamitasa(await tagokkal([t, sok]));
     return !kicsiben.entitasok.has(t.azonosito)
       && kicsiben.kivetelek.some((k) => k.azonosito === sok.azonosito && /600 \/ 500/.test(k.ok))
@@ -803,7 +803,7 @@ proba('⭐⭐ D118/2 (①b): a koino KERETE a születéséből — 500-as keretn
 // meg, hogy ez az ág még a program állandóját nézte (a mai, 10 000-es koinoban ugyanez az esemény számít — jelzéssel).
 proba('⭐ D118/2 (①b): hézagos láncnál a SZÁMÍTOTT összeg is a koino keretéhez mérődik — 500-asban a 700 nem számít, a maiban igen',
   async () => {
-    const szuletes = await koinoSzabalyokkal({ tudatpontKeret: 500 });
+    const letrejotte = await koinoSzabalyokkal({ tudatpontKeret: 500 });
     const anna = await ujEember();
     const y = await anna.tesz('GondolatLetrehozas', { cim: 'Y', meret: 10 });
     const py = await anna.tesz('TudatpontRendezes', { entitas: y.azonosito, pont: 300 });
@@ -811,23 +811,23 @@ proba('⭐ D118/2 (①b): hézagos láncnál a SZÁMÍTOTT összeg is a koino ke
     const x = await anna.tesz('GondolatLetrehozas', { cim: 'X', meret: 10 });
     const px = await anna.tesz('TudatpontRendezes', { entitas: x.azonosito, pont: 400 });      // bemondva 400 — a láncából 700
     if (px.adat.kiosztva !== 400 || !vissza) return false;
-    const kicsiben = allapotSzamitasa(await tagokkal([szuletes, y, py, x, px]));
+    const kicsiben = allapotSzamitasa(await tagokkal([letrejotte, y, py, x, px]));
     const maiban = allapotSzamitasa(await tagokkal([y, py, x, px]));
     return kicsiben.kivetelek.some((k) => k.azonosito === px.azonosito && /túllépné a tudatpont-keretet \(700 \/ 500\)/.test(k.ok))
       && !kicsiben.entitasok.has(x.azonosito)
       && !maiban.kivetelek.some((k) => k.azonosito === px.azonosito) && maiban.entitasok.get(x.azonosito)?.osszesPont === 400;
   });
 
-proba('⭐ D118/2 (①b): a koino KATEGÓRIA-KORLÁTJA a születéséből — 1-es korlátnál a két kategóriás gondolat nem számít, a mai koinoban igen',
+proba('⭐ D118/2 (①b): a koino KATEGÓRIA-KORLÁTJA a létrejöttéből — 1-es korlátnál a két kategóriás gondolat nem számít, a mai koinoban igen',
   async () => {
-    const szuletes = await koinoSzabalyokkal({ kategoriaKorlat: 1 });
+    const letrejotte = await koinoSzabalyokkal({ kategoriaKorlat: 1 });
     const anna = await ujEember();
     const k1 = await anna.tesz('GondolatLetrehozas', { tipus: 'Kategoria', cim: 'Egyik', meret: 10 });
     const k2 = await anna.tesz('GondolatLetrehozas', { tipus: 'Kategoria', cim: 'Másik', meret: 10 });
     const t = await anna.tesz('GondolatLetrehozas', { cim: 'Két kategória', meret: 10, kategoriak: [k1.azonosito, k2.azonosito] });
     const egy = await anna.tesz('GondolatLetrehozas', { cim: 'Egy kategória', meret: 10, kategoriak: [k1.azonosito] });
     const kivetel = (lista) => szabalyokErvenyesitese(lista).kivetelek.find((x) => x.azonosito === t.azonosito);
-    const kicsiben = await tagokkal([szuletes, k1, k2, t, egy]);
+    const kicsiben = await tagokkal([letrejotte, k1, k2, t, egy]);
     const maiban = await tagokkal([k1, k2, t, egy]);
     return /legfeljebb 1 kategória/.test(kivetel(kicsiben)?.ok ?? '')
       && !szabalyokErvenyesitese(kicsiben).kivetelek.some((x) => x.azonosito === egy.azonosito)

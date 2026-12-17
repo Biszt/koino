@@ -91,7 +91,7 @@
 
 /* Az Értesítési beállítások modal a standard modal-vázra épül (Modal.js).
    Egy entitáson (csomóponton) állítja be az e-ember, mely eseményekről kér
-   értesítést. A beállítás a szülőkön felfelé öröklődik. */
+   értesítést. A beállítás a töveken felfelé átszáll. */
 
 /* ===== ENTITÁS CÍMKE (mely entitásra vonatkozik) ===== */
 .ertesitesi-beallitas-modal__entitas {
@@ -106,7 +106,7 @@
   display: none;
 }
 
-/* ===== FORRÁS-MAGYARÁZAT (örökölt / saját / nincs) ===== */
+/* ===== FORRÁS-MAGYARÁZAT (átvett / saját / nincs) ===== */
 .ertesitesi-beallitas-modal__info {
   background: var(--color-surface-offset);
   border-radius: var(--radius-md);

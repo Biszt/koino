@@ -38,8 +38,8 @@
 // alapot, ami alatta van.
 
 import { bajtokBase64Url } from '../esemeny/kanonikusAlak.js';
-// ⭐⭐ D128 (②a — KC1 (A)): az azonosság születése (a név a lenyomata).
-import { ujAzonossag, szuletesKeszitese, szuletesEllenorzese, csereLenyomata, azonossagNeve, kezeloKulcsLanc, kulcscsereKeszitese,
+// ⭐⭐ D128 (②a — KC1 (A)): az azonosság létrejötte (a név a lenyomata).
+import { ujAzonossag, letrejotteKeszitese, letrejotteEllenorzese, csereLenyomata, azonossagNeve, kezeloKulcsLanc, kulcscsereKeszitese,
   HELYREALLITAS_BEJEGYZES, helyreallitasFelvetele }
   from './azonossag.js';
 
@@ -70,19 +70,19 @@ const ALGORITMUS = 'Ed25519';
  */
 export async function kulcsparLetrehozasa(tarolo) {
   console.log('kulcsparLetrehozasa - KEZDÉS');
-  // ⭐⭐ D128 (②a — KC1 (A)): az azonosság SZÜLETÉSSEL jön létre — az első kulcs, a csere-kulcs (lenyomata) és a fizetési kulcs;
-  // a név a születés lenyomata. A csere-kulcsot a hívó adja ki (KC3 (A) — a gépen nem marad).
-  const { kulcspar, csere, fizetes, szuletes } = await ujAzonossag();
-  await azonossagMentese(tarolo, kulcspar, szuletes, fizetes);
-  kulcspar.szuletes = szuletes;
+  // ⭐⭐ D128 (②a — KC1 (A)): az azonosság LÉTREJÖTTÉVEL jön létre — az első kulcs, a csere-kulcs (lenyomata) és a fizetési kulcs;
+  // a név a létrejötte lenyomata. A csere-kulcsot a hívó adja ki (KC3 (A) — a gépen nem marad).
+  const { kulcspar, csere, fizetes, letrejotte } = await ujAzonossag();
+  await azonossagMentese(tarolo, kulcspar, letrejotte, fizetes);
+  kulcspar.letrejotte = letrejotte;
   console.log('kulcsparLetrehozasa - VÉGE');
   return { kulcspar, csere };
 }
 
-/** ⭐⭐ D128 (②a): az azonosság a tárolóba — a kezelő kulcs, a születése (a név), a fizetési kulcs. */
-async function azonossagMentese(tarolo, kulcspar, szuletes, fizetes) {
+/** ⭐⭐ D128 (②a): az azonosság a tárolóba — a kezelő kulcs, a létrejötte (a név), a fizetési kulcs. */
+async function azonossagMentese(tarolo, kulcspar, letrejotte, fizetes) {
   const fizetesKulcs = (await kulcsparLeirasa(fizetes)).privatKulcs;
-  await tarolo.ir({ ...(await kulcsparLeirasa(kulcspar)), nev: await azonossagNeve(szuletes), szuletes, fizetesKulcs });
+  await tarolo.ir({ ...(await kulcsparLeirasa(kulcspar)), nev: await azonossagNeve(letrejotte), letrejotte, fizetesKulcs });
   kulcspar.fizetesKulcs = fizetesKulcs;
 }
 
@@ -103,23 +103,23 @@ export async function kulcsparBetoltese(tarolo) {
     console.log('kulcsparBetoltese - VÉGE (még nincs kulcs)');
     return null;
   }
-  // ⭐⭐ D128 (④a — KF1 (A), ET-3/4 (A)): a KEZELŐ NÉLKÜLI azonosság (egy felvett készülék — a telefon): a név, a születés és a lánc,
+  // ⭐⭐ D128 (④a — KF1 (A), ET-3/4 (A)): a KEZELŐ NÉLKÜLI azonosság (egy felvett készülék — a telefon): a név, a létrejötte és a lánc,
   // titkos kulcs nélkül. A kezelést kívánó parancsok kimondják, hogy ez a kezelő készüléken megy.
   if (leiras.mi === KEZELO_NELKULI) {
-    if (!leiras.szuletes || !(await szuletesEllenorzese(leiras.szuletes)).rendben
-        || (await azonossagNeve(leiras.szuletes)) !== leiras.nev) {
+    if (!leiras.letrejotte || !(await letrejotteEllenorzese(leiras.letrejotte)).rendben
+        || (await azonossagNeve(leiras.letrejotte)) !== leiras.nev) {
       throw new Error('A gépen lévő (kezelő nélküli) azonosság sérült — a fájl: ' + tarolo.fajl);
     }
     const cserek = Array.isArray(leiras.cserek) ? leiras.cserek : [];
     for (const c of cserek) if (c?.tipus === HELYREALLITAS_BEJEGYZES) helyreallitasFelvetele(c.jel);
     console.log('kulcsparBetoltese - VÉGE (kezelő nélküli)');
-    return { privateKey: null, publicKey: null, szuletes: leiras.szuletes, ...(cserek.length ? { cserek } : {}), kezeloNelkul: true };
+    return { privateKey: null, publicKey: null, letrejotte: leiras.letrejotte, ...(cserek.length ? { cserek } : {}), kezeloNelkul: true };
   }
 
-  // ⭐⭐ D128 (②a): a születés — ha a tárolóban van, és ehhez a kulcshoz tartozik (az első kulcs írta alá). ⚠️ A régi (születés
-  // nélküli) kulcsfájlnak a `kulcsparBiztositasa` ad születést — a név ezzel MEGVÁLTOZIK (új koino-család).
+  // ⭐⭐ D128 (②a): a létrejötte — ha a tárolóban van, és ehhez a kulcshoz tartozik (az első kulcs írta alá). ⚠️ A régi (létrejötte
+  // nélküli) kulcsfájlnak a `kulcsparBiztositasa` ad létrejöttét — a név ezzel MEGVÁLTOZIK (új erdő).
   const kulcspar = await azonossagRaTetele(await kulcsparLeirasbol(leiras), leiras);
-  console.log('kulcsparBetoltese - VÉGE (megvan)', { szuletes: !!kulcspar.szuletes });
+  console.log('kulcsparBetoltese - VÉGE (megvan)', { letrejotte: !!kulcspar.letrejotte });
   return kulcspar;
 }
 
@@ -127,16 +127,16 @@ export async function kulcsparBetoltese(tarolo) {
 export const KEZELO_NELKULI = 'koino-azonossag-keszulek';
 
 /**
- * ⭐⭐ D128 (④a — KF1 (A)): egy FELVETT készülék azonossága a tárolóba — a név, a születés és a lánc (a kezelő küldte a párosításban),
+ * ⭐⭐ D128 (④a — KF1 (A)): egy FELVETT készülék azonossága a tárolóba — a név, a létrejötte és a lánc (a kezelő küldte a párosításban),
  * titkos kulcs NÉLKÜL: ez a készülék csak a saját készülékkulcsával ír (a tanúsítványa a `keszulek.json`-ban).
  * @param {Object} tarolo
- * @param {{szuletes: Object, cserek?: Array<Object>}} azonossag
+ * @param {{letrejotte: Object, cserek?: Array<Object>}} azonossag
  * @returns {Promise<string>} a név
  */
-export async function kezeloNelkuliAzonossagMentese(tarolo, { szuletes, cserek = [] }) {
-  if (!szuletes || !(await szuletesEllenorzese(szuletes)).rendben) throw new Error('A kapott azonosság születése nem hiteles.');
-  const nev = await azonossagNeve(szuletes);
-  await tarolo.ir({ mi: KEZELO_NELKULI, valtozat: 1, nev, szuletes, ...(cserek.length ? { cserek } : {}) });
+export async function kezeloNelkuliAzonossagMentese(tarolo, { letrejotte, cserek = [] }) {
+  if (!letrejotte || !(await letrejotteEllenorzese(letrejotte)).rendben) throw new Error('A kapott azonosság létrejötte nem hiteles.');
+  const nev = await azonossagNeve(letrejotte);
+  await tarolo.ir({ mi: KEZELO_NELKULI, valtozat: 1, nev, letrejotte, ...(cserek.length ? { cserek } : {}) });
   return nev;
 }
 
@@ -149,26 +149,26 @@ export async function kulcsparBiztositasa(tarolo) {
   console.log('kulcsparBiztositasa - KEZDÉS');
 
   const meglevo = await kulcsparBetoltese(tarolo);
-  // ⛔⛔ D128 (②f — a próba fogta meg): ha a tárolt azonosságnak VAN születése, de nem tölthető be (a lánca nem ellenőrizhető, vagy a
-  // kulcs nem a lánc végéé), az NEM a régi alak — új születés helyett megállunk: egy újraszületés némán új nevet adna, és az azonosság
+  // ⛔⛔ D128 (②f — a próba fogta meg): ha a tárolt azonosságnak VAN létrejötte, de nem tölthető be (a lánca nem ellenőrizhető, vagy a
+  // kulcs nem a lánc végéé), az NEM a régi alak — új létrejötte helyett megállunk: egy újbóli létrehozás némán új nevet adna, és az azonosság
   // (a pontok, a pénztárca) elveszne.
-  if (meglevo && !meglevo.szuletes && (await tarolo.olvas())?.szuletes) {
+  if (meglevo && !meglevo.letrejotte && (await tarolo.olvas())?.letrejotte) {
     throw new Error('A gépen lévő azonosság nem tölthető be (a lánca nem ellenőrizhető, vagy a kulcs nem a lánc végéé) — '
-      + 'új születést NEM adunk (a neved megváltozna). A fájl: ' + tarolo.fajl);
+      + 'új létrejöttét NEM adunk (a neved megváltozna). A fájl: ' + tarolo.fajl);
   }
-  if (meglevo?.szuletes) {
+  if (meglevo?.letrejotte) {
     console.log('kulcsparBiztositasa - VÉGE (meglévő kulcs)');
     return { kulcspar: meglevo, ujE: false, csere: null };
   }
   if (meglevo) {
-    // ⭐⭐ D128 (②a): a régi (születés nélküli) kulcs születést kap — új csere-kulccsal és fizetési kulccsal; a NÉV megváltozik.
+    // ⭐⭐ D128 (②a): a régi (létrejötte nélküli) kulcs létrejöttét kap — új csere-kulccsal és fizetési kulccsal; a NÉV megváltozik.
     const ujak = await ujAzonossag();
     const nyilvanos = async (k) => nyilvanosKulcsSzovegesen(k.publicKey);
-    const szuletes = await szuletesKeszitese(meglevo, await csereLenyomata(await nyilvanos(ujak.csere)), await nyilvanos(ujak.fizetes));
-    await azonossagMentese(tarolo, meglevo, szuletes, ujak.fizetes);
-    meglevo.szuletes = szuletes;
-    console.log('kulcsparBiztositasa - VÉGE (a régi kulcs születést kapott)');
-    return { kulcspar: meglevo, ujE: false, csere: ujak.csere, szuletettE: true };
+    const letrejotte = await letrejotteKeszitese(meglevo, await csereLenyomata(await nyilvanos(ujak.csere)), await nyilvanos(ujak.fizetes));
+    await azonossagMentese(tarolo, meglevo, letrejotte, ujak.fizetes);
+    meglevo.letrejotte = letrejotte;
+    console.log('kulcsparBiztositasa - VÉGE (a régi kulcs létrejöttét kapott)');
+    return { kulcspar: meglevo, ujE: false, csere: ujak.csere, letrejottE: true };
   }
 
   const { kulcspar, csere } = await kulcsparLetrehozasa(tarolo);
@@ -303,27 +303,27 @@ export async function kulcsparKimentese(kulcspar) {
   if (kulcspar?.kezeloNelkul) {
     throw new Error('Ezen a készüléken nincs az azonosság kulcsa (felvett készülék) — a mentés a kezelő készülékeden megy.');
   }
-  // ⭐⭐ D128 (②a): az AZONOSSÁG mentése a születésével és a fizetési kulccsal — e nélkül a visszatöltött kulcs ÚJ születést (új
+  // ⭐⭐ D128 (②a): az AZONOSSÁG mentése a létrejöttével és a fizetési kulccsal — e nélkül a visszatöltött kulcs ÚJ létrejöttét (új
   // nevet) kapna, és az azonosság elveszne.
   const leiras = await kulcsparLeirasa(kulcspar);
-  const szuletes = kulcspar.szuletes;
-  return JSON.stringify(szuletes ? { ...leiras, nev: await azonossagNeve(szuletes), szuletes,
+  const letrejotte = kulcspar.letrejotte;
+  return JSON.stringify(letrejotte ? { ...leiras, nev: await azonossagNeve(letrejotte), letrejotte,
     ...(kulcspar.cserek?.length ? { cserek: kulcspar.cserek } : {}),   // ⭐⭐ D128 (②b): a kulcscserék lánca is
     ...(kulcspar.fizetesKulcs ? { fizetesKulcs: kulcspar.fizetesKulcs } : {}) } : leiras, null, 2);
 }
 
-/** ⭐⭐ D128 (②a): a leírásból a születés és a fizetési kulcs a kulcspárra — ha a születés ehhez a kulcshoz tartozik. */
+/** ⭐⭐ D128 (②a): a leírásból a létrejötte és a fizetési kulcs a kulcspárra — ha a létrejötte ehhez a kulcshoz tartozik. */
 async function azonossagRaTetele(kulcspar, leiras) {
   const kulcs = await nyilvanosKulcsSzovegesen(kulcspar.publicKey);
-  if (!leiras?.szuletes || !(await szuletesEllenorzese(leiras.szuletes)).rendben) return kulcspar;
-  // ⭐⭐ D128 (②b): egy kulcscsere UTÁN a tárolt kulcs a lánc VÉGÉN álló kezelő kulcs (nem a születésé) — a lánc a fájlban van.
+  if (!leiras?.letrejotte || !(await letrejotteEllenorzese(leiras.letrejotte)).rendben) return kulcspar;
+  // ⭐⭐ D128 (②b): egy kulcscsere UTÁN a tárolt kulcs a lánc VÉGÉN álló kezelő kulcs (nem a létrejötté) — a lánc a fájlban van.
   const cserek = Array.isArray(leiras.cserek) ? leiras.cserek : [];
   // ⭐⭐ D128 (②f): a SAJÁT tárolónkban álló helyreállítás hiteles — ide csak a bizonyíték ellenőrzése után került (a befejezés), és
   // aki ezt a fájlt átírhatja, a titkos kulcsot is kicserélhetné. A nyilvántartás folyamatonként él: az új folyamat innen tudja.
   for (const c of cserek) if (c?.tipus === HELYREALLITAS_BEJEGYZES) helyreallitasFelvetele(c.jel);
-  const lanc = await kezeloKulcsLanc(leiras.szuletes, cserek, await azonossagNeve(leiras.szuletes));
+  const lanc = await kezeloKulcsLanc(leiras.letrejotte, cserek, await azonossagNeve(leiras.letrejotte));
   if (lanc.rendben && lanc.kulcsok.at(-1) === kulcs) {
-    kulcspar.szuletes = leiras.szuletes;
+    kulcspar.letrejotte = leiras.letrejotte;
     if (cserek.length) kulcspar.cserek = cserek;
     if (leiras.fizetesKulcs) kulcspar.fizetesKulcs = leiras.fizetesKulcs;
   }
@@ -331,21 +331,21 @@ async function azonossagRaTetele(kulcspar, leiras) {
 }
 
 /**
- * A gépen lévő azonosság és a PAPÍR (a csere-kulcs) összevetése: az azonosság születéssel bír, a leírás csere-kulcs, ennek az
+ * A gépen lévő azonosság és a PAPÍR (a csere-kulcs) összevetése: az azonosság létrejöttével bír, a leírás csere-kulcs, ennek az
  * azonosságnak a mostani lekötése — és ⭐ (②d) a papírt még nem vonták vissza.
  * @returns {Promise<{regi: Object, nev: string, csereKulcspar: CryptoKeyPair, cserek: Array<Object>}>}
  */
 async function papirAzonossagnak(tarolo, csereLeiras) {
   const regi = await kulcsparBetoltese(tarolo);
-  if (!regi?.szuletes) throw new Error('Ezen a gépen nincs születéssel bíró azonosság — nincs mit cserélni.');
+  if (!regi?.letrejotte) throw new Error('Ezen a gépen nincs létrejöttével bíró azonosság — nincs mit cserélni.');
   if (csereLeiras?.mi !== 'koino-csere-kulcs' || !csereLeiras.privatKulcs) throw new Error('Ez nem csere-kulcs (koino-csere-kulcs).');
-  const nev = await azonossagNeve(regi.szuletes);
+  const nev = await azonossagNeve(regi.letrejotte);
   if (csereLeiras.nev && csereLeiras.nev !== nev) throw new Error('Ez a csere-kulcs egy MÁSIK azonosságé.');
   const privateKey = await crypto.subtle.importKey('jwk', csereLeiras.privatKulcs, { name: ALGORITMUS }, true, ['sign']);
   const { kty, crv, x } = csereLeiras.privatKulcs;
   const publicKey = await crypto.subtle.importKey('jwk', { kty, crv, x }, { name: ALGORITMUS }, true, ['verify']);
   const cserek = regi.cserek ?? [];
-  const lekotes = cserek.length ? cserek[cserek.length - 1].kovetkezo : regi.szuletes.csere;
+  const lekotes = cserek.length ? cserek[cserek.length - 1].kovetkezo : regi.letrejotte.csere;
   if (lekotes === null) {
     throw new Error('A papírodat már visszavontad (D128 17. pont) — a csere-kulcs nem ír alá többé; a helyreállítás a segítőidé.');
   }
@@ -374,8 +374,8 @@ export async function kulcscsereVegrehajtasa(tarolo, csereLeiras, marado) {
     await nyilvanosKulcsSzovegesen(ujFizetes.publicKey));
   const ujCserek = [...cserek, kulcscsere];
   const fizetesKulcs = (await kulcsparLeirasa(ujFizetes)).privatKulcs;
-  await tarolo.ir({ ...(await kulcsparLeirasa(kulcspar)), nev, szuletes: regi.szuletes, cserek: ujCserek, fizetesKulcs });
-  Object.assign(kulcspar, { szuletes: regi.szuletes, cserek: ujCserek, fizetesKulcs });
+  await tarolo.ir({ ...(await kulcsparLeirasa(kulcspar)), nev, letrejotte: regi.letrejotte, cserek: ujCserek, fizetesKulcs });
+  Object.assign(kulcspar, { letrejotte: regi.letrejotte, cserek: ujCserek, fizetesKulcs });
   console.log('kulcscsereVegrehajtasa - VÉGE', { sorszam: kulcscsere.sorszam });
   return { kulcspar, csere: ujCsere, kulcscsere, cserek: ujCserek, nev };
 }
@@ -391,11 +391,11 @@ export async function kulcscsereVegrehajtasa(tarolo, csereLeiras, marado) {
 export async function papirVisszavonasa(tarolo, csereLeiras) {
   console.log('papirVisszavonasa - KEZDÉS');
   const { regi, nev, csereKulcspar, cserek } = await papirAzonossagnak(tarolo, csereLeiras);
-  const fizetes = cserek.length ? cserek[cserek.length - 1].fizetes : regi.szuletes.fizetes;
+  const fizetes = cserek.length ? cserek[cserek.length - 1].fizetes : regi.letrejotte.fizetes;
   const visszavonas = await kulcscsereKeszitese(csereKulcspar, nev, cserek.length + 1,
     await nyilvanosKulcsSzovegesen(regi.publicKey), null, [], fizetes);
   const ujCserek = [...cserek, visszavonas];
-  await tarolo.ir({ ...(await kulcsparLeirasa(regi)), nev, szuletes: regi.szuletes, cserek: ujCserek,
+  await tarolo.ir({ ...(await kulcsparLeirasa(regi)), nev, letrejotte: regi.letrejotte, cserek: ujCserek,
     ...(regi.fizetesKulcs ? { fizetesKulcs: regi.fizetesKulcs } : {}) });
   regi.cserek = ujCserek;
   console.log('papirVisszavonasa - VÉGE', { sorszam: visszavonas.sorszam });
@@ -415,12 +415,12 @@ export async function papirVisszavonasa(tarolo, csereLeiras) {
  */
 export async function helyreallitasBefejezese(tarolo, titkok, esemeny, { felulir = false } = {}) {
   console.log('helyreallitasBefejezese - KEZDÉS');
-  if (esemeny?.tipus !== 'Kulcscsere' || !esemeny.adat?.szuletes || !Array.isArray(esemeny.adat.cserek)) {
+  if (esemeny?.tipus !== 'Kulcscsere' || !esemeny.adat?.letrejotte || !Array.isArray(esemeny.adat.cserek)) {
     throw new Error('Ez nem a helyreállítás eseménye (Kulcscsere).');
   }
-  const { szuletes, cserek } = esemeny.adat;
-  const nev = await azonossagNeve(szuletes);
-  const lanc = await kezeloKulcsLanc(szuletes, cserek, nev);
+  const { letrejotte, cserek } = esemeny.adat;
+  const nev = await azonossagNeve(letrejotte);
+  const lanc = await kezeloKulcsLanc(letrejotte, cserek, nev);
   if (!lanc.rendben) throw new Error('A helyreállítás lánca nem hiteles: ' + lanc.ok);
   if (lanc.kulcsok[lanc.kulcsok.length - 1] !== titkok.kulcs?.x || lanc.fizetesek[lanc.fizetesek.length - 1] !== titkok.fizetes?.x) {
     throw new Error('Ez a helyreállítás nem a te kérelmedé (a lánc végén más kulcs áll).');
@@ -433,8 +433,8 @@ export async function helyreallitasBefejezese(tarolo, titkok, esemeny, { felulir
   const { kty, crv, x } = titkok.kulcs;
   const publicKey = await crypto.subtle.importKey('jwk', { kty, crv, x }, { name: ALGORITMUS }, true, ['verify']);
   const kulcspar = { privateKey, publicKey };
-  await tarolo.ir({ ...(await kulcsparLeirasa(kulcspar)), nev, szuletes, cserek, fizetesKulcs: titkok.fizetes });
-  Object.assign(kulcspar, { szuletes, cserek, fizetesKulcs: titkok.fizetes });
+  await tarolo.ir({ ...(await kulcsparLeirasa(kulcspar)), nev, letrejotte, cserek, fizetesKulcs: titkok.fizetes });
+  Object.assign(kulcspar, { letrejotte, cserek, fizetesKulcs: titkok.fizetes });
   const papir = lanc.lekotes !== null && lanc.lekotes === await csereLenyomata(titkok.csere?.x) ? titkok.csere : null;
   const elhagyott = meglevo ? await nyilvanosKulcsSzovegesen(meglevo.publicKey) : null;
   console.log('helyreallitasBefejezese - VÉGE', { papir: !!papir });
@@ -444,7 +444,7 @@ export async function helyreallitasBefejezese(tarolo, titkok, esemeny, { felulir
 /** ⭐⭐ D128 (②d): a papír él-e még (a lekötés egy csere-kulcs lenyomata — nem vonták vissza). */
 export function papirEl(kulcspar) {
   const cserek = kulcspar?.cserek ?? [];
-  return (cserek.length ? cserek[cserek.length - 1].kovetkezo : kulcspar?.szuletes?.csere) != null;
+  return (cserek.length ? cserek[cserek.length - 1].kovetkezo : kulcspar?.letrejotte?.csere) != null;
 }
 
 /**
@@ -480,7 +480,7 @@ export async function kulcsparVisszatoltese(tarolo, fajlTartalom, beallitas = {}
   }
 
   const kulcspar = await azonossagRaTetele(await kulcsparLeirasbol(leiras), leiras);
-  // ⭐⭐ D128 (②a): a NÉV a születésből (ha a fájl hozza) — különben a kulcs (a régi alak; a betöltés születést ad neki).
+  // ⭐⭐ D128 (②a): a NÉV a létrejöttéből (ha a fájl hozza) — különben a kulcs (a régi alak; a betöltés létrejöttét ad neki).
   const azonosito = (typeof leiras.nev === 'string' && leiras.nev) || await nyilvanosKulcsSzovegesen(kulcspar.publicKey);
 
   const meglevo = await tarolo.olvas();

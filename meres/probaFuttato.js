@@ -144,13 +144,13 @@ export async function tesztKeszulek(nev = 'próba', azonossagKulcspar = null) {
 }
 
 /**
- * ⭐⭐ D128 (②a — KC1 (A)): egy próba-AZONOSSÁG — a kezelő kulcspár a születésével (a név a születés lenyomata). A csere-kulcs a
+ * ⭐⭐ D128 (②a — KC1 (A)): egy próba-AZONOSSÁG — a kezelő kulcspár a létrejöttével (a név a létrejötte lenyomata). A csere-kulcs a
  * próbában nem kell (a ②b kulcscsere-próbái maguk készítik).
- * @returns {Promise<CryptoKeyPair>} a kulcspár, rajta a `szuletes`
+ * @returns {Promise<CryptoKeyPair>} a kulcspár, rajta a `letrejotte`
  */
 export async function tesztAzonossag() {
-  const { kulcspar, szuletes } = await ujAzonossag();
-  kulcspar.szuletes = szuletes;
+  const { kulcspar, letrejotte } = await ujAzonossag();
+  kulcspar.letrejotte = letrejotte;
   return kulcspar;
 }
 
@@ -188,7 +188,7 @@ export function probaTanusitvanyok(esemenyek) {
  * ⚠️ EGY KÖZELÍTÉSSEL: a `Szavazat` szelete valójában a javaslat ÉRINTETT entitása, de azt
  * csak a tárból lehetne kikeresni, ami a próba-segédnek nincs. Itt a javaslat azonosítóját
  * használjuk. A próbák egyike sem vizsgálja a szeletet (a fogyasztója még nincs megépítve),
- * tehát ez ma ártalmatlan — de ha egyszer szelet-próba születik, ITT kell rendbe tenni.
+ * tehát ez ma ártalmatlan — de ha egyszer szelet-próba létrejön, ITT kell rendbe tenni.
  */
 function szeletKulcs(tipus, adat) {
   if (tipus === 'TudatpontRendezes' || tipus === 'ErtekJavaslat') return adat?.entitas ?? null;
@@ -278,8 +278,8 @@ export async function ujEember(koino = 'proba', keszulek = null) {
     keszulek: kulcspar.keszulek,   // ⭐⭐ D128: a lánc kulcsa
 
     /**
-     * ⭐ D118/2: az új alakú koino születése üres koino-mezővel megy (`ujEember('')`), utána az alapító a koino NEVÉN — a
-     * születés lenyomatán — folytatja a láncát.
+     * ⭐ D118/2: az új alakú koino létrejötte üres koino-mezővel megy (`ujEember('')`), utána az alapító a koino NEVÉN — a
+     * létrejötte lenyomatán — folytatja a láncát.
      */
     koinotValt(uj) { koino = uj; },
 

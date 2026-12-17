@@ -71,7 +71,7 @@
 }
 
 /* A nem-aktív panel elrejtése (a váltás csak mutat/rejt, nem épít újra).
-   A leszármazott-szelektor (magasabb specifikusság) biztosítja, hogy akkor is
+   Az ágbeli-szelektor (magasabb specifikusság) biztosítja, hogy akkor is
    rejtsen, ha a panel maga egyéb `display`-t hozó osztályt is kapna. */
 .kartya-fulsav__tartalom .kartya-fulsav__panel--rejtett {
   display: none;

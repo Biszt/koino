@@ -12,14 +12,14 @@
 // közösség módosítása váltott (`alapLenyomatok`), a program felkínálja a saját szövegét JAVASLATKÉNT (`programJavaslatai`), amit
 // egy e-ember elindíthat.
 //
-// Az alap-tartalom fájlja: `alapTartalom.json` — `{ fajta: 'koino-kezikonyv-1', bejegyzesek: [{ nev, cim, szoveg }] }`; a szülő
-// a névből jön, a testvérek sorrendje a fájlé.
+// Az alap-tartalom fájlja: `alapTartalom.json` — `{ fajta: 'koino-kezikonyv-1', bejegyzesek: [{ nev, cim, szoveg }] }`; a tő
+// a névből jön, a szomszédok sorrendje a fájlé.
 //
 // Használják: koino.js (a műveletek környezete, a `kezikonyv` parancs, a lap), a próbák.
 
 import { readFileSync } from 'node:fs';
 import { lenyomatSzinkron } from '../esemeny/kanonikusAlak.js';
-import { rendszerNevE, rendszerAzonosito, szuloNeve, KEZIKONYV_GYOKER, KOINON, KOINON_PONT, koinonHozzajarulasa }
+import { rendszerNevE, rendszerAzonosito, toveNeve, KEZIKONYV_GYOKER, KOINON, KOINON_PONT, koinonHozzajarulasa }
   from '../esemeny/rendszerEntitas.js';
 
 /** Az alap-tartalom alakjának jele. */
@@ -35,7 +35,7 @@ const SZOVEG_KORLAT = 20000;
 
 /**
  * Az alap-tartalom alaki hibája: a fajta, a bejegyzések (érvényes, egyedi név; szöveges cím és szöveg a korlátokon belül), és
- * minden név szülője megelőzi (a gyökér az első).
+ * minden név töve megelőzi (a gyökér az első).
  * @param {*} t
  * @returns {string|null}
  */
@@ -47,8 +47,8 @@ export function alapTartalomAlakiHibaja(t) {
   for (const b of t.bejegyzesek) {
     if (!b || !rendszerNevE(b.nev)) return 'érvénytelen név: ' + JSON.stringify(b?.nev);
     if (latott.has(b.nev)) return 'kétszer szereplő név: ' + b.nev;
-    const sz = szuloNeve(b.nev);
-    if (sz === null ? b.nev !== KEZIKONYV_GYOKER : !latott.has(sz)) return 'a szülője nem előzi meg: ' + b.nev;
+    const sz = toveNeve(b.nev);
+    if (sz === null ? b.nev !== KEZIKONYV_GYOKER : !latott.has(sz)) return 'a töve nem előzi meg: ' + b.nev;
     if (typeof b.cim !== 'string' || !b.cim.length || b.cim.length > CIM_KORLAT) return 'a cím 1–' + CIM_KORLAT + ' jel: ' + b.nev;
     if (typeof b.szoveg !== 'string' || b.szoveg.length > SZOVEG_KORLAT) return 'a szöveg legfeljebb ' + SZOVEG_KORLAT + ' jel: ' + b.nev;
     latott.add(b.nev);
@@ -68,7 +68,7 @@ export function bejegyzesLenyomata(b) {
 }
 
 /**
- * Az alap-tartalom indexe: a bejegyzések (a sorrendjükben), név és azonosító szerint, a gyerekek listájával.
+ * Az alap-tartalom indexe: a bejegyzések (a sorrendjükben), név és azonosító szerint, a hajtások listájával.
  * @param {Object} t - az alap-tartalom (érvényes)
  * @returns {{bejegyzesek: Array<Object>, nevSzerint: Map<string, Object>, azonositoSzerint: Map<string, Object>}}
  */
@@ -76,7 +76,7 @@ export function alapTartalomIndexe(t) {
   const h = alapTartalomAlakiHibaja(t);
   if (h) throw new Error('A kézikönyv alap-tartalma hibás: ' + h);
   const bejegyzesek = t.bejegyzesek.map((b, i) => Object.freeze({
-    nev: b.nev, cim: b.cim, szoveg: b.szoveg, sorrend: i, szulo: szuloNeve(b.nev),
+    nev: b.nev, cim: b.cim, szoveg: b.szoveg, sorrend: i, tove: toveNeve(b.nev),
     azonosito: rendszerAzonosito(b.nev), lenyomat: bejegyzesLenyomata(b)
   }));
   return {
@@ -180,7 +180,7 @@ export function kezikonyvKepbe(entitasok, index = programAlapTartalma()) {
     if (entitasok.has(b.azonosito)) continue;
     entitasok.set(b.azonosito, {
       azonosito: b.azonosito, tipus: 'Gondolat', cim: b.cim, szoveg: bekezdesBlokkok(b.szoveg), ikon: null, gondolatTipus: null, kategoriak: [],
-      szulo: b.szulo === null ? null : rendszerAzonosito(b.szulo), meret: 0, rendszer: b.nev, szerzo: null, letrehozva: null,
+      tove: b.tove === null ? null : rendszerAzonosito(b.tove), meret: 0, rendszer: b.nev, szerzo: null, letrehozva: null,
       // ⭐⭐ a koinon 1 pontja (mint a mag kézikönyv-entitásain — `allapotSzamitas.js`)
       osszesPont: KOINON_PONT, hozzajarulok: new Map([[KOINON, koinonHozzajarulasa()]]), kuszobok: null,
       kezikonyv: { nev: b.nev, forras: 'program', ismert: true }, virtualis: true

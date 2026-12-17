@@ -1,6 +1,6 @@
 // js/csere/kiirtAlak.js
 
-// Felelősség: ⭐⭐ D124 ⑤ (PV5 (A) — `docs/protokoll_valtozat_atvizsgalas.md` 5. ⑥) — A KIÍRT ALAKOK NEMZEDÉKEI, egy helyen: melyik
+// Felelősség: ⭐⭐ D124 ⑤ (PV5 (A) — `docs/protokoll_valtozat_atvizsgalas.md` 5. ⑥) — A KIÍRT ALAKOK SZINTJEI, egy helyen: melyik
 // alakot hányadik változatban írja és olvassa a program, és MEDDIG a régit. Hálózatot NEM nyit, semmit nem ír ki (1. szabály): a
 // kiírt alakok moduljai (`tabla.js`, `meghivoRekesz.js`, `cimjegyzek.js`, `keresoReteg.js`, `helyiFelfedezes.js`, `meghivo.js`)
 // a változat számával számolnak, és a hívó innen kérdezi, melyik változatokkal.

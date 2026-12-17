@@ -83,14 +83,14 @@
   white-space: pre-wrap;   /* megmarad – sortörések megtartása */
   overflow-wrap: break-word; /* ← hozzáadás: hosszú szavak törése */
   word-break: break-word;    /* ← hozzáadás: szóhatár nélküli törés */
-  width: 100%;               /* ← hozzáadás: flex gyerekként kitölti a szélességet */
+  width: 100%;               /* ← hozzáadás: flex hajtásként kitölti a szélességet */
   min-width: 0;              /* ← hozzáadás: flex min-width: auto felülírása */
 }
 /* ---------------------------------------- */
 /* BODY – „MÁSIK ÁG" FÜL (KÜLÖNVÁLÁS)       */
 /* ---------------------------------------- */
 /* A fül akkor jelenik meg, ha a gondolat valaha kettévált (vagy szétválásból
-   született). Gondolata: egy magyarázó mondat + koppintható hivatkozás a testvér-ágra.
+   létrejött). Gondolata: egy magyarázó mondat + koppintható hivatkozás a szomszéd-ágra.
    Lásd: docs/fejlesztesi_terv.md „Különválás" szakaszai. */
 
 .gondolat-kartya__masik-ag {
@@ -98,7 +98,7 @@
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
-  min-width: 0;              /* flex gyerekként ne feszítse szét a kártyát */
+  min-width: 0;              /* flex hajtásként ne feszítse szét a kártyát */
 }
 
 /* A magyarázó mondat – halkabb, mint maga a hivatkozás */
@@ -109,7 +109,7 @@
   overflow-wrap: break-word;
 }
 
-/* Ha a testvér-ág időközben megszűnt (0 tudatpontra esett és törlődött) */
+/* Ha a szomszéd-ág időközben megszűnt (0 tudatpontra esett és törlődött) */
 .gondolat-kartya__masik-ag-megszunt {
   font-size: var(--text-sm);
   color: var(--color-text-muted);

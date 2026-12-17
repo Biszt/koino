@@ -6,7 +6,7 @@
 // ===== ⭐ MIÉRT (Csaba döntése) =====
 //
 // *„Külön kell kezelni az entitás metaadatait, a címet, és a body-t."* (skálázási terv 4.7)
-// A metaadat (cím, típus, szülő, kategóriák) kicsi, és a SZÜLŐ körében is terjednie kell —
+// A metaadat (cím, típus, tő, kategóriák) kicsi, és a TŐ körében is terjednie kell —
 // ettől tud bárki egy új gondolatról. A szöveg viszont nagy, és csak ott kell, ahol
 // tudatpontot tettek rá, vagy megnyitották. Ha a kettő EGY eseményben utazik (ahogy a D72
 // előtt), a metaadattal a szöveg is menne — pont az, amit a három külön út el akar kerülni.

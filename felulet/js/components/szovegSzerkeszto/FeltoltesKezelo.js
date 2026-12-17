@@ -175,7 +175,7 @@ class FeltoltesKezelo {
     const objectUrl = URL.createObjectURL(fajl);
     this.fuggoFeltoltesek.set(objectUrl, { fajl, tipus: 'kep' });
 
-    // Callback hívása a szülő felé – a blokk ezt a 'blob:'-URL-t tárolja
+    // Callback hívása a tő felé – a blokk ezt a 'blob:'-URL-t tárolja
     if (this.onKepKesz) {
       this.onKepKesz(objectUrl, alt || fajl.name);
     }

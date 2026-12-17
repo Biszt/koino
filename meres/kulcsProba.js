@@ -49,8 +49,8 @@ proba('⭐ A kimentett kulcs VISSZAHOZZA ugyanazt az azonosságot', async () => 
   const regi = memoriaTarolo();
   const kulcspar = (await kulcsparLetrehozasa(regi)).kulcspar;
   const kulcs = await nyilvanosKulcsSzovegesen(kulcspar.publicKey);
-  // ⭐⭐ D128 (②a): a NÉV a születés lenyomata — a mentés a születést is hozza, a visszatöltés ugyanazt a nevet adja vissza.
-  const azonosito = await azonossagNeve(kulcspar.szuletes);
+  // ⭐⭐ D128 (②a): a NÉV a létrejötte lenyomata — a mentés a létrejöttét is hozza, a visszatöltés ugyanazt a nevet adja vissza.
+  const azonosito = await azonossagNeve(kulcspar.letrejotte);
 
   const fajl = await kulcsparKimentese(kulcspar);
 
@@ -58,7 +58,7 @@ proba('⭐ A kimentett kulcs VISSZAHOZZA ugyanazt az azonosságot', async () => 
   const uj = memoriaTarolo();
   const eredmeny = await kulcsparVisszatoltese(uj, fajl);
 
-  return eredmeny.azonosito === azonosito && eredmeny.kulcspar.szuletes?.alairas === kulcspar.szuletes.alairas
+  return eredmeny.azonosito === azonosito && eredmeny.kulcspar.letrejotte?.alairas === kulcspar.letrejotte.alairas
     && !!kulcspar.fizetesKulcs?.d && eredmeny.kulcspar.fizetesKulcs?.d === kulcspar.fizetesKulcs.d   // a fizetési kulcs is
     && (await nyilvanosKulcsSzovegesen(eredmeny.kulcspar.publicKey)) === kulcs;
 });
@@ -70,7 +70,7 @@ proba('⭐⭐ ÉS A BIZONYÍTÉK NEM A SZÖVEG: a visszatöltött kulccsal alá�
     // ezt csak egy valódi aláírás bizonyítja.
     const elso = memoriaTarolo();
     const eredeti = (await kulcsparLetrehozasa(elso)).kulcspar;
-    const szerzo = await azonossagNeve(eredeti.szuletes);   // ⭐⭐ D128 (②a): a név a születésből
+    const szerzo = await azonossagNeve(eredeti.letrejotte);   // ⭐⭐ D128 (②a): a név a létrejöttéből
 
     const uj = memoriaTarolo();
     const { kulcspar } = await kulcsparVisszatoltese(uj, await kulcsparKimentese(eredeti));
@@ -132,7 +132,7 @@ proba('⭐ …de KIMONDOTT engedéllyel felülír — és megnevezi, mit dobott 
 
   const most = await tarolo.olvas();
   return eredmeny.elhagyott === regiLeiras.azonosito
-    && most.nev === eredmeny.azonosito   // ⭐⭐ D128 (②a): a tárolt fájl neve (a születésből)
+    && most.nev === eredmeny.azonosito   // ⭐⭐ D128 (②a): a tárolt fájl neve (a létrejöttéből)
     && eredmeny.azonosito !== regiLeiras.azonosito;
 });
 
@@ -259,7 +259,7 @@ proba('⭐ A leírásból visszaállított kulcspár ÖNMAGÁBAN is működik (a
   async () => {
     const kulcspar = (await kulcsparLetrehozasa(memoriaTarolo())).kulcspar;
     const vissza = await kulcsparLeirasbol(await kulcsparLeirasa(kulcspar));
-    vissza.szuletes = kulcspar.szuletes;   // ⭐⭐ D128 (②a): a kulcs-szintű leírás a kulcsot hozza — a születés az azonosságé
+    vissza.letrejotte = kulcspar.letrejotte;   // ⭐⭐ D128 (②a): a kulcs-szintű leírás a kulcsot hozza — a létrejötte az azonosságé
 
     const esemeny = await esemenyLetrehozasa({
       koino: 'proba', tipus: 'GondolatLetrehozas', adat: { cim: 'próba' },
@@ -269,31 +269,31 @@ proba('⭐ A leírásból visszaállított kulcspár ÖNMAGÁBAN is működik (a
     return (await esemenyEllenorzese(esemeny)).rendben === true;
   });
 
-// ===== ⭐⭐ D128 (②a — KC1 (A), KC3 (A)): A SZÜLETÉS ÉS A CSERE-KULCS =====
+// ===== ⭐⭐ D128 (②a — KC1 (A), KC3 (A)): A LÉTREJÖTTE ÉS A CSERE-KULCS =====
 
-proba('⭐⭐ (②a) az azonosság SZÜLETÉSSEL jön létre: a csere-kulcs kiadásra megy (a lenyomata a születésben), újranyitva ugyanaz a név; a régi (születés nélküli) kulcsfájl születést kap', async () => {
+proba('⭐⭐ (②a) az azonosság LÉTREJÖTTÉVEL jön létre: a csere-kulcs kiadásra megy (a lenyomata a létrejöttében), újranyitva ugyanaz a név; a régi (létrejötte nélküli) kulcsfájl létrejöttét kap', async () => {
   const tarolo = memoriaTarolo();
   const uj = await kulcsparBiztositasa(tarolo);
-  const nev = await azonossagNeve(uj.kulcspar.szuletes);
+  const nev = await azonossagNeve(uj.kulcspar.letrejotte);
   const kiadas = await csereKulcsKiadasa(uj.csere, nev);
   const csereNyilvanos = await nyilvanosKulcsSzovegesen(uj.csere.publicKey);
   const ujra = await kulcsparBiztositasa(tarolo);
-  // A régi alak: csak a kulcs — a biztosítás születést ad neki (új csere-kulccsal), és a név már a születésé.
+  // A régi alak: csak a kulcs — a biztosítás létrejöttét ad neki (új csere-kulccsal), és a név már a létrejötté.
   const regiKulcs = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const regiTarolo = memoriaTarolo(await kulcsparLeirasa(regiKulcs));
   const regi = await kulcsparBiztositasa(regiTarolo);
   return uj.ujE && !!uj.csere && kiadas.mi === 'koino-csere-kulcs' && kiadas.nev === nev && kiadas.privatKulcs?.x === csereNyilvanos
-    && uj.kulcspar.szuletes.csere === await csereLenyomata(csereNyilvanos) && (await tarolo.olvas()).privatKulcs.d !== undefined
+    && uj.kulcspar.letrejotte.csere === await csereLenyomata(csereNyilvanos) && (await tarolo.olvas()).privatKulcs.d !== undefined
     && !JSON.stringify(await tarolo.olvas()).includes(kiadas.privatKulcs.d)
-    && !ujra.ujE && ujra.csere === null && (await azonossagNeve(ujra.kulcspar.szuletes)) === nev
-    && regi.szuletettE === true && !!regi.csere && regi.kulcspar.szuletes.kulcs === await nyilvanosKulcsSzovegesen(regiKulcs.publicKey)
-    && (await regiTarolo.olvas()).nev === await azonossagNeve(regi.kulcspar.szuletes);
+    && !ujra.ujE && ujra.csere === null && (await azonossagNeve(ujra.kulcspar.letrejotte)) === nev
+    && regi.letrejottE === true && !!regi.csere && regi.kulcspar.letrejotte.kulcs === await nyilvanosKulcsSzovegesen(regiKulcs.publicKey)
+    && (await regiTarolo.olvas()).nev === await azonossagNeve(regi.kulcspar.letrejotte);
 });
 
 proba('⭐⭐ (②b) a KULCSCSERE a gépen: a csere-kulccsal új kezelő kulcs, a név marad, a lánc a tárolóban (újratöltve és a mentésben is); a régi csere-kulcs és egy idegen nem cserélhet', async () => {
   const tarolo = memoriaTarolo();
   const elso = await kulcsparBiztositasa(tarolo);
-  const nev = await azonossagNeve(elso.kulcspar.szuletes);
+  const nev = await azonossagNeve(elso.kulcspar.letrejotte);
   const kiadas = await csereKulcsKiadasa(elso.csere, nev);
   const r = await kulcscsereVegrehajtasa(tarolo, kiadas, ['K'.repeat(43)]);
   const ujra = await kulcsparBiztositasa(tarolo);
@@ -305,9 +305,9 @@ proba('⭐⭐ (②b) a KULCSCSERE a gépen: a csere-kulccsal új kezelő kulcs, 
   const idegen = await kulcsparBiztositasa(memoriaTarolo());
   let idegennel = null;
   try { await kulcscsereVegrehajtasa(tarolo, await csereKulcsKiadasa(idegen.csere, nev), []); } catch (h) { idegennel = h.message; }
-  return r.nev === nev && r.kulcscsere.sorszam === 1 && ujKulcs !== elso.kulcspar.szuletes.kulcs
+  return r.nev === nev && r.kulcscsere.sorszam === 1 && ujKulcs !== elso.kulcspar.letrejotte.kulcs
     && !ujra.ujE && ujra.csere === null && (await nyilvanosKulcsSzovegesen(ujra.kulcspar.publicKey)) === ujKulcs
-    && ujra.kulcspar.cserek?.length === 1 && (await azonossagNeve(ujra.kulcspar.szuletes)) === nev
+    && ujra.kulcspar.cserek?.length === 1 && (await azonossagNeve(ujra.kulcspar.letrejotte)) === nev
     && vissza.azonosito === nev && vissza.kulcspar.cserek?.length === 1
     && /nem a mostani lekötés/.test(regivel ?? '') && /nem a mostani lekötés/.test(idegennel ?? '');
 });
@@ -318,7 +318,7 @@ proba('⭐⭐ (②b) a KULCSCSERE a gépen: a csere-kulccsal új kezelő kulcs, 
 proba('⭐⭐ (②d) a PAPÍR VISSZAVONÁSA a gépen: a kezelő és a fizetési kulcs marad, a lekötés null; utána a papírral semmi; a mentés is viszi — és a kulcscsere új fizetési kulcsot ad', async () => {
   const tarolo = memoriaTarolo();
   const elso = await kulcsparBiztositasa(tarolo);
-  const nev = await azonossagNeve(elso.kulcspar.szuletes);
+  const nev = await azonossagNeve(elso.kulcspar.letrejotte);
   const papir = await csereKulcsKiadasa(elso.csere, nev);
   const regiKulcs = await nyilvanosKulcsSzovegesen(elso.kulcspar.publicKey);
   const regiFizetes = elso.kulcspar.fizetesKulcs?.x;
@@ -333,7 +333,7 @@ proba('⭐⭐ (②d) a PAPÍR VISSZAVONÁSA a gépen: a kezelő és a fizetési 
   // A kulcscsere (egy másik azonossággal): új fizetési kulcs a láncon és a tárolóban.
   const t2 = memoriaTarolo();
   const e2 = await kulcsparBiztositasa(t2);
-  const k = await kulcscsereVegrehajtasa(t2, await csereKulcsKiadasa(e2.csere, await azonossagNeve(e2.kulcspar.szuletes)), []);
+  const k = await kulcscsereVegrehajtasa(t2, await csereKulcsKiadasa(e2.csere, await azonossagNeve(e2.kulcspar.letrejotte)), []);
   const k2 = await kulcsparBetoltese(t2);
   const ok = {
     visszavonas: elotte && r.visszavonas.kovetkezo === null && r.visszavonas.kulcs === regiKulcs && r.nev === nev,
@@ -341,19 +341,19 @@ proba('⭐⭐ (②d) a PAPÍR VISSZAVONÁSA a gépen: a kezelő és a fizetési 
       && betoltve.fizetesKulcs?.x === regiFizetes && !papirEl(betoltve),
     utana: /visszavontad/.test(cserevel ?? '') && /visszavontad/.test(ujra ?? ''),
     mentes: vissza.azonosito === nev && vissza.kulcspar.cserek?.length === 1 && !papirEl(vissza.kulcspar),
-    fizetes: k.kulcscsere.fizetes !== e2.kulcspar.szuletes.fizetes && k.kulcspar.fizetesKulcs?.x === k.kulcscsere.fizetes
+    fizetes: k.kulcscsere.fizetes !== e2.kulcspar.letrejotte.fizetes && k.kulcspar.fizetesKulcs?.x === k.kulcscsere.fizetes
       && k2.fizetesKulcs?.x === k.kulcscsere.fizetes
   };
   if (Object.values(ok).some((x) => !x)) process.stderr.write('    (' + JSON.stringify(ok) + ')\n');
   return Object.values(ok).every(Boolean);
 });
 
-// ⛔⛔ D128 (②f — a parancssor-próba fogta meg): egy SZÜLETÉSSEL bíró, de be nem tölthető azonosság (a lánca nem ellenőrizhető) NEM
-// a régi alak — a biztosítás megáll, és nem ad új születést (az új nevet adna: a pontok, a pénztárca elvesznének).
-proba('⛔⛔ (②f) a be nem tölthető, születéssel bíró azonosságot a biztosítás NEM szüli újra — megáll, és a fájlhoz nem nyúl', async () => {
+// ⛔⛔ D128 (②f — a parancssor-próba fogta meg): egy LÉTREJÖTTÉVEL bíró, de be nem tölthető azonosság (a lánca nem ellenőrizhető) NEM
+// a régi alak — a biztosítás megáll, és nem ad új létrejöttét (az új nevet adna: a pontok, a pénztárca elvesznének).
+proba('⛔⛔ (②f) a be nem tölthető, létrejöttével bíró azonosságot a biztosítás NEM szüli újra — megáll, és a fájlhoz nem nyúl', async () => {
   const tarolo = memoriaTarolo();
   const elso = await kulcsparBiztositasa(tarolo);
-  const nev = await azonossagNeve(elso.kulcspar.szuletes);
+  const nev = await azonossagNeve(elso.kulcspar.letrejotte);
   await kulcscsereVegrehajtasa(tarolo, await csereKulcsKiadasa(elso.csere, nev), []);
   const leiras = await tarolo.olvas();
   // A lánc egy bejegyzése megsérül (az aláírása) — a kulcs a lánc végéé, de a lánc nem ellenőrizhető.
@@ -362,18 +362,18 @@ proba('⛔⛔ (②f) a be nem tölthető, születéssel bíró azonosságot a bi
   const irasok = tarolo.irasokSzama;
   let hiba = null;
   try { await kulcsparBiztositasa(tarolo); } catch (h) { hiba = h.message; }
-  return /új születést NEM adunk/.test(hiba ?? '') && tarolo.irasokSzama === irasok
+  return /új létrejöttét NEM adunk/.test(hiba ?? '') && tarolo.irasokSzama === irasok
     && JSON.stringify(await tarolo.olvas()) === JSON.stringify(serult);
 });
 
-// ⭐⭐ D128 (④a — ET-3/4 (A)): a FELVETT készülék azonossága — titkos kulcs nélkül: betölthető (a név a születésé), a biztosítás nem szül
+// ⭐⭐ D128 (④a — ET-3/4 (A)): a FELVETT készülék azonossága — titkos kulcs nélkül: betölthető (a név a létrejötté), a biztosítás nem szül
 // újat, a mentés kimondja, hogy itt nincs mit menteni; és a készülék-biztosítás nem tanúsíthatja magát (a tanúsítványt a kezelő adja).
-proba('⭐⭐ (④a) a kezelő nélküli azonosság — betölthető, a név a születésé; a biztosítás nem szül újat; a mentés és az önmaga-tanúsítás kimondja, hogy ez a kezelőn megy', async () => {
+proba('⭐⭐ (④a) a kezelő nélküli azonosság — betölthető, a név a létrejötté; a biztosítás nem szül újat; a mentés és az önmaga-tanúsítás kimondja, hogy ez a kezelőn megy', async () => {
   const kezelo = memoriaTarolo();
   const { kulcspar: kk } = await kulcsparBiztositasa(kezelo);
-  const nev = await azonossagNeve(kk.szuletes);
+  const nev = await azonossagNeve(kk.letrejotte);
   const t = memoriaTarolo();
-  const mentett = await kezeloNelkuliAzonossagMentese(t, { szuletes: kk.szuletes });
+  const mentett = await kezeloNelkuliAzonossagMentese(t, { letrejotte: kk.letrejotte });
   const betoltve = await kulcsparBetoltese(t);
   const biztositva = await kulcsparBiztositasa(t);
   let mentes = null;
@@ -381,8 +381,8 @@ proba('⭐⭐ (④a) a kezelő nélküli azonosság — betölthető, a név a s
   let onTanusit = null;
   try { await keszulekBiztositasa(memoriaTarolo(), betoltve, 'telefon'); } catch (h) { onTanusit = h.message; }
   let hamis = null;
-  try { await kezeloNelkuliAzonossagMentese(memoriaTarolo(), { szuletes: { ...kk.szuletes, alairas: 'A'.repeat(86) } }); } catch (h) { hamis = h.message; }
-  return mentett === nev && betoltve?.kezeloNelkul && !betoltve.privateKey && (await azonossagNeve(betoltve.szuletes)) === nev
+  try { await kezeloNelkuliAzonossagMentese(memoriaTarolo(), { letrejotte: { ...kk.letrejotte, alairas: 'A'.repeat(86) } }); } catch (h) { hamis = h.message; }
+  return mentett === nev && betoltve?.kezeloNelkul && !betoltve.privateKey && (await azonossagNeve(betoltve.letrejotte)) === nev
     && biztositva.kulcspar.kezeloNelkul && !biztositva.ujE && /kezelő készülékeden/.test(mentes ?? '')
     && /kezelő készülékeden vedd fel/.test(onTanusit ?? '') && /nem hiteles/.test(hamis ?? '');
 });

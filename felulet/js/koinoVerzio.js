@@ -4,11 +4,11 @@
 //   · A KÁRTYA: a lap a gondolat-kártyával rajzolja (a `kartyaAdat.js` fordít), és itt kap a fejlécébe egy „🧬 koino-verzió”
 //     jelet, a törzsébe egy „Kód” fület — a teljes program jegyzéke (útvonal, méret), egy fájlra kattintva a tartalma, és hogy
 //     ezen a készüléken ez a program fut-e (a lap kimondja, ha más — nem tiltja);
-//   · AZ ŰRLAP: a koinó-kártya ☰ „🧬 Új gyermek-koino (koino-verzió)…” ablaka (D138 ④ óta; előtte a fő menüé) — a név, a leírás, a kezdő pont, a szabályok (a
-//     szülőé az alap) —, és a megerősítés után a gyermek születése (a kód a FUTÓ program: aki új verziót javasol, azt telepíti,
+//   · AZ ŰRLAP: a koinó-kártya ☰ „🧬 Új koino-sarj (koino-verzió)…” ablaka (D138 ④ óta; előtte a fő menüé) — a név, a leírás, a kezdő pont, a szabályok (a
+//     tőé az alap) —, és a megerősítés után a sarj létrejötte (a kód a FUTÓ program: aki új verziót javasol, azt telepíti,
 //     és onnan hozza létre).
 //
-// ⭐ A lap csak rajzol (7. szabály): a kód-csomagot, a születést, a kártyát és a pontot a program végzi (`koino.js`
+// ⭐ A lap csak rajzol (7. szabály): a kód-csomagot, a létrejöttét, a kártyát és a pontot a program végzi (`koino.js`
 // `koinoVerzioKeszitese` — ugyanaz, mint a `koinoverzio` parancsé); a lap a kapu útvonalain kérdez (`/api/koinoverzio`,
 // `/api/kod`, a fájl tartalma a meglévő `/api/fajl/<lenyomat>` úton). A prototípus kártyája bájtra változatlan: a koinos rész
 // a metódusai KÖRÉ kerül, a modul betöltésekor (mint a `koinoFelderites.js`-ben).
@@ -53,12 +53,12 @@ GondolatKartya.prototype._fejlecFeltoltese = function (cimSav, masodikSor, ...to
   if (this.entitas?.koinoVerzio && masodikSor) {
     const jel = document.createElement('span');
     jel.className = 'koino-verzio-jel';
-    // ⭐⭐ D132 (④d — KV7 (A)): a programfrissítés-kártya ugyanígy hordozza a kódot — gyermek nélkül
+    // ⭐⭐ D132 (④d — KV7 (A)): a programfrissítés-kártya ugyanígy hordozza a kódot — sarj nélkül
     const frissites = !!this.entitas.koinoVerzio.frissites;
     jel.textContent = frissites ? '📦 programfrissítés' : '🧬 koino-verzió';
     jel.title = frissites
       ? 'Egy program frissítése (a számítás magja ugyanaz) — a „Kód” fülön a teljes kód ellenőrizhető; telepítés után a koinoban maradsz.'
-      : 'Egy koino-sarj születése és a programja — a „Kód” fülön a teljes kód ellenőrizhető.';
+      : 'Egy koino-sarj létrejötte és a programja — a „Kód” fülön a teljes kód ellenőrizhető.';
     masodikSor.insertBefore(jel, masodikSor.firstChild);
   }
   return ertek;
@@ -189,12 +189,12 @@ function telepitesGombFigyelese(elem, kartya) {
 telepitesEredmenyenekKimondasa();
 
 // ===================================
-// AZ ŰRLAP — „🧬 Új koino-verzió (gyermek)…”
+// AZ ŰRLAP — „🧬 Új koino-verzió (sarj)…”
 // ===================================
 
 /**
  * Az új koino-verzió ablaka.
- * @param {{terMegnyitasa?: Function|null}} [b] - a sikeres létrehozás után a tér nyitható (ott a családfa)
+ * @param {{terMegnyitasa?: Function|null}} [b] - a sikeres létrehozás után a tér nyitható (ott az erdő)
  */
 export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
   console.log('koinoVerzioMegnyitasa - KEZDÉS');
@@ -213,8 +213,8 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
   let siker = null;
   const ertekek = { nev: '', leiras: '', pont: null, szabalyok: {} };
 
-  // A szabályok mai értékei (a szülőé), laposan: a küszöbök is egy szinten.
-  const szuloSzabalyai = () => {
+  // A szabályok mai értékei (a tőé), laposan: a küszöbök is egy szinten.
+  const toveSzabalyai = () => {
     const { alapKuszobok = {}, ...tobbi } = elo?.szabalyok ?? {};
     return { ...tobbi, ...alapKuszobok };
   };
@@ -222,9 +222,9 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
 
   const rajzol = () => {
     if (siker) {
-      tartalom.innerHTML = '<p class="koino-verzio-urlap__siker">✅ Megszületett: <strong>' + html(siker.nev) + '</strong> ('
-        + html(rovid(siker.gyermek)) + ').</p><p class="koino-verzio-urlap__leiras">A kártyája a pakliban van (' + siker.pont
-        + ' tudatpontod rajta); a kódja ' + siker.fajlok + ' fájl, ' + kb(siker.bajt) + '. A születéseddel bekapcsolódtál — itt is megmaradtál (a sarjba '
+      tartalom.innerHTML = '<p class="koino-verzio-urlap__siker">✅ Létrejött: <strong>' + html(siker.nev) + '</strong> ('
+        + html(rovid(siker.sarj)) + ').</p><p class="koino-verzio-urlap__leiras">A kártyája a pakliban van (' + siker.pont
+        + ' tudatpontod rajta); a kódja ' + siker.fajlok + ' fájl, ' + kb(siker.bajt) + '. A létrehozásával bekapcsolódtál — itt is megmaradtál (a sarjba '
         + 'hozott pontjaid: ' + siker.hozottOsszeg + '). A többi készülék a tő cseréjével kapja a kártyát — onnan bekapcsolódhatnak '
         + '(„🌿 Bekapcsolódom ide…” — a téren, a sarj kártyájának ☰-jában).</p>'
         + (terMegnyitasa ? '<div class="koino-verzio-urlap__gombok"><button type="button" class="koino-verzio-urlap__gomb '
@@ -236,7 +236,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
       tartalom.innerHTML = '<p class="koino-megjegyzes">Most nem hozhatsz létre koino-verziót: ' + html(elo.ok ?? '?') + '</p>';
       return;
     }
-    const sz = szuloSzabalyai();
+    const sz = toveSzabalyai();
     const ki = (x) => (folyamatban || megerosites ? ' disabled' : '') + x;
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető és a zártság mondata kikerült — az ablak címénél és a mezőknél az ⓘ mondja el
     tartalom.innerHTML = '<label class="koino-verzio-urlap__mezo">A sarj neve <input type="text" data-mezo="nev" maxlength="200" value="'
@@ -253,12 +253,12 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
         + ki('') + '></label>').join('') + '</fieldset>'
       + '<p class="koino-verzio-urlap__program">A kód: a futó programod — ' + elo.program.fajlok + ' fájl, ' + kb(elo.program.osszBajt)
       + ' (<code title="' + html(elo.program.lenyomat) + '">' + html(rovid(elo.program.lenyomat)) + '</code>).'
-      // ⭐ D123 (PR1): a gyermeket a számítás MAGJA köti — a többi réteg később szabadon változhat
+      // ⭐ D123 (PR1): a sarjat a számítás MAGJA köti — a többi réteg később szabadon változhat
       + (elo.mag ? ' A sarjat a számítás magja köti: <code title="' + html(elo.mag.lenyomat) + '">' + html(rovid(elo.mag.lenyomat))
         + '</code>.' : '') + '</p>'
       + (megerosites
-        ? '<p class="koino-verzio-urlap__figyelem">Biztos? A sarj születése és a kártya aláírt esemény — nem vonható vissza. A '
-          + 'születéseddel bekapcsolódsz a sarjba: itt megmaradsz a teljes súlyoddal, és a pontjaid a sarjban is számítanak (a '
+        ? '<p class="koino-verzio-urlap__figyelem">Biztos? A sarj létrejötte és a kártya aláírt esemény — nem vonható vissza. A '
+          + 'létrehozásával bekapcsolódsz a sarjba: itt megmaradsz a teljes súlyoddal, és a pontjaid a sarjban is számítanak (a '
           + 'koino-verzió kártyákra tettek kivételével — azok csak itt).</p><div class="koino-verzio-urlap__gombok"><button type="button" class="koino-verzio-urlap__gomb"'
           + ' data-muvelet="megse"' + (folyamatban ? ' disabled' : '') + '>Mégse</button><button type="button" class="'
           + 'koino-verzio-urlap__gomb koino-verzio-urlap__gomb--fo" data-muvelet="letrehozom"' + (folyamatban ? ' disabled' : '')
@@ -290,11 +290,11 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
     if (muvelet === 'megerosites') { megerosites = true; rajzol(); return; }
     if (muvelet === 'megse') { megerosites = false; rajzol(); return; }
     if (muvelet !== 'letrehozom') return;
-    // ⭐ Csak a MEGVÁLTOZTATOTT szabály megy: a többit a gyermek a szülőtől örökli (a program dönt — `koinoSzabalyok.js`).
-    const szulo = szuloSzabalyai();
+    // ⭐ Csak a MEGVÁLTOZTATOTT szabály megy: a többit a sarj a tőtől átveszi (a program dönt — `koinoSzabalyok.js`).
+    const tove = toveSzabalyai();
     const szabalyok = {};
     for (const [k, v] of Object.entries(ertekek.szabalyok)) {
-      if (!Number.isInteger(v) || v === szulo[k]) continue;
+      if (!Number.isInteger(v) || v === tove[k]) continue;
       if (kuszobE(k)) (szabalyok.alapKuszobok ??= {})[k] = v;
       else szabalyok[k] = v;
     }

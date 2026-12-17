@@ -6,14 +6,14 @@
 //   · egy lapos oldalhoz (k = 20 kártya, a gyökértől),
 //   · és egy B = 200 / 500 / 2000 csomópontos Struktúrához (az ág legerősebb B csomópontja),
 // ha a készülék a koinoból semmit nem tart (egy friss tag, a szigorú (b) alatt), és mit veszít, ha a fejléc-kérdésnek
-// nincs FOLYTATÁSA (ma az 51. gyerek nem kérhető)?
+// nincs FOLYTATÁSA (ma az 51. hajtás nem kérhető)?
 //
 // ⭐ A legjobb-először bejárás (az össz-pont lefelé nem nő): a sor elejéről mindig a legnagyobb ismert össz-pontú jön; a
-// következő csak akkor dönthető el, ha az eddig kiadottak gyerekeit már ismerjük. A bejáró ezért a sor elején álló
+// következő csak akkor dönthető el, ha az eddig kiadottak hajtásait már ismerjük. A bejáró ezért a sor elején álló
 // (még ki nem bontott) csomópontokra ELŐRE kér, a függő-korlátig (C).
 //
 // A MODELL (a program mai menete szerint — `koino.js`):
-//   · A fa: N entitás, előnyben részesítő kapcsolódás (a sok gyerekes szülő többet kap), a gyökérhez ρ eséllyel; a saját
+//   · A fa: N entitás, előnyben részesítő kapcsolódás (a sok hajtásos tő többet kap), a gyökérhez ρ eséllyel; a saját
 //     pont Pareto-eloszlású (kevés nagy, sok kicsi); az össz-pont alulról összegződik.
 //   · A tartók: egy entitás szeletét a tudatpont-tartói tartják (a szigorú (b)): 1 + Poisson(2) készülék M = N/5 közül.
 //     Egy készülék f = 0,3 eséllyel közvetlenül elérhető (kötés vagy fogadóképes), különben NAT mögött van: a kérelmet a
@@ -22,19 +22,19 @@
 //   · Az őrjárat T percenként köröz (alap: 5 — `orjarat`; a terepen 1). Egy körben minden célhoz EGY munka megy, és ma egy
 //     munka EGY függő kérelmet visz (`tarshozIllo`) → társanként körönként Q = 1 kérelem; a függők száma legfeljebb
 //     C = 16 (`FUGGO_KORLAT`). A gyökér fejléceit egy kötés adja (közvetlen, él).
-//   · A fejléc-válasz: legfeljebb 50 gyerek össz-pont szerint (`FEJLEC_KORLAT`); a folytatás (`utan`) egy újabb kérelem.
+//   · A fejléc-válasz: legfeljebb 50 hajtás össz-pont szerint (`FEJLEC_KORLAT`); a folytatás (`utan`) egy újabb kérelem.
 //     Mérete ~0,5 KB/fejléc + ~5 KB minta (62. mérés: egy fejléc k = 8 mintával 5–21 KB — itt csak a kiválasztottakra).
 //
 // A VÁLTOZATOK:
-//   A — ma: Q = 1, C = 16, a levelet is meg kell kérdezni (a fejléc nem mondja a gyerekszámát)
+//   A — ma: Q = 1, C = 16, a levelet is meg kell kérdezni (a fejléc nem mondja a hajtásszámát)
 //   B — több kérelem egy kapcsolaton (Q = C)
-//   C — B + a fejléc bemondja a gyerekszámot (a levélre nem kell kérni)
+//   C — B + a fejléc bemondja a hajtásszámot (a levélre nem kell kérni)
 //   D — C + bővebb függő-korlát a bejárónak (C = 64)
-//   E — D + a tartó MÉLYEN felel: amit maga is tart X alatt, azt 4 szintig hozza (a gyerek tartója κ = 0,5 eséllyel a
-//       szülőé is — aki egy gyerekre pontot tesz, gyakran a felmenőire is)
+//   E — D + a tartó MÉLYEN felel: amit maga is tart X alatt, azt 4 szintig hozza (a hajtás tartója κ = 0,5 eséllyel a
+//       tőé is — aki egy hajtásra pontot tesz, gyakran a töveire is)
 //   F — egy „mindent” tartó (D83/2) a kötések között — a kis, családi koino esete: minden kérelem egy körben megjön
 //   G — D + a tartó MAGA jár be legjobb-először, amit tud: X alatt a legjobb 50 csomópont a saját tudásából (egy
-//       csomópont gyerekeit akkor ismeri, ha a szeletét tartja) — egy kérelemre több szint
+//       csomópont hajtásait akkor ismeri, ha a szeletét tartja) — egy kérelemre több szint
 //   H — F + G: a „mindent” tartó maga jár be
 //
 // Magvas véletlen — összevethető. ⚠️ NEM ÖNPRÓBA (számokat ad).
@@ -68,14 +68,14 @@ function poisson(v, lambda) {
 
 // ===== A FA =====
 function faEpitese(N, v, { rho = 0.02, alfa = 1.2 } = {}) {
-  const szulo = new Int32Array(N).fill(-1);
-  const gyerekek = Array.from({ length: N }, () => []);
-  const jegyek = [];                       // előnyben részesítő kapcsolódás: (gyerekszám + 1) jegy csomópontonként
+  const tove = new Int32Array(N).fill(-1);
+  const hajtasok = Array.from({ length: N }, () => []);
+  const jegyek = [];                       // előnyben részesítő kapcsolódás: (hajtásszám + 1) jegy csomópontonként
   for (let i = 0; i < N; i++) {
     if (i > 0 && v() >= rho) {
       const p = jegyek[Math.floor(v() * jegyek.length)];
-      szulo[i] = p;
-      gyerekek[p].push(i);
+      tove[i] = p;
+      hajtasok[p].push(i);
       jegyek.push(p);
     }
     jegyek.push(i);
@@ -83,12 +83,12 @@ function faEpitese(N, v, { rho = 0.02, alfa = 1.2 } = {}) {
   const sajat = new Float64Array(N);
   for (let i = 0; i < N; i++) sajat[i] = Math.max(1, Math.floor(1 / Math.pow(1 - v(), 1 / alfa)));
   const ossz = Float64Array.from(sajat);
-  for (let i = N - 1; i >= 0; i--) if (szulo[i] >= 0) ossz[szulo[i]] += ossz[i];   // a gyerek indexe > a szülőé
-  for (const g of gyerekek) g.sort((a, b) => ossz[b] - ossz[a] || a - b);
+  for (let i = N - 1; i >= 0; i--) if (tove[i] >= 0) ossz[tove[i]] += ossz[i];   // a hajtás indexe > a tőé
+  for (const g of hajtasok) g.sort((a, b) => ossz[b] - ossz[a] || a - b);
   const gyokerek = [];
-  for (let i = 0; i < N; i++) if (szulo[i] < 0) gyokerek.push(i);
+  for (let i = 0; i < N; i++) if (tove[i] < 0) gyokerek.push(i);
   gyokerek.sort((a, b) => ossz[b] - ossz[a] || a - b);
-  return { N, szulo, gyerekek, ossz, gyokerek };
+  return { N, tove, hajtasok, ossz, gyokerek };
 }
 
 /** Az igazi sorrend (a teljes fa ismeretében) — a mérce. */
@@ -101,7 +101,7 @@ function igaziElsoB(fa, B) {
   while (ki.length < B && kupac.meret()) {
     const x = kupac.kivesz();
     ki.push(x);
-    for (const g of fa.gyerekek[x]) kupac.betesz(g);
+    for (const g of fa.hajtasok[x]) kupac.betesz(g);
   }
   return ki;
 }
@@ -143,13 +143,13 @@ function tartokEpitese(fa, v, { f = 0.3 } = {}) {
   const M = Math.max(20, Math.floor(fa.N / 5));
   const kozvetlen = new Uint8Array(M);
   for (let d = 0; d < M; d++) kozvetlen[d] = v() < f ? 1 : 0;
-  // ⭐ Aki egy gyerekre pontot tesz, gyakran a felmenőire is (a `TudatpontModal` felajánlja — „hiányzó felmenők”): egy
-  // tartó κ = 0,5 eséllyel a szülő tartói közül való. (A gyerek indexe nagyobb a szülőénél — a sorrend megengedi.)
+  // ⭐ Aki egy hajtásra pontot tesz, gyakran a töveire is (a `TudatpontModal` felajánlja — „hiányzó tövek”): egy
+  // tartó κ = 0,5 eséllyel a tő tartói közül való. (A hajtás indexe nagyobb a tőénél — a sorrend megengedi.)
   const tartok = new Array(fa.N);
   for (let i = 0; i < fa.N; i++) {
     const db = 1 + poisson(v, 2);
     const t = new Set();
-    const sz = fa.szulo[i] >= 0 ? tartok[fa.szulo[i]] : null;
+    const sz = fa.tove[i] >= 0 ? tartok[fa.tove[i]] : null;
     let probak = 0;
     while (t.size < Math.min(db, M) && probak++ < 50) {
       t.add(sz && v() < 0.5 ? sz[Math.floor(v() * sz.length)] : Math.floor(v() * M));
@@ -166,52 +166,52 @@ const GYOKER = -1;
 /**
  * @returns {{perc: number|null, kerelmek: number, kb: number, kiadott: number[]}} a B-edik kiadásig (vagy a korlátig)
  */
-function bejaras(fa, tart, v, { B, T, Q, C, gyerekszam, folytatas, pOn = 0.7, natKes = 20, korlat = 3000,
+function bejaras(fa, tart, v, { B, T, Q, C, hajtasszam, folytatas, pOn = 0.7, natKes = 20, korlat = 3000,
   mely = false, mindent = false, legjobbK = false }) {
-  // a csomópont ismert gyerekei (a fejléc-válaszokból) és hogy hány gyerekét láttuk eddig
-  const ismertGyerek = new Map();          // x → szám (hányat ismerünk a rendezett listából)
-  const kibontva = new Set();              // aminek a gyerekeit (a szükséges mélységig) ismerjük
+  // a csomópont ismert hajtásai (a fejléc-válaszokból) és hogy hány hajtását láttuk eddig
+  const ismertHajtas = new Map();          // x → szám (hányat ismerünk a rendezett listából)
+  const kibontva = new Set();              // aminek a hajtásait (a szükséges mélységig) ismerjük
   const kupac = new KupacMax(fa.ossz);
   const kiadott = [];
-  const nyitottak = new Set();             // kiadott, de a gyerekei még nincsenek meg (és kérni kell)
+  const nyitottak = new Set();             // kiadott, de a hajtásai még nincsenek meg (és kérni kell)
   const fuggo = new Map();                 // kulcs ('x' vagy 'x+n') → { x, tol, tarto, kesz }
   let kerelmek = 0, bajt = 0;
-  const gyerekei = (x) => (x === GYOKER ? fa.gyokerek : fa.gyerekek[x]);
+  const hajtasai = (x) => (x === GYOKER ? fa.gyokerek : fa.hajtasok[x]);
   // ⭐ G, H: a tartó MAGA járja be legjobb-először, amit tud — X alatt a legjobb 50 csomópont a saját tudásából (egy
-  // csomópont gyerekeit akkor ismeri, ha a szeletét tartja: a születések oda vannak bejelentve). Amit tart, azt a kérő
-  // kibontottnak veheti (a gyerekei mind ott vannak a válaszban vagy a sorban).
+  // csomópont hajtásait akkor ismeri, ha a szeletét tartja: a létrejöttek oda vannak bejelentve). Amit tart, azt a kérő
+  // kibontottnak veheti (a hajtásai mind ott vannak a válaszban vagy a sorban).
   const tartjaE = (tarto, y) => tarto === 'kotes' || tart.tartok[y].includes(tarto);
   const legjobbValasz = (x, tarto) => {
     const sajat = new KupacMax(fa.ossz);
-    for (const y of gyerekei(x)) sajat.betesz(y);
-    ismertGyerek.set(x, gyerekei(x).length);
+    for (const y of hajtasai(x)) sajat.betesz(y);
+    ismertHajtas.set(x, hajtasai(x).length);
     let db = 0;
     while (db < FEJLEC_KORLAT && sajat.meret()) {
       const y = sajat.kivesz();
       kupac.betesz(y); db++;
       if (tartjaE(tarto, y) && !kibontva.has(y)) {
-        for (const z of fa.gyerekek[y]) sajat.betesz(z);
-        ismertGyerek.set(y, fa.gyerekek[y].length);
+        for (const z of fa.hajtasok[y]) sajat.betesz(z);
+        ismertHajtas.set(y, fa.hajtasok[y].length);
         kibontva.add(y); nyitottak.delete(y);
       }
     }
-    // ⚠️ ami a saját sorában maradt (a legjobb 50 után), azt nem küldi — a kérő a szülő kibontásakor kéri újra, ha kell
+    // ⚠️ ami a saját sorában maradt (a legjobb 50 után), azt nem küldi — a kérő a tő kibontásakor kéri újra, ha kell
     while (sajat.meret()) {
       const y = sajat.kivesz();
-      const sz = fa.szulo[y];
-      if (sz >= 0 && kibontva.has(sz)) { kibontva.delete(sz); ismertGyerek.set(sz, 0); }
+      const sz = fa.tove[y];
+      if (sz >= 0 && kibontva.has(sz)) { kibontva.delete(sz); ismertHajtas.set(sz, 0); }
     }
     bajt += 512 * db + 5120;
     return db;
   };
-  const valasz = (x, tol, tarto = null, melyseg = 0) => {   // egy fejléc-válasz: a következő legfeljebb 50 gyerek
+  const valasz = (x, tol, tarto = null, melyseg = 0) => {   // egy fejléc-válasz: a következő legfeljebb 50 hajtás
     if (legjobbK && tarto !== null && tol === 0) return legjobbValasz(x, tarto);
-    const g = gyerekei(x);
+    const g = hajtasai(x);
     const uj = g.slice(tol, tol + FEJLEC_KORLAT);
     for (const y of uj) kupac.betesz(y);
-    ismertGyerek.set(x, tol + uj.length);
+    ismertHajtas.set(x, tol + uj.length);
     bajt += 512 * uj.length + (melyseg === 0 ? 5120 : 0);
-    // ⭐ E: a tartó MÉLYEN felel — azoknak a gyerekeknek a gyerekeit is hozza (4 szintig), amiket maga is tart.
+    // ⭐ E: a tartó MÉLYEN felel — azoknak a hajtásoknak a hajtásait is hozza (4 szintig), amiket maga is tart.
     if (mely && tarto !== null && tarto !== 'kotes' && melyseg < 4) {
       for (const y of uj) {
         if (!kibontva.has(y) && tart.tartok[y].includes(tarto)) {
@@ -223,8 +223,8 @@ function bejaras(fa, tart, v, { B, T, Q, C, gyerekszam, folytatas, pOn = 0.7, na
     }
     return uj.length;
   };
-  // A gyerekszám bemondva (C, D): a levelet nem kell megkérdezni.
-  const kellKerni = (x) => !(gyerekszam && x !== GYOKER && fa.gyerekek[x].length === 0);
+  // A hajtásszám bemondva (C, D): a levelet nem kell megkérdezni.
+  const kellKerni = (x) => !(hajtasszam && x !== GYOKER && fa.hajtasok[x].length === 0);
   const kerelmetIndit = (x, tol, kor) => {
     const kulcs = x + '+' + tol;
     if (fuggo.has(kulcs)) return;
@@ -235,14 +235,14 @@ function bejaras(fa, tart, v, { B, T, Q, C, gyerekszam, folytatas, pOn = 0.7, na
     kerelmek++;
   };
 
-  // A folytatás (`utan`): ha egy csomópont utolsó ismert gyereke már KIADVA, a következő (az 51.) is jöhet a sorban — az
+  // A folytatás (`utan`): ha egy csomópont utolsó ismert hajtása már KIADVA, a következő (az 51.) is jöhet a sorban — az
   // össz-pontja ≤ az utolsóé, de nagyobb lehet a sor többi tagjánál. Addig nem adhatunk ki semmit (BLOKKOL); és ha az
-  // utolsó ismert gyerek a sor elején áll, előre kérjük (ELŐRE).
+  // utolsó ismert hajtás a sor elején áll, előre kérjük (ELŐRE).
   const kiadottHalmaz = new Set();
   const folytatasKell = (x, eloreIs) => {
     if (!folytatas) return false;
-    const n = ismertGyerek.get(x) ?? 0;
-    const g = gyerekei(x);
+    const n = ismertHajtas.get(x) ?? 0;
+    const g = hajtasai(x);
     if (n === 0 || n >= g.length) return false;
     const utolso = g[n - 1];
     return kiadottHalmaz.has(utolso) || (eloreIs && eloreHalmaz.has(utolso));
@@ -268,15 +268,15 @@ function bejaras(fa, tart, v, { B, T, Q, C, gyerekszam, folytatas, pOn = 0.7, na
       valasz(k.x, k.tol, k.tarto);
       if (k.tol === 0) { kibontva.add(k.x); nyitottak.delete(k.x); }
     }
-    // ----- a kiadás: amíg a sor elején álló ismert, és a már kiadottak gyerekei megvannak -----
+    // ----- a kiadás: amíg a sor elején álló ismert, és a már kiadottak hajtásai megvannak -----
     for (;;) {
       if (kiadott.length >= B) return { perc: kor * T, kerelmek, kb: bajt / 1024, kiadott };
-      // amíg egy kiadott csomópont gyerekei hiányoznak (és kérni kell), nem tudhatjuk, ki a következő
+      // amíg egy kiadott csomópont hajtásai hiányoznak (és kérni kell), nem tudhatjuk, ki a következő
       if (!kibontva.has(GYOKER) || nyitottak.size) break;
-      // a folytatás: ha egy kiadott csomópont (vagy a gyökér) 50 utáni gyerekei is kellhetnek — megvárjuk
+      // a folytatás: ha egy kiadott csomópont (vagy a gyökér) 50 utáni hajtásai is kellhetnek — megvárjuk
       const folyt = [GYOKER, ...kiadott].find((x) => folytatasKell(x, false));
       if (folyt !== undefined) {
-        if (!fuggo.has(folyt + '+' + ismertGyerek.get(folyt))) kerelmetIndit(folyt, ismertGyerek.get(folyt), kor + 1);
+        if (!fuggo.has(folyt + '+' + ismertHajtas.get(folyt))) kerelmetIndit(folyt, ismertHajtas.get(folyt), kor + 1);
         break;
       }
       if (!kupac.meret()) return { perc: kor * T, kerelmek, kb: bajt / 1024, kiadott };
@@ -296,7 +296,7 @@ function bejaras(fa, tart, v, { B, T, Q, C, gyerekszam, folytatas, pOn = 0.7, na
     for (const x of elore) if (kellKerni(x) && !kibontva.has(x)) jeloltek.push(x);
     for (const x of jeloltek) {
       if (fuggo.size >= C) break;
-      const tol = kibontva.has(x) ? ismertGyerek.get(x) : 0;
+      const tol = kibontva.has(x) ? ismertHajtas.get(x) : 0;
       if (!fuggo.has(x + '+' + tol)) kerelmetIndit(x, tol, kor + 1);
     }
   }
@@ -358,8 +358,8 @@ const NK = meretek.length ? meretek : (felderitesMod ? [20000, 200000] : [2000, 
 
 if (felderitesMod) {
   const FVALTOZATOK = [
-    { nev: 'G — a tartó maga jár be (a mai menet)', Q: 64, C: 64, gyerekszam: true, legjobbK: true },
-    { nev: 'H — egy „mindent” tartó a kötések közt', Q: 64, C: 64, gyerekszam: true, mindent: true, legjobbK: true }
+    { nev: 'G — a tartó maga jár be (a mai menet)', Q: 64, C: 64, hajtasszam: true, legjobbK: true },
+    { nev: 'H — egy „mindent” tartó a kötések közt', Q: 64, C: 64, hajtasszam: true, mindent: true, legjobbK: true }
   ];
   const FCELOK = [50, 200, 1000];
   const ISMETLES_F = 3;
@@ -379,7 +379,7 @@ if (felderitesMod) {
           if (K > N) continue;
           let fp = 0, fk = 0, fkb = 0, fn = 0, t50 = 0, t95 = 0, tm = 0, tk = 0, tt = 0, tn = 0;
           for (let i = 0; i < ISMETLES_F; i++) {
-            const r = bejaras(fa, tart, veletlenGyar(500 + i * 31 + K), { B: K, T, Q: val.Q, C: val.C, gyerekszam: val.gyerekszam,
+            const r = bejaras(fa, tart, veletlenGyar(500 + i * 31 + K), { B: K, T, Q: val.Q, C: val.C, hajtasszam: val.hajtasszam,
               folytatas: true, mindent: !!val.mindent, legjobbK: !!val.legjobbK });
             if (r.perc === null) continue;
             fn++; fp += r.perc; fk += r.kerelmek; fkb += r.kb;
@@ -399,39 +399,39 @@ if (felderitesMod) {
   process.exit(0);
 }
 const VALTOZATOK = [
-  { nev: 'A — ma (Q=1, C=16, a levelet is kérdezi)', Q: 1, C: 16, gyerekszam: false },
-  { nev: 'B — több kérelem egy kapcsolaton', Q: 16, C: 16, gyerekszam: false },
-  { nev: 'C — B + a fejléc mondja a gyerekszámot', Q: 16, C: 16, gyerekszam: true },
-  { nev: 'D — C + bővebb függő-korlát (C=64)', Q: 64, C: 64, gyerekszam: true },
-  { nev: 'E — D + a tartó mélyen felel (amit tart, ≤4 szint)', Q: 64, C: 64, gyerekszam: true, mely: true },
-  { nev: 'F — egy „mindent” tartó a kötések között', Q: 64, C: 64, gyerekszam: true, mindent: true },
-  { nev: 'G — D + a tartó maga jár be (a legjobb 50, amit tud)', Q: 64, C: 64, gyerekszam: true, legjobbK: true },
-  { nev: 'H — F + G (a „mindent” tartó maga jár be)', Q: 64, C: 64, gyerekszam: true, mindent: true, legjobbK: true },
+  { nev: 'A — ma (Q=1, C=16, a levelet is kérdezi)', Q: 1, C: 16, hajtasszam: false },
+  { nev: 'B — több kérelem egy kapcsolaton', Q: 16, C: 16, hajtasszam: false },
+  { nev: 'C — B + a fejléc mondja a hajtásszámot', Q: 16, C: 16, hajtasszam: true },
+  { nev: 'D — C + bővebb függő-korlát (C=64)', Q: 64, C: 64, hajtasszam: true },
+  { nev: 'E — D + a tartó mélyen felel (amit tart, ≤4 szint)', Q: 64, C: 64, hajtasszam: true, mely: true },
+  { nev: 'F — egy „mindent” tartó a kötések között', Q: 64, C: 64, hajtasszam: true, mindent: true },
+  { nev: 'G — D + a tartó maga jár be (a legjobb 50, amit tud)', Q: 64, C: 64, hajtasszam: true, legjobbK: true },
+  { nev: 'H — F + G (a „mindent” tartó maga jár be)', Q: 64, C: 64, hajtasszam: true, mindent: true, legjobbK: true },
   // ⚠️ A J3 (nincs több kérelem egy kapcsolaton) próbája ott, ahol számíthat: egyetlen jól ellátott tartó kapja a kérelmeket.
-  { nev: 'H1 — H, de kapcsolatonként 1 kérelem (Q=1)', Q: 1, C: 64, gyerekszam: true, mindent: true, legjobbK: true },
-  { nev: 'G1 — G, de kapcsolatonként 1 kérelem (Q=1)', Q: 1, C: 64, gyerekszam: true, legjobbK: true }
+  { nev: 'H1 — H, de kapcsolatonként 1 kérelem (Q=1)', Q: 1, C: 64, hajtasszam: true, mindent: true, legjobbK: true },
+  { nev: 'G1 — G, de kapcsolatonként 1 kérelem (Q=1)', Q: 1, C: 64, hajtasszam: true, legjobbK: true }
 ];
 const CELOK = [20, 200, 500, 2000];
 const ISMETLES = 3;
 
 kiir('74. MÉRÉS — a legjobb-először bejáró ára a szigorú (b) alatt (szimuláció, magvas véletlen; ' + ISMETLES + ' ismétlés átlaga)');
-kiir('f = 0,3 közvetlen · p_on = 0,7 · NAT: kopogtatás ≤ 20 perc · a fejléc ≤ 50 gyerek; a perc a kör végéig számol\n');
+kiir('f = 0,3 közvetlen · p_on = 0,7 · NAT: kopogtatás ≤ 20 perc · a fejléc ≤ 50 hajtás; a perc a kör végéig számol\n');
 
 for (const N of NK) {
   const v0 = veletlenGyar(74000 + N);
   const fa = faEpitese(N, v0);
   const tart = tartokEpitese(fa, v0);
-  const levelek = fa.gyerekek.filter((g) => g.length === 0).length;
-  const nagyCsalad = fa.gyerekek.filter((g) => g.length > FEJLEC_KORLAT).length;
+  const levelek = fa.hajtasok.filter((g) => g.length === 0).length;
+  const nagyErdo = fa.hajtasok.filter((g) => g.length > FEJLEC_KORLAT).length;
   kiir('━━ N = ' + N + ' entitás · ' + fa.gyokerek.length + ' gyökér · levél ' + Math.round((100 * levelek) / N) + '% · '
-    + nagyCsalad + ' csomópontnak van 50-nél több gyereke · ' + tart.M + ' készülék');
+    + nagyErdo + ' csomópontnak van 50-nél több hajtása · ' + tart.M + ' készülék');
 
-  // a folytatás hiánya: az igazi első B-ből hány marad ki, ha csak az első 50 gyerek kérhető?
+  // a folytatás hiánya: az igazi első B-ből hány marad ki, ha csak az első 50 hajtás kérhető?
   const hiany = [];
   for (const B of CELOK) {
     if (B > N) continue;
     const igazi = igaziElsoB(fa, B);
-    const csak50 = bejaras(fa, tart, veletlenGyar(1), { B, T: 1, Q: 1e9, C: 1e9, gyerekszam: true, folytatas: false, pOn: 1, natKes: 0 });
+    const csak50 = bejaras(fa, tart, veletlenGyar(1), { B, T: 1, Q: 1e9, C: 1e9, hajtasszam: true, folytatas: false, pOn: 1, natKes: 0 });
     const kaptuk = new Set(csak50.kiadott);
     hiany.push('B=' + B + ': ' + igazi.filter((x) => !kaptuk.has(x)).length + ' kimarad');
   }
@@ -445,7 +445,7 @@ for (const N of NK) {
         if (B > N) continue;
         let perc = 0, ker = 0, kb = 0, nincs = 0;
         for (let i = 0; i < ISMETLES; i++) {
-          const r = bejaras(fa, tart, veletlenGyar(500 + i * 31 + B), { B, T, Q: val.Q, C: val.C, gyerekszam: val.gyerekszam,
+          const r = bejaras(fa, tart, veletlenGyar(500 + i * 31 + B), { B, T, Q: val.Q, C: val.C, hajtasszam: val.hajtasszam,
             folytatas: true, mely: !!val.mely, mindent: !!val.mindent, legjobbK: !!val.legjobbK });
           if (r.perc === null) nincs++;
           perc += r.perc ?? 0; ker += r.kerelmek; kb += r.kb;

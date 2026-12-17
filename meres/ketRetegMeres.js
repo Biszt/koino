@@ -2,11 +2,11 @@
 
 // Felelősség: ⭐⭐ A 83. MÉRÉS — A KÉT RÉTEG ÁRA (D118, a bekapcsolódás ③, 2026-10-24).
 //
-// Mennyibe kerül egy szülőre épülő koino képe (`koinoKepe`) a szülő nélkülihez képest? A múlt rétege egy állapot-számítás a
+// Mennyibe kerül egy tőre épülő koino képe (`koinoKepe`) a tő nélkülihez képest? A múlt rétege egy állapot-számítás a
 // múlt eseményein; a múlt nem változik, csak bővül — ezért gyorsítótárban van. A mérés:
-//   · a szülő nélküli kép (az alapvonal) N eseménnyel;
-//   · a gyermek képe, ha a múlt N esemény és a jelen kevés — először (a múlt kiszámolódik) és másodszor (a gyorsítótárból);
-//   · nemzedékenként (1–4 ős, mindegyikben N/nemzedék esemény): nő-e a költség a nemzedékek számával a múlt eseményeinél
+//   · a tő nélküli kép (az alapvonal) N eseménnyel;
+//   · a sarj képe, ha a múlt N esemény és a jelen kevés — először (a múlt kiszámolódik) és másodszor (a gyorsítótárból);
+//   · szintenként (1–4 tő, mindegyikben N/szint esemény): nő-e a költség a szintek számával a múlt eseményeinél
 //     jobban.
 //
 // Nem önpróba: számokat ad. Futtatás: node meres/ketRetegMeres.js [N ...]   (alapból 1000 5000 20000)
@@ -20,11 +20,11 @@ const kiir = (s) => process.stdout.write(s + '\n');
 const NAP = 86400 * 1000;
 const T0 = Date.UTC(2026, 0, 1);
 
-/** Egy nemzedék: a koino születése, 4 tag, `n` gondolat ponttal, és minden 20. gondolaton egy lezárt javaslat. */
-async function nemzedek(alapito, szulo, n, kezdet) {
+/** Egy szint: a koino létrejötte, 4 tag, `n` gondolat ponttal, és minden 20. gondolaton egy lezárt javaslat. */
+async function szint(alapito, tove, n, kezdet) {
   alapito.koinotValt('');
   const sz = await alapito.tesz('KoinoLetrehozas', { nev: 'Mérés', leiras: null, alapitok: [], zart: true,
-    szabalyok: teljesSzabalyok(), ...(szulo ? { szulo: szulo.azonosito, szuloTagsag: { horgony: szulo.azonosito, lanc: [] } } : {}) },
+    szabalyok: teljesSzabalyok(), ...(tove ? { tove: tove.azonosito, toveTagsag: { horgony: tove.azonosito, lanc: [] } } : {}) },
   kezdet);
   alapito.koinotValt(sz.azonosito);
   const lista = [sz];
@@ -58,36 +58,36 @@ async function ido(fn) {
 
 const meretek = process.argv.slice(2).map(Number).filter((x) => x > 0);
 for (const N of (meretek.length ? meretek : [1000, 5000, 20000])) {
-  // ----- az alapvonal: szülő nélkül -----
+  // ----- az alapvonal: tő nélkül -----
   const A = await ujEember('');
-  const P = await nemzedek(A, null, N, T0);
+  const P = await szint(A, null, N, T0);
   const most = T0 + 60 * NAP;
   const alap = await ido(() => koinoKepe(P.lista, { koino: P.sz.azonosito, most }));
-  // ----- a gyermek: a múlt N, a jelen ~1% -----
-  const K = await nemzedek(A, P.sz, Math.max(20, Math.round(N / 100)), T0 + 30 * NAP);
+  // ----- a sarj: a múlt N, a jelen ~1% -----
+  const K = await szint(A, P.sz, Math.max(20, Math.round(N / 100)), T0 + 30 * NAP);
   const bemenet = [...P.lista, ...K.lista];
   const elso = await ido(() => koinoKepe(bemenet, { koino: K.sz.azonosito, most }));
   const masodik = await ido(() => koinoKepe(bemenet, { koino: K.sz.azonosito, most }));
   kiir('N = ' + N + ' esemény a múltban (+ ' + K.lista.length + ' a jelenben)');
-  kiir('  szülő nélküli kép (N eseményből):       ' + alap.ms.toFixed(0) + ' ms  (' + alap.r.allapot.entitasok.size + ' entitás)');
-  kiir('  a gyermek képe először (a múlttal):     ' + elso.ms.toFixed(0) + ' ms  (' + elso.r.allapot.entitasok.size + ' entitás, '
+  kiir('  tő nélküli kép (N eseményből):       ' + alap.ms.toFixed(0) + ' ms  (' + alap.r.allapot.entitasok.size + ' entitás)');
+  kiir('  a sarj képe először (a múlttal):     ' + elso.ms.toFixed(0) + ' ms  (' + elso.r.allapot.entitasok.size + ' entitás, '
     + [...elso.r.javaslatok.values()].filter((j) => j.mult).length + ' rögzített döntés)');
-  kiir('  a gyermek képe másodszor (gyorsítótár): ' + masodik.ms.toFixed(0) + ' ms');
+  kiir('  a sarj képe másodszor (gyorsítótár): ' + masodik.ms.toFixed(0) + ' ms');
 
-  // ----- nemzedékenként: ugyanannyi múlt-esemény, 1–4 ősre osztva -----
+  // ----- szintenként: ugyanannyi múlt-esemény, 1–4 tőre osztva -----
   for (const g of [1, 2, 4]) {
     const B = await ujEember('');
     let elozo = null;
     const osszes = [];
     for (let i = 0; i < g; i++) {
-      const n = await nemzedek(B, elozo, Math.round(N / g), T0 + i * 10 * NAP);
+      const n = await szint(B, elozo, Math.round(N / g), T0 + i * 10 * NAP);
       osszes.push(...n.lista);
       elozo = n.sz;
     }
-    const gyermek = await nemzedek(B, elozo, 20, T0 + g * 10 * NAP);
-    const be = [...osszes, ...gyermek.lista];
-    const m = await ido(() => koinoKepe(be, { koino: gyermek.sz.azonosito, most: T0 + (g + 5) * 10 * NAP }));
-    kiir('  ' + g + ' ős, összesen ~' + N + ' múlt-esemény: ' + m.ms.toFixed(0) + ' ms (először)');
+    const sarj = await szint(B, elozo, 20, T0 + g * 10 * NAP);
+    const be = [...osszes, ...sarj.lista];
+    const m = await ido(() => koinoKepe(be, { koino: sarj.sz.azonosito, most: T0 + (g + 5) * 10 * NAP }));
+    kiir('  ' + g + ' tő, összesen ~' + N + ' múlt-esemény: ' + m.ms.toFixed(0) + ' ms (először)');
   }
   kiir('');
 }

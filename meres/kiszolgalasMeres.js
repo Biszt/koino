@@ -10,7 +10,7 @@
 //   · az ÁLLAPOT kiszámítása (a `kepetKeszit` magja — ma MINDEN fejléc-kérelem újraszámolja, gyorsítótár nélkül);
 //   · a FEJLÉCEK válasza (`fejlecekValasza` — a gyökér mélyen és egy belső csomópont egy szinten, n = 50) és a MINTÁK
 //     (`mintakValasza` a kérdező alap-választásával): idő és bájt, hidegen és melegen (a részfa-karbantartó megmarad);
-//   · a SZELET válasza (a saját eseményei + a hozzá bejelentett születések): bájt;
+//   · a SZELET válasza (a saját eseményei + a hozzá bejelentett létrejöttek): bájt;
 //   · és a mai kérésenkénti felső határokból a legrosszabb válasz (`VALASZ_ESEMENY_KORLAT`, `FEJLEC_KORLAT`, `TORZS_KORLAT`
 //     × `FAJL_KORLAT`, `SOROZAT_KORLAT`).
 // ⚠️ A beolvasás (a tár → memória) nincs benne: a 49. mérés szerint 100 000 esemény ~0,4 s (egy adatfájl + a mutató).
@@ -60,8 +60,8 @@ async function koinoEpitese(g, lapos = false) {
   const gondolatok = [];
   for (let i = 0; i < g; i++) {
     const ki = emberek[Math.floor(veletlen() * EMBEREK)];
-    const szulo = lapos || i < 50 ? null : gondolatok[Math.floor(Math.sqrt(veletlen()) * gondolatok.length)];
-    const e = await ki.tesz('GondolatLetrehozas', { cim: 'G' + i, meret: 10, ...(szulo ? { szulo } : {}) });
+    const tove = lapos || i < 50 ? null : gondolatok[Math.floor(Math.sqrt(veletlen()) * gondolatok.length)];
+    const e = await ki.tesz('GondolatLetrehozas', { cim: 'G' + i, meret: 10, ...(tove ? { tove } : {}) });
     es.push(e);
     gondolatok.push(e.azonosito);
     es.push(await ki.tesz('TudatpontRendezes', { entitas: e.azonosito, pont: 1 + Math.floor(veletlen() * 20) }));
@@ -107,10 +107,10 @@ for (const g of GONDOLATOK) {
     allapot = a.r;
   }
 
-  // ----- A fejlécek: a gyökér mélyen, és a legtöbb gyerekű belső csomópont egy szinten — hidegen és melegen -----
-  const gyerekSzam = new Map();
-  for (const e of allapot.entitasok.values()) if (e.szulo) gyerekSzam.set(e.szulo, (gyerekSzam.get(e.szulo) ?? 0) + 1);
-  const belso = [...gyerekSzam.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? gondolatok[0];
+  // ----- A fejlécek: a gyökér mélyen, és a legtöbb hajtású belső csomópont egy szinten — hidegen és melegen -----
+  const hajtasSzam = new Map();
+  for (const e of allapot.entitasok.values()) if (e.tove) hajtasSzam.set(e.tove, (hajtasSzam.get(e.tove) ?? 0) + 1);
+  const belso = [...hajtasSzam.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? gondolatok[0];
   const karbantarto = reszfaKarbantarto();
   const gyokerHideg = await fejlecKeres(allapot, terkep, karbantarto, GYOKER_KULCS, true);
   const gyokerMeleg = await fejlecKeres(allapot, terkep, karbantarto, GYOKER_KULCS, true);
@@ -121,7 +121,7 @@ for (const g of GONDOLATOK) {
   const gyokerKeppel = await fejlecKeres(allapot, terkep, karbantarto, GYOKER_KULCS, true, kepKeszul.r);
   const belsoKeppel = await fejlecKeres(allapot, terkep, karbantarto, belso, false, kepKeszul.r);
 
-  // ----- A szelet: a saját eseményei + a hozzá bejelentettek (a gyerekek születése) -----
+  // ----- A szelet: a saját eseményei + a hozzá bejelentettek (a hajtások létrejötte) -----
   const szeletBajt = new Map();
   for (const e of esemenyek) {
     const b = bajt({ uzenet: 'ESEMENY', esemeny: e });
@@ -133,7 +133,7 @@ for (const g of GONDOLATOK) {
 
   eredmenyek.push({ g, n: esemenyek.length, tEpit: epit.t, atlagBajt, tAllapot, gyokerHideg, gyokerMeleg, belsoMeleg,
     tKep: kepKeszul.t, gyokerKeppel, belsoKeppel,
-    belsoGyerek: gyerekSzam.get(belso) ?? 0, median, legnagyobb });
+    belsoHajtas: hajtasSzam.get(belso) ?? 0, median, legnagyobb });
 
   kiir('— ' + g + ' gondolat, ' + esemenyek.length + ' esemény (felépítés ' + (epit.t / 1000).toFixed(1) + ' s), egy esemény a vonalon átlag '
     + Math.round(atlagBajt) + ' B');
@@ -141,17 +141,17 @@ for (const g of GONDOLATOK) {
   kiir('   a gyökér fejlécei mélyen, n = 50 — hidegen:  ' + ms(gyokerHideg.tFej) + ' + minták ' + ms(gyokerHideg.tMinta)
     + ' · válasz ' + kb(gyokerHideg.bFej) + ' + minták ' + kb(gyokerHideg.bMinta) + ' (' + gyokerHideg.tetel + ' tétel)');
   kiir('                                    melegen:   ' + ms(gyokerMeleg.tFej) + ' + minták ' + ms(gyokerMeleg.tMinta));
-  kiir('   egy belső csomópont (' + (gyerekSzam.get(belso) ?? 0) + ' gyerek) egy szinten, melegen: ' + ms(belsoMeleg.tFej)
+  kiir('   egy belső csomópont (' + (hajtasSzam.get(belso) ?? 0) + ' hajtás) egy szinten, melegen: ' + ms(belsoMeleg.tFej)
     + ' · válasz ' + kb(belsoMeleg.bFej) + ' + minták ' + kb(belsoMeleg.bMinta));
-  kiir('   egy gondolat szelete (+ a bejelentett gyerekszületések): medián ' + kb(median) + ', a legnagyobb ' + kb(legnagyobb));
+  kiir('   egy gondolat szelete (+ a bejelentett hajtások létrejötte): medián ' + kb(median) + ', a legnagyobb ' + kb(legnagyobb));
   kiir('   ⭐ D109 (KK1) a kép gyorsítótárával: a kép (változásonként egyszer) ' + ms(kepKeszul.t) + ' · egy kérés: a gyökér mélyen '
     + ms(gyokerKeppel.tFej) + ', egy szint ' + ms(belsoKeppel.tFej) + ' (+ minták)');
   kiir('');
 }
 
-// ===== ⭐ D109 (KK1): a LAPOS koino — minden gondolat legfelső szintű, a gyökér gyerekszáma maga a koino =====
-// A lusta összefésülés előtt a gyökér minden gyereke minden kérésnél a kupacba került (a koinoval nőtt); a kép rendezett
-// gyereklistájával a kérés a lista hossza.
+// ===== ⭐ D109 (KK1): a LAPOS koino — minden gondolat legfelső szintű, a gyökér hajtásszáma maga a koino =====
+// A lusta összefésülés előtt a gyökér minden hajtása minden kérésnél a kupacba került (a koinoval nőtt); a kép rendezett
+// hajtáslistájával a kérés a lista hossza.
 {
   const g = Math.max(...GONDOLATOK);
   const { esemenyek } = await koinoEpitese(g, true);

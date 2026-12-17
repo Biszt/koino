@@ -14,11 +14,11 @@
 // ===== A KÉT TENGELY (Csaba, 2026-08-11) =====
 // Két, egymást NEM helyettesítő szabály tartja korlátosan a tárat:
 //
-//   MÉRET  (`visszaszedes`) — egy szinten BELÜL hány testvér marad. A kanonikus
+//   MÉRET  (`visszaszedes`) — egy szinten BELÜL hány szomszéd marad. A kanonikus
 //          sorrend VÉGÉRŐL, összefüggő farokként engedünk el; az ADATUK megmarad
 //          (`visszaszedettek`), mert ugyanazon a szinten ki-be zoomolva gyakran
 //          kellenek vissza.
-//   MÉLYSÉG (`osSopres`)    — mely SZINTEK maradnak egyáltalán. A folyosón kívül
+//   MÉLYSÉG (`toSopres`)    — mely SZINTEK maradnak egyáltalán. A folyosón kívül
 //          minden megy, mérettől függetlenül — és ott TÖRLÜNK, nem parkoltatunk.
 //
 // ===== AZ INVARIÁNS (Csaba, 2026-08-12) =====
@@ -50,7 +50,7 @@
 
 // ===== IMPORTOK =====
 import { pakolasiSorrend } from './sikidomPakolas.js';
-import { szuloKeretben } from './sikidomHorgony.js';
+import { toveKeretben } from './sikidomHorgony.js';
 
 // ===== MÉRET SZERINTI VISSZASZEDÉS (Csaba, 2026-08-09) =====
 // „Mindenképpen sorrendben kell visszaszedni azokat, amik már nincsenek képben —
@@ -71,13 +71,13 @@ import { szuloKeretben } from './sikidomHorgony.js';
 //     (A mai teszt-adatban 10 405 gyökérből 9 910 egypontos — csupa holtverseny,
 //     tehát ez nem elméleti aggály.)
 //
-// Ekkora látszó ÁTMÉRŐ fölött szedjük vissza a testvért (a képernyő kisebbik
+// Ekkora látszó ÁTMÉRŐ fölött szedjük vissza a szomszédot (a képernyő kisebbik
 // oldalának többszöröseként). A horgonyváltás a képernyő KÉTSZERESÉNÉL történik,
 // ezért ennél nagyobbnak kell lennie — különben azt szednénk vissza, amibe épp
 // belenagyítasz.
 export const VISSZASZEDES_ATMERO_ARANY = 4;
 
-// Darabszám-korlát szülőnként: ennyi lerakott gyereknél többet nem tartunk. A
+// Darabszám-korlát tövenként: ennyi lerakott hajtásnál többet nem tartunk. A
 // sorrend VÉGÉRŐL vágunk, ugyanazzal a két szabállyal.
 //
 // 2026-08-11-en 4000 → 12 000 (Csaba modellje): a lapozásnál a lerakandó ABLAK a
@@ -92,18 +92,18 @@ export const MEGTARTOTT_DARAB = 12_000;
 // Csaba mérése: a 49. szinten állva a tár 5 094 csomópont volt, és ebből 5 040 a
 // GYÖKÉR — a tár 99%-a olyan síkidom, ami 49 szinttel a látómezőn kívül van. A
 // VILÁG-nál a visszaszedés 60 elemnél megállt, mert a `visszaszedes` csak a
-// horgony SZÜLŐJÉNÉL dolgozik: amint a horgony lelépett a 0. szintről, a VILÁG
-// már nem volt „a horgony szülője", és ott soha többé nem takarított senki.
+// horgony TÖVÉNÉL dolgozik: amint a horgony lelépett a 0. szintről, a VILÁG
+// már nem volt „a horgony töve", és ott soha többé nem takarított senki.
 //
 // A KOINO_1.0 MEGOLDÁSA (`calculators.populateProcessedContents`, hierarchikus ág):
-// a munkakészletet szintváltáskor egy FOLYOSÓRA szűkíti — nagyszülő (testvérek
-// nélkül), a nagyszülő gyerekei, az aktív csomópont testvérei és azok gyerekei,
+// a munkakészletet szintváltáskor egy FOLYOSÓRA szűkíti — tő töve (szomszédok
+// nélkül), a tő töve hajtásai, az aktív csomópont szomszédai és azok hajtásai,
 // plusz az aktív ág 3 szint mélyen. Minden más kimarad.
 //
 // ===== 6 → 4 (Csaba, 2026-08-12) =====
 // Az eredeti 6 azért volt bőkezű, hogy a szokásos ki-be nagyítgatás a folyosón
 // belül maradjon, és ritkán kelljen visszatölteni. A gyakorlatban viszont Csaba
-// egy egész munkamenetet végigtesztelt anélkül, hogy az ős-söprés EGYSZER is
+// egy egész munkamenetet végigtesztelt anélkül, hogy a tő-söprés EGYSZER is
 // elindult volna — 6 szintnél mélyebbre ritkán megy az ember egy húzásra, tehát a
 // takarítás gyakorlatilag sosem futott.
 //
@@ -132,29 +132,29 @@ export const FOLYOSO_SZINT = 4;
 //
 // `false` marad (a mai viselkedés), de KÜLÖN kapcsolható: ha a nézet hosszú
 // használat után belassul, ez az első hely, ahol nézni kell. Bekapcsolva a régóta
-// nem látott ágak gyerekei elengedődnek (a helyük NEM vész el: a szülő „még nem
+// nem látott ágak hajtásai elengedődnek (a helyük NEM vész el: a tő „még nem
 // töltöttük be" állapotba áll vissza, és újra letöltődik).
 //
-// ⚠️ Ez ma a MÉLYSÉG szerinti ős-söprés (`osSopres`) miatt nem hiányzik: a tár
+// ⚠️ Ez ma a MÉLYSÉG szerinti tő-söprés (`toSopres`) miatt nem hiányzik: a tár
 // növekedését az tartja kordában, méret-alapú társával együtt.
 export const AGAK_ELENGEDESE = false;
 
-// Ennyi képkockán át nem látott ág gyerekeit engedjük el
+// Ennyi képkockán át nem látott ág hajtásait engedjük el
 export const ELENGEDES_TURELEM = 240;
 
 // A gerinc-bejárás alapértelmezett felső korlátja. A söprés/kiparkolás csak az
 // első `FOLYOSO_SZINT` környékét nézi, ezért ott bőven elég — és nem várt,
-// körkörös szülő-láncnál is véges marad a ciklus.
+// körkörös tő-láncnál is véges marad a ciklus.
 const GERINC_MAX = 64;
 
-// ===== A GERINC: A HORGONY ÉS ŐSEI =====
+// ===== A GERINC: A HORGONY ÉS TÖVEI =====
 // A horgonytól FÖLFELÉ, a legfelső elért csomópontig. A 0. elem maga a horgony.
 // Erre a láncra épül minden keret-számítás, ezért amit itt találunk, azt SOHA nem
 // engedjük el.
 //
 // ⚠️ A KORLÁTOT NEM SZABAD OTT HASZNÁLNI, AHOL A LÁNC VÉDELMET JELENT. Ha a
-// takarítás csak az első 64 őst tartaná védettnek, egy 64-nél mélyebbre nagyított
-// nézetben a fölötte lévő ős részfája — benne MAGA A HORGONY — elengedhetővé
+// takarítás csak az első 64 tövet tartaná védettnek, egy 64-nél mélyebbre nagyított
+// nézetben a fölötte lévő tő részfája — benne MAGA A HORGONY — elengedhetővé
 // válna. A `takaritas` ezért korlát nélkül kéri a láncot; a söprés és a
 // kiparkolás viszont csak a folyosót nézi, ott a korlát ártalmatlan.
 //
@@ -167,13 +167,13 @@ export function gerincLanc(tar, horgonyId, korlat = GERINC_MAX) {
   let id = horgonyId;
   for (let i = 0; i < korlat && id && tar.has(id); i++) {
     gerinc.push(id);
-    id = tar.get(id).szuloId;
+    id = tar.get(id).toveId;
   }
   return gerinc;
 }
 
 // ===== EGY CSOMÓPONT ALATTI RÉSZFA TÖRLÉSE (a csomópont marad) =====
-// A szülő visszaáll „még nem töltöttük be" állapotba, tehát a gondolata nem vész
+// A tő visszaáll „még nem töltöttük be" állapotba, tehát a gondolata nem vész
 // el: legközelebb újra letöltődik.
 //
 // @param {Map} tar
@@ -181,18 +181,18 @@ export function gerincLanc(tar, horgonyId, korlat = GERINC_MAX) {
 // @returns {number} hány csomópontot engedtünk el
 export function reszfaTorlese(tar, cs) {
   let darab = 0;
-  const sor = [...cs.gyerekIdk];
+  const sor = [...cs.hajtasIdk];
   while (sor.length) {
     const id = sor.pop();
-    const gyerek = tar.get(id);
-    if (!gyerek) continue;
-    sor.push(...gyerek.gyerekIdk);
+    const hajtas = tar.get(id);
+    if (!hajtas) continue;
+    sor.push(...hajtas.hajtasIdk);
     tar.delete(id);
     darab++;
   }
 
-  // A szülő visszaáll „még nem töltöttük be" állapotba
-  cs.gyerekIdk = [];
+  // A tő visszaáll „még nem töltöttük be" állapotba
+  cs.hajtasIdk = [];
   cs.varolista = [];
   cs.visszaszedettek = [];
   cs.varolistaRelTerulet = 0;
@@ -200,7 +200,7 @@ export function reszfaTorlese(tar, cs) {
   cs.helyezettPont = 0;
   cs.magSugarRel = Infinity;
   cs.kulsoSugar = 0;
-  cs.betoltottGyerekPont = 0;
+  cs.betoltottHajtasPont = 0;
   cs.betoltottKuszob = Infinity;
   cs.mindenLetoltve = false;
   cs.kurzorPont = null;
@@ -210,7 +210,7 @@ export function reszfaTorlese(tar, cs) {
 
 // ===== A LERAKOTTAK MÉRETEINEK ÚJRAMÉRÉSE =====
 // A MÉRT belső lyuk (`magSugarRel`) és a külső perem (`kulsoSugar`) a ténylegesen
-// lerakott gyerekekből. Nem becslés: a rajzolás és az állapot-napló is ezt olvassa.
+// lerakott hajtásokból. Nem becslés: a rajzolás és az állapot-napló is ezt olvassa.
 //
 // @param {Map} tar
 // @param {Object} cs
@@ -218,7 +218,7 @@ export function meretekUjramerese(tar, cs) {
   let mag = Infinity;
   let kulso = 0;
 
-  for (const gid of cs.gyerekIdk) {
+  for (const gid of cs.hajtasIdk) {
     const gy = tar.get(gid);
     if (!gy) continue;
     const tavolsag = Math.hypot(gy.relX, gy.relY);
@@ -231,12 +231,12 @@ export function meretekUjramerese(tar, cs) {
 }
 
 // ===== MÉRET SZERINTI VISSZASZEDÉS =====
-// Felelősség: a lerakott testvérek számát KORLÁTOSAN tartani úgy, hogy a kép ne
+// Felelősség: a lerakott szomszédok számát KORLÁTOSAN tartani úgy, hogy a kép ne
 // változzon — se most, se visszanagyításkor. Lásd a `VISSZASZEDES_ATMERO_ARANY`
 // melletti magyarázatot: a pakoló előtag-stabil, tehát a kanonikus sorrend
 // VÉGÉRŐL ingyen elengedhetünk, de KIZÁRÓLAG összefüggő farkat.
 //
-// Hol van értelme: a HORGONY SZÜLŐJÉNÉL. Ott vannak azok a testvérek, amik a
+// Hol van értelme: a HORGONY TÖVÉNÉL. Ott vannak azok a szomszédok, amik a
 // nagyítás során túlnőttek a képernyőn — a horgony maga és a nála kisebbek
 // (a befelé eső gyűrűk) maradnak.
 //
@@ -248,21 +248,21 @@ export function meretekUjramerese(tar, cs) {
 // @returns {boolean} változott-e valami (kell-e újrarajzolni)
 export function visszaszedes({ tar, horgonyId, nezet, kepernyoMeret }) {
   const horgony = tar.get(horgonyId);
-  if (!horgony || !horgony.szuloId) return false;
+  if (!horgony || !horgony.toveId) return false;
 
-  const szulo = tar.get(horgony.szuloId);
-  if (!szulo || szulo.gyerekIdk.length === 0) return false;
+  const tove = tar.get(horgony.toveId);
+  if (!tove || tove.hajtasIdk.length === 0) return false;
 
-  // A szülő képernyő-sugara a horgony keretéből visszaszámolva
-  const szKeret = szuloKeretben(tar, horgonyId);
+  // A tő képernyő-sugara a horgony keretéből visszaszámolva
+  const szKeret = toveKeretben(tar, horgonyId);
   if (!szKeret) return false;
-  const szuloKepSugar = nezet.skala * szKeret.r;
-  if (!(szuloKepSugar > 0)) return false;
+  const toveKepSugar = nezet.skala * szKeret.r;
+  if (!(toveKepSugar > 0)) return false;
 
   // A KANONIKUS SORREND — pontosan az, amit a pakoló használ
   // (növekvő sugár, holtversenynél azonosító). Ez nem stílus: az előtag-
   // stabilitás CSAK erre a sorrendre igaz.
-  const gyerekek = szulo.gyerekIdk
+  const hajtasok = tove.hajtasIdk
     .map(id => tar.get(id))
     .filter(Boolean)
     // PONTOSAN a pakoló kanonikus sorrendje (`pakolasiSorrend`) — az előtag-
@@ -274,17 +274,17 @@ export function visszaszedes({ tar, horgonyId, nezet, kepernyoMeret }) {
 
   // A horgonyt és a nála kisebbeket SOSEM engedjük el — de nem kivételként
   // (az szétverné a képet), hanem úgy, hogy a vágás nem mehet alá.
-  const horgonyIndex = gyerekek.findIndex(g => g.id === horgonyId);
+  const horgonyIndex = hajtasok.findIndex(g => g.id === horgonyId);
   const alsoHatar = Math.max(0, horgonyIndex + 1);
 
   const maxAtmero = kepernyoMeret * VISSZASZEDES_ATMERO_ARANY;
 
-  // A VÁGÁS: a sorrend végéről addig lépünk visszafelé, amíg a testvér látszó
+  // A VÁGÁS: a sorrend végéről addig lépünk visszafelé, amíg a szomszéd látszó
   // átmérője túl nagy VAGY a darabszám-korlát fölött vagyunk.
-  let vagas = gyerekek.length;
+  let vagas = hajtasok.length;
   while (vagas > alsoHatar) {
-    const gy = gyerekek[vagas - 1];
-    const tulNagy = 2 * szuloKepSugar * gy.relR > maxAtmero;
+    const gy = hajtasok[vagas - 1];
+    const tulNagy = 2 * toveKepSugar * gy.relR > maxAtmero;
     const tulSok = vagas > MEGTARTOTT_DARAB;
     if (!tulNagy && !tulSok) break;
     vagas--;
@@ -293,15 +293,15 @@ export function visszaszedes({ tar, horgonyId, nezet, kepernyoMeret }) {
   // HOLTVERSENY-VÉDELEM: ha a vágás egy azonos méretű csoport KÖZEPÉRE esne, a
   // csoport egészét bent hagyjuk. Mérve: félbevágott csoportnál 83 síkidom
   // ugrott el, a legnagyobb elmozdulás 7,78.
-  while (vagas > alsoHatar && vagas < gyerekek.length &&
-         gyerekek[vagas - 1].relR === gyerekek[vagas].relR) {
+  while (vagas > alsoHatar && vagas < hajtasok.length &&
+         hajtasok[vagas - 1].relR === hajtasok[vagas].relR) {
     vagas++;
   }
-  if (vagas >= gyerekek.length) return false;
+  if (vagas >= hajtasok.length) return false;
 
   // --- AZ ELENGEDÉS ---
-  const elengedendok = gyerekek.slice(vagas);
-  const megtartott = new Set(gyerekek.slice(0, vagas).map(g => g.id));
+  const elengedendok = hajtasok.slice(vagas);
+  const megtartott = new Set(hajtasok.slice(0, vagas).map(g => g.id));
 
   for (const gy of elengedendok) {
     // A részfát is elengedjük — ott van a valódi memória
@@ -309,35 +309,35 @@ export function visszaszedes({ tar, horgonyId, nezet, kepernyoMeret }) {
     tar.delete(gy.id);
 
     // Az ADATA megmarad, a HELYE nem: visszatéréskor a pakoló újraszámolja
-    szulo.visszaszedettek.push({
+    tove.visszaszedettek.push({
       id: gy.id, entitasTipus: gy.entitasTipus, cim: gy.cim, pont: gy.pont,
-      relR: gy.relR, vanGyereke: gy.vanGyereke,
+      relR: gy.relR, vanHajtasa: gy.vanHajtasa,
       kategoriaIkonok: gy.kategoriaIkonok, tipusIkon: gy.tipusIkon,
       javaslatTipus: gy.javaslatTipus
     });
 
-    szulo.helyezettIdk.delete(gy.id);
-    szulo.helyezettPont = Math.max(0, szulo.helyezettPont - (gy.pont ?? 0));
+    tove.helyezettIdk.delete(gy.id);
+    tove.helyezettPont = Math.max(0, tove.helyezettPont - (gy.pont ?? 0));
   }
 
-  szulo.gyerekIdk = szulo.gyerekIdk.filter(id => megtartott.has(id));
+  tove.hajtasIdk = tove.hajtasIdk.filter(id => megtartott.has(id));
 
   // A visszaszedettek CSÖKKENŐ méret szerint állnak: a legnagyobb ment el
   // utoljára, és kicsinyítéskor ő jön vissza először.
   // A pakolási sorrend FORDÍTOTTJA (a paraméterek felcserélve) — így pontosan
   // az az elem jön vissza először, amelyik utoljára ment el.
-  szulo.visszaszedettek.sort((a, b) => pakolasiSorrend(
+  tove.visszaszedettek.sort((a, b) => pakolasiSorrend(
     { id: b.id, sugar: b.relR, letrehozva: b.letrehozva },
     { id: a.id, sugar: a.relR, letrehozva: a.letrehozva }
   ));
 
-  meretekUjramerese(tar, szulo);
+  meretekUjramerese(tar, tove);
 
   console.log('sikidomTar.visszaszedes', {
-    szulo: szulo.id,
+    tove: tove.id,
     elengedve: elengedendok.length,
-    maradt: szulo.gyerekIdk.length,
-    visszaszedettOsszesen: szulo.visszaszedettek.length,
+    maradt: tove.hajtasIdk.length,
+    visszaszedettOsszesen: tove.visszaszedettek.length,
     maxAtmero: Math.round(maxAtmero)
   });
 
@@ -345,29 +345,29 @@ export function visszaszedes({ tar, horgonyId, nezet, kepernyoMeret }) {
 }
 
 // ===== EGY SZINT ÚJRATÖLTHETŐ ÁLLAPOTBA ÁLLÍTÁSA =====
-// Az ős-söprés után a csomópontnak úgy kell kinéznie, mintha még sosem töltöttük
-// volna be — egyetlen kivétellel: a GERINC-GYEREK marad, mert rajta vezet a
+// A tő-söprés után a csomópontnak úgy kell kinéznie, mintha még sosem töltöttük
+// volna be — egyetlen kivétellel: a GERINC-HAJTÁS marad, mert rajta vezet a
 // keret-lánc lefelé.
 //
-// ⚠️ AMIT SZÁNDÉKOSAN NEM NULLÁZUNK: a `legerosebbGyerekPont`. Az a gyökér-szint
+// ⚠️ AMIT SZÁNDÉKOSAN NEM NULLÁZUNK: a `legerosebbHajtasPont`. Az a gyökér-szint
 // MÉRTÉKEGYSÉGE (a rangsor eleje), és ha elmozdulna, minden gyökér mérete
 // megváltozna a visszatéréskor.
 //
 // @param {Map} tar
 // @param {Object} cs
-// @param {string} megtartottId - az egyetlen megmaradó gyerek (a gerinc-gyerek)
+// @param {string} megtartottId - az egyetlen megmaradó hajtás (a gerinc-hajtás)
 // @param {number} alapPlafon   - a betöltési plafon alapértéke (ELORETOLTES_DARAB)
 function szintUjratoltesre(tar, cs, megtartottId, alapPlafon) {
   const megtartott = megtartottId ? tar.get(megtartottId) : null;
 
-  cs.gyerekIdk = megtartott ? [megtartott.id] : [];
+  cs.hajtasIdk = megtartott ? [megtartott.id] : [];
   cs.varolista = [];
   cs.varolistaRelTerulet = 0;
   cs.visszaszedettek = [];
 
   cs.helyezettIdk = new Set(megtartott ? [megtartott.id] : []);
   cs.helyezettPont = megtartott?.pont ?? 0;
-  cs.betoltottGyerekPont = megtartott?.pont ?? 0;
+  cs.betoltottHajtasPont = megtartott?.pont ?? 0;
 
   // A letöltés a rangsor ELEJÉRŐL indul újra, küszöb nélkül
   cs.betoltottKuszob = Infinity;
@@ -386,7 +386,7 @@ function szintUjratoltesre(tar, cs, megtartottId, alapPlafon) {
   // változott a csoport (tudatpont-átrendezés, új gondolat), a visszatéréskor a
   // FRISS állapotot kapjuk — a régi modellben a `visszaszedettek`-ből töltöttünk
   // vissza, tehát az adat egy hosszú munkamenetben véglegesen elavult.
-  cs.osszesGyerekPont = 0;
+  cs.osszesHajtasPont = 0;
 
   // A keret-őrszem is induljon tiszta lappal
   cs.utolsoKeret = -1;
@@ -395,12 +395,12 @@ function szintUjratoltesre(tar, cs, megtartottId, alapPlafon) {
   meretekUjramerese(tar, cs);
 }
 
-// ===== MÉLYSÉG SZERINTI ŐS-SÖPRÉS (Csaba, 2026-08-11) =====
-// Felelősség: a folyosón KÍVÜL eső ősök gyerekeit elengedni — mérettől
+// ===== MÉLYSÉG SZERINTI TŐ-SÖPRÉS (Csaba, 2026-08-11) =====
+// Felelősség: a folyosón KÍVÜL eső tövek hajtásait elengedni — mérettől
 // függetlenül. Lásd `FOLYOSO_SZINT`.
 //
 // MIT NEM BÁNTUNK SOHA:
-//   - a GERINCET (a horgony és minden őse): rájuk épül a keret-számítás;
+//   - a GERINCET (a horgony és minden töve): rájuk épül a keret-számítás;
 //   - a folyosón belüli szinteket: ott a méret-alapú `visszaszedes` dolgozik.
 //
 // ===== TÖRLÜNK, NEM PARKOLTATUNK (Csaba, 2026-08-12) =====
@@ -416,12 +416,12 @@ function szintUjratoltesre(tar, cs, megtartottId, alapPlafon) {
 // a söprés-próba is bitre azonos helyeket mér). Nem a megőrzött pozíciók adják a
 // kép állandóságát, hanem az, hogy a TELJES keretnyi készlet EGYBEN jön vissza —
 // a betöltő pedig pontosan így dolgozik: egy szint küszöb nélkül, egy menetben
-// kéri le a keretnyi testvért. A veszélyes RÉSZLEGES készlet nem áll elő.
+// kéri le a keretnyi szomszédot. A veszélyes RÉSZLEGES készlet nem áll elő.
 //
 // EBBŐL AZ IS KÖVETKEZIK, hogy nincs többé „parkolt" állapot és kiparkolás: a
 // szint egyszerűen újratölthető állapotba áll (lásd `szintUjratoltesre`).
 //
-// A gerinc-gyerek maradnia KELL a `gyerekIdk`-ban: rajta keresztül vezet a
+// A gerinc-hajtás maradnia KELL a `hajtasIdk`-ban: rajta keresztül vezet a
 // keret-lánc lefelé.
 //
 // @param {Object} beallitasok
@@ -429,27 +429,27 @@ function szintUjratoltesre(tar, cs, megtartottId, alapPlafon) {
 // @param {string} beallitasok.horgonyId
 // @param {number} beallitasok.alapPlafon - a betöltési plafon alapértéke
 // @returns {boolean} változott-e valami
-export function osSopres({ tar, horgonyId, alapPlafon }) {
+export function toSopres({ tar, horgonyId, alapPlafon }) {
   let valtozott = false;
 
   const gerinc = gerincLanc(tar, horgonyId);
 
-  // A folyosón belül semmit nem bántunk; azon túl minden ősnél söprünk
+  // A folyosón belül semmit nem bántunk; azon túl minden tőnél söprünk
   for (let i = FOLYOSO_SZINT; i < gerinc.length; i++) {
     const os = tar.get(gerinc[i]);
     if (!os) continue;
 
-    // a gerinc-gyerek: ő vezet lefelé, ő marad
-    const gerincGyerekId = gerinc[i - 1];
+    // a gerinc-hajtás: ő vezet lefelé, ő marad
+    const gerincHajtasId = gerinc[i - 1];
 
     // Nincs mit elengedni? A HÁROM tárat együtt nézzük — a lerakottakon kívül a
     // várólista és a visszaszedettek is adatot tartanak, azoknak is menniük kell.
-    const vanMitElengedni = os.gyerekIdk.some(gid => gid !== gerincGyerekId) ||
+    const vanMitElengedni = os.hajtasIdk.some(gid => gid !== gerincHajtasId) ||
       os.varolista.length > 0 || os.visszaszedettek.length > 0;
     if (!vanMitElengedni) continue;
 
-    const elengedendok = os.gyerekIdk
-      .filter(gid => gid !== gerincGyerekId)
+    const elengedendok = os.hajtasIdk
+      .filter(gid => gid !== gerincHajtasId)
       .map(gid => tar.get(gid))
       .filter(Boolean);
 
@@ -462,10 +462,10 @@ export function osSopres({ tar, horgonyId, alapPlafon }) {
     const adatElengedve = elengedendok.length +
       os.varolista.length + os.visszaszedettek.length;
 
-    szintUjratoltesre(tar, os, gerincGyerekId, alapPlafon);
+    szintUjratoltesre(tar, os, gerincHajtasId, alapPlafon);
     valtozott = true;
 
-    console.log('sikidomTar.osSopres', {
+    console.log('sikidomTar.toSopres', {
       os: os.id, szintTavolsag: i,
       torolveCsomopont: elengedendok.length,
       torolveAdat: adatElengedve,
@@ -477,7 +477,7 @@ export function osSopres({ tar, horgonyId, alapPlafon }) {
 }
 
 // ===== A VISSZASZEDETTEK VISSZAHOZATALA (kicsinyítéskor) =====
-// Amint a szülő képernyő-sugara annyira lecsökkent, hogy a visszaszedettek már
+// Amint a tő képernyő-sugara annyira lecsökkent, hogy a visszaszedettek már
 // beleférnének a megengedett átmérőbe, visszatesszük őket a VÁRÓLISTÁRA — onnan
 // a szokásos, teljes újrapakolás állítja vissza a helyüket. Az előtag-stabilitás
 // miatt PONTOSAN a régi helyükre kerülnek.
@@ -497,9 +497,9 @@ export function visszahozatal(cs, kepSugar, kepernyoMeret) {
   // (összefüggő farok). Egy ilyen lista eleje tehát mindig a legnagyobbak
   // összefüggő darabja — abból adagolva visszaadni biztonságos.
   //
-  // Korábban az ős-söprés is ide tett, a sorrend KÖZEPÉRŐL is, ezért kellett egy
+  // Korábban a tő-söprés is ide tett, a sorrend KÖZEPÉRŐL is, ezért kellett egy
   // `parkolt` őrszem: a hiányos készlet szétvitte volna a helyeket (mérve: 600 kör
-  // mozdult el). Az ős-söprés azóta TÖRÖL parkoltatás helyett, tehát a hiányos
+  // mozdult el). A tő-söprés azóta TÖRÖL parkoltatás helyett, tehát a hiányos
   // készlet nem áll elő, és az őrszemre sincs szükség.
 
   const hatar = kepernyoMeret * VISSZASZEDES_ATMERO_ARANY * 0.8;
@@ -507,7 +507,7 @@ export function visszahozatal(cs, kepSugar, kepernyoMeret) {
   let hozhato = 0;
   while (hozhato < cs.visszaszedettek.length &&
          2 * kepSugar * cs.visszaszedettek[hozhato].relR <= hatar &&
-         cs.gyerekIdk.length + cs.varolista.length + hozhato < MEGTARTOTT_DARAB) {
+         cs.hajtasIdk.length + cs.varolista.length + hozhato < MEGTARTOTT_DARAB) {
     hozhato++;
   }
 
@@ -531,8 +531,8 @@ export function visszahozatal(cs, kepSugar, kepernyoMeret) {
 }
 
 // ===== TAKARÍTÁS =====
-// A régóta nem látott ágak gyerekeit elengedjük, hogy a tár ne nőjön korlátlanul.
-// A horgony ŐSEIT és magát a horgonyt sosem bántjuk — azokra a keret-számításhoz
+// A régóta nem látott ágak hajtásait elengedjük, hogy a tár ne nőjön korlátlanul.
+// A horgony TÖVEIT és magát a horgonyt sosem bántjuk — azokra a keret-számításhoz
 // szükség van.
 //
 // @param {Object} beallitasok
@@ -545,7 +545,7 @@ export function takaritas({ tar, horgonyId, kepkocka, gyokerId }) {
   // KÜLÖN kapcsoló, nem a rajzolás-szűrésé (lásd `AGAK_ELENGEDESE`)
   if (!AGAK_ELENGEDESE) return 0;
 
-  // A TELJES ős-lánc védett, korlát nélkül (lásd a `gerincLanc` figyelmeztetését),
+  // A TELJES tő-lánc védett, korlát nélkül (lásd a `gerincLanc` figyelmeztetését),
   // és vele a virtuális legfelső csomópont is.
   const vedett = new Set(gerincLanc(tar, horgonyId, Infinity));
   vedett.add(gyokerId);
@@ -553,7 +553,7 @@ export function takaritas({ tar, horgonyId, kepkocka, gyokerId }) {
   let elengedett = 0;
   for (const cs of [...tar.values()]) {
     if (vedett.has(cs.id)) continue;
-    if (cs.gyerekIdk.length === 0) continue;
+    if (cs.hajtasIdk.length === 0) continue;
     if (kepkocka - cs.utoljaraLatva < ELENGEDES_TURELEM) continue;
 
     elengedett += reszfaTorlese(tar, cs);
@@ -569,7 +569,7 @@ export function takaritas({ tar, horgonyId, kepkocka, gyokerId }) {
 // ===== EXPORTÁLÁS =====
 export default {
   gerincLanc, reszfaTorlese, meretekUjramerese,
-  visszaszedes, osSopres, visszahozatal, takaritas,
+  visszaszedes, toSopres, visszahozatal, takaritas,
   VISSZASZEDES_ATMERO_ARANY, MEGTARTOTT_DARAB, FOLYOSO_SZINT,
   AGAK_ELENGEDESE, ELENGEDES_TURELEM
 };

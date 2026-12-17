@@ -31,11 +31,11 @@
 
 import { szabalyokErvenyesitese, erintettek, elsoErintett, javaslatEntitasai } from './szabalyok.js';
 import { csomagokKibontasa } from './dontesiCsomag.js';
-import { koinoSzuleteseListabol, lancKulcsa, kesobbiAllitas } from '../esemeny/esemeny.js';
+import { koinoLetrejotteListabol, lancKulcsa, kesobbiAllitas } from '../esemeny/esemeny.js';
 import { koinoSzabalyai, kezikonyvesE } from '../esemeny/koinoSzabalyok.js';
 import { kizartakSzurese } from './kizaras.js';   // ⭐⭐ D128 (①d): a kizárt készülék eseményei
 // ⭐⭐ D129: a rendszer-entitások (a kézikönyv) — a nevükből az azonosító és a hely a fában
-import { esemenyRendszerNevei, nevEsFelmenoi, rendszerAzonosito, szuloNeve, KOINON, KOINON_PONT, koinonHozzajarulasa }
+import { esemenyRendszerNevei, nevEsTovei, rendszerAzonosito, toveNeve, KOINON, KOINON_PONT, koinonHozzajarulasa }
   from '../esemeny/rendszerEntitas.js';
 
 // ===================================
@@ -46,7 +46,7 @@ import { esemenyRendszerNevei, nevEsFelmenoi, rendszerAzonosito, szuloNeve, KOIN
  * Determinisztikus sorrendbe rakja az eseményeket, mielőtt bármit számolnánk.
  *
  * ⭐ MIÉRT ITT, ÉS MIÉRT EGY HELYEN? Mert innen lefelé MINDEN felsorolás ezt a sorrendet
- * örökli: az entitás-lista, a hozzájárulók, a kivételek, az ellentmondások, a javaslatok.
+ * átveszi: az entitás-lista, a hozzájárulók, a kivételek, az ellentmondások, a javaslatok.
  * Ha helyette minden listát külön rendeznénk, előbb-utóbb az egyik lemaradna — és a
  * kettő némán szétcsúszna. (Ugyanaz a hiba-minta, mint amikor két sorrendnek egymás
  * tükörképének kellene lennie, de külön van leírva.)
@@ -118,7 +118,7 @@ export function rendezettBemenet(esemenyek) {
 export function elagazasokFeloldasa(esemenyek, lancAga = null) {
   const kulcsSzerint = new Map();      // "lánc|sorszam" → események (⭐⭐ D128: a lánc a készüléké)
   for (const e of esemenyek) {
-    // ⭐ D118 (⑤b): a lánc-ág szerint (a koino képe adja) — a nem bekapcsolódó ős-eseménye külön ág, nem a gyermekbeli lánca.
+    // ⭐ D118 (⑤b): a lánc-ág szerint (a koino képe adja) — a nem bekapcsolódó tő-eseménye külön ág, nem a sarjbeli lánca.
     const kulcs = (lancAga ? lancAga(e) : lancKulcsa(e)) + '|' + e.sorszam;
     if (!kulcsSzerint.has(kulcs)) kulcsSzerint.set(kulcs, []);
     kulcsSzerint.get(kulcs).push(e);
@@ -169,7 +169,7 @@ export function elagazasokFeloldasa(esemenyek, lancAga = null) {
  * Megkeresi azokat az eseményeket, amelyek visszafelé lépnek a saját láncuk idejében.
  *
  * @param {Array<Object>} ervenyesek - elágazás-mentesített események
- * @param {Function} [lancAga] - ⭐ D118 (⑤b): a lánc-ág (a nem bekapcsolódó ős-eseménye külön ág — a régi ideje nem visszalépés)
+ * @param {Function} [lancAga] - ⭐ D118 (⑤b): a lánc-ág (a nem bekapcsolódó tő-eseménye külön ág — a régi ideje nem visszalépés)
  * @returns {Array<Object>} { szerzo, sorszam, ido, elozoIdo, azonosito }
  */
 export function idoEllentmondasokKeresese(ervenyesek, lancAga = null) {
@@ -289,11 +289,11 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
   // ⭐ B/2 (D75/4): azok az események, amik CSAK az átmeneti tárban vannak — a D14 kivételéhez (lent).
   const csakAtmeneti = beallitas.csakAtmeneti instanceof Set ? beallitas.csakAtmeneti : null;
   // ⭐ A szigorú (b) alatt (D97): mely entitások szeletét NEM tartom (a részvételemen kívül) — azoknak a pontjait nem
-  // láthatom (csak a születésük jön el, a szülő vagy a gyökér-darab bejelentéseként), tehát a D14 rájuk sem ítélhet.
+  // láthatom (csak a létrejöttük jön el, a tő vagy a gyökér-darab bejelentéseként), tehát a D14 rájuk sem ítélhet.
   const nemTartott = typeof beallitas.nemTartott === 'function' ? beallitas.nemTartott : null;
   // Mely entitásoknak láttuk legalább egy pont-eseményét (a D14 kivétele és a döntés ismerete ugyanez a jel).
   // ⭐ D119 (A): a jelenből kizárt, de látott ELHAGYOTT pont (a bekapcsolódó nem hozta — KZ3) is tudás: „ez a bekapcsolódó 0-t hoz rá”
-  // (`ketReteg.js` adja) — különben az elhagyott entitás a gyermekben „a pontjai ismeretlenek” szellemként maradna.
+  // (`ketReteg.js` adja) — különben az elhagyott entitás a sarjban „a pontjai ismeretlenek” szellemként maradna.
   const pontjaIsmert = new Set(beallitas.elhagyottPontok instanceof Set ? beallitas.elhagyottPontok : []);
   // ⭐⭐ D130 (①): az elfogadott ÁLTALÁNOS egyezmények entitásai — a koinon 1 pontját kapják, még a D14 ELŐTT (a döntés a második
   // fázisé: ezt a halmazt a `ketReteg.js` `haromFazis` adja, ha egy ilyen egyezményt az első kör már elfelejtett — lent).
@@ -306,17 +306,17 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
   //    ellenőriz, az nem szabály, csak illemtan (szabalyok.js).
   // Egyik szűrő sem töröl semmit: a kiesett esemény a tárban marad, és a listákban
   // látható. A koino bejelent, nem büntet (D19).
-  // 0. RENDEZÉS: innen lefelé minden felsorolás ezt a sorrendet örökli, tehát két gép
+  // 0. RENDEZÉS: innen lefelé minden felsorolás ezt a sorrendet átveszi, tehát két gép
   //    ugyanabból a halmazból ugyanazt a LISTÁT is kapja, nem csak ugyanazokat az értékeket.
   // ⭐ D85 T3: a döntési csomagok belső eseményei is a bemenet részei (azonosító szerint egyszer) — a
   // csak-G1-tartó így a G2-es rész bemenetét is látja, a G2 szeletének tartása nélkül.
   // ⭐⭐ D128 (①d, 9.10): a KIZÁRT készülék vágás utáni eseményei (a fel nem sorolt koinoban mind) kiválnak — nem elágazások, nem
-  // vádak: nem a szerző eseményei. A vágás után a láncot az örökös folytatja (az ő eseményei maradnak). Kimondva (D19): `kizartak`.
+  // vádak: nem a szerző eseményei. A vágás után a láncot az átvevő folytatja (az ő eseményei maradnak). Kimondva (D19): `kizartak`.
   const { megmaradok: kizarasUtan, kizartak } = kizartakSzurese(rendezettBemenet(csomagokKibontasa(esemenyek)));
   const rendezettek = kizarasUtan;
 
   // ⭐⭐ D118 (⑤b): a szerzők LÁNC-ÁGA és a láncon ismert, de a jelenből kizárt sorszámok (a koino képe adja — `ketReteg.js`):
-  // a nem bekapcsolódó ős-eseménye külön ág (nem elágazás, nem idő-visszalépés), és a kizárt esemény helye nem hézag.
+  // a nem bekapcsolódó tő-eseménye külön ág (nem elágazás, nem idő-visszalépés), és a kizárt esemény helye nem hézag.
   const lancAga = typeof beallitas.lancAga === 'function' ? beallitas.lancAga : null;
   const ismertSorszamok = beallitas.ismertSorszamok instanceof Map ? beallitas.ismertSorszamok : null;
   const { ervenyesek, ellentmondasok } = elagazasokFeloldasa(rendezettek, lancAga);
@@ -325,13 +325,13 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
 
   // ----- NYERSANYAG-GYŰJTÉS -----
   const koinoAdatok = { nev: null, leiras: null };
-  // ⭐⭐ D118/2: a koino születése EGY szabállyal (`koinoSzuleteseListabol` — a tagság, a kapu, a belépő tér ugyanezt
-  // hívja). ⛔ Eddig a rendezett sor UTOLSÓ születése írta felül a koino adatait — egy második, azonos nevű születés így
+  // ⭐⭐ D118/2: a koino létrejötte EGY szabállyal (`koinoLetrejotteListabol` — a tagság, a kapu, a belépő tér ugyanezt
+  // hívja). ⛔ Eddig a rendezett sor UTOLSÓ létrejötte írta felül a koino adatait — egy második, azonos nevű létrejötte így
   // a koino nevét és zártságát is átvette (a lelet).
-  const koinoSzuletes = koinoSzuleteseListabol(szamitok, beallitas.koino ?? null);
-  // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a születéséből (ha nincs meg, a mai értékek) — a döntés, a pakli és a parancssor
+  const koinoLetrejotte = koinoLetrejotteListabol(szamitok, beallitas.koino ?? null);
+  // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a létrejöttéből (ha nincs meg, a mai értékek) — a döntés, a pakli és a parancssor
   // innen veszi őket.
-  koinoAdatok.szabalyok = koinoSzabalyai(koinoSzuletes);
+  koinoAdatok.szabalyok = koinoSzabalyai(koinoLetrejotte);
   const letrehozasok = new Map();        // entitás azonosító → a létrehozó esemény
   const pontok = utolsoNyer();           // "szerzo|entitas" → pontszám
   const ertekJavaslatok = utolsoNyer();  // "szerzo|entitas" → küszöb-négyes
@@ -341,9 +341,9 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
 
       // ----- A KOINO MAGA -----
       case 'KoinoLetrehozas':
-        if (e !== koinoSzuletes) break;
+        if (e !== koinoLetrejotte) break;
         koinoAdatok.nev = e.adat.nev;
-        // ⭐ D90/2: a koino születése mindenki vállalása — ehhez kell az azonosítója (`vallalas.js`).
+        // ⭐ D90/2: a koino létrejötte mindenki vállalása — ehhez kell az azonosítója (`vallalas.js`).
         koinoAdatok.azonosito = e.azonosito;
         // ⭐ D89/2: zárt, hacsak ki nem mondta, hogy nyílt (a mező nélküli régi koino is zárt — D89/5).
         koinoAdatok.zart = e.adat.zart !== false;
@@ -366,12 +366,12 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
       // *„Kell neki tudatpont, akárcsak a többi entitásnak."*
       //
       // Eddig a javaslat csak DÖNTÉS volt (`javaslatSzamitas.js`), nem entitás — így nem
-      // lehetett rá tudatpontot tenni, nem volt küszöbe, nem lehettek gyerekei. A **D27**
+      // lehetett rá tudatpontot tenni, nem volt küszöbe, nem lehettek hajtásai. A **D27**
       // viszont kimondja, hogy az általános egyezmény *„teljes értékű entitás… egy entitás
       // a többi között"*, és ugyanez áll a javaslatra.
       //
-      // ⭐⭐ ÉS A SZÜLŐJE AZ ÉRINTETT ENTITÁS. Ez nem kényelmi döntés: a **D27/1** szerint
-      // *„az általános javaslat GONDOLATBÓL ágazik ki… onnan örökli a kereteit."* Így lesz
+      // ⭐⭐ ÉS A TÖVE AZ ÉRINTETT ENTITÁS. Ez nem kényelmi döntés: a **D27/1** szerint
+      // *„az általános javaslat GONDOLATBÓL ágazik ki… onnan átveszi a kereteit."* Így lesz
       // igaz szerkezetileg is, amit eddig külön szabállyal pótoltunk:
       //
       //   · a javaslat a gondolata MELLETT jelenik meg (hierarchikus rendezés — magától);
@@ -384,7 +384,7 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
       // entitásként is** — a kettő ugyanarra az azonosítóra vonatkozik.
       //
       // ⭐⭐ D85/5 (T1, 2026-10-02): TÖBB ÉRINTETTNÉL A TÖREDÉKEI AZ ENTITÁSOK — érintettenként egy,
-      // levezetett azonosítóval, a SAJÁT érintettje gyerekeként (a prototípus töredék-modellje). A
+      // levezetett azonosítóval, a SAJÁT érintettje hajtásaként (a prototípus töredék-modellje). A
       // csoportnak nincs saját entitása; a döntése a javaslat azonosítója alatt marad.
       case 'Javaslat':
         for (const je of javaslatEntitasai(e)) {
@@ -425,9 +425,9 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
 
   for (const [entitasAzonosito, { esemeny: letrehozoEsemeny, toredek }] of letrehozasok) {
     // ⭐ A JAVASLAT MÁS MEZŐKBŐL ÉPÜL, mint a gondolat — de ugyanolyan entitás lesz.
-    // A címe az, amit javasol; a szövege az indoklás; a szülője az érintett entitás.
-    // ⭐ D85/5: a töredék címe és szülője a SAJÁT részéé (a prototípusban is: a töredék típusa az
-    // adott entitás művelete, a szülője az adott entitás).
+    // A címe az, amit javasol; a szövege az indoklás; a töve az érintett entitás.
+    // ⭐ D85/5: a töredék címe és töve a SAJÁT részéé (a prototípusban is: a töredék típusa az
+    // adott entitás művelete, a töve az adott entitás).
     const javaslatE = letrehozoEsemeny.tipus === 'Javaslat';
     const adat = letrehozoEsemeny.adat;
 
@@ -451,17 +451,17 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
       kategoriak: Array.isArray(letrehozoEsemeny.adat.kategoriak)
         ? [...letrehozoEsemeny.adat.kategoriak]
         : [],
-      // ⭐⭐ A JAVASLAT SZÜLŐJE AZ ÉRINTETT ENTITÁS (D27/1: „gondolatból ágazik ki").
+      // ⭐⭐ A JAVASLAT TÖVE AZ ÉRINTETT ENTITÁS (D27/1: „gondolatból ágazik ki").
       // Ettől kerül a gondolata mellé a hierarchikus rendezésben — külön szabály nélkül —,
       // és ettől folyik helyesen felfelé az ágazati tudatpont.
-      szulo: toredek ? toredek.resz.entitas : javaslatE ? elsoErintett(adat) : (adat.szulo ?? null),
+      tove: toredek ? toredek.resz.entitas : javaslatE ? elsoErintett(adat) : (adat.tove ?? null),
       // ⭐ D85/5: a töredék tudja, melyik csoporté (a döntés a csoport azonosítója alatt van) és
       // hányadik — a prototípus `toredekCsoportId` / `toredekSorszam` / `toredekDarab` mezői.
       ...(toredek ? { toredek: { csoport: letrehozoEsemeny.azonosito, sorszam: toredek.sorszam,
         darab: toredek.darab } } : {}),
       meret: letrehozoEsemeny.adat.meret ?? 0,       // D26: a tárolási vállalás mértéke
-      // ⭐⭐ D119 (①a): a koino-verzió a gyermeket és a kódot nevezi meg (a születés a létrehozó eseményben marad).
-      ...(adat.tipus === 'KoinoVerzio' ? { koinoVerzio: { gyermek: adat.gyermek, kod: adat.kod } } : {}),
+      // ⭐⭐ D119 (①a): a koino-verzió a sarjat és a kódot nevezi meg (a létrejötte a létrehozó eseményben marad).
+      ...(adat.tipus === 'KoinoVerzio' ? { koinoVerzio: { sarj: adat.sarj, kod: adat.kod } } : {}),
       szerzo: letrehozoEsemeny.szerzo,
       letrehozva: letrehozoEsemeny.ido,
       osszesPont: 0,
@@ -470,26 +470,26 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
     });
   }
 
-  // ----- ⭐⭐ D129: A KÉZIKÖNYV — A RENDSZER-ENTITÁSOK, SZÜLETÉSI ESEMÉNY NÉLKÜL -----
+  // ----- ⭐⭐ D129: A KÉZIKÖNYV — A RENDSZER-ENTITÁSOK, LÉTREHOZÓ ESEMÉNY NÉLKÜL -----
   // Csaba: „ha létrehozzuk azt, hogy az összes i betü tartalmát, a rendszer létrehozza, strukturában, és az e-emberek
-  // javaslatokkal tudják módosítani.” A kézikönyv-entitásnak nincs születése: LÉTEZIK, ha egy (számító) esemény rá mutat — a
-  // nevét az esemény hozza (`adat.rendszer`), az azonosítót és a szülőt a névből számoljuk (`rendszerEntitas.js`), és a
-  // felmenői is létrejönnek (a fa összefüggő, az ágazati pont a kézikönyv gyökeréig folyik). ⛔ A szövege itt NINCS (null): az
+  // javaslatokkal tudják módosítani.” A kézikönyv-entitásnak nincs létrejötte: LÉTEZIK, ha egy (számító) esemény rá mutat — a
+  // nevét az esemény hozza (`adat.rendszer`), az azonosítót és a tövet a névből számoljuk (`rendszerEntitas.js`), és a
+  // tövei is létrejönnek (a fa összefüggő, az ágazati pont a kézikönyv gyökeréig folyik). ⛔ A szövege itt NINCS (null): az
   // alap-tartalmat a mag nem kapja meg (különben minden új ⓘ „más számítás” lenne — D123); a lap rajzolja, amíg a közösség
-  // módosítással meg nem adja. Csak a kézikönyves koinoban (a születése viszi a szabályát — `koinoSzabalyok.js`).
-  // A sorrend a nevek szerinti (determinisztikus), a születéssel bírók után.
+  // módosítással meg nem adja. Csak a kézikönyves koinoban (a létrejötte viszi a szabályát — `koinoSzabalyok.js`).
+  // A sorrend a nevek szerinti (determinisztikus), a létrejöttével bírók után.
   // ⭐⭐ A KOINON (Csaba, 2026-11-19): minden kézikönyv-entitáson 1 passzív pont a koinoné — így a D14 rá is vonatkozik, kivétel
   // nélkül (`rendszerEntitas.js` `KOINON`); a koinon nem szavaz, a részvétel nevezőjébe nem számít (a döntés a pont-eseményekből számol).
   if (kezikonyvesE(koinoAdatok.szabalyok)) {
     const nevek = new Set();
-    for (const e of szamitok) for (const n of esemenyRendszerNevei(e)) for (const f of nevEsFelmenoi(n)) nevek.add(f);
+    for (const e of szamitok) for (const n of esemenyRendszerNevei(e)) for (const f of nevEsTovei(n)) nevek.add(f);
     for (const nev of [...nevek].sort()) {
       const az = rendszerAzonosito(nev);
       if (entitasok.has(az)) continue;
-      const sz = szuloNeve(nev);
+      const sz = toveNeve(nev);
       entitasok.set(az, {
         azonosito: az, tipus: 'Gondolat', cim: null, szoveg: null, ikon: null, gondolatTipus: null, kategoriak: [],
-        szulo: sz === null ? null : rendszerAzonosito(sz), meret: 0,
+        tove: sz === null ? null : rendszerAzonosito(sz), meret: 0,
         rendszer: nev,                                  // a kézikönyv-név (a lap ebből tudja, melyik ⓘ)
         szerzo: null, letrehozva: null, osszesPont: KOINON_PONT, hozzajarulok: new Map([[KOINON, koinonHozzajarulasa()]]),
         kuszobok: null
@@ -576,10 +576,10 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
   // Domain-invariáns, ami a prototípusban is él: aminek nincs gazdája, az nem létezik.
   // A D14 szerint ez nem takarítás, hanem ALAPÁLLAPOT: „ami fontos a közösségnek, arra
   // rakjanak tudatpontot" — amire senki nem rak, azt a koino elfelejti.
-  // ⭐ A szülőket a TÖRLÉS ELŐTT jegyezzük fel — utána már nem olvashatók ki. (Ugyanez a
+  // ⭐ A töveket a TÖRLÉS ELŐTT jegyezzük fel — utána már nem olvashatók ki. (Ugyanez a
   // lépés a prototípusban is megvan: „a törlés UTÁN már nem olvasható ki".)
-  const eredetiSzulok = new Map();
-  for (const [azonosito, entitas] of entitasok) eredetiSzulok.set(azonosito, entitas.szulo ?? null);
+  const eredetiTovek = new Map();
+  for (const [azonosito, entitas] of entitasok) eredetiTovek.set(azonosito, entitas.tove ?? null);
 
   const elfelejtettek = [];
   for (const [azonosito, entitas] of entitasok) {
@@ -587,11 +587,11 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
     // így pont nélkül is megmarad (a kézikönyv szeletét ezért mindenki tartja — `vallalas.js`).
     if (entitas.osszesPont <= 0) {
       // ⭐⭐ B/2 (D75/4): A D14 CSAK A TARTÓS TÁRRA VONATKOZIK. Ha az entitást csak az átmeneti tárból
-      // ismerjük (pl. a szülője köréből jött a születése), és egyetlen pont-eseményét sem láttuk, akkor a
+      // ismerjük (pl. a töve köréből jött a létrejötte), és egyetlen pont-eseményét sem láttuk, akkor a
       // „nincs pontja” és a „nem tudjuk, van-e” két különböző dolog (D19) — nem tűnik el, hanem jelölve marad.
       // ⚠️ Ha akár egy pont-eseményét is látjuk, a 0 pont tudás: ott a D14 áll.
       // ⭐⭐ ÉS A NEM TARTOTT SZELET IS (a 72. mérés terepen, 2026-10-09): a telefon a laptop új gondolatának csak a
-      // születését kapta meg (a gyökér-darabján át), a pontjait nem — a D14 ezért eltüntette, és a `pont` sem találta
+      // létrejöttét kapta meg (a gyökér-darabján át), a pontjait nem — a D14 ezért eltüntette, és a `pont` sem találta
       // meg: a szigorú (b) alatt egy új gondolatot nem lehetett felvenni. A D14 tehát csak a TARTOTT szeletre ítél.
       if ((csakAtmeneti?.has(azonosito) || nemTartott?.(azonosito)) && !pontjaIsmert.has(azonosito)) {
         entitas.pontokIsmeretlenek = true;
@@ -602,17 +602,17 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
     }
   }
 
-  // ----- ⭐⭐ ÉS A GYEREKEK FELKERÜLNEK A NAGYSZÜLŐHÖZ (2026-09-07) -----
+  // ----- ⭐⭐ ÉS A HAJTÁSOK FELKERÜLNEK A TŐ TÖVÉHEZ (2026-09-07) -----
   // A prototípus `entitasTorleseEllenorzese`-je pontosan ezt teszi: a 0 pontos entitás
-  // törlésekor **minden gyerekének átírja a `szuloId`-ját a törölt entitás szülőjére**
+  // törlésekor **minden hajtásának átírja a `toveId`-ját a törölt entitás tövére**
   // („KASZKÁD" — de nem törlés, hanem FELKERÜLÉS). ⛔ A koino eddig nem tette meg, és ez
-  // mérhető kár volt: a gyerekek egy nem létező szülőre mutattak, ezért az ág-összesítés
-  // ott MEGSZAKADT (`if (!szulo) continue`), a hierarchikus rendezés pedig elveszítette
-  // őket. *A gondolat nem tűnhet el csak azért, mert a szülőjét elfelejtették.*
+  // mérhető kár volt: a hajtások egy nem létező tőre mutattak, ezért az ág-összesítés
+  // ott MEGSZAKADT (`if (!tove) continue`), a hierarchikus rendezés pedig elveszítette
+  // őket. *A gondolat nem tűnhet el csak azért, mert a tövét elfelejtették.*
   // ----- AZ ÁG TELJES MÉRETE (D26) -----
   // Tájékoztató adat: mekkora az egész ág, ha valaki az egészet akarná. A VÁLLALÁS
   // ettől függetlenül csak arra az egy entitásra szól, amire pontot tettél.
-  szerkezetIgazitasa(entitasok, eredetiSzulok);
+  szerkezetIgazitasa(entitasok, eredetiTovek);
 
   const allapot = {
     koino: koinoAdatok,
@@ -673,7 +673,7 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
 // ===================================
 
 /**
- * MINDEN entitás ág-méretét kiszámolja: az entitás és összes leszármazottja együtt
+ * MINDEN entitás ág-méretét kiszámolja: az entitás és összes ágbelije együtt
  * (D26 — tájékoztató adat).
  *
  * ===== ⚠️ MIÉRT ÍRTUK ÁT (2026-09-03, mérésből) =====
@@ -684,13 +684,13 @@ export function allapotSzamitasa(esemenyek, beallitas = {}) {
  * közönséges hiba volt egy közönséges függvényben.
  *
  * ⭐ AZ ÚJ VÁLTOZAT EGY MENETBEN, LEVELEKTŐL FELFELÉ dolgozik: minden entitás **egyszer**
- * adja hozzá a saját ág-méretét a szülőjéhez, és a szülő akkor lép tovább, ha már minden
- * gyereke beszámolt. Egy bejárás, rekurzió nélkül.
+ * adja hozzá a saját ág-méretét a tövéhez, és a tő akkor lép tovább, ha már minden
+ * hajtása beszámolt. Egy bejárás, rekurzió nélkül.
  *
  * ⭐⭐ ÉS EZZEL EGY REJTETT VESZÉLY IS ELTŰNT: a régi, rekurzív változatot egy KÖRBE
- * mutató szülő-lánc (A szülője B, B szülője A — áthelyezési egyezmények után nem
+ * mutató tő-lánc (A töve B, B töve A — áthelyezési egyezmények után nem
  * elképzelhetetlen) **végtelen rekurzióba** vitte volna. Itt a körben lévő entitások
- * egyszerűen sosem érik el a „minden gyerekem beszámolt" állapotot, tehát kimaradnak —
+ * egyszerűen sosem érik el a „minden hajtásom beszámolt" állapotot, tehát kimaradnak —
  * nincs se összeomlás, se végtelen ciklus.
  *
  * @param {Map} entitasok - azonosító → entitás (helyben kap `agMeret` mezőt)
@@ -725,36 +725,36 @@ function lancVegekSzamitasa(esemenyek) {
 /**
  * ⭐ A SZERKEZET ÚJRAIGAZÍTÁSA, miután entitások TŰNTEK EL.
  *
- * Két lépés, mindig együtt: az árvák felkerülnek a legközelebbi élő felmenőhöz, és az
+ * Két lépés, mindig együtt: a tő nélküliek felkerülnek a legközelebbi élő tőhöz, és az
  * ág-méretek újraszámolódnak. ⚠️ A **harmadik fázis** (`szerkesztesiVegrehajtas.js`) is
  * ezt hívja a `Torles`/`Egyesites` után — így a felejtés és a törlés UGYANAZT a szerkezetet
  * hagyja maga után, nem kétfélét.
  *
  * @param {Map} entitasok - a megmaradt entitások (helyben módosul)
- * @param {Map} eredetiSzulok - azonosító → szülő, MÉG az eltűnés előtti állapotból
+ * @param {Map} eredetiTovek - azonosító → tő, MÉG az eltűnés előtti állapotból
  */
-export function szerkezetIgazitasa(entitasok, eredetiSzulok) {
-  arvakFelkerulese(entitasok, eredetiSzulok);
+export function szerkezetIgazitasa(entitasok, eredetiTovek) {
+  toNelkuliekFelkerulese(entitasok, eredetiTovek);
   agMeretekSzamitasa(entitasok);
 }
 
 /**
- * ⭐⭐ AZ ÁRVÁK FELKERÜLÉSE — a prototípus törlési kaszkádja (2026-09-07).
+ * ⭐⭐ A TŐ NÉLKÜLIEK FELKERÜLÉSE — a prototípus törlési kaszkádja (2026-09-07).
  *
- * Ha egy entitást elfelejtettek (0 tudatpont, D14), a gyerekei **nem tűnnek el vele**:
- * a **legközelebbi még létező felmenőhöz** kerülnek. Ha nincs ilyen, a gyökérre.
+ * Ha egy entitást elfelejtettek (0 tudatpont, D14), a hajtásai **nem tűnnek el vele**:
+ * a **legközelebbi még létező tőhöz** kerülnek. Ha nincs ilyen, a gyökérre.
  *
- * ⚠️⚠️ ÉS EGY KÜLÖNBSÉGTÉTEL, AMI A PROTOTÍPUSBAN NEM LÉTEZHETETT: a hiányzó szülő itt
+ * ⚠️⚠️ ÉS EGY KÜLÖNBSÉGTÉTEL, AMI A PROTOTÍPUSBAN NEM LÉTEZHETETT: a hiányzó tő itt
  * KÉTFÉLE lehet. Ha ISMERTÜK és elfelejtették → felkerülés. Ha SOHA NEM LÁTTUK (a
  * létrehozó eseménye még nem érkezett meg) → **nem nyúlunk hozzá**: az hiány, nem tény
  * (D19). Különben egy lemaradt készüléken a fél pakli a gyökérre ugrana, és a hiányzó
  * esemény megérkezésekor visszaugrana — vagyis két gép mást mutatna ugyanarról.
  *
- * @param {Map} entitasok - azonosító → entitás (helyben módosul a `szulo` mezője)
- * @param {Map} eredetiSzulok - azonosító → szülő, MÉG A FELEJTÉS ELŐTTI állapotból
+ * @param {Map} entitasok - azonosító → entitás (helyben módosul a `tove` mezője)
+ * @param {Map} eredetiTovek - azonosító → tő, MÉG A FELEJTÉS ELŐTTI állapotból
  */
-function arvakFelkerulese(entitasok, eredetiSzulok) {
-  /** A legközelebbi LÉTEZŐ felmenő — az elfelejtetteken átlépve. */
+function toNelkuliekFelkerulese(entitasok, eredetiTovek) {
+  /** A legközelebbi LÉTEZŐ tő — az elfelejtetteken átlépve. */
   const legkozelebbiLetezo = (azonosito) => {
     const latott = new Set();
     let jaro = azonosito;
@@ -762,52 +762,52 @@ function arvakFelkerulese(entitasok, eredetiSzulok) {
       // ⛔ Kör-őr: elvileg nem lehet, de egy kör itt végtelen ciklus lenne.
       if (latott.has(jaro)) return null;
       latott.add(jaro);
-      // ⚠️ Csak az ELFELEJTETT szülőn lépünk át. Amit sosem ismertünk, ott megállunk.
-      if (!eredetiSzulok.has(jaro)) return undefined;
-      jaro = eredetiSzulok.get(jaro) ?? null;
+      // ⚠️ Csak az ELFELEJTETT tövön lépünk át. Amit sosem ismertünk, ott megállunk.
+      if (!eredetiTovek.has(jaro)) return undefined;
+      jaro = eredetiTovek.get(jaro) ?? null;
     }
     return jaro;
   };
 
   for (const entitas of entitasok.values()) {
-    if (entitas.szulo === null || entitasok.has(entitas.szulo)) continue;
-    const uj = legkozelebbiLetezo(entitas.szulo);
+    if (entitas.tove === null || entitasok.has(entitas.tove)) continue;
+    const uj = legkozelebbiLetezo(entitas.tove);
     if (uj === undefined) continue;             // nem ismerjük — hiány, nem tény (D19)
-    entitas.szulo = uj;
+    entitas.tove = uj;
   }
 }
 
 function agMeretekSzamitasa(entitasok) {
-  // ----- 1. SZÜLŐ → HÁNY GYEREKE VAN (egyetlen menet) -----
-  const hatralevoGyerek = new Map();
+  // ----- 1. TŐ → HÁNY HAJTÁSA VAN (egyetlen menet) -----
+  const hatralevoHajtas = new Map();
   for (const e of entitasok.values()) {
     e.agMeret = e.meret;                       // mindenki a sajátjával indul
-    hatralevoGyerek.set(e.azonosito, 0);
+    hatralevoHajtas.set(e.azonosito, 0);
   }
   for (const e of entitasok.values()) {
-    if (e.szulo && hatralevoGyerek.has(e.szulo)) {
-      hatralevoGyerek.set(e.szulo, hatralevoGyerek.get(e.szulo) + 1);
+    if (e.tove && hatralevoHajtas.has(e.tove)) {
+      hatralevoHajtas.set(e.tove, hatralevoHajtas.get(e.tove) + 1);
     }
   }
 
   // ----- 2. A LEVELEKTŐL FELFELÉ -----
   const sor = [];
   for (const e of entitasok.values()) {
-    if (hatralevoGyerek.get(e.azonosito) === 0) sor.push(e);
+    if (hatralevoHajtas.get(e.azonosito) === 0) sor.push(e);
   }
 
   while (sor.length) {
     const e = sor.pop();
-    if (!e.szulo) continue;
+    if (!e.tove) continue;
 
-    const szulo = entitasok.get(e.szulo);
-    if (!szulo) continue;                      // a szülő nem létezik (elfelejtették)
+    const tove = entitasok.get(e.tove);
+    if (!tove) continue;                      // a tő nem létezik (elfelejtették)
 
-    szulo.agMeret += e.agMeret;
+    tove.agMeret += e.agMeret;
 
-    const maradt = hatralevoGyerek.get(szulo.azonosito) - 1;
-    hatralevoGyerek.set(szulo.azonosito, maradt);
-    if (maradt === 0) sor.push(szulo);
+    const maradt = hatralevoHajtas.get(tove.azonosito) - 1;
+    hatralevoHajtas.set(tove.azonosito, maradt);
+    if (maradt === 0) sor.push(tove);
   }
 }
 
@@ -869,9 +869,9 @@ export function szetosztottPontok(allapot, szerzo) {
  * @returns {Array<{entitas: string, pont: number}>}
  */
 export function elakadtPontok(allapot, szerzo) {
-  // ⭐ A TÖRLÉS MELLÉ A DÖNTÉS JELE IS KELL — melyik egyezmény, és mikor született. A
+  // ⭐ A TÖRLÉS MELLÉ A DÖNTÉS JELE IS KELL — melyik egyezmény, és mikor jött létre. A
   // megülepedés ebből tudja meg, hogy UGYANARRÓL a döntésről van-e szó: ha egy késve
-  // érkező szavazat átírja a lezárás idejét, a `megszuletett` változik, és az óra újraindul.
+  // érkező szavazat átírja a lezárás idejét, a `letrejott` változik, és az óra újraindul.
   const torlesek = new Map();
   for (const t of allapot.torlesek ?? []) torlesek.set(t.entitas, t);
 
@@ -887,10 +887,10 @@ export function elakadtPontok(allapot, szerzo) {
     const t = torlesek.get(entitas);
     lista.push({
       entitas, pont,
-      allas: t.allas ?? (t.javaslat + '|' + t.megszuletett),
+      allas: t.allas ?? (t.javaslat + '|' + t.letrejott),
       // ⭐ A BIZONYÍTÉKHOZ: mikor zárult a döntés, és kik voltak a gazdái — vagyis kik
       // fordíthatnák még meg egy késve érkező, de határidőn belüli szavazattal.
-      lezarult: t.megszuletett ?? null,
+      lezarult: t.letrejott ?? null,
       gazdak: t.gazdak ?? []
     });
   }

@@ -244,7 +244,7 @@ export async function udpKapuNyitasa(beallitas) {
     const e = szallitasEgyezese(u, sajatSz());
     if (e.szallitas !== null) {
       t.szallitas = e.szallitas;
-      // ⭐⭐ D124 ④: a kézfogás (bármelyik munkából) innen tudja, melyik nemzedékkel fogjon kezet ezzel a társsal
+      // ⭐⭐ D124 ④: a kézfogás (bármelyik munkából) innen tudja, melyik változattal fogjon kezet ezzel a társsal
       szallitasFeljegyzese(halo, t.cim, t.port, e.szallitas);
       t.nincsKozos = null;
       t.hibasJel = false;
@@ -419,7 +419,7 @@ export async function udpKapuNyitasa(beallitas) {
     /**
      * A cél munkája — és a végén: tényleg a várt társ volt-e (`jo`)?
      * ⭐ D119 (⑤): ha a munka kimondja, hogy a társ EZEN a címén nem ott van, ahol keressük (`eredmeny.masutt` — egy
-     * másik, független család kapuja ugyanazon a készüléken), a cél nem számít elértnek, és a csoport következő címe jön.
+     * másik, független erdő kapuja ugyanazon a készüléken), a cél nem számít elértnek, és a csoport következő címe jön.
      * ⛔ Különben a kör a társat a rossz portján „elérte”, és a jót soha nem hívta (a bekapcsolódás kézi próbájának 3. lelete).
      */
     const munkatFigyel = (a, igeret) => {
@@ -472,7 +472,7 @@ export async function udpKapuNyitasa(beallitas) {
         if (c) c.bukott = { tars: t, igeret };
         return;
       }
-      // ⭐ D119 (⑤): a másik portján egy MÁSIK család kapuja felelt — ez nem a várt cím portváltása; a célok szabadok maradnak.
+      // ⭐ D119 (⑤): a másik portján egy MÁSIK erdő kapuja felelt — ez nem a várt cím portváltása; a célok szabadok maradnak.
       if (e.eredmeny?.masutt) return;
       const talalt = j.find((c) => c.alairo && c.alairo === e.eredmeny?.alairo)
         ?? j.find((c) => !c.alairo);

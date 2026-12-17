@@ -101,7 +101,7 @@ export function aktivEntitasMentese(entitasId, entitasTipus) {
     console.warn('authHelper.aktivEntitasMentese - a tároló nem elérhető, kihagyva');
   }
   // ===== KÖZÖS NAVIGÁCIÓS JELZÉS (a prototípusé, 2026-10-15 — az alsó sáv vissza/előre gombjaihoz) =====
-  // MINDEN entitás-váltás átfut ezen a függvényen (kártya-koppintás, testvér-ugrás, struktúra nézet/kereső/értesítés —
+  // MINDEN entitás-váltás átfut ezen a függvényen (kártya-koppintás, szomszéd-ugrás, struktúra nézet/kereső/értesítés —
   // akár a fő menüből, akár egy kártya menüjéből), ezért ez az egyetlen közös hely, ahonnan a vissza/előre történetet
   // rögzíteni lehet. Az alsó sáv (`alsoSav.js`) erre az eseményre figyel.
   if (entitasId && entitasTipus) {

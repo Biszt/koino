@@ -52,7 +52,7 @@ function elonezetHtml(el, magJelolve) {
     h += '<div class="koino-frissites__mag"><p class="koino-kod__mas"><strong>⚠ A frissítés a számítás MAGJÁT is változtatja.</strong>'
       + (el.mag?.hiba ? ' (Az új mag nem olvasható: ' + html(el.mag.hiba) + '.)' : '') + '</p>'
       + (el.mas?.length
-        ? '<p class="koino-kod__mas">Ezekben a koinoidban más számítással futnál, mint amivel születtek — ott a többiek mást láthatnak: '
+        ? '<p class="koino-kod__mas">Ezekben a koinoidban más számítással futnál, mint amivel létrejöttek — ott a többiek mást láthatnak: '
           + el.mas.map((x) => '<strong>' + html(x.nev ?? rovid(x.koino)) + '</strong>').join(', ') + '</p>'
         : '')
       + '<label class="koino-frissites__jelolo"><input type="checkbox" data-mezo="mag"' + (magJelolve ? ' checked' : '')

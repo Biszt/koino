@@ -462,7 +462,7 @@ getAktualisFormatas() {
   _esemenyekBekotese(elem) {
     console.log('SzovegBlokk._esemenyekBekotese - KEZDÉS', { blokkId: this.blokk.id });
 
-    // Fókusz esemény — jelezzük a szülőnek, melyik blokk aktív
+    // Fókusz esemény — jelezzük a tőnek, melyik blokk aktív
     elem.addEventListener('focusin', () => {
       if (this.onFokusz) this.onFokusz(this.blokk.id);
     });
@@ -476,7 +476,7 @@ elem.addEventListener('keydown', (e) => {
     // Új blokk létrehozása az eszköztár "Új blokk" gombjával lehetséges.
     e.preventDefault();
     this._sortoresBeillesztese();
-    // Változás jelzése a szülőnek, hogy a gondolat frissüljön
+    // Változás jelzése a tőnek, hogy a gondolat frissüljön
     if (this.onValtozas) this.onValtozas(this.blokk.id, elem.innerHTML);
   }
 
@@ -501,7 +501,7 @@ elem.addEventListener('keydown', (e) => {
 
 });
 
-    // Input esemény — gondolat változásakor jelezzük a szülőnek
+    // Input esemény — gondolat változásakor jelezzük a tőnek
     elem.addEventListener('input', () => {
       if (this.onValtozas) this.onValtozas(this.blokk.id, elem.innerHTML);
     });
@@ -540,7 +540,7 @@ elem.addEventListener('keydown', (e) => {
       // Beszúrás a kurzor pozíciójára — az insertHTML megőrzi a visszavonás (undo) láncot
       document.execCommand('insertHTML', false, beillesztendo);
 
-      // Változás jelzése a szülőnek (mentés + történet)
+      // Változás jelzése a tőnek (mentés + történet)
       if (this.onValtozas) this.onValtozas(this.blokk.id, elem.innerHTML);
     });
 

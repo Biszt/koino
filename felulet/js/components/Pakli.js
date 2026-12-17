@@ -8,10 +8,10 @@ import KategoriaKartya from './kartya/KategoriaKartya.js'; // Kategória típus�
 import GondolatTipusKartya from './kartya/GondolatTipusKartya.js'; // GondolatTípus kártya
 import JavaslatKartya from './kartya/JavaslatKartya.js'; // Javaslat típusú kártya
 import EgyezmenyKartya from './kartya/EgyezmenyKartya.js'; // Egyezmény típusú kártya
-import TestverJelzo from './TestverJelzo.js'; // ‹ N / N › kacsacsőrök a kiválasztott kártyán
-// A testvér-sor KÖZÖS rendezése + irányonkénti számok — a lépegetés és a
+import SzomszedJelzo from './SzomszedJelzo.js'; // ‹ N / N › kacsacsőrök a kiválasztott kártyán
+// A szomszéd-sor KÖZÖS rendezése + irányonkénti számok — a lépegetés és a
 // kacsacsőr-számok UGYANEBBŐL dolgoznak, így sosem térhetnek el egymástól
-import { testverSzamok } from '../utils/testverRendezes.js';
+import { szomszedSzamok } from '../utils/szomszedRendezes.js';
 // authHelper-ből az entitás mentő/lekérő függvények importálása
 import {
   aktivEntitasMentese,
@@ -21,10 +21,10 @@ import {
 // --- PAKLI OSZTÁLY ---
 // Felelőssége:
 // 1. A backend /api/pakli végpontról lekéri a paklit
-// 2. Típus alapján példányosítja a megfelelő Kartya leszármazottat
+// 2. Típus alapján példányosítja a megfelelő Kartya ágbelit
 // 3. Rendereli a kártyákat a #fooldal-tartalom elembe
 // 4. Kezeli a kiválasztott kártyaváltást koppintásra
-// 5. Kezeli a jobbra/balra wheel eseményt (testvér váltás)
+// 5. Kezeli a jobbra/balra wheel eseményt (szomszéd váltás)
 // 6. Görgetéssel a kiválasztott kártya body-ját az alsó sáv tetejéhez igazítja
 // A kártyák belső felépítéséért (fejléc, body, hamburger) a Kartya osztályok felelnek.
 class Pakli {
@@ -52,14 +52,14 @@ constructor(token, tartalmKontenerAzonosito, modalKontenerAzonosito = 'modal-kon
 
   // kivalasztottEntitasId: az éppen aktív entitás azonosítója (string)
   // betoltesFolyamatban: igaz, ha éppen API hívás zajlik
-  // paklikEsTestverek: cache objektum – kulcs: entitasId string
+  // paklikEsSzomszedok: cache objektum – kulcs: entitasId string
   //   minden kulcs alatt:
   //     pakli: az adott entitáshoz tartozó pakli elemek tömbje
-  //     testverek: az adott entitás összes testvérének alap adatai
+  //     szomszedok: az adott entitás összes szomszédjának alap adatai
   this.allapot = {
     kivalasztottEntitasId: null,
     betoltesFolyamatban: false,
-    paklikEsTestverek: {}
+    paklikEsSzomszedok: {}
   };
 
   this.kivalasztottIndex = 0;       // aktív kártya indexe az aktív paklin belül
@@ -67,15 +67,15 @@ constructor(token, tartalmKontenerAzonosito, modalKontenerAzonosito = 'modal-kon
   this.swipeAbortController = null; // wheel eseményfigyelő leállítója
   this.kartyadomElemek = [];        // DOM elemek referenciái index szerint
   this.kartyaPeldanyok = [];        // Kartya példányok referenciái index szerint
-  // dupla API hívás védelem – eltárolja a folyamatban lévő testvér ID-ját
-  this.testverBetoltesAlatt = null;
-  // Testvér-jelző kacsacsőrök (‹ N / N ›) a kiválasztott kártya két szélén;
-  // kattintásra testvérváltást indítanak
-  this.testverJelzo = new TestverJelzo((irany) => this.testverValtasa(irany));
+  // dupla API hívás védelem – eltárolja a folyamatban lévő szomszéd ID-ját
+  this.szomszedBetoltesAlatt = null;
+  // Szomszéd-jelző kacsacsőrök (‹ N / N ›) a kiválasztott kártya két szélén;
+  // kattintásra szomszédváltást indítanak
+  this.szomszedJelzo = new SzomszedJelzo((irany) => this.szomszedValtasa(irany));
 
   // ===== RENDEZÉS-MÓD (15. terv-pont) =====
   // 'hierarchikus' = a fa-szelet nézet (ALAP); 'ido'/'sajatPont' = LAPOS lista.
-  // Lapos módban nincs testvér-navigáció (kacsacsőr/wheel) és nincs szülő-gyerek átfedés.
+  // Lapos módban nincs szomszéd-navigáció (kacsacsőr/wheel) és nincs tő-hajtás átfedés.
   this.rendezesMod = 'hierarchikus';  // 'hierarchikus' | 'ido' | 'sajatPont'
   this.rendezesIrany = 'csokkeno';    // 'csokkeno' | 'novekvo'
   this.rendezesAgazatId = null;       // null = globális; egyébként az ágazat-gyökér entitasId
@@ -103,7 +103,7 @@ async init(entitasId = null, entitasTipus = null) {
 
   // ===== LAPOS MÓD ÁG (rendezés: idő / saját pont) =====
   // A hierarchikus fa-szelet helyett a /api/pakli/rendezett végpontról jövő lapos,
-  // rendezett listát jeleníti meg — testvér/átfedés nélkül. Külön útvonal, mert az
+  // rendezett listát jeleníti meg — szomszéd/átfedés nélkül. Külön útvonal, mert az
   // adatszerkezet és a renderelés is eltér a hierarchikustól.
   if (this.rendezesMod !== 'hierarchikus') {
     return this._lapositottInit();
@@ -131,7 +131,7 @@ async init(entitasId = null, entitasTipus = null) {
     await this.paklitRendel();
     this.esemenyekBekotese();
     const aktivPakliMeret = this.allapot.kivalasztottEntitasId
-      ? (this.allapot.paklikEsTestverek[this.allapot.kivalasztottEntitasId]?.pakli?.length ?? 0)
+      ? (this.allapot.paklikEsSzomszedok[this.allapot.kivalasztottEntitasId]?.pakli?.length ?? 0)
       : 0;
     console.log('Pakli.init - VÉGE', { aktivPakliMeret });
     return true;
@@ -145,14 +145,14 @@ async init(entitasId = null, entitasTipus = null) {
 
 // ----- PAKLI LEKÉRÉSE -----
 // GET /api/pakli hívás, opcionális query paraméterekkel.
-// A backend válaszát az allapot.paklikEsTestverek objektumba menti,
-// a paklit és a testvéreket együtt, az entitasId kulcs alatt.
+// A backend válaszát az allapot.paklikEsSzomszedok objektumba menti,
+// a paklit és a szomszédokat együtt, az entitasId kulcs alatt.
 // @param {string|null} entitasId
 // @param {string|null} entitasTipus
 // @returns {Promise}
-// @param {boolean} csakCache - Ha true: CSAK a cache-t (paklikEsTestverek) tölti fel,
+// @param {boolean} csakCache - Ha true: CSAK a cache-t (paklikEsSzomszedok) tölti fel,
 //   és NEM nyúl a kiválasztási állapothoz (kivalasztottEntitasId / kivalasztottIndex).
-//   Ezt a háttér-cache feltöltés használja: a testvér-jelzőkhöz kell a testvérlista,
+//   Ezt a háttér-cache feltöltés használja: a szomszéd-jelzőkhöz kell a szomszédlista,
 //   de a megjelenített paklihoz tartozó kiválasztási indexet nem szabad elmozdítania —
 //   különben a fejléc és a body szétcsúszik (a szöveg rossz pakliból/indexből jönne).
 async pakliLekerese(entitasId, entitasTipus, csakCache = false) {
@@ -180,16 +180,16 @@ async pakliLekerese(entitasId, entitasTipus, csakCache = false) {
 
   const kulcs = eredmeny.kivalasztottEntitas.entitasId.toString();
   // A cache-t MINDIG feltöltjük (ez a lényeg a háttér-hívásnál is).
-  this.allapot.paklikEsTestverek[kulcs] = {
+  this.allapot.paklikEsSzomszedok[kulcs] = {
     pakli: eredmeny.pakli ?? [],
-    testverek: eredmeny.testverek ?? []
+    szomszedok: eredmeny.szomszedok ?? []
   };
 
   // A KIVÁLASZTÁSI ÁLLAPOTOT csak a normál (nem cache-only) hívás állítja.
   if (!csakCache) {
     this.allapot.kivalasztottEntitasId = kulcs;
     this.allapot.betoltesFolyamatban = false;
-    const aktivPakli = this.allapot.paklikEsTestverek[kulcs].pakli;
+    const aktivPakli = this.allapot.paklikEsSzomszedok[kulcs].pakli;
     const talalat = aktivPakli.findIndex(
       (elem) => elem.entitasId.toString() === kulcs
     );
@@ -200,22 +200,22 @@ async pakliLekerese(entitasId, entitasTipus, csakCache = false) {
     csakCache,
     kivalasztottEntitasId: this.allapot.kivalasztottEntitasId,
     kivalasztottIndex: this.kivalasztottIndex,
-    aktivPakliMeret: this.allapot.paklikEsTestverek[kulcs].pakli.length,
-    testverekSzama: this.allapot.paklikEsTestverek[kulcs].testverek.length,
-    elmentettPaklikSzama: Object.keys(this.allapot.paklikEsTestverek).length
+    aktivPakliMeret: this.allapot.paklikEsSzomszedok[kulcs].pakli.length,
+    szomszedokSzama: this.allapot.paklikEsSzomszedok[kulcs].szomszedok.length,
+    elmentettPaklikSzama: Object.keys(this.allapot.paklikEsSzomszedok).length
   });
 }
 
 // ----- KIVÁLASZTOTT SZÖVEG FRISSÍTÉSE -----
 // Lekéri a kiválasztott kártya szöveg/leírás/indoklás mezőjét,
-// és eltárolja az allapot.paklikEsTestverek-ben az adott elemnél (adatok.szovegMezo).
+// és eltárolja az allapot.paklikEsSzomszedok-ben az adott elemnél (adatok.szovegMezo).
 // @returns {Promise}
 async kivalasztottSzovegFrissitese() {
   console.log('Pakli.kivalasztottSzovegFrissitese - KEZDÉS', {
     kivalasztottIndex: this.kivalasztottIndex
   });
   const kulcs = this.allapot.kivalasztottEntitasId;
-  const aktivPakli = kulcs ? this.allapot.paklikEsTestverek[kulcs]?.pakli : null;
+  const aktivPakli = kulcs ? this.allapot.paklikEsSzomszedok[kulcs]?.pakli : null;
   const kivalasztottElem = aktivPakli?.[this.kivalasztottIndex];
   if (!kivalasztottElem) {
     console.warn('Pakli.kivalasztottSzovegFrissitese - nincs kiválasztott elem');
@@ -270,16 +270,16 @@ async _entitasSzovegBetoltese(entitas) {
 }
 
 // ----- PAKLI RENDERELÉSE -----
-// Az allapot.paklikEsTestverek[kulcs].pakli tömb alapján példányosítja
+// Az allapot.paklikEsSzomszedok[kulcs].pakli tömb alapján példányosítja
 // a kártya osztályokat és DOM-ba illeszti.
 // A gyökér (pakli[0]) legalul, a levél legfelül jelenik meg.
-// Szülő-kapcsolat vizsgálat minden szomszéd-párnál:
-// - a gyerek kártya kapja a 'pakli-kartya--szulo-alatta' osztályt (szögletes alsó sarok, nincs alsó border)
-// - a szülő kártya kapja a 'pakli-kartya--gyerek-felette' osztályt (::before pszeudo-elem a "becsúsztatott lap" hatáshoz)
+// Tő-kapcsolat vizsgálat minden szomszéd-párnál:
+// - a hajtás kártya kapja a 'pakli-kartya--tove-alatta' osztályt (szögletes alsó sarok, nincs alsó border)
+// - a tő kártya kapja a 'pakli-kartya--hajtas-felette' osztályt (::before pszeudo-elem a "becsúsztatott lap" hatáshoz)
 // @returns {Promise}
 async paklitRendel() {
   const kulcs = this.allapot.kivalasztottEntitasId;
-  const aktivPakli = kulcs ? (this.allapot.paklikEsTestverek[kulcs]?.pakli ?? []) : [];
+  const aktivPakli = kulcs ? (this.allapot.paklikEsSzomszedok[kulcs]?.pakli ?? []) : [];
   console.log('Pakli.paklitRendel - KEZDÉS', { pakliMeret: aktivPakli.length, kivalasztottIndex: this.kivalasztottIndex });
 
   const kontener = document.getElementById(this.tartalmKontenerAzonosito);
@@ -313,31 +313,31 @@ async paklitRendel() {
 
     const kartyaDom = await kartya.init();
     if (kartyaDom) {
-      // Szülő-kapcsolat vizsgálat: az i. kártya szülője az i-1. kártya?
-      // aktivPakli[eredetiIndex].szuloId === aktivPakli[eredetiIndex - 1]?.entitasId
+      // Tő-kapcsolat vizsgálat: az i. kártya töve az i-1. kártya?
+      // aktivPakli[eredetiIndex].toveId === aktivPakli[eredetiIndex - 1]?.entitasId
       const alattaLevo = aktivPakli[eredetiIndex - 1];
-      const szuloKapcsolatVanAlatta =
+      const toveKapcsolatVanAlatta =
         alattaLevo &&
-        entitas.szuloId != null &&
-        entitas.szuloId.toString() === alattaLevo.entitasId.toString();
+        entitas.toveId != null &&
+        entitas.toveId.toString() === alattaLevo.entitasId.toString();
 
-      if (szuloKapcsolatVanAlatta) {
-        // A gyerek kártya alsó sarka szögletes lesz, alsó border eltűnik
-        kartyaDom.classList.add('pakli-kartya--szulo-alatta');
-        // A szülő kártya DOM elemére is szükség van – az eredetiIndex - 1 indexen van
+      if (toveKapcsolatVanAlatta) {
+        // A hajtás kártya alsó sarka szögletes lesz, alsó border eltűnik
+        kartyaDom.classList.add('pakli-kartya--tove-alatta');
+        // A tő kártya DOM elemére is szükség van – az eredetiIndex - 1 indexen van
         // de azt még nem rendereltük (fordítva iterálunk, tehát az i-1. elem később kerül sorra)
-        // ezért a szülő DOM elemét a kartyaDomElemek tömbből NEM tudjuk kiolvasni még.
-        // Helyette: a szülő kártyát majd akkor jelöljük meg, amikor az sorra kerül.
+        // ezért a tő DOM elemét a kartyaDomElemek tömbből NEM tudjuk kiolvasni még.
+        // Helyette: a tő kártyát majd akkor jelöljük meg, amikor az sorra kerül.
         // Ehhez egy jelzőt teszünk az aktivPakli elemre.
-        alattaLevo._gyerekFelette = true;
+        alattaLevo._hajtasFelette = true;
       }
 
-      // Ha ez az elem korábban jelölést kapott (gyerek van felette), rárakjuk az osztályt
-      if (entitas._gyerekFelette) {
+      // Ha ez az elem korábban jelölést kapott (hajtás van felette), rárakjuk az osztályt
+      if (entitas._hajtasFelette) {
         // ::before pszeudo-elem a "becsúsztatott lap" hatáshoz – CSS kezeli
-        kartyaDom.classList.add('pakli-kartya--gyerek-felette');
+        kartyaDom.classList.add('pakli-kartya--hajtas-felette');
         // Jelző törlése – ne szennyezze az adatobjektumot renderelés után
-        delete entitas._gyerekFelette;
+        delete entitas._hajtasFelette;
       }
 
       pakliWrapper.appendChild(kartyaDom);
@@ -348,7 +348,7 @@ async paklitRendel() {
 
   kontener.appendChild(pakliWrapper);
 
-  // A testvér-navigáció figyelőinek (wheel + egeres húzás + érintéses swipe) ÚJRA-
+  // A szomszéd-navigáció figyelőinek (wheel + egeres húzás + érintéses swipe) ÚJRA-
   // bekötése. MIÉRT KELL ITT (2026-08-03, mobil-hiba oka): a LAPOS (rendezett) nézet
   // renderelése abort()-tal leállítja ezeket a figyelőket, és korábban csak az init()
   // kötötte be őket — így a laposból hierarchikusba visszatérve a nyilak ugyan
@@ -371,8 +371,8 @@ async paklitRendel() {
     }
     // 2. Görgetés: a kiválasztott kártya az alsó sáv tetejéhez igazodik.
     this._kivalasztottKartyaGorgetese();
-    // 3. Testvér-jelző kacsacsőrök a kiválasztott kártya két szélére.
-    this.testverJelzoFrissitese();
+    // 3. Szomszéd-jelző kacsacsőrök a kiválasztott kártya két szélére.
+    this.szomszedJelzoFrissitese();
   });
 
   console.log('Pakli.paklitRendel - VÉGE', { kartyakSzama: aktivPakli.length });
@@ -461,7 +461,7 @@ async rendezettLekerese() {
 
 // ----- LAPOS RENDERELÉS -----
 // A lapositottLista alapján egyszerű, rendezett kártyalistát rajzol:
-// NINCS fordított iterálás, NINCS szülő-gyerek átfedés-osztály, NINCS testvér-jelző,
+// NINCS fordított iterálás, NINCS tő-hajtás átfedés-osztály, NINCS szomszéd-jelző,
 // NINCS wheel-esemény. A kártyák a backend rendezése szerint fentről lefelé.
 // @returns {Promise}
 async lapositottRendel() {
@@ -477,13 +477,13 @@ async lapositottRendel() {
   this.kartyadomElemek = new Array(this.lapositottLista.length).fill(null);
   this.kartyaPeldanyok = new Array(this.lapositottLista.length).fill(null);
 
-  // A régi wheel-figyelő leállítása (ha hierarchikusból váltottunk) – lapos módban nincs testvérváltás
+  // A régi wheel-figyelő leállítása (ha hierarchikusból váltottunk) – lapos módban nincs szomszédváltás
   if (this.swipeAbortController) {
     this.swipeAbortController.abort();
     this.swipeAbortController = null;
   }
   // Lapos módban nincsenek kacsacsőrök
-  this.testverJelzo.eltavolitas();
+  this.szomszedJelzo.eltavolitas();
 
   const wrapper = document.createElement('div');
   wrapper.className = 'pakli-wrapper pakli-wrapper--lapos';
@@ -522,7 +522,7 @@ async lapositottRendel() {
 }
 
 // ----- LAPOS KÁRTYA KIVÁLASZTÁSA (koppintás → body kibontás) -----
-// A hierarchikus kartyaKivalasztasa egyszerűsített párja: testvér-cache és
+// A hierarchikus kartyaKivalasztasa egyszerűsített párja: szomszéd-cache és
 // localStorage-mentés nélkül. Csak a body-t bontja ki és tölti fel szöveggel.
 // @param {number} index - a lapos listán belüli index
 async lapositottKartyaKivalasztasa(index) {
@@ -556,7 +556,7 @@ async lapositottKartyaKivalasztasa(index) {
 }
 
 // ----- LAPOS CSAK CSS VÁLT -----
-// A hierarchikus kivalasztottCsakCssValt párja, testvér-jelző nélkül.
+// A hierarchikus kivalasztottCsakCssValt párja, szomszéd-jelző nélkül.
 // @param {number} ujIndex
 lapositottCsakCssValt(ujIndex) {
   console.log('Pakli.lapositottCsakCssValt - KEZDÉS', { ujIndex, korabbiIndex: this.kivalasztottIndex });
@@ -621,20 +621,20 @@ kivalasztottCsakCssValt(ujIndex) {
   // A kacsacsőrök frissítése: ha az új kártya entitása nem egyezik az állapotban
   // tárolt kiválasztott entitással (pl. hamburger-megnyitás másik kártyán, ahol
   // a teljes kiválasztás-váltás nem fut le), a jelző magától elrejtőzik.
-  this.testverJelzoFrissitese();
+  this.szomszedJelzoFrissitese();
 
   console.log('Pakli.kivalasztottCsakCssValt - VÉGE', { ujIndex });
 }
 
-// ----- TESTVÉR-JELZŐ FRISSÍTÉSE -----
+// ----- SZOMSZÉD-JELZŐ FRISSÍTÉSE -----
 // A kiválasztott kártyára helyezi (vagy onnan leszedi) a ‹ N / N › kacsacsőröket.
-// A számok a KÖZÖS testverRendezes.js segédből jönnek — ugyanabból a rendezett
-// sorból, amiből a testverValtasa lépeget, így a szám és a lépés sosem tér el.
+// A számok a KÖZÖS szomszedRendezes.js segédből jönnek — ugyanabból a rendezett
+// sorból, amiből a szomszedValtasa lépeget, így a szám és a lépés sosem tér el.
 // Önvédő: ha nincs adat, nincs kártya, vagy a kártya entitása nem egyezik az
 // állapotban tárolt kiválasztott entitással, a jelzőket eltávolítja.
-testverJelzoFrissitese() {
+szomszedJelzoFrissitese() {
   const kulcs = this.allapot.kivalasztottEntitasId;
-  const adat = kulcs ? this.allapot.paklikEsTestverek[kulcs] : null;
+  const adat = kulcs ? this.allapot.paklikEsSzomszedok[kulcs] : null;
   const kartyaDom = this.kartyadomElemek[this.kivalasztottIndex];
   const kartyaEntitas = this.kartyaPeldanyok[this.kivalasztottIndex]?.entitas;
 
@@ -644,12 +644,12 @@ testverJelzoFrissitese() {
     !kartyaEntitas ||
     kartyaEntitas.entitasId.toString() !== kulcs
   ) {
-    console.log('Pakli.testverJelzoFrissitese - jelzők elrejtve (nincs adat vagy eltérő kártya)', {
+    console.log('Pakli.szomszedJelzoFrissitese - jelzők elrejtve (nincs adat vagy eltérő kártya)', {
       kulcs,
       vanAdat: !!adat,
       vanKartyaDom: !!kartyaDom
     });
-    this.testverJelzo.eltavolitas();
+    this.szomszedJelzo.eltavolitas();
     return;
   }
 
@@ -657,15 +657,15 @@ testverJelzoFrissitese() {
   // szükséges mezők: hierarchikusOsszesPont, letrehozva); fallback a kártya entitása
   const aktivElem =
     adat.pakli?.find((elem) => elem.entitasId.toString() === kulcs) ?? kartyaEntitas;
-  const { elozoSzam, kovetkezoSzam } = testverSzamok(aktivElem, adat.testverek ?? []);
+  const { elozoSzam, kovetkezoSzam } = szomszedSzamok(aktivElem, adat.szomszedok ?? []);
 
-  this.testverJelzo.megjelenites(kartyaDom, elozoSzam, kovetkezoSzam);
+  this.szomszedJelzo.megjelenites(kartyaDom, elozoSzam, kovetkezoSzam);
 
-  console.log('Pakli.testverJelzoFrissitese - VÉGE', { kulcs, elozoSzam, kovetkezoSzam });
+  console.log('Pakli.szomszedJelzoFrissitese - VÉGE', { kulcs, elozoSzam, kovetkezoSzam });
 }
 
 // ----- KÁRTYA PÉLDÁNYOSÍTÁSA -----
-// Az entitásTípus alapján kiválasztja a megfelelő Kartya leszármazott osztályt.
+// Az entitásTípus alapján kiválasztja a megfelelő Kartya ágbeli osztályt.
 // Központosított újratöltő callback: ha a hívó nem ad át entitasId-t,
 // az authHelper-ből olvassa ki a mentett aktív entitást.
 // @param {Object} entitas - A pakli elem a backend válaszából
@@ -788,7 +788,7 @@ async kartyaKivalasztasa(index) {
     kartya.bodyFrissitese(ujSzoveg);
   }
 
-  // 4. LÉPÉS – allapot.kivalasztottEntitasId frissítése + testvérlista cache feltöltése
+  // 4. LÉPÉS – allapot.kivalasztottEntitasId frissítése + szomszédlista cache feltöltése
   const ujKartya  = this.kartyaPeldanyok[this.kivalasztottIndex];
   const ujEntitas = ujKartya?.entitas ?? null;
 
@@ -802,22 +802,22 @@ async kartyaKivalasztasa(index) {
       this.onKivalasztasValtas(ujKulcs, ujEntitas.entitasTipus);
     }
 
-    if (!this.allapot.paklikEsTestverek[ujKulcs]) {
+    if (!this.allapot.paklikEsSzomszedok[ujKulcs]) {
       console.log('Pakli.kartyaKivalasztasa - háttér cache feltöltés indul', { ujKulcs });
-      // csakCache=true: CSAK a testvérlistát tölti a cache-be, a kiválasztási
+      // csakCache=true: CSAK a szomszédlistát tölti a cache-be, a kiválasztási
       // indexet NEM mozdítja el (különben a megjelenített paklitól elcsúszna).
       this.pakliLekerese(ujKulcs, ujEntitas.entitasTipus, true)
         .then(() => {
-          // A testvérlista megérkezett – ha közben nem váltottak tovább,
+          // A szomszédlista megérkezett – ha közben nem váltottak tovább,
           // most már kirakhatók a kacsacsőrök az új kiválasztott kártyára
-          this.testverJelzoFrissitese();
+          this.szomszedJelzoFrissitese();
         })
         .catch(hiba => {
           console.error('Pakli.kartyaKivalasztasa - háttér cache hiba', { hiba: hiba.message });
         });
     } else {
-      // A testvérlista már cache-ben van – a kacsacsőrök azonnal frissíthetők
-      this.testverJelzoFrissitese();
+      // A szomszédlista már cache-ben van – a kacsacsőrök azonnal frissíthetők
+      this.szomszedJelzoFrissitese();
     }
   }
 
@@ -868,7 +868,7 @@ aktualisEntitas() {
 }
 
 // ----- ESEMÉNYEK BEKÖTÉSE -----
-// A vízszintes testvérváltás két egeres/érintős módja:
+// A vízszintes szomszédváltás két egeres/érintős módja:
 //   1. wheel (vízszintes deltaX — érintőpad / Shift+görgetés),
 //   2. bal gomb + vízszintes HÚZÁS (hagyományos egérre is — carousel/swipe minta).
 // Debounce + instance-szintű jelző védi a többszörös gyors tüzelés ellen.
@@ -898,19 +898,19 @@ esemenyekBekotese() {
     // Closure-szintű debounce
     if (swipeFolyamatban) return;
     // VÁLTOZÁS: instance-szintű védelem – betöltés közben nem indítunk új váltást
-    if (this.testverBetoltesAlatt) return;
+    if (this.szomszedBetoltesAlatt) return;
 
     swipeFolyamatban = true;
 
     const irany = e.deltaX > 0 ? 'kovetkezo' : 'elozo';
     console.log('Pakli.esemenyekBekotese - wheel esemény', { irany });
 
-    this.testverValtasa(irany).finally(() => {
+    this.szomszedValtasa(irany).finally(() => {
       swipeFolyamatban = false;
     });
   }, { signal });
 
-  // ===== VÍZSZINTES HÚZÁS (egér ÉS érintés) → testvérváltás =====
+  // ===== VÍZSZINTES HÚZÁS (egér ÉS érintés) → szomszédváltás =====
   // A wheel-navigáció párja hagyományos egérre (Csaba kérése, 2026-08-02): egy
   // sima egérgörgő csak függőleges deltaY-t ad, ezért a vízszintes wheel nem megy
   // vele. A nyomva tartott bal gomb + vízszintes húzás viszont igen — ez a
@@ -922,7 +922,7 @@ esemenyekBekotese() {
   // 'pointercancel'-lel megszakít minket (2026-08-03-i mobil-hiba oka).
   //
   // A swipeKuszob (60px) védi a sima kattintást: kattintás = kártyaválasztás marad,
-  // csak a küszöböt átlépő húzás vált testvért. A húzást lezáró 'click'-et
+  // csak a küszöböt átlépő húzás vált szomszédot. A húzást lezáró 'click'-et
   // capture-fázisban elnyeljük, hogy ne váltson kártya-kiválasztást is.
   let huzasStartX = null;          // a lenyomás X-e (null = nincs folyamatban lévő húzás)
   let huzasStartY = null;
@@ -932,17 +932,17 @@ esemenyekBekotese() {
   const huzasVisszaallitas = () => {
     huzasStartX = null;
     huzasStartY = null;
-    document.body.classList.remove('testver-huzas-folyamatban');
+    document.body.classList.remove('szomszed-huzas-folyamatban');
   };
 
   kontener.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary) return;                           // többujjas érintés (pl. nagyítás) nem húzás
     // ÉRINTÉST NEM ITT kezelünk: a mobil swipe-ot a lentebbi natív touch-figyelők
     // viszik (azok minden böngészőben mennek és preventDefault-tal el tudják venni
-    // a gesztust). Enélkül egy érintés MINDKÉT ágon lefutna → dupla testvérváltás.
+    // a gesztust). Enélkül egy érintés MINDKÉT ágon lefutna → dupla szomszédváltás.
     if (e.pointerType === 'touch') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return; // egérnél csak a BAL gomb
-    if (e.target.closest('.testver-jelzo')) return;     // a nyíl-gombon ne induljon húzás
+    if (e.target.closest('.szomszed-jelzo')) return;     // a nyíl-gombon ne induljon húzás
     huzasStartX = e.clientX;
     huzasStartY = e.clientY;
     huzasKuszobAtlepve = false;
@@ -959,7 +959,7 @@ esemenyekBekotese() {
         Math.abs(dx) >= this.swipeKuszob &&
         Math.abs(dx) > Math.abs(dy)) {
       huzasKuszobAtlepve = true;
-      document.body.classList.add('testver-huzas-folyamatban'); // szövegkijelölés tiltása + fogó-kurzor
+      document.body.classList.add('szomszed-huzas-folyamatban'); // szövegkijelölés tiltása + fogó-kurzor
     }
   }, { signal });
 
@@ -978,15 +978,15 @@ esemenyekBekotese() {
     huzasVisszaallitas();
 
     if (!huzasKuszobAtlepve) return;          // nem volt húzás → marad a normál kattintás
-    if (this.testverBetoltesAlatt) return;    // betöltés közben nem indítunk új váltást
+    if (this.szomszedBetoltesAlatt) return;    // betöltés közben nem indítunk új váltást
     if (swipeFolyamatban) return;
 
-    // Balra húzás (dx<0) → következő testvér; jobbra húzás → előző (carousel-logika).
+    // Balra húzás (dx<0) → következő szomszéd; jobbra húzás → előző (carousel-logika).
     const irany = dx < 0 ? 'kovetkezo' : 'elozo';
     console.log('Pakli.esemenyekBekotese - húzás esemény', { irany, dx });
 
     swipeFolyamatban = true;
-    this.testverValtasa(irany).finally(() => {
+    this.szomszedValtasa(irany).finally(() => {
       swipeFolyamatban = false;
     });
   }, { signal });
@@ -1023,7 +1023,7 @@ esemenyekBekotese() {
     huzasKuszobAtlepve = false;
 
     if (e.touches.length !== 1) return;               // többujjas (nagyítás) nem swipe
-    if (e.target.closest('.testver-jelzo')) return;   // a nyíl-gombon ne induljon swipe
+    if (e.target.closest('.szomszed-jelzo')) return;   // a nyíl-gombon ne induljon swipe
     erintesStartX = e.touches[0].clientX;
     erintesStartY = e.touches[0].clientY;
     erintesVizszintes = false;
@@ -1063,18 +1063,18 @@ esemenyekBekotese() {
 
     if (!vizszintesVolt) return;                    // függőleges volt → nem a mi dolgunk
     if (Math.abs(dx) < this.swipeKuszob) return;    // túl rövid swipe → nincs váltás
-    if (this.testverBetoltesAlatt) return;
+    if (this.szomszedBetoltesAlatt) return;
     if (swipeFolyamatban) return;
 
     // A koppintás utáni kártya-kiválasztást is elnyomjuk (a click a touchend után jön)
     huzasKuszobAtlepve = true;
 
-    // Balra swipe (dx<0) → következő testvér; jobbra → előző (ugyanaz, mint egérrel).
+    // Balra swipe (dx<0) → következő szomszéd; jobbra → előző (ugyanaz, mint egérrel).
     const irany = dx < 0 ? 'kovetkezo' : 'elozo';
     console.log('Pakli.esemenyekBekotese - érintéses swipe', { irany, dx });
 
     swipeFolyamatban = true;
-    this.testverValtasa(irany).finally(() => {
+    this.szomszedValtasa(irany).finally(() => {
       swipeFolyamatban = false;
     });
   }, { passive: false, signal });
@@ -1089,31 +1089,31 @@ esemenyekBekotese() {
   console.log('Pakli.esemenyekBekotese - VÉGE');
 }
 
-// ----- TESTVÉR VÁLTÁSA -----
-// Wheel esemény hatására váltja az aktív paklit a következő vagy előző testvérre.
-async testverValtasa(irany) {
-  console.log('Pakli.testverValtasa - KEZDÉS', { irany });
+// ----- SZOMSZÉD VÁLTÁSA -----
+// Wheel esemény hatására váltja az aktív paklit a következő vagy előző szomszédra.
+async szomszedValtasa(irany) {
+  console.log('Pakli.szomszedValtasa - KEZDÉS', { irany });
 
   const kulcs = this.allapot.kivalasztottEntitasId;
-  const testverek = this.allapot.paklikEsTestverek[kulcs]?.testverek ?? [];
+  const szomszedok = this.allapot.paklikEsSzomszedok[kulcs]?.szomszedok ?? [];
 
-  if (testverek.length === 0) {
-    console.log('Pakli.testverValtasa - VÉGE: nincs testvér');
+  if (szomszedok.length === 0) {
+    console.log('Pakli.szomszedValtasa - VÉGE: nincs szomszéd');
     return;
   }
 
-  const aktivPakli = this.allapot.paklikEsTestverek[kulcs]?.pakli ?? [];
+  const aktivPakli = this.allapot.paklikEsSzomszedok[kulcs]?.pakli ?? [];
   const aktivElem = aktivPakli.find(e => e.entitasId.toString() === kulcs);
   if (!aktivElem) {
-    console.log('Pakli.testverValtasa - VÉGE: az aktív elem nem található a pakliban');
+    console.log('Pakli.szomszedValtasa - VÉGE: az aktív elem nem található a pakliban');
     return;
   }
 
-  // A teljes testvér-sorrend előállítása – az AKTÍV elemmel EGYÜTT –, hogy
+  // A teljes szomszéd-sorrend előállítása – az AKTÍV elemmel EGYÜTT –, hogy
   // pozíció szerint (index ± 1) tudjunk lépni. A rendezés a KÖZÖS
-  // testverRendezes.js segédben él (a kacsacsőr-számok is onnan számolódnak,
+  // szomszedRendezes.js segédben él (a kacsacsőr-számok is onnan számolódnak,
   // így a kijelzett szám és a tényleges lépés sosem térhet el egymástól).
-  const { teljesSor, aktivIndex } = testverSzamok(aktivElem, testverek);
+  const { teljesSor, aktivIndex } = szomszedSzamok(aktivElem, szomszedok);
 
   // Cél-index a kívánt irány szerint.
   // 'kovetkezo' = lejjebb (index + 1); 'elozo' = feljebb (index - 1);
@@ -1129,7 +1129,7 @@ async testverValtasa(irany) {
 
   // Ha nincs hova lépni (kilóg a sorból, vagy már ott állunk) → nincs teendő.
   if (celIndex < 0 || celIndex >= teljesSor.length || celIndex === aktivIndex) {
-    console.log('Pakli.testverValtasa - VÉGE: nincs hova lépni', { irany, celIndex, aktivIndex });
+    console.log('Pakli.szomszedValtasa - VÉGE: nincs hova lépni', { irany, celIndex, aktivIndex });
     return;
   }
 
@@ -1137,35 +1137,35 @@ async testverValtasa(irany) {
   // oldalra „húznak" (legelso → mint elozo, legutolso → mint kovetkezo).
   const animIrany = (irany === 'elozo' || irany === 'legelso') ? 'elozo' : 'kovetkezo';
 
-  const celTestver = teljesSor[celIndex];
+  const celSzomszed = teljesSor[celIndex];
 
-  const celId = celTestver.entitasId.toString();
+  const celId = celSzomszed.entitasId.toString();
 
-  if (this.testverBetoltesAlatt === celId) {
-    console.log('Pakli.testverValtasa - VÉGE: már betöltés alatt', { celId });
+  if (this.szomszedBetoltesAlatt === celId) {
+    console.log('Pakli.szomszedValtasa - VÉGE: már betöltés alatt', { celId });
     return;
   }
 
-  console.log('Pakli.testverValtasa - cél testvér meghatározva', { celId, celTipus: celTestver.entitasTipus });
+  console.log('Pakli.szomszedValtasa - cél szomszéd meghatározva', { celId, celTipus: celSzomszed.entitasTipus });
 
   // Irány eltárolása az animációhoz (az ugrások is bal/jobb animációt kapnak)
   this.legutobbiIrany = animIrany;
 
   // Azonnali mentés, hogy részleges betöltés közben is helyes érték legyen.
-  // (Ez küldi a koino:aktivEntitasValtozas eseményt is, így a testvér-ugrás
+  // (Ez küldi a koino:aktivEntitasValtozas eseményt is, így a szomszéd-ugrás
   //  automatikusan bekerül a vissza/előre történetbe – külön jelzés nem kell.)
-  aktivEntitasMentese(celId, celTestver.entitasTipus);
+  aktivEntitasMentese(celId, celSzomszed.entitasTipus);
 
   // VÁLTOZÁS: nincs csonka fázis – közvetlenül a teljes betöltés indul
   // A betoltesAllapotMegjelenites ad vizuális visszajelzést betöltés közben
   this.betoltesAllapotMegjelenites();
 
-  this.testverBetoltesAlatt = celId;
+  this.szomszedBetoltesAlatt = celId;
   try {
     this.allapot.kivalasztottEntitasId = celId;
     this.kivalasztottIndex = 0;
 
-    await this.pakliLekerese(celId, celTestver.entitasTipus);
+    await this.pakliLekerese(celId, celSzomszed.entitasTipus);
     await this.kivalasztottSzovegFrissitese();
     await this.paklitRendel();
 
@@ -1175,24 +1175,24 @@ async testverValtasa(irany) {
       wrapper.setAttribute('data-irany', animIrany);
     }
   } catch (hiba) {
-    console.error('Pakli.testverValtasa - API hiba', { hiba: hiba.message });
+    console.error('Pakli.szomszedValtasa - API hiba', { hiba: hiba.message });
     this.hibaAllapotMegjelenites(hiba.message);
   } finally {
-    this.testverBetoltesAlatt = null;
+    this.szomszedBetoltesAlatt = null;
   }
 
-  console.log('Pakli.testverValtasa - VÉGE', { celId });
+  console.log('Pakli.szomszedValtasa - VÉGE', { celId });
 }
 
 // ----- CSONKA PAKLI MEGJELENÍTÉSE -----
-// A testvér alap adataiból azonnal renderel egyetlen kártyát fejléccel,
+// A szomszéd alap adataiból azonnal renderel egyetlen kártyát fejléccel,
 // a body helyén töltő animációval. API hívás nélkül fut.
-// @param {Object} testverElem - a testvér alap adatai (entitasId, entitasTipus, adatok, stb.)
+// @param {Object} szomszedElem - a szomszéd alap adatai (entitasId, entitasTipus, adatok, stb.)
 // @returns {Promise}
-async csonkaPakliMegjelenites(testverElem) {
+async csonkaPakliMegjelenites(szomszedElem) {
   console.log('Pakli.csonkaPakliMegjelenites - KEZDÉS', {
-    entitasId: testverElem.entitasId,
-    entitasTipus: testverElem.entitasTipus
+    entitasId: szomszedElem.entitasId,
+    entitasTipus: szomszedElem.entitasTipus
   });
 
   const kontener = document.getElementById(this.tartalmKontenerAzonosito);
@@ -1206,9 +1206,9 @@ async csonkaPakliMegjelenites(testverElem) {
   pakliWrapper.className = 'pakli-wrapper';
   pakliWrapper.id = 'pakli-wrapper';
 
-  // A testvér egyetlen kártyaként jelenik meg, kiválasztott állapotban
+  // A szomszéd egyetlen kártyaként jelenik meg, kiválasztott állapotban
   const kartya = this.kartyaPeldanyositasa(
-    testverElem,
+    szomszedElem,
     true, // kiválasztott: igen
     () => {}, // koppintás: üres, hamarosan felváltja a teljes render
     this.modalKontenerAzonosito,
@@ -1227,12 +1227,12 @@ async csonkaPakliMegjelenites(testverElem) {
 
   kontener.appendChild(pakliWrapper);
 
-  console.log('Pakli.csonkaPakliMegjelenites - VÉGE', { entitasId: testverElem.entitasId });
+  console.log('Pakli.csonkaPakliMegjelenites - VÉGE', { entitasId: szomszedElem.entitasId });
 }
 
 // ----- KIVÁLASZTOTT KÁRTYA GÖRGETÉSE -----
 // A kiválasztott kártya body-jának alját az alsó sáv tetejéhez igazítja,
-// smooth görgetéssel. Kártyaváltáskor, testvérváltáskor és renderelés után hívódik.
+// smooth görgetéssel. Kártyaváltáskor, szomszédváltáskor és renderelés után hívódik.
 _kivalasztottKartyaGorgetese() {
   console.log('Pakli._kivalasztottKartyaGorgetese - KEZDÉS', {
     kivalasztottIndex: this.kivalasztottIndex

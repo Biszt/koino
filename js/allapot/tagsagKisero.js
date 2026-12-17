@@ -51,22 +51,22 @@ const szerzoAlaku = (x) => typeof x === 'string' && AZONOSITO_MINTA.test(x);
 
 /**
  * Egy SZERZŐ tagsága a táramból: a horgonyai (a belépése, a koino létrehozása, a csomagja szelete) a saját eseményeiből,
- * a láncuk bejárása (`tagsagiEsemenyekGyujtese`), a csomagja — és a koino születése (a kívülről kapott, nem a csomagé).
+ * a láncuk bejárása (`tagsagiEsemenyekGyujtese`), a csomagja — és a koino létrejötte (a kívülről kapott, nem a csomagé).
  * @param {Object} tar
  * @param {string} koino
  * @param {string} szerzo
- * @param {Object|null} [koinoSzuletes] - a `KoinoLetrehozas` (ha ismert)
+ * @param {Object|null} [koinoLetrejotte] - a `KoinoLetrehozas` (ha ismert)
  * @returns {Promise<{r: Object, idx: Object}>} `r` = `szerzoTagsaga`
  */
-export async function szerzoTagsagaTarbol(tar, koino, szerzo, koinoSzuletes = null) {
+export async function szerzoTagsagaTarbol(tar, koino, szerzo, koinoLetrejotte = null) {
   const sajat = (await azonossagEsemenyei(tar, szerzo)).filter((e) => esemenyKoinoja(e) === koino);
   const horgonyok = new Set();
   for (const e of sajat) {
     if (HORGONY_TIPUSOK.has(e.tipus)) horgonyok.add(e.azonosito);   // ⭐ D118 (④a): a bekapcsolódás is
     if (e.tipus === TAGSAGI_CSOMAG && typeof e.entitas === 'string') horgonyok.add(e.entitas);
   }
-  // ⛔ A koino születése (a MIÉNK) az első: egy hamis koino-létrehozás egy csomagban így nem ad tagságot (mint a kapunál).
-  const lista = koinoSzuletes ? [koinoSzuletes] : [];
+  // ⛔ A koino létrejötte (a MIÉNK) az első: egy hamis koino-létrehozás egy csomagban így nem ad tagságot (mint a kapunál).
+  const lista = koinoLetrejotte ? [koinoLetrejotte] : [];
   for (const h of [...horgonyok].slice(0, HORGONY_KORLAT)) lista.push(...await tagsagiEsemenyekGyujtese(tar, koino, h));
   lista.push(...sajat.filter((e) => e.tipus === TAGSAGI_CSOMAG));
   const idx = tagsagiIndex(lista, koino);
@@ -79,20 +79,20 @@ export async function szerzoTagsagaTarbol(tar, koino, szerzo, koinoSzuletes = nu
 
 /**
  * A kért szerzők tagsági kísérői: szerzőnként a legutóbbi tagsági csomagja, vagy ha nincs, a tagsági lánca (amennyit a
- * táramból bizonyítani tudok). Egy eseményt egyszer adunk (a láncok közös ősei), legfeljebb `korlat`-ot és `bajtKorlat`
+ * táramból bizonyítani tudok). Egy eseményt egyszer adunk (a láncok közös tövei), legfeljebb `korlat`-ot és `bajtKorlat`
  * bájtot — ⭐ D113: egy szerzőét EGÉSZBEN vagy sehogy (ami nem fér bele, az a következő válaszban jön; a kérdezőnél addig
  * függő marad).
  * @param {Object} tar
  * @param {string} koino
  * @param {Array<string>} szerzok
  * @param {Object} [b]
- * @param {Object|null} [b.koinoSzuletes]
+ * @param {Object|null} [b.koinoLetrejotte]
  * @param {number} [b.szerzoKorlat]
  * @param {number} [b.korlat]
  * @param {number} [b.bajtKorlat] - a kézi út (fájl) `Infinity`-t ad: ott nincs sor-korlát
  * @returns {Promise<Array<Object>>}
  */
-export async function tagsagiKiserok(tar, koino, szerzok, { koinoSzuletes = null, szerzoKorlat = TAGSAG_KERDES_KORLAT,
+export async function tagsagiKiserok(tar, koino, szerzok, { koinoLetrejotte = null, szerzoKorlat = TAGSAG_KERDES_KORLAT,
   korlat = TAGSAG_VALASZ_KORLAT, bajtKorlat = TAGSAG_VALASZ_BAJT } = {}) {
   const ki = new Map();
   let bajt = 0;
@@ -103,7 +103,7 @@ export async function tagsagiKiserok(tar, koino, szerzok, { koinoSzuletes = null
       .sort((a, b) => (b.ido - a.ido) || (b.sorszam - a.sorszam))[0];
     let sajat = csomag ? [csomag] : null;
     if (!sajat) {
-      const { r, idx } = await szerzoTagsagaTarbol(tar, koino, sz, koinoSzuletes);
+      const { r, idx } = await szerzoTagsagaTarbol(tar, koino, sz, koinoLetrejotte);
       if (!r.igen || !r.horgony) continue;
       sajat = (tagsagiLanc(idx, r.horgony) ?? []).filter(Boolean);
     }
@@ -125,14 +125,14 @@ export async function tagsagiKiserok(tar, koino, szerzok, { koinoSzuletes = null
  * @param {Object} b.tar
  * @param {string} b.koino
  * @param {{olvas: Function, ir: Function}} b.tarolo - `tagsagFuggoTarolo` ({ szerzok: { [szerző]: { ido, probak } } })
- * @param {Function} [b.koinoSzuletes] - async () → a `KoinoLetrehozas` (vagy null)
+ * @param {Function} [b.koinoLetrejotte] - async () → a `KoinoLetrehozas` (vagy null)
  * @param {Function} b.mentes - async (események) → { uj, ujAzonositok } — a kapu (`beolvasztas`)
  * @param {Map} [b.ismert] - szerző → igaz: akiről már tudjuk, hogy tag (a folyamat életében — megosztható a kapuval)
  * @param {string} [b.sajatSzerzo] - én: ha meghívtak, de a saját tagságom nem bizonyítható, magamat is kérdezem (a
  *   meghívóm össze tudja rakni a láncomat)
  * @param {Function} [b.most]
  */
-export function tagsagKerdo({ tar, koino, tarolo, koinoSzuletes = async () => null, mentes, ismert = new Map(),
+export function tagsagKerdo({ tar, koino, tarolo, koinoLetrejotte = async () => null, mentes, ismert = new Map(),
   sajatSzerzo = null, most = () => Date.now() }) {
   const takaritas = (t) => {
     const n = most();
@@ -145,7 +145,7 @@ export function tagsagKerdo({ tar, koino, tarolo, koinoSzuletes = async () => nu
   };
   const tagE = async (sz) => {
     if (ismert.has(sz)) return true;
-    const { r } = await szerzoTagsagaTarbol(tar, koino, sz, await koinoSzuletes());
+    const { r } = await szerzoTagsagaTarbol(tar, koino, sz, await koinoLetrejotte());
     if (r.igen) ismert.set(sz, true);
     return r.igen;
   };

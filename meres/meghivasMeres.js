@@ -34,7 +34,7 @@
 //   · nincs benne kulcs, aláírás, esemény, hálózat — ez GRÁF-kísérlet, nem koino-kísérlet;
 //   · a meghívási hajlandóság optimista: aki bemutatkozott és jogosult, az meg is hív.
 //     Ez MINDKÉT oldalra egyformán igaz, tehát nem a támadó javára torzít;
-//   · a séta paraméterei (200 séta, 10 lépés) a `szigetMeres.js`-ből örököltek, nincsenek
+//   · a séta paraméterei (200 séta, 10 lépés) a `szigetMeres.js`-ből átvettek, nincsenek
 //     hangolva;
 //   · a világ „kis világ": a találkozók 10%-a távoli. ⚠️ Ezt a korábbi mérés kényszerítette
 //     ki (egy tiszta körben nincs is tenger, csak part) — és egyben FELTÉTEL: egy teljesen
@@ -866,7 +866,7 @@ function jelzesMerese(e, mag) {
  * tudtuk megmagyarázni. Egy szám, aminek nem ismerjük az okát, nem tudás — a projektben
  * ez már többször megbosszulta magát. Két gyanú, mindkettő mérhető:
  *
- *   H1 — a hidak GYENGÉK maradnak: a legtöbb hamis későn születik, tehát az élük nem
+ *   H1 — a hidak GYENGÉK maradnak: a legtöbb hamis későn létrejön, tehát az élük nem
  *        gyűjt elég ismétlést a futás végéig.
  *   H2 — ⭐ a hidak ERŐSEK, de hiába: a megtévesztett ember saját környezete is
  *        elhamisodik (több száz hamis szomszéd), tehát a séta a hídon átlépve VISSZAESIK
@@ -1116,7 +1116,7 @@ function lancMerese(vilag, kezdo) {
     szint = kovetkezo;
     melyseg++;
   }
-  return { osHalmaz: latott.size - 1, melyseg };
+  return { toHalmaz: latott.size - 1, melyseg };
 }
 
 /** Egy teljes futas a ket lepcsovel. */
@@ -1193,7 +1193,7 @@ function lepcsoMeres() {
     const max = (mezo) => (mertek.length ? Math.max(...mertek.map((x) => x[mezo])) : 0);
     const visszavont = vilag.visszavont ? vilag.visszavont.size : 0;
     sorok.push({ mag, tag, lepcso2, tanusito, hamisTag, hamisLepcso2, visszavont,
-                 osAtl: atl('osHalmaz'), osMax: max('osHalmaz'),
+                 toAtl: atl('toHalmaz'), toMax: max('toHalmaz'),
                  melyAtl: atl('melyseg'), melyMax: max('melyseg') });
   }
 
@@ -1221,7 +1221,7 @@ function lepcsoMeres() {
   const sz2 = [36, 14, 14];
   kiir(sor(['', 'atlag', 'legnagyobb'], sz2));
   kiir(sor(['OS-HALMAZ (hany embert kell megnezni)',
-            Math.round(atlag('osAtl') * 10) / 10, legnagyobb('osMax')], sz2));
+            Math.round(atlag('toAtl') * 10) / 10, legnagyobb('toMax')], sz2));
   kiir(sor(['MELYSEG (hany szint az alapitokig)',
             Math.round(atlag('melyAtl') * 10) / 10, legnagyobb('melyMax')], sz2));
 

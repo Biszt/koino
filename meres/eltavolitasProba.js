@@ -4,13 +4,13 @@
 //
 // ⭐ Hogy a törlés (`js/telepites/eltavolitas.js`, az `eltavolitas` parancs, a lap `/api/eltavolitas`-a, a két szkript) a döntés
 // szerint jár:
-//   · A TERV (TE1 (B)): az egész programnál a program mappája és a testvérei, a letöltés maradéka, az adat, az asztali ikon (csak ha a
+//   · A TERV (TE1 (B)): az egész programnál a program mappája és a szomszédai, a letöltés maradéka, az adat, az asztali ikon (csak ha a
 //     koino indítóját hívja), a Termux indítója (csak ha a koino mappájára mutat) és a `termux.properties` koino-sora; egy koinónál a
 //     mappája és az őrjárata naplója — és a helyi jegyzékekből (becenevek, tér, nézetek, a lap utolsó koinoja) csak ő kerül ki;
 //   · ⛔ a csomagok (TE3): csak a nem „már a gépen volt”-ak kínálódnak, és csak a KÉRTEK kerülnek a szkript tervébe — alapból egy sem;
 //   · ⛔ a csere-kulcs (TE2 (A)): ha ezen a készüléken van az azonosság kulcsa, nyugtázás nélkül nem indul (a parancs és a lap sem);
 //   · ⛔ amit soha: egy git-tár (Windowson — egy fejlesztő munkakönyvtára), az otthon mappa, egy meghajtó gyökere;
-//   · a parancs a kulcs születése ELŐTT fut: egy friss adat-mappában nem születik azonosság;
+//   · a parancs a kulcs létrejötte ELŐTT fut: egy friss adat-mappában nem jön létre azonosság;
 //   · ⭐ D136 (③): a Windows „Alkalmazások” bejegyzése — a telepítő írja (a név, a hely, az Eltávolítás parancsa), a törlés csak
 //     akkor veszi ki, ha EZT a programot mondja, és csak hibátlan törlés után (különben onnan újra próbálható); az Eltávolítás gombja
 //     ugyanazt a törlést futtatja, ugyanabban az ablakban;
@@ -112,9 +112,9 @@ function programFolyamataiLe(program) {
 
 // ===== ⭐ A TERV — az egész program =====
 
-// Rontás: a testvérek kimaradnak → a `-regi` és a fejlesztési másolat megmarad → bukik; az ikon tartalmát nem nézi → az idegen „koino”
+// Rontás: a szomszédok kimaradnak → a `-regi` és a fejlesztési másolat megmarad → bukik; az ikon tartalmát nem nézi → az idegen „koino”
 // ikon is törlődne → bukik; a „már a gépen volt” Node.js is felkínálva → bukik; a kezelőnél nem kér nyugtát → bukik.
-proba('⭐ az egész program terve (Windows): a program és a testvérei, a letöltés, az adat, a koino ikonja — az idegen ikon nem; a Node.js felkínálva, ha a koino tette fel; a kezelőnél nyugta kell', async () => {
+proba('⭐ az egész program terve (Windows): a program és a szomszédai, a letöltés, az adat, a koino ikonja — az idegen ikon nem; a Node.js felkínálva, ha a koino tette fel; a kezelőnél nyugta kell', async () => {
   const otthon = await ujMappa('koino-elt-');
   try {
     const program = join(otthon, 'koino');
@@ -278,9 +278,9 @@ proba('⭐ egy koino terve: a mappája és az őrjárata naplója; a jegyzékekb
 
 // ===== ⭐⭐ ÉLESBEN, WINDOWSON — a lapról és a parancsból =====
 
-// Rontás: a parancs a kulcs születése után fut → egy friss mappában azonosság születik → bukik; a lap nyugta nélkül is indít → bukik;
+// Rontás: a parancs a kulcs létrejötte után fut → egy friss mappában azonosság létrejön → bukik; a lap nyugta nélkül is indít → bukik;
 // a szkript nem állítja le a felületet → a mappa foglalt, megmarad → bukik; a szkript magát nem törli → bukik.
-proba('⭐⭐ ÉLESBEN (Windows): a parancs nem szül azonosságot; nyugta nélkül sem a parancs, sem a lap nem indít; a lapról indított törlés leállítja a felületet, a program, a testvére és az adat eltűnik, és a szkript is', async () => {
+proba('⭐⭐ ÉLESBEN (Windows): a parancs nem szül azonosságot; nyugta nélkül sem a parancs, sem a lap nem indít; a lapról indított törlés leállítja a felületet, a program, a szomszédja és az adat eltűnik, és a szkript is', async () => {
   if (!WINDOWS) { process.stdout.write('    (nem Windows — kihagyva)\n'); return true; }
   const otthon = await ujMappa('koino-elt-e-');
   const program = join(otthon, 'koino');
@@ -293,9 +293,9 @@ proba('⭐⭐ ÉLESBEN (Windows): a parancs nem szül azonosságot; nyugta nélk
     await fajl(join(program + '-regi', 'koino.js'));
     await mkdir(tmp, { recursive: true });
     const env = { KOINO_ADAT: adat, TEMP: tmp, TMP: tmp, KOINO_ELTAVOLITAS_REJTETT: 'igen', KOINO_ELTAVOLITAS_VARAKOZAS: '1' };
-    // 1. a parancs egy friss mappában: a terv, de azonosság nem születik
+    // 1. a parancs egy friss mappában: a terv, de azonosság nem jön létre
     const friss = await fut(program, env, 'eltavolitas');
-    const nemSzuletett = !existsSync(join(adat, 'kulcs.json'));
+    const nemLetrejott = !existsSync(join(adat, 'kulcs.json'));
     // 2. a felület (ez szül kezelő azonosságot) — a lap a menüt és az ablakot kiszolgálja
     felulet = spawn(process.execPath, [join(program, 'koino.js'), 'felulet', String(PORT)],
       { env: { ...process.env, KOINO_NAPLO: '', KOINO_DHT_BELEPOK: 'nincs', KOINO_TUKOR: '127.0.0.1:9', ...env }, cwd: tmp, windowsHide: true });
@@ -322,7 +322,7 @@ proba('⭐⭐ ÉLESBEN (Windows): a parancs nem szül azonosságot; nyugta nélk
     const szkriptEltunt = await amig(async () => !(await readdir(tmp)).some((f) => f.startsWith('koino-eltavolitas-')), 10);
     const jo = {
       frissTerv: friss.kod === 0 && friss.ki.includes('az egész program') && friss.ki.includes('eltavolitas igen'),
-      nemSzuletett,
+      nemLetrejott,
       lap: menu.includes("felirat: 'A program törlése erről a készülékről…'") && ablak === 200 && css === 200,
       terv: terv.lehet === true && terv.nyugtaKell === true && terv.torlendo?.some((x) => x.ut === program + '-regi')
         && terv.csereKulcsSorai?.length > 0,
@@ -445,7 +445,7 @@ function ps(parancs, env = {}) {
     + parancs], { encoding: 'utf8', windowsHide: true, timeout: 120000, env: { ...process.env, ...env } }).trim();
 }
 
-/** A próba-kulcs törlése — és a szülője, ha már üres (a próbák után ne maradjon `koino-proba` ág). */
+/** A próba-kulcs törlése — és a töve, ha már üres (a próbák után ne maradjon `koino-proba` ág). */
 const kulcsTorlese = (k) => {
   try {
     ps("Remove-Item -LiteralPath '" + k + "' -Recurse -Force -ErrorAction SilentlyContinue; $sz = 'HKCU:\\Software\\koino-proba'; "

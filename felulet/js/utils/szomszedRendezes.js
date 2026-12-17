@@ -1,11 +1,11 @@
-// frontend/js/utils/testverRendezes.js
+// frontend/js/utils/szomszedRendezes.js
 
-// ===== TESTVÉR-SOR KÖZÖS RENDEZÉSE =====
-// Felelősség: a testvér-entitások EGYETLEN, közös rendezési szabálya.
-// A kiválasztott entitás és a testvérei ez alapján kerülnek sorba, és
-// MINDEN testvér-navigációs funkció ebből a sorból dolgozik:
-//   - Pakli.testverValtasa: pozíció szerinti lépegetés (index ± 1)
-//   - Pakli.testverJelzoFrissitese: a ‹ N / N › kacsacsőr-számok
+// ===== SZOMSZÉD-SOR KÖZÖS RENDEZÉSE =====
+// Felelősség: a szomszéd-entitások EGYETLEN, közös rendezési szabálya.
+// A kiválasztott entitás és a szomszédai ez alapján kerülnek sorba, és
+// MINDEN szomszéd-navigációs funkció ebből a sorból dolgozik:
+//   - Pakli.szomszedValtasa: pozíció szerinti lépegetés (index ± 1)
+//   - Pakli.szomszedJelzoFrissitese: a ‹ N / N › kacsacsőr-számok
 // FONTOS: a rendezés csak itt élhet — ha két helyen lenne lekódolva,
 // a kijelzett szám és a tényleges lépés széttarthatna.
 //
@@ -16,12 +16,12 @@
 
 // ----- ÖSSZEHASONLÍTÓ FÜGGVÉNY -----
 // A rendezési szabály magja — sort() comparator formában, hogy bármely
-// testvér-lista (pakli-testvérek, Struktúra nézet fa-elrendezés gyerek-sorrendje)
+// szomszéd-lista (pakli-szomszédok, Struktúra nézet fa-elrendezés hajtás-sorrendje)
 // ugyanazzal a szabállyal rendezhessen.
 // @param {Object} a - egyik elem (entitasId, hierarchikusOsszesPont, letrehozva)
 // @param {Object} b - másik elem
 // @returns {number} sort() szerinti előjeles eredmény
-export function testverOsszehasonlitas(a, b) {
+export function szomszedOsszehasonlitas(a, b) {
   const pontKulonbseg = (b.hierarchikusOsszesPont ?? 0) - (a.hierarchikusOsszesPont ?? 0);
   if (pontKulonbseg !== 0) return pontKulonbseg;
   const idoKulonbseg = new Date(a.letrehozva ?? 0) - new Date(b.letrehozva ?? 0);
@@ -30,25 +30,25 @@ export function testverOsszehasonlitas(a, b) {
 }
 
 // ----- TELJES SOR ELŐÁLLÍTÁSA -----
-// Az aktív elemet és a testvéreit EGYÜTT rendezi sorba.
+// Az aktív elemet és a szomszédait EGYÜTT rendezi sorba.
 // @param {Object} aktivElem - a kiválasztott entitás pakli-eleme
 //   (kell: entitasId, hierarchikusOsszesPont, letrehozva)
-// @param {Array} testverek - a testvérek listája (ugyanilyen mezőkkel)
-// @returns {Array} a rendezett teljes sor (aktív elem + testvérek)
-export function testverTeljesSor(aktivElem, testverek) {
-  return [aktivElem, ...testverek].sort(testverOsszehasonlitas);
+// @param {Array} szomszedok - a szomszédok listája (ugyanilyen mezőkkel)
+// @returns {Array} a rendezett teljes sor (aktív elem + szomszédok)
+export function szomszedTeljesSor(aktivElem, szomszedok) {
+  return [aktivElem, ...szomszedok].sort(szomszedOsszehasonlitas);
 }
 
-// ----- TESTVÉR-SZÁMOK KISZÁMÍTÁSA -----
+// ----- SZOMSZÉD-SZÁMOK KISZÁMÍTÁSA -----
 // A rendezett sorban megadja az aktív elem helyét és a két irányban
-// lévő testvérek számát.
+// lévő szomszédok számát.
 // 'elozo'     = a sorban ELŐRÉBB állók (magasabb pont felé) → BAL kacsacsőr
 // 'kovetkezo' = a sorban HÁTRÉBB állók (alacsonyabb pont felé) → JOBB kacsacsőr
 // @param {Object} aktivElem - a kiválasztott entitás pakli-eleme
-// @param {Array} testverek - a testvérek listája
+// @param {Array} szomszedok - a szomszédok listája
 // @returns {Object} { teljesSor, aktivIndex, elozoSzam, kovetkezoSzam }
-export function testverSzamok(aktivElem, testverek) {
-  const teljesSor = testverTeljesSor(aktivElem, testverek);
+export function szomszedSzamok(aktivElem, szomszedok) {
+  const teljesSor = szomszedTeljesSor(aktivElem, szomszedok);
   const aktivIndex = teljesSor.findIndex(
     (elem) => elem.entitasId.toString() === aktivElem.entitasId.toString()
   );

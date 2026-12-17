@@ -91,7 +91,7 @@ proba('⭐ A jelszó a CÍMSORBÓL is jó — ezt tudod kézzel átadni', () => 
   return v.allapot === 200 && v.test.includes('koino');
 }));
 
-proba('⭐ D101 (M5): a jelszó `Authorization: Bearer` alakban is jó (az örökölt Struktúra-modál így küldi) — a rossz nem', () => kapuval(async (kapu) => {
+proba('⭐ D101 (M5): a jelszó `Authorization: Bearer` alakban is jó (az átvett Struktúra-modál így küldi) — a rossz nem', () => kapuval(async (kapu) => {
   // ⚠️ Az `/api/`-n mérjük: a lap váza (`/`) szándékosan jelszó nélkül is betölt.
   const jo = await keres(kapu.port, '/api/en', { fejlecek: { authorization: 'Bearer ' + JELSZO } });
   const rossz = await keres(kapu.port, '/api/en', { fejlecek: { authorization: 'Bearer ' + 'x'.repeat(JELSZO.length) } });
@@ -128,7 +128,7 @@ proba('Az ismeretlen végpont 404 — a kezelő nemet mondhat', () => kapuval(as
 // ===================================
 
 // ⚠️⚠️ A JELSZÓ HATÁRA 2026-09-06-án AZ `/api/`-RA TOLÓDOTT (5.3) — és a próbák ezt
-// követik. Az ok: az örökölt kártyák sima `fetch('./html/…')`-lel töltik a sablonjukat, a
+// követik. Az ok: az átvett kártyák sima `fetch('./html/…')`-lel töltik a sablonjukat, a
 // CSS `<link>`-kel jön; **egyik sem küld fejlécet**. A választás nem a kártyák átírása volt
 // (elveszne, hogy változatlanul jönnek) és nem is süti (az minden kéréssel automatikusan
 // menne — épp a CSRF-et hozná vissza), hanem: **a jelszó oda kerül, ahol az ADAT van.**
@@ -480,20 +480,20 @@ proba('⛔ Jelszó-mentes lista NÉLKÜL minden /api/ zárva marad (ez az alapé
   }, { kezelo: async () => ({ adat: { ez: 'titok' } }) }));
 
 // ===================================
-// 7. ⭐⭐ AZ ÖRÖKÖLT KÓD BÁJTRA UGYANAZ (5.3, 5.7) — forrás-próba
+// 7. ⭐⭐ AZ ÁTVETT KÓD BÁJTRA UGYANAZ (5.3, 5.7) — forrás-próba
 // ===================================
 //
-// ⭐ A koino felülete a prototípusból öröklődik (D22), és ennek az az ÉRTÉKE, hogy a
+// ⭐ A koino felülete a prototípusból jön át (D22), és ennek az az ÉRTÉKE, hogy a
 // fájlok **bájtra ugyanazok**: amit a prototípuson évekig csiszoltak, azt nem írjuk újra,
 // és nem csúszik szét a kettő. Az 5.3-ban a kártyák jöttek így, az 5.7-ben a
 // szövegszerkesztő.
 //
-// ⛔ EZT KÖNNYŰ ELVESZÍTENI. Egy „gyors javítás" az örökölt fájlban észrevétlenül
+// ⛔ EZT KÖNNYŰ ELVESZÍTENI. Egy „gyors javítás" az átvett fájlban észrevétlenül
 // elszakítja a kettőt, és onnantól a prototípus már nem a forrás, csak egy hasonló kód.
 // Ezért méri próba, ami MEGNEVEZI az eltérő fájlt.
 //
 // ⚠️ AMI SZÁNDÉKOSAN ELTÉR, azt itt soroljuk fel — a lista maga a dokumentáció arról, hogy
-// mit kellett a P2P miatt átírni. ⭐ **NÉGY fájl, több ezer sor örökölt kód mellett.**
+// mit kellett a P2P miatt átírni. ⭐ **NÉGY fájl, több ezer sor átvett kód mellett.**
 const SZANDEKOSAN_MAS = [
   'utils/apiHelper.js',        // JWT → a helyi kapu jelszava (D15)
   'utils/authHelper.js',       // a koinoban nincs bejelentkezés (D15)
@@ -515,7 +515,16 @@ const SZANDEKOSAN_MAS = [
   // ⭐⭐ D135 ③b (Csaba, 2026-12-11: „A pakli helyére, sorban”): a síkidom nem ablak, hanem a pakli helyén áll (a lap közös keretében)
   'components/modals/SikidomModal.js',
   // 🌳 D143 (Csaba, 2026-12-15: „a szülő gyermek kifejezés, a fa struktúrában, nem tetszik”): a fa-nyelv — tő, hajtás, szomszéd
-  'components/kartya/Kartya.js', 'components/modals/TudatpontModal.js', 'components/TestverJelzo.js'
+  'components/kartya/Kartya.js', 'components/modals/TudatpontModal.js', 'components/SzomszedJelzo.js',
+  // 🌳 D143 ② (Csaba, 2026-12-17: „ezeket is át kell nevezni”): a fa-nyelv a belső nevekben és a megjegyzésekben is — a
+  // prototípusból átvett fájlok közül ezekben volt család-szó (a DOM és a komponensek fája is tő, hajtás, szomszéd)
+  'components/modals/GondolatModal.js', 'components/modals/HozzajarulokModal.js', 'components/modals/KategoriaModal.js',
+  'components/modals/Modal.js', 'components/Pakli.js', 'components/szovegSzerkeszto/blokkok/EntitasHivatkozasBlokk.js',
+  'components/szovegSzerkeszto/blokkok/FajlBlokk.js', 'components/szovegSzerkeszto/blokkok/KepBlokk.js',
+  'components/szovegSzerkeszto/blokkok/LinkBlokk.js', 'components/szovegSzerkeszto/blokkok/SzovegBlokk.js',
+  'components/szovegSzerkeszto/eszkoztar/BlokktipusSav.js', 'components/szovegSzerkeszto/FeltoltesKezelo.js',
+  'components/szovegSzerkeszto/SzovegSzerkeszto.js', 'utils/faElrendezes.js', 'utils/sanitizeHelper.js', 'utils/sikidomHorgony.js',
+  'utils/sikidomMeret.js', 'utils/sikidomNagyitas.js', 'utils/sikidomPakolas.js', 'utils/sikidomRajzolo.js', 'utils/sikidomTar.js'
 ];
 // ⭐ HÁROM FÁJL — és a `FeltoltesKezelo` 2026-09-12-óta MÁR NEM köztük van: a fájl-réteg
 // megépültével bájtra visszakerült a prototípus változata, és csak az `apiHelper` két
@@ -535,7 +544,7 @@ const HELYORZO_JELE = "from './helyorzoModal.js'";
 const PROGRAM_GYOKER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PROTOTIPUS_GYOKER = process.env.KOINO_PROTOTIPUS ?? join(PROGRAM_GYOKER, '..', 'koino_1.1');
 
-proba('⭐⭐ Az ÖRÖKÖLT felület-fájlok BÁJTRA ugyanazok, mint a prototípusban', async () => {
+proba('⭐⭐ Az ÁTVETT felület-fájlok BÁJTRA ugyanazok, mint a prototípusban', async () => {
   const proto = join(PROTOTIPUS_GYOKER, 'frontend', 'js');
   const mienk = join(PROGRAM_GYOKER, 'felulet', 'js');
 
@@ -582,12 +591,13 @@ proba('⭐⭐ Az ÖRÖKÖLT felület-fájlok BÁJTRA ugyanazok, mint a prototíp
   return true;
 });
 
-proba('⭐ …és a próba NEM VAK: egy örökölt fájl megváltoztatását észreveszi', async () => {
+proba('⭐ …és a próba NEM VAK: egy átvett fájl megváltoztatását észreveszi', async () => {
   // ⛔ A fenti próba önmagában akkor is „zöld", ha MINDEN fájlt kihagy (nincs `frontend/`,
   // csupa helyőrző, elgépelt útvonal). Ezért mérjük meg, hogy tényleg **összevet**: egy
-  // ismert örökölt fájlt elrontunk a memóriában, és ugyanazzal a szabállyal nézzük.
-  // ⭐ 2026-12-17 (D143): a Kartya.js a fa-nyelv miatt szándékosan eltér — a minta a Pakli.js (1329 sor, bájtra a prototípusé)
-  const relativ = 'components/Pakli.js';
+  // ismert átvett fájlt elrontunk a memóriában, és ugyanazzal a szabállyal nézzük.
+  // ⭐ 2026-12-17 (D143): a Kartya.js, majd (D143 ②) a Pakli.js is a fa-nyelv miatt szándékosan eltér — a minta a HamburgerMenu.js
+  // (bájtra a prototípusé)
+  const relativ = 'components/HamburgerMenu.js';
 
   let proto;
   try {

@@ -2,7 +2,7 @@
 
 // ===== SÍKIDOM-PAKOLÁS (szabad ívek számítása) =====
 //
-// Felelősség: egy szülőn belül elhelyezni a testvéreket úgy, hogy ne fedjék át
+// Felelősség: egy tövön belül elhelyezni a szomszédokat úgy, hogy ne fedjék át
 // egymást, és a kép tömör legyen.
 //
 // A MÓDSZER
@@ -33,14 +33,14 @@
 // méret-ugrásoknál (59 049-szeres szomszéd-arány) is.
 //
 // AMI KIMARAD, MERT NEM KELL
-//   - Nincs szülő-perem korlát. A gyerekek együttes területe a hierarchikus
-//     össztudatpont miatt legfeljebb a szülő 1/20-a, tehát hússzoros a tartalék;
-//     a mérés szerint a külső perem 0,25–0,37 között marad (a szülő sugara 1).
+//   - Nincs tő-perem korlát. A hajtások együttes területe a hierarchikus
+//     össztudatpont miatt legfeljebb a tő 1/20-a, tehát hússzoros a tartalék;
+//     a mérés szerint a külső perem 0,25–0,37 között marad (a tő sugara 1).
 //     A mérőpróba ezt ELLENŐRZI — ha valaha kilógna, azonnal kiderül.
 //   - Nincs véletlen: holtversenynél a középtávolság, majd a szög, végül az
 //     azonosító dönt. Ugyanaz az adat mindig ugyanazt a képet adja.
 //
-// A visszaadott helyek a SZÜLŐ KÖZÉPPONTJÁHOZ képest, a SZÜLŐ SUGARÁNAK
+// A visszaadott helyek a TŐ KÖZÉPPONTJÁHOZ képest, a TŐ SUGARÁNAK
 // egységében értendők — pontosan ezt várja a horgony-modul (relX, relY).
 //
 // HOGYAN SKÁLÁZÓDIK
@@ -258,15 +258,15 @@ function magMerese(korok) {
 }
 
 // ===== HOLTVERSENY-DÖNTŐ: A FRISSEBB A „KISEBB" (Csaba, 2026-08-11) =====
-// Felelősség: azonos méretű testvérek sorrendje. A FRISSEBB kerül előrébb, vagyis
-// BELJEBB. Ugyanaz a szabály, amivel a Pakli sorolja be az egyenlő testvéreket
-// (`testverRendezes.js`: pont csökkenő → `letrehozva` növekvő), csak innen nézve:
+// Felelősség: azonos méretű szomszédok sorrendje. A FRISSEBB kerül előrébb, vagyis
+// BELJEBB. Ugyanaz a szabály, amivel a Pakli sorolja be az egyenlő szomszédokat
+// (`szomszedRendezes.js`: pont csökkenő → `letrehozva` növekvő), csak innen nézve:
 // a Pakli sorának a VÉGÉN álló legfrissebb az, ami itt a KÖZÉPRE kerül.
 //
 // MIÉRT KELLETT (mérve, 2026-08-11): korábban itt is, a LETÖLTÉSNÉL is növekvő
 // AZONOSÍTÓ döntött a holtversenyben. Így a LEGKORÁBBAN letöltött lett a LEGBELSŐ —
 // pontosan fordítva, mint amire a nézet épül („ami később érkezik, az beljebb
-// való"). A következmény: azonos méretű testvéreknél a később érkezők CSAK KIFELÉ
+// való"). A következmény: azonos méretű szomszédoknál a később érkezők CSAK KIFELÉ
 // kerülhettek, tehát a középen fenntartott lyukat soha nem tudták kitölteni.
 // A valódi adatban 10 405 gyökérből 10 005 egypontos — vagyis ez nem elméleti eset,
 // hanem gyakorlatilag az egész adathalmaz.
@@ -294,13 +294,13 @@ export function pakolasiSorrend(a, b) {
 
 // ===== A PAKOLÁS =====
 /**
-* Testvérek elhelyezése a szülőn belül, növekvő méret szerint kifelé.
+* Szomszédok elhelyezése a tövön belül, növekvő méret szerint kifelé.
 *
-* @param {Array} elemek - [{ id, sugar }] — a sugarak a SZÜLŐ sugarához
+* @param {Array} elemek - [{ id, sugar }] — a sugarak a TŐ sugarához
 *   viszonyítva. A rendezést a modul végzi (növekvő, holtversenynél azonosító).
 * @param {Object} opciok
 * @param {number} [opciok.magSugar=0] - az ÜRES MAG sugara. Akkor adjuk meg, ha
-*   van még meg nem jelenített testvér: ide egyetlen kör sem léphet be, és a
+*   van még meg nem jelenített szomszéd: ide egyetlen kör sem léphet be, és a
 *   peremén sorra előbukkannak az újak, ahogy az e-ember nagyít. Ha 0, akkor
 *   nincs mag, és a legkisebb kör a KÖZÉPPONTBA kerül.
 * @param {Array} [opciok.kornyezet=[]] - már lerakott, HELYBEN MARADÓ körök
@@ -376,7 +376,7 @@ export function pakolas(elemek, opciok = {}) {
       //     és mivel növekvő méretben pakolunk, a legkisebbek ide valók. Enélkül
       //     — amikor van befagyasztott környezet — senki nem kerülne a mag mellé,
       //     és a középső üresség a célérték TÍZSZERESÉRE nőtt (mérve 3000
-      //     testvérnél). Ha a mag pereme körbeért, többé nem próbálkozunk vele.
+      //     szomszédnál). Ha a mag pereme körbeért, többé nem próbálkozunk vele.
       //
       //  2. A LEGUTÓBB LERAKOTT kör: ott van a „munkafront", onnan marad tömör
       //     a kép.

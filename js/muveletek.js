@@ -119,7 +119,7 @@ const ELISMERES_HORGONY = 12;
  *
  * ⚠️ ELŐBB A DARAB, CSAK UTÁNA AZ ESEMÉNY: így egy aláírt esemény soha nem hivatkozik olyan
  * darabra, ami a saját gépünkön nincs meg. (Ha az esemény mentése utána bukik, a darab
- * árván marad — ártalmatlan: a neve a tartalma.)
+ * tő nélkül marad — ártalmatlan: a neve a tartalma.)
  *
  * ⛔ HA NINCS DARAB-TÁR, NEM TESSZÜK A SZÖVEGET CSENDBEN AZ ESEMÉNYBE — megnevezett hibával
  * leállunk. *Egy elhallgatott döntés-szegés rosszabb, mint egy megtagadott művelet.*
@@ -166,7 +166,7 @@ async function esemenytTeszek(kornyezet, tipus, adat, beallitas = {}) {
   // ⛔⛔ D70 (2026-09-26): A TÁR MÖGÖTT AZ ÍRÓ ÁLL. Egy készüléken több folyamat ír a saját
   // láncunkba (az őrjárat felszabadítása, a második ablak parancsa, a felület); az író a SAJÁT
   // új eseményt csak a lánc VÉGÉRE engedi. Ha közben egy másik folyamat írt, a válasz
-  // „ELAVULT": frissítünk, és a lánc új végéről újra aláírunk. *Elágazás így nem születhet.*
+  // „ELAVULT": frissítünk, és a lánc új végéről újra aláírunk. *Elágazás így nem jöhet létre.*
   //
   // ⚠️ Az ADAT is újraszámolódhat (függvényként adva): a tudatpont bemondott összege a saját
   // láncból jön — egy közben beírt pont-esemény után a régi összeg hazudna (D42).
@@ -196,14 +196,14 @@ async function esemenytTeszek(kornyezet, tipus, adat, beallitas = {}) {
 }
 
 /**
- * ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a születéséből — lenyomat-nevű koinonál a születés azonosítója maga a koino neve,
+ * ⭐⭐ D118/2 (①b): a koino SZABÁLYAI a létrejöttéből — lenyomat-nevű koinonál a létrejötte azonosítója maga a koino neve,
  * tehát egyetlen tár-kérdés. Ha nincs meg (vagy a régi alak), a mai értékek.
  * @returns {Promise<Object>} `koinoSzabalyok.js` `koinoSzabalyai` alakja
  */
 export async function koinomSzabalyai(kornyezet) {
   if (kornyezet.koinoSzabalyok) return kornyezet.koinoSzabalyok;
-  const szuletes = azonositoAlaku(kornyezet.koino) ? await kornyezet.tar?.esemeny?.(kornyezet.koino) : null;
-  return koinoSzabalyai(szuletes ?? null);
+  const letrejotte = azonositoAlaku(kornyezet.koino) ? await kornyezet.tar?.esemeny?.(kornyezet.koino) : null;
+  return koinoSzabalyai(letrejotte ?? null);
 }
 
 /**
@@ -217,7 +217,7 @@ export async function azonossagHorgonya(tar, koino, szerzo) {
     .sort((a, b) => (a.ido - b.ido) || (a.azonosito < b.azonosito ? -1 : 1));
   const belepes = lanc.find((e) => e.tipus === 'Belepes');
   if (belepes) return belepes.azonosito;
-  // ⭐ D118 (④a): a bekapcsolódóé a bekapcsolódása, a létrehozóé (az alapítóé) a születés.
+  // ⭐ D118 (④a): a bekapcsolódóé a bekapcsolódása, a létrehozóé (az alapítóé) a létrejötte.
   return lanc.find((e) => e.tipus === 'Bekapcsolodas')?.azonosito
     ?? lanc.find((e) => e.tipus === 'KoinoLetrehozas')?.azonosito ?? null;
 }
@@ -282,7 +282,7 @@ const ELAVULT_PROBAK = 20;
  */
 async function esemenyAlairasa(kornyezet, tipus, adat, beallitas) {
   const { entitas = null, horgonyozzunk = false } = beallitas;
-  // ⭐ D118 (⑤b): a koinobeli láncom végére (a nem bekapcsolódó gyermekbeli lánca 1-ről indul; a bekapcsolódás a lánc-pontja után).
+  // ⭐ D118 (⑤b): a koinobeli láncom végére (a nem bekapcsolódó sarjbeli lánca 1-ről indul; a bekapcsolódás a lánc-pontja után).
   const veg = await ujSajatHelye(kornyezet.tar, sajatLanc(kornyezet), kornyezet.koino, tipus, adat);
 
   // A saját szeletét nyitó eseménynél az entitás-sorszám mindig 1 — nincs mihez képest
@@ -305,7 +305,7 @@ async function esemenyAlairasa(kornyezet, tipus, adat, beallitas) {
 
   // ⚠️ AZ IDŐ ÁTADHATÓ, ÉS EGYETLEN OKBÓL (5.7): ha két esemény **egy tett** (a javaslat
   // és a javaslattevő támogatása), akkor egy időbélyeget kell viselniük. ⛔ Különben nulla
-  // döntési időnél a szavazat **késői** lenne — a javaslat a születése pillanatában zár,
+  // döntési időnél a szavazat **késői** lenne — a javaslat a létrejötte pillanatában zár,
   // és az egy ezredmásodperccel későbbi szavazat már nem számít bele (mérve).
   //
   // ⭐ Nem óra-hamisítás: a saját láncomban az idő nem lép VISSZA, csak áll egy pillanatra.
@@ -323,8 +323,8 @@ async function esemenyAlairasa(kornyezet, tipus, adat, beallitas) {
   // ⭐ D85 T3 előfeltétele: a JAVASLAT is — érintettenként a javaslattevő pontjára.
   const szavazatKulcsok = (tipus === 'Szavazat' || tipus === 'Javaslat') && Array.isArray(beallitas.bizonyitekKulcsok)
     && beallitas.bizonyitekKulcsok.length ? beallitas.bizonyitekKulcsok : null;
-  // ⭐ D118 (⑤b): a BEKAPCSOLÓDÁS nem horgonyoz — a lánc nézete a bekapcsolódással változik (előtte a szülőbeli előtag még nem a
-  // gyermekbeli láncom), a következő eseményem már a hozott kiosztást köti.
+  // ⭐ D118 (⑤b): a BEKAPCSOLÓDÁS nem horgonyoz — a lánc nézete a bekapcsolódással változik (előtte a tőbeli előtag még nem a
+  // sarjbeli láncom), a következő eseményem már a hozott kiosztást köti.
   const { lancGyoker, bizonyitek, kapottBizonyitek } = tipus === 'Bekapcsolodas'
     ? { lancGyoker: null, bizonyitek: null, kapottBizonyitek: null }
     : await lancUjEsemenyhez(kornyezet.tar, kornyezet.koino, sajatLanc(kornyezet),
@@ -332,7 +332,7 @@ async function esemenyAlairasa(kornyezet, tipus, adat, beallitas) {
   const vegsoAdat = (pontEntitas || szavazatKulcsok) && bizonyitek ? { ...adat, bizonyitek }
     : kapottKulcs && kapottBizonyitek ? { ...adat, bizonyitek: kapottBizonyitek } : adat;
   return esemenyLetrehozasa(
-    // ⭐⭐ D128 (①d): a folytatott lánc — ha a környezet egy másik (a kizárt) készülék láncát viszi (az örökös), a `lanc` mező.
+    // ⭐⭐ D128 (①d): a folytatott lánc — ha a környezet egy másik (a kizárt) készülék láncát viszi (az átvevő), a `lanc` mező.
     { koino: kornyezet.koino, tipus, adat: vegsoAdat, entitas, entitasSorszam, latott, lancGyoker, lanc: sajatLanc(kornyezet),
       ...(beallitas.ido !== undefined ? { ido: beallitas.ido } : {}), ...veg },
     kornyezet.kulcspar
@@ -361,7 +361,7 @@ async function esemenyAlairasa(kornyezet, tipus, adat, beallitas) {
  */
 async function sajatKiosztott(kornyezet, entitas) {
   const { alap, alapok } = await sajatAlapjaim(kornyezet);
-  // ⭐⭐ D118 (③): a JELEN réteg szerint — a bekapcsolódó (a létrehozó) szülőbeli pontjai is a láncom (a hozott kiosztás);
+  // ⭐⭐ D118 (③): a JELEN réteg szerint — a bekapcsolódó (a létrehozó) tőbeli pontjai is a láncom (a hozott kiosztás);
   // ugyanaz a szabály, amit a szabály-réteg a koino képében lát (`jelenbenSzamit`), különben a bemondott összeg
   // ellentmondana a láncomnak.
   // ⭐ ④a: a saját bekapcsolódásom (a láncomban) mondja meg, mit hozok — a lánc-pontot és az elhagyott pontokat.
@@ -369,7 +369,7 @@ async function sajatKiosztott(kornyezet, entitas) {
   // láncon lévő, de a jelenből kizárt esemény ismert sorszám, nem hézag.
   const nezet = await lancNezete(kornyezet.tar, kornyezet.koino, sajatLanc(kornyezet));
   const lanc = (await sajatLancEsemenyei(kornyezet.tar, sajatLanc(kornyezet))).filter(nezet.tagja);
-  // ⭐ D118/2: a keret a koinoé (a születéséből) — ⭐⭐ D128 (9.9): és a LÁNCÉ (a készülékemé): az alap (ha én írtam a horgonyt) +
+  // ⭐ D118/2: a keret a koinoé (a létrejöttéből) — ⭐⭐ D128 (9.9): és a LÁNCÉ (a készülékemé): az alap (ha én írtam a horgonyt) +
   // a kapott (az átvételeim) — eseményenként, ugyanaz, amit a szabály-réteg használ (`lancLepese`).
   const allas = ujLancAllas();
   // ⭐ A folytonosságot is ugyanúgy követjük, mint a szabály (a saját láncunk rendes esetben
@@ -386,7 +386,7 @@ async function sajatKiosztott(kornyezet, entitas) {
     // függvényét hívjuk. Egy korábbi saját másolat az ELVETETT bemondást (pl. egy régi,
     // `kiosztva` nélküli eseményt) beleszámolta — és onnantól minden új pont-eseményünk
     // „ellentmondott a saját láncának".
-    // ⭐ D118 (④a): a hozott (az ős láncából jött) pont-esemény a számított összeggel — ugyanaz, mint a szabály-rétegben.
+    // ⭐ D118 (④a): a hozott (a tő láncából jött) pont-esemény a számított összeggel — ugyanaz, mint a szabály-rétegben.
     // ⭐⭐ D128 (9.9): a lépés a pont-eseményt (a keret átadását is) és az átvételt is könyveli; ami nem számít, az a régi értéket
     // hagyja érvényben.
     lancLepese(allas, e, folytonos, alap, alapok, nezet.hozott(e));
@@ -412,7 +412,7 @@ async function sajatAlapjaim(kornyezet) {
 
 /**
  * ⭐ D119 (①a): mennyi tudatpontom szabad még ebben a koinoban (a keret − a kiosztott) — ugyanabból a számításból, mint a
- * bemondott összeg (`sajatKiosztott`). A koino-verzió ezzel néz meg előre, mielőtt a gyermek megszületne.
+ * bemondott összeg (`sajatKiosztott`). A koino-verzió ezzel néz meg előre, mielőtt a sarj létrejönne.
  * @param {Object} kornyezet
  * @returns {Promise<number>}
  */
@@ -642,9 +642,9 @@ export function koinoLetrehozasa(kornyezet, nev, leiras, alapitok, beallitas = {
   // ⭐⭐ AZ ALAPÍTÓ KÖR — és miért nem elég egyetlen alapító.
   //
   // A 2. lépcsőhöz (pénztárca) három tanúsítás kell felhatalmazott tanúsítóktól. Egyetlen
-  // alapító viszont csak EGYET tud adni, és új tanúsító sem születhetne, mert ahhoz `N`
+  // alapító viszont csak EGYET tud adni, és új tanúsító sem jöhetne létre, mert ahhoz `N`
   // felhatalmazás kellene 2. lépcsősöktől — akikből szintén csak egy van.
-  // ⚠️ **A koino tehát születésétől befagyna.** Ezért nevezhet meg a létrehozás egy alapító
+  // ⚠️ **A koino tehát létrejöttétől befagyna.** Ezért nevezhet meg a létrehozás egy alapító
   // kört: ők a rekurzió ALAPESETE, nem kivétel.
   //
   // *(Ha nincs megadva, a lista üres, és csak a létrehozó alapító — a régi
@@ -654,7 +654,7 @@ export function koinoLetrehozasa(kornyezet, nev, leiras, alapitok, beallitas = {
     leiras: leiras || null,
     alapitok: Array.isArray(alapitok) ? [...alapitok] : [],
     // ⭐⭐ D89/2 (Csaba, 2026-10-02/03): a koino a létrehozásakor megmondja, zárt-e — ⛔ D131 (Csaba, 2026-11-28: „hadjuk el a
-    // nyitottat”): MINDEN KOINO ZÁRT; a program nyíltat nem hoz létre (a mező a régi születések miatt marad — a kapu azokat is zártként
+    // nyitottat”): MINDEN KOINO ZÁRT; a program nyíltat nem hoz létre (a mező a régi létrejöttek miatt marad — a kapu azokat is zártként
     // kezeli). A zárt koino tartalmát a készülék csak tagnak adja ki (a tag a kézfogásban bizonyítja magát — D93/3).
     zart: true,
     // ⭐ D93/5 (D28/3): a koino kötelező profil-mezői (pl. ['nev', 'telepules']) — ha nincs, a koino nem vár profilt.
@@ -662,10 +662,10 @@ export function koinoLetrehozasa(kornyezet, nev, leiras, alapitok, beallitas = {
     // ⭐⭐ D118/2 (①b): a koino SZABÁLYAI — MIND (a megadottak a mai értékek helyén), hogy egy későbbi program alapértéke ne
     // írhassa át őket; a kapu ellenőrzi (`koinoSzabalyok.js`). Nem változtatható: egy másik szabály egy másik koino (a bekapcsolódás).
     szabalyok: teljesSzabalyok(beallitas.szabalyok),
-    // ⭐⭐ D118 (②a): a GYERMEK születése a szülő nevét és a létrehozó tagsági bizonyítékát hozza (KZ2 — `koinoLanc.js`).
-    ...(beallitas.szulo ? { szulo: beallitas.szulo, szuloTagsag: beallitas.szuloTagsag } : {}),
-    // ⭐⭐ D119 (A): amit a létrehozó a születésével NEM hoz (KZ3 (A) — a koino-verzió kártyáira tett pontja: a szülő ügye).
-    ...(beallitas.szulo && Array.isArray(beallitas.elhagy) && beallitas.elhagy.length ? { elhagy: [...beallitas.elhagy] } : {}),
+    // ⭐⭐ D118 (②a): a SARJ létrejötte a tő nevét és a létrehozó tagsági bizonyítékát hozza (KZ2 — `koinoLanc.js`).
+    ...(beallitas.tove ? { tove: beallitas.tove, toveTagsag: beallitas.toveTagsag } : {}),
+    // ⭐⭐ D119 (A): amit a létrehozó a létrejöttével NEM hoz (KZ3 (A) — a koino-verzió kártyáira tett pontja: a tő ügye).
+    ...(beallitas.tove && Array.isArray(beallitas.elhagy) && beallitas.elhagy.length ? { elhagy: [...beallitas.elhagy] } : {}),
     // ⭐⭐ D119 (①a): a koino PROGRAMJA — a kód-csomag jegyzékének hivatkozása (`tar/kodCsomag.js`): a kód köti a koinot.
     ...(beallitas.program ? { program: { ...beallitas.program } } : {}),
     // ⭐⭐ D123 (PR1): a koino MAGJA — a számítás magjának hivatkozása (`tar/kodCsomag.js` `magJegyzeke`): ez köti a koinot egy
@@ -675,25 +675,25 @@ export function koinoLetrehozasa(kornyezet, nev, leiras, alapitok, beallitas = {
 }
 
 /**
- * ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy gyermek születése a SZÜLŐBEN (a `kornyezet` a szülőé). Egy legfelső szintű entitás
- * (`GondolatLetrehozas`, `tipus: 'KoinoVerzio'` — a kategória mintájára): a címe a gyermek neve, a szövege a leírása (külön
- * darab — D72), és magába ágyazza a gyermek aláírt születését (`szuletes`) — ebből tudja a szülő, hogy van gyermeke —, a
- * kódot pedig a születés programjával nevezi meg (`kod`). A kapu a beágyazott születést a szülő születésével ellenőrzi.
+ * ⭐⭐ D119 (①a): A KOINO-VERZIÓ — egy sarj létrejötte a TŐBEN (a `kornyezet` a tőé). Egy legfelső szintű entitás
+ * (`GondolatLetrehozas`, `tipus: 'KoinoVerzio'` — a kategória mintájára): a címe a sarj neve, a szövege a leírása (külön
+ * darab — D72), és magába ágyazza a sarj aláírt létrejöttét (`letrejotte`) — ebből tudja a tő, hogy van sarja —, a
+ * kódot pedig a létrejötte programjával nevezi meg (`kod`). A kapu a beágyazott létrejöttét a tő létrejöttével ellenőrzi.
  * ⚠️ A pontot a hívó rendeli hozzá (D14: pont nélkül az entitás nem létezik — mint a gondolatnál).
- * @param {Object} kornyezet - a szülő koino környezete
- * @param {{szuletes: Object, leiras?: string, kodBajt?: number}} adatok - a gyermek születése (a programmal); a `kodBajt` a
+ * @param {Object} kornyezet - a tő környezete
+ * @param {{letrejotte: Object, leiras?: string, kodBajt?: number}} adatok - a sarj létrejötte (a programmal); a `kodBajt` a
  *   kód-csomag teljes mérete (a jegyzék és a fájlok — a tárolási vállalás mértékébe, D26)
  */
-export async function koinoVerzioLetrehozasa(kornyezet, { szuletes, leiras, kodBajt = 0 }) {
-  if (!szuletes?.adat?.program) throw new Error('A koino-verzió a sarj születését hozza, a programjával (a kód-csomaggal).');
+export async function koinoVerzioLetrehozasa(kornyezet, { letrejotte, leiras, kodBajt = 0 }) {
+  if (!letrejotte?.adat?.program) throw new Error('A koino-verzió a sarj létrejöttét hozza, a programjával (a kód-csomaggal).');
   const entitas = {
     tipus: KOINO_VERZIO,
-    cim: szuletes.adat.nev,
+    cim: letrejotte.adat.nev,
     szoveg: await szovegDarabbaTetele(kornyezet, leiras || null),
-    szulo: null,
-    gyermek: szuletes.azonosito,
-    szuletes,
-    kod: { ...szuletes.adat.program }
+    tove: null,
+    sarj: letrejotte.azonosito,
+    letrejotte,
+    kod: { ...letrejotte.adat.program }
   };
   // ⭐ D26: a tárolási vállalás mértéke — a koino-verzió törzse a kód is.
   entitas.meret = kanonikusBajtok(entitas).length + (entitas.szoveg?.bajt ?? 0) + kodBajt;
@@ -701,7 +701,7 @@ export async function koinoVerzioLetrehozasa(kornyezet, { szuletes, leiras, kodB
 }
 
 /**
- * ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS-KÁRTYA — egy program terjesztése GYERMEK NÉLKÜL, ha a számítás magja ugyanaz. Egy
+ * ⭐⭐ D132 (④d — KV7 (A)): A PROGRAMFRISSÍTÉS-KÁRTYA — egy program terjesztése SARJ NÉLKÜL, ha a számítás magja ugyanaz. Egy
  * legfelső szintű entitás (`GondolatLetrehozas`, `tipus: 'ProgramFrissites'` — a koino-verzió kártya mintájára): a címe, a szövege a
  * leírása (külön darab — D72), és a kód-csomag hivatkozása (`kod`). ⭐ A mag nem változik (a kép a típust megőrzi; a kódot a program
  * teszi rá — `allapot/programFrissites.js`). ⚠️ A pontot a hívó rendeli hozzá (D14 — ④ (A): mint a koino-verzió kártyánál).
@@ -715,7 +715,7 @@ export async function programFrissitesLetrehozasa(kornyezet, { cim, leiras = nul
     tipus: PROGRAM_FRISSITES,
     cim: cim.trim(),
     szoveg: await szovegDarabbaTetele(kornyezet, leiras || null),
-    szulo: null,
+    tove: null,
     kod: { ...kod }
   };
   // ⭐ D26: a tárolási vállalás mértéke — a kártya törzse a kód is.
@@ -740,7 +740,7 @@ export async function nezetLetrehozasa(kornyezet, { cim, leiras = null, kod }) {
     tipus: NEZET_TIPUS,
     cim: cim.trim(),
     szoveg: await szovegDarabbaTetele(kornyezet, nezetSzovegBlokkjai({ leiras, kod })),
-    szulo: null
+    tove: null
   };
   // ⭐ D26: a tárolási vállalás mértéke — a nézet törzse a kódja is (a szöveg törzse: a darab és a csatolt fájl).
   entitas.meret = kanonikusBajtok(entitas).length + (entitas.szoveg?.torzs ?? entitas.szoveg?.bajt ?? 0);
@@ -881,7 +881,7 @@ export async function tagsagiCsomagKiadasa(kornyezet) {
   const r = horgonyTagsaga(idx, horgony);
   if (!r.igen) return { kiadva: false, ok: r.ok };
   if (r.melyseg === 0) {
-    // ⭐ D118 (④b): a bekapcsolódott horgonya maga a bizonyíték (a bekapcsolódás — a tagsági kísérők viszik), az alapítóé a születés.
+    // ⭐ D118 (④b): a bekapcsolódott horgonya maga a bizonyíték (a bekapcsolódás — a tagsági kísérők viszik), az alapítóé a létrejötte.
     return { kiadva: false, melyseg: 0, ok: idx.horgonyok.get(horgony)?.tipus === 'Bekapcsolodas'
       ? 'bekapcsolódott — a horgonyom maga a bizonyíték (a bekapcsolódásom)' : 'alapító — a láncom maga a koino létrehozása' };
   }
@@ -930,11 +930,11 @@ export function belepes(kornyezet, alapitas) {
 }
 
 /**
- * ⭐⭐ D127 (a bekapcsolódás: a szülőben megmaradsz): A BEKAPCSOLÓDÁS — a gyermekben; a saját szeletét nyitja (a horgonyom ott). A
- * szülőben nem írunk semmit (KÖ4 (A)): ott a teljes súlyommal megmaradok, és tovább dolgozhatok. ⚠️ A szülőbeli láncomat a
- * megnevezett (vágás előtti utolsó) eseménye után folytatja: a hívó gondoskodik róla, hogy a gyermek tárában a láncom vége az
+ * ⭐⭐ D127 (a bekapcsolódás: a tőben megmaradsz): A BEKAPCSOLÓDÁS — a sarjban; a saját szeletét nyitja (a horgonyom ott). A
+ * tőben nem írunk semmit (KÖ4 (A)): ott a teljes súlyommal megmaradok, és tovább dolgozhatok. ⚠️ A tőbeli láncomat a
+ * megnevezett (vágás előtti utolsó) eseménye után folytatja: a hívó gondoskodik róla, hogy a sarj tárában a láncom vége az
  * legyen (az első kitöltés — `koino.js` `bekapcsolodasVegrehajtasa`); a kapu ellenőrzi.
- * @param {Object} adat - `{ szulo, lanc: { sorszam, azonosito }, szuloTagsag, elhagy? }`
+ * @param {Object} adat - `{ tove, lanc: { sorszam, azonosito }, toveTagsag, elhagy? }`
  */
 export function bekapcsolodas(kornyezet, adat) {
   return esemenytTeszek(kornyezet, 'Bekapcsolodas', adat, { entitas: null });
@@ -1146,7 +1146,7 @@ async function sajatFelhatalmazasaim(kornyezet, sajatBelepes) {
 /**
  * Új gondolatot hoz létre.
  *
- * A MÉRET (D26) itt születik meg: a gondolat kanonikus alakjának bájthossza. Ez az az
+ * A MÉRET (D26) itt jön létre: a gondolat kanonikus alakjának bájthossza. Ez az az
  * adat, ami a hivatkozásban utazik majd — hogy aki tudatpontot akar rá tenni, előre
  * tudja, mekkora tárolást vállal.
  *
@@ -1159,17 +1159,17 @@ async function sajatFelhatalmazasaim(kornyezet, sajatBelepes) {
  * érvényesíti, nem ez a függvény. *A művelet-réteg kényelmet ad, a szabály-réteg véd.*
  *
  * @param {Object} kornyezet
- * @param {Object} adatok - { cim, szoveg, szulo, gondolatTipus, kategoriak }
+ * @param {Object} adatok - { cim, szoveg, tove, gondolatTipus, kategoriak }
  */
 export async function gondolatLetrehozasa(
-  kornyezet, { cim, szoveg, szulo, gondolatTipus, kategoriak }
+  kornyezet, { cim, szoveg, tove, gondolatTipus, kategoriak }
 ) {
   const gondolat = {
     tipus: 'Gondolat',
     cim,
     // ⭐ D72: a szöveg KÜLÖN DARAB — az esemény csak a hivatkozást hordozza (szovegDarab.js).
     szoveg: await szovegDarabbaTetele(kornyezet, szoveg || null),
-    szulo: szulo || null,
+    tove: tove || null,
     gondolatTipus: gondolatTipus || null,
     kategoriak: Array.isArray(kategoriak) ? kategoriak : []
   };
@@ -1207,14 +1207,14 @@ export async function gondolatLetrehozasa(
  * változtatás nélkül működik rajtuk. A prototípus kártyái `nev`-et olvasnak — azt a
  * felület fordítja (`felulet/js/kartyaAdat.js`).
  */
-async function besorolasLetrehozasa(kornyezet, tipus, { nev, leiras, ikon, szulo }) {
+async function besorolasLetrehozasa(kornyezet, tipus, { nev, leiras, ikon, tove }) {
   const entitas = {
     tipus,
     cim: nev,
     // ⭐ D72: a leírás is szöveg — külön darab, ahogy a gondolaté.
     szoveg: await szovegDarabbaTetele(kornyezet, leiras || null),
-    szulo: szulo || null,
-    // ⭐ Az ikon lehet EMOJI vagy URL — az örökölt kártya mindkettőt kezeli (URL-nél képet
+    tove: tove || null,
+    // ⭐ Az ikon lehet EMOJI vagy URL — az átvett kártya mindkettőt kezeli (URL-nél képet
     // rak ki, egyébként szöveget). Emojival tehát nem kell hozzá feltöltés, ami a P2P-ben
     // amúgy sincs megoldva (D3).
     ikon: ikon || null
@@ -1226,7 +1226,7 @@ async function besorolasLetrehozasa(kornyezet, tipus, { nev, leiras, ikon, szulo
 
 /**
  * Új kategória.
- * @param {Object} adatok - { nev, leiras, ikon, szulo }
+ * @param {Object} adatok - { nev, leiras, ikon, tove }
  */
 export function kategoriaLetrehozasa(kornyezet, adatok) {
   return besorolasLetrehozasa(kornyezet, 'Kategoria', adatok);
@@ -1234,7 +1234,7 @@ export function kategoriaLetrehozasa(kornyezet, adatok) {
 
 /**
  * Új gondolattípus (kérdés, válasz, témakör, ismeret, feladat…).
- * @param {Object} adatok - { nev, leiras, ikon, szulo }
+ * @param {Object} adatok - { nev, leiras, ikon, tove }
  */
 export function gondolatTipusLetrehozasa(kornyezet, adatok) {
   return besorolasLetrehozasa(kornyezet, 'GondolatTipus', adatok);
@@ -1306,7 +1306,7 @@ export async function tudatpontRendezese(kornyezet, entitas, pont, szerep = 'akt
 //
 // A régi `allasfoglalas` (csatlakozik · tiltakozik · ütközik — az `Allasfoglalas` esemény) helyett: a csatlakozás és a
 // tiltakozás SZAVAZAT a meglévő általános egyezményre (`szavazas` — az élő állásba számít), az ütközést egy gondolat mondja
-// ki (az egyik egyezmény gyerekeként).
+// ki (az egyik egyezmény hajtásaként).
 
 // ===================================
 // ÉRTÉK JAVASLAT (küszöbök)
@@ -1413,13 +1413,13 @@ export function kezdoPontokElosztasa(osszes, darab) {
  *        — a `pont` a kezdő tudatpont (alapból töredékenként 1); több érintettnél ennyi oszlik szét
  */
 // ===================================
-// ⭐⭐ D128 (①d — KU7 (A), 9.10): A KÉSZÜLÉK KIZÁRÁSA ÉS AZ ÖRÖKÖS
+// ⭐⭐ D128 (①d — KU7 (A), 9.10): A KÉSZÜLÉK KIZÁRÁSA ÉS AZ ÁTVEVŐ
 // ===================================
 
 /**
  * A kizárás BEVITELE ebbe a koinoba: a tanúsítványát (az azonosság kulcsa írta alá) egy `Kizaras` esemény hozza, a kizárt
  * azonosságának szeletébe. ⭐ Bárki beviheti, akihez eljutott (mint az ellentmondás bizonyítékát — D80); a felsorolt koinokba az
- * örökös hozza, a folytatás előtt.
+ * átvevő hozza, a folytatás előtt.
  * @param {Object} kornyezet
  * @param {Object} kizaras - a kizárás-tanúsítvány (`kulcs/keszulek.js` `kizarasKeszitese`)
  * @returns {Promise<Object>} a `Kizaras` esemény
@@ -1527,7 +1527,7 @@ export async function helyreallitasokGondozasa(kornyezet, { most = Date.now() } 
     const lanc = await azonossagLancaTarbol(tar, c.kit);
     if (lanc.lancok.some((cs) => cs.some((x) => x.jel === c.jel))) continue;
     const elotag = javaslatElotagja(lanc, c.javaslat);
-    if (!lanc.szuletes || !elotag) continue;   // a tár nem ismeri a láncot a javaslat helyéig (D19 — később)
+    if (!lanc.letrejotte || !elotag) continue;   // a tár nem ismeri a láncot a javaslat helyéig (D19 — később)
     const bejegyzes = await helyreallitasBejegyzese(c.kit, c.javaslat);
     const cserek = [...elotag, bejegyzes];
     const bizonyitekok = { [c.jel]: await helyreallitasBizonyiteka(tar, koino, c.horgony, c.jel) };
@@ -1538,7 +1538,7 @@ export async function helyreallitasokGondozasa(kornyezet, { most = Date.now() } 
       bizonyitekok[jel] = lanc.bizonyitekok[jel];
     }
     if (hianyos) continue;
-    await kulcscsereBevitele(kornyezet, lanc.szuletes, cserek, bizonyitekok);
+    await kulcscsereBevitele(kornyezet, lanc.letrejotte, cserek, bizonyitekok);
     ki.bevittek.push(c.jel);
   }
   console.log('muveletek.helyreallitasokGondozasa - VÉGE', ki);
@@ -1546,16 +1546,16 @@ export async function helyreallitasokGondozasa(kornyezet, { most = Date.now() } 
 }
 
 /**
- * ⭐⭐ D128 (②b): a KULCSCSERE bevitele ebbe a koinoba — a születés és a cserék lánca (önmagát igazolja: bárki beviheti, mint a
+ * ⭐⭐ D128 (②b): a KULCSCSERE bevitele ebbe a koinoba — a létrejötte és a cserék lánca (önmagát igazolja: bárki beviheti, mint a
  * kizárást), az azonosság szeletébe. A koino ettől tudja, hogy a régi kulccsal felvett, nem felsorolt készülékek eseményei nem számítanak.
  * ⭐ (②c) Ha az azonosság ebben a koinoban NEM TAG (nincs azonosság-szelete), itt nincs mit bevinni: `null` — nem hiba (a csere a
  * gépen már megtörtént, és a lánca a tanúsítványokkal jár, ha később belép).
  * @param {Object} kornyezet
- * @param {Object} szuletes
+ * @param {Object} letrejotte
  * @param {Array<Object>} cserek
  * @returns {Promise<Object|null>} a `Kulcscsere` esemény (`null`, ha itt nincs szelete)
  */
-export async function kulcscsereBevitele(kornyezet, szuletes, cserek, bizonyitekok = null) {
+export async function kulcscsereBevitele(kornyezet, letrejotte, cserek, bizonyitekok = null) {
   console.log('muveletek.kulcscsereBevitele - KEZDÉS', { cserek: cserek?.length });
   const horgony = await azonossagHorgonya(kornyezet.tar, kornyezet.koino, cserek?.[0]?.azonossag);
   if (!horgony) {
@@ -1563,17 +1563,17 @@ export async function kulcscsereBevitele(kornyezet, szuletes, cserek, bizonyitek
     return null;
   }
   // ⭐⭐ (②e2) a láncban álló helyreállítások bizonyítékai (jel → bizonyíték) — ha vannak
-  return esemenytTeszek(kornyezet, 'Kulcscsere', { szuletes, cserek, ...(bizonyitekok ? { bizonyitekok } : {}) }, { entitas: horgony });
+  return esemenytTeszek(kornyezet, 'Kulcscsere', { letrejotte, cserek, ...(bizonyitekok ? { bizonyitekok } : {}) }, { entitas: horgony });
 }
 
 /**
- * Egy készülékem KIZÁRÁSA (az azonosság kulcsával): a tanúsítvány koinonként a vágással és az örökössel, és a bevitele ebbe a
- * koinoba (a többi felsorolt koinoba az örökös viszi — ott is `kizarasBevitele`). ⚠️ Az azonosság kulcsa kell hozzá (KU6:
+ * Egy készülékem KIZÁRÁSA (az azonosság kulcsával): a tanúsítvány koinonként a vágással és az átvevővel, és a bevitele ebbe a
+ * koinoba (a többi felsorolt koinoba az átvevő viszi — ott is `kizarasBevitele`). ⚠️ Az azonosság kulcsa kell hozzá (KU6:
  * később papírról).
  * @param {Object} kornyezet
  * @param {CryptoKeyPair} azonossagKulcspar
  * @param {string} kizart - a kizárt készülék kulcsa
- * @param {Array<{koino: string, vagas: number, orokos: string}>} koinok
+ * @param {Array<{koino: string, vagas: number, atvevo: string}>} koinok
  * @returns {Promise<{kizaras: Object, esemeny: Object}>}
  */
 export async function keszulekKizarasa(kornyezet, azonossagKulcspar, kizart, koinok) {
@@ -1610,7 +1610,7 @@ export async function kezelesGondozasa(kornyezet, jegyzek, { most = Date.now() }
   const elvetettek = [];
   if (h.lanc) {
     try {
-      ki.lanc = await kulcscsereBevitele(kornyezet, h.lanc.szuletes, h.lanc.cserek, lancBizonyitekai(h.lanc));
+      ki.lanc = await kulcscsereBevitele(kornyezet, h.lanc.letrejotte, h.lanc.cserek, lancBizonyitekai(h.lanc));
     } catch (hiba) {
       ki.hibak.push('a kulcscsere: ' + hiba.message);
       elvetettek.push(lancJele(h.lanc));
@@ -1718,7 +1718,7 @@ export async function javaslatLetrehozasa(kornyezet, adatok) {
   // melyik szövegét váltja (`alapLenyomatok` — MA5 (A): ebből tudja a program később, hogy azóta mást mond-e); és ha a program
   // által megírt javaslat, azt is (a lap kimondja).
   const nevek = rendszerNevekKornyezetbol(kornyezet, [...erintettek.map((r) => r.entitas),
-    ...erintettek.filter((r) => r.muvelet === 'Athelyezes').map((r) => r.valtozas?.szulo)]);
+    ...erintettek.filter((r) => r.muvelet === 'Athelyezes').map((r) => r.valtozas?.tove)]);
   const alapLenyomatok = {};
   if (typeof kornyezet.alapLenyomata === 'function') {
     for (const r of erintettek) {

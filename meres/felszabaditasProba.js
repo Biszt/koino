@@ -2,7 +2,7 @@
 
 // Mit bizonyít ez a lap?
 //
-// ⛔⛔ Csaba kérdéséből született: *„ha nem veszi vissza a pontját, akkor az entitás hogyan
+// ⛔⛔ Csaba kérdéséből létrejött: *„ha nem veszi vissza a pontját, akkor az entitás hogyan
 // törlődik, hiszen rajta van a készülékén tudatponttal?"* — a gondolat törlődik (az eltűnés
 // SZÁMÍTÁS), de a pont a keretben marad, mert aláírni csak a gazdája tud.
 //

@@ -44,12 +44,12 @@ class KategoriaModal {
     this.kivalasztottFajl  = null;
 
     // =============================================
-    // ÚJ - Szülő-adatok (alkategória létrehozásához)
+    // ÚJ - Tő-adatok (alkategória létrehozásához)
     // =============================================
     // Ha a modal egy kategória kártyából nyílik meg „Új kategória létrehozása ebből"
-    // módon, akkor itt kapja meg a szülő kategóriát: { szuloId, szuloTipus: 'Kategoria' }.
+    // módon, akkor itt kapja meg a tő kategóriát: { toveId, toveTipus: 'Kategoria' }.
     // A fő menüből (gyökér-kategória) ez null marad.
-    this.szuloAdatok       = beallitasok.szuloAdatok || null;
+    this.toveAdatok       = beallitasok.toveAdatok || null;
 
     // =============================================
     // ÚJ - SzovegSzerkeszto példány referencia
@@ -72,10 +72,10 @@ class KategoriaModal {
     const formHtml = await this.templateBetoltese();
     if (!formHtml) return;
 
-    // Ha van szülő (a modal egy kategória kártyából nyílt), ALKATEGÓRIÁT hozunk
+    // Ha van tő (a modal egy kategória kártyából nyílt), ALKATEGÓRIÁT hozunk
     // létre → a cím is ezt tükrözze.
     const cim = this.mod === 'letrehozas'
-      ? (this.szuloAdatok?.szuloId ? 'Új alkategória létrehozása' : 'Új kategória létrehozása')
+      ? (this.toveAdatok?.toveId ? 'Új alkategória létrehozása' : 'Új kategória létrehozása')
       : 'Kategória szerkesztése';
 
     this.modal = new Modal(this.kontenerAzonosito, {
@@ -385,15 +385,15 @@ class KategoriaModal {
       formData.append('kezdoTudatpont', kezdoTudatpont || '1');
 
       // =============================================
-      // ÚJ - Szülő elküldése (alkategória)
+      // ÚJ - Tő elküldése (alkategória)
       // =============================================
-      // Ha szülő-kategóriából nyílt a modal, a backend (kategoriaService) ebből
-      // állítja be a hierarchiát. A szuloId és szuloTipus mindig PÁRBAN megy
-      // (a service ezt ki is kényszeríti). Szülő nélkül (gyökér) semmit nem küldünk.
-      if (this.szuloAdatok?.szuloId) {
-        formData.append('szuloId',    this.szuloAdatok.szuloId);
-        formData.append('szuloTipus', this.szuloAdatok.szuloTipus || 'Kategoria');
-        console.log('KategoriaModal.formDataOsszeallit - szülő hozzáfűzve', this.szuloAdatok);
+      // Ha tő-kategóriából nyílt a modal, a backend (kategoriaService) ebből
+      // állítja be a hierarchiát. A toveId és toveTipus mindig PÁRBAN megy
+      // (a service ezt ki is kényszeríti). Tő nélkül (gyökér) semmit nem küldünk.
+      if (this.toveAdatok?.toveId) {
+        formData.append('toveId',    this.toveAdatok.toveId);
+        formData.append('toveTipus', this.toveAdatok.toveTipus || 'Kategoria');
+        console.log('KategoriaModal.formDataOsszeallit - tő hozzáfűzve', this.toveAdatok);
       }
 
       // A négy küszöbérték hozzáfűzése (a backend kategoriaService ezekből

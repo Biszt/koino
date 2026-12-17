@@ -10,7 +10,7 @@
 <!--
   felulet/index.html
 
-  A koino felülete — a Szakasz 5.3-tól az ÖRÖKÖLT kártyákkal.
+  A koino felülete — a Szakasz 5.3-tól az ÁTVETT kártyákkal.
 
   ⭐ A kártyák (`js/components/kartya/`), a hamburger menü, a szövegmegjelenítő és a CSS
   **változatlanul** a prototípusból jöttek (`frontend/`), amihez nem nyúltunk: az éles
@@ -25,7 +25,7 @@
   (egy szint a bejáró sorrendjéből), az ⑤ óta a Keresés (a helyi alja), a ⑥ óta az Értesítések és a beállításaik (a
   postafiók a készüléken számolódik). A koinos többlet a `js/koinoModalok.js`-ben. Helyőrző modál már nincs.
 
-  ⭐⭐ A HÁZ (D100, 2026-10-10): a pakli is a prototípusé — a `Pakli.js` (láncos-testvéres
+  ⭐⭐ A HÁZ (D100, 2026-10-10): a pakli is a prototípusé — a `Pakli.js` (láncos-szomszédos
   nézet, kacsacsőrök, húzás, lapos rendezés) bájtra változatlanul jött át; a koinos többlet
   (a betöltés, a forrás jele, a lapos nézet lapozása) a `js/koinoPakli.js`-ben van.
 
@@ -142,7 +142,7 @@
     <span class="also-sav__elvalaszto" aria-hidden="true" id="info-felderites-elvalaszto" hidden>·</span>
     <button type="button" class="also-sav__info-elem also-sav__csere also-sav__felderites" id="info-felderites" hidden
       aria-label="A futó felderítés">📷 felderítés</button>
-    <!-- ⭐⭐ D119 (①b): ha ezen a készüléken MÁS program fut, mint amivel a koino született (a koino-verzió kártyája) — csak
+    <!-- ⭐⭐ D119 (①b): ha ezen a készüléken MÁS program fut, mint amivel a koino létrejött (a koino-verzió kártyája) — csak
          akkor látszik. -->
     <span class="also-sav__elvalaszto" aria-hidden="true" id="info-program-elvalaszto" hidden>·</span>
     <span class="also-sav__info-elem also-sav__program" id="info-program" hidden>⚠ más programverzió</span>
@@ -154,11 +154,11 @@
 </div>
 
 <script type="module">
-// ⛔ D101 ④: A KÁRTYA-GYÁR ELŐRE. Az örökölt kártyák körbe importálnak: Kartya → SikidomModal → SikidomKartyaPanel →
+// ⛔ D101 ④: A KÁRTYA-GYÁR ELŐRE. Az átvett kártyák körbe importálnak: Kartya → SikidomModal → SikidomKartyaPanel →
 // kartyaGyar → GondolatKartya → Kartya. Ha a modul-fát a `Kartya.js` felől érjük el először (a `Pakli.js` így tenné), a
-// GondolatKartya a még nem kész Kartya-osztályból öröklődne („Cannot access 'Kartya' before initialization”), és a lap
+// GondolatKartya a még nem kész Kartya-osztályból átszállna („Cannot access 'Kartya' before initialization”), és a lap
 // semmit nem töltene be. A prototípusban a fő oldal a Síkidomot importálta előbb; itt a gyárat — a kör így a gyár felől
-// nyílik, és a Kartya előbb kész, mint a leszármazottai. (A prototípus fájljai változatlanok — M5/A.)
+// nyílik, és a Kartya előbb kész, mint az ágbelijei. (A prototípus fájljai változatlanok — M5/A.)
 import './js/components/kartya/kartyaGyar.js';
 import { KoinoPakli } from './js/koinoPakli.js';
 import { TerNezet } from './js/terNezet.js';
@@ -186,11 +186,11 @@ import './js/koinoTorzs.js';
 import { FoMenu } from './js/foMenu.js';
 // ⭐ Az alsó sáv (2026-10-15): vissza/előre, infók, és a csere — ha egy csere újat hozott, a lap magától frissül.
 import { AlsoSav } from './js/alsoSav.js';
-// ⭐⭐ D129 (③): az ⓘ jelek és a magyarázat buboréka — a kirajzolás után a helyükre (az örökölt fájlok érintetlenül)
+// ⭐⭐ D129 (③): az ⓘ jelek és a magyarázat buboréka — a kirajzolás után a helyükre (az átvett fájlok érintetlenül)
 import { magyarazatInditasa } from './js/koinoMagyarazat.js';
 magyarazatInditasa();
 
-// ⭐ A HÁZ (D100): az örökölt `Pakli.js` a `#pakli` konténerbe rajzol, a modálok közös konténerébe nyit.
+// ⭐ A HÁZ (D100): az átvett `Pakli.js` a `#pakli` konténerbe rajzol, a modálok közös konténerébe nyit.
 const pakli = new KoinoPakli('pakli', 'modal-kontener', {
   allapotElem: document.getElementById('allapot'),
   tovabbGomb: document.getElementById('tovabb')
@@ -263,9 +263,9 @@ async function mutat(melyik, { ujKoino = false } = {}) {
   document.getElementById('tovabb').hidden = true;
 
   if (melyik === 'ter') {
-    // ⚠️ A testvér-jelző kacsacsőrei a lap aljára (`body`) kerülnek, nem a pakliba — a tér fölött ne lebegjenek.
-    pakli.testverJelzo.eltavolitas();
-    pakli.testverJelzoFrissitese();   // ⭐⭐ D138 ③: a „+? testvér” is lekerül (a tér már látszik — `koinoPakli.js`)
+    // ⚠️ A szomszéd-jelző kacsacsőrei a lap aljára (`body`) kerülnek, nem a pakliba — a tér fölött ne lebegjenek.
+    pakli.szomszedJelzo.eltavolitas();
+    pakli.szomszedJelzoFrissitese();   // ⭐⭐ D138 ③: a „+? szomszéd” is lekerül (a tér már látszik — `koinoPakli.js`)
     // ⭐⭐ D138 ④: a tér a vissza/előre történet egy lépése — a „Vissza a paklihoz” helyett a lap vissza-gombja (egy visszajátszás
     // alatt nem rögzít — `alsoSav.js`)
     alsoSav?.terRogzitese();
@@ -292,7 +292,7 @@ document.addEventListener('koino:aktivEntitasValtozas', () => {
 document.addEventListener('koino:terElhagyasa', () => lathatosag('pakli'));
 
 // ⭐ A tér magától frissül, amíg látszik (a 2026-11-02-i terepi próba: a csatlakozás pillanatának képe maradt ott — „nem fut
-// őrjárata”, „nem ismerem a születését” —, pedig az indító közben elindította az őrjáratot, és a csere a születést is hozta).
+// őrjárata”, „nem ismerem a létrejöttét” —, pedig az indító közben elindította az őrjáratot, és a csere a létrejöttét is hozta).
 setInterval(() => {
   if (!document.getElementById('ter').hidden && document.visibilityState === 'visible') terNezet.betoltes();
 }, 15000);

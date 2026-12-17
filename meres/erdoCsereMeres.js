@@ -1,13 +1,13 @@
-// meres/csaladCsereMeres.js — ⭐ A CSALÁDI CSERE ÁRA (85. mérés, D119 ③ — az átvizsgálás M1-e)
+// meres/erdoCsereMeres.js — ⭐ AZ ERDŐBELI CSERE ÁRA (85. mérés, D119 ③ — az átvizsgálás M1-e)
 //
-// Felelősség: megméri, mennyibe kerül, hogy egy csere a CSALÁDOT cseréli (a nyitás a család többi koinoját is megnevezi, a
-// közös koinok sorban jönnek, koinonként egy kézfogással). Két készülék (A és B) egy k koinos családban (a szülő és k − 1
-// gyermek — A hozza létre őket koino-verzió kártyával, B a kézi úton kapja meg mindet), A postaládát futtat a szülőre, B
-// kétszer cserél vele: az első hozza, ami hiányzik, a második a „nincs újdonság” családi csere (a mérce: a mai 1,2–1,7 KB
+// Felelősség: megméri, mennyibe kerül, hogy egy csere az ERDŐT cseréli (a nyitás az erdő többi koinoját is megnevezi, a
+// közös koinok sorban jönnek, koinonként egy kézfogással). Két készülék (A és B) egy k koinos erdőben (a tő és k − 1
+// sarj — A hozza létre őket koino-verzió kártyával, B a kézi úton kapja meg mindet), A postaládát futtat a tőre, B
+// kétszer cserél vele: az első hozza, ami hiányzik, a második a „nincs újdonság” erdőbeli csere (a mérce: a mai 1,2–1,7 KB
 // koinonként — 43. mérés). Kiírja koinonként a csere bájtjait (a résen, titkosítva, a kézfogás nélkül) és az időt, és a
 // nyitás `cs` jelének nyílt méretét k koinonál.
 //
-// Nem önpróba: számokat ad. Futtatás: node meres/csaladCsereMeres.js [k ...]   (alapból 1 2 3 5)
+// Nem önpróba: számokat ad. Futtatás: node meres/erdoCsereMeres.js [k ...]   (alapból 1 2 3 5)
 // Használja: a 85. mérés (eredmenyek.md).
 
 import { execFile, spawn } from 'node:child_process';
@@ -50,39 +50,39 @@ function cserebol(kimenet) {
   const vege = kimenet.match(/Csere kész — kaptam (\d+) új eseményt, küldtem (\d+) \((\d+) kör, (\d+) ms, ([\d.]+ (?:KB|MB|B))\)/);
   return { koinonkent, uj: vege ? Number(vege[1]) : null, kuldott: vege ? Number(vege[2]) : null,
     ms: vege ? Number(vege[4]) : null, osszes: vege ? bajtokbol(vege[5]) : null,
-    csalad: /a család közös koinoi is/.test(kimenet) };
+    erdo: /az erdő közös koinoi is/.test(kimenet) };
 }
 
-// ===== EGY CSALÁD =====
+// ===== EGY ERDŐ =====
 
-async function csaladMerese(k) {
-  const a = await mkdtemp(join(tmpdir(), 'koino-csalad-a-'));
-  const b = await mkdtemp(join(tmpdir(), 'koino-csalad-b-'));
+async function erdoMerese(k) {
+  const a = await mkdtemp(join(tmpdir(), 'koino-erdo-a-'));
+  const b = await mkdtemp(join(tmpdir(), 'koino-erdo-b-'));
   let figyelo = null;
   try {
-    await fut(a, ['koino', 'Mérés szülő']);   // ⛔ D131: minden koino zárt (B lent tag lesz)
+    await fut(a, ['koino', 'Mérés tő']);   // ⛔ D131: minden koino zárt (B lent tag lesz)
     const P = await koinoNeve(a);
-    // B taggá a szülőben (a belépése A-hoz, a meghívás vissza)
+    // B taggá a tőben (a belépése A-hoz, a meghívás vissza)
     await fut(b, ['csatlakoz', P]);
     const horgony = nev(await fut(b, ['belep']));
     await fut(b, ['kivisz', join(b, 'be.jsonl'), horgony]);
     await fut(a, ['behoz', join(b, 'be.jsonl')]);
     await fut(a, ['meghiv', horgony]);
-    // k − 1 gyermek (koino-verzió kártyával), mind a szülő gyermeke
-    const gyermekek = [];
+    // k − 1 sarj (koino-verzió kártyával), mind a tő sarja
+    const sarjak = [];
     for (let i = 1; i < k; i++) {
-      await fut(a, ['koinoverzio', 'Mérés gyermek ' + i, 'pont=1', 'becenev=g' + i]);
-      gyermekek.push({ becenev: 'g' + i, nev: await koinoNeve(a, 'g' + i) });
+      await fut(a, ['koinoverzio', 'Mérés sarj ' + i, 'pont=1', 'becenev=g' + i]);
+      sarjak.push({ becenev: 'g' + i, nev: await koinoNeve(a, 'g' + i) });
     }
-    // B a szülőt a kézi úton kapja meg (a kártyákkal), és minden gyermekbe BEKAPCSOLÓDIK (a valódi menet: a gyermek tagjai a
-    // bekapcsolódók — aki nem bekapcsolódott, az a gyermekben semmit nem vállal, és a cseréje ott üres)
-    await fut(b, ['gondolat', 'B a szülőben']);
+    // B a tövet a kézi úton kapja meg (a kártyákkal), és minden sarjba BEKAPCSOLÓDIK (a valódi menet: a sarj tagjai a
+    // bekapcsolódók — aki nem bekapcsolódott, az a sarjban semmit nem vállal, és a cseréje ott üres)
+    await fut(b, ['gondolat', 'B a tőben']);
     await fut(a, ['kivisz', join(a, 'p.jsonl')]);
     await fut(b, ['behoz', join(a, 'p.jsonl')]);
-    for (const g of gyermekek) await fut(b, ['bekapcsolodas', g.nev]);
+    for (const g of sarjak) await fut(b, ['bekapcsolodas', g.nev]);
     // egy-egy új gondolat A-nál minden koinoban (az első csere ezt hozza)
-    await fut(a, ['gondolat', 'Új a szülőben']);
-    for (const g of gyermekek) await fut(a, ['gondolat', 'Új: ' + g.becenev], { KOINO_AZONOSITO: g.becenev });
+    await fut(a, ['gondolat', 'Új a tőben']);
+    for (const g of sarjak) await fut(a, ['gondolat', 'Új: ' + g.becenev], { KOINO_AZONOSITO: g.becenev });
 
     figyelo = spawn(process.execPath, [KOINO_JS, 'figyel', String(PORT)],
       // ⚠️ nagy kiszolgálási keret: a mérés a cserét méri, nem a keretet (az a kód átvitelét óránként ~150 kérésnél megállítaná)
@@ -103,8 +103,8 @@ async function csaladMerese(k) {
     }
     // A teljes kimenet (a vizsgálathoz): KOINO_MERES_KIMENET=1
     if (process.env.KOINO_MERES_KIMENET) console.log(kimenetek.join('\n-----\n'));
-    const bKepe = await Promise.all([fut(b, []), ...gyermekek.map((g) => fut(b, [], { KOINO_AZONOSITO: g.nev }))]);
-    const megjott = /Új a szülőben/.test(bKepe[0]) && gyermekek.every((g, i) => bKepe[i + 1].includes('Új: ' + g.becenev));
+    const bKepe = await Promise.all([fut(b, []), ...sarjak.map((g) => fut(b, [], { KOINO_AZONOSITO: g.nev }))]);
+    const megjott = /Új a tőben/.test(bKepe[0]) && sarjak.every((g, i) => bKepe[i + 1].includes('Új: ' + g.becenev));
     return { k, elso: cserebol(kimenetek[0]), masodik: cserebol(kimenetek.at(-1)), cserek: kimenetek.length, fajlBajt, megjott };
   } finally {
     if (figyelo) figyelo.kill();
@@ -119,7 +119,7 @@ const kk = process.argv.slice(2).map(Number).filter((n) => Number.isInteger(n) &
 const lista = kk.length ? kk : [1, 2, 3, 5];
 const kb = (n) => (n == null ? '?' : (n / 1024).toFixed(1) + ' KB');
 
-console.log('⭐ A CSALÁDI CSERE ÁRA (85. mérés) — két készülék, k koinos család, a postaláda a szülőre\n');
+console.log('⭐ AZ ERDŐBELI CSERE ÁRA (85. mérés) — két készülék, k koinos erdő, a postaláda a tőre\n');
 console.log('A nyitás „cs” jele (nyílt, a NYITAS-ban — mindkét irányban egyszer):');
 const nev43 = 'x'.repeat(43);
 for (const k of [1, 2, 5, 16, 64]) {
@@ -128,9 +128,9 @@ for (const k of [1, 2, 5, 16, 64]) {
 }
 console.log('');
 for (const k of lista) {
-  const r = await csaladMerese(k);
+  const r = await erdoMerese(k);
   const sor = (x) => 'összesen ' + kb(x.osszes) + ' · koinonként ' + x.koinonkent.map(kb).join(' + ') + ' · '
-    + x.ms + ' ms' + (x.uj != null ? ' · kaptam ' + x.uj + ', küldtem ' + x.kuldott : '') + (k > 1 && !x.csalad ? ' ⚠ család nélkül' : '');
+    + x.ms + ' ms' + (x.uj != null ? ' · kaptam ' + x.uj + ', küldtem ' + x.kuldott : '') + (k > 1 && !x.erdo ? ' ⚠ erdő nélkül' : '');
   console.log('k = ' + k + ':' + (r.megjott ? '' : ' ⚠ nem minden új gondolat jött meg'));
   console.log('  az első csere:              ' + sor(r.elso));
   console.log('  a kód (a kártyák fájljai):  ' + kb(r.fajlBajt) + ' · ' + r.cserek + ' csere, amíg minden átért');
