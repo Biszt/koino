@@ -8168,6 +8168,41 @@ egy koino-sarjba”, a Részletekben „↑ a töve, ↓ a sarjai”, a szerkesz
 „+N szomszéd” jelzője, a fejléc „N szomszéd”, az értesítési beállítás „Új hajtás”. ⭐ Közben javítva: a kézikönyv „Hierarchikus” rendezése
 fordítva írta le a paklit („fölötte a felmenői”) — a gyökér legalul áll. A mag nem változott (`Y6w6HqDJ…`). Próba: a régi szövegeket váró elvárások átírva (kezikonyv, magyarazat, koinonDarab, parancssor, telepites); a kapu „szándékosan más” listáján a három átírt örökölt fájl (`Kartya.js`, `TudatpontModal.js`, `TestverJelzo.js`), a „nem vak” próba mintája a `Pakli.js`. Lefutott, mind zöld: kezikonyv 15, magyarazat 7, kapu 39, pakli 103, koinoVerzio 19, bekapcsolodas 24, koinonDarab 29, ertesites 11, nezet 14, ter 19, meghivo 17, felderites 6, kereses 6, tabla 7, tarsak 57, eltavolitas 11, telepites 42, parancssor 211 (a ④d3 kopogtató-vihar egyszer a véletlen elosztás miatt bukott — az előfeltétele nem állt elő —, egyedül zöld). A teljes sor nem futott (Csaba élő koinója fut).
 
+#### D143 ② — A BELSŐ NEVEK ÉS A MAG IS (Csaba, 2026-12-17)
+
+*Csaba (2026-12-17, a D143 ① „Ami marad, és miért” listájára — a belső nevek, a mag 39 üzenete, a hálózati ellenőrző üzenetek):*
+*„ezeket is át kell nevezni. a következetesség, érthetőség, fontosabb, mint az hogy ne keljen új koino-t kezdeni. még bőven a fejlesztési
+fázisban vagyunk. az igaz, hogy már a teszt koino is alkalmas arra, hogy valaki a meghívottak közűl saját koino-t terjeszt, de ez nem
+zavar. ezt írd be”*
+
+**A döntés:** a fa-nyelv a program BELSEJÉRE is vonatkozik — a mag eseményeinek mezőire, a mag üzeneteire, minden azonosítóra (változó,
+függvény, fájl, CSS-osztály, API-mező, a kézikönyv bejegyzéseinek neve, a koino-adat fájlnevei), a protokoll üzeneteire és a
+megjegyzésekre. ⭐ **Az elv:** a fejlesztési fázisban a következetesség és az érthetőség előbbre való, mint a meglévő koinók
+folytathatósága — egy mag-változás miatti újrakezdés nem akadály (a teszt koinókra nem kell vigyázni — 2026-12-06).
+
+**A következmény (kimondva):** a mag eseményeinek mezői átneveződnek (`szulo`, `gyermek`, `szuloTagsag`, `szuloProfil`, `testverek`) →
+**új mag-név**, és az új program a régi alakú eseményeket nem olvassa: a mostani teszt koinók az új programmal NEM folytathatók —
+**újrakezdés** (mint 2026-12-16-án). Egy meghívott a régi programmal a régi koinót tovább viheti, és abból saját koinót is terjeszthet —
+*„ez nem zavar”*.
+
+**A kör (mérve, 2026-12-17):** 185 fájl; ~4600 azonosító (272 különböző — a leggyakoribbak `szulo` 861, `gyermek` 448, `gyerek` 408,
+`gyerekek` 228, `szuloId` 160, `testverek` 95) és ~4200 szó-előfordulás (a megjegyzésekkel). Ebből a mag 18 fájlja (449 azonosító, 431
+szó), a program 37 (1082 / 956), a felület 72 (1192 / 1080 — sok örökölt fájl: a „bájtra a prototípusé” elv ezeknél megszűnik), a
+próbák 58 (1922 / 1734).
+
+**A lépések (a sorrend — a mag CSAK EGYSZER változzon):**
+1. **A névjegyzék** — minden szó végleges alakja és azonosítója egy táblában, ELŐBB, mint a kód (a jelölt: tő → `tove` („töve”), hajtás →
+   `hajtas`, szomszéd → `szomszed`, a tövei → `tovek`, az ága → `ag…`, koino-sarj → `sarj`, erdő → `erdo`; a DHT „szülő-kosár” is fa-szó
+   lesz). ⏸️ **Csaba döntése kell:** a „születés” (a koino, az entitás és az azonosság létrejötte — a magban is mező, ~760 helyen) —
+   cseréljük-e (például „kihajtás”, „sarjadás”, „kikelés”), mert ha igen, ugyanebbe a mag-változásba kell.
+2. **A mag** — a mezők, az üzenetek, az azonosítók és a megjegyzések → új mag-név; a mag próbái.
+3. **A program** — `koino.js`, a nem-mag `js/`, az API mezői (`szuloId` …), a protokoll üzenetei, a koino-adat fájlnevei
+   (`kotesek/<család>.json`), a kézikönyv bejegyzéseinek neve.
+4. **A felület** — az örökölt fájlok is (`TestverJelzo.js` → `SzomszedJelzo.js`, a `testver-jelzo` CSS-osztály …).
+5. **A próbák és a teljes sor** (közös réteg változik — Csaba élő koinói közben nem futhatnak).
+6. **A dokumentáció** — a CLAUDE.md és az élő leírások; a korábbi D-szakaszok és az idézetek változatlanok (történet).
+7. **Az újrakezdés** — a push után a teszt koinók elölről (a laptopon és a telefonon).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem
