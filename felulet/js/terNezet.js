@@ -176,7 +176,7 @@ export class TerNezet {
       { ikon: 'ℹ️', felirat: 'Részletek…', akcio: () => koinoReszleteiMegnyitasa(koino, { aktiv: this.aktiv,
         belepes: (az) => this._belepes(az), utana: frissit }) },
       { ikon: '🛰', felirat: 'Az őrjárat…', akcio: () => koinoOrjarataMegnyitasa(koino) },
-      { ikon: '🧬', felirat: 'Új gyermek-koino (koino-verzió)…', elvalaszto: true, ...tiltva(!aktiv, BELEPES_KELL),
+      { ikon: '🧬', felirat: 'Új koino-sarj (koino-verzió)…', elvalaszto: true, ...tiltva(!aktiv, BELEPES_KELL),
         akcio: () => koinoVerzioMegnyitasa({ terMegnyitasa: frissit }) }
     ];
     if (koino.szulo) {
@@ -184,7 +184,7 @@ export class TerNezet {
       opciok.push({ ikon: '🌿', felirat: 'Bekapcsolódom ide…',
         ...tiltva(koino.enTagVagyok || koino.enBekapcsolodtam || !szuloben, koino.enTagVagyok || koino.enBekapcsolodtam
           ? 'Ebben a koinoban már benne vagy.'
-          : 'A bekapcsolódás a szülőjéből indul — előbb lépj be oda' + (koino.szuloNev ? ' („' + koino.szuloNev + '”)' : '') + '.'),
+          : 'A bekapcsolódás a tövéből indul — előbb lépj be oda' + (koino.szuloNev ? ' („' + koino.szuloNev + '”)' : '') + '.'),
         akcio: () => bekapcsolodasMegnyitasa({ gyermek: koino.azonosito, terMegnyitasa: frissit }) });
     }
     opciok.push(

@@ -1138,8 +1138,8 @@ export function kosarSzamlalasSzovege(x) {
     return x.latott + ' tartó (én és ' + x.megerositett + ' megerősített — a kérdésre „már tartom”-mal felelt)' + ', a cél ' + x.cel
       + (x.latott < x.cel ? ' — kevés' : '');
   }
-  return x.latott + ' tartó látszik a DHT-n' + (x.nagyszulovel ? ' (a szülő- és a nagyszülő-kosáréval együtt)'
-    : x.szulovel ? ' (a szülő-kosáréval együtt)' : '') + ', a cél ' + x.cel + (x.latott < x.cel ? ' — kevés' : '');
+  return x.latott + ' tartó látszik a DHT-n' + (x.nagyszulovel ? ' (a két tágabb kosáréval együtt)'
+    : x.szulovel ? ' (a tágabb kosáréval együtt)' : '') + ', a cél ' + x.cel + (x.latott < x.cel ? ' — kevés' : '');
 }
 
 // ===================================

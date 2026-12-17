@@ -8133,6 +8133,41 @@ laptopon: a „Létrehozás” ⓘ-je a gomb után, akciógombban nincs ⓘ, min
 gomb csak ha a miénk — rontás); a \`telepitesProba.js\` ⓘ-keresői „az elemben vagy közvetlenül utána” (16 hely), a letiltott „Új meghívó”
 ⓘ-je előbb a nézetbe görgetve (a gomb alá került — a fej nélküli ablakon kívül esett).
 
+### D143. A FA-NYELV: „A SZÜLŐ GYERMEK KIFEJEZÉS, A FA STRUKTÚRÁBAN, NEM TETSZIK” — TŐ, HAJTÁS, SZOMSZÉD, SARJ, ERDŐ (2026-12-15/17)
+
+*Csaba (2026-12-15): „nem igazán tetszik az, hogy két féle hasonlatot, használunk, ugyan arra. a szülő gyermek kifejezés, a fa
+struktúrában, nem tetszik. nem tudunk kitalálni olyan szavakat, amik, maradnak a fa, erdő hasonlatoknál?”* — a javaslatra: *„Igen, ezekkel”*.
+
+**A helyzet (mérve):** két fánk van, és mindkettőben keveredett a fa- és a család-nyelv. A **gondolatok fája** fa-szavakkal (gyökér, ág,
+levél, ágazati pont) és család-szavakkal (szülő, gyerek, testvér, felmenő, ős, leszármazott) — a pakli közben valódi fának áll: a gyökér
+legalul, a levél legfelül (`Pakli.js`). A **koinók fája** (a koino-verziók, D132) csak család-szavakkal: szülő koino, gyermek-koino,
+családfa, koino-család. A leltár: a kézikönyvben 103 mondat, a felületen ~95 szöveg, a parancssorban 70 kiírás.
+
+**A döntés — a szavak (Csaba, 2026-12-15: „Igen, ezekkel”):** a „tő” mindkét fában ugyanazt jelenti: amiből valami kinőtt.
+- *A gondolatok fája:* **szülő → tő** („a gondolat töve”; az áthelyezés „új tő”; az egyesítés „közös tő” — a magyar „egy tőről fakad”);
+  **gyerek → hajtás** (az értesítés: „új hajtás”); **testvér → szomszéd hajtás**, röviden szomszéd (a pakli jelzője „‹ 3 szomszéd” — a
+  „társ” foglalt: a készülékek); **felmenők, ősök → a tövei** (egészen a gyökérig); **leszármazottak → az ága** (ez már így volt).
+- *A koinók:* **gyermek koino → koino-sarj** (az erdészetben a sarj a fa tövéből nő ki, és önálló fa lesz, a régi mellette él tovább —
+  mint a koino-verzió); **szülő koino → a sarj töve**; **család, családfa, koino-család → erdő** (a Részletek „Az erdő” szakasza, az
+  őrjárat erdőnként egy). A hajtás ugyanazon a fán marad (a gondolat ugyanabban a koinoban), a sarj új fa lesz (új koino).
+
+**Ami NEM változik:**
+- **A program belső nevei** (`szulo`, `gyerek`, `gyermek`, `TestverJelzo`, a kézikönyv bejegyzéseinek neve — `…/uj-szulo`,
+  `…/fogalom/gyermek-koino`): a `szulo` mező a számítás magjának eseményeiben is áll (`ketReteg.js`), az átnevezés a mag nevét
+  változtatná, és a mostani koinók nem értenék egymást.
+- **A mag 39 üzenete** (például „a megnevezett szülő nem létezik”, „zárt szülőnek csak zárt gyermeke lehet”): a mag minden bájtja a mag
+  nevébe számít — egy szó cseréje is új magot adna (és a frissítéshez koino-sarj kellene). ⏸️ A következő mag-változással mennek.
+- **A protokoll ellenőrző üzenetei** (`kerelem.js` „hibás gyerekszám”, `osszPont.js`, `kezikonyv.js`) — csak a naplóban látszanak.
+- A megjegyzések és a naplósorok; a dokumentáció korábbi szövegei és Csaba idézetei.
+- ⏸️ **Nyitott:** a koino „születése” is a család-nyelvhez tartozik (fa-nyelven „sarjad”, „kikel”) — Csaba még nem döntött; addig marad.
+
+✅ **MEGÉPÍTVE (2026-12-17):** a kézikönyv ((b) út) 119 helyen, és egy új fogalom: `kezikonyv/fogalom/to-es-hajtas` („tő és hajtás”, a
+gondolat fogalma után — 316 bejegyzés); a „gyermek-koino” fogalom címe „koino-sarj és erdő”, a szövege az erdészeti hasonlattal. A
+felület, a parancssor és a nem-mag `js/` 157 helyen (23 fájl): a menüpont „🧬 Új koino-sarj (koino-verzió)…”, az ablak „🌿 Bekapcsolódás
+egy koino-sarjba”, a Részletekben „↑ a töve, ↓ a sarjai”, a szerkesztési javaslat „Új tő” mezője, a „Tövek kitöltése” gomb, a pakli
+„+N szomszéd” jelzője, a fejléc „N szomszéd”, az értesítési beállítás „Új hajtás”. ⭐ Közben javítva: a kézikönyv „Hierarchikus” rendezése
+fordítva írta le a paklit („fölötte a felmenői”) — a gyökér legalul áll. A mag nem változott (`Y6w6HqDJ…`). Próba: a régi szövegeket váró elvárások átírva (kezikonyv, magyarazat, koinonDarab, parancssor, telepites); a kapu „szándékosan más” listáján a három átírt örökölt fájl (`Kartya.js`, `TudatpontModal.js`, `TestverJelzo.js`), a „nem vak” próba mintája a `Pakli.js`. Lefutott, mind zöld: kezikonyv 15, magyarazat 7, kapu 39, pakli 103, koinoVerzio 19, bekapcsolodas 24, koinonDarab 29, ertesites 11, nezet 14, ter 19, meghivo 17, felderites 6, kereses 6, tabla 7, tarsak 57, eltavolitas 11, telepites 42, parancssor 211 (a ④d3 kopogtató-vihar egyszer a véletlen elosztás miatt bukott — az előfeltétele nem állt elő —, egyedül zöld). A teljes sor nem futott (Csaba élő koinója fut).
+
 ## Technológia-radar (jelöltek a Fázis 2 rétegeihez — 2026-07-17)
 
 *Csaba kérdésére (GunDB/OrbitDB) indított lista. Ezek NEM koino-versenytársak, hanem

@@ -464,7 +464,7 @@ class ReszletekModal {
     const kitolt = (fn) => { varakozas.remove(); fn(); };
     if (kv) {
       apiGet('kod?kartya=' + encodeURIComponent(this.entitasId), this.token).then((a) => kitolt(() => {
-        if (!kv.frissites) this._sor(hely, 'A gyermek koino', rovid(kv.gyermek), 'reszletek-modal__ertek--halvany');
+        if (!kv.frissites) this._sor(hely, 'A koino-sarj', rovid(kv.gyermek), 'reszletek-modal__ertek--halvany');
         this._sor(hely, 'A kód neve', rovid(a?.kod?.lenyomat), 'reszletek-modal__ertek--halvany');
         const fajlok = Array.isArray(a?.jegyzek) ? a.jegyzek : null;
         if (fajlok) {
@@ -642,16 +642,16 @@ class ReszletekModal {
   _szuloSorok(lista, k) {
     const sz = k?.szulo ?? null;
     if (!sz) {
-      this._sor(lista, 'Szülő', '— (a fa legfelső szintjén áll)');
+      this._sor(lista, 'Töve', '— (a fa legfelső szintjén áll)');
     } else if (!sz.cim) {
-      this._sor(lista, 'Szülő', 'a készülékeden még nem ismert', 'reszletek-modal__ertek--megjegyzes');
+      this._sor(lista, 'Töve', 'a készülékeden még nem ismert', 'reszletek-modal__ertek--megjegyzes');
     } else {
-      this._sorHivatkozassal(lista, 'Szülő', sz.cim, () => {
+      this._sorHivatkozassal(lista, 'Töve', sz.cim, () => {
         this.bezaras();
         this.onEntitasKivalasztas?.(sz.azonosito, sz.tipus);
       });
     }
-    this._sor(lista, 'Gyerekei (ismert)', this._szam(k?.gyerekekSzama));
+    this._sor(lista, 'Hajtásai (ismert)', this._szam(k?.gyerekekSzama));
   }
 
   // ===== ⭐⭐ D140 (RA1): A LÉTREHOZÁS ÉS A MÓDOSÍTÁS =====

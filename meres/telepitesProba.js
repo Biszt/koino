@@ -849,7 +849,7 @@ proba('⭐⭐ D132 (④d — KV7 (A)): a PROGRAMFRISSÍTÉS — a csak felület�
     const gyermekek = (await readFile(join(adat, 'becenevek.json'), 'utf8').catch(() => '{}'));
     const jo = {
       masMag: /magja más/.test(masMag) && !/kártyán/.test(masMag),
-      feltolt: !!kartya && /gyermek nem születik/.test(b),
+      feltolt: !!kartya && /új sarj nem lesz/.test(b),
       elonezet: /TELEPÍTÉS A KÁRTYÁRÓL/.test(elonezet) && /A B felülete/.test(elonezet),
       kiir: /kártya kódja kiírva/.test(kiir) && ujNev === bNev,
       gyermekNelkul: Object.keys(JSON.parse(gyermekek)).length === 1
@@ -1003,7 +1003,7 @@ proba('⭐ a ④ LAPJA (fej nélküli Chrome): a próba-sáv azonos maggal a pro
       for (let i = 0; i < 60 && !/A felület: 1 fájl változik/.test(s2); i++) { await varj(250); s2 = await szoveg(); }
       const kiprobalVan = await lap.ertekel("!!document.querySelector('[data-muvelet=\"kiprobal-elso\"]')");
       const jo = {
-        sav: /gyermek nélkül — lent a „📦 Programfrissítés…”/.test(sav) && !/Új koino-verzió/.test(sav),
+        sav: /sarj nélkül — lent a „📦 Programfrissítés…”/.test(sav) && !/Új koino-verzió/.test(sav),
         teendo: /nincs mit kipróbálni/.test(s1) && /Változtass a másolatban/.test(s1) && ujranezVan,
         ujranezett: /A felület: 1 fájl változik/.test(s2) && kiprobalVan && !/nincs mit kipróbálni/.test(s2)
       };
@@ -2533,7 +2533,7 @@ proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az örökölt k
         + " panelJel: !!m.querySelector('.hamburger-menu-panel > .koino-magyarazat__jel[data-nev=\"kezikonyv/ter/kartya/menu\"]'),"
         + " pakliMenuJel: !!m.querySelector('.koino-magyarazat__jel[data-nev^=\"kezikonyv/kartya/menu\"]'),"
         + " felderitesTiltva: p('Felderítések')?.classList.contains('hamburger-menu-pont--tiltva') && /lépj be/.test(p('Felderítések')?.title ?? ''),"
-        + " gyermekTiltva: p('Új gyermek-koino (koino-verzió)…')?.classList.contains('hamburger-menu-pont--tiltva'),"
+        + " gyermekTiltva: p('Új koino-sarj (koino-verzió)…')?.classList.contains('hamburger-menu-pont--tiltva'),"
         + " torlesSzabad: !p('Törlés erről a készülékről…')?.classList.contains('hamburger-menu-pont--tiltva') }; })()");
       await lap.ertekel("[...(" + K(M) + ")?.querySelectorAll('.hamburger-menu-pont') ?? []].find((x) => x.textContent.includes('Felderítések'))?.click(), 'ok'");
       await varj(800);
@@ -2589,7 +2589,7 @@ proba('⭐⭐ D138 ③ a valódi lapon: a tér koinó-KÁRTYÁI (az örökölt k
         megvan,
         kartyak: kartyak.db === 2 && kartyak.eNev === 'Első koino' && kartyak.mNev === 'Második koino' && kartyak.eAktiv && !kartyak.mAktiv
           && kartyak.eAllas.includes('itt vagy') && kartyak.mLeiras === 'a második leírása' && kartyak.mDatum.startsWith('📅') && !kartyak.pakliJel,
-        menu: JSON.stringify(menu.feliratok) === JSON.stringify(['Részletek…', 'Az őrjárat…', 'Új gyermek-koino (koino-verzió)…',
+        menu: JSON.stringify(menu.feliratok) === JSON.stringify(['Részletek…', 'Az őrjárat…', 'Új koino-sarj (koino-verzió)…',
           'Az egész koino felderítése…', 'Felderítések', 'Törlés erről a készülékről…']) && menu.jelek === 6 && menu.panelJel && !menu.pakliMenuJel
           && menu.felderitesTiltva && menu.gyermekTiltva && menu.torlesSzabad && nemLepettBe,
         fedes,
@@ -3029,7 +3029,7 @@ proba('⭐⭐ D138 ⑤ a valódi lapon: a KÉT RÖVIDÍTÉS — az alsó sáv el
         zarva: !(await lap.ertekel("!!document.querySelector('" + SAV + " .hamburger-menu-panel.latható')")),
         kinyitva: await lap.ertekel("document.getElementById('info-koino').getAttribute('aria-expanded')") };
 
-      const VART = ['Részletek…', 'Az őrjárat…', 'Új gyermek-koino (koino-verzió)…', 'Az egész koino felderítése…', 'Felderítések',
+      const VART = ['Részletek…', 'Az őrjárat…', 'Új koino-sarj (koino-verzió)…', 'Az egész koino felderítése…', 'Felderítések',
         'Törlés erről a készülékről…'];
       const VART_JELEK = ['reszletek', 'orjarat', 'koino-verzio', 'felderites-egesz', 'felderitesek'].map((n) => 'kezikonyv/ter/kartya/menu/' + n)
         .concat('kezikonyv/ter/menu/eltavolitas');

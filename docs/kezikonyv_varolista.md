@@ -147,6 +147,11 @@ a gyermekbe nem jut át: mindkét teszt koinoban külön javaslat kell, ha mindk
   `kezikonyv/also-sav/csere` (az őrjárat ötpercenként, minden készüléken egy ütemben) és `kezikonyv/ter/menu/eltavolitas/egesz` (a
   kezdőképernyő „koino” gombja is törlődik). 315 bejegyzés (új nincs).
 
+- 🌳 **D143 (a fa-nyelv) — 2026-12-17, a (b) úton, a programban:** 119 csere 71 bejegyzésben — szülő → tő, gyerek → hajtás, testvér →
+  szomszéd (hajtás), felmenők → a tövei, leszármazott → az ága; gyermek-koino → koino-sarj, szülő koino → a sarj töve, család(fa) → erdő.
+  Új fogalom: `kezikonyv/fogalom/to-es-hajtas` („tő és hajtás”); a `kezikonyv/fogalom/gyermek-koino` címe „koino-sarj és erdő”.
+  ⭐ Javítva: `kezikonyv/menu/rendezes/hierarchikus` fordítva írta a paklit (a gyökér legalul áll). 316 bejegyzés.
+
 ## ✅ A meglévő bejegyzések — a D132 (a koino-verziók) és a 12-02-i javítások után (a programban, (b) út, 12-03)
 
 ### 1. `kezikonyv/menu/ter` — 🌐 A tér — a koinoim

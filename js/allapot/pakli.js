@@ -554,7 +554,7 @@ export async function pakliOldal(tar, koino, beallitas = {}) {
       if (h.alatta === null) {
         nemEldontheto++;
         if (h.hianyzo && hianyzik.length < MAX_DARAB && !hianyzik.some((x) => x.kulcs === h.hianyzo)) {
-          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy felmenőt nem ismerek (az ág-szűréshez)' });
+          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy tövet nem ismerek (az ág-szűréshez)' });
         }
         continue;
       }
@@ -849,7 +849,7 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
     let sz = entitasok.get(kivalasztott).szulo;
     while (sz && felmenok.length < FELMENO_KORLAT) {
       if (latott.has(sz)) break;
-      if (!entitasok.has(sz)) { kerendo('szelet', sz, 'egy felmenőt nem ismerek'); break; }
+      if (!entitasok.has(sz)) { kerendo('szelet', sz, 'egy tövet nem ismerek'); break; }
       latott.add(sz);
       felmenok.unshift(sz);
       sz = entitasok.get(sz).szulo;
@@ -866,7 +866,7 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
       // ⭐ Az ELSŐ bizonytalan pontnál egy MÉLY fejléc-kérés (D102: a tartó maga jár be legjobb-először — a bogár, a
       // legerősebb gyerekek lánca, a válasz elején áll): a bogár többi szintjét ugyanaz a válasz fedi.
       if (!kerve && gyerekeiKerendok(az)) {
-        kerendo('fejlecek', az, 'a gyerekeit nem ismerem biztosan', { m: true });
+        kerendo('fejlecek', az, 'a hajtásait nem ismerem biztosan', { m: true });
         kerve = true;
       }
       const legjobb = (gyerekek.get(az) ?? []).filter((g) => !latott.has(g)).sort(erosseg)[0];
@@ -879,7 +879,7 @@ export async function pakliHierarchia(tar, koino, beallitas = {}) {
 
   // ----- A TESTVÉREK (a kiválasztott szülőjének többi gyereke; a gyökérnél a többi gyökér) -----
   const szulo = entitasok.get(kivalasztott).szulo ?? null;
-  if (szulo && gyerekeiKerendok(szulo)) kerendo('fejlecek', szulo, 'a testvéreit nem ismerem biztosan');
+  if (szulo && gyerekeiKerendok(szulo)) kerendo('fejlecek', szulo, 'a szomszédait nem ismerem biztosan');
   const testverAz = (szulo ? (gyerekek.get(szulo) ?? []) : gyokerek).filter((x) => x !== kivalasztott).sort(erosseg)
     .slice(0, TESTVER_KORLAT);
 
@@ -1215,7 +1215,7 @@ export function valtozasLeirasa(muvelet, valtozas, entitasok) {
     const sz = valtozas?.szulo ?? null;
     if (sz === null) return 'a fa legfelső szintjére kerül';
     const cim = entitasok.get(sz)?.cim ?? null;
-    return 'az új szülője: ' + (cim ? '„' + cim + '”' : sz.slice(0, 8) + '… (a készülékeden nem ismert)');
+    return 'az új töve: ' + (cim ? '„' + cim + '”' : sz.slice(0, 8) + '… (a készülékeden nem ismert)');
   }
   if (muvelet === 'Torles') return 'törlődik';
   if (muvelet === 'Egyesites') return 'egyesül a többi érintettel';
@@ -1654,7 +1654,7 @@ export function biztosElotag(lista, entitasok, agazati, { tartott, gyokerTeljes 
     biztos++;
     if (!teljes(az)) {
       korlat = Math.max(korlat, hatar(az));
-      if (biztos <= szukseges) kerj(az, 'a gyerekeit nem ismerem mind (a sorrend innen bizonytalan)');
+      if (biztos <= szukseges) kerj(az, 'a hajtásait nem ismerem mind (a sorrend innen bizonytalan)');
     }
   }
   // Előre: a biztos rész utáni következők, amiknek a gyerekei hiányoznak (a sorban ők jönnek legközelebb) — a szükséges
@@ -1714,7 +1714,7 @@ async function strukturaSorrend(tar, koino, beallitas = {}) {
       if (h.alatta === null) {
         nemEldontheto++;
         if (h.hianyzo && hianyzik.length < MAX_DARAB && !hianyzik.some((x) => x.kulcs === h.hianyzo)) {
-          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy felmenőt nem ismerek (az ág-szűréshez)' });
+          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy tövet nem ismerek (az ág-szűréshez)' });
         }
         continue;
       }
@@ -1933,7 +1933,7 @@ export async function sikidomGyerekek(tar, koino, beallitas = {}) {
   const darab = Math.max(1, Math.min(Number.isInteger(beallitas.darab) ? beallitas.darab : SIKIDOM_DARAB, SIKIDOM_DARAB));
   const adag = kuszobFolott.slice(0, darab);
   const teljes = t.teljes(kulcs);
-  if (!teljes) hianyzik.push(t.keres(kulcs, szulo ? 'a gyerekeit nem ismerem mind' : 'a gyökér szintjét csak részben ismerem'));
+  if (!teljes) hianyzik.push(t.keres(kulcs, szulo ? 'a hajtásait nem ismerem mind' : 'a gyökér szintjét csak részben ismerem'));
   // ⭐ Az összes gyerek pontja: az ismertek, és ha nem ismerem mind, a még nem ismertek helye (az össz-pontból — a gyökérnél
   // nincs ilyen szám, ott az ismertek).
   const ismertOsszeg = rendezett.reduce((x, az) => x + t.ertek(az), 0);
@@ -1975,7 +1975,7 @@ export async function sikidomOslanc(tar, koino, beallitas = {}) {
   while (az && lanc.length < FELMENO_KORLAT && !latott.has(az)) {
     const e = s.kep.entitasok.get(az);
     if (!e) {
-      hianyzik.push({ fajta: 'szelet', kulcs: az, ok: lanc.length ? 'egy felmenőjét nem ismerem' : 'még nem ismerem' });
+      hianyzik.push({ fajta: 'szelet', kulcs: az, ok: lanc.length ? 'egy tövét nem ismerem' : 'még nem ismerem' });
       break;
     }
     latott.add(az);
@@ -2042,7 +2042,7 @@ export async function keresesHelyben(tar, koino, beallitas = {}) {
       if (h.alatta === null) {
         nemEldontheto++;
         if (h.hianyzo && hianyzik.length < MAX_DARAB && !hianyzik.some((x) => x.kulcs === h.hianyzo)) {
-          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy felmenőt nem ismerek (az ág-szűréshez)' });
+          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy tövet nem ismerek (az ág-szűréshez)' });
         }
         continue;
       }
@@ -2234,7 +2234,7 @@ export async function sajatHozzarendelesek(tar, koino, beallitas = {}) {
       if (h.alatta === null) {
         nemEldontheto++;
         if (h.hianyzo && !hianyzik.some((x) => x.kulcs === h.hianyzo)) {
-          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy felmenőt nem ismerek (az ág-szűréshez)' });
+          hianyzik.push({ fajta: 'szelet', kulcs: h.hianyzo, ok: 'egy tövet nem ismerek (az ág-szűréshez)' });
         }
         continue;
       }

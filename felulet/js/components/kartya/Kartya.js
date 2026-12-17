@@ -695,7 +695,7 @@ _kozosTudatpontSorFeltoltese(ikonSav) {
   // Entitás saját (közvetlen) tudatpontja – saját rajzolt levél-a-száron SVG-ikon + 🌟
   sor.appendChild(this._sajatTudatpontChip(e.entitasSajatTudatpont, 'Entitás saját tudatpontja'));
   // Ágazati (hierarchikus) tudatpont: az entitás saját + az összes leszármazottja – 🌿 + 🌟
-  sor.appendChild(this._ikonElem('🌿🌟', e.hierarchikusOsszesPont, 'Ágazati tudatpont (az entitás és összes leszármazottja)'));
+  sor.appendChild(this._ikonElem('🌿🌟', e.hierarchikusOsszesPont, 'Ágazati tudatpont (az entitás és az egész ága)'));
 
   ikonSav.appendChild(sor);
 }

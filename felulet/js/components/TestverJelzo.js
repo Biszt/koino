@@ -74,7 +74,7 @@ _ugrasGombLetrehozasa(irany) {
   const gomb = document.createElement('button');
   gomb.type = 'button';
   gomb.className = `testver-jelzo testver-jelzo--ugras testver-jelzo--${legelso ? 'bal' : 'jobb'}`;
-  gomb.setAttribute('aria-label', legelso ? 'Ugrás a legelső testvérre' : 'Ugrás a legutolsó testvérre');
+  gomb.setAttribute('aria-label', legelso ? 'Ugrás a legelső szomszédra' : 'Ugrás a legutolsó szomszédra');
 
   const jel = document.createElement('span');
   jel.className = 'testver-jelzo__nyil';
@@ -104,8 +104,8 @@ _gombLetrehozasa(irany, szam) {
   gomb.className = `testver-jelzo testver-jelzo--${balE ? 'bal' : 'jobb'}`;
   gomb.setAttribute(
     'aria-label',
-    balE ? `Előző testvér (${szam} van ebben az irányban)`
-         : `Következő testvér (${szam} van ebben az irányban)`
+    balE ? `Előző szomszéd (${szam} van ebben az irányban)`
+         : `Következő szomszéd (${szam} van ebben az irányban)`
   );
 
   const nyil = document.createElement('span');

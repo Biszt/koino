@@ -589,7 +589,7 @@ export class KoinoPakli extends Pakli {
     const v = this._varakozas();
     const f = this.feljegyzesek.get(this.megjelenitettKulcs ?? '') ?? v.feljegyzes;
     let szoveg = this.megjelenitettKulcs && f
-      ? f.pakli + ' kártya a láncban · ' + f.testverek + ' testvér'
+      ? f.pakli + ' kártya a láncban · ' + f.testverek + ' szomszéd'
       : 'Ebben a koinoban még nem ismerek gondolatot';
     if (v.fajta === 'kert') szoveg += ' · a keresett gondolat még nincs meg nálam';
     // ⭐ Ha van kitől kérni, az őrjárat elhozza; ha nincs (se társ, se ismert tartó), a kérelem csak a címjegyzékben

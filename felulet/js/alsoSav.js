@@ -620,7 +620,7 @@ export class AlsoSav {
       }
     } else if (o.csaladbol) {
       // ⭐ D119 (⑥): a koino a családjáé — a család őrjárata fut, és a következő körében felveszi (újraindítás nélkül).
-      sorok.push('Ennek a koinonak a családjához fut őrjárat — a következő körében felveszi, és onnan magától cserél.');
+      sorok.push('Ennek a koinonak az erdejéhez fut őrjárat — a következő körében felveszi, és onnan magától cserél.');
     } else {
       // ⭐ D119 (⑥): a parancs ennek a koinonak szól (a becenevével, egy szabad porttal — a tér kártyáján másolható).
       sorok.push('Az őrjárat nem fut — a készülék most magától nem cserél (indítás egy külön ablakban: '

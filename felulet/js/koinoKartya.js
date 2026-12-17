@@ -178,11 +178,11 @@ export async function koinoReszleteiMegnyitasa(koino, { aktiv = null, belepes = 
         + ' data-nev="' + html(k.nev ?? '') + '">Csatlakozom…</button>' : '');
   };
   const sorok = [];
-  if (koino.szulo) sorok.push('↑ a szülője: ' + nevGomb({ azonosito: koino.szulo, nev: koino.szuloNev, ismert: koino.szuloIsmert }));
+  if (koino.szulo) sorok.push('↑ a töve: ' + nevGomb({ azonosito: koino.szulo, nev: koino.szuloNev, ismert: koino.szuloIsmert }));
   if (koino.gyermekek?.length) {
-    sorok.push('↓ a gyermekei: ' + koino.gyermekek.map((g) => nevGomb({ ...g, ismert: !g.kartyarol })).join(', '));
+    sorok.push('↓ a sarjai: ' + koino.gyermekek.map((g) => nevGomb({ ...g, ismert: !g.kartyarol })).join(', '));
   }
-  if (koino.enBekapcsolodtam) sorok.push('🌿 ide bekapcsolódtál (a szülőben is megmaradtál)');
+  if (koino.enBekapcsolodtam) sorok.push('🌿 ide bekapcsolódtál (a tőben is megmaradtál)');
   for (const gy of koino.bekapcsolodtam ?? []) {
     const g = koino.gyermekek?.find((x) => x.azonosito === gy);
     sorok.push('🌿 innen ide is bekapcsolódtál: ' + html(g?.nev ?? gy.slice(0, 8) + '…'));

@@ -16,7 +16,7 @@ const ERTESITES_TIPUSOK = [
   { ertek: 'javaslatElvetve',   felirat: 'Szerkesztési vagy általános javaslat elvetve' },
   { ertek: 'szavazasiHatarido', felirat: 'Szavazási határidő' },
   { ertek: 'tudatpontValtozas', felirat: 'Tudatpont-változás' },
-  { ertek: 'ujGyerekEntitas',   felirat: 'Új gyerek entitás' },
+  { ertek: 'ujGyerekEntitas',   felirat: 'Új hajtás' },
   { ertek: 'kuszobValtozas',    felirat: 'Küszöbváltozás' },
 ];
 
@@ -24,9 +24,9 @@ const ERTESITES_TIPUSOK = [
 const FORRAS_SZOVEG = {
   // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz) csak az állapot — a teendőt (a mentés, az öröklés) az ⓘ mondja el
   sajat:    '🔒 Saját beállítás ezen a csomóponton.',
-  orokolt:  '↳ A legközelebbi felmenő beállítását örökli.',
+  orokolt:  '↳ A legközelebbi tő beállítását örökli.',
   globalis: '🌐 A globális (fő menüs) alapbeállítást örökli.',
-  nincs:    'Nincs még beállítás sem itt, sem a felmenőkön.',
+  nincs:    'Nincs még beállítás sem itt, sem a töveken.',
 };
 
 // ===== ÉRTESÍTÉSI BEÁLLÍTÁS MODAL OSZTÁLY =====

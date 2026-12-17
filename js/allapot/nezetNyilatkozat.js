@@ -42,7 +42,7 @@ export const NEZET_KERDES_SZOVEGE = Object.freeze({
   entitasok: 'a koino kártyáit lapozva (szűrve is: ág, típus, kategória, pontküszöb) — a címüket, a helyüket a fában, a pontjaikat '
     + '(a tiédet is) és a javaslatok állását; ami hiányzik, azt a program elkéri, mint a paklinál',
   // ⭐⭐ D137 ④ (D137 7.–8.): a síkidom kérdése — ugyanazzal az adatgyűjtéssel
-  gyerekek: 'egy kártya gyerekeit (vagy a legfelső szintet) a pontjuk szerint, egy pontküszöb fölött; ha a készüléked nem ismeri mind, '
+  gyerekek: 'egy kártya hajtásait (vagy a legfelső szintet) a pontjuk szerint, egy pontküszöb fölött; ha a készüléked nem ismeri mind, '
     + 'a program elkéri őket, mint a síkidomnál',
   szoveg: 'egy kártya szövegét',
   fajl: 'a kártyákhoz csatolt fájlokat (pl. a képeket)',

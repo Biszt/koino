@@ -469,7 +469,7 @@ proba('⭐⭐ D130 (④b): a látott tartók címenként egyszer, a saját címe
       sajatCimek: ['127.0.0.1', '203.0.113.5'] }) === 2,
     alak: koinonLatottTartok({ tarsak: [t('::ffff:10.0.0.1'), t('10.0.0.1')] }) === 2,
     szulo: koinonLatottTartok({ tarsak: [t('10.0.0.1')], szuloTarsak: [t('10.0.0.1', 9), t('10.0.0.3')] }) === 3,
-    szoveg: kosarSzamlalasSzovege({ latott: 3, cel: 25, szulovel: true }) === '3 tartó látszik a DHT-n (a szülő-kosáréval együtt), a cél 25 — kevés'
+    szoveg: kosarSzamlalasSzovege({ latott: 3, cel: 25, szulovel: true }) === '3 tartó látszik a DHT-n (a tágabb kosáréval együtt), a cél 25 — kevés'
       && kosarSzamlalasSzovege({ latott: 25, cel: 25 }) === '25 tartó látszik a DHT-n, a cél 25'
   };
   if (!Object.values(ki).every(Boolean)) process.stdout.write('    (' + JSON.stringify(ki) + ')\n');
@@ -800,7 +800,7 @@ proba('⭐⭐ D130 (④c4 — KO18 (C)): az örökölt kosár ellenőrzése — 
     nullaz: kudarc.sor === 0 && utana.sor === 1,
     atad: vege.sor === 12 && vege.atad && !orokoltEllenorzese({ sor: 10, sorIdo: t0, latott: 4, cel, most: t0 + ora }).atad,
     allandok: KOINON_ATADAS_SOR === 12 && KOINON_ELLENORZES_KOZ === 50 * 60 * 1000,
-    szoveg: kosarSzamlalasSzovege({ latott: 3, cel: 2, szulovel: true, nagyszulovel: true }).includes('(a szülő- és a nagyszülő-kosáréval együtt)')
+    szoveg: kosarSzamlalasSzovege({ latott: 3, cel: 2, szulovel: true, nagyszulovel: true }).includes('(a két tágabb kosáréval együtt)')
   };
   if (!Object.values(ki).every(Boolean)) process.stdout.write('    (' + JSON.stringify({ ki, e1, e2, e3, kudarc, utana, vege }) + ')\n');
   return Object.values(ki).every(Boolean);

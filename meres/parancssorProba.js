@@ -820,11 +820,11 @@ proba('⭐⭐ D118 (②a): a gyermek születése — a szülő szabályaival és
       await fut(n, 'behoz', join(a, 'szulo.jsonl'));
       const nemTag = await fut(n, 'koino', 'Nem tag gyermeke', 'szulo=sajat', { KOINO_AZONOSITO: 'gy2' })
         .catch((h) => String(h?.message ?? h));
-      const ok = /D131: minden koino zárt/.test(nyiltHiba) && /A szülője: /.test(kiiras) && folytatja
+      const ok = /D131: minden koino zárt/.test(nyiltHiba) && /A töve: /.test(kiiras) && folytatja
         && cSzul?.adat?.szulo === P && cSzul.adat.zart === true && cSzul.adat.szabalyok?.tudatpontKeret === 800
         && cSzul.adat.szabalyok?.alapKuszobok?.elfogadasiKuszob === 66 && cSzul.adat.szabalyok?.koinonPeldany === 7
         && bSzuletesei === [P, C].join() && (await koinoNeve(d)) === C && dSzuletesei === [P, C].join()
-        && (await koinoNeve(n)) === P && /szülő tagja hozhat létre/.test(nemTag) && (await koinoNeve(n, 'gy2')) === null;
+        && (await koinoNeve(n)) === P && /tő tagja hozhat létre/.test(nemTag) && (await koinoNeve(n, 'gy2')) === null;
       if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ nyiltHiba, kiiras: kiiras.slice(-300), szulo: cSzul?.adat?.szulo === P,
         szabalyok: cSzul?.adat?.szabalyok, b: bSzuletesei, d: dSzuletesei, dNeve: await koinoNeve(d), nemTag }) + ')\n');
       return ok;
@@ -902,15 +902,15 @@ proba('⭐⭐ D119 (①a): a koino-verzió — a gyermek a szülőben egy kárty
       // A gyermekbeli tárában ott az első kártya születése (a lánca). ⚠️ „alap” módban: a „mindent” mindent tart, ott a nem tartott
       // szelet kivétele (a szellem) nem élhetne — a próba vak volna rá.
       const aKep2 = await fut(a, { KOINO_AZONOSITO: 'uj2', KOINO_KISZOLGALAS: 'alap' });
-      const ok = /csak \d+ szabad/.test(tulNagy) && semmi && /A gyermek létrejött/.test(kiiras)
+      const ok = /csak \d+ szabad/.test(tulNagy) && semmi && /A sarj létrejött/.test(kiiras)
         && kv?.adat?.gyermek === C && kv.adat.szuletes?.azonosito === C && kv.adat.cim === 'Új verzió' && kv.szerzo === cSzul?.szerzo
         && kvPont?.adat?.pont === 70 && !!kod && kv.adat.kod.lenyomat === kod.lenyomat && kv.adat.kod.bajt === kod.bajt
         && jegyzek?.fajta === 'koino-kod-1' && koinoJs?.[2] === sajatKoinoJs && megvannak
         && verzio.includes('A programja: ' + kod.lenyomat + ' — ezen a készüléken is ez fut')
-        && bTaraElotte === 0 && /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && !!bSzerzo
+        && bTaraElotte === 0 && /Bekapcsolódtál a sarjába/.test(bekapcsolodas) && !!bSzerzo
         && bC.some((e) => e.azonosito === P) && bC.some((e) => e.azonosito === C) && bC.some((e) => e.adat?.cim === 'BVITTE')
         // ⭐ (A): a második gyermek születése A pontját, B bekapcsolódása B pontját hagyja el az első kártyán; a képben nem él
-        && !!C2 && (c2Szul?.adat?.elhagy ?? []).includes(kv.azonosito) && /Bekapcsolódtál a gyermekébe/.test(koltozes2)
+        && !!C2 && (c2Szul?.adat?.elhagy ?? []).includes(kv.azonosito) && /Bekapcsolódtál a sarjába/.test(koltozes2)
         && (bBe2?.adat?.elhagy ?? []).includes(kv.azonosito) && /BVITTE/.test(bKep2) && !/Új verzió/.test(bKep2)
         && /Második verzió/.test(aKep2) && /AVITTE/.test(aKep2) && !/Új verzió/.test(aKep2);
       if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ tulNagy, semmi, kiiras: kiiras.slice(0, 400),
@@ -1114,7 +1114,7 @@ proba('⭐⭐ D119 (③): a családi csere — egy cserével a szülő és a gye
       // (3) a gyermeknek szóló kérelem a szülő postaládájánál
       await fut(a, 'gondolat', 'HARMADIK A GYERMEKBEN', { KOINO_AZONOSITO: 'gy' });
       const kerelem = await fut(b, 'kerelem', 'fejlecek', 'gyoker', '127.0.0.1', String(port), { KOINO_AZONOSITO: C });
-      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && egyP && egyC && /a család közös koinoi is/.test(csere1)
+      const ok = /Bekapcsolódtál a sarjába/.test(bekapcsolodas) && egyP && egyC && /az erdő közös koinoi is/.test(csere1)
         && ketP && ketC && /FEJLÉCEK: a gyökér/.test(kerelem) && /HARMADIK A GYERMEKBEN/.test(kerelem)
         // ⭐ a szülő vágás utáni gondolatai nincsenek benne (a „B A SZÜLŐBEN” igen: B hozott gondolata)
         && !/ELSŐ A SZÜLŐBEN|MÁSODIK A SZÜLŐBEN/.test(kerelem) && /B A SZÜLŐBEN/.test(kerelem);
@@ -1325,7 +1325,7 @@ proba('⭐⭐ D119 (④a): a D99 a családra — a társat kihagyom, ha a közö
       await varj(KOR - Date.now() % KOR + 7000);   // A köre lement, B következő köre (a 20.) még nem
       const utana = tiszta(naplo.a.slice(elotte));
       const bC = await readFile(join(b, C, 'esemenyek.jsonl'), 'utf8').catch(() => '');
-      const jo = { bekapcsolodott: /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas), kihagy, idoben: kesz > 20000 && kesz < 28000,
+      const jo = { bekapcsolodott: /Bekapcsolódtál a sarjába/.test(bekapcsolodas), kihagy, idoben: kesz > 20000 && kesz < 28000,
         hivott: !/nem hívok/.test(utana), atjutott: !!g && bC.includes(g) };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) process.stderr.write('    (a D99 a családra: ' + JSON.stringify({ ...jo, kesz }) + ')\n'
@@ -1532,7 +1532,7 @@ proba('⭐⭐ D119 (⑥): a futó őrjárat felveszi a család új koinoját —
       const ter = (await fut(b, 'ter')).replace(/\x1b\[[0-9;]*m/g, '');
       const cResz = ter.slice(ter.indexOf(C ?? '#')).split('\n').slice(0, 6).join('\n');
       const tiszta = naplo.replace(/\x1b\[[0-9;]*m/g, '');
-      const jo = { taraNemVolt, elsoCsere, bekapcsolodott: /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas), felvette: /a családból új koino/.test(tiszta),
+      const jo = { taraNemVolt, elsoCsere, bekapcsolodott: /Bekapcsolódtál a sarjába/.test(bekapcsolodas), felvette: /az erdőből új koino/.test(tiszta),
         atjutott, kor: cKor?.port === PB, terFut: /az őrjárata fut \(7905-es port/.test(cResz) };
       const ok = Object.values(jo).every(Boolean);
       if (!ok) process.stderr.write('    (a család új koinoja: ' + JSON.stringify({ ...jo, cKor }) + ')\n'
@@ -2774,7 +2774,7 @@ proba('⭐⭐ D118 (④b), D127: a bekapcsolódás két készüléken — a szü
       if (!/YBTOL[\s\S]*?a tiéd: 100/.test(bSzuloElotte) || !/UTANA a szuloben/.test(bSzuloUtana)) {
         process.stderr.write('    (KÖ3 — a szülőben: ' + JSON.stringify({ elotte: bSzuloElotte.slice(0, 600), utana: utana.slice(-200) }) + ')\n');
       }
-      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && /megmaradsz/.test(bekapcsolodas) && !!bSzerzo
+      const ok = /Bekapcsolódtál a sarjába/.test(bekapcsolodas) && /megmaradsz/.test(bekapcsolodas) && !!bSzerzo
         && bP.every((e) => e.tipus !== 'Kikoltozes')
         && /YBTOL[\s\S]*?a tiéd: 100/.test(bSzuloElotte) && /UTANA a szuloben/.test(bSzuloUtana)
         && bK.some((e) => e.adat?.cim === 'YBTOL') && aK.some((e) => e.tipus === 'Bekapcsolodas' && e.szerzo === bSzerzo)
@@ -2786,7 +2786,7 @@ proba('⭐⭐ D118 (④b), D127: a bekapcsolódás két készüléken — a szü
         && /gondolataim [1-9]\d* bejegyzése/.test(felajanl) && /[1-9]\d* új bejegyzés/.test(keresoBe) && !/ELUTASÍTVA/.test(keresoBe)
         && dK.some((e) => e.adat?.cim === 'YBTOL')
         && /tagságod itt nem bizonyítható/.test(nemTag) && (await lemez(c, K)).every((e) => e.tipus !== 'Bekapcsolodas')
-        && /nem férnek a gyermek keretébe/.test(kicsi)
+        && /nem férnek a sarj keretébe/.test(kicsi)
         && eBe?.sorszam === 1 && (eBe?.elozo ?? null) === null
         && eK.some((x) => x.tipus === 'Belepes' && x.koino === P && x.szerzo === eBe?.szerzo)   // a múlt ott van (nem vak)
         && /már van saját láncod/.test(eBekapcsolodas);
@@ -2833,7 +2833,7 @@ proba('⭐⭐ D132 (KV1 (A)): a gyermek születése UTÁN felvett e-ember a para
       await fut(f, 'kiszolgalas', 'mindent', G);
       await csereKor(a, f, 7807, G);
       const aK = await lemez(a, K);
-      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && /a gyermekbeli láncod elölről indul/.test(bekapcsolodas)
+      const ok = /Bekapcsolódtál a sarjába/.test(bekapcsolodas) && /a sarjbeli láncod elölről indul/.test(bekapcsolodas)
         && !!fBek && fBek.sorszam === 1 && (fBek.elozo ?? null) === null && fBek.adat?.lanc === null && fBek.adat?.szulo === P
         && /bekapcsolódott/.test(fTagsag)
         && aK.some((e) => e.tipus === 'Bekapcsolodas' && e.azonosito === fBek.azonosito);
@@ -2875,7 +2875,7 @@ proba('⭐⭐ D132 (KV8 (A)): profilt kérő szülőből profilt kérő gyermekb
       const bBek = (await readFile(join(b, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean)
         .map((x) => JSON.parse(x)).find((e) => e.tipus === 'Bekapcsolodas');
       const tagsag = tiszta(await fut(b, 'tagsag', G));
-      const ok = /✔ tag/.test(bSzulo) && /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas)
+      const ok = /✔ tag/.test(bSzulo) && /Bekapcsolódtál a sarjába/.test(bekapcsolodas)
         && JSON.stringify(bBek?.adat?.szuloProfil ?? null) === '["nev","telepules"]' && /✔ tag\s+bekapcsolódott/.test(tagsag);
       if (!ok) process.stderr.write('    (a kimenetek: ' + JSON.stringify({ bSzulo: bSzulo.slice(0, 200),
         bekapcsolodas: bekapcsolodas.slice(-300), szuloProfil: bBek?.adat?.szuloProfil ?? null, tagsag: tagsag.slice(0, 300) }) + ')\n');
@@ -2925,7 +2925,7 @@ proba('⭐⭐ D132 (KV8 (A), ①c1): a profilt kérő gyermekben a bekapcsolód�
       for (let i = 0; i < 60 && !/✔ tag/.test(tag); i++) { await varj(1000); tag = tiszta(await fut(b, 'tagsag', G)); }
       const bK = (await readFile(join(b, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean).map((x) => JSON.parse(x));
       const horgonyok = bK.filter((e) => (e.tipus === 'Belepes' || e.tipus === 'Bekapcsolodas') && e.koino === K);
-      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && /A gyermek profilt kér \(nev\)/.test(bekapcsolodas)
+      const ok = /Bekapcsolódtál a sarjába/.test(bekapcsolodas) && /A sarj profilt kér \(nev\)/.test(bekapcsolodas)
         && /✘ nem tag/.test(elotte) && /KV8/.test(elotte) && !!m
         && /✔ tag/.test(tag) && /tag hívta be/.test(tag)
         && horgonyok.length === 1 && horgonyok[0].tipus === 'Bekapcsolodas';
@@ -3445,7 +3445,7 @@ proba('⛔ D118 (kézi próba, 4.): a zárt gyermekbe bekapcsolódás utáni ELS
       await csereKor(a, b, 7864, G);
       const aK = (await readFile(join(a, K, 'esemenyek.jsonl'), 'utf8').catch(() => '')).split('\n').filter(Boolean)
         .map((x) => JSON.parse(x));
-      const ok = /Bekapcsolódtál a gyermekébe/.test(bekapcsolodas) && aK.some((e) => e.tipus === 'Bekapcsolodas')
+      const ok = /Bekapcsolódtál a sarjába/.test(bekapcsolodas) && aK.some((e) => e.tipus === 'Bekapcsolodas')
         && aK.some((e) => e.tipus === 'GondolatLetrehozas' && e.adat?.cim === 'ZARTBA');
       if (!ok) process.stderr.write('    (' + JSON.stringify({ bekapcsolodas: bekapcsolodas.slice(0, 200),
         aK: aK.map((e) => e.tipus + (e.adat?.cim ? ':' + e.adat.cim : '')) }) + ')\n');
@@ -6397,7 +6397,7 @@ proba('⭐⭐ D130 (④a): a koinon kosara a DHT-n — két ismert tag fölött 
 // koino alapítója, és négy tagot ismer (2. mélység — a látott cél 2). A tartói még nincsenek megszámolva (a `vallalas` kimondja). A
 // próba a DHT gépeibe IDEGEN címeket ír (a helyi próbában minden a 127.0.0.1-ről jön — az A saját címe, az nem számít):
 // (1) a saját kosarán senki, a SZÜLŐ-kosáron két cím → a hirdetés kevesebbet lát a célnál, a második pillantás a szülőé: 3 tartó
-// (a szülő-kosáréval együtt); (2) a saját kosarán egy cím három porton → 2 tartó (címenként egyszer — magam és ő), eléri a célt,
+// (a tágabb kosáréval együtt); (2) a saját kosarán egy cím három porton → 2 tartó (címenként egyszer — magam és ő), eléri a célt,
 // szülő nélkül; a `vallalas` ugyanezt mondja; (3) az őrjárat címjegyzék-köre ugyanezt számolja, és a naplóba írja. Rontás: a port is
 // számít → a (2) 4-et lát → bukik; nincs második pillantás → az (1) 1-et lát → bukik; a saját címem is számít → mindkettő eggyel több.
 proba('⭐⭐ D130 (④b): a kosár látott tartói — címenként egyszer, a saját címem nélkül; a cél alatt a szülő-kosárra is ránéz; a `vallalas` és az őrjárat naplója kimondja', async () => {
@@ -6451,7 +6451,7 @@ proba('⭐⭐ D130 (④b): a kosár látott tartói — címenként egyszer, a s
     const ki = {
       melyseg: /a koinon darabja: 2\. mélység \(4 ismert tag, r = 1/.test(elotteV) && !!kosar && !!szulo,
       nemSzamolt: new RegExp(jel + ': a tartóit még nem számoltam').test(elotteV),
-      szulovel: egyH.includes('koinon-kosár ' + jel + ' (3 tartó látszik a DHT-n (a szülő-kosáréval együtt), a cél 2)'),
+      szulovel: egyH.includes('koinon-kosár ' + jel + ' (3 tartó látszik a DHT-n (a tágabb kosáréval együtt), a cél 2)'),
       cimenkent: ketH.includes('koinon-kosár ' + jel + ' (2 tartó látszik a DHT-n, a cél 2)'),
       vallalas: new RegExp(jel + ': 2 tartó látszik a DHT-n, a cél 2 \\(\\d+ perce számoltam').test(utanaV),
       orjarat: minta.test(tiszta(naplo))
@@ -6856,7 +6856,7 @@ proba('⭐⭐ D130 KO22 (A): a MEGERŐSÍTETT TARTÓK — egy címen (egy NAT m�
 // megvan) egy ellenőrzés számít (a jegyzékben 5 → 6/12), a 12.-nél (11 → 12) A átadja, és a `koinon kosarak` már nem mutatja. (4) KO19:
 // egy társ nélküli kérő egy 4. mélységű kosarat kér, amelynek a NAGYSZÜLŐJE A kosara: a kérelem a nagyszülő témáján is keres (a célja A
 // címe, a kopogtatói közt a nagyszülőé). (5) Még négy tag után A a 3. mélységen áll: a saját kosarán és a szülőjén senki, a
-// nagyszülőjén két idegen hirdető → 3 tartó (a szülő- és a nagyszülő-kosáréval együtt). Rontás: nincs kettéválás → az (1)–(2) bukik;
+// nagyszülőjén két idegen hirdető → 3 tartó (a két tágabb kosáréval együtt). Rontás: nincs kettéválás → az (1)–(2) bukik;
 // az átadás nem vár a 12-re → a (3) bukik; a kérő nem keres a nagyszülőn → a (4) bukik; a számlálás nem néz a nagyszülőre → az (5) bukik.
 proba('⭐⭐ D130 (④c4 — KO18 (C), KO19 (A)): a kettéválás — a másik fél örökölt szerep, 12 ellenőrzés után átadja; a kérő és a számláló a nagyszülő témáján is keres', async () => {
   const { hamisHalozat } = await import('./dhtProba.js');
@@ -6934,13 +6934,13 @@ proba('⭐⭐ D130 (④c4 — KO18 (C), KO19 (A)): a kettéválás — a másik 
       orokolt: kosarak.includes(jel(S) + '  · örökölt (a kettéválásból — átadom, ha nélkülem is megvan: 0/12 ellenőrzés)')
         && kosarak.includes('kettéválás (a koinon-mélységem 1 → 2): 1 örökölt szerep (' + jel(S) + ')'),
       ugyanannyi: /a koinon darabja: 2\. mélység/.test(utanaV) && egyezmenyek(elotteV) > 0 && egyezmenyek(utanaV) === egyezmenyek(elotteV),
-      nulla: h0.includes('koinon-kosár ' + jel(S) + ' (1 tartó látszik a DHT-n (a szülő-kosáréval együtt), a cél 2 — kevés; örökölt — nélkülem'
+      nulla: h0.includes('koinon-kosár ' + jel(S) + ' (1 tartó látszik a DHT-n (a tágabb kosáréval együtt), a cél 2 — kevés; örökölt — nélkülem'
         + ' is megvolt 0/12'),
       egy: h1.includes('koinon-kosár ' + jel(S) + ' (3 tartó látszik a DHT-n, a cél 2; örökölt — nélkülem is megvolt 6/12')
         && !h1.includes('átadtam'),
       atadta: h2.includes('🧺 az örökölt ' + jel(S) + ' kosarat átadtam') && !kosarak2.includes(jel(S) + '  · '),
       kero: !!f && (f.celok ?? []).some((x) => Number(x.port) === PA) && (f.kopogtatok ?? []).some((x) => x.kulcs === A2),
-      nagyszulo: h3.includes('koinon-kosár ' + jel(A3) + ' (3 tartó látszik a DHT-n (a szülő- és a nagyszülő-kosáréval együtt), a cél 2)')
+      nagyszulo: h3.includes('koinon-kosár ' + jel(A3) + ' (3 tartó látszik a DHT-n (a két tágabb kosáréval együtt), a cél 2)')
     };
     if (!Object.values(ki).every(Boolean)) {
       process.stdout.write('    (④c4 — ami bukott: ' + Object.keys(ki).filter((k) => !ki[k]).join(', ') + ' · ' + JSON.stringify({

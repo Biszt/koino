@@ -513,7 +513,9 @@ const SZANDEKOSAN_MAS = [
   // ⭐⭐ D129 13. (Csaba, 2026-12-06: csak az ⓘ magyaráz): a küszöb-mezők alatti súgó kikerült
   'components/modals/kuszobErtekMezok.js',
   // ⭐⭐ D135 ③b (Csaba, 2026-12-11: „A pakli helyére, sorban”): a síkidom nem ablak, hanem a pakli helyén áll (a lap közös keretében)
-  'components/modals/SikidomModal.js'
+  'components/modals/SikidomModal.js',
+  // 🌳 D143 (Csaba, 2026-12-15: „a szülő gyermek kifejezés, a fa struktúrában, nem tetszik”): a fa-nyelv — tő, hajtás, szomszéd
+  'components/kartya/Kartya.js', 'components/modals/TudatpontModal.js', 'components/TestverJelzo.js'
 ];
 // ⭐ HÁROM FÁJL — és a `FeltoltesKezelo` 2026-09-12-óta MÁR NEM köztük van: a fájl-réteg
 // megépültével bájtra visszakerült a prototípus változata, és csak az `apiHelper` két
@@ -584,7 +586,8 @@ proba('⭐ …és a próba NEM VAK: egy örökölt fájl megváltoztatását és
   // ⛔ A fenti próba önmagában akkor is „zöld", ha MINDEN fájlt kihagy (nincs `frontend/`,
   // csupa helyőrző, elgépelt útvonal). Ezért mérjük meg, hogy tényleg **összevet**: egy
   // ismert örökölt fájlt elrontunk a memóriában, és ugyanazzal a szabállyal nézzük.
-  const relativ = 'components/kartya/Kartya.js';
+  // ⭐ 2026-12-17 (D143): a Kartya.js a fa-nyelv miatt szándékosan eltér — a minta a Pakli.js (1329 sor, bájtra a prototípusé)
+  const relativ = 'components/Pakli.js';
 
   let proto;
   try {

@@ -226,7 +226,7 @@ class TudatpontModal {
     const cimElem = document.getElementById('tudatpont-felmeno-cim');
     if (cimElem) {
       cimElem.textContent =
-        `${this.felmeres.hianyzoDb} felmenőn még nincs tudatpontod. ` +
+        `${this.felmeres.hianyzoDb} tövön még nincs tudatpontod. ` +
         `Ez már nem kötelező — a mentés így is működik. Ha szeretnéd, alább 1-1 pontot ` +
         `tehetsz rájuk; mindegyiknél megkérdezzük a szerepet (passzív/aktív).`;
     }
@@ -249,8 +249,8 @@ class TudatpontModal {
       const vanEgyenleg = this.felmeres.eemberEgyenleg > 0;
       gomb.disabled = !vanEgyenleg;
       gomb.textContent = vanEgyenleg
-        ? 'Felmenők kitöltése 1-1 ponttal (opcionális)'
-        : 'Nincs elég tudatpontod a felmenők kitöltéséhez';
+        ? 'Tövek kitöltése 1-1 ponttal (opcionális)'
+        : 'Nincs elég tudatpontod a tövek kitöltéséhez';
     }
 
     console.log('TudatpontModal._felmenoMegjelenites - VÉGE');
@@ -301,7 +301,7 @@ class TudatpontModal {
         });
       } catch (hiba) {
         console.error('TudatpontModal._felmenokKitoltese - HIBA', hiba.message);
-        this.modal.hibaBeallitasa(`A felmenő kitöltése sikertelen (${felmeno.nev}): ${hiba.message}`);
+        this.modal.hibaBeallitasa(`A tő kitöltése sikertelen (${felmeno.nev}): ${hiba.message}`);
         break;
       }
     }

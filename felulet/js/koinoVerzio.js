@@ -58,7 +58,7 @@ GondolatKartya.prototype._fejlecFeltoltese = function (cimSav, masodikSor, ...to
     jel.textContent = frissites ? '📦 programfrissítés' : '🧬 koino-verzió';
     jel.title = frissites
       ? 'Egy program frissítése (a számítás magja ugyanaz) — a „Kód” fülön a teljes kód ellenőrizhető; telepítés után a koinoban maradsz.'
-      : 'Egy gyermek-koino születése és a programja — a „Kód” fülön a teljes kód ellenőrizhető.';
+      : 'Egy koino-sarj születése és a programja — a „Kód” fülön a teljes kód ellenőrizhető.';
     masodikSor.insertBefore(jel, masodikSor.firstChild);
   }
   return ertek;
@@ -130,10 +130,10 @@ async function kodFulBetoltese(elem, kartya) {
     : a.mag?.egyezik === true
       ? '<p class="koino-kod__info">ℹ Ezen a készüléken a számítás (a program magja) ugyanez, a program többi része (a felület, a '
         + 'protokoll vagy a helyi viselkedés) más (a tiéd: <code title="' + html(a.sajat?.lenyomat) + '">' + html(rovid(a.sajat?.lenyomat))
-        + '</code>). A gyermek képét ugyanúgy számolod.</p>'
+        + '</code>). A sarj képét ugyanúgy számolod.</p>'
       : '<p class="koino-kod__mas">⚠ Ezen a készüléken MÁS ' + (a.mag?.egyezik === false ? 'SZÁMÍTÁS (más mag)' : 'program')
         + ' fut (a tiéd: <code title="' + html(a.sajat?.lenyomat) + '">' + html(rovid(a.sajat?.lenyomat)) + '</code>) — ennek a '
-        + 'gyermeknek a kódja a lenti. Nem tiltjuk: ha a két verzió szabálya eltér, a számítás is eltérhet.</p>');
+        + 'sarjnak a kódja a lenti. Nem tiltjuk: ha a két verzió szabálya eltér, a számítás is eltérhet.</p>');
   // ⭐⭐ D125: a telepítés gombja — ha nem ez a program fut (az ablak az előnézettel nyílik: TK2–TK4)
   if (!a.egyezik) {
     fej += '<div class="koino-kod__telepites"><button type="button" class="koino-telepites__gomb koino-telepites__gomb--fo" '
@@ -201,7 +201,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
   const tartalom = document.createElement('div');
   tartalom.className = 'koino-verzio-urlap';
   const modal = new Modal(MODAL_KONTENER, {
-    cim: '🧬 Új koino-verzió (gyermek-koino)',
+    cim: '🧬 Új koino-verzió (koino-sarj)',
     meret: 'alap',
     tartalom,
     gombok: [{ felirat: 'Bezárás', tipus: 'masodlagos', akcio: () => modal.bezaras() }]
@@ -224,9 +224,9 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
     if (siker) {
       tartalom.innerHTML = '<p class="koino-verzio-urlap__siker">✅ Megszületett: <strong>' + html(siker.nev) + '</strong> ('
         + html(rovid(siker.gyermek)) + ').</p><p class="koino-verzio-urlap__leiras">A kártyája a pakliban van (' + siker.pont
-        + ' tudatpontod rajta); a kódja ' + siker.fajlok + ' fájl, ' + kb(siker.bajt) + '. A születéseddel bekapcsolódtál — itt is megmaradtál (a gyermekbe '
-        + 'hozott pontjaid: ' + siker.hozottOsszeg + '). A többi készülék a szülő cseréjével kapja a kártyát — onnan bekapcsolódhatnak '
-        + '(„🌿 Bekapcsolódom ide…” — a téren, a gyermek kártyájának ☰-jában).</p>'
+        + ' tudatpontod rajta); a kódja ' + siker.fajlok + ' fájl, ' + kb(siker.bajt) + '. A születéseddel bekapcsolódtál — itt is megmaradtál (a sarjba '
+        + 'hozott pontjaid: ' + siker.hozottOsszeg + '). A többi készülék a tő cseréjével kapja a kártyát — onnan bekapcsolódhatnak '
+        + '(„🌿 Bekapcsolódom ide…” — a téren, a sarj kártyájának ☰-jában).</p>'
         + (terMegnyitasa ? '<div class="koino-verzio-urlap__gombok"><button type="button" class="koino-verzio-urlap__gomb '
           + 'koino-verzio-urlap__gomb--fo" data-muvelet="ter">A tér megnyitása</button></div>' : '');
       return;
@@ -239,7 +239,7 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
     const sz = szuloSzabalyai();
     const ki = (x) => (folyamatban || megerosites ? ' disabled' : '') + x;
     // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a bevezető és a zártság mondata kikerült — az ablak címénél és a mezőknél az ⓘ mondja el
-    tartalom.innerHTML = '<label class="koino-verzio-urlap__mezo">A gyermek neve <input type="text" data-mezo="nev" maxlength="200" value="'
+    tartalom.innerHTML = '<label class="koino-verzio-urlap__mezo">A sarj neve <input type="text" data-mezo="nev" maxlength="200" value="'
       + html(ertekek.nev) + '"' + ki('') + '></label>'
       + '<label class="koino-verzio-urlap__mezo">Leírás (miért kell ez a verzió?) <textarea data-mezo="leiras" rows="3"'
       + ki('') + '>' + html(ertekek.leiras) + '</textarea></label>'
@@ -254,11 +254,11 @@ export async function koinoVerzioMegnyitasa({ terMegnyitasa = null } = {}) {
       + '<p class="koino-verzio-urlap__program">A kód: a futó programod — ' + elo.program.fajlok + ' fájl, ' + kb(elo.program.osszBajt)
       + ' (<code title="' + html(elo.program.lenyomat) + '">' + html(rovid(elo.program.lenyomat)) + '</code>).'
       // ⭐ D123 (PR1): a gyermeket a számítás MAGJA köti — a többi réteg később szabadon változhat
-      + (elo.mag ? ' A gyermeket a számítás magja köti: <code title="' + html(elo.mag.lenyomat) + '">' + html(rovid(elo.mag.lenyomat))
+      + (elo.mag ? ' A sarjat a számítás magja köti: <code title="' + html(elo.mag.lenyomat) + '">' + html(rovid(elo.mag.lenyomat))
         + '</code>.' : '') + '</p>'
       + (megerosites
-        ? '<p class="koino-verzio-urlap__figyelem">Biztos? A gyermek születése és a kártya aláírt esemény — nem vonható vissza. A '
-          + 'születéseddel bekapcsolódsz a gyermekbe: itt megmaradsz a teljes súlyoddal, és a pontjaid a gyermekben is számítanak (a '
+        ? '<p class="koino-verzio-urlap__figyelem">Biztos? A sarj születése és a kártya aláírt esemény — nem vonható vissza. A '
+          + 'születéseddel bekapcsolódsz a sarjba: itt megmaradsz a teljes súlyoddal, és a pontjaid a sarjban is számítanak (a '
           + 'koino-verzió kártyákra tettek kivételével — azok csak itt).</p><div class="koino-verzio-urlap__gombok"><button type="button" class="koino-verzio-urlap__gomb"'
           + ' data-muvelet="megse"' + (folyamatban ? ' disabled' : '') + '>Mégse</button><button type="button" class="'
           + 'koino-verzio-urlap__gomb koino-verzio-urlap__gomb--fo" data-muvelet="letrehozom"' + (folyamatban ? ' disabled' : '')

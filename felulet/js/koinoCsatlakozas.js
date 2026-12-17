@@ -61,7 +61,7 @@ export function masoloGombok(kontener) {
 export function orjaratHtml(o) {
   if (!o) return '';
   if (o.fut && o.csaladbol) {
-    return '<p class="koino-orjarat koino-orjarat--fut">↻ A családja őrjárata fut (' + html(o.port) + '-es port) — a következő körében '
+    return '<p class="koino-orjarat koino-orjarat--fut">↻ Az erdeje őrjárata fut (' + html(o.port) + '-es port) — a következő körében '
       + 'felveszi, és onnan magától cserél.</p>';
   }
   if (o.fut) return '<p class="koino-orjarat koino-orjarat--fut">↻ Az őrjárata fut (' + html(o.port) + '-es port) — magától cserél.</p>';
@@ -127,7 +127,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
       // bekapcsolódás; előbb kimondva és megkérdezve (aláírt esemény, nem vonható vissza)
       // ⭐ (D129 13. — Csaba, 2026-12-06: csak az ⓘ magyaráz): a helyzet és a figyelmeztetés marad — hogy mi jön át és mi marad, az ablak címénél az ⓘ mondja el
       tartalom.innerHTML = '<p class="koino-csatlakozas__leiras">🌿 Ez a koino a(z) <strong>' + html(kerdes.szuloNev ?? rovid(kerdes.szulo))
-        + '</strong> gyermeke, aminek tagja vagy: belépés helyett <strong>bekapcsolódsz</strong>.</p>'
+        + '</strong> sarja, aminek tagja vagy: belépés helyett <strong>bekapcsolódsz</strong>.</p>'
         + '<p class="koino-csatlakozas__leiras">A bekapcsolódás aláírt esemény — nem vonható vissza.</p>'
         + '<div class="koino-csatlakozas__gombok">'
         + '<button type="button" class="koino-csatlakozas__gomb" data-muvelet="bekapcsolodas-megse"' + (folyamatban ? ' disabled' : '')
@@ -141,7 +141,7 @@ export async function csatlakozasMegnyitasa({ koino = '', nev = null, utana = nu
       // ⭐⭐ D132 (①c (A)): a szülő tagja bekapcsolódott (vagy a bekapcsolódása a gyermek születésére vár)
       const bk = siker.bekapcsolodas ?? null;
       tartalom.innerHTML = '<p class="koino-csatlakozas__siker">✅ Csatlakoztál és ' + (bk ? (bk.halasztva ? 'a bekapcsolódásod a koino '
-        + 'születésére vár (az első csere hozza, utána magától bekapcsolódsz)' : 'bekapcsolódtál — a szülőbeli múltad és a pontjaid jöttek')
+        + 'születésére vár (az első csere hozza, utána magától bekapcsolódsz)' : 'bekapcsolódtál — a tőbeli múltad és a pontjaid jöttek')
         : 'beléptél') + (siker.nev ? ': <strong>' + html(siker.nev) + '</strong>' : '') + '.</p>'
         // ⭐ D132: a halasztott bekapcsolódásnál a horgony csak a születés után lesz — addig a „még nincs belépésed” félrevinne
         + (bk?.halasztva && !tagsag?.horgony ? '' : varakozasHtml(tagsag ?? { horgony: siker.horgony, tag: false }))

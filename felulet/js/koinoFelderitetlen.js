@@ -40,17 +40,17 @@ export function hianyJele(h) {
   const reszek = [];
   if (alatta > 0 || gyerek > 0) {
     const mi = [];
-    if (gyerek > 0) mi.push(szam(gyerek) + ' gyereke');
-    if (alatta > 0) mi.push((gyerek > 0 ? 'alatta összesen ' : '') + (h.legalabb ? 'legalább ' : '') + szam(alatta) + ' entitás');
+    if (gyerek > 0) mi.push(szam(gyerek) + ' hajtása');
+    if (alatta > 0) mi.push((gyerek > 0 ? 'az ágán összesen ' : '') + (h.legalabb ? 'legalább ' : '') + szam(alatta) + ' entitás');
     reszek.push('Még nem ismert ezen a készüléken: ' + mi.join(', ') + '.');
   } else {
-    reszek.push('Nem tudom, ismerem-e mindazt, ami alatta van — a tartója még nem mondta meg.');
+    reszek.push('Nem tudom, ismerem-e mindazt, ami az ágán van — a tartója még nem mondta meg.');
   }
   const tarto = [];
-  if (Number.isSafeInteger(h.osszesGyerek)) tarto.push(szam(h.osszesGyerek) + ' gyereke');
-  if (Number.isSafeInteger(h.osszesAlatta)) tarto.push((h.legalabb ? 'legalább ' : '') + szam(h.osszesAlatta) + ' entitás alatta');
+  if (Number.isSafeInteger(h.osszesGyerek)) tarto.push(szam(h.osszesGyerek) + ' hajtása');
+  if (Number.isSafeInteger(h.osszesAlatta)) tarto.push((h.legalabb ? 'legalább ' : '') + szam(h.osszesAlatta) + ' entitás az ágán');
   if (tarto.length) {
-    reszek.push('A tartója szerint ' + tarto.join(' és ') + ' van; ebből ' + szam(h.ismertGyerek ?? 0) + ' gyereket és '
+    reszek.push('A tartója szerint ' + tarto.join(' és ') + ' van; ebből ' + szam(h.ismertGyerek ?? 0) + ' hajtást és '
       + szam(h.ismertAlatta ?? 0) + ' entitást ismerek.');
   }
   reszek.push('Böngészéssel vagy felderítéssel hozható el.');
@@ -76,7 +76,7 @@ export function kartyaSzamokJelolese(dom, sz) {
   // ----- a leszármazottak -----
   if (rovid.leszarmazott) {
     const hiany = rovid.leszarmazott.hiany;
-    const felirat = 'Leszármazottak (az ága alatt): ' + szam(sz.leszarmazott) + ' ismert ezen a készüléken'
+    const felirat = 'Az ágán (a hajtásai és azok hajtásai): ' + szam(sz.leszarmazott) + ' ismert ezen a készüléken'
       + (sz.leszarmazottHiany > 0
         ? '; a tartója szerint ' + (sz.leszarmazottLegalabb ? 'legalább ' : '') + szam(sz.leszarmazottOsszes)
           + ' van — még nem ismert: ' + (sz.leszarmazottLegalabb ? 'legalább ' : '') + szam(sz.leszarmazottHiany)
@@ -87,11 +87,11 @@ export function kartyaSzamokJelolese(dom, sz) {
   // ----- a testvérek -----
   if (rovid.testver) {
     const hiany = rovid.testver.hiany;
-    const felirat = 'Testvérek: ' + szam(sz.testver) + ' ismert ezen a készüléken'
+    const felirat = 'Szomszéd hajtások: ' + szam(sz.testver) + ' ismert ezen a készüléken'
       + (sz.testverHiany > 0
-        ? '; a tartó szerint a szülőnek ' + szam(sz.testverOsszes) + ' gyereke van — még nem ismert testvér: '
+        ? '; a tartó szerint a tövének ' + szam(sz.testverOsszes) + ' hajtása van — még nem ismert szomszéd: '
           + szam(sz.testverHiany) + '. Böngészéssel vagy felderítéssel hozható el.'
-        : sz.testverHiany === null ? '; hogy van-e még, nem tudom — a szülő tartója nem mondta meg.' : ' — mind megvan.');
+        : sz.testverHiany === null ? '; hogy van-e még, nem tudom — a töve tartója nem mondta meg.' : ' — mind megvan.');
     elemek.push(szamElem('↔', sz.testver, hiany, felirat));
   }
   let elotte = sor.querySelector('.pakli-kartya__ikon-elem[aria-label^="Ágazati"]');
@@ -194,12 +194,12 @@ export function testverHianyJelzo(h) {
   const elem = document.createElement('div');
   elem.className = 'koino-testver-hiany';
   if (h.gyerek > 0) {
-    elem.textContent = '+' + szam(h.gyerek) + ' testvér';
-    elem.title = szam(h.gyerek) + ' testvére még nem ismert ezen a készüléken (a tartója szerint ' + szam(h.osszesGyerek)
-      + ' gyereke van a szülőnek, ebből ' + szam(h.ismertGyerek) + ' ismert). Böngészéssel vagy felderítéssel hozható el.';
+    elem.textContent = '+' + szam(h.gyerek) + ' szomszéd';
+    elem.title = szam(h.gyerek) + ' szomszédja még nem ismert ezen a készüléken (a tartója szerint ' + szam(h.osszesGyerek)
+      + ' hajtása van a tövének, ebből ' + szam(h.ismertGyerek) + ' ismert). Böngészéssel vagy felderítéssel hozható el.';
   } else {
-    elem.textContent = '+? testvér';
-    elem.title = 'Nem tudom, ismerem-e minden testvérét — a tartója még nem mondta meg, hány gyereke van a szülőnek.';
+    elem.textContent = '+? szomszéd';
+    elem.title = 'Nem tudom, ismerem-e minden szomszédját — a tartója még nem mondta meg, hány hajtása van a tövének.';
   }
   elem.setAttribute('aria-label', elem.title);
   document.body.appendChild(elem);

@@ -633,7 +633,7 @@ proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az
       const SZ = 'Küszöbértékek — szerkesztési javaslat (medián) / ';
       const AL = 'Küszöbértékek — általános javaslat (medián) / ';
       const r = {
-        gondolat: g['Szerkesztő'] === 'te — Anni' && g['Szülő'] === '— (a fa legfelső szintjén áll)'
+        gondolat: g['Szerkesztő'] === 'te — Anni' && g['Töve'] === '— (a fa legfelső szintjén áll)'
           && String(g['Tudatpont / Szereped'] ?? '').startsWith('aktív') && String(g[AL + 'Szavazási idő'] ?? '').startsWith('7 nap')
           && String(g[SZ + 'Min. döntési idő'] ?? '').startsWith('1 óra')
           && String(g['A készülékeden / A kártya'] ?? '').startsWith('te őrzöd')
@@ -643,7 +643,7 @@ proba('⭐⭐ D140 a RÉSZLETES ADATOK a valódi lapon: a becenév, a szerep, az
           && ki.eloszlas?.osszeg === 'Összesen 1 érték javaslat' && (ki.eloszlas?.sorok ?? []).length === 1
           && ki.eloszlas.sorok[0].includes('1 óra') && ki.eloszlas.sorok[0].includes('1 db'),
         kk: kk['Szerkesztő'] === 'a program (a koino kézikönyve)' && String(kk['Létrehozva'] ?? '').startsWith('a koinoval együtt — ')
-          && kk['A szöveg'] === 'a program szövege (a koino kézikönyve)' && kk['Szülő'] === 'A kártyák'
+          && kk['A szöveg'] === 'a program szövege (a koino kézikönyve)' && kk['Töve'] === 'A kártyák'
           && String(kk[SZ + 'Min. döntési idő'] ?? '').startsWith('3 nap')
           && String(kk['A készülékeden / Mérete'] ?? '').startsWith('a program része')
           && Array.isArray(ki.ugras) && /^[A-Za-z0-9_-]{43}$/.test(ki.ugras[0] ?? '') && ki.ugras[0] !== ki.kkAz,

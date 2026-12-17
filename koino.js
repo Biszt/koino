@@ -2043,13 +2043,13 @@ async function gyermekMegnyitasa(K, szuletes) {
   const ktar = await koinoTaraEgyszer(K);
   if (await ktar.esemeny(K)) return ktar;
   const { lanc, teljes } = await szuletesLanc(tar, KOINO);
-  if (!teljes) throw new Error('A koino születés-lánca nincs meg teljesen ezen a készüléken — a gyermek tára nem nyitható.');
+  if (!teljes) throw new Error('A koino születés-lánca nincs meg teljesen ezen a készüléken — a sarj tára nem nyitható.');
   for (const e of [...lanc].reverse()) {
     const m = await esemenyMentese(ktar, e);
-    if (!m.mentve) throw new Error('A születés-lánc nem menthető a gyermekbe: ' + m.ok);
+    if (!m.mentve) throw new Error('A születés-lánc nem menthető a sarjba: ' + m.ok);
   }
   const m = await esemenyMentese(ktar, szuletes);
-  if (!m.mentve) throw new Error('A gyermek születése nem menthető: ' + m.ok);
+  if (!m.mentve) throw new Error('A sarj születése nem menthető: ' + m.ok);
   return ktar;
 }
 
@@ -2096,7 +2096,7 @@ async function koinoCsatlakozas(k, { becenev = null, felulir = false } = {}) {
  * @param {{nev: string, leiras?: string|null, nyilt?: boolean, profil?: Array<string>, szabalyok?: Object, pont?: number}} b
  */
 async function koinoVerzioKeszitese(szuloErv, { nev, leiras = null, profil = [], szabalyok = {}, pont = KEZDO_PONT }) {
-  if (!nev) throw new Error('Mi legyen a gyermek (a koino-verzió) neve?');
+  if (!nev) throw new Error('Mi legyen a sarj (a koino-verzió) neve?');
   if (!Number.isSafeInteger(pont) || pont < 1) throw new Error('A koino-verzióhoz tudatpontot kell rendelned (D14) — legalább 1-et.');
   const gyermek = await gyermekSzuletesElokeszitese(szuloErv, { szabalyok });
   const P = gyermek.szulo;
@@ -2104,7 +2104,7 @@ async function koinoVerzioKeszitese(szuloErv, { nev, leiras = null, profil = [],
     : { koino: P, kulcspar, szerzo, tar: await koinoTaraEgyszer(P), darabTar: fajlBlobTarolo(P), lancTarolo: lancTarolo(P) };
   const szabad = await szabadTudatpontjaim(kornyezetP);
   if (pont > szabad) {
-    throw new Error('A koino-verzióhoz ' + pont + ' tudatpontot rendelnél, de a szülőben csak ' + szabad + ' szabad (pont=<kevesebb>).');
+    throw new Error('A koino-verzióhoz ' + pont + ' tudatpontot rendelnél, de a tőben csak ' + szabad + ' szabad (pont=<kevesebb>).');
   }
   // ----- 1. a kód-csomag a szülő fájl-tárába (a koino-verzió törzse — a vállalóktól jön, D84/1) -----
   const csomag = await sajatKodCsomag(PROGRAM_GYOKER);
@@ -2174,7 +2174,7 @@ async function koinoVerzioKartyak(ptar, azonositok) {
  */
 async function koinoVerzioElonezete() {
   const sz = await koinoSzuletese();
-  let ok = azonositoAlaku(KOINO) ? null : 'Ez a koino régi alakú — koino-verziója (gyermeke) nem lehet.';
+  let ok = azonositoAlaku(KOINO) ? null : 'Ez a koino régi alakú — koino-verziója (sarja) nem lehet.';
   if (!ok) {
     try { await gyermekSzuletesElokeszitese(KOINO, { szabalyok: {} }); } catch (hiba) { ok = hiba.message; }
   }
@@ -2201,16 +2201,16 @@ async function terKartyaGyermekei() {
 
 /** ⭐ D119 (①a): a koino-verzió (a gyermek) kiírása — a parancsé és a `koino … szulo=`-é. */
 function koinoVerzioKiirasa(v, becenev = null) {
-  kiir('A gyermek létrejött: „' + v.szuletes.adat.nev + '” — a szülőben egy koino-verzió kártyával ('
+  kiir('A sarj létrejött: „' + v.szuletes.adat.nev + '” — a tőben egy koino-verzió kártyával ('
     + rovidAzonosito(v.kv.azonosito) + ', ' + v.pont + ' tudatpontod rajta).');
-  kiir('  A gyermek neve: ' + v.szuletes.azonosito + (becenev ? ' (becenév ezen a készüléken: ' + becenev + ')' : ''));
-  kiir('  A szülője: ' + v.szulo + ' („' + (v.szuloSzuletes.adat?.nev ?? '?') + '”) — a vágás a születés pillanata; a'
-    + ' születéseddel bekapcsolódtál (a hozott pontjaid: ' + v.hozottOsszeg + ', a gyermekbe vitt múlt: ' + v.kitoltes.length
-    + ' esemény); a többiek: bekapcsolodas <ez a gyermek>');
+  kiir('  A sarj neve: ' + v.szuletes.azonosito + (becenev ? ' (becenév ezen a készüléken: ' + becenev + ')' : ''));
+  kiir('  A töve: ' + v.szulo + ' („' + (v.szuloSzuletes.adat?.nev ?? '?') + '”) — a vágás a születés pillanata; a'
+    + ' születéseddel bekapcsolódtál (a hozott pontjaid: ' + v.hozottOsszeg + ', a sarjba vitt múlt: ' + v.kitoltes.length
+    + ' esemény); a többiek: bekapcsolodas <ez a sarj>');
   kiir('  A programja (a kód-csomag): ' + v.kod.lenyomat + ' — ' + v.kodFajlok + ' fájl, ' + (v.kodBajt / 1024).toFixed(1)
     + ' KB (a kártya „Kód” fülén ellenőrizhető)');
   if (v.szuletes.adat.mag) {
-    kiir('  A számítás magja: ' + v.szuletes.adat.mag.lenyomat + ' — ez köti a gyermeket (a többi réteg szabadon változhat)');
+    kiir('  A számítás magja: ' + v.szuletes.adat.mag.lenyomat + ' — ez köti a sarjat (a többi réteg szabadon változhat)');
   }
   kiir('  A szabályai: ' + szabalyokSzovege(v.szuletes.adat.szabalyok));
 }
@@ -2613,10 +2613,10 @@ async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancV
       // ⭐⭐ D128: a lánc vége csak a készülék tanúsítványával megy át a kapun — azt a lánc első eseménye hozza.
       if (lancEleje && lancEleje.azonosito !== lancVeg.azonosito) {
         const me = await esemenyMentese(ures, lancEleje);
-        if (!me.mentve) throw new Error('A szülőbeli láncod eleje nem olvasható be: ' + me.ok);
+        if (!me.mentve) throw new Error('A tőbeli láncod eleje nem olvasható be: ' + me.ok);
       }
       const mv = await esemenyMentese(ures, lancVeg);
-      if (!mv.mentve) throw new Error('A szülőbeli láncod vége nem olvasható be: ' + mv.ok);
+      if (!mv.mentve) throw new Error('A tőbeli láncod vége nem olvasható be: ' + mv.ok);
     }
     // ⭐⭐ D123 (PR1): minden új születés a futó program MAGJÁT nevezi meg (a gyökéré is — a számítás ott is a magé).
     const mag = (await sajatMag(PROGRAM_GYOKER)).hivatkozas;
@@ -2624,7 +2624,7 @@ async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancV
     const cel = await koinoTaraEgyszer(szuletes.azonosito);
     for (const e of osSzuletesek) {
       const mo = await esemenyMentese(cel, e);
-      if (!mo.mentve) throw new Error('A szülő születés-lánca nem menthető: ' + mo.ok);
+      if (!mo.mentve) throw new Error('A tő születés-lánca nem menthető: ' + mo.ok);
     }
     const m = await esemenyMentese(cel, szuletes);
     if (!m.mentve) throw new Error('A koino születése nem menthető: ' + m.ok);
@@ -2651,7 +2651,7 @@ async function ujKoinoSzuletese(nev, leiras, beallitas, osSzuletesek = [], lancV
 async function hozottMult(ptar, P, lancom, c, elhagy, keret) {
   const { pontjaim, hozott, hozottOsszeg } = hozottPontjaim(lancom, c, elhagy);
   if (hozottOsszeg > keret) {
-    throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a gyermek keretébe (' + keret + ') — hagyj el'
+    throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a sarj keretébe (' + keret + ') — hagyj el'
       + ' néhányat: elhagy=<az>,… (KZ3)\n  a pontjaid: ' + hozott.map(([az, p]) => rovidAzonosito(az) + '=' + p).join(' '));
   }
   const vitt = await elsoKitoltes(ptar, P, lancom, c, hozott.map(([az]) => az));
@@ -2740,27 +2740,27 @@ function hianyzoProfilMezok(gyermekSzuletes, szuloSzuletes) {
  * @param {{elonezet?: boolean}} [b]
  */
 async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet = false, allapot = null } = {}) {
-  if (!cel) throw new Error('Melyik gyermekbe? node koino.js bekapcsolodas <a gyermek neve vagy becenéve> [elhagy=<az>,…] [fájl]');
+  if (!cel) throw new Error('Melyik sarjba? node koino.js bekapcsolodas <a sarj neve vagy becenéve> [elhagy=<az>,…] [fájl]');
   const K = azonositoAlaku(cel) ? cel : await koinoBecenevFeloldasa(cel);
-  if (!azonositoAlaku(K) || K === KOINO) throw new Error('A gyermek egy új alakú koino neve vagy becenéve: ' + cel);
+  if (!azonositoAlaku(K) || K === KOINO) throw new Error('A sarj egy új alakú koino neve vagy becenéve: ' + cel);
   // ⭐⭐ D119 (①a): a gyermek születése a tárából — vagy, ha a tára még nincs ezen a készüléken, a koino-verzió kártyájából
   // (a szülőben); a tárát a bekapcsolódás nyitja meg (`gyermekMegnyitasa`), az előnézet nem.
   const ktar = (await ismertKoinok(alapHely())).includes(K) ? await koinoTaraEgyszer(K) : null;
   const ksz = (ktar ? await ktar.esemeny(K) : null) ?? (await gyermekKartyai(allapot)).get(K)?.szuletes ?? null;
   if (!ksz || !koinoSzuleteseE(ksz, K)) {
-    throw new Error('A gyermek (' + rovidAzonosito(K) + ') születése nincs meg ezen a készüléken — sem a tárában, sem egy'
-      + ' koino-verzió kártyán (a szülő cseréje hozza; vagy csatlakozz hozzá más becenévvel: KOINO_AZONOSITO=<becenév>'
+    throw new Error('A sarj (' + rovidAzonosito(K) + ') születése nincs meg ezen a készüléken — sem a tárában, sem egy'
+      + ' koino-verzió kártyán (a tő cseréje hozza; vagy csatlakozz hozzá más becenévvel: KOINO_AZONOSITO=<becenév>'
       + ' node koino.js csatlakoz <név> — és cserélj, vagy hozd be).');
   }
-  if (ksz.adat?.szulo !== KOINO) throw new Error('A(z) ' + rovidAzonosito(K) + ' nem ennek a koinonak a gyermeke.');
-  if (ksz.szerzo === szerzo) throw new Error('A gyermek létrehozója vagy: a születéseddel már bekapcsolódtál.');
+  if (ksz.adat?.szulo !== KOINO) throw new Error('A(z) ' + rovidAzonosito(K) + ' nem ennek a koinonak a sarja.');
+  if (ksz.szerzo === szerzo) throw new Error('A sarj létrehozója vagy: a születéseddel már bekapcsolódtál.');
   const gyermekbeliLancom = ktar ? (await sajatLancEsemenyei(ktar, KESZULEK)).filter((e) => esemenyKoinoja(e) === K) : [];
-  if (gyermekbeliLancom.some((e) => e.tipus === 'Bekapcsolodas')) throw new Error('Már bekapcsolódtál ebbe a gyermekbe.');
+  if (gyermekbeliLancom.some((e) => e.tipus === 'Bekapcsolodas')) throw new Error('Már bekapcsolódtál ebbe a sarjba.');
   // ⛔ D118 (⑤b): a bekapcsolódás a gyermekbeli láncom ELSŐ eseménye (4.5) — aki ott már nem bekapcsolódóként él (meghívással), az
   // nem bekapcsolódhat: a két lánc elágazna. ⚠️ Mielőtt bármi íródna, kimondjuk.
   if (gyermekbeliLancom.length) {
-    throw new Error('A gyermekben már van saját láncod (nem bekapcsolódóként léptél be: ' + gyermekbeliLancom.length
-      + ' eseményed) — a bekapcsolódás a gyermekbeli láncod első eseménye lenne, ezért bekapcsolódni már nem lehet.');
+    throw new Error('A sarjban már van saját láncod (nem bekapcsolódóként léptél be: ' + gyermekbeliLancom.length
+      + ' eseményed) — a bekapcsolódás a sarjbeli láncod első eseménye lenne, ezért bekapcsolódni már nem lehet.');
   }
   const vagas = ksz.ido;
   // ----- a lánc-pontom: a vágás előtti utolsó eseményem (a szülő tárában) — ⭐ D132: ha nincs, null (elölről indulok) -----
@@ -2772,7 +2772,7 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
   const pszul = await koinoSzuletese();
   const bizonyitek = horgony && pszul
     ? szuloTagsagaEpitese([pszul, ...await tagsagiEsemenyekGyujtese(tar, KOINO, horgony)], KOINO, horgony) : null;
-  if (!bizonyitek) throw new Error('Bekapcsolódni a szülő tagja tud — a tagságod itt nem bizonyítható (tagsag).');
+  if (!bizonyitek) throw new Error('Bekapcsolódni a tő tagja tud — a tagságod itt nem bizonyítható (tagsag).');
   // ----- ⭐⭐ D132 (KV2 (A)): a hozott kiosztás — a MOSTANI pontjaim a születés előtti entitásokon -----
   const { szuleteskori, mostani } = await bekapcsolodoKiosztasa(lancom, c, K, ksz);
   const sajatPontok = new Set([...szuleteskori.keys(), ...mostani.keys()]);
@@ -2790,7 +2790,7 @@ async function bekapcsolodasElokeszitese(cel, elhagyToredekek = [], { elonezet =
     .map(([az]) => az);
   const ujraRendezes = [...mostani].filter(([az, x]) => !elhagy.includes(az) && (szuleteskori.get(az) ?? 0) !== x.pont);
   if (!elonezet && hozottOsszeg > keret) {
-    throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a gyermek keretébe (' + keret + ') — hagyj el'
+    throw new Error('A hozott pontjaid (' + hozottOsszeg + ') nem férnek a sarj keretébe (' + keret + ') — hagyj el'
       + ' néhányat: elhagy=<az>,… (KZ3)\n  a pontjaid: ' + hozott.map(([az, p]) => rovidAzonosito(az) + '=' + p).join(' '));
   }
   const vitt = elonezet ? [] : await elsoKitoltes(tar, KOINO, lancom, c, hozott.map(([az]) => az));
@@ -2816,7 +2816,7 @@ async function bekapcsolodasVegrehajtasa(cel, elhagyToredekek = [], fajl = null)
   // ----- 2. a bekapcsolódás a gyermekben — a láncom vége ott most a lánc-pontom -----
   const veg = await lancVege(k.ktar, KESZULEK);
   if (veg.elozo !== (k.c?.azonosito ?? null)) {
-    throw new Error('A gyermek tárában a láncom vége nem a lánc-pontom (' + (k.c ? rovidAzonosito(k.c.azonosito) : 'az eleje')
+    throw new Error('A sarj tárában a láncom vége nem a lánc-pontom (' + (k.c ? rovidAzonosito(k.c.azonosito) : 'az eleje')
       + ') — a bekapcsolódás nem folytatható (próbáld újra).');
   }
   const kornyezetK = { koino: k.K, kulcspar, szerzo, tar: k.ktar, darabTar: fajlBlobTarolo(k.K), lancTarolo: lancTarolo(k.K) };
@@ -2884,12 +2884,12 @@ async function bekapcsolodasElonezete() {
 async function gyermekSzuletesElokeszitese(szuloErv, { szabalyok }) {
   const P = azonositoAlaku(szuloErv) ? szuloErv : await koinoBecenevFeloldasa(szuloErv);
   if (!azonositoAlaku(P)) {
-    throw new Error('A szülő egy új alakú koino neve (vagy a becenevéje) lehet: ' + szuloErv);
+    throw new Error('A tő egy új alakú koino neve (vagy a beceneve) lehet: ' + szuloErv);
   }
   const ptar = await esemenyTarNyitasa(P);
   const pszuletes = (await ptar.esemeny(P)) ?? null;
   if (!pszuletes || !koinoSzuleteseE(pszuletes, P)) {
-    throw new Error('A szülő (' + rovidAzonosito(P) + ') születése nincs meg ezen a készüléken — előbb csatlakozz hozzá.');
+    throw new Error('A tő (' + rovidAzonosito(P) + ') születése nincs meg ezen a készüléken — előbb csatlakozz hozzá.');
   }
   // ⭐⭐ D128: a horgony az azonosságé (bármelyik készülékem írhatta) — a legkorábbi idő szerint.
   const lanc = (await azonossagEsemenyei(ptar, szerzo)).filter((e) => esemenyKoinoja(e) === P)
@@ -2900,14 +2900,14 @@ async function gyermekSzuletesElokeszitese(szuloErv, { szabalyok }) {
   const szuloTagsag = horgony
     ? szuloTagsagaEpitese([pszuletes, ...await tagsagiEsemenyekGyujtese(ptar, P, horgony)], P, horgony) : null;
   if (!szuloTagsag) {
-    throw new Error('Gyermeket a szülő tagja hozhat létre (KZ2) — a tagságod a szülőben ezen a készüléken nem'
+    throw new Error('Sarjat a tő tagja hozhat létre (KZ2) — a tagságod a tőben ezen a készüléken nem'
       + ' bizonyítható (tagsag, belep, meghiv).');
   }
   // ⛔ D131: minden koino zárt — a gyermek is (a D118/5 — a zártság öröklődik — ezzel tárgytalan; a mag őre marad).
   const sz = koinoSzabalyai(pszuletes);
   const egyesitett = { ...sz, ...szabalyok, alapKuszobok: { ...sz.alapKuszobok, ...(szabalyok.alapKuszobok ?? {}) } };
   const { lanc: osok, teljes } = await szuletesLanc(ptar, P);
-  if (!teljes) throw new Error('A szülő születés-lánca nincs meg teljesen ezen a készüléken.');
+  if (!teljes) throw new Error('A tő születés-lánca nincs meg teljesen ezen a készüléken.');
   // ⭐ a létrehozó lánca a szülő tárában — a vége (a gyermek születése ezt folytatja: a lánc-pontja)
   const sajatLanc = await sajatLancEsemenyei(ptar, KESZULEK);
   const lancVeg = sajatLanc.at(-1) ?? null;
@@ -4135,12 +4135,12 @@ async function halasztottBekapcsolodas(jel = '') {
   try {
     const k = await (await koinoPeldanyEgyszer(P)).bekapcsolodasVegrehajtasa(KOINO);
     await writeFile(meghivomFajl(), JSON.stringify({ ...m, bekapcsolodas: { ...m.bekapcsolodas, kesz: Date.now() } }), 'utf8');
-    kiir(SZIN.jo + '  ✅ ' + ora() + ' ' + jel + 'a meghívóm koinojának születése megjött — bekapcsolódtam (a szülőből: a hozott pontjaim '
+    kiir(SZIN.jo + '  ✅ ' + ora() + ' ' + jel + 'a meghívóm koinojának születése megjött — bekapcsolódtam (a tőből: a hozott pontjaim '
       + k.hozottOsszeg + ')' + SZIN.vege);
     return true;
   } catch (hiba) {
     await writeFile(meghivomFajl(), JSON.stringify({ ...m, bekapcsolodas: { ...m.bekapcsolodas, hiba: hiba.message } }), 'utf8');
-    kiir(SZIN.nem + '  ⚠ ' + ora() + ' ' + jel + 'a bekapcsolódás nem ment: ' + hiba.message + ' — a szülőben, a téren a gyermek kártyájának ☰'
+    kiir(SZIN.nem + '  ⚠ ' + ora() + ' ' + jel + 'a bekapcsolódás nem ment: ' + hiba.message + ' — a tőben, a téren a sarj kártyájának ☰'
       + ' „🌿 Bekapcsolódom ide…” pontjával (vagy a bekapcsolodas paranccsal) intézd el' + SZIN.vege);
     return false;
   }
@@ -6442,7 +6442,7 @@ const LAP_KERES_KORLAT = 16;
 function sikidomMegjegyzes(r, allas) {
   if (Array.isArray(r.oslanc)) {
     return r.oslanc.length && !r.teljesLanc
-      ? 'A felmenői közül nem ismerek mindet — elkértem; addig a legfelső ismert felmenőtől látszik.' : null;
+      ? 'A tövei közül nem ismerek mindet — elkértem; addig a gyökérhez legközelebbi ismert tövétől látszik.' : null;
   }
   if (r.mindentTart && allas.fuggo === 0) return null;
   return 'A síkidom a készülékeden ismert részből épül' + (allas.fuggo > 0
@@ -6481,7 +6481,7 @@ function keresesMegjegyzes(r, keres, h = null, fa = null, orjaratFut = true) {
     }
   }
   if (r.nemEldontheto > 0) {
-    reszek.push(r.nemEldontheto + ' találatról nem tudom eldönteni, ebben az ágban van-e (egy felmenője nincs meg)'
+    reszek.push(r.nemEldontheto + ' találatról nem tudom eldönteni, ebben az ágban van-e (egy töve nincs meg)'
       + (keres.fuggo > 0 ? ' — elkértem.' : '.'));
   }
   return reszek.join(' ');
@@ -6722,7 +6722,7 @@ function strukturaMegjegyzes(d, keres) {
     reszek.push('A fa folytatódhat azzal, amit még nem ismerek' + elkertem);
   }
   if (d.nemEldontheto > 0) {
-    reszek.push(d.nemEldontheto + ' entitásról nem tudom eldönteni, ebben az ágban van-e (egy felmenője nincs meg).');
+    reszek.push(d.nemEldontheto + ' entitásról nem tudom eldönteni, ebben az ágban van-e (egy töve nincs meg).');
   }
   return reszek.join(' ');
 }
@@ -6742,7 +6742,7 @@ function laposMegjegyzes(oldal, keres, szigoru) {
   // a HELYBEN ismert entitásokból áll. A szigorú (b) alatt ez a koino töredéke — kimondjuk, végleges alakként.
   if (szigoru) reszek.push('A lista a készülékeden ismert entitásokból áll — ami nincs ezen a készüléken, abban nem.');
   if (oldal.nemEldontheto > 0) {
-    reszek.push(oldal.nemEldontheto + ' entitásról nem tudom eldönteni, ebben az ágban van-e: egy felmenője nincs meg '
+    reszek.push(oldal.nemEldontheto + ' entitásról nem tudom eldönteni, ebben az ágban van-e: egy töve nincs meg '
       + 'ezen a készüléken' + (keres.fuggo > 0 ? (keres.celos > 0 ? ' — elkértem, az őrjárat hozza'
         : ' — elkértem, a tartóit keresem') : '') + '.');
   }
@@ -6759,7 +6759,7 @@ function hozzarendelesMegjegyzes(lista, keres) {
   const reszek = [];
   if (lista.nemEldontheto > 0) {
     reszek.push(lista.nemEldontheto + ' hozzárendelésedről még nem tudom eldönteni, ebben az ágban van-e: egy '
-      + 'felmenője nincs meg ezen a készüléken'
+      + 'töve nincs meg ezen a készüléken'
       + (keres.fuggo > 0 ? (keres.celos > 0 ? ' — elkértem, az őrjárat hozza (nyisd meg újra később)'
         : ' — elkértem, a tartóit keresem') : '') + '.');
   }
@@ -9896,7 +9896,7 @@ async function csaladMegnyitasa({ iro = false } = {}) {
       if (iro) await p.tar.iroLeszek?.();
       csaladPeldanyok.set(k, p);
     } catch (hiba) {
-      kiir(SZIN.halvany + '  · a család egy koinoja nem nyitható (' + rovidAzonosito(k) + '): ' + hiba.message + SZIN.vege);
+      kiir(SZIN.halvany + '  · az erdő egy koinoja nem nyitható (' + rovidAzonosito(k) + '): ' + hiba.message + SZIN.vege);
     }
   }
   return csaladPeldanyok;
@@ -9914,7 +9914,7 @@ async function csaladUjKoinoi() {
   const ujak = [...csaladPeldanyok.keys()].filter((k) => !elotte.has(k));
   for (const k of ujak) {
     const sz = await csaladPeldanyok.get(k).tar.esemeny(k).catch(() => null);
-    kiir(SZIN.halvany + '  · a családból új koino: ' + rovidAzonosito(k) + (sz?.adat?.nev ? ' („' + sz.adat.nev + '”)' : '')
+    kiir(SZIN.halvany + '  · az erdőből új koino: ' + rovidAzonosito(k) + (sz?.adat?.nev ? ' („' + sz.adat.nev + '”)' : '')
       + ' — mostantól ez az őrjárat cseréli' + SZIN.vege);
   }
   return ujak;
@@ -10055,7 +10055,7 @@ async function hianyzoOrjaratok() {
     if (masik) {
       try { x.folyamat.kill(); } catch { /* már nem fut */ }
       feluletOrjaratai.delete(gy);
-      kiir(SZIN.halvany + '↻ ' + ora() + ' a(z) „' + x.becenev + '” őrjáratát leállítottam — a családjának egy másik őrjárata fut' + SZIN.vege);
+      kiir(SZIN.halvany + '↻ ' + ora() + ' a(z) „' + x.becenev + '” őrjáratát leállítottam — az erdejének egy másik őrjárata fut' + SZIN.vege);
     }
   }
   // ----- 2. a hiányzók: családonként egy -----
@@ -10243,7 +10243,7 @@ async function meghivoElfogadasa(szoveg, { becenev = null, felulir = false, peld
     const Pp = await koinoPeldanyEgyszer(bk.szulo);
     const g = (await Pp.bekapcsolodasElonezete()).gyermekek.find((x) => x.azonosito === m.koino) ?? null;
     if (g && !g.lehet) {
-      throw new Error('A bekapcsolódás nem megy: ' + g.ok + ' — a szülőben, a téren a gyermek kártyájának ☰ „🌿 Bekapcsolódom ide…”'
+      throw new Error('A bekapcsolódás nem megy: ' + g.ok + ' — a tőben, a téren a sarj kártyájának ☰ „🌿 Bekapcsolódom ide…”'
         + ' pontjával (vagy a bekapcsolodas paranccsal) intézd el; utána a meghívód a bekapcsolódásodra szól.');
     }
     if (g) {
@@ -10387,11 +10387,11 @@ function csaladMunkaKeszito(allapot) {
       }
     }
     if (lement.length) {
-      kiir(SZIN.halvany + '  ⛬ ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — a család közös koinoi is: '
+      kiir(SZIN.halvany + '  ⛬ ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — az erdő közös koinoi is: '
         + lement.map((k) => rovidAzonosito(k)).join(', ') + SZIN.vege);
     }
     if (bukas) {
-      kiir(SZIN.halvany + '  · ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — a család ' + rovidAzonosito(bukas.koino)
+      kiir(SZIN.halvany + '  · ' + ora() + ' ' + tars.cim + ':' + tars.port + ' — az erdő ' + rovidAzonosito(bukas.koino)
         + ' koinojának cseréje elmaradt: ' + bukas.ok + SZIN.vege);
     }
     // ⭐ D119 (④a): a D99 a családra — mely koinoink mentek le ezzel a társsal (a következő kör ebből dönt a kihagyásról)
@@ -11521,7 +11521,7 @@ try {
           const { lanc: osok } = await szuletesLanc(tar, KOINO);
           if (osok[0]?.adat?.szulo) {
             const p = osok[1];
-            kiir('A szülője: ' + osok[0].adat.szulo + (p ? ' („' + (p.adat?.nev ?? '?') + '”)' : ' (a születése még nem jött meg)')
+            kiir('A töve: ' + osok[0].adat.szulo + (p ? ' („' + (p.adat?.nev ?? '?') + '”)' : ' (a születése még nem jött meg)')
               + ' · nemzedék: ' + osok.length);
           }
           // ⭐ D118/2 (①b): a szabályai a születéséből (ha még nem jött meg, a mai értékek)
@@ -11603,10 +11603,10 @@ try {
     case 'koinoverzio': {
       const nev = ervek[0];
       if (!nev) {
-        throw new Error('Mi legyen a gyermek neve? node koino.js koinoverzio "<név>" [leírás] [szabályok…]'
+        throw new Error('Mi legyen a sarj neve? node koino.js koinoverzio "<név>" [leírás] [szabályok…]'
           + ' [pont=N] [becenev=<b>]');
       }
-      if (!azonositoAlaku(KOINO)) throw new Error('A koino-verzió egy új alakú koino gyermeke — a „' + KOINO_BECENEV + '” nem az.');
+      if (!azonositoAlaku(KOINO)) throw new Error('A koino-verzió egy új alakú koino sarja — a „' + KOINO_BECENEV + '” nem az.');
       const e = koinoErvei(ervek.slice(1));
       if (e.becenev && (azonositoAlaku(e.becenev) || azonositoAlaku(await koinoBecenevFeloldasa(e.becenev)))) {
         throw new Error('A „' + e.becenev + '” becenév már egy koinoé (vagy maga egy koino neve) — válassz másikat.');
@@ -11628,7 +11628,7 @@ try {
       kiir(SZIN.jo + '✓ A programfrissítés kártyán: „' + cim + '” (' + rovidAzonosito(p.kartya.azonosito) + ')' + SZIN.vege
         + ' — a kód: ' + rovidAzonosito(p.kod.lenyomat) + ', ' + p.kodFajlok + ' fájl, ' + (p.kodBajt / 1024).toFixed(1) + ' KB · '
         + p.pont + ' pont rajta');
-      kiir(SZIN.halvany + '  A többiek a kártyáról telepítenek (telepit <kártya>), és ebben a koinoban maradnak — gyermek nem születik.'
+      kiir(SZIN.halvany + '  A többiek a kártyáról telepítenek (telepit <kártya>), és ebben a koinoban maradnak — új sarj nem lesz.'
         + SZIN.vege);
       break;
     }
@@ -11952,20 +11952,20 @@ try {
       const elhagy = elhagyErv ? elhagyErv.slice(7).split(',').map((x) => x.trim()).filter(Boolean) : [];
       const fajl = ervek.slice(1).find((x) => !x.startsWith('elhagy=')) ?? null;
       const k = await bekapcsolodasVegrehajtasa(ervek[0], elhagy, fajl);
-      kiir('Bekapcsolódtál a gyermekébe (' + rovidAzonosito(k.K) + ' — „' + (k.ksz.adat?.nev ?? '?') + '”) — ebben a koinoban is'
+      kiir('Bekapcsolódtál a sarjába (' + rovidAzonosito(k.K) + ' — „' + (k.ksz.adat?.nev ?? '?') + '”) — ebben a koinoban is'
         + ' megmaradsz, a teljes súlyoddal: a kettő párhuzamos.');
-      kiir('  a lánc-pontod: ' + (k.c ? 'a ' + k.c.sorszam + '. eseményed (a gyermek születése előtti utolsó)'
-        : 'nincs (a gyermek születése után léptél a szülőbe — a gyermekbeli láncod elölről indul)') + ' · a hozott pontjaid: ' + k.hozottOsszeg
+      kiir('  a lánc-pontod: ' + (k.c ? 'a ' + k.c.sorszam + '. eseményed (a sarj születése előtti utolsó)'
+        : 'nincs (a sarj születése után léptél a tőbe — a sarjbeli láncod elölről indul)') + ' · a hozott pontjaid: ' + k.hozottOsszeg
         + ' (' + k.hozott.length + ' entitáson' + (k.elhagy.length ? ', elhagyva ' + k.elhagy.length : '') + ')'
-        + (k.ujraRendezes.length ? ' — a mostaniak (D132: ' + k.ujraRendezes.length + ' entitáson a gyermek születése óta változott)' : '')
-        + ' · a gyermekbe vitt múlt: ' + k.be.uj + ' új esemény');
-      if (fajl) kiir(SZIN.halvany + '  A gyermekbe vitt események fájlban is: ' + fajl + ' (a másik készüléken: behoz <fájl>)' + SZIN.vege);
+        + (k.ujraRendezes.length ? ' — a mostaniak (D132: ' + k.ujraRendezes.length + ' entitáson a sarj születése óta változott)' : '')
+        + ' · a sarjba vitt múlt: ' + k.be.uj + ' új esemény');
+      if (fajl) kiir(SZIN.halvany + '  A sarjba vitt események fájlban is: ' + fajl + ' (a másik készüléken: behoz <fájl>)' + SZIN.vege);
       // ⭐⭐ D132 (KV8 (A)): ha a gyermek olyan profil-mezőt kér, amit a szülő nem, a tagsághoz egy gyermekbeli tag tanúsítása kell
       if (k.hianyzoMezok.length) {
-        kiir(SZIN.nem + '⚠️ A gyermek profilt kér (' + k.hianyzoMezok.join(', ') + '), amit a szülő nem — a tagságodhoz egy gyermekbeli'
+        kiir(SZIN.nem + '⚠️ A sarj profilt kér (' + k.hianyzoMezok.join(', ') + '), amit a tő nem — a tagságodhoz egy sarjbeli'
           + ' tagnak tanúsítania kell.' + SZIN.vege);
-        kiir(SZIN.halvany + '  Add meg ott a profilodat (KOINO_AZONOSITO=<a gyermek beceneve> node koino.js profil '
-          + k.hianyzoMezok.map((m) => m + '=…').join(' ') + '), és kérj egy gyermekbeli tagtól meghívót: ha beilleszted (csatlakoz'
+        kiir(SZIN.halvany + '  Add meg ott a profilodat (KOINO_AZONOSITO=<a sarj beceneve> node koino.js profil '
+          + k.hianyzoMezok.map((m) => m + '=…').join(' ') + '), és kérj egy sarjbeli tagtól meghívót: ha beilleszted (csatlakoz'
           + ' <meghívó>), a meghívás a bekapcsolódásodra szól, és tanúsítja a profilodat.' + SZIN.vege);
       }
       break;
@@ -12001,17 +12001,17 @@ try {
         kiir('Csatlakoztál — a meghívó neked szól: „' + e.meghivottNev + '” (a koino: ' + rovidAzonosito(e.koino)
           + ', a becenév: „' + becenevM + '”)');
         if (e.bekapcsolodas) {
-          kiir(SZIN.vastag + 'Ez a koino a(z) „' + (e.bekapcsolodas.szuloNev ?? rovidAzonosito(e.bekapcsolodas.szulo)) + '” gyermeke, aminek'
+          kiir(SZIN.vastag + 'Ez a koino a(z) „' + (e.bekapcsolodas.szuloNev ?? rovidAzonosito(e.bekapcsolodas.szulo)) + '” sarja, aminek'
             + ' tagja vagy — belépés helyett ' + (e.bekapcsolodas.halasztva
-              ? 'bekapcsolódsz: a gyermek születése még nincs meg ezen a készüléken — az első csere hozza, utána az őrjárat magától'
+              ? 'bekapcsolódsz: a sarj születése még nincs meg ezen a készüléken — az első csere hozza, utána az őrjárat magától'
                 + ' bekapcsolódik (addig belépés sem íródik).'
-              : 'bekapcsolódtál (a szülőbeli múltad és a pontjaid jönnek: ' + e.bekapcsolodas.hozottOsszeg + ' pont).') + SZIN.vege);
+              : 'bekapcsolódtál (a tőbeli múltad és a pontjaid jönnek: ' + e.bekapcsolodas.hozottOsszeg + ' pont).') + SZIN.vege);
           if ((e.bekapcsolodas.hianyzoMezok ?? []).length) {
-            kiir(SZIN.halvany + '  A gyermek profilt kér (' + e.bekapcsolodas.hianyzoMezok.join(', ') + '), amit a szülő nem — add meg'
+            kiir(SZIN.halvany + '  A sarj profilt kér (' + e.bekapcsolodas.hianyzoMezok.join(', ') + '), amit a tő nem — add meg'
               + ' ott (profil …): a meghívód a bekapcsolódásodra szól, és tanúsítja.' + SZIN.vege);
           }
           if (!e.bekapcsolodas.halasztva && !(e.bekapcsolodas.hianyzoMezok ?? []).length) {
-            kiir(SZIN.halvany + 'A gyermekben a bekapcsolódásoddal már tag vagy — a meghívóra nincs szükség.' + SZIN.vege);
+            kiir(SZIN.halvany + 'A sarjban a bekapcsolódásoddal már tag vagy — a meghívóra nincs szükség.' + SZIN.vege);
           }
           break;
         }
@@ -12041,7 +12041,7 @@ try {
       kiir('Csatlakoztál: a „' + becenev + '” becenév mostantól ennek a koinonak a neve ezen a készüléken: '
         + rovidAzonosito(cel) + (cs.nev ? ' („' + cs.nev + '”)' : ''));
       if (cs.kartyarol) {
-        kiir(SZIN.halvany + 'A születése a koino-verzió kártyájáról megvan — a családod őrjárata a következő körében felveszi'
+        kiir(SZIN.halvany + 'A születése a koino-verzió kártyájáról megvan — az erdőd őrjárata a következő körében felveszi'
           + ' (külön őrjárat nem kell).' + SZIN.vege);
       } else {
         kiir(SZIN.halvany + 'A koino születését és a többit a következő csere hozza (tars <cím> [port] · csere), vagy egy'
@@ -12364,7 +12364,7 @@ try {
         const o = orjaratok.get(k.azonosito);
         if (o?.fut) {
           kiir(SZIN.halvany + '      ↻ az őrjárata fut (' + o.port + '-es port' + (o.csaladbol
-            ? ', a családjáé — a következő körében felveszi' : '') + ')' + SZIN.vege);
+            ? ', az erdejéé — a következő körében felveszi' : '') + ')' + SZIN.vege);
         } else if (o?.parancs) {
           kiir(SZIN.halvany + '      ⚠ nem fut őrjárata — indítás: ' + o.parancs + SZIN.vege);
         }
@@ -13375,7 +13375,7 @@ try {
       }
       if (r.igen) {
         const c = await tagsagiCsomagKiadasa(kornyezet);
-        kiir(SZIN.halvany + '  tagsági csomag: ' + c.ok + (c.kiadva ? ' — a saját azonosság-szeletedben; aki elkéri, az ősök'
+        kiir(SZIN.halvany + '  tagsági csomag: ' + c.ok + (c.kiadva ? ' — a saját azonosság-szeletedben; aki elkéri, a meghívóid'
           + ' szeletei nélkül is ellenőrizhet (D93/2)' : '') + SZIN.vege);
       }
       // ⭐ D94: ha 2. lépcsős vagyok, a tanúsításaim bemondása (a szúrópróba csak a bemondottat követi).
@@ -15253,11 +15253,11 @@ try {
           if (utvonal === '/api/koinoverzio') {
             try {
               const nev = typeof test?.nev === 'string' ? test.nev.trim() : '';
-              if (!nev) return { allapot: 400, adat: { hiba: 'Mi legyen a gyermek (a koino-verzió) neve?' } };
+              if (!nev) return { allapot: 400, adat: { hiba: 'Mi legyen a sarj (a koino-verzió) neve?' } };
               const szabalyok = test?.szabalyok && typeof test.szabalyok === 'object' && !Array.isArray(test.szabalyok)
                 ? test.szabalyok : {};
               const szabalyHiba = szabalyokAlakiHibaja(Object.keys(szabalyok).length ? szabalyok : undefined);
-              if (szabalyHiba) return { allapot: 400, adat: { hiba: 'A gyermek szabályai: ' + szabalyHiba } };
+              if (szabalyHiba) return { allapot: 400, adat: { hiba: 'A sarj szabályai: ' + szabalyHiba } };
               const v = await koinoVerzioKeszitese(KOINO, { nev,
                 leiras: typeof test?.leiras === 'string' && test.leiras.trim() ? test.leiras.trim() : null,
                 szabalyok, pont: Number.isSafeInteger(test?.pont) ? test.pont : KEZDO_PONT });
@@ -16600,7 +16600,7 @@ try {
         // ----- HIÁNYZÓ FELMENŐK (5.5) — a TudatpontModal kéri megnyitáskor -----
         if (utvonal.startsWith('/api/tudatpont/hianyzo-felmenok/')) {
           const azonosito = utvonal.split('/')[5];
-          if (!azonosito) return { allapot: 400, adat: { hiba: 'melyik entitás felmenői?' } };
+          if (!azonosito) return { allapot: 400, adat: { hiba: 'melyik entitás tövei?' } };
 
           const talalat = await hianyzoFelmenok(olvasoTar, KOINO, decodeURIComponent(azonosito),
             { ...lapHorgonya, szerzo, nezet: pakliNezet });
@@ -16827,7 +16827,7 @@ try {
       kiir('Ismeretlen parancs: ' + parancs);
       kiir('Használat: allapot [napok] · kulcs · mentes <fájl> · visszatolt <fájl> [felulir]');
     kiir('           koino <név> [leírás] · gondolat <cím> [szöveg]');
-      kiir('           koinoverzio <név> [leírás] [pont=N] [becenev=…] · bekapcsolodas <gyermek> [elhagy=…] [fájl]   (D119, D118)');
+      kiir('           koinoverzio <név> [leírás] [pont=N] [becenev=…] · bekapcsolodas <sarj> [elhagy=…] [fájl]   (D119, D118)');
       kiir('           nezet [uj <fájl> ["<cím>"] [pont=N] | kod <kártya> | be|ki <kártya|modul> | sajat <fájl> | torol <modul> | alap [név]'
         + ' | leiras]   (D126, D137: a nézetek)');
       kiir('           pont <azonosító> <pont> [passziv] · javaslat <azonosító> <új cím> [indoklás]');

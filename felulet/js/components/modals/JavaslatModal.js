@@ -791,8 +791,8 @@ class JavaslatModal {
 
     // Áthelyezés célja csak Gondolat lehet (a backend végrehajtó korlátja)
     this.ujSzuloMezo = new EntitasKeresoMezo(mezoKontener, {
-      cimke:       'Új szülő gondolat',
-      placeholder: 'Az új szülő gondolat ID-ja',
+      cimke:       'Új tő',
+      placeholder: 'Az új tő (gondolat) ID-ja',
       tipusok:     ['Gondolat'],
       token:       this.token
     });
@@ -856,8 +856,8 @@ class JavaslatModal {
     // lesz (vagy gyökér, ha nincs közös ős) — ezt a backend számolja. Ha megadod:
     // kategória-eredménynél kategória, egyébként gondolat a szülő típusa.
     this.egyesitesSzuloMezo = new EntitasKeresoMezo(szuloMezoKontener, {
-      cimke:       csakKategoria ? 'Az új kategória szülő kategóriája (opcionális)' : 'Az új entitás szülő gondolata (opcionális)',
-      placeholder: csakKategoria ? 'Üres = legközelebbi közös ős / gyökér' : 'Üres = legközelebbi közös ős / gyökér',
+      cimke:       csakKategoria ? 'Az új kategória töve (opcionális)' : 'Az új entitás töve (opcionális)',
+      placeholder: csakKategoria ? 'Üres = legközelebbi közös tő / gyökér' : 'Üres = legközelebbi közös tő / gyökér',
       tipusok:     csakKategoria ? ['Kategoria'] : ['Gondolat'],
       token:       this.token
     });
@@ -1083,7 +1083,7 @@ class JavaslatModal {
       kontener.appendChild(celKontener);
 
       tetel.celMezo = new EntitasKeresoMezo(celKontener, {
-        cimke:       'Új szülő gondolat',
+        cimke:       'Új tő',
         placeholder: 'A cél gondolat ID-ja',
         tipusok:     ['Gondolat'],
         token:       this.token
@@ -1221,7 +1221,7 @@ class JavaslatModal {
     if (this.kivalasztottTipus === 'Athelyezes') {
       const ujSzuloId = this.ujSzuloMezo?.getId();
       if (!ujSzuloId) {
-        return 'Az áthelyezéshez érvényes, létező új szülő gondolatot kell megadni.';
+        return 'Az áthelyezéshez érvényes, létező új tövet (gondolatot) kell megadni.';
       }
       if (ujSzuloId === this.entitasAdatok?.entitasId) {
         return 'Az entitás nem helyezhető saját maga alá.';
@@ -1250,7 +1250,7 @@ class JavaslatModal {
       if (ujSzuloId
           && (ujSzuloId === this.entitasAdatok?.entitasId
               || ervenyesForrasok.some(m => m.getId() === ujSzuloId))) {
-        return 'Az új entitás szülője nem lehet egyesítésben érintett entitás — az a végrehajtáskor törlődik.';
+        return 'Az új entitás töve nem lehet egyesítésben érintett entitás — az a végrehajtáskor törlődik.';
       }
     }
 

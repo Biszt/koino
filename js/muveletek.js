@@ -685,7 +685,7 @@ export function koinoLetrehozasa(kornyezet, nev, leiras, alapitok, beallitas = {
  *   kód-csomag teljes mérete (a jegyzék és a fájlok — a tárolási vállalás mértékébe, D26)
  */
 export async function koinoVerzioLetrehozasa(kornyezet, { szuletes, leiras, kodBajt = 0 }) {
-  if (!szuletes?.adat?.program) throw new Error('A koino-verzió a gyermek születését hozza, a programjával (a kód-csomaggal).');
+  if (!szuletes?.adat?.program) throw new Error('A koino-verzió a sarj születését hozza, a programjával (a kód-csomaggal).');
   const entitas = {
     tipus: KOINO_VERZIO,
     cim: szuletes.adat.nev,

@@ -231,11 +231,11 @@ export async function telepitesMegnyitasa({ kartya = null } = {}) {
     const megosztas = v?.magEgyezik === true && v.egyezik === true
       ? 'ez ugyanaz, mint a koino születésének programja — nincs mit megosztani'
       : v?.magEgyezik === true
-        ? 'a számítás magja ugyanaz, ezért ebben a koinoban, gyermek nélkül — lent a „📦 Programfrissítés…”'
+        ? 'a számítás magja ugyanaz, ezért ebben a koinoban, sarj nélkül — lent a „📦 Programfrissítés…”'
         : v?.magEgyezik === false
-          ? 'a számítás magja más, ezért új koino-verzióként — a téren, a koino kártyájának ☰-jában: „🧬 Új gyermek-koino (koino-verzió)…” (a '
+          ? 'a számítás magja más, ezért új koino-verzióként — a téren, a koino kártyájának ☰-jában: „🧬 Új koino-sarj (koino-verzió)…” (a '
             + 'kártyára ez a program kerül)'
-          : 'azonos maggal lent a „📦 Programfrissítés…”, más maggal a téren, a koino kártyájának ☰-jában: „🧬 Új gyermek-koino '
+          : 'azonos maggal lent a „📦 Programfrissítés…”, más maggal a téren, a koino kártyájának ☰-jában: „🧬 Új koino-sarj '
             + '(koino-verzió)…”';
     const probaFut = futoProba && !kartya
       ? '<p class="koino-telepites__figyelem">🧪 Most egy KIPRÓBÁLT változat fut (a fejlesztési másolatból). Ha megosztanád: '

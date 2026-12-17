@@ -91,7 +91,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.koino-ter-kartya__szamok', nev: 'kezikonyv/ter/kartya', mod: 'elejere' },
   { hely: KOINO_MENU + ' .hamburger-menu-panel', nev: 'kezikonyv/ter/kartya/menu', mod: 'elejere' },
   koinoMenuPont('Részletek…', 'reszletek'), koinoMenuPont('Az őrjárat…', 'orjarat'),
-  koinoMenuPont('Új gyermek-koino (koino-verzió)…', 'koino-verzio'), koinoMenuPont('Bekapcsolódom ide…', 'bekapcsolodas'),
+  koinoMenuPont('Új koino-sarj (koino-verzió)…', 'koino-verzio'), koinoMenuPont('Bekapcsolódom ide…', 'bekapcsolodas'),
   koinoMenuPont('Az egész koino felderítése…', 'felderites-egesz'), koinoMenuPont('Felderítések', 'felderitesek'),
   // (a törlés ablaka ugyanaz, mint a tér ☰-jából — csak ez a koino van előre kiválasztva: egy bejegyzés)
   { ...koinoMenuPont('Törlés erről a készülékről…', ''), nev: 'kezikonyv/ter/menu/eltavolitas' },
@@ -362,7 +362,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   // ⭐⭐ D133 (2026-12-05): a módosítás típus- és kategória-mezője (csak gondolatnál épül — a C2-ben nem épült)
   { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-tipus"]', nev: 'kezikonyv/ablak/javaslat/modositas/tipus', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-modositas-kategoria"]', nev: 'kezikonyv/ablak/javaslat/modositas/kategoriak', mod: 'vegere' },
-  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Új szülő gondolat', nev: 'kezikonyv/ablak/javaslat/athelyezes/szulo', mod: 'vegere' },
+  { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Új tő', nev: 'kezikonyv/ablak/javaslat/athelyezes/szulo', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-tipus"]', nev: 'kezikonyv/ablak/javaslat/egyesites/tipus', mod: 'vegere' },
   { hely: 'label.javaslat-modal__cimke[for="javaslat-egyesites-uj-nev"]', nev: 'kezikonyv/ablak/javaslat/egyesites/nev', mod: 'vegere' },
   { hely: '#javaslat-forma-kontener > .javaslat-modal__mezo-csoport > .entitas-kereso-mezo > .entitas-kereso-mezo__cimke', felirat: 'Az új', nev: 'kezikonyv/ablak/javaslat/egyesites/szulo', mod: 'vegere' },
@@ -403,7 +403,7 @@ export const MAGYARAZAT_HELYEK = Object.freeze([
   { hely: '.modal-cim', felirat: '🤝 Társak', nev: 'kezikonyv/ter/menu/tarsak', mod: 'vegere' },
   // ⭐ D132 (③b — KV4 (A)): a „🌱 Új koino” ablaka (a tér sávjának új gombja — a sáv ⓘ-jének részei közt is; 2026-12-03)
   { hely: '.modal-cim', felirat: '🌱 Új koino', nev: 'kezikonyv/ter/menu/uj-koino', mod: 'vegere' },
-  { hely: '.modal-cim', felirat: '🌿 Bekapcsolódás egy gyermek-koinoba', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas', mod: 'vegere' },
+  { hely: '.modal-cim', felirat: '🌿 Bekapcsolódás egy koino-sarjba', nev: 'kezikonyv/ter/kartya/menu/bekapcsolodas', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧬 Új koino-verzió', nev: 'kezikonyv/ter/kartya/menu/koino-verzio', mod: 'vegere' },
   { hely: '.modal-cim', felirat: '🧬 A program ezen a készüléken', nev: 'kezikonyv/ter/menu/program', mod: 'vegere' },
   // ----- ⭐⭐ D139: „🔄 A program frissítése” — a címe, a mag jelölője (FR3), a gombjai (a „Frissítem” letiltva is lehet: az ⓘ utána)

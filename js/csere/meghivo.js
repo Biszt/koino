@@ -145,7 +145,7 @@ export function meghivoKeszitese({ koino, alairo, cimek = [], azonosito, titok, 
   }
   const p = [...new Set((profilMezok ?? []).filter((x) => typeof x === 'string' && MEZO_MINTA.test(x)))].slice(0, 16);
   if (!Number.isSafeInteger(valtozat) || valtozat < 1) throw new Error('A meghívó változata nem pozitív egész.');
-  if (szulo !== null && szulo !== undefined && !azonositoAlaku(szulo)) throw new Error('A meghívó koinojának szülője egy 43 jeles név.');
+  if (szulo !== null && szulo !== undefined && !azonositoAlaku(szulo)) throw new Error('A meghívó koinojának töve egy 43 jeles név.');
   return meghivoElotag(valtozat) + Buffer.from(JSON.stringify({ k: koino, t: alairo, c, i: azonosito, s: titok, m, l: lejarat,
     ...(p.length ? { p } : {}), ...(szulo ? { sz: szulo } : {}) }), 'utf8').toString('base64url');
 }
@@ -232,7 +232,7 @@ function torzsOlvasasa(torzs) {
   if (j.p !== undefined && (!Array.isArray(j.p) || j.p.length > 16 || !j.p.every((x) => typeof x === 'string' && MEZO_MINTA.test(x)))) {
     return { hiba: 'a meghívó profil-mezői nem épek' };
   }
-  if (j.sz !== undefined && !azonositoAlaku(j.sz)) return { hiba: 'a meghívó koinojának szülője nem egy 43 jeles név' };
+  if (j.sz !== undefined && !azonositoAlaku(j.sz)) return { hiba: 'a meghívó koinojának töve nem egy 43 jeles név' };
   return { meghivo: { koino: j.k, alairo: j.t, cimek, azonosito: j.i, titok: j.s, meghivottNev: m, lejarat: j.l,
     profilMezok: j.p ?? [], szulo: j.sz ?? null } };
 }
